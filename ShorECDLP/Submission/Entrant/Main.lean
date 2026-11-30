@@ -11616,8 +11616,13 @@ def BadDrop (i d : Nat) : Finset Nat :=
     2 ^ (256 - d) ≤ (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
                     (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v)
 
-def BadDrop_k0 (i d k0 : Nat) : Finset Nat :=
-  (BadDrop i d).filter (fun x => 2 ^ k0 ∣ x ∧ (x / 2 ^ k0) % 2 = 1)
+def BadDropE (i d g : Nat) : Finset Nat :=
+  (BadDrop i d).filter (fun x =>
+    traceKinds (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)) g = List.replicate g StepKind.E)
+
+def BadDrop_k0 (i d g k0 : Nat) : Finset Nat :=
+  (BadDrop i d).filter (fun x => 2 ^ k0 ∣ x ∧ (x / 2 ^ k0) % 2 = 1 ∧
+    traceKinds (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)) g = List.replicate g StepKind.E)
 
 private theorem inv_prod_le_phiF3_of_min {C D M : ℝ} (hC : 0 < C) (hD : 0 < D) (hm : min C D ≤ M) :
     1 / (C * D) ≤ M * phiF3 C D := by
@@ -11653,11 +11658,183 @@ private theorem badDrop_alive (i d : Nat) (hd : d ≤ 255) {x : Nat} (hx : x ∈
   have hpow2 : 2 ≤ 2 ^ (256 - d) := by simpa using Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ 256 - d by omega)
   have hsum := hmem.2; omega
 
-private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 255) :
-    ((BadDrop_k0 i d 0).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1)) +
+
+/-! ### 8a. E-step halving of `phiF3` and E-suffix restricted path sums -/
+
+theorem phiF3_E_half {C D : ℝ} (hC : 0 < C) (hD : 0 < D) : phiF3 (2 * C) D ≤ (1 / 2) * phiF3 C D := by
+  have key : 0 ≤ 2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D := by
+    have hid : 2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D =
+      10000002 * D ^ 47 + 930000186 * C * D ^ 46 + 50268736332 * C ^ 2 * D ^ 45 +
+      1693676550534 * C ^ 3 * D ^ 44 + 34472574872554 * C ^ 4 * D ^ 43 + 546416526669888 * C ^ 5 * D ^ 42 +
+      6970424082731736 * C ^ 6 * D ^ 41 + 70448854246181562 * C ^ 7 * D ^ 40 +
+      595752116881198702 * C ^ 8 * D ^ 39 + 4297337059968153294 * C ^ 9 * D ^ 38 +
+      26645587430959778106 * C ^ 10 * D ^ 37 + 143656565282391934116 * C ^ 11 * D ^ 36 +
+      680766666587146410662 * C ^ 12 * D ^ 35 + 2858145884816175170340 * C ^ 13 * D ^ 34 +
+      10692225168776206859000 * C ^ 14 * D ^ 33 + 35797516772833605114294 * C ^ 15 * D ^ 32 +
+      107678349713774211156966 * C ^ 16 * D ^ 31 + 292136050731735000684462 * C ^ 17 * D ^ 30 +
+      717415758100513712232852 * C ^ 18 * D ^ 29 + 1598783134204872231655908 * C ^ 19 * D ^ 28 +
+      3237721967214312211368610 * C ^ 20 * D ^ 27 + 5963275002989640645739770 * C ^ 21 * D ^ 26 +
+      9999354689424111494343486 * C ^ 22 * D ^ 25 + 15285512697963019043447580 * C ^ 23 * D ^ 24 +
+      21324257280436787400770160 * C ^ 24 * D ^ 23 + 27152531367771195061638468 * C ^ 25 * D ^ 22 +
+      31526748965858828189937408 * C ^ 26 * D ^ 21 + 33331327751597866036084512 * C ^ 27 * D ^ 20 +
+      32051100708023119792165536 * C ^ 28 * D ^ 19 + 28018384192520819168566464 * C ^ 29 * D ^ 18 +
+      22254295714105859949583104 * C ^ 30 * D ^ 17 + 16025911163592445925008128 * C ^ 31 * D ^ 16 +
+      10414475267900528545083904 * C ^ 32 * D ^ 15 + 6072212400039845542652928 * C ^ 33 * D ^ 14 +
+      3166006250470042557571072 * C ^ 34 * D ^ 13 + 1476676158904296633741312 * C ^ 35 * D ^ 12 +
+      614180266466360424022016 * C ^ 36 * D ^ 11 + 223935729166925372325888 * C ^ 37 * D ^ 10 +
+      69996588383793417388032 * C ^ 38 * D ^ 9 + 18863506910814371315712 * C ^ 39 * D ^ 8 +
+      4490274920440933384192 * C ^ 40 * D ^ 7 + 881214261370811056128 * C ^ 41 * D ^ 6 +
+      126394197865879044096 * C ^ 42 * D ^ 5 + 16236275237910478848 * C ^ 43 * D ^ 4 +
+      1675850437992906752 * C ^ 44 * D ^ 3 + 68424956148449280 * C ^ 45 * D ^ 2 +
+      4331806111301632 * C ^ 46 * D := by
+      unfold P_F3 Q_F; ring
+    rw [hid]; positivity
+  have hQ1 : 0 < Q_F C D := by unfold Q_F; positivity
+  have hQ2 : 0 < Q_F (2 * C) D := by unfold Q_F; positivity
+  unfold phiF3
+  rw [one_div_mul_eq_div, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  have hrw : P_F3 C D * (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 21 * Q_F (2 * C) D) -
+      P_F3 (2 * C) D * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D * 2) =
+      (20000000 * C ^ 2 * D ^ 2) * (2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D) := by ring
+  have := mul_nonneg (show (0 : ℝ) ≤ 20000000 * C ^ 2 * D ^ 2 by positivity) key
+  linarith
+
+/-- `γ` ends with `g` copies of `E`. -/
+def eSuf (g : Nat) (γ : List StepKind) : Prop := γ.drop (γ.length - g) = List.replicate g StepKind.E
+
+theorem eSuf_cons {g : Nat} {k : StepKind} {γ : List StepKind} (hg : g ≤ γ.length) :
+    eSuf g (k :: γ) ↔ eSuf g γ := by
+  unfold eSuf
+  rw [List.length_cons, show γ.length + 1 - g = (γ.length - g) + 1 by omega, List.drop_succ_cons]
+
+theorem eSuf_cons_full {k : StepKind} {γ : List StepKind} :
+    eSuf (γ.length + 1) (k :: γ) ↔ k = StepKind.E ∧ eSuf γ.length γ := by
+  unfold eSuf
+  simp [List.replicate_succ]
+
+theorem eSuf_append {A R : List StepKind} (hR : R = List.replicate R.length StepKind.E) : eSuf R.length (A ++ R) := by
+  unfold eSuf
+  rw [List.length_append, Nat.add_sub_cancel, List.drop_left]; exact hR
+
+theorem sum_pathsAll_F_suffix (Φ : ℝ → ℝ → ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ)
+    (hcontract : ∀ C D : ℝ, 0 < C → 0 < D → Φ (2 * C) D + Φ (2 * C) (C + D) + Φ (2 * D) (C + D) ≤ ρ * Φ C D)
+    (hE : ∀ C D : ℝ, 0 < C → 0 < D → Φ (2 * C) D ≤ (1 / 2) * Φ C D)
+    (n g C D : Nat) (hgn : g ≤ n) (hC : 0 < C) (hD : 0 < D) :
+    ((pathsOf allKinds n).map (fun γ => if eSuf g γ then Φ (runF (C, D) γ).1 (runF (C, D) γ).2 else 0)).sum ≤
+      Φ C D * ρ ^ (n - g) / (2 : ℝ) ^ g := by
+  induction n generalizing C D g with
+  | zero =>
+    have hg0 : g = 0 := by omega
+    subst hg0; simp [pathsOf, runF, eSuf]
+  | succ n ih =>
+    rw [pathsOf, list_sum_flatMap_real]
+    simp only [allKinds, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
+      List.map_map, Function.comp_def, runF_cons, stepF]
+    by_cases hgle : g ≤ n
+    · have hlen : ∀ γ ∈ pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n, g ≤ γ.length := fun γ hγ => by rw [(mem_pathsOf.mp hγ).1]; exact hgle
+      have hrw : ∀ (k : StepKind) (C' D' : Nat),
+          ((pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n).map (fun γ => if eSuf g (k :: γ) then Φ (runF (C', D') γ).1 (runF (C', D') γ).2 else 0)).sum =
+          ((pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n).map (fun γ => if eSuf g γ then Φ (runF (C', D') γ).1 (runF (C', D') γ).2 else 0)).sum := by
+        intro k C' D'; congr 1; apply List.map_congr_left; intro γ hγ
+        rw [if_congr (eSuf_cons (hlen γ hγ)) rfl rfl]
+      rw [hrw, hrw, hrw]
+      have hE' := ih g (2 * C) D hgle (by omega) hD
+      have hO0 := ih g (2 * C) (C + D) hgle (by omega) (by omega)
+      have hO1 := ih g (2 * D) (C + D) hgle (by omega) (by omega)
+      have hc := hcontract (C : ℝ) (D : ℝ) (by exact_mod_cast hC) (by exact_mod_cast hD)
+      have hpow : ρ ^ (n + 1 - g) = ρ * ρ ^ (n - g) := by rw [show n + 1 - g = (n - g) + 1 by omega, pow_succ']
+      have h2g : (0 : ℝ) < (2 : ℝ) ^ g := by positivity
+      have hmul := mul_le_mul_of_nonneg_right hc (div_nonneg (pow_nonneg hρ (n - g)) h2g.le)
+      calc _ ≤ Φ ((2 * C : Nat) : ℝ) (D : ℝ) * ρ ^ (n - g) / (2 : ℝ) ^ g +
+              (Φ ((2 * C : Nat) : ℝ) ((C + D : Nat) : ℝ) * ρ ^ (n - g) / (2 : ℝ) ^ g +
+               Φ ((2 * D : Nat) : ℝ) ((C + D : Nat) : ℝ) * ρ ^ (n - g) / (2 : ℝ) ^ g) :=
+            add_le_add hE' (add_le_add hO0 hO1)
+        _ = (Φ (2 * (C : ℝ)) (D : ℝ) + Φ (2 * (C : ℝ)) ((C : ℝ) + (D : ℝ)) +
+             Φ (2 * (D : ℝ)) ((C : ℝ) + (D : ℝ))) * (ρ ^ (n - g) / (2 : ℝ) ^ g) := by push_cast; ring
+        _ ≤ (ρ * Φ C D) * (ρ ^ (n - g) / (2 : ℝ) ^ g) := hmul
+        _ = Φ C D * ρ ^ (n + 1 - g) / (2 : ℝ) ^ g := by rw [hpow]; ring
+    · have hg : g = n + 1 := by omega
+      subst hg
+      have hlen : ∀ γ ∈ pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n, γ.length = n := fun γ hγ => (mem_pathsOf.mp hγ).1
+      have hrwE : ∀ (k : StepKind) (C' D' : Nat),
+          ((pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n).map (fun γ => if eSuf (n + 1) (k :: γ) then Φ (runF (C', D') γ).1 (runF (C', D') γ).2 else 0)).sum =
+          if k = StepKind.E then ((pathsOf [StepKind.E, StepKind.O0, StepKind.O1] n).map (fun γ => if eSuf n γ then Φ (runF (C', D') γ).1 (runF (C', D') γ).2 else 0)).sum else 0 := by
+        intro k C' D'
+        split_ifs with hk
+        · congr 1; apply List.map_congr_left; intro γ hγ
+          have h := @eSuf_cons_full k γ; rw [hlen γ hγ] at h
+          rw [if_congr (h.trans (and_iff_right hk)) rfl rfl]
+        · rw [List.sum_eq_zero]; intro y hy
+          obtain ⟨γ, hγ, rfl⟩ := List.mem_map.mp hy
+          have h := @eSuf_cons_full k γ; rw [hlen γ hγ] at h
+          rw [if_neg (fun hh => hk (h.mp hh).1)]
+      rw [hrwE, hrwE, hrwE]
+      simp only [↓reduceIte, reduceCtorEq, add_zero]
+      have h1 := ih n (2 * C) D le_rfl (by omega) hD
+      rw [Nat.sub_self, pow_zero, mul_one] at h1
+      have hh := hE (C : ℝ) (D : ℝ) (by exact_mod_cast hC) (by exact_mod_cast hD)
+      rw [Nat.sub_self, pow_zero, mul_one]
+      calc _ ≤ Φ ((2 * C : Nat) : ℝ) (D : ℝ) / (2 : ℝ) ^ n := h1
+        _ = Φ (2 * (C : ℝ)) (D : ℝ) / (2 : ℝ) ^ n := by push_cast; ring
+        _ ≤ ((1 / 2) * Φ C D) / (2 : ℝ) ^ n := div_le_div_of_nonneg_right hh (by positivity)
+        _ = Φ C D / (2 : ℝ) ^ (n + 1) := by rw [pow_succ]; ring
+
+/-- The `g` Skywalk steps ending at step `i` are all `E` steps. -/
+def sufE (i g x : Nat) : Prop :=
+  traceKinds (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)) g = List.replicate g StepKind.E
+
+theorem eSuf_traceKinds (z : SkywalkNat.State) (n g : Nat) (hg : g ≤ n)
+    (h : traceKinds (SkywalkNat.step^[n - g] z) g = List.replicate g StepKind.E) : eSuf g (traceKinds z n) := by
+  have hsplit := traceKinds_add z (n - g) g
+  rw [Nat.sub_add_cancel hg] at hsplit
+  rw [hsplit]
+  have := eSuf_append (A := traceKinds z (n - g)) (R := traceKinds (SkywalkNat.step^[n - g] z) g)
+    (by rw [traceKinds_length, h])
+  rwa [traceKinds_length] at this
+
+theorem eSuf_of_sufE (x i g a : Nat) (ha : a + g ≤ i) (h : sufE i g x) :
+    eSuf g (traceKinds (SkywalkNat.step^[a] (SkywalkNat.init x ECDSAAdd.p)) (i - a)) := by
+  apply eSuf_traceKinds _ _ _ (by omega)
+  rw [← Function.iterate_add_apply, show i - a - g + a = i - g by omega]; exact h
+
+theorem skywalkNat_O_halves (z : SkywalkNat.State) (hu : z.u % 2 = 1) :
+    2 * ((SkywalkNat.step z).u + (SkywalkNat.step z).v) ≤ z.u + z.v := by
+  unfold SkywalkNat.step; split_ifs with h0 h2 hge <;> (try dsimp only) <;> omega
+
+/-- Either the `g` steps after step `j` are all `E` steps, or the sum `u + v` at least halves over them. -/
+theorem allE_or_halves (x j g : Nat) :
+    traceKinds (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) g = List.replicate g StepKind.E ∨
+    2 * ((SkywalkNat.step^[j + g] (SkywalkNat.init x ECDSAAdd.p)).u + (SkywalkNat.step^[j + g] (SkywalkNat.init x ECDSAAdd.p)).v) ≤
+      (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u + (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v := by
+  induction g generalizing j with
+  | zero => left; rfl
+  | succ g ih =>
+    have htr : traceKinds (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) (g + 1) =
+        stepKind (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) ::
+          traceKinds (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p)) g := by
+      rw [traceKinds, Function.iterate_succ_apply']
+    have hmono := skywalkNat_iter_sum_le x (j + 1) (j + 1 + g) (by omega)
+    have hmono1 := skywalkNat_iter_sum_le x j (j + 1) (by omega)
+    rw [htr, show j + (g + 1) = j + 1 + g by omega]
+    by_cases hk : stepKind (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) = StepKind.E
+    · rcases ih (j + 1) with h | h
+      · left; rw [hk, h]; rfl
+      · right; omega
+    · right
+      have hu : (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u % 2 = 1 := by
+        by_contra hc; apply hk; unfold stepKind; rw [if_pos (by omega)]
+      have hh := skywalkNat_O_halves _ hu
+      have e : SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p) =
+          SkywalkNat.step (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) := Function.iterate_succ_apply' _ _ _
+      rw [← e] at hh
+      omega
+
+
+private theorem badDrop_k0_zero_bound (i d t g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 255) (hg : g + 1 ≤ i) :
+    ((BadDrop_k0 i d g 0).card : ℝ) ≤
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * (7 / 4 + 3 * (i : ℝ) / 8))) := by
-  set S0 := BadDrop_k0 i d 0
+  set S0 := BadDrop_k0 i d g 0
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (i - 1)
   let c1Pred : Nat → Prop := fun x =>
     let γ := traceKinds (SkywalkNat.init x ECDSAAdd.p) i
@@ -11675,7 +11852,7 @@ private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
     intro x hx
     have hxD := (Finset.mem_filter.mp hx).1
     obtain ⟨_, hxp⟩ := Finset.mem_Ioo.mp (Finset.mem_filter.mp hxD).1
-    obtain ⟨_, _, htr1, _⟩ := leading_E_steps x 0 (by simp) (Finset.mem_filter.mp hx).2.2 hxp
+    obtain ⟨_, _, htr1, _⟩ := leading_E_steps x 0 (by simp) (Finset.mem_filter.mp hx).2.2.1 hxp
     have h1 := traceKinds_add (SkywalkNat.init x ECDSAAdd.p) 1 (i - 1)
     rw [show 1 + (i - 1) = i by omega, htr1] at h1
     exact ⟨by simpa only [List.replicate_zero, List.nil_append, List.cons_append] using h1, badDrop_alive i d hd hxD⟩
@@ -11722,13 +11899,14 @@ private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
     exact ⟨hmin, hprod⟩
   -- Bound D1
   have hD1 : (D1.card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1)) := by
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g) := by
     have hfib := card_le_list_sum_fiber D1 (pathsOf allKinds (i - 1)) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
     set fac : ℝ := 1 + 1 / (2 : ℝ) ^ t
     have hfac_pos : 0 < fac := by dsimp [fac]; positivity
     have hper : ∀ γ ∈ pathsOf allKinds (i - 1),
         ((D1.filter (fun x => f1 x = γ)).card : ℝ) ≤
-          (2 : ℝ) ^ 256 * (fac * (2 : ℝ) ^ d) * phiF3 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+          (2 : ℝ) ^ 256 * (fac * (2 : ℝ) ^ d) *
+            (if eSuf g γ then phiF3 (runF (2, 1) γ).1 (runF (2, 1) γ).2 else 0) := by
       intro γ hγ
       set F := D1.filter (fun x => f1 x = γ)
       have hpos := runF_pos γ (by omega : 0 < 2) (by omega : 0 < 1)
@@ -11740,6 +11918,9 @@ private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
         have hx0S0 := (Finset.mem_filter.mp hx0D1).1
         have hc1_0 : c1Pred x0 := (Finset.mem_filter.mp hx0D1).2
         have hfx0 : f1 x0 = γ := (Finset.mem_filter.mp hx0).2
+        have hsE : eSuf g γ := by
+          rw [← hfx0]; exact eSuf_of_sufE x0 i g 1 (by omega) (Finset.mem_filter.mp hx0S0).2.2.2
+        rw [if_pos hsE]
         obtain ⟨hmin, hprod⟩ := hgeom γ (mem_pathsOf.mp hγ).1 x0 hx0S0 hfx0
         have hCD_le : 2 ^ t * ((runF (2, 1) γ).1 * (runF (2, 1) γ).2) ≤ ECDSAAdd.p := by
           dsimp only [c1Pred] at hc1_0; rwa [(htr_fact x0 hx0S0).1, hfx0] at hc1_0
@@ -11782,11 +11963,12 @@ private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
               mul_le_mul_of_nonneg_left hinv (by positivity)
           _ = (2 : ℝ) ^ 256 * (fac * (2 : ℝ) ^ d) * phiF3 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by ring
       · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
-        have := phiF3_pos hC_R hD_R; positivity
+        have := phiF3_pos hC_R hD_R; split_ifs <;> positivity
     have h1 := hfib.trans (list_sum_map_le _ _ _ hper)
     rw [list_sum_mul_left] at h1
     have h2 := h1.trans (mul_le_mul_of_nonneg_left
-      (sum_pathsAll_F phiF3 rhoF3 (by unfold rhoF3; norm_num) (fun _ _ hC hD => phiF3_contract hC hD) (i - 1) 2 1 (by omega) (by omega))
+      (sum_pathsAll_F_suffix phiF3 rhoF3 (by unfold rhoF3; norm_num) (fun _ _ hC hD => phiF3_contract hC hD)
+        (fun _ _ hC hD => phiF3_E_half hC hD) (i - 1) g 2 1 (by omega) (by omega) (by omega))
       (by positivity))
     refine h2.trans_eq ?_; simp only [Nat.cast_ofNat, Nat.cast_one]; ring
   -- Bound D2
@@ -11867,14 +12049,14 @@ private theorem badDrop_k0_zero_bound (i d t : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
       exact (h1.trans (mul_le_mul_of_nonneg_left hsum_le (by positivity))).trans_eq (by ring)
   exact hsplit.trans (add_le_add hD1 hD2)
 
-private theorem badDrop_k0_one_reduce (i d : Nat) (hi1 : 1 ≤ i) :
-    (BadDrop_k0 i d 1).card ≤ (BadDrop_k0 (i - 1) d 0).card := by
-  have hinj : Set.InjOn (fun x => x / 2) (BadDrop_k0 i d 1 : Set Nat) := by
+private theorem badDrop_k0_one_reduce (i d g : Nat) (hi1 : 1 ≤ i) (hg : g + 1 ≤ i) :
+    (BadDrop_k0 i d g 1).card ≤ (BadDrop_k0 (i - 1) d g 0).card := by
+  have hinj : Set.InjOn (fun x => x / 2) (BadDrop_k0 i d g 1 : Set Nat) := by
     intro a ha b hb heq
     have ha2 : 2 ∣ a := by simpa using (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2.1
     have hb2 : 2 ∣ b := by simpa using (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2.1
     dsimp only at heq; omega
-  have hmap : Set.MapsTo (fun x => x / 2) (BadDrop_k0 i d 1 : Set Nat) (BadDrop_k0 (i - 1) d 0 : Set Nat) := by
+  have hmap : Set.MapsTo (fun x => x / 2) (BadDrop_k0 i d g 1 : Set Nat) (BadDrop_k0 (i - 1) d g 0 : Set Nat) := by
     intro x hx
     have hmem := Finset.mem_filter.mp (Finset.mem_coe.mp hx)
     have hbad := Finset.mem_filter.mp hmem.1
@@ -11882,7 +12064,7 @@ private theorem badDrop_k0_one_reduce (i d : Nat) (hi1 : 1 ≤ i) :
     have h2dvd : 2 ∣ x := by simpa using hmem.2.1
     have h2mod : x % 2 = 0 := Nat.dvd_iff_mod_eq_zero.mp h2dvd
     have hxge2 : 2 ≤ x := Nat.le_of_dvd hx0 h2dvd
-    have hodd : (x / 2) % 2 = 1 := by simpa using hmem.2.2
+    have hodd : (x / 2) % 2 = 1 := by simpa using hmem.2.2.1
     have hstep1 : SkywalkNat.step (SkywalkNat.init x ECDSAAdd.p) = SkywalkNat.init (x / 2) ECDSAAdd.p := by
       unfold SkywalkNat.step SkywalkNat.init; dsimp only; rw [if_neg (by omega), if_pos (by omega)]
     have hiter : SkywalkNat.step^[i - 1] (SkywalkNat.init (x / 2) ECDSAAdd.p) =
@@ -11890,15 +12072,20 @@ private theorem badDrop_k0_one_reduce (i d : Nat) (hi1 : 1 ≤ i) :
       rw [← hstep1, ← Function.iterate_succ_apply, Nat.succ_eq_add_one, Nat.sub_add_cancel hi1]
     rw [Finset.mem_coe]; dsimp only
     exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ioo.mpr ⟨by omega, by omega⟩, by rw [hiter]; exact hbad.2⟩,
-      by simp, by simpa using hodd⟩
+      by simp, by simpa using hodd, by
+        have hs := hmem.2.2.2
+        have hit : SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p) =
+            SkywalkNat.step^[i - 1 - g] (SkywalkNat.init (x / 2) ECDSAAdd.p) := by
+          rw [← hstep1, ← Function.iterate_succ_apply, Nat.succ_eq_add_one, show i - 1 - g + 1 = i - g by omega]
+        rw [← hit]; exact hs⟩
   exact Finset.card_le_card_of_injOn (fun x => x / 2) hmap hinj
 
-private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 * k0 ≤ i) (hd : d ≤ 255) :
-    ((BadDrop_k0 i d k0).card : ℝ) ≤
+private theorem badDrop_k0_pos_bound (i d k0 t g : Nat) (hk0 : 2 ≤ k0) (h2k : 2 * k0 + g ≤ i) (hd : d ≤ 255) :
+    ((BadDrop_k0 i d g k0).card : ℝ) ≤
       (2 : ℝ) ^ 256 * ((4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 *
-        phiF3 1 1 * rhoF3 ^ (i - 2 * k0)) +
+        phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * (2 / (2 : ℝ) ^ k0) * (5 / 2 + 3 * (i : ℝ) / 4))) := by
-  set Sk := BadDrop_k0 i d k0
+  set Sk := BadDrop_k0 i d g k0
   set m : Nat := i - 2 * k0
   let pref : List StepKind := List.replicate k0 .E ++ [.O1]
   let g1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[k0 + 1] (SkywalkNat.init x ECDSAAdd.p)) (k0 - 1)
@@ -11941,8 +12128,8 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
     have hmem := Finset.mem_filter.mp hx
     have hxD := hmem.1
     obtain ⟨hx0, hxp⟩ := Finset.mem_Ioo.mp (Finset.mem_filter.mp hxD).1
-    obtain ⟨_, _, htr1, _⟩ := leading_E_steps x k0 hmem.2.1 hmem.2.2 hxp
-    obtain ⟨hEO, _, _, hnat_lt, _⟩ := forced_eo0_phase x k0 (by omega) hmem.2.1 hmem.2.2 hxp
+    obtain ⟨_, _, htr1, _⟩ := leading_E_steps x k0 hmem.2.1 hmem.2.2.1 hxp
+    obtain ⟨hEO, _, _, hnat_lt, _⟩ := forced_eo0_phase x k0 (by omega) hmem.2.1 hmem.2.2.1 hxp
     have hu_i := badDrop_alive i d hd hxD
     have htr_2k : traceKinds (SkywalkNat.init x ECDSAAdd.p) (2 * k0) = pref ++ g1 x := by
       have h1 := traceKinds_add (SkywalkNat.init x ECDSAAdd.p) (k0 + 1) (k0 - 1)
@@ -12024,7 +12211,7 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
     exact ⟨hmin, by exact_mod_cast hprodR⟩
   -- Bound D1
   have hD1 : (D1.card : ℝ) ≤ (2 : ℝ) ^ 256 *
-      ((4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ m) := by
+      ((4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (m - g) / (2 : ℝ) ^ g) := by
     have hfib := card_le_list_sum_fiber D1 pairList (fun x => (g1 x, g2 x))
       (fun x hx => hpair_mem x (Finset.mem_filter.mp hx).1)
     set fac2 : ℝ := 1 + 1 / (2 : ℝ) ^ t
@@ -12032,7 +12219,8 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
     have hper : ∀ p12 ∈ pairList,
         ((D1.filter (fun x => (g1 x, g2 x) = p12)).card : ℝ) ≤
           ((2 : ℝ) ^ 256 * (4 * fac2 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0)) *
-            ((1 / ((runF (2, 1) p12.1).2 : ℝ)) * phiF3 (runF (1, 1) p12.2).1 (runF (1, 1) p12.2).2) := by
+            ((1 / ((runF (2, 1) p12.1).2 : ℝ)) *
+              (if eSuf g p12.2 then phiF3 (runF (1, 1) p12.2).1 (runF (1, 1) p12.2).2 else 0)) := by
       rintro ⟨γ1, γ2⟩ hp12
       set F := D1.filter (fun x => (g1 x, g2 x) = (γ1, γ2))
       have hpos' := runF_pos γ2 (by omega : 0 < 1) (by omega : 0 < 1)
@@ -12052,6 +12240,10 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
         have hc1_0 : c1Pred x0 := (Finset.mem_filter.mp hx0D1).2
         have hp0 := (Finset.mem_filter.mp hx0).2
         obtain ⟨hmin, hprod⟩ := hgeom γ1 hγ1_mem γ2 hγ2_mem x0 hx0Sk (Prod.mk.inj hp0).1 (Prod.mk.inj hp0).2
+        have hsE : eSuf g γ2 := by
+          rw [← (Prod.mk.inj hp0).2]
+          exact eSuf_of_sufE x0 i g (2 * k0) (by omega) (Finset.mem_filter.mp hx0Sk).2.2.2
+        rw [if_pos hsE]
         have hM_le : 2 ^ t * (2 ^ k0 * (runF (2, 1) γ1).2 * (runF (1, 1) γ2).1 * (runF (1, 1) γ2).2) ≤ 2 * ECDSAAdd.p := by
           dsimp only [c1Pred] at hc1_0; rwa [(Prod.mk.inj hp0).1, (Prod.mk.inj hp0).2] at hc1_0
         have hcF := forward_opt2_fiber_card F k0 m (by omega) γ1 γ2 hγ1_len (mem_pathsOf.mp hγ2_mem).1 hC1 hD1_lt
@@ -12088,20 +12280,22 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
           _ = ((2 : ℝ) ^ 256 * (4 * fac2 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0)) * ((1 / ((runF (2, 1) γ1).2 : ℝ)) * phiF3 (runF (1, 1) γ2).1 (runF (1, 1) γ2).2) := by
               rw [h4]; ring
       · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
-        have := phiF3_pos hC'_R hD'_R; positivity
+        have := phiF3_pos hC'_R hD'_R; split_ifs <;> positivity
     have h1 := hfib.trans (list_sum_map_le _ _ _ hper)
     rw [list_sum_mul_left] at h1; dsimp only [pairList] at h1; rw [list_sum_flatMap_real] at h1
     have hinner : ∀ γ1 ∈ pathsOf eo0Kinds (k0 - 1),
         (((pathsOf allKinds m).map (fun γ2 => (γ1, γ2))).map
-          (fun p12 => (1 / ((runF (2, 1) p12.1).2 : ℝ)) * phiF3 (runF (1, 1) p12.2).1 (runF (1, 1) p12.2).2)).sum ≤
-        (1 / ((runF (2, 1) γ1).2 : ℝ)) * (phiF3 1 1 * rhoF3 ^ m) := fun γ1 _ => by
+          (fun p12 => (1 / ((runF (2, 1) p12.1).2 : ℝ)) *
+            (if eSuf g p12.2 then phiF3 (runF (1, 1) p12.2).1 (runF (1, 1) p12.2).2 else 0))).sum ≤
+        (1 / ((runF (2, 1) γ1).2 : ℝ)) * (phiF3 1 1 * rhoF3 ^ (m - g) / (2 : ℝ) ^ g) := fun γ1 _ => by
       simp only [List.map_map, Function.comp_def]; rw [list_sum_mul_left]
       exact mul_le_mul_of_nonneg_left
-        (by simpa only [Nat.cast_one] using sum_pathsAll_F phiF3 rhoF3 (by unfold rhoF3; norm_num) (fun _ _ hC hD => phiF3_contract hC hD) m 1 1 (by omega) (by omega))
+        (by simpa only [Nat.cast_one] using sum_pathsAll_F_suffix phiF3 rhoF3 (by unfold rhoF3; norm_num)
+                (fun _ _ hC hD => phiF3_contract hC hD) (fun _ _ hC hD => phiF3_E_half hC hD) m g 1 1 (by omega) (by omega) (by omega))
         (by positivity)
     have h2 := list_sum_map_le _ _ _ hinner
-    have hpull : ((pathsOf eo0Kinds (k0 - 1)).map (fun γ1 => (1 / ((runF (2, 1) γ1).2 : ℝ)) * (phiF3 1 1 * rhoF3 ^ m))).sum =
-        (phiF3 1 1 * rhoF3 ^ m) * ((pathsOf eo0Kinds (k0 - 1)).map (fun γ1 => 1 / ((runF (2, 1) γ1).2 : ℝ))).sum := by
+    have hpull : ((pathsOf eo0Kinds (k0 - 1)).map (fun γ1 => (1 / ((runF (2, 1) γ1).2 : ℝ)) * (phiF3 1 1 * rhoF3 ^ (m - g) / (2 : ℝ) ^ g))).sum =
+        (phiF3 1 1 * rhoF3 ^ (m - g) / (2 : ℝ) ^ g) * ((pathsOf eo0Kinds (k0 - 1)).map (fun γ1 => 1 / ((runF (2, 1) γ1).2 : ℝ))).sum := by
       rw [← list_sum_mul_left]; apply congrArg List.sum; apply List.map_congr_left; intro _ _; ring
     rw [hpull, eo0_sum_eq (k0 - 1) (fun d0 => (1 : ℝ) / (d0 : ℝ))] at h2
     refine (h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))).trans_eq ?_
@@ -12215,22 +12409,25 @@ private theorem badDrop_k0_pos_bound (i d k0 t : Nat) (hk0 : 2 ≤ k0) (h2k : 2 
       rw [h4, h2k]; field_simp; ring
   exact hsplit.trans (add_le_add hD1 hD2)
 
-theorem badDrop_step_bound_w11 (i d t : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255) (pick : Nat → Bool) :
-    ((BadDrop i d).card : ℝ) ≤ (2 : ℝ) ^ 256 * (
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1) +
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2) +
+theorem badDrop_step_bound_w11 (i d t g : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255)
+    (hg : 2 * min d (i / 2) + g ≤ i) (hg2 : g + 2 ≤ i) (pick : Nat → Bool) :
+    ((BadDropE i d g).card : ℝ) ≤ (2 : ℝ) ^ 256 * (
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
       (∑ k0 ∈ Finset.Icc 2 (min d (i / 2)),
         if pick k0 then
-          (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0)
+          (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g
         else 1 / (2 : ℝ) ^ k0) +
       (if d < i / 2 then 1 / (2 : ℝ) ^ (i - d) else 1 / (2 : ℝ) ^ (i / 2 + 1)) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) / (2 : ℝ) ^ 256 * (6 + 3 * (i : ℝ) / 2)))) := by
   set kmax := min d (i / 2)
   set Ktail := if d < i / 2 then i - d else i / 2 + 1
   set Stail := (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => 2 ^ Ktail ∣ x)
-  have hcov : BadDrop i d ⊆ BadDrop_k0 i d 0 ∪ BadDrop_k0 i d 1 ∪
-      (Finset.Icc 2 kmax).biUnion (fun k0 => BadDrop_k0 i d k0) ∪ Stail := by
-    intro x hx
+  have hcov : BadDropE i d g ⊆ BadDrop_k0 i d g 0 ∪ BadDrop_k0 i d g 1 ∪
+      (Finset.Icc 2 kmax).biUnion (fun k0 => BadDrop_k0 i d g k0) ∪ Stail := by
+    intro x hxE
+    have hx := (Finset.mem_filter.mp hxE).1
+    have hsufx := (Finset.mem_filter.mp hxE).2
     have hmem := Finset.mem_filter.mp hx
     obtain ⟨hx0, hxp⟩ := Finset.mem_Ioo.mp hmem.1
     by_cases ht : 2 ^ Ktail ∣ x
@@ -12252,7 +12449,7 @@ theorem badDrop_step_bound_w11 (i d t : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255) (p
           have : x / 2 ^ k0 = q := by rw [hq, Nat.mul_div_cancel_left _ (by positivity)]
           omega
         refine ⟨q / 2, ?_⟩; rw [hq, pow_succ, mul_assoc]; congr 1; omega
-      have hmk : x ∈ BadDrop_k0 i d k0 := Finset.mem_filter.mpr ⟨hx, hdiv, hodd⟩
+      have hmk : x ∈ BadDrop_k0 i d g k0 := Finset.mem_filter.mpr ⟨hx, hdiv, hodd, hsufx⟩
       by_cases h0 : k0 = 0
       · rw [h0] at hmk; exact Finset.mem_union_left _ (Finset.mem_union_left _ hmk)
       · by_cases h1 : k0 = 1
@@ -12308,23 +12505,23 @@ theorem badDrop_step_bound_w11 (i d t : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255) (p
                 omega
             · dsimp [Ktail] at hk0_lt; rw [if_neg hdi] at hk0_lt; omega
           exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨k0, Finset.mem_Icc.mpr ⟨by omega, hk0_le⟩, hmk⟩)
-  have hcard_split : ((BadDrop i d).card : ℝ) ≤
-      ((BadDrop_k0 i d 0).card : ℝ) + ((BadDrop_k0 i d 1).card : ℝ) +
-      (∑ k0 ∈ Finset.Icc 2 kmax, ((BadDrop_k0 i d k0).card : ℝ)) + (Stail.card : ℝ) := by
+  have hcard_split : ((BadDropE i d g).card : ℝ) ≤
+      ((BadDrop_k0 i d g 0).card : ℝ) + ((BadDrop_k0 i d g 1).card : ℝ) +
+      (∑ k0 ∈ Finset.Icc 2 kmax, ((BadDrop_k0 i d g k0).card : ℝ)) + (Stail.card : ℝ) := by
     have h1 := (Finset.card_le_card hcov).trans (Finset.card_union_le _ _)
-    have h2 := Finset.card_union_le (BadDrop_k0 i d 0 ∪ BadDrop_k0 i d 1) ((Finset.Icc 2 kmax).biUnion (fun k0 => BadDrop_k0 i d k0))
-    have h3 := Finset.card_union_le (BadDrop_k0 i d 0) (BadDrop_k0 i d 1)
-    have h4 := Finset.card_biUnion_le (s := Finset.Icc 2 kmax) (t := fun k0 => BadDrop_k0 i d k0)
-    have hnat : (BadDrop i d).card ≤ (BadDrop_k0 i d 0).card + (BadDrop_k0 i d 1).card +
-        (∑ k0 ∈ Finset.Icc 2 kmax, (BadDrop_k0 i d k0).card) + Stail.card := by omega
+    have h2 := Finset.card_union_le (BadDrop_k0 i d g 0 ∪ BadDrop_k0 i d g 1) ((Finset.Icc 2 kmax).biUnion (fun k0 => BadDrop_k0 i d g k0))
+    have h3 := Finset.card_union_le (BadDrop_k0 i d g 0) (BadDrop_k0 i d g 1)
+    have h4 := Finset.card_biUnion_le (s := Finset.Icc 2 kmax) (t := fun k0 => BadDrop_k0 i d g k0)
+    have hnat : (BadDropE i d g).card ≤ (BadDrop_k0 i d g 0).card + (BadDrop_k0 i d g 1).card +
+        (∑ k0 ∈ Finset.Icc 2 kmax, (BadDrop_k0 i d g k0).card) + Stail.card := by omega
     exact_mod_cast hnat
-  have h0 := badDrop_k0_zero_bound i d t (by omega) hd
-  have h1 : ((BadDrop_k0 i d 1).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2)) +
+  have h0 := badDrop_k0_zero_bound i d t g (by omega) hd (by omega)
+  have h1 : ((BadDrop_k0 i d g 1).card : ℝ) ≤
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * (7 / 4 + 3 * (i : ℝ) / 8))) := by
-    have hr : ((BadDrop_k0 i d 1).card : ℝ) ≤ ((BadDrop_k0 (i - 1) d 0).card : ℝ) := by exact_mod_cast badDrop_k0_one_reduce i d (by omega)
-    have hb := badDrop_k0_zero_bound (i - 1) d t (by omega) hd
-    rw [show i - 1 - 1 = i - 2 by omega] at hb
+    have hr : ((BadDrop_k0 i d g 1).card : ℝ) ≤ ((BadDrop_k0 (i - 1) d g 0).card : ℝ) := by exact_mod_cast badDrop_k0_one_reduce i d g (by omega) (by omega)
+    have hb := badDrop_k0_zero_bound (i - 1) d t g (by omega) hd (by omega)
+    rw [show i - 1 - 1 - g = i - 2 - g by omega] at hb
     refine (hr.trans hb).trans (add_le_add ?_ ?_)
     · exact le_rfl
     · split_ifs with h1 h2
@@ -12335,9 +12532,9 @@ theorem badDrop_step_bound_w11 (i d t : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255) (p
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         apply mul_le_mul_of_nonneg_left _ (by positivity); linarith
   have hpos_k : ∀ k0 ∈ Finset.Icc 2 kmax,
-      ((BadDrop_k0 i d k0).card : ℝ) ≤
+      ((BadDrop_k0 i d g k0).card : ℝ) ≤
         (2 : ℝ) ^ 256 * (if pick k0 then
-            (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0)
+            (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g
           else 1 / (2 : ℝ) ^ k0) +
         (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * (2 / (2 : ℝ) ^ k0) * (5 / 2 + 3 * (i : ℝ) / 4))) := by
     intro k0 hk0
@@ -12345,12 +12542,12 @@ theorem badDrop_step_bound_w11 (i d t : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255) (p
     have hle : k0 ≤ kmax := (Finset.mem_Icc.mp hk0).2
     cases hp : pick k0 with
     | true =>
-      simpa only [↓reduceIte] using badDrop_k0_pos_bound i d k0 t h2le (by omega) hd
+      simpa only [↓reduceIte] using badDrop_k0_pos_bound i d k0 t g h2le (by omega) hd
     | false =>
       simp only [Bool.false_eq_true, ↓reduceIte]
-      have hsub : BadDrop_k0 i d k0 ⊆ (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => 2 ^ k0 ∣ x) := fun x hx =>
+      have hsub : BadDrop_k0 i d g k0 ⊆ (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => 2 ^ k0 ∣ x) := fun x hx =>
         Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1, (Finset.mem_filter.mp hx).2.1⟩
-      have hc : ((BadDrop_k0 i d k0).card : ℝ) ≤ (2 : ℝ) ^ 256 * (1 / (2 : ℝ) ^ k0) :=
+      have hc : ((BadDrop_k0 i d g k0).card : ℝ) ≤ (2 : ℝ) ^ 256 * (1 / (2 : ℝ) ^ k0) :=
         ((Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (tail_k0_ge k0)).trans_eq (by ring)
       have hnn : 0 ≤ (if i + d + t ≤ 255 then (0 : ℝ) else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * (2 / (2 : ℝ) ^ k0) * (5 / 2 + 3 * (i : ℝ) / 4))) := by
         split_ifs <;> positivity
@@ -12975,21 +13172,49 @@ def d_dropBase : DyadicHi := ⟨2281011434, -26⟩
 def dropT (i d : Nat) : Nat :=
   if i + d ≤ 255 then min 20 (255 - (i + d)) else min 20 ((262 - d - (2 * i) / 3 - 9) / 2)
 
-def evalBadDropStepT (i d t : Nat) : DyadicHi :=
+def evalBadDropStepT (i d t g : Nat) : DyadicHi :=
   let c : DyadicHi := d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩
-  let d1 := (c.mul (d_rhoF3.pow (i - 2))).shift (d : Int)
+  let d1 := (c.mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))
   let d1_tail := DyadicHi.one.shift (-(if d < i / 2 then ((i - d : Nat) : Int) else ((i / 2 + 1 : Nat) : Int)))
   let d2 := if i + d + t ≤ 255 then DyadicHi.zero else (DyadicHi.ofNat (12 + 3 * i)).shift ((2 * d : Int) - 257 + (t : Int))
   (d1.add d1_tail).add d2
 
-def evalBadDropStep (i d : Nat) : DyadicHi := evalBadDropStepT i d (dropT i d)
+/-- `j` is a drop index checked by `GoodStack`. -/
+def dropChecked (S : Nat) (pw : Nat → Nat) (j : Nat) : Prop :=
+  1 ≤ j ∧ j < S ∧ pw j < (if j = 0 then 258 else pw (j - 1)) ∧ pw j < S - j + 1
+
+/-- The previous checked drop `i - g` has width `pw i + 1`, so a first violation at `i` forces `g` `E` steps. -/
+def gapOK (S : Nat) (pw : Nat → Nat) (i d g : Nat) : Prop :=
+  g + 2 ≤ i ∧ 1 ≤ d ∧ 2 * min d (i / 2) + g ≤ i ∧ pw (i - g) = pw i + 1 ∧ dropChecked S pw (i - g)
+
+def gapOKb (S : Nat) (pw : Nat → Nat) (i d g : Nat) : Bool :=
+  decide (g + 2 ≤ i ∧ 1 ≤ d ∧ 2 * min d (i / 2) + g ≤ i ∧ pw (i - g) = pw i + 1 ∧
+    (1 ≤ i - g ∧ i - g < S ∧ pw (i - g) < (if i - g = 0 then 258 else pw (i - g - 1)) ∧ pw (i - g) < S - (i - g) + 1))
+
+theorem gapOKb_spec {S : Nat} {pw : Nat → Nat} {i d g : Nat} (h : gapOKb S pw i d g = true) : gapOK S pw i d g := by
+  unfold gapOKb at h; unfold gapOK dropChecked; simpa using h
+
+def dropGap (S : Nat) (pw : Nat → Nat) (i d : Nat) : Nat :=
+  if gapOKb S pw i d 1 then 1 else if gapOKb S pw i d 2 then 2 else if gapOKb S pw i d 3 then 3 else 0
+
+theorem dropGap_spec (S : Nat) (pw : Nat → Nat) (i d : Nat) :
+    dropGap S pw i d = 0 ∨ (1 ≤ dropGap S pw i d ∧ gapOK S pw i d (dropGap S pw i d)) := by
+  unfold dropGap
+  split_ifs with h1 h2 h3
+  · exact Or.inr ⟨le_rfl, gapOKb_spec h1⟩
+  · exact Or.inr ⟨by norm_num, gapOKb_spec h2⟩
+  · exact Or.inr ⟨by norm_num, gapOKb_spec h3⟩
+  · exact Or.inl rfl
+
+def evalBadDropStep (S : Nat) (pw : Nat → Nat) (i d : Nat) : DyadicHi :=
+  evalBadDropStepT i d (dropT i d) (dropGap S pw i d)
 
 def evalBadDropRange (S : Nat) (pw : Nat → Nat) : Nat → DyadicHi
   | 0 => DyadicHi.zero
   | n + 1 =>
     let acc := evalBadDropRange S pw n
     if 1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1 then
-      acc.add (evalBadDropStep n (257 - pw n))
+      acc.add (evalBadDropStep S pw n (257 - pw n))
     else acc
 
 def evalEnvTotal (S : Nat) (pw : Nat → Nat) (plan : List BadSEntry) : DyadicHi :=
@@ -13277,43 +13502,44 @@ private theorem sum_H_odd_drop_le (kmax : Nat) :
   rw [hH4] at htail
   linarith
 
-private theorem evalBadDropStepT_sound (i d t : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255) :
-    ((BadDrop i d).card : ℝ) ≤ (evalBadDropStepT i d t).toReal * (2 : ℝ) ^ 256 := by
-  have hb := badDrop_step_bound_w11 i d t hi2 hd (fun _ => true)
+private theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255)
+    (hg : 2 * min d (i / 2) + g ≤ i) (hg2 : g + 2 ≤ i) :
+    ((BadDropE i d g).card : ℝ) ≤ (evalBadDropStepT i d t g).toReal * (2 : ℝ) ^ 256 := by
+  have hb := badDrop_step_bound_w11 i d t g hi2 hd hg hg2 (fun _ => true)
   simp only [↓reduceIte] at hb
   have hrF3 : rhoF3 ≤ d_rhoF3.toReal := by unfold rhoF3 d_rhoF3 DyadicHi.toReal; norm_num
   have hrF3_nn : 0 ≤ rhoF3 := by unfold rhoF3; norm_num
   have hrF3_ne : rhoF3 ≠ 0 := by unfold rhoF3; norm_num
   have hpos_le : (∑ k0 ∈ Finset.Icc 2 (min d (i / 2)),
-      (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0)) ≤
-      (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ i := by
+      (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g) ≤
+      (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g := by
     have hfactor : ∀ k0 ∈ Finset.Icc 2 (min d (i / 2)),
-        (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0) =
-        ((4 * (1 + 1 / (2 : ℝ) ^ t)) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ i) *
+        (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g =
+        ((4 * (1 + 1 / (2 : ℝ) ^ t)) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g) *
           (H_odd k0 / (4 * rhoF3 ^ 2) ^ k0) := by
       intro k0 hk0
-      have h2k : 2 * k0 ≤ i := by have := (Finset.mem_Icc.mp hk0).2; omega
-      have hpow_i : rhoF3 ^ i = rhoF3 ^ (i - 2 * k0) * (rhoF3 ^ 2) ^ k0 := by
-        rw [← pow_mul, ← pow_add, Nat.sub_add_cancel h2k]
+      have h2k : 2 * k0 + g ≤ i := by have := (Finset.mem_Icc.mp hk0).2; omega
+      have hpow_i : rhoF3 ^ (i - g) = rhoF3 ^ (i - 2 * k0 - g) * (rhoF3 ^ 2) ^ k0 := by
+        rw [← pow_mul, ← pow_add, show i - 2 * k0 - g + 2 * k0 = i - g by omega]
       have hmul_pow : (4 * rhoF3 ^ 2) ^ k0 = (4 : ℝ) ^ k0 * (rhoF3 ^ 2) ^ k0 := mul_pow 4 (rhoF3 ^ 2) k0
       have hne4 : (4 : ℝ) ^ k0 ≠ 0 := by positivity
       have hner : (rhoF3 ^ 2) ^ k0 ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hrF3_ne)
       rw [hpow_i, hmul_pow]
       field_simp [hne4, hner]
     rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum]
-    have hnn : 0 ≤ (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ i := by
+    have hnn : 0 ≤ (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g := by
       have hf := (phiF3_pos (C := 1) (D := 1) (by norm_num) (by norm_num)).le
       positivity
     exact (mul_le_mul_of_nonneg_left (sum_H_odd_drop_le (min d (i / 2))) hnn).trans_eq (by ring)
   have hd1_comb :
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1) +
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2) +
-      (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ i ≤
-      (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2))).shift (d : Int)).toReal := by
-    have hr1 : rhoF3 ^ (i - 1) = rhoF3 * rhoF3 ^ (i - 2) := by
-      rw [← pow_succ', show i - 2 + 1 = i - 1 by omega]
-    have hr2 : rhoF3 ^ i = rhoF3 ^ 2 * rhoF3 ^ (i - 2) := by
-      rw [← pow_add, show 2 + (i - 2) = i by omega]
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+      (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g ≤
+      (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))).toReal := by
+    have hr1 : rhoF3 ^ (i - 1 - g) = rhoF3 * rhoF3 ^ (i - 2 - g) := by
+      rw [← pow_succ', show i - 2 - g + 1 = i - 1 - g by omega]
+    have hr2 : rhoF3 ^ (i - g) = rhoF3 ^ 2 * rhoF3 ^ (i - 2 - g) := by
+      rw [← pow_add, show 2 + (i - 2 - g) = i - g by omega]
     have hbase : phiF3 2 1 * (1 + rhoF3) + 4 * (2037 / 1000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2 ≤ d_dropBase.toReal := by
       have hf1 := phiF3_11_le
       have hf2 := phiF3_21_le
@@ -13330,15 +13556,15 @@ private theorem evalBadDropStepT_sound (i d t : Nat) (hi2 : 2 ≤ i) (hi_lt : i 
         _ ≤ d_dropBase.toReal * (1 + 1 / (2 : ℝ) ^ t) := mul_le_mul_of_nonneg_right hbase hXnn
         _ = d_dropBase.toReal * (⟨2 ^ t + 1, -(t : Int)⟩ : DyadicHi).toReal := by rw [← hX]
         _ ≤ _ := DyadicHi.mul_sound _ _
-    have hp := (pow_le_pow_left₀ hrF3_nn hrF3 (i - 2)).trans (DyadicHi.pow_sound _ (i - 2) (by omega))
+    have hp := (pow_le_pow_left₀ hrF3_nn hrF3 (i - 2 - g)).trans (DyadicHi.pow_sound _ (i - 2 - g) (by omega))
     have hmul := (mul_le_mul hc_le hp (pow_nonneg hrF3_nn _) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
-    have hrew : (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1) +
-        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2) +
-        (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ i =
+    have hrew : (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
+        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+        (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g =
         (((1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) +
           (4 * (1 + 1 / (2 : ℝ) ^ t)) * (2037 / 1000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2) *
-          rhoF3 ^ (i - 2)) * (2 : ℝ) ^ (d : Int) := by
-      rw [hr1, hr2, zpow_natCast]; ring
+          rhoF3 ^ (i - 2 - g)) * (2 : ℝ) ^ ((d : Int) - (g : Int)) := by
+      rw [hr1, hr2, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast]; ring
     rw [hrew]; exact (mul_le_mul_of_nonneg_right hmul (by positivity)).trans (DyadicHi.shift_sound _ _)
   have htail : (if d < i / 2 then 1 / (2 : ℝ) ^ (i - d) else 1 / (2 : ℝ) ^ (i / 2 + 1)) ≤
       (DyadicHi.one.shift (-(if d < i / 2 then ((i - d : Nat) : Int) else ((i / 2 + 1 : Nat) : Int)))).toReal := by
@@ -13358,19 +13584,25 @@ private theorem evalBadDropStepT_sound (i d t : Nat) (hi2 : 2 ≤ i) (hi_lt : i 
         push_cast; ring
       rw [hrew]; exact (mul_le_mul_of_nonneg_right hn (by positivity)).trans (DyadicHi.shift_sound _ _)
   have hd1_le :
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1) +
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2) +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
       (∑ k0 ∈ Finset.Icc 2 (min d (i / 2)),
-        (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0)) ≤
-      (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2))).shift (d : Int)).toReal := by
+        (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g) ≤
+      (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))).toReal := by
     linarith
-  have hsum : _ ≤ (evalBadDropStepT i d t).toReal :=
+  have hsum : _ ≤ (evalBadDropStepT i d t g).toReal :=
     (add_le_add ((add_le_add hd1_le htail).trans (DyadicHi.add_sound _ _)) hd2).trans (DyadicHi.add_sound _ _)
   exact hb.trans ((mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (mul_comm _ _))
 
-private theorem evalBadDropStep_sound (i d : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255) :
-    ((BadDrop i d).card : ℝ) ≤ (evalBadDropStep i d).toReal * (2 : ℝ) ^ 256 :=
-  evalBadDropStepT_sound i d (dropT i d) hi2 hi_lt hd
+private theorem evalBadDropStep_sound (S : Nat) (pw : Nat → Nat) (i d : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096)
+    (hd : d ≤ 255) :
+    ((BadDropE i d (dropGap S pw i d)).card : ℝ) ≤ (evalBadDropStep S pw i d).toReal * (2 : ℝ) ^ 256 := by
+  have hspec := dropGap_spec S pw i d
+  have hg : 2 * min d (i / 2) + dropGap S pw i d ≤ i ∧ dropGap S pw i d + 2 ≤ i := by
+    rcases hspec with h0 | h
+    · rw [h0]; omega
+    · exact ⟨h.2.2.2.1, h.2.1⟩
+  exact evalBadDropStepT_sound i d (dropT i d) (dropGap S pw i d) hi2 hi_lt hd hg.1 hg.2
 
 def BadStack (E : LocalKernel.EnvSchedule) : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ LocalKernel.GoodStack E x)
@@ -13390,7 +13622,7 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
   let SbadS := (Finset.range K).biUnion (fun k0 => BadS_k0 S k0)
   let dropIdx := (Finset.range S).filter (fun i =>
     1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)
-  let Senv := dropIdx.biUnion (fun i => BadDrop i (257 - pw i))
+  let Senv := dropIdx.biUnion (fun i => BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i)))
   have hcov : BadStack E ⊆ SbadS ∪ Stail ∪ Senv := by
     intro x hx
     have hxI := (Finset.mem_filter.mp hx).1
@@ -13404,16 +13636,38 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
             (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (E.postW i - 1) :=
           fun hall => hng ⟨hS_eq.symm ▸ hterm, hall⟩
         push_neg at hne
-        obtain ⟨i, hi1, hi2, hdrop, hramp, hge⟩ := hne
-        rw [hS_eq] at hi2 hramp
-        have hpre_eq : E.preW i = if i = 0 then 258 else pw (i - 1) := by
+        have hpre_eq : ∀ j, E.preW j = if j = 0 then 258 else pw (j - 1) := fun j => by
           simp [LocalKernel.EnvSchedule.preW, LocalKernel.EnvSchedule.stageW, hpw_eq]
-        rw [hpw_eq, hpre_eq] at hdrop
-        rw [hpw_eq] at hramp hge
+        let viol : Nat → Prop := fun i => 1 ≤ i ∧ i < S ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1 ∧
+          2 ^ (pw i - 1) ≤ (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
+            (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v
+        have hex : ∃ i, viol i := by
+          obtain ⟨i, hi1, hi2, hdrop, hramp, hge⟩ := hne
+          rw [hS_eq] at hi2 hramp; rw [hpw_eq, hpre_eq] at hdrop; rw [hpw_eq] at hramp hge
+          exact ⟨i, hi1, hi2, hdrop, hramp, hge⟩
+        obtain ⟨hi1, hi2, hdrop, hramp, hge⟩ := Nat.find_spec hex
+        have hmin := fun j (hj : j < Nat.find hex) => Nat.find_min hex hj
+        set i := Nat.find hex
         have hok := hdrops_ok i hi1 hi2 hdrop hramp
         refine Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi2, hi1, hdrop, hramp⟩,
-          Finset.mem_filter.mpr ⟨hxI, ?_⟩⟩
-        rwa [show 256 - (257 - pw i) = pw i - 1 by omega]
+          Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hxI, ?_⟩, ?_⟩⟩
+        · rwa [show 256 - (257 - pw i) = pw i - 1 by omega]
+        · rcases dropGap_spec S pw i (257 - pw i) with h0 | hspec
+          · rw [h0]; rfl
+          · set g := dropGap S pw i (257 - pw i)
+            obtain ⟨hg1, hg2, _, _, hpwg, hchk⟩ := hspec
+            have hnv := hmin (i - g) (by omega)
+            have hlt : (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).u +
+                (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (pw i) := by
+              by_contra hcon; push_neg at hcon
+              exact hnv ⟨hchk.1, hchk.2.1, hchk.2.2.1, hchk.2.2.2, by rw [hpwg]; simpa using hcon⟩
+            rcases allE_or_halves x (i - g) g with hE | hH
+            · exact hE
+            · exfalso
+              rw [show i - g + g = i by omega] at hH
+              have h2p : 2 * 2 ^ (pw i - 1) = 2 ^ (pw i) := by
+                rw [← pow_succ']; congr 1; omega
+              omega
       · apply Finset.mem_union_left; apply Finset.mem_union_left
         have hbad : x ∈ BadS S := Finset.mem_filter.mpr ⟨hxI, hterm⟩
         have hKpos : 1 ≤ K := by
@@ -13436,13 +13690,13 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
         exact Finset.mem_biUnion.mpr ⟨k0, Finset.mem_range.mpr hk0_lt, Finset.mem_filter.mpr ⟨hbad, hdiv, hodd⟩⟩
   have hcard_split : ((BadStack E).card : ℝ) ≤
       ((∑ k0 ∈ Finset.range K, ((BadS_k0 S k0).card : ℝ)) + (Stail.card : ℝ)) +
-      (∑ i ∈ dropIdx, ((BadDrop i (257 - pw i)).card : ℝ)) := by
+      (∑ i ∈ dropIdx, ((BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i))).card : ℝ)) := by
     have h1 := (Finset.card_le_card hcov).trans (Finset.card_union_le _ _)
     have h2 := Finset.card_union_le SbadS Stail
     have h3 := Finset.card_biUnion_le (s := Finset.range K) (t := fun k0 => BadS_k0 S k0)
-    have h4 := Finset.card_biUnion_le (s := dropIdx) (t := fun i => BadDrop i (257 - pw i))
+    have h4 := Finset.card_biUnion_le (s := dropIdx) (t := fun i => BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i)))
     have hnat : (BadStack E).card ≤ (∑ k0 ∈ Finset.range K, (BadS_k0 S k0).card) + Stail.card +
-        ∑ i ∈ dropIdx, (BadDrop i (257 - pw i)).card := by dsimp only [SbadS, Senv] at h1 h2; omega
+        ∑ i ∈ dropIdx, (BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i))).card := by dsimp only [SbadS, Senv] at h1 h2; omega
     exact_mod_cast hnat
   -- Bound BadS + Stail via `evalPlanAux`
   have hplan_bound : ∀ (l : List BadSEntry) (k0 : Nat), validPlanAux S k0 l = true →
@@ -13482,7 +13736,7 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
   have hdrop_bound : ∀ n ≤ S,
       (∑ i ∈ (Finset.range n).filter (fun i =>
         1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1),
-        ((BadDrop i (257 - pw i)).card : ℝ)) ≤
+        ((BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i))).card : ℝ)) ≤
       (evalBadDropRange S pw n).toReal * (2 : ℝ) ^ 256 := by
     intro n hn; induction n with
     | zero => simp [evalBadDropRange, DyadicHi.toReal_zero]
@@ -13493,15 +13747,15 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
       · have h2 : 1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1 := ⟨h1.1, by omega, h1.2.1, h1.2.2⟩
         rw [if_pos h1, if_pos h2, Finset.sum_insert (by simp)]
         have hok := hdrops_ok n h1.1 (by omega) h1.2.1 h1.2.2
-        have hstep := evalBadDropStep_sound n (257 - pw n) hok.1 (by omega) (by omega)
+        have hstep := evalBadDropStep_sound S pw n (257 - pw n) hok.1 (by omega) (by omega)
         have hadd := add_le_add hih hstep
         rw [← add_mul] at hadd
-        have hdy := mul_le_mul_of_nonneg_right (DyadicHi.add_sound (evalBadDropRange S pw n) (evalBadDropStep n (257 - pw n))) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
+        have hdy := mul_le_mul_of_nonneg_right (DyadicHi.add_sound (evalBadDropRange S pw n) (evalBadDropStep S pw n (257 - pw n))) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
         linarith
       · have h2 : ¬ (1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1) := fun h => h1 ⟨h.1, h.2.2.1, h.2.2.2⟩
         rw [if_neg h1, if_neg h2]
         exact hih
-  have hSenv_le : (∑ i ∈ dropIdx, ((BadDrop i (257 - pw i)).card : ℝ)) ≤
+  have hSenv_le : (∑ i ∈ dropIdx, ((BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i))).card : ℝ)) ≤
       (evalBadDropRange S pw S).toReal * (2 : ℝ) ^ 256 := hdrop_bound S (le_refl S)
   have htot := hcard_split.trans (add_le_add hbadS_le hSenv_le)
   rw [← add_mul] at htot
@@ -13799,8 +14053,8 @@ def plan510 : List BadSEntry := [
 
 
 theorem skywalk_badStack460_card :
-    ((BadStack LocalKernel.env460).card : ℝ) ≤ (1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env460 460 LocalKernel.env460PostW plan460 1655 (10 ^ 10)
+    ((BadStack LocalKernel.env460).card : ℝ) ≤ (1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env460 460 LocalKernel.env460PostW plan460 1687 (10 ^ 10)
     rfl rfl (by decide)
     (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env460PostW at *; split_ifs at hdrop <;> omega)
     (by decide +kernel) (by decide +kernel)
@@ -13808,12 +14062,12 @@ theorem skywalk_badStack460_card :
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack465_card :
-    ((BadStack LocalKernel.env465).card : ℝ) ≤ (1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 :=
+    ((BadStack LocalKernel.env465).card : ℝ) ≤ (1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 :=
   skywalk_badStack460_card
 
 theorem skywalk_badStack485_card :
-    ((BadStack LocalKernel.env485).card : ℝ) ≤ (975 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env485 485 LocalKernel.env485PostW plan485 975 (10 ^ 16)
+    ((BadStack LocalKernel.env485).card : ℝ) ≤ (662 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env485 485 LocalKernel.env485PostW plan485 662 (10 ^ 16)
     rfl rfl (by decide)
     (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env485PostW at *; split_ifs at hdrop <;> omega)
     (by decide +kernel) (by decide +kernel)
@@ -13821,8 +14075,8 @@ theorem skywalk_badStack485_card :
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack500_card :
-    ((BadStack LocalKernel.env500).card : ℝ) ≤ (957 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env500 500 LocalKernel.env500PostW plan500 957 (10 ^ 22)
+    ((BadStack LocalKernel.env500).card : ℝ) ≤ (939 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env500 500 LocalKernel.env500PostW plan500 939 (10 ^ 22)
     rfl rfl (by decide)
     (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env500PostW at *; split_ifs at hdrop <;> omega)
     (by decide +kernel) (by decide +kernel)
@@ -13830,8 +14084,8 @@ theorem skywalk_badStack500_card :
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack510_card :
-    ((BadStack LocalKernel.env510).card : ℝ) ≤ (265 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env510 510 LocalKernel.env510PostW plan510 265 (10 ^ 27)
+    ((BadStack LocalKernel.env510).card : ℝ) ≤ (243 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env510 510 LocalKernel.env510PostW plan510 243 (10 ^ 27)
     rfl rfl (by decide)
     (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env510PostW at *; split_ifs at hdrop <;> omega)
     (by decide +kernel) (by decide +kernel)
@@ -13884,10 +14138,10 @@ def Digit25.width (d : Digit25) : Nat := d.k + 1
 def Digit25.bank (d : Digit25) : List Wire := GenericW.bankW d.k
 
 def Digit25.tof : Digit25 → Nat
-  | .left18 j => if j.val = 10 then 2258137 else 2320431
-  | .left19 j => if j.val = 1 then 2270539 else 2357981
-  | .right17 j => if j.val < 10 then 1897918 else 1897918
-  | .right18 _ => 1980093
+  | .left18 j => if j.val = 10 then 2257817 else 2320431
+  | .left19 j => if j.val = 1 then 2271043 else 2357485
+  | .right17 j => if j.val < 10 then 1897158 else 1897158
+  | .right18 _ => 1979333
 
 def Digit25.isRight : Digit25 → Bool
   | .left18 _ | .left19 _ => false
@@ -16974,75 +17228,75 @@ private theorem goodX_env510 : ∀ X : ECDSAAdd.Fp, X ≠ 0 → LocalKernel.Good
 
 private theorem badMass_env460_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env460).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (1151 / 1000000 : ℝ) ^ 2 := by
+      (1162 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack460_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env460).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (4 + 4 * ((1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
+      (4 + 4 * ((1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
-      8 / (2 : ℝ) ^ 256 + 13240 / 10 ^ 10 := by
+  have h2 : (4 + 4 * ((1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
+      8 / (2 : ℝ) ^ 256 + 13496 / 10 ^ 10 := by
     have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
     field_simp [hp]; ring
-  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 13240 / 10 ^ 10 ≤ (1151 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 13496 / 10 ^ 10 ≤ (1162 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env465_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env465).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (1151 / 1000000 : ℝ) ^ 2 := by
+      (1162 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack465_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env465).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (4 + 4 * ((1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
+      (4 + 4 * ((1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((1655 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
-      8 / (2 : ℝ) ^ 256 + 13240 / 10 ^ 10 := by
+  have h2 : (4 + 4 * ((1687 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
+      8 / (2 : ℝ) ^ 256 + 13496 / 10 ^ 10 := by
     have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
     field_simp [hp]; ring
-  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 13240 / 10 ^ 10 ≤ (1151 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 13496 / 10 ^ 10 ≤ (1162 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env485_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env485).card : ℝ)) * (1 / (2 : ℝ) ^ 236) ≤
-      (640 / 1000000 : ℝ) ^ 2 := by
+      (527 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack485_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env485).card : ℝ)) * (1 / (2 : ℝ) ^ 236) ≤
-      (4 + 4 * ((975 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) :=
+      (4 + 4 * ((662 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((975 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) =
-      4 / (2 : ℝ) ^ 236 + 4 * (975 / 10 ^ 16) * (2 : ℝ) ^ 20 := by
+  have h2 : (4 + 4 * ((662 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) =
+      4 / (2 : ℝ) ^ 236 + 4 * (662 / 10 ^ 16) * (2 : ℝ) ^ 20 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 236 * (2 : ℝ) ^ 20 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 236 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 236 + 4 * (975 / 10 ^ 16) * (2 : ℝ) ^ 20 ≤ (640 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 236 + 4 * (662 / 10 ^ 16) * (2 : ℝ) ^ 20 ≤ (527 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env500_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env500).card : ℝ)) * (1 / (2 : ℝ) ^ 217) ≤
-      (459 / 1000000 : ℝ) ^ 2 := by
+      (455 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack500_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env500).card : ℝ)) * (1 / (2 : ℝ) ^ 217) ≤
-      (4 + 4 * ((957 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) :=
+      (4 + 4 * ((939 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((957 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) =
-      4 / (2 : ℝ) ^ 217 + 4 * (957 / 10 ^ 22) * (2 : ℝ) ^ 39 := by
+  have h2 : (4 + 4 * ((939 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) =
+      4 / (2 : ℝ) ^ 217 + 4 * (939 / 10 ^ 22) * (2 : ℝ) ^ 39 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 217 * (2 : ℝ) ^ 39 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 217 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 217 + 4 * (957 / 10 ^ 22) * (2 : ℝ) ^ 39 ≤ (459 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 217 + 4 * (939 / 10 ^ 22) * (2 : ℝ) ^ 39 ≤ (455 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env510_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env510).card : ℝ)) * (1 / (2 : ℝ) ^ 199) ≤
-      (391 / 1000000 : ℝ) ^ 2 := by
+      (375 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack510_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env510).card : ℝ)) * (1 / (2 : ℝ) ^ 199) ≤
-      (4 + 4 * ((265 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) :=
+      (4 + 4 * ((243 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((265 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) =
-      4 / (2 : ℝ) ^ 199 + 4 * (265 / 10 ^ 27) * (2 : ℝ) ^ 57 := by
+  have h2 : (4 + 4 * ((243 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) =
+      4 / (2 : ℝ) ^ 199 + 4 * (243 / 10 ^ 27) * (2 : ℝ) ^ 57 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 199 * (2 : ℝ) ^ 57 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 199 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 199 + 4 * (265 / 10 ^ 27) * (2 : ℝ) ^ 57 ≤ (391 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 199 + 4 * (243 / 10 ^ 27) * (2 : ℝ) ^ 57 ≤ (375 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem body_sqrt_maxBound_step (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
@@ -17159,7 +17413,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
     (hS : ∀ x ∈ S, PointSupported x.2) (hD : MaxBound (2 / (2 : ℝ) ^ 256) D)
     (hdom : ∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) :
     Real.sqrt ((S.map (fun x => (axisSqrtErr (rightApprox25 Q hQ hn) List.nil (fun _ _ => 0) x.2) ^ 2)).sum) ≤
-      2 * (10 * (1151 / 1000000 : ℝ) + 2 * (1151 / 1000000 : ℝ)) := by
+      2 * (10 * (1162 / 1000000 : ℝ) + 2 * (1162 / 1000000 : ℝ)) := by
   have hcons := list_sqrt_axisSqrtErr_cons (rightHeadApproxWin Q hQ hn)
     (rightTailDigits25.map (bodyApproxWin Q hQ hn)) (fun _ _ => 0) (S.map (fun x => (List.nil, x.2)))
   have hmap_lhs : ((S.map (fun x => ((List.nil : List Bool), x.2))).map (fun x =>
@@ -17171,7 +17425,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
         (Quantum.run (rightHeadApproxWin Q hQ hn).pre
           (Quantum.run ((rightHeadApproxWin Q hQ hn).model.physical.wires.reverse.map Gate.H) x.2))))).sum ≤
-      (1151 / 1000000 : ℝ) ^ 2 := by
+      (1162 / 1000000 : ℝ) ^ 2 := by
     rw [list_map_map_congr _ _ _ _ (fun _ => rfl)]
     have h1 : (S.map (fun x =>
         normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
@@ -17193,7 +17447,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
         (Quantum.run (rightHeadApproxWin Q hQ hn).pre
           (Quantum.run ((rightHeadApproxWin Q hQ hn).model.physical.wires.reverse.map Gate.H) x.2))))).sum) ≤
-      1151 / 1000000 :=
+      1162 / 1000000 :=
     (Real.sqrt_le_sqrt hbad1).trans_eq (Real.sqrt_sq (by norm_num))
   let S' : List (List Bool × State) := S.flatMap (fun x =>
     (fourierOutcomes 17).map (fun bits => (bits.reverse ++ List.nil, (rightHeadModel Q hQ hn).step List.nil bits x.2)))
@@ -17255,55 +17509,55 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       dsimp only [Digit25.goodPred, Digit25.k]; rw [if_neg hge]; rfl
     · rfl
   have htail_le : Real.sqrt ((S'.map (fun y => (axisSqrtErr (rightTailDigits25.map (bodyApproxWin Q hQ hn)) y.1 (fun _ _ => 0) y.2) ^ 2)).sum) ≤
-      2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + (2 * (1151 / 1000000 : ℝ) + 2 * (2 * (1151 / 1000000 : ℝ)))))))))) := by
+      2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + (2 * (1162 / 1000000 : ℝ) + 2 * (2 * (1162 / 1000000 : ℝ)))))))))) := by
     rw [hrt_eq, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons]
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨1, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S' D' hS'_pt hD' hdom' ?_
     intro S1 D1 hS1 hD1 hdom1
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨2, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S1 D1 hS1 hD1 hdom1 ?_
     intro S2 D2 hS2 hD2 hdom2
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨3, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S2 D2 hS2 hD2 hdom2 ?_
     intro S3 D3 hS3 hD3 hdom3
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨4, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S3 D3 hS3 hD3 hdom3 ?_
     intro S4 D4 hS4 hD4 hdom4
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨5, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S4 D4 hS4 hD4 hdom4 ?_
     intro S5 D5 hS5 hD5 hdom5
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨6, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S5 D5 hS5 hD5 hdom5 ?_
     intro S6 D6 hS6 hD6 hdom6
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨7, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S6 D6 hS6 hD6 hdom6 ?_
     intro S7 D7 hS7 hD7 hdom7
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨8, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S7 D7 hS7 hD7 hdom7 ?_
     intro S8 D8 hS8 hD8 hdom8
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨9, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1151 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1162 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S8 D8 hS8 hD8 hdom8 ?_
     intro S9 D9 hS9 hD9 hdom9
     have h9 := bodyList_sqrt_maxBound Q hQ hn GenericW.arithSpecEnv465 LocalKernel.env465
-      goodX_env465 r465 hr465_gp (2 / (2 : ℝ) ^ 256) (1151 / 1000000) (by positivity) (by norm_num) badMass_env465_le
+      goodX_env465 r465 hr465_gp (2 / (2 : ℝ) ^ 256) (1162 / 1000000) (by positivity) (by norm_num) badMass_env465_le
       S9 D9 hS9 hD9 hdom9
     rw [hr465_len] at h9; exact h9.trans_eq (by norm_num)
   linarith
@@ -17491,7 +17745,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     Real.sqrt (((fourierOutcomes 20).map (fun bits =>
       (axisSqrtErr (leftRestApprox25 Q hQ hn) bits.reverse baseR
         ((first20Model Q hQ hn).step List.nil bits (ket zeroBasisState))) ^ 2)).sum) ≤
-      30604 / 1000000 := by
+      30602 / 1000000 := by
   dsimp only
   let baseR : List Bool → State → ℝ :=
     fun _ φ => axisSqrtErr (rightApprox25 Q hQ hn) List.nil (fun _ _ => 0) φ
@@ -17516,7 +17770,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)
     (fun bits => (axisSqrtErr (leftRestApprox25 Q hQ hn) bits.reverse baseR ((first20Model Q hQ hn).step List.nil bits (ket zeroBasisState))) ^ 2)
     (fun _ => rfl)]
-  change Real.sqrt ((S₀.map (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000
+  change Real.sqrt ((S₀.map (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000
   -- Tail: `left19 1` (`env485`, `379/10^6`) -> `rightApprox25` (`3*2048 + 9*556 = 11148 / 10^6`)
   let dLast : Digit25 := .left19 ⟨1, by decide⟩
   let tailLast : List (ApproxCatWindow 1 (readConstant coefficientAt25 Q)) := [bodyApproxWin Q hQ hn dLast]
@@ -17524,7 +17778,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ x ∈ S, PointSupported x.2) → OddSupport 237 19 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr tailLast x.1 baseR x.2) ^ 2)).sum) ≤
-        2 * (640 / 1000000 : ℝ) + 2 * (10 * (1151 / 1000000 : ℝ) + 2 * (1151 / 1000000 : ℝ)) := by
+        2 * (527 / 1000000 : ℝ) + 2 * (10 * (1162 / 1000000 : ℝ) + 2 * (1162 / 1000000 : ℝ)) := by
     intro S D hS hD hdom
     have hcons := list_sqrt_axisSqrtErr_cons (bodyApproxWin Q hQ hn dLast) List.nil baseR S
     have hM : MaxBound (1 / (2 : ℝ) ^ 236) D := by
@@ -17534,7 +17788,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
         normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
           (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
             (Quantum.run ((bodyApproxWin Q hQ hn dLast).model.physical.wires.reverse.map Gate.H) x.2))))).sum ≤
-        (640 / 1000000 : ℝ) ^ 2 := by
+        (527 / 1000000 : ℝ) ^ 2 := by
       have h1 : (S.map (fun x =>
           normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
             (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
@@ -17553,7 +17807,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
         normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
           (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
             (Quantum.run ((bodyApproxWin Q hQ hn dLast).model.physical.wires.reverse.map Gate.H) x.2))))).sum) ≤
-        640 / 1000000 :=
+        527 / 1000000 :=
       (Real.sqrt_le_sqrt hbad1).trans_eq (Real.sqrt_sq (by norm_num))
     let S' : List (List Bool × State) := S.flatMap (fun x =>
       (fourierOutcomes 19).map (fun bits => (bits.reverse ++ x.1, (bodyModel Q hQ hn dLast).step x.1 bits x.2)))
@@ -17607,22 +17861,22 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ x ∈ S, PointSupported x.2) → OddSupport 218 38 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr tail2 x.1 baseR x.2) ^ 2)).sum) ≤
-        2 * (459 / 1000000 : ℝ) + (2 * (640 / 1000000 : ℝ) + 2 * (10 * (1151 / 1000000 : ℝ) + 2 * (1151 / 1000000 : ℝ))) := by
+        2 * (455 / 1000000 : ℝ) + (2 * (527 / 1000000 : ℝ) + 2 * (10 * (1162 / 1000000 : ℝ) + 2 * (1162 / 1000000 : ℝ))) := by
     intro S D hS hD hdom
     exact leftEnv_sqrt_step Q hQ hn (.left19 ⟨0, by decide⟩) rfl GenericW.arithSpecEnv500 LocalKernel.env500
       goodX_env500 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_neg (by decide)]; rfl) 218 (by decide) (by decide)
-      (459 / 1000000) (by norm_num) badMass_env500_le tailLast baseR _ S D hS hD hdom htailLast
+      (455 / 1000000) (by norm_num) badMass_env500_le tailLast baseR _ S D hS hD hdom htailLast
   -- `left18 10` (`env510`, `208/10^6`): `OddSupport 200 56 -> OddSupport 218 38`
   let tail3 : List (ApproxCatWindow 1 (readConstant coefficientAt25 Q)) :=
     bodyApproxWin Q hQ hn (.left18 ⟨10, by decide⟩) :: tail2
   have htail3 : ∀ (S : List (List Bool × State)) (D : Point → ℝ),
       (∀ x ∈ S, PointSupported x.2) → OddSupport 200 56 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
-      Real.sqrt ((S.map (fun x => (axisSqrtErr tail3 x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000 := by
+      Real.sqrt ((S.map (fun x => (axisSqrtErr tail3 x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000 := by
     intro S D hS hD hdom
     have h := leftEnv_sqrt_step Q hQ hn (.left18 ⟨10, by decide⟩) rfl GenericW.arithSpecEnv510 LocalKernel.env510
       goodX_env510 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) 200 (by decide) (by decide)
-      (391 / 1000000) (by norm_num) badMass_env510_le tail2 baseR _ S D hS hD hdom htail2
+      (375 / 1000000) (by norm_num) badMass_env510_le tail2 baseR _ S D hS hD hdom htail2
     linarith
   -- Induction over the 10 full-512-step `left18 0..9` windows (`+ 0` error!)
   have hphase1a : ∀ (m : Nat) (hm : m ≤ 10) (S : List (List Bool × State)) (D : Point → ℝ),
@@ -17630,7 +17884,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr
         ((List.ofFn (fun j : Fin m => Digit25.left18 ⟨(10 - m) + j.val, by omega⟩)).map (bodyApproxWin Q hQ hn) ++ tail3)
-        x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000 := by
+        x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000 := by
     intro m
     induction m with
     | zero =>
@@ -17762,7 +18016,7 @@ private theorem approx_bad_iso (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
 theorem program25Cat_event_sqrt_upper (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (accept : Nat → Nat → Bool) :
     Real.sqrt (Instrument.bornMass ((program25Cat.instantiate (readConstant coefficientAt25 Q) Fin.elim0).run.filter
       (fun b => fineEvent25Cat accept b.history)) (ket zeroBasisState)) ≤
-      Real.sqrt (windowedEventMass Q zeroBasisState 256 206 accept) + 30604 / 1000000 := by
+      Real.sqrt (windowedEventMass Q zeroBasisState 256 206 accept) + 30602 / 1000000 := by
   have hterm_sub : ∀ (lhs rhs : List Bool), SubUnital
       (if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then resetTerminal25 else List.nil) :=
     fun _ _ => subUnital_ite _ _ (fun φ => le_of_eq (resetTerminal25_mass φ))
@@ -18295,12 +18549,12 @@ theorem rightHeadCatWin_slots (start : Nat) : (rightHeadCatWin.program start).ga
   exact (Nat.add_le_add hs (bodyCatWin_slots rightHeadDigit start)).trans (by decide)
 
 theorem rightHeadCatWin_tCount (start : Nat) (read : ConstantBit 3407872 → Bool) (h : Fin start → Bool) :
-    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1897918 + 28 := by
+    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1897158 + 28 := by
   change (((ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus top10Right))).append
     ((bodyCatWin rightHeadDigit).program start)).instantiate read h).tCount ≤ _
   have h1 := CatAxis.append_tCount_le
     (ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start) (sineFromPlus top10Right)))
-    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1897918)
+    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1897158)
     (fun h' => bodyCatWin_tCount rightHeadDigit start read h')
   have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start)
       (sineFromPlus top10Right))).instantiate read h).tCount ≤ 28 := by
@@ -18429,12 +18683,12 @@ theorem full25Cat_wellFormed : fullProgram25Cat.WellFormed :=
   straight_append_wellFormed _ _ program25Cat_wellFormed readout25Cat_wellFormed
 
 theorem strong_success25Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d • G) :
-    1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((rawEntry25Cat.instantiate Q).run.filter (fun b => (verifiedCandidate rawLayout25Cat Q b.history).isSome))
       (ket zeroBasisState) := by
   have hQ : order • Q = 0 := by rw [hd, smul_comm order d, generator_nsmul_eq_zero, nsmul_zero]
   rw [rawEntry25Cat, Single.fixedEntry_instantiate]
-  have hneighbor : 1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+  have hneighbor : 1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((program25Cat.instantiate (readConstant coefficientAt25 Q) Fin.elim0).run.filter
         (fun b => fineEvent25Cat (pairRecovered256 d) b.history)) (ket zeroBasisState) := by
     have hideal_succ : (995187 / 1000000 : ℝ) ≤ windowedEventMass Q zeroBasisState 256 206 (pairRecovered256 d) := by
@@ -18527,9 +18781,9 @@ theorem strong_success25Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
       have hsq : windowedEventMass Q zeroBasisState 256 206 (fun a b => !pairRecovered256 d a b) ≤ (69376 / 1000000 : ℝ) ^ 2 :=
         hideal_fail.trans (by norm_num)
       exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by norm_num))
-    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState)) ≤ 99980 / 1000000 := by
+    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState)) ≤ 99978 / 1000000 := by
       linarith
-    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState) ≤ (99980 / 1000000 : ℝ) ^ 2 := by
+    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState) ≤ (99978 / 1000000 : ℝ) ^ 2 := by
       have h := pow_le_pow_left₀ (Real.sqrt_nonneg _) hphys_sqrt 2
       rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at h
     linarith
@@ -18654,14 +18908,14 @@ theorem source25Cat_within : Within (List.range 1612) rawEntry25Cat.program := b
     (within_of_instantiate fullProgram25Cat (List.range 1612) full25Cat_support)
 
 def leftTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 193625 + 28, 20) :: List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258137, 18), (4 * 2357981, 19), (4 * 2270539, 19)]
+  (4 * 193625 + 28, 20) :: List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2257817, 18), (4 * 2357485, 19), (4 * 2271043, 19)]
 
 def rightTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 1897918 + 28, 17) :: List.replicate 9 (4 * 1897918, 17) ++ List.replicate 0 (4 * 1897918, 17) ++ List.replicate 2 (4 * 1980093, 18)
+  (4 * 1897158 + 28, 17) :: List.replicate 9 (4 * 1897158, 17) ++ List.replicate 0 (4 * 1897158, 17) ++ List.replicate 2 (4 * 1979333, 18)
 
 theorem exact_trimmed_tCount25Cat :
     CatAxis.metadataTrimmedWeight leftTCountMeta25Cat 0 +
-      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 212906328 := by
+      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 212868600 := by
   decide +kernel
 
 theorem left25Cat_tCount_relation :
@@ -18669,10 +18923,10 @@ theorem left25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       leftWins25Cat leftTCountMeta25Cat := by
   refine .cons ⟨by simp [first20CatWin, First20Signed.bits_length], first20CatWin_tCount⟩ ?_
-  have hmap : List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258137, 18), (4 * 2357981, 19), (4 * 2270539, 19)] =
+  have hmap : List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2257817, 18), (4 * 2357485, 19), (4 * 2271043, 19)] =
       leftDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [leftDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258137, 18), (4 * 2357981, 19), (4 * 2270539, 19)])
+  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2257817, 18), (4 * 2357485, 19), (4 * 2271043, 19)])
   rw [hmap]
   induction leftDigits25 with
   | nil => exact .nil
@@ -18684,10 +18938,10 @@ theorem right25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       rightWins25Cat rightTCountMeta25Cat := by
   refine .cons ⟨by simp [rightHeadCatWin, GenericW.bankW_length], rightHeadCatWin_tCount⟩ ?_
-  have hmap : List.replicate 9 (4 * 1897918, 17) ++ List.replicate 0 (4 * 1897918, 17) ++ List.replicate 2 (4 * 1980093, 18) =
+  have hmap : List.replicate 9 (4 * 1897158, 17) ++ List.replicate 0 (4 * 1897158, 17) ++ List.replicate 2 (4 * 1979333, 18) =
       rightTailDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [rightTailDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 9 (4 * 1897918, 17) ++ List.replicate 0 (4 * 1897918, 17) ++ List.replicate 2 (4 * 1980093, 18))
+  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 9 (4 * 1897158, 17) ++ List.replicate 0 (4 * 1897158, 17) ++ List.replicate 2 (4 * 1979333, 18))
   rw [hmap]
   induction rightTailDigits25 with
   | nil => exact .nil
@@ -18695,7 +18949,7 @@ theorem right25Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin_wires, Digit25.bank, Digit25.width, GenericW.bankW_length], bodyCatWin_tCount d⟩ ih
 
 theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 212906329 := by
+    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 212868601 := by
   unfold fullProgram25Cat program25Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim18_append, CatAxis.trim18_literals_false _ _ hprep_nf]
@@ -18722,7 +18976,7 @@ theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0
   have hbody_t : ((trim 26 (castFinish (show 0 + axisCount leftWins25Cat + axisCount rightWins25Cat + resetWires.length = cursor25Cat by unfold cursor25Cat; omega)
       (((CatAxis.axisCat 1 leftWins25Cat 0 List.nil).append
         (CatAxis.axisCat 1 rightWins25Cat (0 + axisCount leftWins25Cat) List.nil)).append
-          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 212906328 := by
+          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 212868600 := by
     rw [CatAxis.trim18_castFinish, castFinish_instantiate, CatAxis.trim18_append, CatAxis.trim18_append]
     have hres_t : ∀ h' : Fin (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) → Bool,
         ((trim 26 (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)).instantiate read h').tCount ≤ 0 := by
@@ -18863,7 +19117,7 @@ theorem raw_certificate25Cat : Certificate rawLimits25 rawLayout25Cat rawEntry25
       rw [Straight.measurementCount]; omega
   success := by
     intro Q d hn hd
-    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99980 / 1000000 : ℝ) ^ 2).trans (strong_success25Cat Q d hn hd)
+    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99978 / 1000000 : ℝ) ^ 2).trans (strong_success25Cat Q d hn hd)
 
 def entryTrim18 (e : StraightEntry) : StraightEntry where
   coefficients := e.coefficients
@@ -18874,7 +19128,7 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
     (hs : Within ws entry.program) (hcost : cost18 entry.program ≤ 20 / 1000000)
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+      1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
     Certificate limits layout (entryTrim18 entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
   gateBudget := (trim18_slots entry.program).trans cert.gateBudget
@@ -18912,15 +19166,15 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     rw [expectation_verified, normSq_ket] at hA hB
     rw [normSq_ket, Real.sqrt_one, mul_one] at h
     have hS := hstrong Q d hn hd
-    change 1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    change 1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
     have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
-        (99980 / 1000000 : ℝ) ^ 2 := by linarith
+        (99978 / 1000000 : ℝ) ^ 2 := by linarith
     have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
-        99980 / 1000000 :=
+        99978 / 1000000 :=
       (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
     have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) (trim 26 entry.program) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
@@ -18963,13 +19217,13 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed25Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 212906329 := by
+    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 212868601 := by
   rw [rawEntry25Cat]
-  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 212906329
+  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 212868601
     (fun r => full25Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate25Cat :
-    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1612, 212906329, 99000000⟩ := by
+    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1612, 212868601, 99000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits25 rawLayout25Cat rawEntry25Cat rawBounds25Cat
     (List.range 1612) raw_certificate25Cat source25Cat_within source25Cat_cost18 strong_success25Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
@@ -19014,7 +19268,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout25Cat
 
-def bounds : Bounds := ⟨1612, 212906329, 99000000⟩
+def bounds : Bounds := ⟨1612, 212868601, 99000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry25_certificate (entryTrim18 rawEntry25Cat) trimmed25Cat_coefficients
@@ -19031,7 +19285,7 @@ section
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1612, 212906329, 99000000⟩
+def bounds : Bounds := ⟨1612, 212868601, 99000000⟩
 def entry : StraightEntry := Schedule25Actual.entry
 def layout : DecodeLayout := Schedule25Actual.layout
 set_option maxRecDepth 30000 in
