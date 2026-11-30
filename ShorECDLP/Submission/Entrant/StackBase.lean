@@ -100,15 +100,6 @@ def cx : Circuit := [.CX 837 263]
 theorem layout : EqConstLayout reg 837 scratch := by
   unfold reg scratch EqConstLayout McxVChainLayout
   decide +kernel
-private theorem clean_initial (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s) : Clean scratch s := by
-  intro w hw
-  apply hs.1 w
-  simp [scratch] at hw ⊢
-  omega
-private theorem cx_clean (s : BasisState) (hs : Clean scratch s) : Clean scratch (Classical.run cx s) := by
-  intro w hw
-  have hn : w ≠ 263 := by simp [scratch] at hw; dsimp only [Wire] at *; omega
-  simpa [cx, Classical.run, Classical.applyGate, upd, hn] using hs w hw
 
 def prepare : AdaptiveCircuit := (computeEqConstAdaptive reg 0 837 scratch).seq (.unitary cx .done)
 def restore : AdaptiveCircuit := (AdaptiveCircuit.unitary cx .done).seq (computeEqConstAdaptive reg 0 837 scratch)
@@ -120,97 +111,18 @@ theorem prepare_coherent : CoherentlyImplementsOn prepare (Quantum.run fig15Zero
     (computeEqConst_HPFree _ _ _ _) (fun _ _ => trivial)
   simpa only [prepare, fig15ZeroPrepare, nonzeroInputPrepare, reg, scratch, cx] using h
 
-theorem restore_coherent : CoherentlyImplementsOn restore (Quantum.run fig15ZeroRestore) (Clean scratch) := by
-  have h := coherentSequenceCircuits
-    (CoherentlyImplementsOn.unitary cx (Clean scratch))
-    (computeEqConstAdaptive_coherent reg 0 837 scratch layout)
-    (by simp [cx, HPFree]) cx_clean
-  simpa only [restore, fig15ZeroRestore, nonzeroInputRestore, reg, scratch, cx, AdaptiveCircuit.seq] using h
 
 
-private theorem restore_hp : HPFree fig15ZeroRestore := by
-  rw [fig15ZeroRestore, nonzeroInputRestore, hpFree_append]
-  exact ⟨by simp [HPFree], computeEqConst_HPFree _ _ _ _⟩
 
 def division : AdaptiveCircuit := (prepare.seq secp256k1InPlaceDivision).seq restore
 def multiplication : AdaptiveCircuit := (prepare.seq secp256k1InPlaceMultiplication).seq restore
 
-private theorem output_clean (f : BasisState → BasisState) (s : BasisState)
-    (hs : Secp256k1ZeroAllowedInputValid s)
-    (frame : ∀ w, w ∉ List.range' 580 256 → f (fig15ZeroPrepareState s) w = fig15ZeroPrepareState s w) :
-    Clean scratch (f (fig15ZeroPrepareState s)) := by
-  intro w hw
-  have hn : w ∉ List.range' 580 256 := by simp [scratch] at hw ⊢; omega
-  rw [frame w hn]
-  apply (fig15ZeroPrepareState_ready s hs).1.1 w
-  simp [scratch] at hw ⊢
-  omega
-
-private theorem wrapper_coherent (program : AdaptiveCircuit) (ideal : BasisState → BasisState)
-    (h : CoherentlyImplementsOn program (Finsupp.lmapDomain ℂ ℂ ideal) Secp256k1InPlaceInputValid)
-    (hout : ∀ s, Secp256k1ZeroAllowedInputValid s → Clean scratch (ideal (fig15ZeroPrepareState s))) :
-    CoherentlyImplementsOn ((prepare.seq program).seq restore)
-      (Finsupp.lmapDomain ℂ ℂ (fun s => Classical.run fig15ZeroRestore (ideal (fig15ZeroPrepareState s))))
-      Secp256k1ZeroAllowedInputValid := by
-  have hp : CoherentlyImplementsOn prepare (Quantum.run fig15ZeroPrepare) Secp256k1ZeroAllowedInputValid := by
-    obtain ⟨cs, hc, hm⟩ := prepare_coherent
-    exact ⟨cs, hc.imp (fun _ _ hb s hs => hb s (clean_initial s hs)), hm⟩
-  have first := hp.seq h (by
-    intro s hs
-    rw [Quantum.run_ket_agrees_classical _ _ (by
-      rw [fig15ZeroPrepare, nonzeroInputPrepare, hpFree_append]
-      exact ⟨computeEqConst_HPFree _ _ _ _, by simp [HPFree]⟩), fig15ZeroPrepare_run s hs]
-    exact supportedOn_ket _ _ (fig15ZeroPrepareState_ready s hs))
-  have all := first.seq restore_coherent (by
-    intro s hs
-    simp only [LinearMap.comp_apply]
-    rw [Quantum.run_ket_agrees_classical _ _ (by
-      rw [fig15ZeroPrepare, nonzeroInputPrepare, hpFree_append]
-      exact ⟨computeEqConst_HPFree _ _ _ _, by simp [HPFree]⟩), fig15ZeroPrepare_run s hs]
-    simpa [ket] using supportedOn_ket _ _ (hout s hs))
-  apply all.congrIdeal
-  intro s hs
-  rw [LinearMap.comp_apply, LinearMap.comp_apply,
-    Quantum.run_ket_agrees_classical _ _ (by
-      rw [fig15ZeroPrepare, nonzeroInputPrepare, hpFree_append]
-      exact ⟨computeEqConst_HPFree _ _ _ _, by simp [HPFree]⟩), fig15ZeroPrepare_run s hs]
-  have hl (f : BasisState → BasisState) (st : BasisState) :
-      (Finsupp.lmapDomain ℂ ℂ f) (ket st) = ket (f st) := by simp [ket]
-  rw [hl, hl]
-  exact Quantum.run_ket_agrees_classical _ _ restore_hp
-
-theorem division_coherent : CoherentlyImplementsOn division
-    (Finsupp.lmapDomain ℂ ℂ zeroAllowedDivisionOutputState) Secp256k1ZeroAllowedInputValid := by
-  apply wrapper_coherent _ _ secp256k1InPlaceDivision_coherent
-  intro s hs
-  apply output_clean _ s hs
-  intro w hw
-  rw [fig15DivisionOutputState_eq _ (fig15ZeroPrepareState_ready s hs)]
-  simp [hw]
-
-theorem multiplication_coherent : CoherentlyImplementsOn multiplication
-    (Finsupp.lmapDomain ℂ ℂ zeroAllowedMultiplicationOutputState) Secp256k1ZeroAllowedInputValid := by
-  apply wrapper_coherent _ _ secp256k1InPlaceMultiplication_coherent
-  intro s hs
-  apply output_clean _ s hs
-  intro w hw
-  rw [fig15MultiplicationOutputState_eq _ (fig15ZeroPrepareState_ready s hs)]
-  simp [hw]
 
 
-theorem division_counts : division.tCount = 246064973 ∧ division.measurementCount = 14707815 := by
-  simp [division, prepare, restore, adaptive_tCount_seq, modularMeasurements_seq,
-    AdaptiveCircuit.tCount, AdaptiveCircuit.measurementCount, tCost, reg, scratch, cx,
-    computeEqConstAdaptive_tCount, computeEqConstAdaptive_measurementCount,
-    mcxVChainAdaptiveToffoliCost, mcxVChainMeasurementCost,
-    secp256k1InPlaceDivision_T, secp256k1InPlaceDivision_measurements]
 
-theorem multiplication_counts : multiplication.tCount = 246064973 ∧ multiplication.measurementCount = 14707815 := by
-  simp [multiplication, prepare, restore, adaptive_tCount_seq, modularMeasurements_seq,
-    AdaptiveCircuit.tCount, AdaptiveCircuit.measurementCount, tCost, reg, scratch, cx,
-    computeEqConstAdaptive_tCount, computeEqConstAdaptive_measurementCount,
-    mcxVChainAdaptiveToffoliCost, mcxVChainMeasurementCost,
-    secp256k1InPlaceMultiplication_T, secp256k1InPlaceMultiplication_measurements]
+
+
+
 
 noncomputable section
 /-- Five sequential field-word queries, each loaded and cleared around its modular addition. -/
@@ -223,98 +135,9 @@ def coordinateSource (x y : Nat → Nat) : AdaptiveCircuit :=
     (fig14LookupX (fun a => x a%ShorECDLP.p))).seq
     (signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p))
 
-private theorem lookup_coherent_seq_bundleStreamingResources (a b : AdaptiveCircuit) (f g : BasisState → BasisState)
-    (ha : CoherentlyImplementsOn a (Finsupp.lmapDomain ℂ ℂ f) PointLookupValid)
-    (hb : CoherentlyImplementsOn b (Finsupp.lmapDomain ℂ ℂ g) PointLookupValid)
-    (hf : ∀ s, PointLookupValid s → PointLookupValid (f s)) :
-    CoherentlyImplementsOn (a.seq b) (Finsupp.lmapDomain ℂ ℂ (fun s => g (f s))) PointLookupValid := by
-  have h := ha.seq hb (by
-    intro s hs
-    simpa [ket] using supportedOn_ket PointLookupValid (f s) (hf s hs))
-  apply h.congrIdeal
-  intro s hs
-  simp [LinearMap.comp_apply,ket]
 
-private theorem lookup_restrict_bundleStreamingResources {program : AdaptiveCircuit} {ideal : Quantum.State →ₗ[ℂ] Quantum.State}
-    (h : CoherentlyImplementsOn program ideal Secp256k1ZeroAllowedInputValid) :
-    CoherentlyImplementsOn program ideal PointLookupValid := by
-  obtain ⟨cs,ha,hm⟩ := h
-  exact ⟨cs,ha.imp (fun b c hb s hs => hb s hs.1),hm⟩
 
-private theorem lookup_division_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (zeroAllowedDivisionOutputState s) := by
-  refine ⟨fig14Division_ready s hs.1,?_⟩
-  rw [zeroAllowedDivisionOutputState_frame s hs.1]
-  simpa using hs.2
-private theorem lookup_multiplication_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (zeroAllowedMultiplicationOutputState s) := by
-  refine ⟨fig14Multiplication_ready s hs.1,?_⟩
-  rw [zeroAllowedMultiplicationOutputState_frame s hs.1]
-  simpa using hs.2
-private theorem lookup_square_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (fig14SquareSubtractState s) :=
-  ⟨fig14SquareSubtractState_ready s hs.1,
-    ((fig14SquareSubtractState_correct s hs.1).2 836 (by decide +kernel)).trans hs.2⟩
-private theorem lookup_negate_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (fig14NegateState s) :=
-  ⟨fig14NegateState_ready s hs.1,
-    ((fig14NegateState_correct s hs.1).2 836 (by decide +kernel)).trans hs.2⟩
 
-theorem coordinateSource_coherent (x y : Nat → Nat) :
-    CoherentlyImplementsOn (coordinateSource x y)
-      (Finsupp.lmapDomain ℂ ℂ (signedLookupCoordinateState x y)) PointLookupValid := by
-  have hk (k : Nat) : k%ShorECDLP.p<ShorECDLP.p := Nat.mod_lt _ ShorECDLP.Secp256k1.p_prime.pos
-  let p1 := fig14LookupX (fun a => (ShorECDLP.p-x a)%ShorECDLP.p)
-  let f1 := fig14LookupXState (fun a => (ShorECDLP.p-x a)%ShorECDLP.p)
-  have h1 : CoherentlyImplementsOn p1 (Finsupp.lmapDomain ℂ ℂ f1) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r1 : ∀ s, PointLookupValid s → PointLookupValid (f1 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p2 := signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  let f2 := signedPointLookupYState (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  have h2 : CoherentlyImplementsOn p2 (Finsupp.lmapDomain ℂ ℂ f2) PointLookupValid := signedPointLookupY_coherent _ (fun _ => hk _)
-  have r2 : ∀ s, PointLookupValid s → PointLookupValid (f2 s) := signedPointLookupYState_ready _ (fun _ => hk _)
-  let p3 := division
-  let f3 := zeroAllowedDivisionOutputState
-  have h3 : CoherentlyImplementsOn p3 (Finsupp.lmapDomain ℂ ℂ f3) PointLookupValid := lookup_restrict_bundleStreamingResources division_coherent
-  have r3 : ∀ s, PointLookupValid s → PointLookupValid (f3 s) := lookup_division_ready_bundleStreamingResources
-  let p4 := fig14SquareSubtract
-  let f4 := fig14SquareSubtractState
-  have h4 : CoherentlyImplementsOn p4 (Finsupp.lmapDomain ℂ ℂ f4) PointLookupValid := lookup_restrict_bundleStreamingResources fig14SquareSubtract_coherent
-  have r4 : ∀ s, PointLookupValid s → PointLookupValid (f4 s) := lookup_square_ready_bundleStreamingResources
-  let p5 := fig14LookupX (fun a => (3*x a)%ShorECDLP.p)
-  let f5 := fig14LookupXState (fun a => (3*x a)%ShorECDLP.p)
-  have h5 : CoherentlyImplementsOn p5 (Finsupp.lmapDomain ℂ ℂ f5) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r5 : ∀ s, PointLookupValid s → PointLookupValid (f5 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p6 := multiplication
-  let f6 := zeroAllowedMultiplicationOutputState
-  have h6 : CoherentlyImplementsOn p6 (Finsupp.lmapDomain ℂ ℂ f6) PointLookupValid := lookup_restrict_bundleStreamingResources multiplication_coherent
-  have r6 : ∀ s, PointLookupValid s → PointLookupValid (f6 s) := lookup_multiplication_ready_bundleStreamingResources
-  let p7 := fig14Negate
-  let f7 := fig14NegateState
-  have h7 : CoherentlyImplementsOn p7 (Finsupp.lmapDomain ℂ ℂ f7) PointLookupValid := lookup_restrict_bundleStreamingResources fig14Negate_coherent
-  have r7 : ∀ s, PointLookupValid s → PointLookupValid (f7 s) := lookup_negate_ready_bundleStreamingResources
-  let p8 := fig14LookupX (fun a => x a%ShorECDLP.p)
-  let f8 := fig14LookupXState (fun a => x a%ShorECDLP.p)
-  have h8 : CoherentlyImplementsOn p8 (Finsupp.lmapDomain ℂ ℂ f8) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r8 : ∀ s, PointLookupValid s → PointLookupValid (f8 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p9 := signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  let f9 := signedPointLookupYState (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  have h9 : CoherentlyImplementsOn p9 (Finsupp.lmapDomain ℂ ℂ f9) PointLookupValid := signedPointLookupY_coherent _ (fun _ => hk _)
-  have c2 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ h1 h2 r1
-  have v2 := fun s hs => r2 _ (r1 s hs)
-  have c3 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c2 h3 v2
-  have v3 := fun s hs => r3 _ (v2 s hs)
-  have c4 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c3 h4 v3
-  have v4 := fun s hs => r4 _ (v3 s hs)
-  have c5 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c4 h5 v4
-  have v5 := fun s hs => r5 _ (v4 s hs)
-  have c6 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c5 h6 v5
-  have v6 := fun s hs => r6 _ (v5 s hs)
-  have c7 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c6 h7 v6
-  have v7 := fun s hs => r7 _ (v6 s hs)
-  have c8 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c7 h8 v7
-  have v8 := fun s hs => r8 _ (v7 s hs)
-  have c9 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c8 h9 v8
-  exact c9
 
 
 
@@ -335,65 +158,9 @@ def zMultiplicationProgram (n start : Nat) : (count : Nat) × Straight n start (
   appendCompiled a (prependCompiled cx (appendCompiled b
     (prependCompiled cx (equalityProgram n (start+a.1+b.1) reg 0 837 scratch))))
 
-theorem zDivisionProgram_run (n start : Nat) (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    compiledRun (zDivisionProgram n start) read history = division.run := by
-  unfold zDivisionProgram division prepare restore
-  dsimp only
-  rw [adaptive_seq_assoc, adaptive_seq_assoc]
-  apply appendCompiled_run_eq _ _ read history (computeEqConstAdaptive reg 0 837 scratch) (AdaptiveCircuit.unitary cx (secp256k1InPlaceDivision.seq (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))))
-  · exact equalityProgram_run _ _ _ _ _ _ _ _
-  · intro h
-    apply prependCompiled_run_eq
-    apply appendCompiled_run_eq _ _ read h secp256k1InPlaceDivision (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))
-    · exact divisionProgram_run _ _ _ _
-    · intro h
-      apply prependCompiled_run_eq
-      exact equalityProgram_run _ _ _ _ _ _ _ _
 
-theorem zMultiplicationProgram_run (n start : Nat) (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    compiledRun (zMultiplicationProgram n start) read history = multiplication.run := by
-  unfold zMultiplicationProgram multiplication prepare restore
-  dsimp only
-  rw [adaptive_seq_assoc, adaptive_seq_assoc]
-  apply appendCompiled_run_eq _ _ read history (computeEqConstAdaptive reg 0 837 scratch) (AdaptiveCircuit.unitary cx (secp256k1InPlaceMultiplication.seq (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))))
-  · exact equalityProgram_run _ _ _ _ _ _ _ _
-  · intro h
-    apply prependCompiled_run_eq
-    apply appendCompiled_run_eq _ _ read h secp256k1InPlaceMultiplication (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))
-    · exact multiplicationProgram_run _ _ _ _
-    · intro h
-      apply prependCompiled_run_eq
-      exact equalityProgram_run _ _ _ _ _ _ _ _
 
-theorem zDivisionProgram_tCount (n start : Nat) (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    compiledTCount (zDivisionProgram n start) read history = division.tCount := by
-  unfold zDivisionProgram division prepare restore
-  dsimp only
-  rw [adaptive_seq_assoc, adaptive_seq_assoc]
-  apply appendCompiled_tCount_eq _ _ read history (computeEqConstAdaptive reg 0 837 scratch) (AdaptiveCircuit.unitary cx (secp256k1InPlaceDivision.seq (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))))
-  · exact equalityProgram_tCount _ _ _ _ _ _ _ _
-  · intro h
-    apply prependCompiled_tCount_eq
-    apply appendCompiled_tCount_eq _ _ read h secp256k1InPlaceDivision (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))
-    · exact divisionProgram_tCount _ _ _ _
-    · intro h
-      apply prependCompiled_tCount_eq
-      exact equalityProgram_tCount _ _ _ _ _ _ _ _
 
-theorem zMultiplicationProgram_tCount (n start : Nat) (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    compiledTCount (zMultiplicationProgram n start) read history = multiplication.tCount := by
-  unfold zMultiplicationProgram multiplication prepare restore
-  dsimp only
-  rw [adaptive_seq_assoc, adaptive_seq_assoc]
-  apply appendCompiled_tCount_eq _ _ read history (computeEqConstAdaptive reg 0 837 scratch) (AdaptiveCircuit.unitary cx (secp256k1InPlaceMultiplication.seq (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))))
-  · exact equalityProgram_tCount _ _ _ _ _ _ _ _
-  · intro h
-    apply prependCompiled_tCount_eq
-    apply appendCompiled_tCount_eq _ _ read h secp256k1InPlaceMultiplication (AdaptiveCircuit.unitary cx (computeEqConstAdaptive reg 0 837 scratch))
-    · exact multiplicationProgram_tCount _ _ _ _
-    · intro h
-      apply prependCompiled_tCount_eq
-      exact equalityProgram_tCount _ _ _ _ _ _ _ _
 def adaptiveCoordinateSources (Q : Point) (w : OddWindow) : List AdaptiveCircuit :=
   [fig14LookupX (fun l => baseFieldValue (windowPoint Q w l) .negX),
    signedPointLookupY (fun l => baseFieldValue (windowPoint Q w l) .negY),
@@ -403,16 +170,6 @@ def adaptiveCoordinateSources (Q : Point) (w : OddWindow) : List AdaptiveCircuit
    fig14LookupX (fun l => baseFieldValue (windowPoint Q w l) .x),
    signedPointLookupY (fun l => baseFieldValue (windowPoint Q w l) .negY)]
 
-theorem adaptiveCoordinateSources_eq (Q : Point) (w : OddWindow) :
-    sequenceCircuit (adaptiveCoordinateSources Q w) =
-      coordinateSource (fun l => fieldValue (windowPoint Q w l) .x)
-        (fun l => fieldValue (windowPoint Q w l) .y) := by
-  have hx (P : Point) : baseFieldValue P .x = fieldValue P .x := rfl
-  have hn (P : Point) : baseFieldValue P .negX = fieldValue P .negX := rfl
-  have hy (P : Point) : baseFieldValue P .negY = fieldValue P .negY := rfl
-  have ht (P : Point) : baseFieldValue P .tripleX = fieldValue P .tripleX := rfl
-  simp only [adaptiveCoordinateSources, hx, hn, hy, ht, sequenceCircuit, coordinateSource,
-    adaptive_seq_assoc, adaptive_seq_done, field_negX, field_negY, field_tripleX, field_x_mod]
 
 def adaptiveCoordinateSegments : List (FixedSegment 32768) :=
   [fieldLookupAddProgram .negX (List.range' 263 256), signedFieldProgram .negY,
@@ -423,86 +180,14 @@ def adaptiveCoordinateSegments : List (FixedSegment 32768) :=
 def adaptiveCoordinateProgram (start : Nat) : (count : Nat) × Straight 32768 start (start+count) :=
   sequenceProgram 32768 adaptiveCoordinateSegments start
 
-theorem adaptiveCoordinateProgram_run (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    compiledRun (adaptiveCoordinateProgram start) (readConstant (oddWindowCoefficients w) Q) history =
-      (coordinateSource (fun l => fieldValue (windowPoint Q w l) .x)
-        (fun l => fieldValue (windowPoint Q w l) .y)).run := by
-  unfold adaptiveCoordinateProgram
-  rw [← adaptiveCoordinateSources_eq]
-  apply sequenceProgram_run
-  unfold adaptiveCoordinateSegments adaptiveCoordinateSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))
-  · intro cursor h
-    exact fig14LookupX_compiled w .negX cursor Q hQ h
-  · intro cursor h
-    exact signedFieldProgram_run w .negY cursor Q hQ h
-  · intro cursor h
-    exact zDivisionProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact pointSquareProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact fig14LookupX_compiled w .tripleX cursor Q hQ h
-  · intro cursor h
-    exact zMultiplicationProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact xNegateProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact fig14LookupX_compiled w .x cursor Q hQ h
-  · intro cursor h
-    exact signedFieldProgram_run w .negY cursor Q hQ h
 
-theorem adaptiveCoordinateProgram_tCount (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    compiledTCount (adaptiveCoordinateProgram start) (readConstant (oddWindowCoefficients w) Q) history =
-      (coordinateSource (fun l => fieldValue (windowPoint Q w l) .x)
-        (fun l => fieldValue (windowPoint Q w l) .y)).tCount := by
-  unfold adaptiveCoordinateProgram
-  rw [← adaptiveCoordinateSources_eq]
-  apply sequenceProgram_tCount
-  unfold adaptiveCoordinateSegments adaptiveCoordinateSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source w .negX _ cursor Q hQ (by simp) h
-  · intro cursor h
-    exact signedFieldProgram_tCount w .negY cursor Q hQ h
-  · intro cursor h
-    exact zDivisionProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact pointSquareProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source w .tripleX _ cursor Q hQ (by simp) h
-  · intro cursor h
-    exact zMultiplicationProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact xNegateProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source w .x _ cursor Q hQ (by simp) h
-  · intro cursor h
-    exact signedFieldProgram_tCount w .negY cursor Q hQ h
 
 
 def sharedAdaptiveCoordinateProgram (w : OddWindow) (start : Nat) :
     (count : Nat) × Straight 983040 start (start+count) :=
   reindexCompiled (windowIndex w) (adaptiveCoordinateProgram start)
 
-theorem sharedAdaptiveCoordinateProgram_run (w : OddWindow) (start : Nat) (Q : Point)
-    (hQ : order • Q = 0) (history : Fin start → Bool) :
-    compiledRun (sharedAdaptiveCoordinateProgram w start) (readConstant coefficientAt Q) history =
-      (coordinateSource (fun l => fieldValue (windowPoint Q w l) .x)
-        (fun l => fieldValue (windowPoint Q w l) .y)).run := by
-  unfold sharedAdaptiveCoordinateProgram reindexCompiled compiledRun
-  rw [reindexStraight_instantiate, readConstant_reindex _ _ _ Q (coefficientAt_window w)]
-  exact adaptiveCoordinateProgram_run w start Q hQ history
 
-theorem sharedAdaptiveCoordinateProgram_tCount (w : OddWindow) (start : Nat) (Q : Point)
-    (hQ : order • Q = 0) (history : Fin start → Bool) :
-    compiledTCount (sharedAdaptiveCoordinateProgram w start) (readConstant coefficientAt Q) history =
-      (coordinateSource (fun l => fieldValue (windowPoint Q w l) .x)
-        (fun l => fieldValue (windowPoint Q w l) .y)).tCount := by
-  unfold sharedAdaptiveCoordinateProgram reindexCompiled compiledTCount
-  rw [reindexStraight_instantiate, readConstant_reindex _ _ _ Q (coefficientAt_window w)]
-  exact adaptiveCoordinateProgram_tCount w start Q hQ history
 
 end
 end ShorECDLP.Entrant.ZeroAdaptive
@@ -522,171 +207,28 @@ def exchange : Wire ≃ Wire := Equiv.swap 836 837
 def flip : Circuit := [.X 836]
 def quench (s : BasisState) : BasisState := upd s 836 false
 
-theorem quench_other (s : BasisState) (w : Wire) (hw : w ≠ 836) :
-    quench s w = s w := by simp [quench, upd, hw]
-
-theorem values_quench (ws : List Wire) (s : BasisState) (h : 836 ∉ ws) :
-    wireValues ws (quench s) = wireValues ws s := by
-  apply List.map_congr_left
-  intro w hw
-  apply quench_other
-  intro he
-  exact h (he ▸ hw)
-
-theorem quench_valid (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s) :
-    Secp256k1ZeroAllowedInputValid (quench s) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro w hw
-    rw [quench_other s w (by simp at hw; dsimp only [Wire] at *; omega)]
-    exact hs.1 w hw
-  · simpa [quench, upd] using hs.2.1
-  · rw [values_quench _ s (by decide +kernel)]
-    exact hs.2.2.1
-  · rw [values_quench _ s (by decide +kernel)]
-    exact hs.2.2.2
-
-theorem exchange_fixed (s : BasisState) (ha : s 836 = false) (hb : s 837 = false) :
-    relabelBasis exchange s = s := by
-  funext w
-  by_cases hwa : w = 836
-  · subst w
-    simp [relabelBasis, exchange, ha, hb]
-  · by_cases hwb : w = 837
-    · subst w
-      simp [relabelBasis, exchange, ha, hb]
-    · simp [relabelBasis, exchange, Equiv.swap_apply_def, hwa, hwb]
-
-theorem flip_quench (s : BasisState) (hs : s 836 = true) :
-    Classical.run flip s = quench s := by
-  funext w
-  by_cases hw : w = 836
-  · subst w; simp [flip, Classical.run, Classical.applyGate, quench, upd, hs]
-  · simp [flip, Classical.run, Classical.applyGate, quench, upd, hw]
-
-theorem flip_restore (s : BasisState) (hs : s 836 = true) :
-    Classical.run flip (quench s) = s := by
-  funext w
-  by_cases hw : w = 836
-  · subst w; simp [flip, Classical.run, Classical.applyGate, quench, upd, hs]
-  · simp [flip, Classical.run, Classical.applyGate, quench, upd, hw]
-
-theorem division_quench_data (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s)
-    (w : Wire) (hw : w ∈ List.range' 580 256) :
-    zeroAllowedDivisionOutputState (quench s) w = zeroAllowedDivisionOutputState s w := by
-  have hword : boolWordToNat (wireValues (List.range' 580 256)
-      (zeroAllowedDivisionOutputState (quench s))) =
-      boolWordToNat (wireValues (List.range' 580 256) (zeroAllowedDivisionOutputState s)) := by
-    rw [zeroAllowedDivisionOutputState_word _ (quench_valid s hs),
-      zeroAllowedDivisionOutputState_word s hs,
-      values_quench _ s (by decide +kernel), values_quench _ s (by decide +kernel)]
-  have hvalues := boolWordToNat_injective_of_length (by simp [wireValues]) hword
-  exact List.map_inj_left.mp hvalues w hw
-
-theorem multiplication_quench_data (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s)
-    (w : Wire) (hw : w ∈ List.range' 580 256) :
-    zeroAllowedMultiplicationOutputState (quench s) w = zeroAllowedMultiplicationOutputState s w := by
-  have hword : boolWordToNat (wireValues (List.range' 580 256)
-      (zeroAllowedMultiplicationOutputState (quench s))) =
-      boolWordToNat (wireValues (List.range' 580 256) (zeroAllowedMultiplicationOutputState s)) := by
-    rw [zeroAllowedMultiplicationOutputState_word _ (quench_valid s hs),
-      zeroAllowedMultiplicationOutputState_word s hs,
-      values_quench _ s (by decide +kernel), values_quench _ s (by decide +kernel)]
-  have hvalues := boolWordToNat_injective_of_length (by simp [wireValues]) hword
-  exact List.map_inj_left.mp hvalues w hw
-
-theorem division_quench (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s) :
-    zeroAllowedDivisionOutputState (quench s) = quench (zeroAllowedDivisionOutputState s) := by
-  funext w
-  by_cases hw : w ∈ List.range' 580 256
-  · rw [division_quench_data s hs w hw,
-      quench_other _ w (by simp at hw; dsimp only [Wire] at *; omega)]
-  · have hframe := congrFun (zeroAllowedDivisionOutputState_frame (quench s) (quench_valid s hs)) w
-    have hframe' := congrFun (zeroAllowedDivisionOutputState_frame s hs) w
-    simp only [if_neg hw] at hframe hframe'
-    by_cases he : w = 836
-    · subst w; simpa [quench, upd] using hframe
-    · rw [hframe, quench_other _ _ he, quench_other _ _ he, hframe']
-
-theorem multiplication_quench (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s) :
-    zeroAllowedMultiplicationOutputState (quench s) = quench (zeroAllowedMultiplicationOutputState s) := by
-  funext w
-  by_cases hw : w ∈ List.range' 580 256
-  · rw [multiplication_quench_data s hs w hw,
-      quench_other _ w (by simp at hw; dsimp only [Wire] at *; omega)]
-  · have hframe := congrFun (zeroAllowedMultiplicationOutputState_frame (quench s) (quench_valid s hs)) w
-    have hframe' := congrFun (zeroAllowedMultiplicationOutputState_frame s hs) w
-    simp only [if_neg hw] at hframe hframe'
-    by_cases he : w = 836
-    · subst w; simpa [quench, upd] using hframe
-    · rw [hframe, quench_other _ _ he, quench_other _ _ he, hframe']
 
 
-theorem before_eq (s : BasisState) (hs : PointLookupValid s) :
-    relabelBasis exchange.symm (Classical.run flip s) = quench s := by
-  rw [flip_quench s hs.2]
-  change relabelBasis exchange (quench s) = quench s
-  apply exchange_fixed
-  · simp [quench, upd]
-  · simpa [quench, upd] using hs.1.2.1
+
+
+
+
+
+
+
+
+
 
 def borrowed (program : AdaptiveCircuit) : AdaptiveCircuit :=
   ((AdaptiveCircuit.unitary flip .done).seq (program.relabel exchange)).seq
     (.unitary flip .done)
 
-private theorem map_ket (F : BasisState → BasisState) (s : BasisState) :
-    (Finsupp.lmapDomain ℂ ℂ F) (ket s) = ket (F s) := by simp [ket]
 
-/-- Local borrowing changes neither the ideal state nor coherent branch weights. -/
-theorem borrowed_coherent (program : AdaptiveCircuit) (F : BasisState → BasisState)
-    (hc : CoherentlyImplementsOn program (Finsupp.lmapDomain ℂ ℂ F)
-      Secp256k1ZeroAllowedInputValid)
-    (hq : ∀ s, Secp256k1ZeroAllowedInputValid s → F (quench s) = quench (F s))
-    (ha : ∀ s, PointLookupValid s → F s 836 = true)
-    (hb : ∀ s, PointLookupValid s → F s 837 = false) :
-    CoherentlyImplementsOn (borrowed program) (Finsupp.lmapDomain ℂ ℂ F) PointLookupValid := by
-  have hf := CoherentlyImplementsOn.unitary flip PointLookupValid
-  have first := hf.seq (hc.relabel exchange) (by
-    intro s hs
-    rw [Quantum.run_ket_agrees_classical flip s (by simp [flip, HPFree])]
-    exact supportedOn_ket _ _ (by rw [before_eq s hs]; exact quench_valid s hs.1))
-  have all := first.seq (CoherentlyImplementsOn.unitary flip (fun _ => True)) (by
-    intro s hs t ht
-    trivial)
-  apply all.congrIdeal
-  intro s hs
-  simp only [LinearMap.comp_apply]
-  rw [Quantum.run_ket_agrees_classical flip s (by simp [flip, HPFree]),
-    relabelState_ket, before_eq s hs, map_ket, relabelState_ket,
-    Quantum.run_ket_agrees_classical flip _ (by simp [flip, HPFree]), map_ket]
-  rw [hq s hs.1]
-  have hfixed : relabelBasis exchange (quench (F s)) = quench (F s) := by
-    apply exchange_fixed
-    · simp [quench, upd]
-    · simpa [quench, upd] using hb s hs
-  rw [hfixed, flip_restore (F s) (ha s hs)]
 
 noncomputable def division : AdaptiveCircuit := borrowed ZeroAdaptive.division
 noncomputable def multiplication : AdaptiveCircuit := borrowed ZeroAdaptive.multiplication
 
-theorem division_coherent : CoherentlyImplementsOn division
-    (Finsupp.lmapDomain ℂ ℂ zeroAllowedDivisionOutputState) PointLookupValid := by
-  apply borrowed_coherent _ _ ZeroAdaptive.division_coherent division_quench
-  · intro s hs
-    simpa only [zeroAllowedDivisionOutputState_frame s hs.1,
-      show (836 : Wire) ∉ List.range' 580 256 by decide, if_false] using hs.2
-  · intro s hs
-    simpa only [zeroAllowedDivisionOutputState_frame s hs.1,
-      show (837 : Wire) ∉ List.range' 580 256 by decide, if_false] using hs.1.2.1
 
-theorem multiplication_coherent : CoherentlyImplementsOn multiplication
-    (Finsupp.lmapDomain ℂ ℂ zeroAllowedMultiplicationOutputState) PointLookupValid := by
-  apply borrowed_coherent _ _ ZeroAdaptive.multiplication_coherent multiplication_quench
-  · intro s hs
-    simpa only [zeroAllowedMultiplicationOutputState_frame s hs.1,
-      show (836 : Wire) ∉ List.range' 580 256 by decide, if_false] using hs.2
-  · intro s hs
-    simpa only [zeroAllowedMultiplicationOutputState_frame s hs.1,
-      show (837 : Wire) ∉ List.range' 580 256 by decide, if_false] using hs.1.2.1
 
 end ShorECDLP.Entrant.BorrowFlag
 
@@ -700,44 +242,10 @@ set_option maxHeartbeats 1000000
 attribute [local irreducible] ZeroAdaptive.prepare ZeroAdaptive.restore
   secp256k1InPlaceDivision secp256k1InPlaceMultiplication
 
-private theorem gate_relabel_refl (g : Gate) : g.relabel (Equiv.refl Wire) = g := by
-  cases g <;> rfl
 
-private theorem adaptive_relabel_refl (p : AdaptiveCircuit) :
-    p.relabel (Equiv.refl Wire) = p := by
-  induction p with
-  | done => rfl
-  | unitary gs p ih =>
-    simp only [AdaptiveCircuit.relabel, ih]
-    congr 1
-    calc
-      gs.map (Gate.relabel (Equiv.refl Wire)) = gs.map id := by
-        apply List.map_congr_left
-        intro g hg
-        exact gate_relabel_refl g
-      _ = gs := List.map_id' gs
-  | xMeasureReset w p q ihp ihq =>
-    simp only [AdaptiveCircuit.relabel, ihp, ihq, Equiv.refl_apply]
 
-private theorem arithmetic_relabel (p : AdaptiveCircuit) (hs : p.wires ⊆ List.range 836) :
-    p.relabel exchange = p := by
-  calc
-    p.relabel exchange = p.relabel (Equiv.refl Wire) := by
-      apply p.relabel_congr
-      intro w hw
-      have hh := List.mem_range.mp (hs hw)
-      have h836 : w ≠ (836 : Wire) := by dsimp only [Wire] at *; omega
-      have h837 : w ≠ (837 : Wire) := by dsimp only [Wire] at *; omega
-      simp [exchange, Equiv.swap_apply_def, h836, h837]
-    _ = p := adaptive_relabel_refl p
 
-theorem division_source_relabel :
-    secp256k1InPlaceDivision.relabel exchange = secp256k1InPlaceDivision :=
-  arithmetic_relabel _ secp256k1InPlaceDivision_wires_subset
 
-theorem multiplication_source_relabel :
-    secp256k1InPlaceMultiplication.relabel exchange = secp256k1InPlaceMultiplication :=
-  arithmetic_relabel _ secp256k1InPlaceMultiplication_wires_subset
 
 /-- Only guard programs are relabeled: the raw arithmetic compiler is retained. -/
 def prepareProgram (n start : Nat) : (count : Nat) × Straight n start (start+count) :=
@@ -748,21 +256,7 @@ def restoreProgram (n start : Nat) : (count : Nat) × Straight n start (start+co
   prependCompiled ZeroAdaptive.cx
     (equalityProgram n start ZeroAdaptive.reg 0 837 ZeroAdaptive.scratch)
 
-theorem prepareProgram_run (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledRun (prepareProgram n start) read history = ZeroAdaptive.prepare.run := by
-  unfold prepareProgram ZeroAdaptive.prepare
-  apply appendCompiled_run_eq
-  · exact equalityProgram_run _ _ _ _ _ _ _ _
-  · intro h
-    exact literalProgram_run _ read h
 
-theorem restoreProgram_run (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledRun (restoreProgram n start) read history = ZeroAdaptive.restore.run := by
-  unfold restoreProgram ZeroAdaptive.restore
-  apply prependCompiled_run_eq
-  exact equalityProgram_run _ _ _ _ _ _ _ _
 
 theorem prepareProgram_tCount (n start : Nat) (read : ConstantBit n → Bool)
     (history : Fin start → Bool) :
@@ -798,64 +292,16 @@ def divisionProgram (n start : Nat) : (count : Nat) × Straight n start (start+c
 def multiplicationProgram (n start : Nat) : (count : Nat) × Straight n start (start+count) :=
   fieldProgram n start (Paper2607_13816.ChallengeMigration.multiplicationProgram n)
 
-theorem coreProgram_run (n start : Nat) (arithmetic : FixedSegment n)
-    (source : AdaptiveCircuit) (read : ConstantBit n → Bool) (history : Fin start → Bool)
-    (h : ∀ start h, compiledRun (arithmetic start) read h = source.run) :
-    compiledRun (sequenceProgram n (coreSegments n arithmetic) start) read history =
-      (coreSource source).run := by
-  unfold coreSource
-  apply sequenceProgram_run
-  unfold coreSegments
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons h (List.Forall₂.cons ?_ .nil))
-  · intro start h
-    exact relabelCompiled_run exchange _ ZeroAdaptive.prepare read h (prepareProgram_run _ _ _ _)
-  · intro start h
-    exact relabelCompiled_run exchange _ ZeroAdaptive.restore read h (restoreProgram_run _ _ _ _)
 
-theorem divisionProgram_run (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledRun (divisionProgram n start) read history = division.run := by
-  have h := surroundCompiled_run flip flip
-    (sequenceProgram n (coreSegments n (Paper2607_13816.ChallengeMigration.divisionProgram n)) start)
-    (coreSource secp256k1InPlaceDivision) read history
-    (coreProgram_run n start _ _ read history (fun start h =>
-      Paper2607_13816.ChallengeMigration.divisionProgram_run n start read h))
-  have he : coreSource secp256k1InPlaceDivision = ZeroAdaptive.division.relabel exchange := by
-    simp only [coreSource, sequenceCircuit, ZeroAdaptive.division,
-      AdaptiveCircuit.relabel_seq, division_source_relabel, adaptive_seq_done, adaptive_seq_assoc]
-  rw [he] at h
-  simpa only [divisionProgram, fieldProgram, division, borrowed,
-    AdaptiveCircuit.seq, adaptive_seq_done, adaptive_seq_assoc] using h
 
-theorem multiplicationProgram_run (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledRun (multiplicationProgram n start) read history = multiplication.run := by
-  have h := surroundCompiled_run flip flip
-    (sequenceProgram n (coreSegments n (Paper2607_13816.ChallengeMigration.multiplicationProgram n)) start)
-    (coreSource secp256k1InPlaceMultiplication) read history
-    (coreProgram_run n start _ _ read history (fun start h =>
-      Paper2607_13816.ChallengeMigration.multiplicationProgram_run n start read h))
-  have he : coreSource secp256k1InPlaceMultiplication = ZeroAdaptive.multiplication.relabel exchange := by
-    simp only [coreSource, sequenceCircuit, ZeroAdaptive.multiplication,
-      AdaptiveCircuit.relabel_seq, multiplication_source_relabel, adaptive_seq_done, adaptive_seq_assoc]
-  rw [he] at h
-  simpa only [multiplicationProgram, fieldProgram, multiplication, borrowed,
-    AdaptiveCircuit.seq, adaptive_seq_done, adaptive_seq_assoc] using h
 
 
 theorem borrowed_tCount (program : AdaptiveCircuit) :
     (borrowed program).tCount = program.tCount := by
   simp [borrowed, flip, adaptive_tCount_seq, AdaptiveCircuit.tCount, ShorECDLP.tCount, tCost]
 
-theorem borrowed_measurements (program : AdaptiveCircuit) :
-    (borrowed program).measurementCount = program.measurementCount := by
-  simp [borrowed, flip, modularMeasurements_seq, AdaptiveCircuit.measurementCount]
 
-theorem division_counts : division.tCount = 246064973 ∧ division.measurementCount = 14707815 := by
-  simpa only [division, borrowed_tCount, borrowed_measurements] using ZeroAdaptive.division_counts
 
-theorem multiplication_counts : multiplication.tCount = 246064973 ∧ multiplication.measurementCount = 14707815 := by
-  simpa only [multiplication, borrowed_tCount, borrowed_measurements] using ZeroAdaptive.multiplication_counts
 
 theorem coreProgram_tCount (n start : Nat) (arithmetic : FixedSegment n)
     (source : AdaptiveCircuit) (read : ConstantBit n → Bool) (history : Fin start → Bool)
@@ -891,19 +337,7 @@ theorem fieldProgram_tCount (n start : Nat) (arithmetic : FixedSegment n)
   simpa only [AdaptiveCircuit.tCount, adaptive_tCount_seq,
     show ShorECDLP.tCount flip = 0 by rfl, Nat.zero_add, Nat.add_zero] using h
 
-theorem divisionProgram_tCount (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledTCount (divisionProgram n start) read history = division.tCount :=
-  fieldProgram_tCount n start (Paper2607_13816.ChallengeMigration.divisionProgram n)
-    secp256k1InPlaceDivision read history
-    (fun cursor h => Paper2607_13816.ChallengeMigration.divisionProgram_tCount n cursor read h)
 
-theorem multiplicationProgram_tCount (n start : Nat) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) :
-    compiledTCount (multiplicationProgram n start) read history = multiplication.tCount :=
-  fieldProgram_tCount n start (Paper2607_13816.ChallengeMigration.multiplicationProgram n)
-    secp256k1InPlaceMultiplication read history
-    (fun cursor h => Paper2607_13816.ChallengeMigration.multiplicationProgram_tCount n cursor read h)
 
 end ShorECDLP.Entrant.BorrowFlag
 
@@ -922,98 +356,9 @@ def coordinateSource (x y : Nat → Nat) : AdaptiveCircuit :=
     (fig14LookupX (fun a => x a%ShorECDLP.p))).seq
     (signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p))
 
-private theorem lookup_coherent_seq_bundleStreamingResources (a b : AdaptiveCircuit) (f g : BasisState → BasisState)
-    (ha : CoherentlyImplementsOn a (Finsupp.lmapDomain ℂ ℂ f) PointLookupValid)
-    (hb : CoherentlyImplementsOn b (Finsupp.lmapDomain ℂ ℂ g) PointLookupValid)
-    (hf : ∀ s, PointLookupValid s → PointLookupValid (f s)) :
-    CoherentlyImplementsOn (a.seq b) (Finsupp.lmapDomain ℂ ℂ (fun s => g (f s))) PointLookupValid := by
-  have h := ha.seq hb (by
-    intro s hs
-    simpa [ket] using supportedOn_ket PointLookupValid (f s) (hf s hs))
-  apply h.congrIdeal
-  intro s hs
-  simp [LinearMap.comp_apply,ket]
 
-private theorem lookup_restrict_bundleStreamingResources {program : AdaptiveCircuit} {ideal : Quantum.State →ₗ[ℂ] Quantum.State}
-    (h : CoherentlyImplementsOn program ideal Secp256k1ZeroAllowedInputValid) :
-    CoherentlyImplementsOn program ideal PointLookupValid := by
-  obtain ⟨cs,ha,hm⟩ := h
-  exact ⟨cs,ha.imp (fun b c hb s hs => hb s hs.1),hm⟩
 
-private theorem lookup_division_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (zeroAllowedDivisionOutputState s) := by
-  refine ⟨fig14Division_ready s hs.1,?_⟩
-  rw [zeroAllowedDivisionOutputState_frame s hs.1]
-  simpa using hs.2
-private theorem lookup_multiplication_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (zeroAllowedMultiplicationOutputState s) := by
-  refine ⟨fig14Multiplication_ready s hs.1,?_⟩
-  rw [zeroAllowedMultiplicationOutputState_frame s hs.1]
-  simpa using hs.2
-private theorem lookup_square_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (fig14SquareSubtractState s) :=
-  ⟨fig14SquareSubtractState_ready s hs.1,
-    ((fig14SquareSubtractState_correct s hs.1).2 836 (by decide +kernel)).trans hs.2⟩
-private theorem lookup_negate_ready_bundleStreamingResources (s : BasisState) (hs : PointLookupValid s) :
-    PointLookupValid (fig14NegateState s) :=
-  ⟨fig14NegateState_ready s hs.1,
-    ((fig14NegateState_correct s hs.1).2 836 (by decide +kernel)).trans hs.2⟩
 
-theorem coordinateSource_coherent (x y : Nat → Nat) :
-    CoherentlyImplementsOn (coordinateSource x y)
-      (Finsupp.lmapDomain ℂ ℂ (signedLookupCoordinateState x y)) PointLookupValid := by
-  have hk (k : Nat) : k%ShorECDLP.p<ShorECDLP.p := Nat.mod_lt _ ShorECDLP.Secp256k1.p_prime.pos
-  let p1 := fig14LookupX (fun a => (ShorECDLP.p-x a)%ShorECDLP.p)
-  let f1 := fig14LookupXState (fun a => (ShorECDLP.p-x a)%ShorECDLP.p)
-  have h1 : CoherentlyImplementsOn p1 (Finsupp.lmapDomain ℂ ℂ f1) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r1 : ∀ s, PointLookupValid s → PointLookupValid (f1 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p2 := signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  let f2 := signedPointLookupYState (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  have h2 : CoherentlyImplementsOn p2 (Finsupp.lmapDomain ℂ ℂ f2) PointLookupValid := signedPointLookupY_coherent _ (fun _ => hk _)
-  have r2 : ∀ s, PointLookupValid s → PointLookupValid (f2 s) := signedPointLookupYState_ready _ (fun _ => hk _)
-  let p3 := division
-  let f3 := zeroAllowedDivisionOutputState
-  have h3 : CoherentlyImplementsOn p3 (Finsupp.lmapDomain ℂ ℂ f3) PointLookupValid := division_coherent
-  have r3 : ∀ s, PointLookupValid s → PointLookupValid (f3 s) := lookup_division_ready_bundleStreamingResources
-  let p4 := fig14SquareSubtract
-  let f4 := fig14SquareSubtractState
-  have h4 : CoherentlyImplementsOn p4 (Finsupp.lmapDomain ℂ ℂ f4) PointLookupValid := lookup_restrict_bundleStreamingResources fig14SquareSubtract_coherent
-  have r4 : ∀ s, PointLookupValid s → PointLookupValid (f4 s) := lookup_square_ready_bundleStreamingResources
-  let p5 := fig14LookupX (fun a => (3*x a)%ShorECDLP.p)
-  let f5 := fig14LookupXState (fun a => (3*x a)%ShorECDLP.p)
-  have h5 : CoherentlyImplementsOn p5 (Finsupp.lmapDomain ℂ ℂ f5) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r5 : ∀ s, PointLookupValid s → PointLookupValid (f5 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p6 := multiplication
-  let f6 := zeroAllowedMultiplicationOutputState
-  have h6 : CoherentlyImplementsOn p6 (Finsupp.lmapDomain ℂ ℂ f6) PointLookupValid := multiplication_coherent
-  have r6 : ∀ s, PointLookupValid s → PointLookupValid (f6 s) := lookup_multiplication_ready_bundleStreamingResources
-  let p7 := fig14Negate
-  let f7 := fig14NegateState
-  have h7 : CoherentlyImplementsOn p7 (Finsupp.lmapDomain ℂ ℂ f7) PointLookupValid := lookup_restrict_bundleStreamingResources fig14Negate_coherent
-  have r7 : ∀ s, PointLookupValid s → PointLookupValid (f7 s) := lookup_negate_ready_bundleStreamingResources
-  let p8 := fig14LookupX (fun a => x a%ShorECDLP.p)
-  let f8 := fig14LookupXState (fun a => x a%ShorECDLP.p)
-  have h8 : CoherentlyImplementsOn p8 (Finsupp.lmapDomain ℂ ℂ f8) PointLookupValid := fig14LookupX_coherent _ (fun _ => hk _)
-  have r8 : ∀ s, PointLookupValid s → PointLookupValid (f8 s) := fig14LookupXState_ready _ (fun _ => hk _)
-  let p9 := signedPointLookupY (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  let f9 := signedPointLookupYState (fun a => (ShorECDLP.p-y a)%ShorECDLP.p)
-  have h9 : CoherentlyImplementsOn p9 (Finsupp.lmapDomain ℂ ℂ f9) PointLookupValid := signedPointLookupY_coherent _ (fun _ => hk _)
-  have c2 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ h1 h2 r1
-  have v2 := fun s hs => r2 _ (r1 s hs)
-  have c3 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c2 h3 v2
-  have v3 := fun s hs => r3 _ (v2 s hs)
-  have c4 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c3 h4 v3
-  have v4 := fun s hs => r4 _ (v3 s hs)
-  have c5 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c4 h5 v4
-  have v5 := fun s hs => r5 _ (v4 s hs)
-  have c6 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c5 h6 v5
-  have v6 := fun s hs => r6 _ (v5 s hs)
-  have c7 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c6 h7 v6
-  have v7 := fun s hs => r7 _ (v6 s hs)
-  have c8 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c7 h8 v7
-  have v8 := fun s hs => r8 _ (v7 s hs)
-  have c9 := lookup_coherent_seq_bundleStreamingResources _ _ _ _ c8 h9 v8
-  exact c9
 
 
 
@@ -1030,15 +375,7 @@ def adaptiveCoordinateProgram (start : Nat) :
     (count : Nat) × ShorECDLP.Challenge.Straight 32768 start (start+count) :=
   sequenceProgram 32768 adaptiveCoordinateSegments start
 
-theorem coordinate_tCount (x y : Nat → Nat) :
-    (coordinateSource x y).tCount = (ZeroAdaptive.coordinateSource x y).tCount := by
-  simp only [coordinateSource, ZeroAdaptive.coordinateSource, adaptive_tCount_seq,
-    division, multiplication, borrowed_tCount]
 
-theorem coordinate_measurements (x y : Nat → Nat) :
-    (coordinateSource x y).measurementCount = (ZeroAdaptive.coordinateSource x y).measurementCount := by
-  simp only [coordinateSource, ZeroAdaptive.coordinateSource, modularMeasurements_seq,
-    division, multiplication, borrowed_measurements]
 
 end
 end ShorECDLP.Entrant.BorrowFlag
@@ -1067,117 +404,14 @@ def measuredEqualityOps {n : Nat} (r : List Wire) (v : Nat) (t : Wire) (ws : Lis
     List (LookupOp n) :=
   [ordinaryOp (zeroMask r v)] ++ measuredChainOps r t ws ++ [ordinaryOp (zeroMask r v)]
 
-theorem measuredTailOps_source {n : Nat} (read : ConstantBit n → Bool)
-    (a : Wire) (cs : List Wire) (t : Wire) (ws : List Wire) :
-    lookupCircuit read (measuredTailOps a cs t ws) = mcxVChainTailAdaptive a cs t ws := by
-  induction cs generalizing a ws with
-  | nil => rfl
-  | cons c cs ih =>
-    cases cs with
-    | nil => simp [measuredTailOps,lookupCircuit,ordinaryOp,literal_gates,TemplateGate.instantiate,mcxVChainTailAdaptive]
-    | cons d ds =>
-      cases ws with
-      | nil => rfl
-      | cons w ws =>
-        simp [measuredTailOps,lookupCircuit_append,lookupCircuit,ordinaryOp,literal_gates,
-          TemplateGate.instantiate,ih,mcxVChainTailAdaptive,AdaptiveCircuit.seq,adaptive_seq_done]
 
-theorem measuredChainOps_source {n : Nat} (read : ConstantBit n → Bool)
-    (cs : List Wire) (t : Wire) (ws : List Wire) :
-    lookupCircuit read (measuredChainOps cs t ws) = mcxVChainAdaptive cs t ws := by
-  cases cs with
-  | nil => simp [measuredChainOps,lookupCircuit,ordinaryOp,literal_gates,TemplateGate.instantiate,mcxVChainAdaptive]
-  | cons a cs =>
-    cases cs with
-    | nil => simp [measuredChainOps,lookupCircuit,ordinaryOp,literal_gates,TemplateGate.instantiate,mcxVChainAdaptive]
-    | cons b cs => exact measuredTailOps_source read b (a :: cs) t ws
 
-theorem measuredEqualityOps_source {n : Nat} (read : ConstantBit n → Bool)
-    (r : List Wire) (v : Nat) (t : Wire) (ws : List Wire) :
-    lookupCircuit read (measuredEqualityOps r v t ws) = computeEqConstAdaptive r v t ws := by
-  simp [measuredEqualityOps,lookupCircuit_append,lookupCircuit,ordinaryOp,literal_gates,
-    measuredChainOps_source,computeEqConstAdaptive,AdaptiveCircuit.seq]
 
-theorem measuredTailOps_measurements {n : Nat} (a : Wire) (cs : List Wire) (t : Wire)
-    (ws : List Wire) (h : cs.length - 1 ≤ ws.length) :
-    lookupMeasurements (@measuredTailOps n a cs t ws) = cs.length - 1 := by
-  induction cs generalizing a ws with
-  | nil => rfl
-  | cons c cs ih =>
-    cases cs with
-    | nil => rfl
-    | cons d ds =>
-      cases ws with
-      | nil => simp at h
-      | cons w ws =>
-        simp only [measuredTailOps,lookupMeasurements_append,lookupMeasurements,ordinaryOp]
-        rw [ih w ws (by simpa using h)]
-        simp
 
-theorem measuredEqualityOps_measurements {n : Nat} (r : List Wire) (v : Nat)
-    (t : Wire) (ws : List Wire) (h : r.length - 2 ≤ ws.length) :
-    lookupMeasurements (@measuredEqualityOps n r v t ws) = r.length - 2 := by
-  simp only [measuredEqualityOps,lookupMeasurements_append,lookupMeasurements,ordinaryOp,
-    Nat.zero_add,Nat.add_zero]
-  cases r with
-  | nil => rfl
-  | cons a r =>
-    cases r with
-    | nil => rfl
-    | cons b r => exact measuredTailOps_measurements b (a :: r) t ws h
 
-theorem measuredTailOps_physical {n : Nat} (a : Wire) (cs : List Wire) (t : Wire)
-    (ws : List Wire) (h : CircuitWellFormed (mcxVChainTail a cs t ws)) :
-    ∀ op ∈ @measuredTailOps n a cs t ws, op.Physical := by
-  induction cs generalizing a ws with
-  | nil => simp [measuredTailOps]
-  | cons c cs ih =>
-    cases cs with
-    | nil =>
-      simp only [measuredTailOps,List.forall_mem_singleton]
-      exact ordinaryOp_physical _ h
-    | cons d ds =>
-      cases ws with
-      | nil => simp [measuredTailOps]
-      | cons w ws =>
-        have hf : CircuitWellFormed [.CCX c a w] :=
-          ((circuitWellFormed_append _ _).mp ((circuitWellFormed_append _ _).mp h).1).1
-        have hm := ((circuitWellFormed_append _ _).mp
-          ((circuitWellFormed_append _ _).mp h).1).2
-        have hca : c ≠ a := (hf (.CCX c a w) (by simp)).1
-        simp only [measuredTailOps,List.forall_mem_append,List.forall_mem_singleton]
-        exact ⟨⟨ordinaryOp_physical _ hf,ih w ws hm⟩,hca⟩
 
-theorem measuredChainOps_physical {n : Nat} (r : List Wire) (t : Wire) (ws : List Wire)
-    (h : CircuitWellFormed (mcxVChain r t ws)) :
-    ∀ op ∈ @measuredChainOps n r t ws, op.Physical := by
-  cases r with
-  | nil =>
-    simp only [measuredChainOps,List.forall_mem_singleton]
-    exact ordinaryOp_physical _ h
-  | cons a r =>
-    cases r with
-    | nil =>
-      simp only [measuredChainOps,List.forall_mem_singleton]
-      exact ordinaryOp_physical _ h
-    | cons b r => exact measuredTailOps_physical b (a :: r) t ws h
 
-theorem measuredEqualityOps_physical {n : Nat} (r : List Wire) (v : Nat) (t : Wire)
-    (ws : List Wire) (h : EqConstLayout r t ws) :
-    ∀ op ∈ @measuredEqualityOps n r v t ws, op.Physical := by
-  simp only [measuredEqualityOps,List.forall_mem_append,List.forall_mem_singleton]
-  exact ⟨⟨ordinaryOp_physical _ (zeroMask_wellFormed r v),
-    measuredChainOps_physical r t ws (mcxVChain_wellFormed r t ws h.1 h.2)⟩,
-    ordinaryOp_physical _ (zeroMask_wellFormed r v)⟩
 
-theorem equality_preserves_clean (r : List Wire) (v : Nat) (t : Wire) (ws : List Wire)
-    (h : EqConstLayout r t ws) (s : BasisState) (hs : Clean ws s) :
-    Clean ws (Classical.run (computeEqConst r v t ws) s) := by
-  have ht : t ∉ ws := (List.nodup_cons.mp (List.nodup_append.mp h.2).2.1).1
-  rw [run_computeEqConst r v t ws s h hs]
-  intro w hw
-  rw [upd_other _ _ _ (by intro he; exact ht (he ▸ hw))]
-  exact hs w hw
 
 /-- Structural reference used only to bound gate slots and touched wires. -/
 def equalityTemplateGate {n : Nat} : TemplateGate n → Gate
@@ -1314,9 +548,6 @@ def ipxModel (e : Fin 8 → BatchWord) (st : BatchWord × (Fin 4 → Bool)) :
 @[simp] theorem wordXor_cancel_right (a b : BatchWord) : wordXor (wordXor a b) b = a := by
   funext i; simp only [wordXor]; cases a i <;> cases b i <;> rfl
 
-theorem wordXor_swap_out (a b c : BatchWord) :
-    wordXor (wordXor a b) (wordXor a c) = wordXor c b := by
-  funext i; simp only [wordXor]; cases a i <;> cases b i <;> cases c i <;> rfl
 
 @[simp] theorem wordXor_eq_zero_iff (a b : BatchWord) :
     wordXor a b = (fun _ => false) ↔ a = b := by
@@ -1329,204 +560,20 @@ theorem wordXor_swap_out (a b c : BatchWord) :
   · rintro rfl
     exact wordXor_self a
 
-theorem ipx_phase1 (e : Fin 8 → BatchWord) (A : BatchWord) (F : Fin 4 → Bool) :
-    ipxPhase1.foldl (ipxModelStep e) (A,F) =
-      (wordXor A (e 3), fun k => xor (F k) (decide (A = e (ipxA k)))) := by
-  simp only [ipxPhase1,List.foldl_cons,List.foldl_nil,ipxModelStep,ipxActive,ipxOptWord,ite_true,
-    wordXor_zero,wordXor_shift,wordXor_eq_zero_iff]
-  refine Prod.ext rfl ?_
-  funext k
-  fin_cases k <;> simp [ipxA]
 
-theorem ipx_phase2_zero (e : Fin 8 → BatchWord) (A : BatchWord) :
-    ipxPhase2.foldl (ipxModelStep e) (A,fun _ => false) = (A,fun _ => false) := by
-  simp [ipxPhase2,ipxModelStep,ipxActive]
 
-theorem ipx_phase2_one (e : Fin 8 → BatchWord) (A : BatchWord) (j : Fin 4) :
-    ipxPhase2.foldl (ipxModelStep e) (A,fun k => decide (j = k)) =
-      (wordXor A (wordXor (e (ipxA j)) (e (ipxB j))),fun k => decide (j = k)) := by
-  fin_cases j <;> simp [ipxPhase2,ipxModelStep,ipxActive,ipxOptWord,ipxA,ipxB]
 
-theorem ipx_phase3 (e : Fin 8 → BatchWord) (A : BatchWord) (F : Fin 4 → Bool) :
-    ipxPhase3.foldl (ipxModelStep e) (wordXor A (e 3),F) =
-      (A, fun k => xor (F k) (decide (A = e (ipxB k)))) := by
-  simp only [ipxPhase3,List.foldl_cons,List.foldl_nil,ipxModelStep,ipxActive,ipxOptWord,ite_true,
-    wordXor_zero,wordXor_shift,wordXor_eq_zero_iff,wordXor_cancel_right]
-  refine Prod.ext rfl ?_
-  funext k
-  fin_cases k <;> simp [ipxB]
 
-theorem ipxModel_split (e : Fin 8 → BatchWord) (st : BatchWord × (Fin 4 → Bool)) :
-    ipxModel e st = ipxPhase3.foldl (ipxModelStep e)
-      (ipxPhase2.foldl (ipxModelStep e) (ipxPhase1.foldl (ipxModelStep e) st)) := by
-  simp only [ipxModel,ipxSchedule,List.foldl_append]
 
-/-- An accumulator value that is no endpoint word passes through unchanged. -/
-theorem ipxModel_generic (e : Fin 8 → BatchWord) (A : BatchWord)
-    (ha : ∀ k, A ≠ e (ipxA k)) (hb : ∀ k, A ≠ e (ipxB k)) :
-    ipxModel e (A,fun _ => false) = (A,fun _ => false) := by
-  have h1 : (fun k => xor ((fun _ => false) k) (decide (A = e (ipxA k)))) = fun _ => false := by
-    funext k; simp [ha k]
-  have h3 : (fun k => xor ((fun _ => false) k) (decide (A = e (ipxB k)))) = fun _ => false := by
-    funext k; simp [hb k]
-  rw [ipxModel_split,ipx_phase1,h1,ipx_phase2_zero,ipx_phase3,h3]
 
-/-- One-hot correction: with pairwise distinct source words and pairwise distinct target words,
-the source word `a_j` becomes `b_j` and every flag is cleared. -/
-theorem ipxModel_exceptional (e : Fin 8 → BatchWord)
-    (ha : ∀ j k, e (ipxA j) = e (ipxA k) → j = k) (hb : ∀ j k, e (ipxB j) = e (ipxB k) → j = k)
-    (j : Fin 4) :
-    ipxModel e (e (ipxA j),fun _ => false) = (e (ipxB j),fun _ => false) := by
-  have h1 : (fun k => xor ((fun _ => false) k) (decide (e (ipxA j) = e (ipxA k)))) =
-      fun k => decide (j = k) := by
-    funext k
-    by_cases hjk : j = k
-    · subst hjk; simp
-    · have hne : e (ipxA j) ≠ e (ipxA k) := fun h => hjk (ha j k h)
-      simp [hjk,hne]
-  have h3 : (fun k => xor (decide (j = k)) (decide (e (ipxB j) = e (ipxB k)))) = fun _ => false := by
-    funext k
-    by_cases hjk : j = k
-    · subst hjk; simp
-    · have hne : e (ipxB j) ≠ e (ipxB k) := fun h => hjk (hb j k h)
-      simp [hjk,hne]
-  rw [ipxModel_split,ipx_phase1,h1,ipx_phase2_one,wordXor_swap_out,ipx_phase3,h3]
 
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨p_prime⟩
 
 /-- The four exceptional inputs, in the order of the protected endpoint pairs. -/
 def ipxInput (C : Point) : Fin 4 → Point := ![0, C, -C, -(C+C)]
 
-theorem ipxInput_injective (C : Point) (h1 : C ≠ 0) (h2 : C + C ≠ 0) (h3 : C + C + C ≠ 0) :
-    Function.Injective (ipxInput C) := by
-  have e2 : ∀ D : Point, D = -D → D + D = 0 := fun D h => by
-    calc D + D = D + -D := by rw [← h]
-      _ = 0 := add_neg_cancel D
-  intro j k h
-  fin_cases j <;> fin_cases k <;> try rfl
-  all_goals exfalso
-  · have h' : (0 : Point) = C := h
-    exact h1 h'.symm
-  · have h' : (0 : Point) = -C := h
-    exact h1 (neg_eq_zero.mp h'.symm)
-  · have h' : (0 : Point) = -(C+C) := h
-    exact h2 (neg_eq_zero.mp h'.symm)
-  · have h' : C = 0 := h
-    exact h1 h'
-  · have h' : C = -C := h
-    exact h2 (e2 C h')
-  · have h' : C = -(C+C) := h
-    apply h3
-    calc C + C + C = -(C+C) + (C+C) := by rw [← h']; abel
-      _ = 0 := neg_add_cancel _
-  · have h' : -C = 0 := h
-    exact h1 (neg_eq_zero.mp h')
-  · have h' : -C = C := h
-    exact h2 (e2 C (neg_eq_iff_eq_neg.mp h'))
-  · have h' : -C = -(C+C) := h
-    apply h1
-    have h'' : C = C + C := neg_injective h'
-    calc C = C + C - C := by abel
-      _ = C - C := by rw [← h'']
-      _ = 0 := sub_self C
-  · have h' : -(C+C) = 0 := h
-    exact h2 (neg_eq_zero.mp h')
-  · have h' : -(C+C) = C := h
-    apply h3
-    have h'' : C + C = -C := neg_eq_iff_eq_neg.mp h'
-    calc C + C + C = -C + C := by rw [h'']
-      _ = 0 := neg_add_cancel C
-  · have h' : -(C+C) = -C := h
-    apply h1
-    have h'' : C + C = C := neg_injective h'
-    calc C = C + C - C := by abel
-      _ = C - C := by rw [h'']
-      _ = 0 := sub_self C
 
-/-- Every non-zero multiple of a point of prime order `order` keeps the exceptional inputs apart. -/
-theorem ipxInput_injective_of_order (C : Point) (hC : C ≠ 0) (hord : order • C = 0) :
-    Function.Injective (ipxInput C) := by
-  letI : Fact (Nat.Prime order) := ⟨order_prime⟩
-  have ho : addOrderOf C = order := addOrderOf_eq_prime hord hC
-  have hbig : 3 < order := by norm_num [order]
-  have hnot (m : Nat) (hm0 : 0 < m) (hm : m < order) : m • C ≠ 0 := by
-    intro hz
-    have hd := addOrderOf_dvd_iff_nsmul_eq_zero.mpr hz
-    rw [ho] at hd
-    exact (Nat.le_of_dvd hm0 hd).not_gt hm
-  apply ipxInput_injective C hC
-  · simpa [two_nsmul] using hnot 2 (by decide) (by omega)
-  · have h := hnot 3 (by decide) (by omega)
-    rwa [show (3 : Nat) = 2 + 1 from rfl, succ_nsmul, two_nsmul] at h
 
-theorem ipxWords_eq {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (row : Fin n)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hrow : constantPoint Q (coeffs row) = .some hC) (k : Fin 4) :
-    readEndpointWords coeffs Q row (ipxA k) =
-        coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding (ipxInput (.some hC) k))) ∧
-      readEndpointWords coeffs Q row (ipxB k) =
-        coordinateWordBits (fig14PointEncoding (ipxInput (.some hC) k + .some hC)) := by
-  have h := readEndpointWords_pairs coeffs Q row
-  rw [hrow,protectedExceptionPairs_eq hC] at h
-  simp only [fixedExceptionPairs,fixedExceptionInputs,List.map_cons,List.map_nil,
-    List.cons.injEq,Prod.mk.injEq] at h
-  obtain ⟨⟨h0,h4⟩,⟨h1,h5⟩,⟨h2,h6⟩,⟨h3,h7⟩,-⟩ := h
-  fin_cases k
-  · exact ⟨h0,h4⟩
-  · exact ⟨h1,h5⟩
-  · exact ⟨h2,h6⟩
-  · exact ⟨h3,h7⟩
 
-/-- The correction model applied to the formula output `F(enc P)` of any point `P` gives
-`enc (P + C)` and clears every flag, for every table row holding a finite point of prime order. -/
-theorem ipxModel_point {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (row : Fin n)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hrow : constantPoint Q (coeffs row) = .some hC) (hord : order • (.some hC : Point) = 0)
-    (P : Point) :
-    ipxModel (readEndpointWords coeffs Q row)
-        (coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding P)),fun _ => false) =
-      (coordinateWordBits (fig14PointEncoding (P + .some hC)),fun _ => false) := by
-  have hw := ipxWords_eq coeffs Q row hC hrow
-  have hf : Function.Injective
-      (fun R : Point => coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding R))) :=
-    coordinateWordBits_injective.comp ((fig14EncodedEquiv x y).injective.comp fig14PointEncoding_injective)
-  have hg : Function.Injective
-      (fun R : Point => coordinateWordBits (fig14PointEncoding (R + .some hC))) :=
-    coordinateWordBits_injective.comp (fig14PointEncoding_injective.comp (add_left_injective _))
-  have hinj := ipxInput_injective_of_order (.some hC) (by simp) hord
-  have ha : ∀ j k, readEndpointWords coeffs Q row (ipxA j) = readEndpointWords coeffs Q row (ipxA k) →
-      j = k := by
-    intro j k h
-    rw [(hw j).1,(hw k).1] at h
-    exact hinj (hf h)
-  have hb : ∀ j k, readEndpointWords coeffs Q row (ipxB j) = readEndpointWords coeffs Q row (ipxB k) →
-      j = k := by
-    intro j k h
-    rw [(hw j).2,(hw k).2] at h
-    exact hinj (hg h)
-  by_cases hP : ∃ j, P = ipxInput (.some hC) j
-  · obtain ⟨j,rfl⟩ := hP
-    rw [← (hw j).1,ipxModel_exceptional _ ha hb j,(hw j).2]
-  · push_neg at hP
-    have hout : P ∉ fig14ExceptionalPoints (.some hC) := by
-      have h0 : P ≠ 0 := hP 0
-      have h1 : P ≠ .some hC := hP 1
-      have h2 : P ≠ -(.some hC) := hP 2
-      have h3 : P ≠ -((.some hC) + (.some hC)) := hP 3
-      simp only [fig14ExceptionalPoints,Finset.mem_insert,Finset.mem_singleton,not_or]
-      exact ⟨h0,h1,h2,h3⟩
-    have hn := fig14EncodedEquiv_nonexceptional hC P hout
-    have ha' : ∀ k, coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding P)) ≠
-        readEndpointWords coeffs Q row (ipxA k) := by
-      intro k h
-      rw [(hw k).1] at h
-      exact hP k (hf h)
-    have hb' : ∀ k, coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding P)) ≠
-        readEndpointWords coeffs Q row (ipxB k) := by
-      intro k h
-      rw [hn,(hw k).2] at h
-      exact hP k (hg h)
-    rw [ipxModel_generic _ _ ha' hb',hn]
 
 end
 
@@ -1581,10 +628,6 @@ def ipxLeafCircuit {n : Nat} (read : ConstantBit n → Bool) (row : Fin n) (q : 
   tableXorGates q (endpointRawMask read (ipxPorts row u)) ++
     tableXorGates q (endpointRawMask read (ipxPortsOpt row v))
 
-theorem ipxLeaf_source {n : Nat} (read : ConstantBit n → Bool) (row : Fin n) (q : Wire)
-    (u : Fin 8) (v : Option (Fin 8)) :
-    (ipxLeaf row q u v).flatMap (TemplateGate.instantiate read) = ipxLeafCircuit read row q u v := by
-  simp only [ipxLeaf,List.flatMap_append,endpointSelectGates_source,ipxLeafCircuit]
 
 /-- Zero test of the complete accumulator word into flag `k`. -/
 def ipxTest (k : Fin 4) : Circuit :=
@@ -1607,22 +650,8 @@ noncomputable def ipxMeasuredTest (k : Fin 4) : AdaptiveCircuit :=
     (computeEqConstAdaptive (ipxHalf :: ipxHigh) 1 (ipxFlag k) ipxScratch)).seq
     (computeEqConstAdaptive ipxLow 0 ipxHalf ipxScratch)
 
-theorem ipxMeasuredTestOps_source {n : Nat} (read : ConstantBit n → Bool) (k : Fin 4) :
-    lookupCircuit read (ipxMeasuredTestOps k) = ipxMeasuredTest k := by
-  simp only [ipxMeasuredTestOps,lookupCircuit_append,measuredEqualityOps_source,ipxMeasuredTest]
 
-theorem ipxMeasuredTestOps_measurements {n : Nat} (k : Fin 4) :
-    lookupMeasurements (@ipxMeasuredTestOps n k) = 765 := by
-  simp only [ipxMeasuredTestOps,lookupMeasurements_append]
-  rw [measuredEqualityOps_measurements _ _ _ _ (by simp [ipxLow,ipxScratch]),
-    measuredEqualityOps_measurements _ _ _ _ (by simp [ipxHigh,ipxScratch])]
-  simp [ipxLow,ipxHigh]
 
-theorem ipxMeasuredTest_tCount (k : Fin 4) : (ipxMeasuredTest k).tCount = 5376 := by
-  simp only [ipxMeasuredTest,adaptive_tCount_seq]
-  rw [computeEqConstAdaptive_tCount _ _ _ _ (by simp [ipxLow,ipxScratch]),
-    computeEqConstAdaptive_tCount _ _ _ _ (by simp [ipxHigh,ipxScratch])]
-  simp [ipxLow,ipxHigh,mcxVChainAdaptiveToffoliCost]
 
 def ipxOps {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree) (paths : List Wire) :
     List IpxOp → List (LookupOp n)
@@ -1640,16 +669,6 @@ noncomputable def ipxSourceOps {n : Nat} (read : ConstantBit n → Bool) (rows :
       (ipxControl c) paths).seq (ipxSourceOps read rows tree paths ops)
   | .test k :: ops => (ipxMeasuredTest k).seq (ipxSourceOps read rows tree paths ops)
 
-theorem ipxOps_source {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (ops : List IpxOp) :
-    lookupCircuit read (ipxOps rows tree paths ops) = ipxSourceOps read rows tree paths ops := by
-  induction ops with
-  | nil => rfl
-  | cons op ops ih =>
-    cases op with
-    | query c u v =>
-      simp only [ipxOps,lookupCircuit_append,unaryLookupOps_circuit,ipxLeaf_source,ih,ipxSourceOps]
-    | test k => simp only [ipxOps,lookupCircuit_append,ipxMeasuredTestOps_source,ih,ipxSourceOps]
 
 def ipxProgramOf {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree) (paths : List Wire)
     (start : Nat) : (count : Nat) × Straight n start (start+count) :=
@@ -1663,9 +682,6 @@ noncomputable def ipxSource (Q : Point) (w : OddWindow) : AdaptiveCircuit :=
   ipxSourceOps (readConstant coefficientAt Q) (batchWindowRows w) batchWindowTree pointLookupPath
     ipxSchedule
 
-theorem ipxProgram_run (w : OddWindow) (start : Nat) (Q : Point) (history : Fin start → Bool) :
-    compiledRun (ipxProgram w start) (readConstant coefficientAt Q) history = (ipxSource Q w).run := by
-  simp only [ipxProgram,ipxProgramOf,compiledRun,lookupProgram_run,ipxOps_source,ipxSource]
 
 /-! ## Layout facts -/
 
@@ -1674,34 +690,12 @@ theorem ipxControl_lt (c : Option (Fin 4)) : ipxControl c < 4 ∨ ipxControl c =
   | none => exact Or.inr rfl
   | some k => exact Or.inl k.isLt
 
-theorem ipxTree_layout (c : Option (Fin 4)) : batchWindowTree.Layout (ipxControl c) pointLookupPath := by
-  apply tableAddressTree_layout _ _ _ _ _ (by decide)
-  have hc := ipxControl_lt c
-  simp only [pointLookupAddress,pointLookupPath,List.cons_append,List.nodup_cons,List.mem_append,
-    List.mem_range'_1,List.nodup_append]
-  refine ⟨by (try dsimp only [Wire] at *); omega,List.nodup_range',List.nodup_range',?_⟩
-  intro a ha b hb
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxTree_wires (c : Option (Fin 4)) (w : Wire)
-    (hw : w ∈ ipxControl c :: batchWindowTree.indexWires.dedup ++ pointLookupPath) :
-    w < 4 ∨ w = 836 ∨ (519 ≤ w ∧ w < 534) ∨ (839 ≤ w ∧ w < 854) := by
-  unfold batchWindowTree at hw
-  rw [tableAddressTree_index pointLookupAddress 0 1 (by decide)] at hw
-  have hc := ipxControl_lt c
-  simp only [List.mem_cons,List.mem_append,pointLookupAddress,pointLookupPath,List.mem_range'_1] at hw
-  (try dsimp only [Wire] at *)
-  omega
 
 theorem accumulatorPort_mem (i : Fin 513) : accumulatorPort i ∈ pointLogicalWires := by
   rw [← accumulatorPort_list]
   exact List.mem_ofFn.mpr ⟨i,rfl⟩
 
-theorem accumulatorPort_injective : Function.Injective accumulatorPort := by
-  have h := pointLogicalWires_nodup
-  rw [← accumulatorPort_list] at h
-  exact List.nodup_ofFn.mp h
 
 theorem pointLogicalWires_bounds (w : Wire) (hw : w ∈ pointLogicalWires) :
     (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ w = 838 := by
@@ -1710,15 +704,7 @@ theorem pointLogicalWires_bounds (w : Wire) (hw : w ∈ pointLogicalWires) :
   (try dsimp only [Wire] at *)
   omega
 
-theorem ipxPorts_nodup {n : Nat} (row : Fin n) (j : Fin 8) : ((ipxPorts row j).map Prod.fst).Nodup := by
-  simp only [ipxPorts,List.map_ofFn,Function.comp_def]
-  exact List.nodup_ofFn.mpr accumulatorPort_injective
 
-theorem ipxPortsOpt_nodup {n : Nat} (row : Fin n) (v : Option (Fin 8)) :
-    ((ipxPortsOpt row v).map Prod.fst).Nodup := by
-  cases v with
-  | none => exact List.nodup_nil
-  | some j => exact ipxPorts_nodup row j
 
 theorem ipxPorts_wire {n : Nat} (row : Fin n) (j : Fin 8) (w : Wire)
     (hw : w ∈ (ipxPorts row j).map Prod.fst) : w ∈ pointLogicalWires := by
@@ -1732,67 +718,13 @@ theorem ipxPortsOpt_wire {n : Nat} (row : Fin n) (v : Option (Fin 8)) (w : Wire)
   | none => simp [ipxPortsOpt] at hw
   | some j => exact ipxPorts_wire row j w hw
 
-theorem endpointRawMask_wire {n : Nat} (read : ConstantBit n → Bool) (ports : List (Wire × EndpointBit n))
-    (w : Wire) (hw : w ∈ endpointRawMask read ports) : w ∈ ports.map Prod.fst := by
-  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hw
-  exact List.mem_map.mpr ⟨p,(List.mem_filter.mp hp).1,rfl⟩
 
-theorem ipxMask_point {n : Nat} (read : ConstantBit n → Bool) (row : Fin n) (u : Fin 8) (w : Wire)
-    (hw : w ∈ endpointRawMask read (ipxPorts row u)) : w ∈ pointLogicalWires :=
-  ipxPorts_wire row u w (endpointRawMask_wire read _ w hw)
 
-theorem ipxMaskOpt_point {n : Nat} (read : ConstantBit n → Bool) (row : Fin n) (v : Option (Fin 8))
-    (w : Wire) (hw : w ∈ endpointRawMask read (ipxPortsOpt row v)) : w ∈ pointLogicalWires :=
-  ipxPortsOpt_wire row v w (endpointRawMask_wire read _ w hw)
 
-theorem ipxTree_outside (c : Option (Fin 4)) (w : Wire)
-    (hw : w ∈ ipxControl c :: batchWindowTree.indexWires.dedup ++ pointLookupPath) :
-    w ∉ pointLogicalWires := by
-  intro hp
-  have h1 := ipxTree_wires c w hw
-  have h2 := pointLogicalWires_bounds w hp
-  (try dsimp only [Wire] at *)
-  omega
 
 theorem ipxFlag_lt (k : Fin 4) : ipxFlag k < 4 := k.isLt
 
-theorem ipxLow_layout : EqConstLayout ipxLow ipxHalf ipxScratch := by
-  refine ⟨by simp [ipxLow,ipxScratch],?_⟩
-  unfold McxVChainLayout ipxLow ipxHalf ipxScratch
-  refine List.nodup_append.mpr ⟨?_,?_,?_⟩
-  · refine List.nodup_append.mpr ⟨List.nodup_range',List.nodup_singleton _,?_⟩
-    intro a ha b hb
-    simp at ha hb
-    (try dsimp only [Wire] at *)
-    omega
-  · refine List.nodup_cons.mpr ⟨?_,List.nodup_range'⟩
-    simp
-  · intro a ha b hb
-    simp at ha hb
-    (try dsimp only [Wire] at *)
-    omega
 
-theorem ipxHigh_layout (k : Fin 4) : EqConstLayout (ipxHalf :: ipxHigh) (ipxFlag k) ipxScratch := by
-  refine ⟨by simp [ipxHigh,ipxScratch],?_⟩
-  have hk := ipxFlag_lt k
-  generalize ipxFlag k = f at hk ⊢
-  unfold McxVChainLayout ipxHigh ipxHalf ipxScratch
-  refine List.nodup_append.mpr ⟨?_,?_,?_⟩
-  · refine List.nodup_cons.mpr ⟨?_,?_⟩
-    · simp
-    · refine List.nodup_append.mpr ⟨List.nodup_range',List.nodup_singleton _,?_⟩
-      intro a ha b hb
-      simp at ha hb
-      (try dsimp only [Wire] at *)
-      omega
-  · refine List.nodup_cons.mpr ⟨?_,List.nodup_range'⟩
-    simp
-    (try dsimp only [Wire] at *)
-    omega
-  · intro a ha b hb
-    simp at ha hb
-    (try dsimp only [Wire] at *)
-    omega
 
 /-! ## Resources -/
 
@@ -1801,142 +733,34 @@ def ipxQueries : List IpxOp → Nat
   | .query _ _ _ :: ops => 1 + ipxQueries ops
   | .test _ :: ops => ipxQueries ops
 
-theorem ipxSchedule_queries : ipxQueries ipxSchedule = 13 := rfl
 
 def ipxTests : List IpxOp → Nat
   | [] => 0
   | .query _ _ _ :: ops => ipxTests ops
   | .test _ :: ops => 1 + ipxTests ops
 
-theorem ipxSchedule_tests : ipxTests ipxSchedule = 8 := rfl
 
-theorem ipxOps_measurements {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree) (paths : List Wire)
-    (hl : ∀ c, tree.Layout (ipxControl c) paths) (ops : List IpxOp) :
-    lookupMeasurements (ipxOps rows tree paths ops) = ipxQueries ops * tree.internalNodes + 765 * ipxTests ops := by
-  induction ops with
-  | nil => simp [ipxOps,lookupMeasurements,ipxQueries,ipxTests]
-  | cons op ops ih =>
-    cases op with
-    | query c u v =>
-      simp only [ipxOps,lookupMeasurements_append,unaryLookupOps_measurements _ _ _ _ (hl c),
-        ih,ipxQueries,ipxTests,Nat.add_mul,Nat.one_mul]
-      omega
-    | test k =>
-      simp only [ipxOps,lookupMeasurements_append,ipxMeasuredTestOps_measurements,ih,ipxQueries,ipxTests]
-      omega
 
-theorem batchWindowTree_nodes : batchWindowTree.internalNodes = 32767 := by
-  have h := tableAddressTree_nodes pointLookupAddress 0 1
-  change batchWindowTree.internalNodes + 1 = 32768 at h
-  omega
 
-theorem ipxProgram_count (w : OddWindow) (start : Nat) : (ipxProgram w start).1 = 432091 := by
-  simp only [ipxProgram,ipxProgramOf]
-  rw [ipxOps_measurements _ _ _ ipxTree_layout,ipxSchedule_queries,ipxSchedule_tests,batchWindowTree_nodes]
 
-theorem ipxTest_tCount (k : Fin 4) : ShorECDLP.tCount (ipxTest k) = 10731 := by
-  simp only [ipxTest,tCount_append]
-  rw [computeEqConst_tCount _ _ _ _ (by simp [ipxLow,ipxScratch]),
-    computeEqConst_tCount _ _ _ _ (by simp [ipxHigh,ipxScratch])]
-  simp only [ipxLow,ipxHigh,List.length_cons,List.length_append,List.length_range']
-  rfl
 
-theorem ipxQuery_tCount {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (c : Option (Fin 4)) (u : Fin 8) (v : Option (Fin 8))
-    (hl : tree.Layout (ipxControl c) paths) :
-    (unaryAction .inc (fun l q => ipxLeafCircuit read (rows l) q u v) tree
-      (ipxControl c) paths).tCount = 7 * tree.internalNodes := by
-  rw [unaryAction_tCount _ _ _ _ _ hl]
-  have hz (t : UnaryActionTree) (q : Wire) (ws : List Wire) :
-      t.leafCostSum (fun l wire => ShorECDLP.tCount (ipxLeafCircuit read (rows l) wire u v)) q ws = 0 := by
-    induction t generalizing q ws with
-    | leaf l => simp [UnaryActionTree.leafCostSum,ipxLeafCircuit,tCount_append]
-    | node bit zero one ihz iho =>
-      cases ws <;> simp only [UnaryActionTree.leafCostSum,ihz,iho,zero_add]
-  rw [hz,zero_add]
 
 def ipxCost (nodes : Nat) : List IpxOp → Nat
   | [] => 0
   | .query _ _ _ :: ops => 7*nodes + ipxCost nodes ops
   | .test _ :: ops => 5376 + ipxCost nodes ops
 
-theorem ipxSourceOps_tCount {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (hl : ∀ c, tree.Layout (ipxControl c) paths)
-    (ops : List IpxOp) :
-    (ipxSourceOps read rows tree paths ops).tCount = ipxCost tree.internalNodes ops := by
-  induction ops with
-  | nil => rfl
-  | cons op ops ih =>
-    cases op with
-    | query c u v => simp only [ipxSourceOps,adaptive_tCount_seq,ipxQuery_tCount _ _ _ _ _ _ _ (hl c),ih,ipxCost]
-    | test k => simp only [ipxSourceOps,adaptive_tCount_seq,ipxMeasuredTest_tCount,ih,ipxCost]
 
-theorem ipxSchedule_cost (nodes : Nat) : ipxCost nodes ipxSchedule = 91*nodes+43008 := by
-  simp only [ipxSchedule,ipxPhase1,ipxPhase2,ipxPhase3,List.cons_append,List.nil_append,ipxCost]
-  omega
 
-theorem ipxSource_tCount (Q : Point) (w : OddWindow) : (ipxSource Q w).tCount = 3024805 := by
-  rw [ipxSource,ipxSourceOps_tCount _ _ _ _ ipxTree_layout,ipxSchedule_cost,batchWindowTree_nodes]
 
-theorem ipxProgram_tCount (w : OddWindow) (start : Nat) (Q : Point) (history : Fin start → Bool) :
-    compiledTCount (ipxProgram w start) (readConstant coefficientAt Q) history = (ipxSource Q w).tCount := by
-  simp only [ipxProgram,ipxProgramOf,compiledTCount,lookupProgram_tCount,ipxOps_source,ipxSource]
 
 /-! ## Well-formedness -/
 
-theorem ipxLeaf_wellFormed {n : Nat} (row : Fin n) (q : Wire) (u : Fin 8) (v : Option (Fin 8))
-    (hq : q ∉ pointLogicalWires) : ∀ g ∈ ipxLeaf row q u v, g.WellFormed := by
-  intro g hg
-  rcases List.mem_append.mp hg with hg | hg
-  · apply endpointSelectGates_wellFormed q _ ?_ g hg
-    intro p hp he
-    exact hq (he ▸ ipxPorts_wire row u p.1 (List.mem_map.mpr ⟨p,hp,rfl⟩))
-  · apply endpointSelectGates_wellFormed q _ ?_ g hg
-    intro p hp he
-    exact hq (he ▸ ipxPortsOpt_wire row v p.1 (List.mem_map.mpr ⟨p,hp,rfl⟩))
 
-theorem ipxTest_wellFormed (k : Fin 4) : CircuitWellFormed (ipxTest k) := by
-  rw [ipxTest,circuitWellFormed_append,circuitWellFormed_append]
-  exact ⟨⟨computeEqConst_wellFormed _ _ _ _ ipxLow_layout,
-    computeEqConst_wellFormed _ _ _ _ (ipxHigh_layout k)⟩,
-    computeEqConst_wellFormed _ _ _ _ ipxLow_layout⟩
 
-theorem ipxOps_physical {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree) (paths : List Wire)
-    (hl : ∀ c, tree.Layout (ipxControl c) paths)
-    (hout : ∀ c, ∀ w ∈ ipxControl c :: paths, w ∉ pointLogicalWires) (ops : List IpxOp) :
-    ∀ op ∈ ipxOps rows tree paths ops, op.Physical := by
-  induction ops with
-  | nil => intro op ho; cases ho
-  | cons op ops ih =>
-    cases op with
-    | query c u v =>
-      rw [ipxOps,List.forall_mem_append]
-      exact ⟨unaryLookupOps_physical _ _ _ _ (hl c)
-        (fun l q hq => ipxLeaf_wellFormed _ _ _ _ (hout c q hq)),ih⟩
-    | test k =>
-      simp only [ipxOps,List.forall_mem_append,ipxMeasuredTestOps]
-      exact ⟨⟨⟨measuredEqualityOps_physical _ _ _ _ ipxLow_layout,
-        measuredEqualityOps_physical _ _ _ _ (ipxHigh_layout k)⟩,
-        measuredEqualityOps_physical _ _ _ _ ipxLow_layout⟩,ih⟩
 
-theorem ipxPaths_outside (c : Option (Fin 4)) (w : Wire) (hw : w ∈ ipxControl c :: pointLookupPath) :
-    w ∉ pointLogicalWires := by
-  intro hp
-  have h2 := pointLogicalWires_bounds w hp
-  have hc := ipxControl_lt c
-  simp only [List.mem_cons,pointLookupPath,List.mem_range'_1] at hw
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxProgramOf_wellFormed {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree)
-    (paths : List Wire) (hl : ∀ c, tree.Layout (ipxControl c) paths)
-    (hout : ∀ c, ∀ w ∈ ipxControl c :: paths, w ∉ pointLogicalWires) (start : Nat) :
-    (ipxProgramOf rows tree paths start).2.WellFormed :=
-  lookupProgram_wellFormed _ (ipxOps_physical _ _ _ hl hout _) start
 
-attribute [local irreducible] ipxProgramOf in
-theorem ipxProgram_wellFormed (w : OddWindow) (start : Nat) : (ipxProgram w start).2.WellFormed :=
-  ipxProgramOf_wellFormed _ _ _ ipxTree_layout ipxPaths_outside start
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -1967,129 +791,22 @@ structure IpxGeometry (tree : UnaryActionTree) (paths : List Wire) : Prop where
   index : ∀ w ∈ tree.indexWires, ∀ k, w ≠ ipxFlag k
   path : ∀ w ∈ paths, ∀ k, w ≠ ipxFlag k
 
-theorem ipxGeometry_window : IpxGeometry batchWindowTree pointLookupPath := by
-  refine ⟨ipxTree_layout,ipxTree_outside,?_,?_⟩
-  · intro w hw k he
-    have h := (tableAddressTree_mem_index pointLookupAddress 0 1 w).mp hw
-    have hk := ipxFlag_lt k
-    simp only [pointLookupAddress,List.mem_range'_1] at h
-    (try dsimp only [Wire] at *)
-    omega
-  · intro w hw k he
-    have hk := ipxFlag_lt k
-    simp only [pointLookupPath,List.mem_range'_1] at hw
-    (try dsimp only [Wire] at *)
-    omega
 
-theorem ipxFlag_injective : Function.Injective ipxFlag := fun _ _ h => Fin.ext h
 
-theorem ipxFlag_outside (k : Fin 4) : ipxFlag k ∉ pointLogicalWires := by
-  intro h
-  have h1 := pointLogicalWires_bounds _ h
-  have h2 := ipxFlag_lt k
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxScratch_outside (w : Wire) (hw : w ∈ ipxScratch) : w ∉ pointLogicalWires := by
-  intro h
-  have h1 := pointLogicalWires_bounds _ h
-  simp only [ipxScratch,List.mem_range'_1] at hw
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxScratch_flag (w : Wire) (hw : w ∈ ipxScratch) (k : Fin 4) : w ≠ ipxFlag k := by
-  have h2 := ipxFlag_lt k
-  simp only [ipxScratch,List.mem_range'_1] at hw
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxHalf_outside : ipxHalf ∉ pointLogicalWires := by
-  intro h
-  have h1 := pointLogicalWires_bounds _ h
-  simp only [ipxHalf] at h1
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxHalf_flag (k : Fin 4) : ipxHalf ≠ ipxFlag k := by
-  have h2 := ipxFlag_lt k
-  simp only [ipxHalf]
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxFlag_ne_of_ge (w : Wire) (hw : 4 ≤ w) (k : Fin 4) : w ≠ ipxFlag k := by
-  have h2 := ipxFlag_lt k
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxFlag_ne_control (k : Fin 4) : (836 : Wire) ≠ ipxFlag k := by
-  have h2 := ipxFlag_lt k
-  (try dsimp only [Wire] at *)
-  omega
 
 /-! ## Table queries -/
 
-theorem ipxMask_word {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (row : Fin n) (u : Fin 8)
-    (i : Fin 513) :
-    decide (accumulatorPort i ∈ endpointRawMask (readConstant coeffs Q) (ipxPorts row u)) =
-      readEndpointWords coeffs Q row u i := by
-  apply Bool.eq_iff_iff.mpr
-  simp only [decide_eq_true_eq]
-  apply endpointRawMask_mem _ _ (ipxPorts_nodup row u)
-  exact List.mem_ofFn.mpr ⟨i,rfl⟩
 
-theorem ipxMaskOpt_word {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (row : Fin n)
-    (v : Option (Fin 8)) (i : Fin 513) :
-    decide (accumulatorPort i ∈ endpointRawMask (readConstant coeffs Q) (ipxPortsOpt row v)) =
-      ipxOptWord (readEndpointWords coeffs Q row) v i := by
-  cases v with
-  | none => simp [ipxPortsOpt,endpointRawMask,ipxOptWord]
-  | some j => exact ipxMask_word coeffs Q row j i
 
-theorem ipxQuery_run {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (hg : IpxGeometry tree paths)
-    (c : Option (Fin 4)) (u : Fin 8) (v : Option (Fin 8)) (s : BasisState) (hc : Clean paths s) :
-    let e := readEndpointWords coeffs Q (rows (tree.routeLabel s))
-    let out := Classical.run (unaryActionUnitary .inc
-      (fun l q => ipxLeafCircuit (readConstant coeffs Q) (rows l) q u v) tree (ipxControl c) paths) s
-    (∀ i, out (accumulatorPort i) =
-      xor (s (accumulatorPort i)) (s (ipxControl c) && xor (e u i) (ipxOptWord e v i))) ∧
-    (∀ w, w ∉ pointLogicalWires → out w = s w) := by
-  dsimp only
-  have hrun := endpointXorPair_run
-    (fun l => endpointRawMask (readConstant coeffs Q) (ipxPorts (rows l) u))
-    (fun l => endpointRawMask (readConstant coeffs Q) (ipxPortsOpt (rows l) v))
-    tree (ipxControl c) paths (hg.layout c)
-    (fun l => endpointRawMask_nodup _ _ (ipxPorts_nodup _ _))
-    (fun l => endpointRawMask_nodup _ _ (ipxPortsOpt_nodup _ _))
-    (fun l w hw hm => hg.route c w hw (ipxMask_point _ _ _ w hm))
-    (fun l w hw hm => hg.route c w hw (ipxMaskOpt_point _ _ _ w hm)) s hc
-  change Classical.run (unaryActionUnitary .inc
-      (fun l q => tableXorGates q (endpointRawMask (readConstant coeffs Q) (ipxPorts (rows l) u)) ++
-        tableXorGates q (endpointRawMask (readConstant coeffs Q) (ipxPortsOpt (rows l) v)))
-      tree (ipxControl c) paths) s = _ at hrun
-  unfold ipxLeafCircuit
-  rw [hrun]
-  refine ⟨?_,?_⟩
-  · intro i
-    simp only [tableXorState,ipxMask_word,ipxMaskOpt_word]
-    cases s (accumulatorPort i) <;> cases s (ipxControl c) <;>
-      cases readEndpointWords coeffs Q (rows (tree.routeLabel s)) u i <;>
-      cases ipxOptWord (readEndpointWords coeffs Q (rows (tree.routeLabel s))) v i <;> rfl
-  · intro w hw
-    rw [tableXorState_outside _ _ _ w (fun hm => hw (ipxMaskOpt_point _ _ _ w hm)),
-      tableXorState_outside _ _ _ w (fun hm => hw (ipxMask_point _ _ _ w hm))]
 
 /-! ## Zero tests -/
 
-theorem registerMatchesFrom_zero (reg : List Wire) (value bit : Nat)
-    (hv : ∀ j, bit ≤ j → value.testBit j = false) (s : BasisState) :
-    registerMatchesFrom reg value bit s = decide (∀ w ∈ reg, s w = false) := by
-  induction reg generalizing bit with
-  | nil => simp [registerMatchesFrom]
-  | cons w ws ih =>
-    rw [registerMatchesFrom,hv bit (Nat.le_refl _),ih (bit+1) (fun j hj => hv j (by omega))]
-    simp only [List.mem_cons,forall_eq_or_imp]
-    cases s w <;> simp
 
 theorem ipxLowHigh_mem (w : Wire) : w ∈ pointLogicalWires ↔ w ∈ ipxLow ∨ w ∈ ipxHigh := by
   simp only [pointLogicalWires,pointCorrectionX,pointCorrectionYInf,ipxLow,ipxHigh,List.mem_append,
@@ -2097,101 +814,12 @@ theorem ipxLowHigh_mem (w : Wire) : w ∈ pointLogicalWires ↔ w ∈ ipxLow ∨
   (try dsimp only [Wire] at *)
   omega
 
-theorem ipxAcc_zero (s : BasisState) :
-    decide (s ∘ accumulatorPort = fun _ => false) =
-      (decide (∀ w ∈ ipxLow, s w = false) && decide (∀ w ∈ ipxHigh, s w = false)) := by
-  apply Bool.eq_iff_iff.mpr
-  simp only [Bool.and_eq_true,decide_eq_true_eq]
-  constructor
-  · intro h
-    have hp : ∀ w ∈ pointLogicalWires, s w = false := by
-      intro w hw
-      rw [← accumulatorPort_list] at hw
-      obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hw
-      exact congrFun h i
-    exact ⟨fun w hw => hp w ((ipxLowHigh_mem w).mpr (Or.inl hw)),
-      fun w hw => hp w ((ipxLowHigh_mem w).mpr (Or.inr hw))⟩
-  · rintro ⟨hl,hh⟩
-    funext i
-    rcases (ipxLowHigh_mem _).mp (accumulatorPort_mem i) with h | h
-    · exact hl _ h
-    · exact hh _ h
 
-theorem ipxHalf_notLow : ipxHalf ∉ ipxLow := by
-  simp only [ipxHalf,ipxLow,List.mem_append,List.mem_range'_1,List.mem_singleton]
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxFlag_notLow (k : Fin 4) : ipxFlag k ∉ ipxLow := by
-  have hk := ipxFlag_lt k
-  simp only [ipxLow,List.mem_append,List.mem_range'_1,List.mem_singleton]
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxHalf_notHigh : ipxHalf ∉ ipxHigh := by
-  simp only [ipxHalf,ipxHigh,List.mem_append,List.mem_range'_1,List.mem_singleton]
-  (try dsimp only [Wire] at *)
-  omega
 
-theorem ipxHalf_notScratch : ipxHalf ∉ ipxScratch := by
-  simp only [ipxHalf,ipxScratch,List.mem_range'_1]
-  omega
 
-theorem registerMatches_upd_not_mem (reg : List Wire) (value : Nat) (s : BasisState) (w : Wire)
-    (b : Bool) (hw : w ∉ reg) : registerMatches reg value (s[w ↦ b]) = registerMatches reg value s :=
-  registerMatchesFrom_upd_not_mem reg value 0 s w b hw
 
-theorem ipxTest_run (k : Fin 4) (s : BasisState) (hs : Clean ipxScratch s) (hh : s ipxHalf = false) :
-    Classical.run (ipxTest k) s =
-      s[ipxFlag k ↦ xor (s (ipxFlag k)) (decide (s ∘ accumulatorPort = fun _ => false))] := by
-  have hfh := ipxHalf_flag k
-  have h1 : Classical.run (computeEqConst ipxLow 0 ipxHalf ipxScratch) s =
-      s[ipxHalf ↦ registerMatches ipxLow 0 s] := by
-    rw [run_computeEqConst _ _ _ _ s ipxLow_layout hs,hh,Bool.false_xor]
-  have hc1 : Clean ipxScratch (s[ipxHalf ↦ registerMatches ipxLow 0 s]) := by
-    intro w hw
-    rw [upd_other _ _ _ (fun he => ipxHalf_notScratch (by rw [← he]; exact hw))]
-    exact hs w hw
-  have h2 := run_computeEqConst (ipxHalf :: ipxHigh) 1 (ipxFlag k) ipxScratch
-    (s[ipxHalf ↦ registerMatches ipxLow 0 s]) (ipxHigh_layout k) hc1
-  have hhs : ∀ b, ∀ w ∈ ipxHigh, s[ipxHalf ↦ b] w = s w := by
-    intro b w hw
-    rw [upd_other _ _ _ (fun he => ipxHalf_notHigh (by rw [← he]; exact hw))]
-  have hq : ∀ b, (∀ w ∈ ipxHigh, s[ipxHalf ↦ b] w = false) ↔ (∀ w ∈ ipxHigh, s w = false) := by
-    intro b
-    constructor
-    · intro h w hw; rw [← hhs b w hw]; exact h w hw
-    · intro h w hw; rw [hhs b w hw]; exact h w hw
-  have hmatch : registerMatches (ipxHalf :: ipxHigh) 1 (s[ipxHalf ↦ registerMatches ipxLow 0 s]) =
-      decide (s ∘ accumulatorPort = fun _ => false) := by
-    rw [ipxAcc_zero,registerMatches,registerMatchesFrom,
-      registerMatchesFrom_zero _ _ _ (fun j hj => Nat.testBit_eq_false_of_lt
-        (lt_of_lt_of_le (by decide : 1 < 2^1) (Nat.pow_le_pow_right (by decide) hj))),upd_same,
-      registerMatches,registerMatchesFrom_zero _ _ _ (fun j _ => Nat.zero_testBit j)]
-    simp only [Nat.testBit_zero]
-    cases decide (∀ w ∈ ipxLow, s w = false) <;> simp [hq]
-  have hf1 : s[ipxHalf ↦ registerMatches ipxLow 0 s] (ipxFlag k) = s (ipxFlag k) :=
-    upd_other _ _ _ hfh.symm
-  rw [hmatch,hf1] at h2
-  have hc2 : Clean ipxScratch ((s[ipxHalf ↦ registerMatches ipxLow 0 s])[ipxFlag k ↦
-      xor (s (ipxFlag k)) (decide (s ∘ accumulatorPort = fun _ => false))]) := by
-    intro w hw
-    rw [upd_other _ _ _ (ipxScratch_flag w hw k)]
-    exact hc1 w hw
-  have h3 := run_computeEqConst ipxLow 0 ipxHalf ipxScratch _ ipxLow_layout hc2
-  rw [registerMatches_upd_not_mem _ _ _ _ _ (ipxFlag_notLow k),
-    registerMatches_upd_not_mem _ _ _ _ _ ipxHalf_notLow,upd_other _ _ _ hfh,upd_same,
-    Bool.xor_self] at h3
-  rw [ipxTest,Classical.run_append,Classical.run_append,h1,h2,h3]
-  funext w
-  by_cases hwh : w = ipxHalf
-  · subst hwh
-    rw [upd_same,upd_other _ _ _ hfh,hh]
-  · rw [upd_other _ _ _ hwh]
-    by_cases hwf : w = ipxFlag k
-    · subst hwf
-      rw [upd_same,upd_same]
-    · rw [upd_other _ _ _ hwf,upd_other _ _ _ hwf,upd_other _ _ _ hwh]
 
 /-! ## The schedule -/
 
@@ -2206,185 +834,17 @@ noncomputable def ipxUnitaryOps {n : Nat} (read : ConstantBit n → Bool) (rows 
   | [] => []
   | op :: ops => ipxStepCircuit read rows tree paths op ++ ipxUnitaryOps read rows tree paths ops
 
-theorem ipxStep_model {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (hg : IpxGeometry tree paths)
-    (op : IpxOp) (s : BasisState) (hs : IpxInv paths s) :
-    let out := Classical.run (ipxStepCircuit (readConstant coeffs Q) rows tree paths op) s
-    (out ∘ accumulatorPort,fun k => out (ipxFlag k)) =
-      ipxModelStep (readEndpointWords coeffs Q (rows (tree.routeLabel s)))
-        (s ∘ accumulatorPort,fun k => s (ipxFlag k)) op ∧
-    IpxInv paths out ∧ (∀ w, w ∉ pointLogicalWires → (∀ k, w ≠ ipxFlag k) → out w = s w) := by
-  dsimp only
-  cases op with
-  | query c u v =>
-    simp only [ipxStepCircuit]
-    have h := ipxQuery_run coeffs Q rows tree paths hg c u v s hs.1
-    dsimp only at h
-    have hact : s (ipxControl c) = ipxActive (fun k => s (ipxFlag k)) c := by
-      cases c with
-      | none => exact hs.2.2.2
-      | some k => rfl
-    have hpath : ∀ w ∈ paths, w ∉ pointLogicalWires := fun w hw =>
-      hg.route c w (List.mem_cons_of_mem _ (List.mem_append_right _ hw))
-    refine ⟨?_,⟨?_,?_,?_,?_⟩,fun w hw _ => h.2 w hw⟩
-    · simp only [ipxModelStep]
-      refine Prod.ext ?_ ?_
-      · dsimp only
-        funext i
-        simp only [Function.comp_apply,h.1 i,← hact]
-        cases s (ipxControl c) <;> simp [wordXor]
-      · dsimp only
-        funext k
-        exact h.2 _ (ipxFlag_outside k)
-    · intro w hw; rw [h.2 w (hpath w hw)]; exact hs.1 w hw
-    · intro w hw; rw [h.2 w (ipxScratch_outside w hw)]; exact hs.2.1 w hw
-    · rw [h.2 _ ipxHalf_outside]; exact hs.2.2.1
-    · rw [h.2 836 (by decide +kernel)]; exact hs.2.2.2
-  | test k =>
-    simp only [ipxStepCircuit]
-    rw [ipxTest_run k s hs.2.1 hs.2.2.1]
-    refine ⟨?_,⟨?_,?_,?_,?_⟩,?_⟩
-    · simp only [ipxModelStep]
-      refine Prod.ext ?_ ?_
-      · dsimp only
-        funext i
-        simp only [Function.comp_apply]
-        rw [upd_other _ _ _ (fun he => ipxFlag_outside k (by rw [← he]; exact accumulatorPort_mem i))]
-      · dsimp only
-        funext j
-        by_cases hj : j = k
-        · subst hj; simp only [upd_same,Function.update_self]
-        · rw [upd_other _ _ _ (fun he => hj (ipxFlag_injective he)),Function.update_of_ne hj]
-    · intro w hw; rw [upd_other _ _ _ (hg.path w hw k)]; exact hs.1 w hw
-    · intro w hw; rw [upd_other _ _ _ (ipxScratch_flag w hw k)]; exact hs.2.1 w hw
-    · rw [upd_other _ _ _ (ipxHalf_flag k)]; exact hs.2.2.1
-    · rw [upd_other _ _ _ (ipxFlag_ne_control k)]; exact hs.2.2.2
-    · intro w _ hf; exact upd_other _ _ _ (hf k)
 
 attribute [local irreducible] ipxStepCircuit
 
-theorem ipxUnitary_model {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (hg : IpxGeometry tree paths)
-    (ops : List IpxOp) (s : BasisState) (hs : IpxInv paths s) :
-    let out := Classical.run (ipxUnitaryOps (readConstant coeffs Q) rows tree paths ops) s
-    (out ∘ accumulatorPort,fun k => out (ipxFlag k)) =
-      ops.foldl (ipxModelStep (readEndpointWords coeffs Q (rows (tree.routeLabel s))))
-        (s ∘ accumulatorPort,fun k => s (ipxFlag k)) ∧
-    IpxInv paths out ∧ (∀ w, w ∉ pointLogicalWires → (∀ k, w ≠ ipxFlag k) → out w = s w) := by
-  induction ops generalizing s with
-  | nil => exact ⟨rfl,hs,fun _ _ _ => rfl⟩
-  | cons op ops ih =>
-    let mid := Classical.run (ipxStepCircuit (readConstant coeffs Q) rows tree paths op) s
-    have hstep := ipxStep_model coeffs Q rows tree paths hg op s hs
-    have htail := ih mid hstep.2.1
-    have hr : tree.routeLabel mid = tree.routeLabel s := by
-      apply UnaryActionTree.routeLabel_congr
-      intro w hw
-      apply hstep.2.2 w
-      · exact hg.route none w (List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_dedup.mpr hw)))
-      · exact hg.index w hw
-    dsimp only at htail ⊢
-    rw [ipxUnitaryOps,Classical.run_append]
-    refine ⟨?_,htail.2.1,fun w hw hf => (htail.2.2 w hw hf).trans (hstep.2.2 w hw hf)⟩
-    rw [htail.1,hr,hstep.1]
-    rfl
 
 /-! ## Coherence -/
 
-theorem ipxStep_HPFree {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (op : IpxOp) :
-    HPFree (ipxStepCircuit read rows tree paths op) := by
-  cases op with
-  | query c u v =>
-    unfold ipxStepCircuit
-    apply unaryActionUnitary_HPFree
-    intro l q
-    unfold ipxLeafCircuit
-    rw [Classical.hpFree_append]
-    exact ⟨tableXorGates_HPFree _ _,tableXorGates_HPFree _ _⟩
-  | test k =>
-    unfold ipxStepCircuit ipxTest
-    rw [Classical.hpFree_append,Classical.hpFree_append]
-    exact ⟨⟨computeEqConst_HPFree _ _ _ _,computeEqConst_HPFree _ _ _ _⟩,computeEqConst_HPFree _ _ _ _⟩
 
-theorem ipxUnitaryOps_HPFree {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (ops : List IpxOp) :
-    HPFree (ipxUnitaryOps read rows tree paths ops) := by
-  induction ops with
-  | nil => intro g hg; cases hg
-  | cons op ops ih =>
-    rw [ipxUnitaryOps]
-    exact (Classical.hpFree_append _ _).mpr ⟨ipxStep_HPFree read rows tree paths op,ih⟩
 
-private theorem ipxCoherentRestrict {a : AdaptiveCircuit} {v : State →ₗ[ℂ] State}
-    {P R : BasisState → Prop} (h : CoherentlyImplementsOn a v P)
-    (hp : ∀ s, R s → P s) : CoherentlyImplementsOn a v R := by
-  obtain ⟨cs,hc,hm⟩ := h
-  exact ⟨cs,hc.imp (fun _ _ hb s hs => hb s (hp s hs)),hm⟩
 
-private theorem ipxCoherentSeq {a b : AdaptiveCircuit} {u v : Circuit} {P R : BasisState → Prop}
-    (ha : CoherentlyImplementsOn a (Quantum.run u) P)
-    (hb : CoherentlyImplementsOn b (Quantum.run v) R)
-    (hu : HPFree u) (hp : ∀ s, P s → R (Classical.run u s)) :
-    CoherentlyImplementsOn (a.seq b) (Quantum.run (u ++ v)) P := by
-  have h := ha.seq hb (by
-    intro s hs
-    rw [run_ket_agrees_classical u s hu]
-    exact supportedOn_ket R _ (hp s hs))
-  apply h.congrIdeal
-  intro s _
-  exact (Quantum.run_append u v (ket s)).symm
 
-theorem ipxMeasuredTest_coherent (k : Fin 4) :
-    CoherentlyImplementsOn (ipxMeasuredTest k) (Quantum.run (ipxTest k))
-      (Clean ipxScratch) := by
-  have hl := computeEqConstAdaptive_coherent ipxLow 0 ipxHalf ipxScratch ipxLow_layout
-  have hh := computeEqConstAdaptive_coherent (ipxHalf :: ipxHigh) 1 (ipxFlag k)
-    ipxScratch (ipxHigh_layout k)
-  have h12 := ipxCoherentSeq hl hh (computeEqConst_HPFree _ _ _ _)
-    (equality_preserves_clean _ _ _ _ ipxLow_layout)
-  have h123 := ipxCoherentSeq h12 hl
-    ((Classical.hpFree_append _ _).mpr ⟨computeEqConst_HPFree _ _ _ _,computeEqConst_HPFree _ _ _ _⟩)
-    (by
-      intro st hs
-      rw [Classical.run_append]
-      exact equality_preserves_clean _ _ _ _ (ipxHigh_layout k) _
-        (equality_preserves_clean _ _ _ _ ipxLow_layout st hs))
-  exact h123
 
-theorem ipxSourceOps_coherent {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Point) (rows : Nat → Fin n)
-    (tree : UnaryActionTree) (paths : List Wire) (hg : IpxGeometry tree paths) (ops : List IpxOp) :
-    CoherentlyImplementsOn (ipxSourceOps (readConstant coeffs Q) rows tree paths ops)
-      (Quantum.run (ipxUnitaryOps (readConstant coeffs Q) rows tree paths ops)) (IpxInv paths) := by
-  induction ops with
-  | nil =>
-    refine ⟨[1],?_,by simp⟩
-    apply List.Forall₂.cons
-    · intro st hs; simp [ipxUnitaryOps,Quantum.run]
-    · exact .nil
-  | cons op ops ih =>
-    have hp := fun st hs => (ipxStep_model coeffs Q rows tree paths hg op st hs).2.1
-    have hf := ipxStep_HPFree (readConstant coeffs Q) rows tree paths op
-    cases op with
-    | query c u v =>
-      have hq := endpointXorPair_coherent
-        (fun l => endpointRawMask (readConstant coeffs Q) (ipxPorts (rows l) u))
-        (fun l => endpointRawMask (readConstant coeffs Q) (ipxPortsOpt (rows l) v))
-        tree (ipxControl c) paths (hg.layout c)
-        (fun l => endpointRawMask_nodup _ _ (ipxPorts_nodup _ _))
-        (fun l => endpointRawMask_nodup _ _ (ipxPortsOpt_nodup _ _))
-        (fun l w hw hm => hg.route c w hw (ipxMask_point _ _ _ w hm))
-        (fun l w hw hm => hg.route c w hw (ipxMaskOpt_point _ _ _ w hm))
-      have hq' := ipxCoherentRestrict hq (fun st (hs : IpxInv paths st) => hs.1)
-      unfold ipxStepCircuit at hf hp
-      simpa only [ipxSourceOps,ipxUnitaryOps,ipxStepCircuit,ipxLeafCircuit] using
-        ipxCoherentSeq hq' ih hf hp
-    | test k =>
-      have hu := ipxCoherentRestrict (ipxMeasuredTest_coherent k)
-        (fun st (hs : IpxInv paths st) => hs.2.1)
-      unfold ipxStepCircuit at hf hp
-      simpa only [ipxSourceOps,ipxUnitaryOps,ipxStepCircuit,AdaptiveCircuit.seq] using
-        ipxCoherentSeq hu ih hf hp
 
 /-! ## The window correction block -/
 
@@ -2397,81 +857,11 @@ noncomputable def ipxState (Q : Point) (w : OddWindow) (s : BasisState) : BasisS
 
 attribute [local irreducible] ipxUnitaryOps ipxSourceOps
 
-theorem ipxSource_state (Q : Point) (w : OddWindow) :
-    CoherentlyImplementsOn (ipxSource Q w) (Finsupp.lmapDomain ℂ ℂ (ipxState Q w))
-      (IpxInv pointLookupPath) := by
-  have h := ipxSourceOps_coherent coefficientAt Q (batchWindowRows w) batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule
-  apply h.congrIdeal
-  intro st _
-  rw [run_ket_agrees_classical _ st (ipxUnitaryOps_HPFree _ _ _ _ _)]
-  simp only [ipxState,ipxUnitary,ket,Finsupp.lmapDomain_apply,Finsupp.mapDomain_single]
 
-theorem ipxInv_of_valid (s : BasisState) (hv : Secp256k1ZeroAllowedInputValid s) (hq : s 836 = true) :
-    IpxInv pointLookupPath s := by
-  refine ⟨?_,?_,?_,hq⟩
-  · intro w hw
-    apply hv.1 w
-    simp only [pointLookupPath,List.mem_range'_1] at hw
-    simp only [List.mem_append,List.mem_range'_1]
-    omega
-  · intro w hw
-    apply hv.1 w
-    simp only [ipxScratch,List.mem_range'_1] at hw
-    simp only [List.mem_append,List.mem_range'_1]
-    omega
-  · exact hv.1 4 (by simp)
 
-theorem ipxFlags_clean (s : BasisState) (hv : Secp256k1ZeroAllowedInputValid s) (k : Fin 4) :
-    s (ipxFlag k) = false := by
-  apply hv.1
-  have hk := ipxFlag_lt k
-  simp only [List.mem_append,List.mem_range'_1]
-  (try dsimp only [Wire] at *)
-  omega
 
-/-- Every wire outside the accumulator and the four flags is restored. -/
-theorem ipxState_frame (Q : Point) (win : OddWindow) (s : BasisState)
-    (hs : IpxInv pointLookupPath s) (w : Wire) (hw : w ∉ pointLogicalWires) (hf : ∀ k, w ≠ ipxFlag k) :
-    ipxState Q win s w = s w :=
-  (ipxUnitary_model coefficientAt Q (batchWindowRows win) batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule s hs).2.2 w hw hf
 
-theorem ipxState_inv (Q : Point) (win : OddWindow) (s : BasisState) (hs : IpxInv pointLookupPath s) :
-    IpxInv pointLookupPath (ipxState Q win s) :=
-  (ipxUnitary_model coefficientAt Q (batchWindowRows win) batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule s hs).2.1
 
-/-- On every reachable state the correction block writes `P + C` into the accumulator and
-restores every other wire. -/
-theorem ipxState_pointWrite (Q : Point) (w : OddWindow) (st : BasisState)
-    (hv : Secp256k1ZeroAllowedInputValid st) (hq : st 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coefficientAt (batchWindowRows w (batchWindowTree.routeLabel st))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point) (hdata : pointStateCoordinates st = fig14EncodedEquiv x y (fig14PointEncoding P)) :
-    ipxState Q w st = pointWrite (P + .some hC) st := by
-  have hinv := ipxInv_of_valid st hv hq
-  have hm := ipxUnitary_model coefficientAt Q (batchWindowRows w) batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule st hinv
-  have hA : st ∘ accumulatorPort = coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding P)) :=
-    (accumulatorPort_coordinates st hv).trans (congrArg coordinateWordBits hdata)
-  have hF : (fun k => st (ipxFlag k)) = fun _ => false := funext (ipxFlags_clean st hv)
-  have hres := hm.1
-  rw [hA,hF] at hres
-  change _ = ipxModel _ _ at hres
-  rw [ipxModel_point coefficientAt Q _ hC hr hord P] at hres
-  have hacc := congrArg Prod.fst hres
-  have hfl := congrArg Prod.snd hres
-  dsimp only at hacc hfl
-  apply accumulator_word_frame_ext
-  · exact (accumulatorPort_encoding_iff _ _).mp hacc
-  · intro v hv'
-    by_cases hk : ∃ k, v = ipxFlag k
-    · obtain ⟨k,rfl⟩ := hk
-      exact (congrFun hfl k).trans (ipxFlags_clean st hv k).symm
-    · push_neg at hk
-      exact hm.2.2 v hv' hk
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -2504,16 +894,6 @@ def ipxWindowCore (w : OddWindow) (start : Nat) :
     (count : Nat) × Straight 983040 start (start+count) :=
   sequenceProgram 983040 (ipxWindowSegments w) start
 
-theorem ipxWindowCore_run (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    compiledRun (ipxWindowCore w start) (readConstant coefficientAt Q) history =
-      (sequenceCircuit (ipxWindowSources Q w)).run := by
-  apply sequenceProgram_run
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-  · intro cursor h; exact sharedAdaptiveCoordinateProgram_run w cursor Q hQ h
-  · intro cursor h; exact sharedYNegateProgram_run w cursor _ h
-  · intro cursor h; exact ipxProgram_run w cursor Q h
-  · intro cursor h; exact sharedYNegateProgram_run w cursor _ h
 
 attribute [local irreducible] ipxWindowCore
 
@@ -2527,23 +907,11 @@ noncomputable def ipxWindowPreparedSource (Q : Point) (w : OddWindow) : Adaptive
     ((sequenceCircuit (ipxWindowSources Q w)).seq
       (AdaptiveCircuit.unitary (signedAddressCircuit 836 854 pointLookupAddress) .done))
 
-theorem ipxWindowPrepared_run (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    compiledRun (ipxWindowPrepared w start) (readConstant coefficientAt Q) history =
-      (ipxWindowPreparedSource Q w).run := by
-  exact surroundCompiled_run _ _ _ _ _ _ (ipxWindowCore_run w start Q hQ history)
 
 /-- Address bank is relabeled to the reused 855–870 bank. -/
 def actualIpxWindow (w : OddWindow) : OuterWindow 983040 :=
   closedWindow (relabelStraight (windowAddressPerm 855 (by decide)) (ipxWindowPrepared w 0).2)
 
-theorem actualIpxWindow_run (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    (((actualIpxWindow w).program start).instantiate (readConstant coefficientAt Q) history).run =
-      ((ipxWindowPreparedSource Q w).relabel (windowAddressPerm 855 (by decide))).run := by
-  simp only [actualIpxWindow,closedWindow_run,relabelStraight_instantiate,AdaptiveCircuit.run_relabel]
-  exact congrArg (List.map (InstrumentBranch.relabel (windowAddressPerm 855 (by decide))))
-    (ipxWindowPrepared_run w 0 Q hQ Fin.elim0)
 
 def ipxLeftWindows : List (OuterWindow 983040) :=
   actualFirstWindow :: List.ofFn (fun k : Fin 15 => actualIpxWindow (.left ⟨14-k.val,by omega⟩))
@@ -2586,13 +954,6 @@ def lookupSlots {n : Nat} : List (LookupOp n) → Nat
   | .gates gs :: ops => gs.length + lookupSlots ops
   | .erase _ _ _ :: ops => 3 + lookupSlots ops
 
-theorem lookupSlots_skeleton_le {n : Nat} (ops : List (LookupOp n)) :
-    lookupSlots ops ≤ 3 * (equalitySkeleton ops).length := by
-  induction ops with
-  | nil => simp [lookupSlots,equalitySkeleton]
-  | cons op ops ih =>
-    cases op <;> simp only [lookupSlots,equalitySkeleton,List.flatMap_cons,
-      equalityOpSkeleton,List.length_append,List.length_map,List.length_singleton] at * <;> omega
 
 theorem recordGates_slots {n s e : Nat} (i : Fin s) (gs : Circuit) (next : Straight n s e) :
     (recordGates i gs next).gateSlots = gs.length + next.gateSlots := by
@@ -2652,185 +1013,33 @@ theorem actualFirstWindow_slots (start : Nat) :
     (show lookupSlots (unaryLookupOps (fun l q => pointLeaf ⟨l % 65536,Nat.mod_lt _ (by decide)⟩ q)
       (tableAddressTree (List.range' 855 16) 0 1) 836 (List.range' 519 16)) ≤ 34275318 by omega)
 
-/-- For a unitary list the five primitive counters partition its actual gates. -/
-theorem circuit_length_primitive (gs : Circuit) :
-    gs.length = (primitiveResources (.unitary gs .done)).x +
-      (primitiveResources (.unitary gs .done)).h +
-      (primitiveResources (.unitary gs .done)).cnot +
-      (primitiveResources (.unitary gs .done)).toffoli +
-      (primitiveResources (.unitary gs .done)).phase := by
-  induction gs with
-  | nil => rfl
-  | cons g gs ih =>
-    cases g <;> simp_all [primitiveResources,gidneyGateCount,gidneyCnotCount,gidneyToffoliCount,
-      primitiveXCost,primitiveHCost,primitivePhaseCost] <;> omega
 
-theorem zeroBitCount_bound (value bit width : Nat) : zeroBitCount value bit width ≤ width := by
-  induction width generalizing bit with
-  | zero => rfl
-  | succ width ih =>
-    simp only [zeroBitCount]
-    have h := ih (bit+1)
-    split <;> omega
 
-theorem registerEqualCircuit_length_le (cells : List (Wire × Wire)) (flag : Wire) (scratch : List Wire)
-    (hl : cells.length = 513) (hs : 511 ≤ scratch.length) :
-    (registerEqualCircuit cells flag scratch).length ≤ 3075 := by
-  have hx : (xorWordCircuit cells).length = cells.length := by
-    simp only [xorWordCircuit,List.length_map]
-  have hc := computeEqConst_primitive (cells.map Prod.snd) 0 flag scratch
-    (by simpa only [List.length_map,hl] using hs)
-  have hlen := circuit_length_primitive (computeEqConst (cells.map Prod.snd) 0 flag scratch)
-  rw [hc] at hlen
-  simp only [List.length_map,hl] at hlen
-  have hz := zeroBitCount_bound 0 0 513
-  simp only [registerEqualCircuit,List.length_append,hx,hl]
-  norm_num only [mcxVChainCnotCost,mcxVChainToffoliCost] at hlen
-  simp only [ite_false] at hlen
-  omega
 
-theorem batchOpCircuit_length_le (base : Wire) (source : Fin 4) (target : Fin 6) :
-    (batchOpCircuit base source target).length ≤ 13326 := by
-  have he (a t : Fin 513 → Wire) :
-      (registerEqualCircuit (equalityCells a t) (batchFlag base) (batchScratch base)).length ≤ 3075 :=
-    registerEqualCircuit_length_le _ _ _ (by simp only [equalityCells,List.length_ofFn]) (by simp only [batchScratch,List.length_ofFn]; decide)
-  unfold batchOpCircuit endpointTranspositionCircuit endpointTests
-  simp only [List.length_append,endpointWordCircuit_length,endpointUpdateCells,List.length_ofFn]
-  have ha := he (batchWord base ⟨source.val,by omega⟩) (batchWord base target)
-  have hb := he (batchWord base 4) (batchWord base target)
-  omega
 
-theorem endpointSelectGates_length_le {n : Nat} (q : Wire) (ports : List (Wire × EndpointBit n)) :
-    (endpointSelectGates q ports).length ≤ ports.length := by
-  induction ports with
-  | nil => rfl
-  | cons port ports ih =>
-    rcases port with ⟨w,tag⟩
-    cases tag with
-    | inl b =>
-      cases b
-      · simp_all [endpointSelectGates,endpointSelectGate]; omega
-      · simp_all [endpointSelectGates,endpointSelectGate]
-    | inr r => simp_all [endpointSelectGates,endpointSelectGate]
 
-theorem batchLeaf_length_le {n : Nat} (row : Fin n) (base q : Wire) (selection : List (Fin 8 × Fin 5)) :
-    (batchLeaf row base q selection).length ≤ 514 * selection.length := by
-  have hp : (batchPorts row base selection).length = 513 * selection.length := by
-    induction selection with
-    | nil => simp only [batchPorts,List.flatMap_nil,List.length_nil,Nat.mul_zero]
-    | cons x xs ih =>
-      simp only [batchPorts,List.flatMap_cons,List.length_append,List.length_ofFn] at ih ⊢
-      simp only [List.length_cons,Nat.mul_add,Nat.mul_one]
-      omega
-  have he := endpointSelectGates_length_le q (batchPorts row base selection)
-  have ht : (batchTags base selection).length ≤ selection.length := by
-    simpa only [batchTags,List.length_map] using List.length_filter_le (fun p => endpointTagMask p.1 512) selection
-  simp only [batchLeaf,List.length_append,List.length_map]
-  omega
 
 def batchSlotBound (nodes : Nat) : List BatchOp → Nat
   | [] => 0
   | .query _ _ :: ops => 2570*(nodes+1)+10*nodes+batchSlotBound nodes ops
   | .swap _ _ :: ops => 13326+batchSlotBound nodes ops
 
-theorem batchOps_slots_le {n : Nat} (rows : Nat → Fin n) (base : Wire) (tree : UnaryActionTree)
-    (q : Wire) (paths : List Wire) (ops : List BatchOp) :
-    lookupSlots (batchOps rows base tree q paths ops) ≤ batchSlotBound tree.internalNodes ops := by
-  induction ops with
-  | nil => rfl
-  | cons op ops ih =>
-    cases op with
-    | query sources target =>
-      have hl (l : Nat) (control : Wire) :
-          (batchLeaf (rows l) base control (batchSelection sources target)).length ≤ 2570 := by
-        have h := batchLeaf_length_le (rows l) base control (batchSelection sources target)
-        have hs : (batchSelection sources target).length ≤ 5 := by
-          cases sources <;> simp only [batchSelection,Bool.false_eq_true,ite_false,ite_true,
-            List.length_append,List.length_cons,List.length_nil] <;> decide
-        omega
-      have h := unaryLookupOps_slots_le _ 2570 hl tree q paths
-      simp only [batchOps,lookupSlots_append,batchSlotBound]
-      omega
-    | swap source target =>
-      have h := batchOpCircuit_length_le base source target
-      simp only [batchOps,lookupSlots,ordinaryOp,List.length_map,batchSlotBound]
-      omega
 
 theorem relabelStraight_slots {n s t : Nat} (e : Wire ≃ Wire) (p : Straight n s t) :
     (relabelStraight e p).gateSlots = p.gateSlots := by
   induction p <;> simp_all only [relabelStraight,Straight.gateSlots]
 
-theorem batchSlotBound_schedule (nodes : Nat) :
-    batchSlotBound nodes batchSchedule = 14*(2570*(nodes+1)+10*nodes)+16*13326 := by
-  simp only [batchSchedule,batchSlotBound]
-  omega
 
-theorem computeEqConst_length_le (r : List Wire) (value : Nat) (flag : Wire) (scratch : List Wire)
-    (hs : r.length-2 ≤ scratch.length) (hr : r.length = 257) :
-    (computeEqConst r value flag scratch).length ≤ 1025 := by
-  have hc := computeEqConst_primitive r value flag scratch hs
-  have hlen := circuit_length_primitive (computeEqConst r value flag scratch)
-  rw [hc] at hlen
-  have hz := zeroBitCount_bound value 0 r.length
-  rw [hr] at hlen hz
-  norm_num only [mcxVChainCnotCost,mcxVChainToffoliCost] at hlen
-  (try simp only [ite_false] at hlen)
-  omega
 
-theorem ipxTest_length_le (k : Fin 4) : (ipxTest k).length ≤ 3075 := by
-  have h1 := computeEqConst_length_le ipxLow 0 ipxHalf ipxScratch
-    (by simp [ipxLow,ipxScratch]) (by simp [ipxLow])
-  have h2 := computeEqConst_length_le (ipxHalf :: ipxHigh) 1 (ipxFlag k) ipxScratch
-    (by simp [ipxHigh,ipxScratch]) (by simp [ipxHigh])
-  simp only [ipxTest,List.length_append]
-  omega
 
-theorem ipxLeaf_length_le {n : Nat} (row : Fin n) (q : Wire) (u : Fin 8) (v : Option (Fin 8)) :
-    (ipxLeaf row q u v).length ≤ 1026 := by
-  have h1 := endpointSelectGates_length_le q (ipxPorts row u)
-  have h2 := endpointSelectGates_length_le q (ipxPortsOpt row v)
-  have l1 : (ipxPorts row u).length = 513 := by simp only [ipxPorts,List.length_ofFn]
-  have l2 : (ipxPortsOpt row v).length ≤ 513 := by
-    cases v <;> simp only [ipxPortsOpt,ipxPorts,List.length_nil,List.length_ofFn] <;> omega
-  simp only [ipxLeaf,List.length_append]
-  omega
 
 def ipxSlotBound (nodes : Nat) : List IpxOp → Nat
   | [] => 0
   | .query _ _ _ :: ops => 1026*(nodes+1)+10*nodes+ipxSlotBound nodes ops
   | .test _ :: ops => 9225+ipxSlotBound nodes ops
 
-theorem ipxOps_slots_le {n : Nat} (rows : Nat → Fin n) (tree : UnaryActionTree) (paths : List Wire)
-    (ops : List IpxOp) :
-    lookupSlots (ipxOps rows tree paths ops) ≤ ipxSlotBound tree.internalNodes ops := by
-  induction ops with
-  | nil => rfl
-  | cons op ops ih =>
-    cases op with
-    | query c u v =>
-      have h := unaryLookupOps_slots_le _ 1026 (fun l q => ipxLeaf_length_le (rows l) q u v)
-        tree (ipxControl c) paths
-      simp only [ipxOps,lookupSlots_append,ipxSlotBound]
-      omega
-    | test k =>
-      have h := lookupSlots_skeleton_le (@ipxMeasuredTestOps n k)
-      rw [ipxMeasuredTestOps_skeleton] at h
-      have hl := ipxTest_length_le k
-      simp only [ipxOps,lookupSlots_append,ipxSlotBound]
-      omega
 
-theorem ipxSlotBound_schedule (nodes : Nat) :
-    ipxSlotBound nodes ipxSchedule = 13*(1026*(nodes+1)+10*nodes)+8*9225 := by
-  simp only [ipxSchedule,ipxPhase1,ipxPhase2,ipxPhase3,List.cons_append,List.nil_append,ipxSlotBound]
-  omega
 
-/-- The correction block keeps the slot budget of the block it replaces. -/
-theorem ipxProgram_slots (w : OddWindow) (start : Nat) :
-    (ipxProgram w start).2.gateSlots ≤ 1183793236 := by
-  simp only [ipxProgram,ipxProgramOf,lookupProgram_slots]
-  have h := ipxOps_slots_le (batchWindowRows w) batchWindowTree pointLookupPath ipxSchedule
-  rw [ipxSlotBound_schedule,batchWindowTree_nodes] at h
-  omega
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -2851,466 +1060,51 @@ def nonCarryCost : Gate → Nat
   | .CX _ _ | .CCX _ _ _ => 0
   | _ => 1
 
-theorem circuit_length_carry (gs : Circuit) :
-    gs.length = eeaCnotCount gs + eeaToffoliCount gs + (gs.map nonCarryCost).sum := by
-  induction gs with
-  | nil => rfl
-  | cons g gs ih =>
-    cases g <;> simp_all [eeaCnotCount,eeaToffoliCount,nonCarryCost] <;> omega
 
-theorem carryXor_length_le (input dirty : List Wire) (constant : List Bool) (q c : Wire)
-    (hd : input.length = dirty.length) (hk : constant.length = input.length) :
-    (controlledConstCarryXor input dirty constant q c).length ≤ 9*input.length := by
-  have hw (bs : List Bool) : constantBitWeight bs ≤ bs.length := by
-    induction bs with
-    | nil => rfl
-    | cons b bs ih =>
-      cases b <;> simp only [constantBitWeight,List.map_cons,List.sum_cons,List.length_cons,
-        Bool.toNat_false,Bool.toNat_true] at ih ⊢ <;> omega
-  cases input with
-  | nil => simp [controlledConstCarryXor]
-  | cons a input =>
-    cases constant with
-    | nil => simp at hk
-    | cons k constant =>
-      have h := controlledConstCarryXor_counts a input dirty k constant q c (by simpa using hk.symm) hd
-      have hz := controlledConstCarryXor_cost_zero nonCarryCost (by intros; rfl) (by intros; rfl)
-        (a::input) dirty (k::constant) q c
-      have hwc := hw constant
-      rw [circuit_length_carry,h.2.1,h.2.2.1,hz]
-      have hb : k.toNat ≤ 1 := by cases k <;> decide
-      simp only [List.length_cons] at hk ⊢
-      omega
 
-theorem gidneyAddCleanup_length_le (input dirty : List Wire) (constant : List Bool) (q c : Wire)
-    (hd : input.length = dirty.length+1) (hk : constant.length=input.length) :
-    (gidneyAddCleanup input dirty constant q c).length ≤ 11*input.length := by
-  have h := carryXor_length_le (input.take dirty.length) dirty (constant.take dirty.length) q c
-    (by simp only [List.length_take]; omega) (by simp only [List.length_take]; omega)
-  simp only [gidneyAddCleanup,gidneyFlipWord,List.length_append,List.length_map]
-  simp only [List.length_take] at h
-  omega
 
-theorem deferredCorrectionSlots_le (targets cleanup prior : Nat) (cells : List (Circuit × Wire)) :
-    deferredCorrectionSlots targets cleanup prior cells ≤
-      (cells.map (fun c => c.1.length)).sum + 6*targets + cleanup := by
-  induction cells generalizing prior with
-  | nil => simp only [deferredCorrectionSlots,List.map_nil,List.sum_nil]; omega
-  | cons c cells ih =>
-    rcases c with ⟨gs,w⟩
-    simp only [deferredCorrectionSlots,List.map_cons,List.sum_cons]
-    have h := ih (prior+1)
-    omega
 
-theorem gidneyCarryCells_slots_le (q current spare ancilla : Wire)
-    (input dirty : List Wire) (constant : List Bool)
-    (hd : input.length=dirty.length+1) (hk : constant.length=input.length) :
-    ((gidneyCarryCells q current spare ancilla input dirty constant).map (fun c => c.1.length)).sum ≤
-      9*input.length := by
-  induction input generalizing current spare dirty constant with
-  | nil => simp at hd
-  | cons a input ih =>
-    cases constant with
-    | nil => simp at hk
-    | cons k ks =>
-      cases input with
-      | nil =>
-        have hd' : dirty=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-        have hk' : ks=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-        subst dirty; subst ks
-        cases k <;> simp [gidneyCarryCells]
-      | cons b bs =>
-        cases dirty with
-        | nil => simp at hd
-        | cons d ds =>
-          have h := ih spare current ds ks (by simpa using hd) (by simpa using hk)
-          simp only [gidneyCarryCells,List.map_cons,List.sum_cons,List.length_cons]
-          have hc : (gidneyAddCarryCell q current spare ancilla a d k).length ≤ 9 := by
-            cases k <;> simp [gidneyAddCarryCell]
-          simp only [List.length_cons] at h
-          omega
-theorem gidneyNontrivialProgram_slots_le (n start : Nat) (a d q carry spare ancilla : Wire)
-    (as ds : List Wire) (k : Bool) (ks : List Bool)
-    (hd : as.length=ds.length+1) (hk : ks.length=as.length) :
-    (gidneyNontrivialProgram n start a d q carry spare ancilla as ds k ks).gateSlots ≤
-      26*(as.length+1) := by
-  have ht := gidneyCarryCells_slots_le q spare carry ancilla as ds ks hd hk
-  have hc := gidneyAddCleanup_length_le (a::as) (d::ds) (k::ks) q carry
-    (by simp only [List.length_cons]; omega) (by simp only [List.length_cons]; omega)
-  have hf : (gidneyAddCarryCell q carry spare ancilla a d k).length ≤ 9 := by
-    cases k <;> simp [gidneyAddCarryCell]
-  have hb := deferredCorrectionSlots_le (d::ds).length
-    (gidneyAddCleanup (a::as) (d::ds) (k::ks) q carry).length 0
-    (gidneyCarryCells q spare carry ancilla as ds ks)
-  simp only [gidneyNontrivialProgram,Straight.gateSlots_append,literalProgram_slots,
-    deferredCorrectionProgram_slots,List.length_nil,List.length_cons]
-  simp only [List.length_cons] at hc hb
-  omega
 
-theorem gidneyProgram_slots_le (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla : Wire) (hd : input.length=dirty.length+1)
-    (hk : constant.length=input.length) :
-    (gidneyProgram n start input dirty constant q carry spare ancilla).2.gateSlots ≤ 26*input.length := by
-  by_cases hz : constant.all (fun k => !k) = true
-  · rw [show gidneyProgram n start input dirty constant q carry spare ancilla = ⟨0,.done⟩ by simp only [gidneyProgram,hz,ite_true]]; exact Nat.zero_le _
-  · rw [show gidneyProgram n start input dirty constant q carry spare ancilla = _ by exact if_neg hz]
-    cases input with
-    | nil => simp at hd
-    | cons a as =>
-      cases constant with
-      | nil => simp at hk
-      | cons k ks =>
-        cases dirty with
-        | nil =>
-          have ha : as=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-          have hks : ks=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-          subst as; subst ks
-          cases k <;> simp [literalProgram_slots]
-        | cons d ds =>
-          have h := gidneyNontrivialProgram_slots_le n start a d q carry spare ancilla as ds k ks
-            (by simpa using hd) (by simpa using hk)
-          cases as with
-          | nil => simp at hd
-          | cons b bs => exact h
 
-theorem compareCarryCell_length_le (q c r t a d f : Wire) (k last : Bool) :
-    (gidneyCompareCarryCell q c r t a d f k last).length ≤ 10 := by
-  cases k <;> cases last <;> simp [gidneyCompareCarryCell]
 
-theorem compareCarryCells_slots_le (q current spare ancilla flag : Wire)
-    (input dirty : List Wire) (constant : List Bool)
-    (hd : input.length=dirty.length) (hk : constant.length=input.length) :
-    ((compareCarryCells q current spare ancilla flag input dirty constant).map (fun c => c.1.length)).sum ≤
-      10*input.length := by
-  induction input generalizing current spare dirty constant with
-  | nil =>
-    have hd' : dirty=[] := List.eq_nil_of_length_eq_zero hd.symm
-    have hk' : constant=[] := List.eq_nil_of_length_eq_zero hk
-    subst dirty; subst constant
-    rfl
-  | cons a input ih =>
-    cases constant with
-    | nil => simp at hk
-    | cons k ks =>
-      cases dirty with
-      | nil => simp at hd
-      | cons d ds =>
-        have h := ih spare current ds ks (by simpa using hd) (by simpa using hk)
-        have hc := compareCarryCell_length_le q current spare ancilla a d flag k input.isEmpty
-        simp only [compareCarryCells,List.map_cons,List.sum_cons,List.length_cons]
-        omega
 
-theorem compareCarryProgram_slots_le (n start : Nat) (a d q carry spare ancilla flag : Wire)
-    (input dirty : List Wire) (k : Bool) (constant : List Bool)
-    (hd : input.length=dirty.length) (hk : constant.length=input.length) :
-    (compareCarryProgram n start a d q carry spare ancilla flag input dirty k constant).gateSlots ≤
-      25*(input.length+1) := by
-  have ht := compareCarryCells_slots_le q spare carry ancilla flag input dirty constant hd hk
-  have hc := carryXor_length_le (a::input) (d::dirty) (k::constant) q carry
-    (by simp only [List.length_cons]; omega) (by simp only [List.length_cons]; omega)
-  have hf := compareCarryCell_length_le q carry spare ancilla a d flag k input.isEmpty
-  have hb := deferredCorrectionSlots_le (d::dirty).length
-    (controlledConstCarryXor (a::input) (d::dirty) (k::constant) q carry).length 0
-    (compareCarryCells q spare carry ancilla flag input dirty constant)
-  simp only [compareCarryProgram,Straight.gateSlots_append,literalProgram_slots,
-    deferredCorrectionProgram_slots,List.length_nil,List.length_cons]
-  simp only [List.length_cons] at hc hb
-  omega
 
-theorem compareCoreProgram_slots_le (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla flag : Wire) (hd : input.length=dirty.length)
-    (hk : constant.length=input.length) :
-    (compareCoreProgram n start input dirty constant q carry spare ancilla flag).2.gateSlots ≤ 25*input.length := by
-  cases input with
-  | nil => simp [compareCoreProgram,Straight.gateSlots]
-  | cons a input =>
-    cases dirty with
-    | nil => simp at hd
-    | cons d dirty =>
-      cases constant with
-      | nil => simp at hk
-      | cons k constant =>
-        exact compareCarryProgram_slots_le n start a d q carry spare ancilla flag input dirty k constant
-          (by simpa using hd) (by simpa using hk)
 
-theorem compareGEProgram_slots_le (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (q carry spare ancilla flag : Wire) (hd : input.length=dirty.length) :
-    (compareGEProgram n start input dirty threshold q carry spare ancilla flag).2.gateSlots ≤ 25*input.length+1 := by
-  by_cases hz : threshold=0
-  · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = ⟨0,literalProgram [.CX q flag]⟩ by exact if_pos hz]
-    simp only [literalProgram_slots,List.length_cons,List.length_nil]; omega
-  · by_cases hh : 2^input.length ≤ threshold
-    · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = ⟨0,.done⟩ by simp only [compareGEProgram, hz,ite_false,hh,ite_true]]
-      exact Nat.zero_le _
-    · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = _ by exact if_neg hz]
-      rw [if_neg hh]
-      have h := compareCoreProgram_slots_le n start input dirty
-        ((List.range input.length).map (Nat.testBit (2^input.length-threshold))) q carry spare ancilla flag hd
-        (by simp only [List.length_map,List.length_range])
-      omega
 
-theorem appendCompiled_slots {n start : Nat} (p : (count : Nat) × Straight n start (start+count))
-    (q : (count : Nat) × Straight n (start+p.1) (start+p.1+count)) :
-    (appendCompiled p q).2.gateSlots = p.2.gateSlots+q.2.gateSlots := by
-  simp only [appendCompiled,castFinish_gateSlots,Straight.gateSlots_append]
 
-theorem prependCompiled_slots {n start : Nat} (gs : Circuit)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (prependCompiled gs p).2.gateSlots = gs.length+p.2.gateSlots := by
-  simp only [prependCompiled,Straight.gateSlots_append,literalProgram_slots]
 
 attribute [local irreducible] compareGEProgram gidneyProgram
 
-theorem modularNegateProgram_slots_le (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (hd : target.length=dirty.length) (hk : modulus.length=target.length)
-    (hpos : 0<target.length) :
-    (modularNegateProgram n start target dirty modulus q c r t f).2.gateSlots ≤ 103*target.length+2 := by
-  have htake : target.length=(dirty.take (target.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have ht (s : Nat) := compareGEProgram_slots_le n s target dirty 1 q c r t f hd
-  have hi (s : Nat) := gidneyProgram_slots_le n s target (dirty.take (target.length-1))
-    ((List.range target.length).map (Nat.testBit 1)) q c r t htake
-    (by simp only [List.length_map,List.length_range])
-  have ha (s : Nat) := gidneyProgram_slots_le n s target (dirty.take (target.length-1)) modulus f c r t htake hk
-  simp only [modularNegateProgram,appendCompiled_slots,prependCompiled_slots]
-  have hc : (controlledComplement target q).length=target.length := by
-    simp only [controlledComplement,List.length_map]
-  rw [hc]
-  grind only
 
-theorem negativeNegateProgram_slots_le (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (hd : target.length=dirty.length) (hk : modulus.length=target.length)
-    (hpos : 0<target.length) :
-    (negativeNegateProgram n start target dirty modulus q c r t f).2.gateSlots ≤ 103*target.length+4 := by
-  have h := modularNegateProgram_slots_le n start target dirty modulus q c r t f hd hk hpos
-  simp only [negativeNegateProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots,
-    List.length_cons,List.length_nil]
-  omega
 
-theorem yNegateProgram_slots_le (start : Nat) : (yNegateProgram start).2.gateSlots ≤ 26372 := by
-  have h := negativeNegateProgram_slots_le 32768 start (List.range' 580 256) (List.range' 7 256)
-    (constantBits 256 ShorECDLP.p) 854 559 560 561 558
-    (by simp only [List.length_range']) (by rw [constantBits_length,List.length_range']) (by simp only [List.length_range']; decide)
-  change (yNegateProgram start).2.gateSlots ≤ _ at h
-  simpa only [List.length_range'] using h
 
-theorem uncontrolledCompareProgram_slots_le (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (c r t f : Wire) (hd : input.length=dirty.length) :
-    (uncontrolledCompareProgram n start input dirty threshold c r t f).2.gateSlots ≤ 25*input.length+1 := by
-  simp only [uncontrolledCompareProgram,constantStraight_slots]
-  exact compareGEProgram_slots_le n start input dirty threshold _ c r t f hd
 
-theorem controlledAddCarry_length256 (bs as : List Wire) (q c f : Wire)
-    (hb : bs.length=256) (ha : as.length=256) : (controlledAddCarry bs as q c f).length=1793 := by
-  rw [circuit_length_primitive,controlledAddCarry256_primitive _ _ _ _ _ hb ha .done]
-  rfl
 
-theorem controlledCompareLT_length256 (bs as : List Wire) (q c f : Wire)
-    (hb : bs.length=256) (ha : as.length=256) : (controlledCompareLT bs as q c f).length=2053 := by
-  rw [circuit_length_primitive,controlledCompareLT256_primitive _ _ _ _ _ hb ha .done]
-  rfl
 
 attribute [local irreducible] uncontrolledCompareProgram
 
-theorem modularAddProgram_slots256 (n start : Nat) (input acc : List Wire) (correction : List Bool)
-    (p : Nat) (q c r t f : Wire) (hi : input.length=256) (ha : acc.length=256)
-    (hk : correction.length=256) :
-    (modularAddProgram n start input acc correction p q c r t f).2.gateSlots ≤ 16903 := by
-  have ht (s : Nat) := uncontrolledCompareProgram_slots_le n s acc input p c r t f (ha.trans hi.symm)
-  have hg (s : Nat) := gidneyProgram_slots_le n s acc (input.take (acc.length-1)) correction f c r t
-    (by simp only [List.length_take,hi,ha]; decide) (hk.trans ha.symm)
-  have hb := controlledAddCarry_length256 input acc q c f hi ha
-  have hc := controlledCompareLT_length256 acc input q c f ha hi
-  simp only [modularAddProgram,appendCompiled_slots,Straight.gateSlots_append,literalProgram_slots,hb,hc]
-  simp only [ha] at ht hg
-  grind only
 
-theorem circuit_adjoint_length (gs : Circuit) : gs.adjoint.length=gs.length := by
-  simp only [Circuit.adjoint,List.length_map,List.length_reverse]
 
-theorem modularSubProgram_slots256 (n start : Nat) (input acc : List Wire) (bits : List Bool)
-    (p : Nat) (q c r t f : Wire) (hi : input.length=256) (ha : acc.length=256)
-    (hk : bits.length=256) :
-    (modularSubProgram n start input acc bits p q c r t f).2.gateSlots ≤ 16903 := by
-  have ht (s : Nat) := uncontrolledCompareProgram_slots_le n s acc input p c r t f (ha.trans hi.symm)
-  have hg (s : Nat) := gidneyProgram_slots_le n s acc (input.take (acc.length-1)) bits f c r t
-    (by simp only [List.length_take,hi,ha]; decide) (hk.trans ha.symm)
-  have hb := controlledAddCarry_length256 input acc q c f hi ha
-  have hc := controlledCompareLT_length256 acc input q c f ha hi
-  simp only [modularSubProgram,appendCompiled_slots,prependCompiled_slots,literalProgram_slots,
-    controlledSubCarry,circuit_adjoint_length,hb,hc]
-  simp only [ha] at ht hg
-  grind only
 
-theorem doublingShift_length256 (acc : List Wire) (f : Wire) (ha : acc.length=256) :
-    (doublingShift acc f).length=767 := by
-  rw [circuit_length_primitive,doublingShift256_primitive _ _ ha .done]
-  rfl
 
-theorem modularDoubleProgram_slots256 (n start : Nat) (acc dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (ha : acc.length=256) (hd : dirty.length=256) (hk : bits.length=256) :
-    (modularDoubleProgram n start acc dirty bits p c r t f).2.gateSlots ≤ 13825 := by
-  cases acc with
-  | nil => simp at ha
-  | cons a rest =>
-    have ht (s : Nat) := uncontrolledCompareProgram_slots_le n s (a::rest) dirty p c r t f (ha.trans hd.symm)
-    have hg (s : Nat) := gidneyProgram_slots_le n s (a::rest) (dirty.take rest.length) bits f c r t
-      (by simp only [List.length_take,List.length_cons] at ha ⊢; omega) (hk.trans ha.symm)
-    have hb := doublingShift_length256 (a::rest) f ha
-    simp only [modularDoubleProgram,appendCompiled_slots,prependCompiled_slots,literalProgram_slots,
-      List.length_cons,List.length_nil,hb]
-    simp only [ha] at ht hg
-    grind only
 
-theorem modularHalveProgram_slots256 (n start : Nat) (acc dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (ha : acc.length=256) (hd : dirty.length=256) (hk : bits.length=256) :
-    (modularHalveProgram n start acc dirty bits p c r t f).2.gateSlots ≤ 13825 := by
-  cases acc with
-  | nil => simp at ha
-  | cons a rest =>
-    have ht (s : Nat) := uncontrolledCompareProgram_slots_le n s (a::rest) dirty p c r t f (ha.trans hd.symm)
-    have hg (s : Nat) := gidneyProgram_slots_le n s (a::rest) (dirty.take rest.length) bits f c r t
-      (by simp only [List.length_take,List.length_cons] at ha ⊢; omega) (hk.trans ha.symm)
-    have hb := doublingShift_length256 (a::rest) f ha
-    simp only [modularHalveProgram,appendCompiled_slots,prependCompiled_slots,literalProgram_slots,
-      List.length_cons,List.length_nil,circuit_adjoint_length,hb]
-    simp only [ha] at ht hg
-    grind only
 
-theorem compiledIf_slots {n start : Nat} (b : Prop) [Decidable b]
-    (p q : (count : Nat) × Straight n start (start+count)) :
-    (if b then p else q).2.gateSlots = if b then p.2.gateSlots else q.2.gateSlots := by
-  by_cases hb : b
-  · rw [if_pos hb,if_pos hb]
-  · rw [if_neg hb,if_neg hb]
 
 attribute [local irreducible] modularAddProgram modularSubProgram modularDoubleProgram modularHalveProgram
 
-theorem hornerProgram_slots256 (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (hornerProgram n start controls input acc bits p c r t f).2.gateSlots ≤ 30728*controls.length := by
-  induction controls generalizing start with
-  | nil => exact Nat.zero_le _
-  | cons q qs ih =>
-    have hb := ih start
-    have hadd (s : Nat) := modularAddProgram_slots256 n s input acc bits p q c r t f hi ha hk
-    have hdbl (s : Nat) := modularDoubleProgram_slots256 n s acc input bits p f r t c ha hi hk
-    by_cases hz : qs=[]
-    · subst qs
-      simp only [hornerProgram,appendCompiled_slots,Straight.gateSlots,List.length_cons,List.length_nil]
-      grind only
-    · rw [hornerProgram]
-      simp only [appendCompiled_slots,compiledIf_slots,hz,ite_false,List.length_cons]
-      grind only
 
-theorem hornerInverseProgram_slots256 (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (hornerInverseProgram n start controls input acc bits p c r t f).2.gateSlots ≤ 30728*controls.length := by
-  induction controls generalizing start with
-  | nil => exact Nat.zero_le _
-  | cons q qs ih =>
-    have hsub (s : Nat) := modularSubProgram_slots256 n s input acc bits p q c r t f hi ha hk
-    have hhalf (s : Nat) := modularHalveProgram_slots256 n s acc input bits p f r t c ha hi hk
-    by_cases hz : qs=[]
-    · subst qs
-      simp only [hornerInverseProgram,appendCompiled_slots,compiledIf_slots,ite_true,Straight.gateSlots,List.length_cons,List.length_nil]
-      grind only
-    · rw [hornerInverseProgram]
-      simp only [appendCompiled_slots,compiledIf_slots,hz,ite_false,List.length_cons]
-      grind only
 
-theorem squareAddProgram_slots256 (n start : Nat) (input acc : List Wire) (bits : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (squareAddProgram n start input acc bits p q copied c r t f).2.gateSlots ≤ 16905 := by
-  have h := modularAddProgram_slots256 n start input acc bits p copied c r t f hi ha hk
-  simp only [squareAddProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem squareSubProgram_slots256 (n start : Nat) (input acc : List Wire) (bits : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (squareSubProgram n start input acc bits p q copied c r t f).2.gateSlots ≤ 16905 := by
-  have h := modularSubProgram_slots256 n start input acc bits p copied c r t f hi ha hk
-  simp only [squareSubProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
 
 attribute [local irreducible] squareAddProgram squareSubProgram
-theorem squareProgram_slots256 (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (copied c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (squareProgram n start controls input acc bits p copied c r t f).2.gateSlots ≤ 30730*controls.length := by
-  induction controls generalizing start with
-  | nil => exact Nat.zero_le _
-  | cons q qs ih =>
-    have hb := ih start
-    have hadd (s : Nat) := squareAddProgram_slots256 n s input acc bits p q copied c r t f hi ha hk
-    have hdbl (s : Nat) := modularDoubleProgram_slots256 n s acc input bits p f r t c ha hi hk
-    by_cases hz : qs=[]
-    · subst qs
-      simp only [squareProgram,appendCompiled_slots,Straight.gateSlots,List.length_cons,List.length_nil]
-      grind only
-    · rw [squareProgram]
-      simp only [appendCompiled_slots,compiledIf_slots,hz,ite_false,List.length_cons]
-      grind only
 
-theorem squareInverseProgram_slots256 (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (copied c r t f : Wire) (hi : input.length=256) (ha : acc.length=256) (hk : bits.length=256) :
-    (squareInverseProgram n start controls input acc bits p copied c r t f).2.gateSlots ≤ 30730*controls.length := by
-  induction controls generalizing start with
-  | nil => exact Nat.zero_le _
-  | cons q qs ih =>
-    have hsub (s : Nat) := squareSubProgram_slots256 n s input acc bits p q copied c r t f hi ha hk
-    have hhalf (s : Nat) := modularHalveProgram_slots256 n s acc input bits p f r t c ha hi hk
-    by_cases hz : qs=[]
-    · subst qs
-      simp only [squareInverseProgram,appendCompiled_slots,compiledIf_slots,ite_true,Straight.gateSlots,List.length_cons,List.length_nil]
-      grind only
-    · rw [squareInverseProgram]
-      simp only [appendCompiled_slots,compiledIf_slots,hz,ite_false,List.length_cons]
-      grind only
 
 attribute [local irreducible] squareProgram squareInverseProgram
 
-theorem squareSubtractProgram_slots256 (n start : Nat) (x y acc : List Wire) (correction modulus : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (hx : x.length=256) (hy : y.length=256) (ha : acc.length=256)
-    (hk : correction.length=256) (hm : modulus.length=256) :
-    (squareSubtractProgram n start x y acc correction modulus p q copied c r t f).2.gateSlots ≤ 15750663 := by
-  have hs (s : Nat) := squareProgram_slots256 n s y y acc correction p copied c r t f hy ha hk
-  have hu (s : Nat) := squareInverseProgram_slots256 n s y y acc modulus p copied c r t f hy ha hm
-  have hb (s : Nat) := modularSubProgram_slots256 n s acc x modulus p q copied f r c ha hx hm
-  simp only [squareSubtractProgram,appendCompiled_slots]
-  simp only [hy] at hs hu
-  grind only
 
-theorem fieldLeaf_slots {n : Nat} (row : Fin n) (field : PointField) (q : Wire) :
-    (fieldLeaf row field q).length=256 := by
-  simp only [fieldLeaf,lookupLeafGates,List.length_map,List.length_zip,fieldRefs,List.length_ofFn,List.length_range']
-  rfl
 
-theorem fieldLoadProgram_slots (field : PointField) (start : Nat) :
-    (fieldLoadProgram field start).gateSlots ≤ 8716278 := by
-  simp only [fieldLoadProgram,castFinish_gateSlots,lookupProgram_slots,fieldLoadOps]
-  have h := unaryLookupOps_slots_le
-    (fun l q => fieldLeaf (⟨l%32768,Nat.mod_lt _ (by decide)⟩ : Fin 32768) field q)
-    256 (fun l q => (fieldLeaf_slots _ field q).le)
-    (tableAddressTree pointLookupAddress 0 1) 836 pointLookupPath
-  have hn := tableAddressTree_nodes pointLookupAddress 0 1
-  change (tableAddressTree pointLookupAddress 0 1).internalNodes + 1 = 32768 at hn
-  omega
 
-theorem fieldLookupAddProgram_slots (field : PointField) (acc : List Wire) (start : Nat)
-    (ha : acc.length=256) : (fieldLookupAddProgram field acc start).2.gateSlots ≤ 17449459 := by
-  have h (s : Nat) := fieldLoadProgram_slots field s
-  have ha' (s : Nat) := modularAddProgram_slots256 32768 s (List.range' 7 256) acc
-    secp256k1ReductionConstantBits ShorECDLP.p 836 559 560 561 558
-    (by simp only [List.length_range']) ha (by simp [secp256k1ReductionConstantBits])
-  simp only [fieldLookupAddProgram,appendCompiled_slots]
-  grind only
 
-theorem signedFieldProgram_slots (field : PointField) (start : Nat) :
-    (signedFieldProgram field start).2.gateSlots ≤ 17502203 := by
-  have hy (s : Nat) := yNegateProgram_slots_le s
-  have hf (s : Nat) := fieldLookupAddProgram_slots field (List.range' 580 256) s (by simp only [List.length_range'])
-  simp only [signedFieldProgram,appendCompiled_slots]
-  grind only
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -3331,304 +1125,33 @@ theorem andEraseProgram_slots (n s : Nat) (a b w : Wire) :
     (andEraseProgram n s a b w).gateSlots=3 := by
   simp only [andEraseProgram,Straight.gateSlots,recordGates_slots,controlledZ,List.length_cons,List.length_nil]
 
-theorem vchainTailProgram_slots (n : Nat) (controls : List Wire) (acc target : Wire)
-    (scratch : List Wire) (start : Nat) :
-    (vchainTailProgram n controls acc target scratch start).2.gateSlots ≤ 4*controls.length := by
-  induction controls generalizing acc scratch start with
-  | nil => exact Nat.zero_le _
-  | cons c cs ih =>
-    cases cs with
-    | nil => simp only [vchainTailProgram,literalProgram_slots,List.length_cons,List.length_nil]; decide
-    | cons c' cs =>
-      cases scratch with
-      | nil => exact Nat.zero_le _
-      | cons work scratch =>
-        have h := ih work scratch start
-        simp only [vchainTailProgram,prependCompiled_slots,appendCompiled_slots,andEraseProgram_slots,
-          List.length_cons,List.length_nil]
-        simp only [List.length_cons] at h
-        omega
 
-theorem vchainProgram_slots (n start : Nat) (controls : List Wire) (target : Wire) (scratch : List Wire) :
-    (vchainProgram n start controls target scratch).2.gateSlots ≤ 4*controls.length+1 := by
-  cases controls with
-  | nil => simp only [vchainProgram,literalProgram_slots,List.length_cons,List.length_nil]; decide
-  | cons a rest =>
-    cases rest with
-    | nil => simp only [vchainProgram,literalProgram_slots,List.length_cons,List.length_nil]; decide
-    | cons b bs =>
-      have h := vchainTailProgram_slots n (a::bs) b target scratch start
-      change (vchainTailProgram n (a::bs) b target scratch start).2.gateSlots ≤ _
-      simp only [List.length_cons] at h ⊢
-      omega
 
-theorem zeroEraseProgram_slots (n s : Nat) (a b w : Wire) :
-    (zeroEraseProgram n s a b w).2.gateSlots=5 := by
-  simp only [zeroEraseProgram,prependCompiled_slots,appendCompiled_slots,andEraseProgram_slots,
-    literalProgram_slots,List.length_cons,List.length_nil]
 
-theorem unaryProgram_slots_le (n : Nat) (order : UnaryOrder)
-    (leaf : (label : Nat) → (control : Wire) → (start : Nat) →
-      (count : Nat) × Straight n start (start+count))
-    (bound : Nat) (hl : ∀ l q s, (leaf l q s).2.gateSlots ≤ bound)
-    (tree : UnaryActionTree) (q : Wire) (paths : List Wire) (start : Nat) :
-    (unaryProgram n order leaf tree q paths start).2.gateSlots ≤
-      bound*(tree.internalNodes+1)+10*tree.internalNodes := by
-  induction tree generalizing q paths start with
-  | leaf l =>
-    rw [unaryProgram]
-    simpa only [UnaryActionTree.internalNodes,Nat.zero_add,Nat.mul_one,Nat.mul_zero,Nat.add_zero] using hl l q start
-  | node bit zero one ihz iho =>
-    cases paths with
-    | nil => rw [unaryProgram]; exact Nat.zero_le _
-    | cons path rest =>
-      have hz (s : Nat) := ihz path rest s
-      have ho (s : Nat) := iho path rest s
-      rw [unaryProgram]
-      cases order <;>
-        simp only [compiledIf_slots,ite_true,reduceCtorEq,ite_false,
-          prependCompiled_slots,appendCompiled_slots,zeroEraseProgram_slots,computeZeroAnd,
-          List.length_cons,List.length_nil,UnaryActionTree.internalNodes]
-      all_goals grind only
 
-theorem zeroMaskFrom_length_le (register : List Wire) (v k : Nat) :
-    (zeroMaskFrom register v k).length ≤ register.length := by
-  induction register generalizing k with
-  | nil => rfl
-  | cons w ws ih =>
-    simp only [zeroMaskFrom,List.length_append,List.length_cons]
-    have h := ih (k+1)
-    split <;> simp only [List.length_cons,List.length_nil] <;> omega
 
-theorem equalityProgram_slots (n start : Nat) (register : List Wire) (value : Nat) (flag : Wire)
-    (scratch : List Wire) :
-    (equalityProgram n start register value flag scratch).2.gateSlots ≤ 6*register.length+1 := by
-  have hb := vchainProgram_slots n start register flag scratch
-  have hm := zeroMaskFrom_length_le register value 0
-  simp only [equalityProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots,zeroMask]
-  omega
 
-theorem toggleEqualityProgram_slots (n start : Nat) (root : Wire) (register : List Wire) (value : Nat)
-    (acc flag : Wire) (scratch : List Wire) :
-    (toggleEqualityProgram n start root register value acc flag scratch).2.gateSlots ≤ 12*register.length+3 := by
-  have he (s : Nat) := equalityProgram_slots n s register value flag scratch
-  simp only [toggleEqualityProgram,appendCompiled_slots,prependCompiled_slots,List.length_cons,List.length_nil]
-  grind only
 
-theorem rippleMajProgram_slots (n start : Nat) (control target addend carry scratch : Wire) :
-    (rippleMajProgram n start control target addend carry scratch).2.gateSlots ≤ 16 := by
-  have h := vchainProgram_slots n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire)
-  simp only [List.length_cons,List.length_nil] at h
-  simp only [rippleMajProgram,prependCompiled_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem rippleUmaProgram_slots (n start : Nat) (control target addend carry scratch : Wire) :
-    (rippleUmaProgram n start control target addend carry scratch).2.gateSlots ≤ 16 := by
-  have h := vchainProgram_slots n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire)
-  simp only [List.length_cons,List.length_nil] at h
-  simp only [rippleUmaProgram,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem rippleMajInvProgram_slots (n start : Nat) (control target addend carry scratch : Wire) :
-    (rippleMajInvProgram n start control target addend carry scratch).2.gateSlots ≤ 16 := by
-  have h := vchainProgram_slots n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire)
-  simp only [List.length_cons,List.length_nil] at h
-  simp only [rippleMajInvProgram,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem rippleUmaInvProgram_slots (n start : Nat) (control target addend carry scratch : Wire) :
-    (rippleUmaInvProgram n start control target addend carry scratch).2.gateSlots ≤ 16 := by
-  have h := vchainProgram_slots n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire)
-  simp only [List.length_cons,List.length_nil] at h
-  simp only [rippleUmaInvProgram,prependCompiled_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem dualEraseProgram_slots (n s : Nat) (a i x b j y : Wire) :
-    (dualEraseProgram n s a i x b j y).2.gateSlots=10 := by
-  simp only [dualEraseProgram,appendCompiled_slots,zeroEraseProgram_slots]
 
-theorem dualProgram_slots_le (n : Nat) (order : UnaryOrder)
-    (leaf : (label : Nat) → (a b : Wire) → (start : Nat) →
-      (count : Nat) × Straight n start (start+count))
-    (bound : Nat) (hl : ∀ l a b s, (leaf l a b s).2.gateSlots ≤ bound)
-    (tree : DualUnaryActionTree) (a b : Wire) (xs ys : List Wire) (start : Nat) :
-    (dualProgram n order leaf tree a b xs ys start).2.gateSlots ≤
-      bound*(tree.internalNodes+1)+20*tree.internalNodes := by
-  induction tree generalizing a b xs ys start with
-  | leaf l =>
-    rw [dualProgram]
-    simpa only [DualUnaryActionTree.internalNodes,Nat.zero_add,Nat.mul_one,Nat.mul_zero,Nat.add_zero] using hl l a b start
-  | node i j zero one ihz iho =>
-    cases xs with
-    | nil =>
-      rw [dualProgram]
-      · exact Nat.zero_le _
-      · simp
-    | cons x xs =>
-      cases ys with
-      | nil =>
-        rw [dualProgram]
-        · exact Nat.zero_le _
-        · simp
-      | cons y ys =>
-        have hz (s : Nat) := ihz x y xs ys s
-        have ho (s : Nat) := iho x y xs ys s
-        rw [dualProgram]
-        cases order <;>
-          simp only [compiledIf_slots,ite_true,reduceCtorEq,ite_false,
-            prependCompiled_slots,appendCompiled_slots,dualEraseProgram_slots,computeZeroAnd,
-            List.length_cons,List.length_nil,DualUnaryActionTree.internalNodes]
-        all_goals grind only
 
-theorem rippleFirstProgram_slots (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire) :
-    (rippleFirstProgram n start mode control target addend carry scratch).2.gateSlots ≤ 16 := by
-  cases mode
-  · exact rippleMajProgram_slots n start control target addend carry scratch
-  · exact rippleUmaInvProgram_slots n start control target addend carry scratch
 
-theorem rippleSecondProgram_slots (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire) :
-    (rippleSecondProgram n start mode control target addend carry scratch).2.gateSlots ≤ 16 := by
-  cases mode
-  · exact rippleUmaProgram_slots n start control target addend carry scratch
-  · exact rippleMajInvProgram_slots n start control target addend carry scratch
 
-theorem endpointLeafToggle_length_le (topSpecial : Bool) (label : Nat) (endpoint control acc : Wire) :
-    (endpointLeafToggle topSpecial label endpoint control acc).length ≤ 3 := by
-  unfold endpointLeafToggle
-  split <;> simp only [List.length_cons,List.length_nil] <;> decide
 
-theorem intervalFirstProgram_slots (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire) :
-    (intervalFirstProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2.gateSlots ≤ 22 := by
-  have hr := endpointLeafToggle_length_le topSpecial label rightTop rightControl acc
-  have hl := endpointLeafToggle_length_le topSpecial label leftTop leftControl acc
-  have hc (s : Nat) := rippleFirstProgram_slots n s mode acc target addend carry scratch
-  simp only [intervalFirstProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots]
-  grind only
 
-theorem intervalSecondProgram_slots (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire) :
-    (intervalSecondProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2.gateSlots ≤ 22 := by
-  have hr := endpointLeafToggle_length_le topSpecial label rightTop rightControl acc
-  have hl := endpointLeafToggle_length_le topSpecial label leftTop leftControl acc
-  have hc (s : Nat) := rippleSecondProgram_slots n s mode acc target addend carry scratch
-  simp only [intervalSecondProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots]
-  grind only
 
-theorem topFirstProgram_slots (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire) :
-    (topFirstProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2.gateSlots ≤
-      12*rightRegister.length+12*leftRegister.length+22 := by
-  have hr (s : Nat) := toggleEqualityProgram_slots n s rightRoot rightRegister value acc flag scratch
-  have hl (s : Nat) := toggleEqualityProgram_slots n s leftRoot leftRegister value acc flag scratch
-  have hc (s : Nat) := rippleFirstProgram_slots n s mode acc target addend carry work
-  simp only [topFirstProgram,appendCompiled_slots]
-  grind only
 
-theorem topSecondProgram_slots (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire) :
-    (topSecondProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2.gateSlots ≤
-      12*rightRegister.length+12*leftRegister.length+22 := by
-  have hr (s : Nat) := toggleEqualityProgram_slots n s rightRoot rightRegister value acc flag scratch
-  have hl (s : Nat) := toggleEqualityProgram_slots n s leftRoot leftRegister value acc flag scratch
-  have hc (s : Nat) := rippleSecondProgram_slots n s mode acc target addend carry work
-  simp only [topSecondProgram,appendCompiled_slots]
-  grind only
 
-theorem traversalFirstProgram_slots (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths : List Wire) :
-    (traversalFirstProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2.gateSlots ≤
-      22*(tree.internalNodes+1)+20*tree.internalNodes := by
-  unfold traversalFirstProgram
-  apply dualProgram_slots_le
-  intro label right left cursor
-  exact intervalFirstProgram_slots n cursor mode topSpecial rightTop leftTop acc (targetAt label) (addendAt label) carry scratch label right left
 
-theorem traversalSecondProgram_slots (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths : List Wire) :
-    (traversalSecondProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2.gateSlots ≤
-      22*(tree.internalNodes+1)+20*tree.internalNodes := by
-  unfold traversalSecondProgram
-  apply dualProgram_slots_le
-  intro label right left cursor
-  exact intervalSecondProgram_slots n cursor mode topSpecial rightTop leftTop acc (targetAt label) (addendAt label) carry scratch label right left
 
-theorem intervalTopFirstProgram_slots (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) :
-    (intervalTopFirstProgram n start r k K mode target).2.gateSlots ≤ 12*r.lengthS.length+12*r.lengthQ.length+22 := by
-  simp only [intervalTopFirstProgram,compiledIf_slots]
-  split
-  · exact topFirstProgram_slots n start mode (intervalTopRelative k K) r.lengthS r.lengthQ
-      (r.accumulator k K) (r.targetAt target (intervalTopRelative k K)) (r.addendAt target (intervalTopRelative k K))
-      (r.carry k K) (r.cellScratch k K) (r.cellScratch k K) (r.equalityScratch k K) r.control r.control
-  · exact Nat.zero_le _
 
-theorem intervalTopSecondProgram_slots (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) :
-    (intervalTopSecondProgram n start r k K mode target).2.gateSlots ≤ 12*r.lengthS.length+12*r.lengthQ.length+22 := by
-  simp only [intervalTopSecondProgram,compiledIf_slots]
-  split
-  · exact topSecondProgram_slots n start mode (intervalTopRelative k K) r.lengthS r.lengthQ
-      (r.accumulator k K) (r.targetAt target (intervalTopRelative k K)) (r.addendAt target (intervalTopRelative k K))
-      (r.carry k K) (r.cellScratch k K) (r.cellScratch k K) (r.equalityScratch k K) r.control r.control
-  · exact Nat.zero_le _
 
-theorem prepareIntervalEndpoints_length9 (t q s scratch : List Wire) (carry : Wire) (width k : Nat)
-    (ht : t.length=9) (hq : q.length=9) (hs : s.length=9) (hw : 9≤scratch.length) :
-    (prepareIntervalEndpoints t q s scratch carry width k).length ≤ 376 := by
-  have hb (v : Nat) : (constantBits 9 v).count true ≤ 9 := by
-    have h := List.count_le_length (l := constantBits 9 v) (a := true)
-    simpa only [constantBits_length] using h
-  rw [circuit_length_primitive,prepareIntervalEndpoints9_primitive _ _ _ _ _ _ _ ht hq hs hw]
-  dsimp only [PrimitiveResources.x,PrimitiveResources.h,PrimitiveResources.cnot,PrimitiveResources.toffoli,PrimitiveResources.phase]
-  have h4 := hb 4
-  have hn := hb (width+2)
-  have hk := hb k
-  omega
 
-theorem restoreIntervalEndpoints_length9 (t q s scratch : List Wire) (carry : Wire) (width k : Nat)
-    (ht : t.length=9) (hq : q.length=9) (hs : s.length=9) (hw : 9≤scratch.length) :
-    (restoreIntervalEndpoints t q s scratch carry width k).length ≤ 376 := by
-  have hb (v : Nat) : (constantBits 9 v).count true ≤ 9 := by
-    have h := List.count_le_length (l := constantBits 9 v) (a := true)
-    simpa only [constantBits_length] using h
-  rw [circuit_length_primitive,restoreIntervalEndpoints9_primitive _ _ _ _ _ _ _ ht hq hs hw]
-  dsimp only [PrimitiveResources.x,PrimitiveResources.h,PrimitiveResources.cnot,PrimitiveResources.toffoli,PrimitiveResources.phase]
-  have h4 := hb 4
-  have hn := hb (width+2)
-  have hk := hb k
-  omega
 
-theorem intervalSignUpdate_length_le (r : IntervalRegisters) (k K : Nat) (signUpdate : Bool) :
-    (intervalSignUpdate r k K signUpdate).length ≤ 1 := by
-  cases signUpdate <;> simp only [intervalSignUpdate,Bool.false_eq_true,ite_false,ite_true,List.length_cons,List.length_nil] <;> decide
 
-theorem intervalProgram_slots9 (n start : Nat) (r : IntervalRegisters) (width k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : IntervalTarget)
-    (ht : r.lengthT.length=9) (hq : r.lengthQ.length=9) (hs : r.lengthS.length=9)
-    (hw : 9≤r.endpointScratch.length) :
-    (intervalProgram n start r width k K mode signUpdate target).2.gateSlots ≤
-      84*(intervalTree r k K).internalNodes+1273 := by
-  have hp := prepareIntervalEndpoints_length9 r.lengthT r.lengthQ r.lengthS r.endpointScratch (r.carry k K) width k ht hq hs hw
-  have hr := restoreIntervalEndpoints_length9 r.lengthT r.lengthQ r.lengthS r.endpointScratch (r.carry k K) width k ht hq hs hw
-  have hsg := intervalSignUpdate_length_le r k K signUpdate
-  have ht1 (s : Nat) := intervalTopFirstProgram_slots n s r k K mode target
-  have ht2 (s : Nat) := intervalTopSecondProgram_slots n s r k K mode target
-  have hf (s : Nat) := traversalFirstProgram_slots n s mode (intervalHasTopSpecial k K)
-    (r.rightTop k K) (r.leftTop k K) (r.accumulator k K) (r.carry k K) (r.cellScratch k K)
-    (r.targetAt target) (r.addendAt target) (intervalTree r k K) r.control r.control (r.rightPaths k K) (r.leftPaths k K)
-  have hb (s : Nat) := traversalSecondProgram_slots n s mode (intervalHasTopSpecial k K)
-    (r.rightTop k K) (r.leftTop k K) (r.accumulator k K) (r.carry k K) (r.cellScratch k K)
-    (r.targetAt target) (r.addendAt target) (intervalTree r k K) r.control r.control (r.rightPaths k K) (r.leftPaths k K)
-  simp only [hs,hq] at ht1 ht2
-  simp only [intervalProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots]
-  grind only
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -3645,163 +1168,20 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem sequenceProgram_slots_le (n : Nat) (ps : List (FixedSegment n)) (bounds : List Nat)
-    (h : List.Forall₂ (fun p bound => ∀ s, (p s).2.gateSlots ≤ bound) ps bounds) (start : Nat) :
-    (sequenceProgram n ps start).2.gateSlots ≤ bounds.sum := by
-  induction h generalizing start with
-  | nil => exact Nat.zero_le _
-  | cons hp hs ih =>
-    rw [sequenceProgram,appendCompiled_slots]
-    simp only [List.sum_cons]
-    exact Nat.add_le_add (hp start) (ih _)
 
-theorem coefficientFirstProgram_slots (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire) :
-    (coefficientFirstProgram n start r k K mode target label control).2.gateSlots ≤ 17 := by
-  have h := rippleFirstProgram_slots n start mode (r.accumulator k K) (r.targetAt target k label)
-    (r.addendAt target k label) (r.carry k K) (r.cellScratch k K)
-  simp only [coefficientFirstProgram,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem coefficientSecondProgram_slots (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire) :
-    (coefficientSecondProgram n start r k K mode target label control).2.gateSlots ≤ 17 := by
-  have h := rippleSecondProgram_slots n start mode (r.accumulator k K) (r.targetAt target k label)
-    (r.addendAt target k label) (r.carry k K) (r.cellScratch k K)
-  simp only [coefficientSecondProgram,prependCompiled_slots,List.length_cons,List.length_nil]
-  omega
 
-theorem coefficientProgram_slots (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget) :
-    (coefficientProgram n start r k K mode signUpdate target).2.gateSlots ≤
-      54*(coefficientPrefixTree r k K).internalNodes+37 := by
-  have hf (s : Nat) := unaryProgram_slots_le n .inc
-    (fun label control cursor => coefficientFirstProgram n cursor r k K mode target label control)
-    17 (fun label control cursor => coefficientFirstProgram_slots n cursor r k K mode target label control)
-    (coefficientPrefixTree r k K) r.control (r.path k K) s
-  have hb (s : Nat) := unaryProgram_slots_le n .dec
-    (fun label control cursor => coefficientSecondProgram n cursor r k K mode target label control)
-    17 (fun label control cursor => coefficientSecondProgram_slots n cursor r k K mode target label control)
-    (coefficientPrefixTree r k K) r.control (r.path k K) s
-  have hs : (coefficientPrefixSignCircuit r k K signUpdate).length ≤ 1 := by
-    cases signUpdate <;> simp only [coefficientPrefixSignCircuit,Bool.false_eq_true,ite_false,ite_true,List.length_cons,List.length_nil] <;> decide
-  simp only [coefficientProgram,appendCompiled_slots,prependCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  grind only
-theorem phaseSegments_slots (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire) (core : Circuit) :
-    (sequenceProgram n (phaseSegments n r shift core) start).2.gateSlots ≤
-      8*(r.lengthQ.length+r.lengthRPrime.length+r.lengthS.length)+18+core.length := by
-  let inner := r.withShiftEpoch shift
-  let a := 4*inner.lengthQ.length+1
-  let b := 4*inner.lengthRPrime.length+1
-  let c := 4*inner.lengthS.length+1
-  have h : List.Forall₂ (fun p bound => ∀ s, (p s).2.gateSlots ≤ bound)
-      (phaseSegments n r shift core) ([a,b,1,c,1,core.length,1,c,1,b,a] : List Nat) := by
-    unfold phaseSegments
-    repeat' apply List.Forall₂.cons
-    all_goals first | exact List.Forall₂.nil | intro cursor
-    all_goals first | exact vchainProgram_slots n cursor _ _ _ | (simp only [literalProgram_slots,List.length_cons,List.length_nil]; rfl)
-  have hb := sequenceProgram_slots_le n _ _ h start
-  simp only [List.sum_cons,List.sum_nil,a,b,c,inner,PhaseUpdateRegisters.withShiftEpoch,
-    List.length_append,List.length_cons,List.length_nil] at hb
-  omega
 
-theorem phaseProgram_slots (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire) :
-    (phaseProgram n start r shift).2.gateSlots ≤
-      8*(r.lengthQ.length+r.lengthRPrime.length+r.lengthS.length)+32 := by
-  have h := phaseSegments_slots n start r shift (phaseCoreGates (r.withShiftEpoch shift))
-  simp only [phaseCoreGates,List.length_cons,List.length_nil] at h
-  exact h
 
-theorem phaseInverseProgram_slots (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire) :
-    (phaseInverseProgram n start r shift).2.gateSlots ≤
-      8*(r.lengthQ.length+r.lengthRPrime.length+r.lengthS.length)+32 := by
-  have h := phaseSegments_slots n start r shift (phaseInverseCoreGates (r.withShiftEpoch shift))
-  simp only [phaseInverseCoreGates,List.length_cons,List.length_nil] at h
-  exact h
 
-theorem zeroCellProgram_slots (n start : Nat) (base : Bool) (r bit guard target temporary : Wire) :
-    (zeroCellProgram n start base r bit guard target temporary).2.gateSlots ≤ 7 := by
-  cases base <;> simp only [zeroCellProgram,prependCompiled_slots,andEraseProgram_slots,measuredZeroPrefix,
-    Bool.false_eq_true,ite_false,ite_true,List.length_append,List.length_cons,List.length_nil] <;> decide
 
-theorem upperForwardLeafProgram_slots (n start k K : Nat) (control temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) :
-    (upperForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2.gateSlots ≤ 7 := by
-  simp only [upperForwardLeafProgram,compiledIf_slots]
-  split
-  · split <;> exact zeroCellProgram_slots n start _ _ _ _ _ _
-  · exact Nat.zero_le _
 
-theorem upperReverseLeafProgram_slots (n start k K : Nat) (temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) :
-    (upperReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2.gateSlots ≤ 7 := by
-  simp only [upperReverseLeafProgram,compiledIf_slots]
-  split
-  · exact zeroCellProgram_slots n start _ _ _ _ _ _
-  · exact Nat.zero_le _
 
-theorem lowerForwardLeafProgram_slots (n start k K : Nat) (control temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) :
-    (lowerForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2.gateSlots ≤ 7 := by
-  simp only [lowerForwardLeafProgram,compiledIf_slots]
-  split
-  · split <;> exact zeroCellProgram_slots n start _ _ _ _ _ _
-  · exact Nat.zero_le _
 
-theorem lowerReverseLeafProgram_slots (n start k K : Nat) (temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) :
-    (lowerReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2.gateSlots ≤ 7 := by
-  simp only [lowerReverseLeafProgram,compiledIf_slots]
-  split
-  · exact zeroCellProgram_slots n start _ _ _ _ _ _
-  · exact Nat.zero_le _
 
-theorem rangeLeafProgram_slots (n : Nat) (after : Bool) (r : Wire)
-    (leaf : Nat → Wire → FixedSegment n) (bound : Nat)
-    (hl : ∀ label control cursor, (leaf label control cursor).2.gateSlots ≤ bound)
-    (label : Nat) (dynamic : Wire) (start : Nat) :
-    (rangeLeafProgram n after r leaf label dynamic start).2.gateSlots ≤ bound+1 := by
-  have h := hl label r start
-  cases after <;> simp only [rangeLeafProgram,compiledIf_slots,Bool.false_eq_true,ite_false,ite_true,
-    appendCompiled_slots,prependCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil] <;> omega
 
-theorem rangeScanProgram_slots (n : Nat) (after : Bool) (order : UnaryOrder)
-    (tree : UnaryActionTree) (control r : Wire) (path : List Wire)
-    (leaf : Nat → Wire → FixedSegment n) (bound : Nat)
-    (hl : ∀ label dynamic cursor, (leaf label dynamic cursor).2.gateSlots ≤ bound) (start : Nat) :
-    (rangeScanProgram n after order tree control r path leaf start).2.gateSlots ≤
-      (bound+1)*(tree.internalNodes+1)+10*tree.internalNodes+1 := by
-  have h (a : Bool) := unaryProgram_slots_le n order (rangeLeafProgram n a r leaf) (bound+1)
-    (fun label dynamic cursor => rangeLeafProgram_slots n a r leaf bound hl label dynamic cursor)
-    tree control path start
-  have hf := h false
-  have ht := h true
-  cases after <;> simp only [rangeScanProgram,compiledIf_slots,Bool.false_eq_true,ite_false,ite_true,
-    appendCompiled_slots,prependCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil] <;> omega
 
-theorem upperMapProgram_slots (n k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire)
-    (bitAt dirtyAt : Nat → Wire) (start : Nat) :
-    (upperMapProgram n k K tree control r t path bitAt dirtyAt start).2.gateSlots ≤ 36*tree.internalNodes+18 := by
-  have hf (s : Nat) := rangeScanProgram_slots n true .inc tree control r path
-    (fun label dynamic cursor => upperForwardLeafProgram n cursor k K control t bitAt dirtyAt label dynamic) 7
-    (fun label dynamic cursor => upperForwardLeafProgram_slots n cursor k K control t bitAt dirtyAt label dynamic) s
-  have hb (s : Nat) := rangeScanProgram_slots n false .dec tree control r path
-    (fun label dynamic cursor => upperReverseLeafProgram n cursor k K t bitAt dirtyAt label dynamic) 7
-    (fun label dynamic cursor => upperReverseLeafProgram_slots n cursor k K t bitAt dirtyAt label dynamic) s
-  simp only [upperMapProgram,appendCompiled_slots]
-  grind only
 
-theorem lowerMapProgram_slots (n k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire)
-    (bitAt dirtyAt : Nat → Wire) (start : Nat) :
-    (lowerMapProgram n k K tree control r t path bitAt dirtyAt start).2.gateSlots ≤ 36*tree.internalNodes+18 := by
-  have hf (s : Nat) := rangeScanProgram_slots n true .dec tree control r path
-    (fun label dynamic cursor => lowerForwardLeafProgram n cursor k K control t bitAt dirtyAt label dynamic) 7
-    (fun label dynamic cursor => lowerForwardLeafProgram_slots n cursor k K control t bitAt dirtyAt label dynamic) s
-  have hb (s : Nat) := rangeScanProgram_slots n false .inc tree control r path
-    (fun label dynamic cursor => lowerReverseLeafProgram n cursor k K t bitAt dirtyAt label dynamic) 7
-    (fun label dynamic cursor => lowerReverseLeafProgram_slots n cursor k K t bitAt dirtyAt label dynamic) s
-  simp only [lowerMapProgram,appendCompiled_slots]
-  grind only
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -3818,152 +1198,22 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem controlledXorConstant_length_le (control : Wire) (targets : List Wire) (value : Nat) :
-    (controlledXorConstant control targets value).length ≤ targets.length := by
-  induction targets generalizing value with
-  | nil => exact Nat.zero_le _
-  | cons target targets ih =>
-    simp only [controlledXorConstant,List.length_append,List.length_cons]
-    split <;> simp only [List.length_cons,List.length_nil] <;> have h := ih (value/2) <;> omega
-
-theorem dirtyConstantWrites_length_le (targets : List Wire) (dirtyAt valueAt : Nat → Nat) (labels : List Nat) :
-    (dirtyConstantWrites targets dirtyAt valueAt labels).length ≤ labels.length*targets.length := by
-  induction labels with
-  | nil => exact Nat.zero_le _
-  | cons label labels ih =>
-    have h := controlledXorConstant_length_le (dirtyAt label) targets (valueAt label)
-    simp only [dirtyConstantWrites,List.length_append,List.length_cons]
-    nlinarith
-
-theorem upperWriterProgram_slots (n k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire)
-    (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat) :
-    (upperWriterProgram n k K tree control r t path bitAt dirtyAt targets start).2.gateSlots ≤
-      targets.length+2*((zeroMapLabels k K).length*targets.length)+72*tree.internalNodes+36 := by
-  have hm (s : Nat) := upperMapProgram_slots n k K tree control r t path bitAt dirtyAt s
-  have hs := controlledXorConstant_length_le control targets (truthMinusOneValue targets.length K)
-  have hd := dirtyConstantWrites_length_le targets dirtyAt (highestPositionWriteValue targets.length k) (zeroMapLabels k K).reverse
-  simp only [List.length_reverse] at hd
-  simp only [upperWriterProgram,prependCompiled_slots,appendCompiled_slots,List.length_append,highestPositionDirtyWrites]
-  grind only
-
-theorem lowerWriterProgram_slots (n width k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire)
-    (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat) :
-    (lowerWriterProgram n width k K tree control r t path bitAt dirtyAt targets start).2.gateSlots ≤
-      targets.length+2*((zeroMapLabels k K).length*targets.length)+72*tree.internalNodes+36 := by
-  have hm (s : Nat) := lowerMapProgram_slots n k K tree control r t path bitAt dirtyAt s
-  have hs := controlledXorConstant_length_le control targets (rightLengthValue width targets.length k)
-  have hd := dirtyConstantWrites_length_le targets dirtyAt (rightLengthWriteValue width targets.length K) (zeroMapLabels k K)
-  simp only [lowerWriterProgram,prependCompiled_slots,appendCompiled_slots,List.length_append,rightLengthDirtyWrites]
-  grind only
-
-theorem surroundCompiled_slots {n start : Nat} (before after : Circuit)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (surroundCompiled before after p).2.gateSlots = before.length+p.2.gateSlots+after.length := by
-  simp only [surroundCompiled,prependCompiled_slots,appendCompiled_slots,literalProgram_slots]
-  omega
 
 
-theorem xorConstant_length_le (wires : List Wire) (value : Nat) :
-    (xorConstant wires value).length ≤ wires.length := by
-  induction wires generalizing value with
-  | nil => exact Nat.zero_le _
-  | cons w ws ih =>
-    simp only [xorConstant,List.length_append,List.length_cons]
-    split <;> simp only [List.length_cons,List.length_nil] <;> have h := ih (value/2) <;> omega
-
-theorem cuccaroAdd_length_le (as bs : List Wire) (carry : Wire) :
-    (cuccaroAdd as bs carry).length ≤ 6*as.length := by
-  induction as generalizing bs carry with
-  | nil => cases bs <;> exact Nat.zero_le _
-  | cons a as ih =>
-    cases bs with
-    | nil => exact Nat.zero_le _
-    | cons b bs =>
-      have h := ih bs a
-      simp only [cuccaroAdd,List.length_append,cuccaroMaj,cuccaroUma,List.length_cons,List.length_nil]
-      omega
-
-theorem addConstant_length_le (register constants : List Wire) (carry : Wire) (value : Nat) :
-    (addConstant register constants carry value).length ≤ 8*constants.length := by
-  have h := xorConstant_length_le constants value
-  have hc := cuccaroAdd_length_le constants register carry
-  simp only [addConstant,List.length_append]
-  omega
-
-theorem subConstant_length_le (register constants : List Wire) (carry : Wire) (value : Nat) :
-    (subConstant register constants carry value).length ≤ 8*constants.length := by
-  have h := xorConstant_length_le constants value
-  have hc := cuccaroAdd_length_le constants register carry
-  simp only [subConstant,List.length_append,cuccaroSub,circuit_adjoint_length]
-  omega
-
-theorem notRegister_length (register : List Wire) : (notRegister register).length=register.length := by
-  induction register with
-  | nil => rfl
-  | cons w ws ih => simpa only [notRegister,List.length_cons] using congrArg Nat.succ ih
-
-theorem incrementTail_length_le (bits : List Wire) (carry : Wire) (carries : List Wire) :
-    (incrementTail bits carry carries).length ≤ 3*bits.length := by
-  induction bits generalizing carry carries with
-  | nil => exact Nat.zero_le _
-  | cons bit bits ih =>
-    cases bits with
-    | nil => cases carries <;> simp [incrementTail]
-    | cons next rest =>
-      cases carries with
-      | nil => exact Nat.zero_le _
-      | cons c cs =>
-        have h := ih c cs
-        simp only [incrementTail,List.length_append,List.length_cons,List.length_nil]
-        simp only [List.length_cons] at h
-        omega
-
-theorem uncontrolledIncrement_length_le (bits carries : List Wire) :
-    (uncontrolledIncrement bits carries).length ≤ 3*bits.length := by
-  cases bits with
-  | nil => exact Nat.zero_le _
-  | cons low bits =>
-    cases bits with
-    | nil => simp [uncontrolledIncrement]
-    | cons next rest =>
-      cases carries with
-      | nil => exact Nat.zero_le _
-      | cons c cs =>
-        have h := incrementTail_length_le (next::rest) c (cs.take rest.length)
-        simp only [uncontrolledIncrement,List.length_append,List.length_cons,List.length_nil]
-        simp only [List.length_cons] at h
-        omega
-
-theorem constMinus_length_le (register constants : List Wire) (carry : Wire) (value : Nat) :
-    (constMinus register constants carry value).length ≤ 4*register.length+8*constants.length := by
-  have h := uncontrolledIncrement_length_le register (constants.take (register.length-1))
-  have ha := addConstant_length_le register constants carry value
-  simp only [constMinus,List.length_append,notRegister_length]
-  omega
 
 
-theorem ltUpdateProgram_slots (n width k K : Nat) (tree : UnaryActionTree) (control r t carry : Wire)
-    (path : List Wire) (work1At work2At : Nat → Wire) (lengthT lengthRP constants : List Wire) (start : Nat) :
-    (ltUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2.gateSlots ≤
-      2*lengthT.length+4*((zeroMapLabels k K).length*lengthT.length)+144*tree.internalNodes+72+
-        8*lengthRP.length+16*constants.length := by
-  have h1 (s : Nat) := upperWriterProgram_slots n k K tree control r t path work2At work1At lengthT s
-  have h2 (s : Nat) := upperWriterProgram_slots n k K tree control r t path work1At work2At lengthT s
-  have hc := constMinus_length_le lengthRP constants carry (width+2)
-  simp only [ltUpdateProgram,surroundCompiled_slots,appendCompiled_slots]
-  grind only
 
-theorem lrpUpdateProgram_slots (n width k K : Nat) (tree : UnaryActionTree) (control r t carry : Wire)
-    (path : List Wire) (work1At work2At : Nat → Wire) (lengthT lengthRP constants : List Wire) (start : Nat) :
-    (lrpUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2.gateSlots ≤
-      2*lengthRP.length+4*((zeroMapLabels k K).length*lengthRP.length)+144*tree.internalNodes+72+
-        16*constants.length := by
-  have h1 (s : Nat) := lowerWriterProgram_slots n width k K tree control r t path work1At work2At lengthRP s
-  have h2 (s : Nat) := lowerWriterProgram_slots n width k K tree control r t path work2At work1At lengthRP s
-  have ha := addConstant_length_le lengthT constants carry 3
-  have hs := subConstant_length_le lengthT constants carry 3
-  simp only [lrpUpdateProgram,surroundCompiled_slots,appendCompiled_slots]
-  grind only
+
+
+
+
+
+
+
+
+
+
+
 
 
 def endUpperSlotBound (r : EndIterationRegisters) (w : EndIterationWindows) : Nat :=
@@ -3974,120 +1224,24 @@ def endLowerSlotBound (r : EndIterationRegisters) (width : Nat) (w : EndIteratio
   2*r.lengthRP.length+4*((zeroMapLabels w.k5 (w.K5Decode width)).length*r.lengthRP.length)+
     144*(r.lowerTree width w).internalNodes+72+16*r.constants.length
 
-theorem upperEndProgram_slots (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows) :
-    (upperEndProgram n start r width w).2.gateSlots ≤ endUpperSlotBound r w :=
-  ltUpdateProgram_slots n width w.k4 w.K4 (r.upperTree w) r.control (r.rangeAccumulator w.k4 w.K4)
-    (r.temporary w.k4 w.K4) r.carry (r.path w.k4 w.K4) r.work1At r.work2At r.lengthT r.lengthRP r.constants start
 
-theorem lowerEndProgram_slots (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows) :
-    (lowerEndProgram n start r width w).2.gateSlots ≤ endLowerSlotBound r width w :=
-  lrpUpdateProgram_slots n width w.k5 (w.K5Decode width) (r.lowerTree width w) r.control
-    (r.rangeAccumulator w.k5 (w.K5Decode width)) (r.temporary w.k5 (w.K5Decode width)) r.carry
-    (r.path w.k5 (w.K5Decode width)) r.work1At r.work2At r.lengthT r.lengthRP r.constants start
 
-theorem controlledWorkSwap_length_le (control : Wire) (left right : List Wire) :
-    (controlledWorkSwap control left right).length ≤ 3*left.length := by
-  induction left generalizing right with
-  | nil => cases right <;> exact Nat.zero_le _
-  | cons l ls ih =>
-    cases right with
-    | nil => exact Nat.zero_le _
-    | cons r rs =>
-      have h := ih rs
-      simp only [controlledWorkSwap,controlledSwap,List.length_append,List.length_cons,List.length_nil]
-      omega
 
 def endSlotBound (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows) : Nat :=
   3*r.work1.length+endUpperSlotBound r w+endLowerSlotBound r width w
 
-theorem endProgram_slots (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows) :
-    (endProgram n start r width w).2.gateSlots ≤ endSlotBound r width w := by
-  have hu := upperEndProgram_slots n start r width w
-  have hl (s : Nat) := lowerEndProgram_slots n s r width w
-  have hs := controlledWorkSwap_length_le r.control r.work1 r.work2
-  simp only [endProgram,prependCompiled_slots,appendCompiled_slots,endSlotBound]
-  grind only
-
-theorem endInverseProgram_slots (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows) :
-    (endInverseProgram n start r width w).2.gateSlots ≤ endSlotBound r width w := by
-  have hu (s : Nat) := upperEndProgram_slots n s r width w
-  have hl := lowerEndProgram_slots n start r width w
-  have hs := controlledWorkSwap_length_le r.control r.work1.reverse r.work2.reverse
-  simp only [List.length_reverse] at hs
-  simp only [endInverseProgram,appendCompiled_slots,literalProgram_slots,controlledWorkSwapInverse,endSlotBound]
-  grind only
 
 
-theorem mcxVChainTail_length_le (acc : Wire) (controls : List Wire) (target : Wire) (scratch : List Wire) :
-    (mcxVChainTail acc controls target scratch).length ≤ 2*controls.length := by
-  induction controls generalizing acc scratch with
-  | nil => exact Nat.zero_le _
-  | cons c cs ih =>
-    cases cs with
-    | nil => simp [mcxVChainTail]
-    | cons next rest =>
-      cases scratch with
-      | nil => exact Nat.zero_le _
-      | cons s ss =>
-        have h := ih s ss
-        simp only [mcxVChainTail,List.length_append,List.length_cons,List.length_nil]
-        simp only [List.length_cons] at h
-        omega
 
-theorem mcxVChain_length_le (controls : List Wire) (target : Wire) (scratch : List Wire) :
-    (mcxVChain controls target scratch).length ≤ 2*controls.length+1 := by
-  cases controls with
-  | nil => simp [mcxVChain]
-  | cons c cs =>
-    cases cs with
-    | nil => simp [mcxVChain]
-    | cons next rest =>
-      have h := mcxVChainTail_length_le next (c::rest) target scratch
-      simp only [mcxVChain,List.length_cons]
-      simp only [List.length_cons] at h
-      omega
 
-theorem blockHPrefix_length_le (r : IndexedStepRegisters) :
-    (blockHPrefix r).length ≤ 2*r.lengthQ.length+2*r.lengthS.length+7 := by
-  have hq := mcxVChain_length_le r.lengthQ (r.sourceScratch.getD 0 0) (r.sourceScratch.drop 2)
-  have hs := mcxVChain_length_le (r.lengthS++[r.shiftEpoch]) (r.sourceScratch.getD 1 0) (r.sourceScratch.drop 2)
-  simp only [List.length_append,List.length_cons,List.length_nil] at hs
-  simp only [blockHPrefix,List.length_append,List.length_cons,List.length_nil]
-  omega
 
-theorem blockHSuffix_length_le (r : IndexedStepRegisters) :
-    (blockHSuffix r).length ≤ 2*r.lengthQ.length+2*r.lengthS.length+7 := by
-  have hq := mcxVChain_length_le r.lengthQ (r.sourceScratch.getD 0 0) (r.sourceScratch.drop 2)
-  have hs := mcxVChain_length_le (r.lengthS++[r.shiftEpoch]) (r.sourceScratch.getD 1 0) (r.sourceScratch.drop 2)
-  simp only [List.length_append,List.length_cons,List.length_nil] at hs
-  simp only [blockHSuffix,List.length_append,List.length_cons,List.length_nil]
-  omega
+
 
 def hSlotBound (r : IndexedStepRegisters) (width T : Nat) : Nat :=
   4*r.lengthQ.length+4*r.lengthS.length+15+
     endSlotBound (r.endIteration width T) width (endIterationWindowsAt width T)
 
-theorem hProgram_slots (n start : Nat) (r : IndexedStepRegisters) (width T : Nat) :
-    (hProgram n start r width T).2.gateSlots ≤ hSlotBound r width T := by
-  have hp := blockHPrefix_length_le r
-  have hs := blockHSuffix_length_le r
-  have he := endProgram_slots n start (r.endIteration width T) width (endIterationWindowsAt width T)
-  simp only [hProgram,compiledIf_slots]
-  split
-  · simp only [surroundCompiled_slots,List.length_append,List.length_cons,List.length_nil,hSlotBound]
-    omega
-  · exact Nat.zero_le _
 
-theorem hInverseProgram_slots (n start : Nat) (r : IndexedStepRegisters) (width T : Nat) :
-    (hInverseProgram n start r width T).2.gateSlots ≤ hSlotBound r width T := by
-  have hp := blockHPrefix_length_le r
-  have hs := blockHSuffix_length_le r
-  have he := endInverseProgram_slots n start (r.endIteration width T) width (endIterationWindowsAt width T)
-  simp only [hInverseProgram,compiledIf_slots]
-  split
-  · simp only [surroundCompiled_slots,List.length_append,List.length_cons,List.length_nil,hSlotBound]
-    omega
-  · exact Nat.zero_le _
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -4104,97 +1258,13 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem computeControl_length_le (controls : List Wire) (value : Nat) (target : Wire) (scratch : List Wire) :
-    (computeControl controls value target scratch).length ≤ 4*controls.length+1 := by
-  have hm := zeroMaskFrom_length_le controls value 0
-  have hc := mcxVChain_length_le controls target scratch
-  simp only [computeControl,List.length_append,circuit_adjoint_length,zeroMask]
-  omega
-
-theorem rControlNonterminal_length_le (conditions : List Wire) (value : Nat) (control : Wire)
-    (lengthRPrime : List Wire) (zeroRPrime : Wire) (scratch : List Wire) :
-    (rControlNonterminal conditions value control lengthRPrime zeroRPrime scratch).length ≤
-      4*lengthRPrime.length+4*conditions.length+7 := by
-  have hr := mcxVChain_length_le lengthRPrime zeroRPrime scratch
-  have hc := computeControl_length_le (conditions++[zeroRPrime]) (value%2^conditions.length) control scratch
-  simp only [List.length_append,List.length_cons,List.length_nil] at hc
-  simp only [rControlNonterminal,List.length_append]
-  omega
-
-theorem blockB2_length_le (r : IndexedStepRegisters) :
-    (blockB2 r).length ≤ 8*r.lengthRPrime.length+31 := by
-  have h := rControlNonterminal_length_le [r.phase1,r.phase2] 2 r.control r.lengthRPrime r.terminal r.blockScratch
-  change ((rControlNonterminal [r.phase1,r.phase2] 2 r.control r.lengthRPrime r.terminal r.blockScratch ++
-    [Gate.CX r.control r.sign]) ++ rControlNonterminal [r.phase1,r.phase2] 2 r.control r.lengthRPrime r.terminal r.blockScratch).length ≤ _
-  simp only [List.length_cons,List.length_nil] at h
-  simp only [List.length_append,List.length_cons,List.length_nil]
-  omega
-
-theorem prepareLatestPaperTBoundary_length256 (r : TBoundaryRegisters)
-    (hl : TBoundaryLayout r) (hw : r.width=9) :
-    (prepareLatestPaperTBoundary r 256).length = 229 := by
-  rw [circuit_length_primitive,prepareLatestPaperTBoundary256_primitive r hl hw]
-  rfl
-
-theorem restoreLatestPaperTBoundary_length256 (r : TBoundaryRegisters)
-    (hl : TBoundaryLayout r) (hw : r.width=9) :
-    (restoreLatestPaperTBoundary r 256).length = 229 := by
-  rw [circuit_length_primitive,restoreLatestPaperTBoundary256_primitive r hl hw]
-  rfl
 
 
-theorem remainderBlockProgram_slots9 (n start : Nat) (r : IndexedStepRegisters) (width : Nat) (w : ActiveWindow)
-    (ht : (r.remainder w).lengthT.length=9) (hq : (r.remainder w).lengthQ.length=9)
-    (hs : (r.remainder w).lengthS.length=9) (hw : 9≤(r.remainder w).endpointScratch.length) :
-    (remainderBlockProgram n start r width w).2.gateSlots ≤
-      24*r.lengthRPrime.length+168*(intervalTree (r.remainder w) w.start w.stop).internalNodes+2633 := by
-  let b := 84*(intervalTree (r.remainder w) w.start w.stop).internalNodes+1273
-  let a := 4*r.lengthRPrime.length+11
-  let c := 4*r.lengthRPrime.length+17
-  have hi (s : Nat) (m : RippleMode) (sg : Bool) := intervalProgram_slots9 n s (r.remainder w) width w.start w.stop m sg .work1 ht hq hs hw
-  have h1 := rControlNonterminal_length_le [r.phase1] 0 r.control r.lengthRPrime r.terminal r.blockScratch
-  have h2 := rControlNonterminal_length_le [r.phase1,r.terminal] 0 r.control r.lengthRPrime (r.blockScratch.getD 0 0) (r.blockScratch.drop 1)
-  have hb := blockB2_length_le r
-  simp only [List.length_cons,List.length_nil] at h1 h2
-  have h := sequenceProgram_slots_le n (remainderBlockSegments n r width w)
-    ([a,b,a,8*r.lengthRPrime.length+31,c,b,c] : List Nat) (by
-      unfold remainderBlockSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))
-      · intro s; simpa only [literalProgram_slots,a] using h1
-      · intro s; exact hi s .sub true
-      · intro s; simpa only [literalProgram_slots,a] using h1
-      · intro s; simpa only [literalProgram_slots] using hb
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil,c]; omega
-      · intro s; exact hi s .add false
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil,c]; omega) start
-  simp only [List.sum_cons,List.sum_nil,a,b,c] at h
-  unfold remainderBlockProgram
-  omega
 
-theorem coefficientBlockProgram_slots256 (n start : Nat) (r : IndexedStepRegisters) (w : ActiveWindow)
-    (hb : TBoundaryLayout r.tBoundary) (hw : r.tBoundary.width=9) :
-    (coefficientBlockProgram n start r 256 w).2.gateSlots ≤
-      108*(coefficientPrefixTree (r.coefficient w) w.start w.stop).internalNodes+597 := by
-  let b := 54*(coefficientPrefixTree (r.coefficient w) w.start w.stop).internalNodes+37
-  have hc (s : Nat) (m : RippleMode) (sg : Bool) := coefficientProgram_slots n s (r.coefficient w) w.start w.stop m sg .work2
-  have h1 := computeControl_length_le [r.phase2,r.sign] 2 r.terminal r.blockScratch
-  have h2 := computeControl_length_le [r.phase1,r.terminal] 1 r.control r.blockScratch
-  have h3 := computeControl_length_le [r.phase1] 1 r.control r.blockScratch
-  have hp := prepareLatestPaperTBoundary_length256 r.tBoundary hb hw
-  have hr := restoreLatestPaperTBoundary_length256 r.tBoundary hb hw
-  simp only [List.length_cons,List.length_nil] at h1 h2 h3
-  have h := sequenceProgram_slots_le n (coefficientBlockSegments n r 256 w)
-    ([256,b,33,b,234] : List Nat) (by
-      unfold coefficientBlockSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))
-      · intro s; simp only [literalProgram_slots,List.length_append]; omega
-      · intro s; exact hc s .sub false
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil]; omega
-      · intro s; exact hc s .add true
-      · intro s; simp only [literalProgram_slots,List.length_append]; omega) start
-  simp only [List.sum_cons,List.sum_nil,b] at h
-  unfold coefficientBlockProgram
-  omega
+
+
+
+
 
 
 def measuredStepSlotBound (r : IndexedStepRegisters) (T : Nat) : Nat :=
@@ -4207,48 +1277,7 @@ def measuredStepSlotBound (r : IndexedStepRegisters) (T : Nat) : Nat :=
     (blockFForward r).length+
     (8*(r.phaseUpdate.lengthQ.length+r.phaseUpdate.lengthRPrime.length+r.phaseUpdate.lengthS.length)+32)+hSlotBound r 256 T
 
-theorem measuredStepProgram_slots (n start : Nat) (r : IndexedStepRegisters) (T : Nat)
-    (ht : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthT.length=9)
-    (hq : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthQ.length=9)
-    (hs : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthS.length=9)
-    (he : 9≤(r.remainder (certifiedActiveWindows 256 T).remainder).endpointScratch.length)
-    (hb : TBoundaryLayout r.tBoundary) (hw : r.tBoundary.width=9) :
-    (measuredStepProgram n start r 256 T).2.gateSlots ≤ measuredStepSlotBound r T := by
-  let rem := (certifiedActiveWindows 256 T).remainder
-  let coef := (certifiedActiveWindows 256 T).coefficient
-  have h := sequenceProgram_slots_le n (measuredStepSegments n r 256 T)
-    ([(blockAForward r).length,
-      24*r.lengthRPrime.length+168*(intervalTree (r.remainder rem) rem.start rem.stop).internalNodes+2633,
-      (blockCForward r).length+(blockDForward r (certifiedActiveWindows 256 T).quotientSwap).length,
-      108*(coefficientPrefixTree (r.coefficient coef) coef.start coef.stop).internalNodes+597,
-      (blockFForward r).length,
-      8*(r.phaseUpdate.lengthQ.length+r.phaseUpdate.lengthRPrime.length+r.phaseUpdate.lengthS.length)+32,
-      hSlotBound r 256 T] : List Nat) (by
-      unfold measuredStepSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))
-      · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-      · intro s; exact remainderBlockProgram_slots9 n s r 256 rem ht hq hs he
-      · intro s; simp only [literalProgram_slots,List.length_append]; exact Nat.le_refl _
-      · intro s; exact coefficientBlockProgram_slots256 n s r coef hb hw
-      · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-      · intro s; exact phaseProgram_slots n s r.phaseUpdate r.shiftEpoch
-      · intro s; exact hProgram_slots n s r 256 T) start
-  simp only [List.sum_cons,List.sum_nil,rem,coef] at h
-  unfold measuredStepProgram measuredStepSlotBound
-  omega
 
-theorem measuredScheduleProgram_slots_le (n : Nat) (r : IndexedStepRegisters) (width count first bound : Nat)
-    (hstep : ∀ T, first≤T → T<first+count → ∀ cursor,
-      (measuredStepProgram n cursor r width T).2.gateSlots≤bound) (start : Nat) :
-    (measuredScheduleProgram n r width count first start).2.gateSlots ≤ count*bound := by
-  induction count generalizing first start with
-  | zero => exact Nat.zero_le _
-  | succ count ih =>
-    have hf := hstep first (by omega) (by omega) start
-    have hr := ih (first+1) (by intro T h1 h2; exact hstep T (by omega) (by omega))
-      (start+(measuredStepProgram n start r width first).1)
-    rw [measuredScheduleProgram,appendCompiled_slots]
-    nlinarith
 
 
 def measuredInverseStepSlotBounds (r : IndexedStepRegisters) (T : Nat) : List Nat :=
@@ -4264,61 +1293,10 @@ def measuredInverseStepSlotBounds (r : IndexedStepRegisters) (T : Nat) : List Na
     84*(intervalTree (r.remainder (certifiedActiveWindows 256 T).remainder) (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop).internalNodes+1273,
     ((rControlNonterminal [r.phase1] 0 r.control r.lengthRPrime r.terminal r.blockScratch ++ blockAInverse r)).length ]
 
-theorem measuredInverseStepProgram_slots (n start : Nat) (r : IndexedStepRegisters) (T : Nat)
-    (ht : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthT.length=9)
-    (hq : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthQ.length=9)
-    (hs : (r.remainder (certifiedActiveWindows 256 T).remainder).lengthS.length=9)
-    (he : 9≤(r.remainder (certifiedActiveWindows 256 T).remainder).endpointScratch.length) :
-    (measuredInverseStepProgram n start r T).2.gateSlots ≤ (measuredInverseStepSlotBounds r T).sum := by
-  unfold measuredInverseStepProgram
-  apply sequenceProgram_slots_le
-  unfold measuredInverseStepSegments measuredInverseStepSlotBounds
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))))
-  · intro s; exact hInverseProgram_slots n s r 256 T
-  · intro s; exact phaseInverseProgram_slots n s r.phaseUpdate r.shiftEpoch
-  · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-  · intro s; exact coefficientProgram_slots n s (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop (RippleMode.add.inverse) true .work2
-  · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-  · intro s; exact coefficientProgram_slots n s (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop (RippleMode.sub.inverse) false .work2
-  · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-  · intro s; exact intervalProgram_slots9 n s (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop (RippleMode.add.inverse) false .work1 ht hq hs he
-  · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
-  · intro s; exact intervalProgram_slots9 n s (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop (RippleMode.sub.inverse) true .work1 ht hq hs he
-  · intro s; simp only [literalProgram_slots]; exact Nat.le_refl _
 
 
-theorem measuredInverseScheduleProgram_slots_le (n : Nat) (r : IndexedStepRegisters) (count first bound : Nat)
-    (hstep : ∀ T, first≤T → T<first+count → ∀ cursor,
-      (measuredInverseStepProgram n cursor r T).2.gateSlots≤bound) (start : Nat) :
-    (measuredInverseScheduleProgram n r count first start).2.gateSlots ≤ count*bound := by
-  induction count generalizing first start with
-  | zero => exact Nat.zero_le _
-  | succ count ih =>
-    have hr := ih (first+1) (by intro T h1 h2; exact hstep T (by omega) (by omega)) start
-    have hf := hstep first (by omega) (by omega)
-      (start+(measuredInverseScheduleProgram n r count (first+1) start).1)
-    rw [measuredInverseScheduleProgram,appendCompiled_slots]
-    nlinarith
 
-theorem intervalTree_nodes_le (r : IntervalRegisters) (k K : Nat) :
-    (intervalTree r k K).internalNodes ≤ K := by
-  have hn := dualUnaryAction_internalNodes_add_one (intervalTree r k K)
-  have hl := dualUnaryAction_leaves_eq_labels_length (intervalTree r k K)
-  rw [intervalTree_labels,Finset.length_sort] at hl
-  have hc := List.toFinset_card_le (intervalMainLabels k K)
-  have hb : (intervalMainLabels k K).length ≤ K+1 := by
-    simp only [intervalMainLabels]
-    split <;> simp only [List.length_range,intervalLaneCount] <;> omega
-  omega
 
-theorem quotientSwapTree_nodes_le (r : QuotientSwapRegisters) (k K : Nat) (hk : k≤K) :
-    (quotientSwapTree r k K).internalNodes ≤ K := by
-  have hn := unaryAction_internalNodes_add_one (quotientSwapTree r k K)
-  have hl := unaryAction_leaves_eq_labels_length (quotientSwapTree r k K)
-  rw [quotientSwapTree_labels r hk,Finset.length_sort] at hl
-  have hc := List.toFinset_card_le (quotientSwapLabels k K)
-  simp only [quotientSwapLabels,List.length_range'] at hc hl
-  omega
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -4335,56 +1313,9 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem schedule_layout_at {r : IndexedStepRegisters} {width first count : Nat}
-    (h : IndexedScheduleLayout r width first count) (offset : Nat) (ho : offset<count) :
-    IndexedStepLayout r width (first+offset) := by
-  induction h generalizing offset with
-  | done => omega
-  | @step first count head tail ih =>
-    cases offset with
-    | zero => simpa using head
-    | succ offset => simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using ih offset (by omega)
 
-theorem production_step_layout (T : Nat) (hT : 1≤T) (hmax : T≤1620) :
-    IndexedStepLayout indexedStepProductionRegisters 256 T := by
-  have h := schedule_layout_at secp256k1ScheduleLayout_production (T-1) (by change T-1<1620; omega)
-  simpa [show 1+(T-1)=T by omega] using h
 
-theorem endSlotBound_le (r : EndIterationRegisters) (w : EndIterationWindows)
-    (hl : EndIterationLayout r 256 w) (ht : r.lengthT.length=9) :
-    endSlotBound r 256 w ≤ 99900 := by
-  have hu := r.upperTree_visitLabels w hl.k4_le_K4
-  have hd := r.lowerTree_visitLabels 256 w hl.k5_le_decode
-  rw [UnaryActionTree.visitLabels_inc] at hu hd
-  have hnu := unaryAction_internalNodes_add_one (r.upperTree w)
-  have hnd := unaryAction_internalNodes_add_one (r.lowerTree 256 w)
-  have hlu := unaryAction_leaves_eq_labels_length (r.upperTree w)
-  have hld := unaryAction_leaves_eq_labels_length (r.lowerTree 256 w)
-  rw [hu] at hlu
-  rw [hd] at hld
-  simp only [zeroMapLabels,List.length_map,List.length_range] at hlu hld
-  have hk := hl.K4_le_work
-  have hk5 : w.K5Decode 256 ≤259 := Nat.min_le_right _ _
-  have hr : r.lengthRP.length=9 := hl.lengthRP_length.trans ht
-  have hc : r.constants.length≤9 := by
-    simp only [EndIterationRegisters.constants,List.length_take,EndIterationRegisters.width,ht]
-    exact Nat.min_le_left _ _
-  simp only [endSlotBound,endUpperSlotBound,endLowerSlotBound,hl.work1_length,ht,hr,
-    zeroMapLabels,List.length_map,List.length_range ]
-  omega
 
-theorem production_hProgram_slots (n start T : Nat)
-    (hl : IndexedStepLayout indexedStepProductionRegisters 256 T) :
-    (hProgram n start indexedStepProductionRegisters 256 T).2.gateSlots≤100000 := by
-  by_cases hm : T%4=0
-  · have he := endSlotBound_le _ _ (hl.endIteration hm) (by rfl)
-    have hp := hProgram_slots n start indexedStepProductionRegisters 256 T
-    change (hProgram n start indexedStepProductionRegisters 256 T).2.gateSlots≤100000
-    change (hProgram n start indexedStepProductionRegisters 256 T).2.gateSlots≤
-      4*9+4*9+15+endSlotBound (indexedStepProductionRegisters.endIteration 256 T) 256 (endIterationWindowsAt 256 T) at hp
-    omega
-  · simp only [hProgram,compiledIf_slots,if_neg hm,Straight.gateSlots]
-    omega
 
 
 local notation "R" => indexedStepProductionRegisters
@@ -4397,277 +1328,38 @@ attribute [local irreducible] blockAForward blockAInverse blockCForward blockCIn
   intervalProgram coefficientProgram measuredInverseStepProgram measuredEEAReverseProgram measuredInverseScheduleProgram
 
 
-theorem production_blockA_length : (blockAForward R).length=2613 := by
-  rw [circuit_length_primitive,blockAForward259_primitive R indexedStepProduction_layout.terminalPadding
-    indexedStepProduction_layout.preShift (by simp only [indexedStepProductionRegisters,List.length_range']) (by rfl) (by rfl) (by decide)]
-  rfl
-
-theorem production_blockC_length : (blockCForward R).length=42 := by
-  rw [circuit_length_primitive,blockCForward9_primitive R (by rfl) (by decide)]
-  rfl
-
-theorem production_blockF_length : (blockFForward R).length=1695 := by
-  rw [blockFForward]
-  rw [circuit_length_primitive,postShiftUnitary259_primitive (R).postShift indexedStepProduction_layout.postShift (by simp only [IndexedStepRegisters.postShift,indexedStepProductionRegisters,List.length_range']) (by rfl)]
-  rfl
-
-theorem production_blockD_length (T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (blockDForward R (certifiedActiveWindows 256 T).quotientSwap).length≤4000 := by
-  let w := (certifiedActiveWindows 256 T).quotientSwap
-  have hn := quotientSwapTree_nodes_le ((R).quotient w) w.start w.stop hl.quotient.k_le_K
-  have hleaf := unaryAction_internalNodes_add_one (quotientSwapTree ((R).quotient w) w.start w.stop)
-  have hk : w.stop≤258 := by simp only [w,certifiedActiveWindows,quotientSwapWindow]; omega
-  rw [circuit_length_primitive,blockDForward9_primitive R _ hl.quotient (by rfl) (by rfl) (by decide)]
-  change 48+4*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes+0+
-    (170+2*(quotientSwapTree ((R).quotient w) w.start w.stop).leaves+2*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes)+
-    (108+(quotientSwapTree ((R).quotient w) w.start w.stop).leaves+2*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes)+0≤4000
-  omega
-
-theorem production_remainderBlock_slots (n start T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (remainderBlockProgram n start R 256 (certifiedActiveWindows 256 T).remainder).2.gateSlots≤47000 := by
-  let w := (certifiedActiveWindows 256 T).remainder
-  have hn := intervalTree_nodes_le ((R).remainder w) w.start w.stop
-  have h := remainderBlockProgram_slots9 n start R 256 w (by rfl) (by rfl) (by rfl) (intervalLengthQ_le_endpointScratch _ _ _ .work1 hl.remainder)
-  change _≤24*9+168*(intervalTree ((R).remainder w) w.start w.stop).internalNodes+2633 at h
-  have hk : w.stop=259 := rfl
-  change (remainderBlockProgram n start R 256 w).2.gateSlots≤47000
-  omega
-
-theorem production_coefficientBlock_slots (n start T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (coefficientBlockProgram n start R 256 (certifiedActiveWindows 256 T).coefficient).2.gateSlots≤29000 := by
-  let w := (certifiedActiveWindows 256 T).coefficient
-  have hn := quotientSwapTree_nodes_le (((R).coefficient w).routing w.start w.stop) w.start w.stop hl.coefficient.k_le_K
-  have hk : w.stop≤257 := by simp only [w,certifiedActiveWindows,coefficientWindow]; omega
-  have h := coefficientBlockProgram_slots256 n start R w hl.tBoundary (by rfl)
-  have hn2 : (coefficientPrefixTree ((R).coefficient w) w.start w.stop).internalNodes≤w.stop := by
-    simpa only [coefficientPrefixTree] using hn
-  change (coefficientBlockProgram n start R 256 w).2.gateSlots≤29000
-  omega
-
-theorem production_measuredStep_slots (n start T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (measuredStepProgram n start R 256 T).2.gateSlots≤200000 := by
-  have hd := production_blockD_length T hl
-  have h := sequenceProgram_slots_le n (measuredStepSegments n R 256 T)
-    ([2613,47000,4042,29000,1695,248,100000] : List Nat) (by
-      unfold measuredStepSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))
-      · intro s; simp only [literalProgram_slots,production_blockA_length]; exact Nat.le_refl _
-      · intro s; exact production_remainderBlock_slots n s T hl
-      · intro s; simp only [literalProgram_slots,List.length_append,production_blockC_length]; omega
-      · intro s; exact production_coefficientBlock_slots n s T hl
-      · intro s; simp only [literalProgram_slots,production_blockF_length]; exact Nat.le_refl _
-      · intro s; exact phaseProgram_slots n s (R).phaseUpdate (R).shiftEpoch
-      · intro s; exact production_hProgram_slots n s T hl) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold measuredStepProgram
-  omega
-
-theorem production_measuredForward_slots (n start : Nat) :
-    (measuredEEAForwardProgram n start R).2.gateSlots≤324000000 := by
-  have h := measuredScheduleProgram_slots_le n R 256 1620 1 200000
-    (by intro T ht hmax s; exact production_measuredStep_slots n s T (production_step_layout T ht (by omega))) start
-  simpa only [measuredEEAForwardProgram,secp256k1ScheduleLength] using h
 
 
-theorem production_hInverseProgram_slots (n start T : Nat)
-    (hl : IndexedStepLayout R 256 T) :
-    (hInverseProgram n start R 256 T).2.gateSlots≤100000 := by
-  by_cases hm : T%4=0
-  · have he := endSlotBound_le _ _ (hl.endIteration hm) (by rfl)
-    have hp := hInverseProgram_slots n start R 256 T
-    change (hInverseProgram n start R 256 T).2.gateSlots≤
-      4*9+4*9+15+endSlotBound ((R).endIteration 256 T) 256 (endIterationWindowsAt 256 T) at hp
-    omega
-  · simp only [hInverseProgram,compiledIf_slots,if_neg hm,Straight.gateSlots]
-    omega
-
-theorem production_blockAInverse_length : (blockAInverse R).length=2645 := by
-  rw [circuit_length_primitive,blockAInverse259_primitive R indexedStepProduction_layout.terminalPadding
-    indexedStepProduction_layout.preShift (by simp only [indexedStepProductionRegisters,List.length_range']) (by rfl) (by rfl) (by decide)]
-  rfl
-
-theorem production_blockCInverse_length : (blockCInverse R).length=42 := by
-  rw [circuit_length_primitive,blockCInverse9_primitive R (by rfl) (by decide)]
-  rfl
-
-theorem production_blockDInverse_length (T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (blockDInverse R (certifiedActiveWindows 256 T).quotientSwap).length≤4000 := by
-  let w := (certifiedActiveWindows 256 T).quotientSwap
-  have hn := quotientSwapTree_nodes_le ((R).quotient w) w.start w.stop hl.quotient.k_le_K
-  have hleaf := unaryAction_internalNodes_add_one (quotientSwapTree ((R).quotient w) w.start w.stop)
-  have hk : w.stop≤258 := by simp only [w,certifiedActiveWindows,quotientSwapWindow]; omega
-  rw [circuit_length_primitive,blockDInverse9_primitive R _ hl.quotient (by rfl) (by rfl) (by decide)]
-  change 48+4*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes+0+
-    (170+2*(quotientSwapTree ((R).quotient w) w.start w.stop).leaves+2*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes)+
-    (108+(quotientSwapTree ((R).quotient w) w.start w.stop).leaves+2*(quotientSwapTree ((R).quotient w) w.start w.stop).internalNodes)+0≤4000
-  omega
-
-theorem production_coefficient_slots (n start T : Nat) (mode : RippleMode) (sg : Bool)
-    (hl : IndexedStepLayout R 256 T) :
-    (coefficientProgram n start ((R).coefficient (certifiedActiveWindows 256 T).coefficient)
-      (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop mode sg .work2).2.gateSlots≤14500 := by
-  let w := (certifiedActiveWindows 256 T).coefficient
-  have hn := quotientSwapTree_nodes_le (((R).coefficient w).routing w.start w.stop) w.start w.stop hl.coefficient.k_le_K
-  have hk : w.stop≤257 := by simp only [w,certifiedActiveWindows,coefficientWindow]; omega
-  have h := coefficientProgram_slots n start ((R).coefficient w) w.start w.stop mode sg .work2
-  have hn2 : (coefficientPrefixTree ((R).coefficient w) w.start w.stop).internalNodes≤w.stop := by
-    simpa only [coefficientPrefixTree] using hn
-  change (coefficientProgram n start ((R).coefficient w) w.start w.stop mode sg .work2).2.gateSlots≤14500
-  omega
-
-theorem production_interval_slots (n start T : Nat) (mode : RippleMode) (sg : Bool)
-    (hl : IndexedStepLayout R 256 T) :
-    (intervalProgram n start ((R).remainder (certifiedActiveWindows 256 T).remainder) 256
-      (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop mode sg .work1).2.gateSlots≤23500 := by
-  let w := (certifiedActiveWindows 256 T).remainder
-  have hn := intervalTree_nodes_le ((R).remainder w) w.start w.stop
-  have h := intervalProgram_slots9 n start ((R).remainder w) 256 w.start w.stop mode sg .work1 (by rfl) (by rfl) (by rfl)
-    (intervalLengthQ_le_endpointScratch _ _ _ .work1 hl.remainder)
-  have hk : w.stop=259 := rfl
-  change (intervalProgram n start ((R).remainder w) 256 w.start w.stop mode sg .work1).2.gateSlots≤23500
-  omega
 
 
-theorem production_measuredInverseStep_slots (n start T : Nat) (hl : IndexedStepLayout R 256 T) :
-    (measuredInverseStepProgram n start R T).2.gateSlots≤200000 := by
-  have hd := production_blockDInverse_length T hl
-  have hp := prepareLatestPaperTBoundary_length256 (R).tBoundary hl.tBoundary (by rfl)
-  have hr := restoreLatestPaperTBoundary_length256 (R).tBoundary hl.tBoundary (by rfl)
-  have h1 := computeControl_length_le [(R).phase1] 1 (R).control (R).blockScratch
-  have h2 := computeControl_length_le [(R).phase2,(R).sign] 2 (R).terminal (R).blockScratch
-  have h3 := computeControl_length_le [(R).phase1,(R).terminal] 1 (R).control (R).blockScratch
-  have h4 := rControlNonterminal_length_le [(R).phase1,(R).terminal] 0 (R).control (R).lengthRPrime ((R).blockScratch.getD 0 0) ((R).blockScratch.drop 1)
-  have h5 := rControlNonterminal_length_le [(R).phase1] 0 (R).control (R).lengthRPrime (R).terminal (R).blockScratch
-  have hb := blockB2_length_le R
-  simp only [List.length_cons,List.length_nil] at h1 h2 h3 h4 h5
-  change _≤4*9+4*2+7 at h4
-  change _≤4*9+4*1+7 at h5
-  change _≤8*9+31 at hb
-  have h := sequenceProgram_slots_le n (measuredInverseStepSegments n R T)
-    ([100000,248,1929,14500,33,14500,4500,23500,210,23500,2700] : List Nat) (by
-      unfold measuredInverseStepSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))))))
-      · intro s; exact production_hInverseProgram_slots n s T hl
-      · intro s; exact phaseInverseProgram_slots n s (R).phaseUpdate (R).shiftEpoch
-      · intro s; simp only [literalProgram_slots,List.length_append,circuit_adjoint_length,production_blockF_length]; omega
-      · intro s; exact production_coefficient_slots n s T (RippleMode.add.inverse) true hl
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil]; omega
-      · intro s; exact production_coefficient_slots n s T (RippleMode.sub.inverse) false hl
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil,production_blockCInverse_length]; omega
-      · intro s; exact production_interval_slots n s T (RippleMode.add.inverse) false hl
-      · intro s; simp only [literalProgram_slots,List.length_append,List.length_cons,List.length_nil]; omega
-      · intro s; exact production_interval_slots n s T (RippleMode.sub.inverse) true hl
-      · intro s; simp only [literalProgram_slots,List.length_append,production_blockAInverse_length]; omega) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold measuredInverseStepProgram
-  omega
-
-theorem production_measuredReverse_slots (n start : Nat) :
-    (measuredEEAReverseProgram n start R).2.gateSlots≤324000000 := by
-  have h := measuredInverseScheduleProgram_slots_le n R 1620 1 200000
-    (by intro T ht hmax s; exact production_measuredInverseStep_slots n s T (production_step_layout T ht (by omega))) start
-  simpa only [measuredEEAReverseProgram,secp256k1ScheduleLength] using h
 
 
-theorem constMinusProgram_slots (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (q c r t : Wire) (hd : input.length=dirty.length+1) (hk : bits.length=input.length) :
-    (constMinusProgram n start input dirty bits q c r t).2.gateSlots≤53*input.length := by
-  have hi := gidneyProgram_slots_le n start input dirty ((List.range input.length).map (Nat.testBit 1)) q c r t hd (by simp)
-  have hb (s : Nat) := gidneyProgram_slots_le n s input dirty bits q c r t hd hk
-  simp only [constMinusProgram,prependCompiled_slots,appendCompiled_slots,controlledComplement,List.length_map]
-  grind only
-
-theorem eeaCenterProgram_slots (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (hd : input.length=dirty.length) (hk : bits.length=input.length)
-    (hp : 0 < input.length) :
-    (eeaCenterProgram n start input dirty bits p c r t iter).2.gateSlots≤78*input.length+1 := by
-  have ht : input.length=(dirty.take (input.length-1)).length+1 := by simp only [List.length_take,← hd]; omega
-  have hc := uncontrolledCompareProgram_slots_le n start input dirty (p/2+1) c r t iter hd
-  have hn (s : Nat) := constMinusProgram_slots n s input (dirty.take (input.length-1)) bits iter c r t ht hk
-  simp only [eeaCenterProgram,appendCompiled_slots]
-  grind only
-
-theorem eeaUncenterProgram_slots (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (hd : input.length=dirty.length) (hk : bits.length=input.length)
-    (hp : 0 < input.length) :
-    (eeaUncenterProgram n start input dirty bits p c r t iter).2.gateSlots≤78*input.length+1 := by
-  have ht : input.length=(dirty.take (input.length-1)).length+1 := by simp only [List.length_take,← hd]; omega
-  have hn := constMinusProgram_slots n start input (dirty.take (input.length-1)) bits iter c r t ht hk
-  have hc (s : Nat) := uncontrolledCompareProgram_slots_le n s input dirty (p/2+1) c r t iter hd
-  simp only [eeaUncenterProgram,appendCompiled_slots]
-  grind only
-
-theorem eeaParityProgram_slots (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (c r t iter : Wire) (hd : input.length=dirty.length+1) (hk : bits.length=input.length) :
-    (eeaParityProgram n start input dirty bits c r t iter).2.gateSlots≤53*input.length+2 := by
-  have h := constMinusProgram_slots n start input dirty bits iter c r t hd hk
-  simp only [eeaParityProgram,prependCompiled_slots,appendCompiled_slots,literalProgram_slots,List.length_cons,List.length_nil]
-  omega
-
-theorem preprocessProgram_slots (n start : Nat) : (preprocessProgram n start).2.gateSlots≤600000 := by
-  have hc := eeaCenterProgram_slots n start (List.range' 266 256).reverse (List.range' 4 256)
-    (constantBits 256 (2^256-2^32-977)) (2^256-2^32-977) 560 561 562 2 (by simp) (by simp) (by simp)
-  have hp : workRegistersPrepare.length=641 := by rw [circuit_length_primitive,workRegistersPrepare_primitive]; rfl
-  have hl : eeaLengthSetup.length=518649 := by rw [circuit_length_primitive,eeaLengthSetup_primitive]; rfl
-  simp only [List.length_reverse,List.length_range'] at hc
-  simp only [preprocessProgram,surroundCompiled_slots,hp,hl]
-  omega
-
-theorem unpreprocessProgram_slots (n start : Nat) : (unpreprocessProgram n start).2.gateSlots≤600000 := by
-  have hc := eeaUncenterProgram_slots n start (List.range' 266 256).reverse (List.range' 4 256)
-    (constantBits 256 (2^256-2^32-977)) (2^256-2^32-977) 560 561 562 2 (by simp) (by simp) (by simp)
-  have hp : workRegistersRestore.length=641 := by rw [circuit_length_primitive,workRegistersRestore_primitive]; rfl
-  have hl : eeaLengthUndo.length=518649 := by rw [circuit_length_primitive,eeaLengthUndo_primitive]; rfl
-  simp only [List.length_reverse,List.length_range'] at hc
-  simp only [unpreprocessProgram,surroundCompiled_slots,hp,hl]
-  omega
-
-theorem productionParityProgram_slots (n start : Nat) : (productionParityProgram n start).2.gateSlots≤13570 := by
-  have h := eeaParityProgram_slots n start (List.range' 263 256) (List.range' 4 255) secp256k1ModulusBits 560 561 562 2 (by simp) (by simp [secp256k1ModulusBits])
-  simpa only [List.length_range'] using h
 
 
-theorem canonicalWork2Rotation_length : canonicalWork2Rotation.length=7866 := by
-  rw [circuit_length_primitive,canonicalWork2Rotation_primitive]; rfl
 
-theorem canonicalWork2InverseRotation_length : canonicalWork2InverseRotation.length=7866 := by
-  rw [circuit_length_primitive,canonicalWork2InverseRotation_primitive]; rfl
 
-theorem terminalEpochCompression_length : terminalEpochCompression.length=25 := by
-  rw [circuit_length_primitive,terminalEpochCompression_primitive]; rfl
 
-theorem terminalWork1Clear_length : terminalWork1Clear.length=251 := by
-  rw [circuit_length_primitive,terminalWork1Clear_primitive]; rfl
 
-theorem measuredForwardWrapperProgram_slots (n start : Nat) :
-    (measuredForwardWrapperProgram n start).2.gateSlots≤325000000 := by
-  have h := sequenceProgram_slots_le n (measuredForwardWrapperSegments n)
-    ([600000,324000000,7891,13570,251] : List Nat) (by
-      unfold measuredForwardWrapperSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))
-      · intro s; exact preprocessProgram_slots n s
-      · intro s; exact production_measuredForward_slots n s
-      · intro s; simp only [literalProgram_slots,List.length_append,canonicalWork2Rotation_length,terminalEpochCompression_length]; decide
-      · intro s; exact productionParityProgram_slots n s
-      · intro s; simp only [literalProgram_slots,terminalWork1Clear_length]; decide) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold measuredForwardWrapperProgram
-  omega
 
-theorem measuredReverseWrapperProgram_slots (n start : Nat) :
-    (measuredReverseWrapperProgram n start).2.gateSlots≤325000000 := by
-  have h := sequenceProgram_slots_le n (measuredReverseWrapperSegments n)
-    ([251,13570,7891,324000000,600000] : List Nat) (by
-      unfold measuredReverseWrapperSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))
-      · intro s; simp only [literalProgram_slots,terminalWork1Clear_length]; decide
-      · intro s; exact productionParityProgram_slots n s
-      · intro s; simp only [literalProgram_slots,List.length_append,canonicalWork2InverseRotation_length,terminalEpochCompression_length]; decide
-      · intro s; exact production_measuredReverse_slots n s
-      · intro s; exact unpreprocessProgram_slots n s) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold measuredReverseWrapperProgram
-  omega
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4687,113 +1379,25 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] measuredForwardWrapperProgram measuredReverseWrapperProgram
   hornerProgram hornerInverseProgram multiplyWorkProgram multiplyDataProgram unmultiplyDataProgram fig15SwapOutput
-theorem collectProgram_slots_le (n : Nat)
-    (next : (cursor : Nat) → List (Fin cursor) → (count : Nat) × Straight n cursor (cursor+count))
-    (bound : Nat) (h : ∀ cursor prior, (next cursor prior).2.gateSlots≤bound)
-    (ws : List Wire) (start : Nat) (prior : List (Fin start)) :
-    (collectProgram n next ws start prior).2.gateSlots≤bound := by
-  induction ws generalizing start with
-  | nil => exact h start prior
-  | cons w ws ih =>
-    simp only [collectProgram,castFinish_gateSlots,Straight.gateSlots]
-    exact ih _ _
 
-theorem relabelCompiled_slots {n start : Nat} (e : Wire ≃ Wire)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (relabelCompiled e p).2.gateSlots=p.2.gateSlots := by
-  exact relabelStraight_slots e p.2
 
 attribute [local irreducible] relabelCompiled measuredForwardDataBankProgram measuredReverseDataBankProgram
   divisionCleanupProgram divisionCorrectionProgram divisionAfterResetProgram divisionProgram
   multiplicationCleanupProgram multiplicationCorrectionProgram multiplicationAfterResetProgram multiplicationProgram
 
-theorem measuredForwardDataBankProgram_slots (n start : Nat) :
-    (measuredForwardDataBankProgram n start).2.gateSlots≤325000000 := by
-  simp only [measuredForwardDataBankProgram,relabelCompiled_slots]
-  exact measuredForwardWrapperProgram_slots n start
 
-theorem measuredReverseDataBankProgram_slots (n start : Nat) :
-    (measuredReverseDataBankProgram n start).2.gateSlots≤325000000 := by
-  simp only [measuredReverseDataBankProgram,relabelCompiled_slots]
-  exact measuredReverseWrapperProgram_slots n start
 
-theorem correctionCompiled_slots_le (n start : Nat) (ws : List Wire) (prior : List (Fin start)) :
-    (correctionCompiled n start ws prior).2.gateSlots≤3*ws.length := by
-  simp only [correctionCompiled,registerCorrectionProgram_slots,Straight.gateSlots]
-  omega
 
-theorem appendLiteral_slots {n start : Nat} (p : (count : Nat) × Straight n start (start+count)) (gs : Circuit) :
-    (appendLiteral p gs).2.gateSlots=p.2.gateSlots+gs.length := by
-  simp only [appendLiteral,appendCompiled_slots,literalProgram_slots]
 
-theorem fig15SwapOutput_length : fig15SwapOutput.length=768 := by
-  rw [circuit_length_primitive,fig15SwapOutput_primitive]; rfl
 
-theorem multiplyWorkProgram_slots (n start : Nat) : (multiplyWorkProgram n start).2.gateSlots≤8000000 := by
-  have h := hornerProgram_slots256 n start (List.range' 263 256) (List.range' 580 256) (List.range' 7 256) secp256k1ReductionConstantBits ShorECDLP.p 558 560 561 559 (by simp) (by simp) (by simp [secp256k1ReductionConstantBits])
-  simp only [List.length_range'] at h
-  unfold multiplyWorkProgram
-  omega
 
-theorem multiplyDataProgram_slots (n start : Nat) : (multiplyDataProgram n start).2.gateSlots≤8000000 := by
-  have h := hornerProgram_slots256 n start (List.range' 263 256) (List.range' 7 256) (List.range' 580 256) secp256k1ReductionConstantBits ShorECDLP.p 558 560 561 559 (by simp) (by simp) (by simp [secp256k1ReductionConstantBits])
-  simp only [List.length_range'] at h
-  unfold multiplyDataProgram
-  omega
 
-theorem unmultiplyDataProgram_slots (n start : Nat) : (unmultiplyDataProgram n start).2.gateSlots≤8000000 := by
-  have h := hornerInverseProgram_slots256 n start (List.range' 263 256) (List.range' 7 256) (List.range' 580 256) (constantBits 256 ShorECDLP.p) ShorECDLP.p 558 560 561 559 (by simp) (by simp) (by simp)
-  simp only [List.length_range'] at h
-  unfold unmultiplyDataProgram
-  omega
 
-theorem divisionCorrectionProgram_slots (n start : Nat) (prior : List (Fin start)) :
-    (divisionCorrectionProgram n start prior).2.gateSlots≤8001536 := by
-  have hc := correctionCompiled_slots_le n start (List.range' 580 256) prior
-  have hm := unmultiplyDataProgram_slots n start
-  simp only [List.length_range'] at hc
-  simp only [divisionCorrectionProgram,divisionCleanupProgram,appendCompiled_slots,appendLiteral_slots,fig15SwapOutput_length]
-  omega
 
-theorem divisionAfterResetProgram_slots (n start : Nat) (prior : List (Fin start)) :
-    (divisionAfterResetProgram n start prior).2.gateSlots≤341001536 := by
-  have he := measuredReverseDataBankProgram_slots n start
-  have hm (s : Nat) := multiplyDataProgram_slots n s
-  have hc (s : Nat) (p : List (Fin s)) := divisionCorrectionProgram_slots n s p
-  simp only [divisionAfterResetProgram,appendRetaining,appendCompiled_slots]
-  grind only
 
-theorem divisionProgram_slots (n start : Nat) : (divisionProgram n start).2.gateSlots≤675000000 := by
-  have he := measuredForwardWrapperProgram_slots n start
-  have hm (s : Nat) := multiplyWorkProgram_slots n s
-  have hc (s : Nat) (p : List (Fin s)) := collectProgram_slots_le n (divisionAfterResetProgram n)
-    341001536 (divisionAfterResetProgram_slots n) (List.range' 580 256) s p
-  simp only [divisionProgram,appendCompiled_slots]
-  grind only
 
-theorem multiplicationCorrectionProgram_slots (n start : Nat) (prior : List (Fin start)) :
-    (multiplicationCorrectionProgram n start prior).2.gateSlots≤333001536 := by
-  have hc := correctionCompiled_slots_le n start (List.range' 580 256) prior
-  have hm := unmultiplyDataProgram_slots n start
-  have he (s : Nat) := measuredReverseDataBankProgram_slots n s
-  simp only [List.length_range'] at hc
-  simp only [multiplicationCorrectionProgram,multiplicationCleanupProgram,appendCompiled_slots,appendLiteral_slots,fig15SwapOutput_length]
-  grind only
 
-theorem multiplicationAfterResetProgram_slots (n start : Nat) (prior : List (Fin start)) :
-    (multiplicationAfterResetProgram n start prior).2.gateSlots≤666001536 := by
-  have he := measuredForwardDataBankProgram_slots n start
-  have hm (s : Nat) := multiplyDataProgram_slots n s
-  have hc (s : Nat) (p : List (Fin s)) := multiplicationCorrectionProgram_slots n s p
-  simp only [multiplicationAfterResetProgram,appendRetaining,appendCompiled_slots]
-  grind only
 
-theorem multiplicationProgram_slots (n start : Nat) : (multiplicationProgram n start).2.gateSlots≤675000000 := by
-  have hm := multiplyWorkProgram_slots n start
-  have hc (s : Nat) (p : List (Fin s)) := collectProgram_slots_le n (multiplicationAfterResetProgram n)
-    666001536 (multiplicationAfterResetProgram_slots n) (List.range' 580 256) s p
-  simp only [multiplicationProgram,appendCompiled_slots]
-  grind only
 
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
@@ -4813,129 +1417,26 @@ open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] divisionProgram multiplicationProgram
 attribute [local irreducible] zDivisionProgram zMultiplicationProgram modularNegateProgram squareSubtractProgram adaptiveCoordinateProgram
 
-theorem fig15ZeroPrepare_length : fig15ZeroPrepare.length=1022 := by
-  rw [circuit_length_primitive,fig15ZeroPrepare_primitive]; rfl
-
-theorem fig15ZeroRestore_length : fig15ZeroRestore.length=1022 := by
-  rw [circuit_length_primitive,fig15ZeroRestore_primitive]; rfl
-
-theorem zDivisionProgram_slots (n start : Nat) :
-    (zDivisionProgram n start).2.gateSlots≤676000000 := by
-  have h := divisionProgram_slots n (start + (equalityProgram n start reg 0 837 scratch).1)
-  have h1 := equalityProgram_slots n start reg 0 837 scratch
-  have h2 := equalityProgram_slots n (start + (equalityProgram n start reg 0 837 scratch).1 +
-    (divisionProgram n (start + (equalityProgram n start reg 0 837 scratch).1)).1) reg 0 837 scratch
-  simp only [reg, List.length_cons, List.length_range'] at h1 h2
-  simp only [zDivisionProgram, appendCompiled_slots, prependCompiled_slots, cx, List.length_singleton]
-  simp only [reg] at *
-  omega
-
-theorem zMultiplicationProgram_slots (n start : Nat) :
-    (zMultiplicationProgram n start).2.gateSlots≤676000000 := by
-  have h := multiplicationProgram_slots n (start + (equalityProgram n start reg 0 837 scratch).1)
-  have h1 := equalityProgram_slots n start reg 0 837 scratch
-  have h2 := equalityProgram_slots n (start + (equalityProgram n start reg 0 837 scratch).1 +
-    (multiplicationProgram n (start + (equalityProgram n start reg 0 837 scratch).1)).1) reg 0 837 scratch
-  simp only [reg, List.length_cons, List.length_range'] at h1 h2
-  simp only [zMultiplicationProgram, appendCompiled_slots, prependCompiled_slots, cx, List.length_singleton]
-  simp only [reg] at *
-  omega
-
-theorem xNegateProgram_slots (n start : Nat) :
-    (xNegateProgram n start).2.gateSlots≤26370 := by
-  have h := modularNegateProgram_slots_le n start (List.range' 263 256) (List.range' 7 256)
-    (constantBits 256 ShorECDLP.p) 836 559 560 561 558 (by simp) (by simp) (by simp)
-  simpa only [List.length_range'] using h
-
-theorem pointSquareProgram_slots (n start : Nat) :
-    (pointSquareProgram n start).2.gateSlots≤15750663 := by
-  exact squareSubtractProgram_slots256 n start _ _ _ _ _ _ _ _ _ _ _ _
-    (by simp) (by simp) (by simp) (by simp [secp256k1ReductionConstantBits]) (by simp)
-
-theorem adaptiveCoordinateProgram_slots (start : Nat) :
-    (adaptiveCoordinateProgram start).2.gateSlots≤1500000000 := by
-  have h := sequenceProgram_slots_le 32768 adaptiveCoordinateSegments
-    ([17449459,17502203,676000000,15750663,17449459,676000000,26370,17449459,17502203] : List Nat) (by
-      unfold adaptiveCoordinateSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))))
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact signedFieldProgram_slots _ s
-      · intro s; exact zDivisionProgram_slots _ s
-      · intro s; exact pointSquareProgram_slots _ s
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact zMultiplicationProgram_slots _ s
-      · intro s; exact xNegateProgram_slots _ s
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact signedFieldProgram_slots _ s) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold adaptiveCoordinateProgram
-  omega
 
 
-theorem reindexCompiled_slots {n m start : Nat} (f : Fin n → Fin m)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (reindexCompiled f p).2.gateSlots=p.2.gateSlots := by
-  exact reindexStraight_gateSlots f p.2
+
+
+
+
+
+
 
 attribute [local irreducible] reindexCompiled sharedAdaptiveCoordinateProgram sharedYNegateProgram
   ipxProgram ipxWindowCore ipxWindowPrepared actualIpxWindow actualFirstWindow
   ipxLeftWindows ipxRightWindows ipxOuterPlan
 
-theorem sharedAdaptiveCoordinateProgram_slots (w : OddWindow) (start : Nat) :
-    (sharedAdaptiveCoordinateProgram w start).2.gateSlots≤1500000000 := by
-  simp only [sharedAdaptiveCoordinateProgram,reindexCompiled_slots]
-  exact adaptiveCoordinateProgram_slots start
 
-theorem sharedYNegateProgram_slots (w : OddWindow) (start : Nat) :
-    (sharedYNegateProgram w start).2.gateSlots≤26372 := by
-  simp only [sharedYNegateProgram,reindexCompiled_slots]
-  exact yNegateProgram_slots_le start
 
-theorem ipxWindowCore_slots (w : OddWindow) (start : Nat) :
-    (ipxWindowCore w start).2.gateSlots≤2683845980 := by
-  have h := sequenceProgram_slots_le 983040 (ipxWindowSegments w)
-    ([1500000000,26372,1183793236,26372] : List Nat) (by
-      unfold ipxWindowSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-      · intro s; exact sharedAdaptiveCoordinateProgram_slots w s
-      · intro s; exact sharedYNegateProgram_slots w s
-      · intro s; exact ipxProgram_slots w s
-      · intro s; exact sharedYNegateProgram_slots w s) start
-  simpa only [ipxWindowCore,List.sum_cons,List.sum_nil] using h
 
-theorem ipxWindowPrepared_slots (w : OddWindow) (start : Nat) :
-    (ipxWindowPrepared w start).2.gateSlots≤3000000000 := by
-  have h := ipxWindowCore_slots w start
-  simp only [ipxWindowPrepared,surroundCompiled_slots,signedAddressCircuit_length,
-    pointLookupAddress,List.length_range']
-  omega
 
-theorem actualIpxWindow_slots (w : OddWindow) (start : Nat) :
-    ((actualIpxWindow w).program start).gateSlots≤3000000000 := by
-  simp only [actualIpxWindow,closedWindow,shiftStraight_gateSlots,relabelStraight_slots]
-  exact ipxWindowPrepared_slots w 0
 
-theorem ipxOuterPlan_windowSlots :
-    ∀ w ∈ ipxOuterPlan.left.toList ++ ipxOuterPlan.right.toList,
-      ∀ start, (w.program start).gateSlots≤3000000000 := by
-  intro w hw start
-  simp only [ipxOuterPlan,standardOuterPlan,Vector.toList,List.toList_toArray,
-    ipxLeftWindows,ipxRightWindows,List.mem_append,List.mem_cons,List.mem_ofFn] at hw
-  rcases hw with (rfl | ⟨i,rfl⟩) | ⟨i,rfl⟩
-  · exact (actualFirstWindow_slots start).trans (by decide)
-  · exact actualIpxWindow_slots _ start
-  · exact actualIpxWindow_slots _ start
 
-/-- Syntactic slots of the actual 56-round program. This counts every fixed
-correction slot; it does not assert physical validity, success, or wire support. -/
-theorem ipxOuterPlan_slots (start : Nat) :
-    (ipxOuterPlan.repeat 56 start).gateSlots≤5000000000000 := by
-  exact (ipxOuterPlan.repeat_slots_le 3000000000 ipxOuterPlan_windowSlots 56 start).trans (by decide)
 
-/-- Syntactic slots of the entrant's 6-round program. -/
-theorem ipxOuterPlan_rounds_slots (start : Nat) :
-    (ipxOuterPlan.repeat 6 start).gateSlots≤5000000000000 := by
-  exact (ipxOuterPlan.repeat_slots_le 3000000000 ipxOuterPlan_windowSlots 6 start).trans (by decide)
 
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
@@ -4953,55 +1454,8 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge
 
-/-- The branch tree retains every measurement outcome, including zero-mass branches. -/
-theorem adaptive_run_nonempty (a : AdaptiveCircuit) : ∃ b, b ∈ a.run := by
-  induction a with
-  | done => exact ⟨_, List.mem_singleton_self _⟩
-  | unitary gs a ih =>
-    obtain ⟨b,hb⟩ := ih
-    exact ⟨_, List.mem_map_of_mem hb⟩
-  | xMeasureReset w a b iha ihb =>
-    obtain ⟨c,hc⟩ := iha
-    exact ⟨_, List.mem_append_left _ (List.mem_map_of_mem hc)⟩
 
-/-- Uniform actual branch record lengths determine the syntactic measurement count. -/
-theorem measurementCount_of_uniform_run (a : AdaptiveCircuit) (k : Nat)
-    (h : ∀ b ∈ a.run, b.history.length = k) : a.measurementCount = k := by
-  induction a generalizing k with
-  | done => exact h ⟨[],LinearMap.id⟩ (List.mem_singleton_self _)
-  | unitary gs a ih =>
-    apply ih
-    intro b hb
-    have hh := h _ (List.mem_map.mpr ⟨b,hb,rfl⟩)
-    exact hh
-  | xMeasureReset w a b iha ihb =>
-    have ha : ∀ c ∈ a.run, c.history.length + 1 = k := by
-      intro c hc
-      exact h _ (List.mem_append_left _ (List.mem_map_of_mem hc))
-    have hb : ∀ c ∈ b.run, c.history.length + 1 = k := by
-      intro c hc
-      exact h _ (List.mem_append_right _ (List.mem_map_of_mem hc))
-    have hk : 0 < k := by
-      obtain ⟨c,hc⟩ := adaptive_run_nonempty a
-      have := ha c hc
-      omega
-    have hca := iha (k-1) (by intro c hc; have := ha c hc; omega)
-    have hcb := ihb (k-1) (by intro c hc; have := hb c hc; omega)
-    simp only [AdaptiveCircuit.measurementCount,hca,hcb,max_self]
-    omega
 
-/-- Transfer measurement counts through a proved execution binding, without
-unfolding the compiled circuit or enumerating its branches. -/
-theorem compiled_count_of_run {n start : Nat}
-    (p : (count : Nat) × Straight n start (start+count))
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) (a : AdaptiveCircuit)
-    (h : compiledRun p read history = a.run) : p.1 = a.measurementCount := by
-  apply Eq.symm
-  apply measurementCount_of_uniform_run
-  intro b hb
-  rw [← h] at hb
-  have hh := straight_history_length p.2 read history b hb
-  simpa using hh
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -5031,189 +1485,27 @@ private theorem lookup_counts (table : Nat → Nat) :
     PrimitiveResources.add,adder_counts.1,adder_counts.2.1,adder_counts.2.2]
   decide
 
-/-- Source coordinate arithmetic includes both zero-allowed field operations. -/
-theorem old_coordinate_numeric_counts (x y : Nat → Nat) :
-    (signedLookupCoordinateProgram x y).tCount = 510203526 ∧
-    (signedLookupCoordinateProgram x y).measurementCount = 30272702 := by
-  have h : (primitiveResources (signedLookupCoordinateProgram x y)).toffoli = 72886218 ∧
-      (primitiveResources (signedLookupCoordinateProgram x y)).phase = 0 ∧
-      (primitiveResources (signedLookupCoordinateProgram x y)).measurements = 30272702 := by
-    rw [signedLookupCoordinateProgram_primitive]
-    simp only [signedCoordinatePrimitives,signedPointLookupPrimitives,PrimitiveResources.add,
-      (lookup_counts _).1,(lookup_counts _).2.1,(lookup_counts _).2.2]
-    decide
-  have ht := primitiveResources_T_of_no_phase _ h.2.1
-  rw [h.1] at ht
-  exact ⟨ht,by simpa only [primitiveResources] using h.2.2⟩
 
-/-- The two measured guards in each field operation preserve the coordinate map. -/
-theorem coordinate_numeric_counts (x y : Nat → Nat) :
-    (coordinateSource x y).tCount = 510196414 ∧
-    (coordinateSource x y).measurementCount = 30273718 := by
-  have h := old_coordinate_numeric_counts x y
-  have hd := division_counts
-  have hm := multiplication_counts
-  have od := secp256k1ZeroAllowedDivision_resources
-  have om := secp256k1ZeroAllowedMultiplication_resources
-  simp only [coordinateSource, signedLookupCoordinateProgram, adaptive_tCount_seq,
-    modularMeasurements_seq] at h ⊢
-  omega
 
-/-- One actual sign-negation segment, including its two X wrappers. -/
-theorem windowYNegate_numeric_counts :
-    windowYNegate.tCount = 21434 ∧ windowYNegate.measurementCount = 1022 := by
-  have h := controlledModularNegate256_primitive_exact (List.range' 580 256) (List.range' 7 256)
-    (constantBits 256 ShorECDLP.p) 854 559 560 561 558 (by simp) (by simp) (by simp)
-  have he : primitiveResources (controlledModularNegate (List.range' 580 256) (List.range' 7 256)
-      (constantBits 256 ShorECDLP.p) 854 559 560 561 558)=⟨3068,4088,12983,3062,0,1022⟩ := by
-    rw [h]
-    decide +kernel
-  have ht := primitiveResources_T_of_no_phase _ (congrArg PrimitiveResources.phase he)
-  rw [he] at ht
-  have hm := congrArg PrimitiveResources.measurements he
-  have hn := negativeControlledModularNegate_resources (List.range' 580 256) (List.range' 7 256)
-    (constantBits 256 ShorECDLP.p) 854 559 560 561 558
-  unfold windowYNegate
-  rw [hn.1,hn.2]
-  constructor
-  · exact ht
-  · simpa only [primitiveResources] using hm
 
-theorem sharedAdaptiveCoordinateProgram_count (w : OddWindow) (start : Nat) :
-    (sharedAdaptiveCoordinateProgram w start).1 = 30273718 := by
-  have h := compiled_count_of_run (sharedAdaptiveCoordinateProgram w start)
-    (readConstant coefficientAt (0 : Point)) (fun _ => false) _
-    (sharedAdaptiveCoordinateProgram_run w start 0 (by simp) (fun _ => false))
-  exact h.trans (coordinate_numeric_counts _ _).2
 
-theorem sharedYNegateProgram_count (w : OddWindow) (start : Nat) :
-    (sharedYNegateProgram w start).1 = 1022 := by
-  exact (compiled_count_of_run _ (fun _ => false) (fun _ => false) _
-    (sharedYNegateProgram_run w start (fun _ => false) (fun _ => false))).trans
-    windowYNegate_numeric_counts.2
 
-theorem sharedYNegateProgram_tCount (w : OddWindow) (start : Nat)
-    (read : ConstantBit 983040 → Bool) (history : Fin start → Bool) :
-    compiledTCount (sharedYNegateProgram w start) read history = windowYNegate.tCount := by
-  simp only [sharedYNegateProgram,reindexCompiled,compiledTCount,reindexStraight_instantiate]
-  unfold windowYNegate
-  exact yNegateProgram_tCount start _ history
 
-theorem ipxWindowCore_tCount (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    compiledTCount (ipxWindowCore w start) (readConstant coefficientAt Q) history =
-      (sequenceCircuit (ipxWindowSources Q w)).tCount := by
-  unfold ipxWindowCore
-  apply sequenceProgram_tCount
-  unfold ipxWindowSegments ipxWindowSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-  · intro cursor h; exact sharedAdaptiveCoordinateProgram_tCount w cursor Q hQ h
-  · intro cursor h; exact sharedYNegateProgram_tCount w cursor _ h
-  · intro cursor h; exact ipxProgram_tCount w cursor Q h
-  · intro cursor h; exact sharedYNegateProgram_tCount w cursor _ h
 
-theorem sequenceCircuit_four_tCount (a b c d : AdaptiveCircuit) :
-    (sequenceCircuit [a,b,c,d]).tCount = a.tCount+b.tCount+c.tCount+d.tCount := by
-  simp only [sequenceCircuit,adaptive_tCount_seq,AdaptiveCircuit.tCount]
-  omega
 
-theorem ipxWindowSources_tCount (Q : Point) (w : OddWindow) :
-    (sequenceCircuit (ipxWindowSources Q w)).tCount = 513264087 := by
-  unfold ipxWindowSources
-  rw [sequenceCircuit_four_tCount,(coordinate_numeric_counts _ _).1,
-    windowYNegate_numeric_counts.1,ipxSource_tCount]
 
-theorem actualFirstWindow_tCount (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    ((actualFirstWindow.program start).instantiate (readConstant coefficientAt Q) history).tCount = 458745 := by
-  simp only [actualFirstWindow,reindexStraight_instantiate,
-    readConstant_reindex firstIndex _ _ Q coefficientAt_first]
-  exact firstLookupProgram_tCount start Q hQ history
 
-theorem actualIpxWindow_tCount (w : OddWindow) (start : Nat) (Q : Point) (hQ : order • Q = 0)
-    (history : Fin start → Bool) :
-    (((actualIpxWindow w).program start).instantiate (readConstant coefficientAt Q) history).tCount =
-      513264087 := by
-  have h := surroundCompiled_tCount (signedAddressCircuit 836 854 pointLookupAddress)
-    (signedAddressCircuit 836 854 pointLookupAddress) (ipxWindowCore w 0)
-    (sequenceCircuit (ipxWindowSources Q w)) (readConstant coefficientAt Q) Fin.elim0
-    (ipxWindowCore_tCount w 0 Q hQ Fin.elim0)
-  simp only [AdaptiveCircuit.tCount,adaptive_tCount_seq,signedAddressCircuit_tCount,
-    Nat.zero_add,Nat.add_zero,ipxWindowSources_tCount] at h
-  simp only [actualIpxWindow,closedWindow_run,relabelStraight_instantiate,AdaptiveCircuit.relabel_tCount]
-  change compiledTCount (ipxWindowPrepared w 0) (readConstant coefficientAt Q) Fin.elim0 = _
-  unfold ipxWindowPrepared
-  exact h
 
-theorem ipxWindowCore_count (w : OddWindow) (start : Nat) :
-    (ipxWindowCore w start).1 = 30707853 := by
-  simp only [ipxWindowCore,ipxWindowSegments,sequenceProgram,appendCompiled,
-    sharedAdaptiveCoordinateProgram_count,sharedYNegateProgram_count,ipxProgram_count]
 
-theorem surroundCompiled_count {n start : Nat} (before after : Circuit)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (surroundCompiled before after p).1 = p.1 := by
-  simp only [surroundCompiled,prependCompiled,appendCompiled,Nat.add_zero]
 
-theorem actualIpxWindow_count (w : OddWindow) :
-    (actualIpxWindow w).count = 30707853 := by
-  unfold actualIpxWindow closedWindow
-  change 0 + (ipxWindowPrepared w 0).1 = 30707853
-  rw [Nat.zero_add]
-  have hp : (ipxWindowPrepared w 0).1 = (ipxWindowCore w 0).1 := by
-    unfold ipxWindowPrepared
-    exact surroundCompiled_count _ _ _
-  rw [hp,ipxWindowCore_count]
 
-theorem actualFirstWindow_count : actualFirstWindow.count = 65535 := rfl
 
-theorem axisCount_constant {n : Nat} (ws : List (OuterWindow n)) (m : Nat)
-    (hm : ∀ w ∈ ws, w.count = m) : axisCount ws = ws.length * (m+16) := by
-  induction ws with
-  | nil => simp [axisCount]
-  | cons w ws ih =>
-    rw [axisCount,hm w (by simp),ih (by intro v hv; exact hm v (by simp [hv]))]
-    simp only [List.length_cons,Nat.add_mul,Nat.one_mul]
-    omega
 
-theorem ipxLeftWindows_count : axisCount ipxLeftWindows = 460683586 := by
-  unfold ipxLeftWindows
-  rw [axisCount,actualFirstWindow_count]
-  rw [axisCount_constant _ 30707853]
-  · simp
-  · intro w hw
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hw
-    exact actualIpxWindow_count _
 
-theorem ipxRightWindows_count : axisCount ipxRightWindows = 399202297 := by
-  unfold ipxRightWindows
-  rw [axisCount_constant _ 30707853]
-  · simp
-  · intro w hw
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hw
-    exact actualIpxWindow_count _
 
-theorem standardOuterPlan_lists_stride {n : Nat} (left right : List (OuterWindow n))
-    (hl : left.length = 16) (hr : right.length = 13) (reset : List Wire) :
-    (standardOuterPlan ⟨left.toArray,by simpa using hl⟩
-      ⟨right.toArray,by simpa using hr⟩ reset).stride =
-      axisCount left + axisCount right + reset.length := by
-  simp only [OuterPlan.stride,standardOuterPlan,Vector.toList,List.toList_toArray]
 
-theorem ipxOuterPlan_stride : ipxOuterPlan.stride = 859886737 := by
-  have h := standardOuterPlan_lists_stride ipxLeftWindows ipxRightWindows
-    ipxLeftWindows_length ipxRightWindows_length resetWires
-  apply h.trans
-  rw [ipxLeftWindows_count,ipxRightWindows_count,resetWires_length]
 
-/-- Exact final record count includes the first lookup, all 28 addition windows,
-all Fourier measurements, and the full 854-wire reset in each of 56 rounds. -/
-theorem ipxOuterPlan_finalCursor : 56 * ipxOuterPlan.stride = 48153657272 := by
-  rw [ipxOuterPlan_stride]
 
-/-- Exact final record count of the entrant's 6-round program. -/
-theorem ipxOuterPlan_finalCursor6 : 6 * ipxOuterPlan.stride = 5159320422 := by
-  rw [ipxOuterPlan_stride]
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -5281,9 +1573,6 @@ theorem straightWires_append {n a b c : Nat} (p : Straight n a b) (q : Straight 
 theorem straightWires_castFinish {n s e f : Nat} (h : e=f) (p : Straight n s e) :
     straightWires (castFinish h p)=straightWires p := by subst f; rfl
 
-theorem straightWires_shift {n s e : Nat} (p : Straight n s e) (offset : Nat) :
-    straightWires (shiftStraight offset p)=straightWires p := by
-  induction p <;> simp_all only [shiftStraight,straightWires]
 
 theorem templateGateWires_reindex {n m : Nat} (f : Fin n → Fin m) (g : TemplateGate n) :
     templateGateWires (reindexGate f g)=templateGateWires g := by cases g <;> rfl
@@ -5309,11 +1598,6 @@ theorem appendCompiled_support {n start : Nat} (p : (count : Nat) × Straight n 
     straightWires (appendCompiled p q).2=straightWires p.2 ++ straightWires q.2 := by
   simp only [appendCompiled,straightWires_castFinish,straightWires_append]
 
-theorem surroundCompiled_support {n start : Nat} (before after : Circuit)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    straightWires (surroundCompiled before after p).2=
-      circuitWires before ++ straightWires p.2 ++ circuitWires after := by
-  simp only [surroundCompiled,prependCompiled,appendCompiled_support,straightWires_append,literalProgram_support,List.append_assoc]
 
 
 theorem templateGateWires_relabel {n : Nat} (e : Wire ≃ Wire) (g : TemplateGate n) :
@@ -5325,50 +1609,11 @@ theorem straightWires_relabel {n s t : Nat} (e : Wire ≃ Wire) (p : Straight n 
   have hg (g : Gate) : gateWires (g.relabel e)=(gateWires g).map e := by cases g <;> rfl
   induction p <;> simp_all only [relabelStraight,straightWires,templateGateWires_relabel,List.map_nil,List.map_append,List.map_cons]
 
-theorem reindexCompiled_support {n m start : Nat} (f : Fin n → Fin m)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    straightWires (reindexCompiled f p).2=straightWires p.2 := by
-  exact straightWires_reindex f p.2
 
-theorem relabelCompiled_support {n start : Nat} (e : Wire ≃ Wire)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    straightWires (relabelCompiled e p).2=(straightWires p.2).map e := by
-  exact straightWires_relabel e p.2
 
-theorem sequenceProgram_support (n : Nat) (ps : List (FixedSegment n)) (support : List Wire)
-    (h : ∀ p ∈ ps, ∀ start, straightWires (p start).2 ⊆ support) (start : Nat) :
-    straightWires (sequenceProgram n ps start).2 ⊆ support := by
-  induction ps generalizing start with
-  | nil => exact List.nil_subset _
-  | cons p ps ih =>
-    simp only [sequenceProgram,appendCompiled_support]
-    intro w hw
-    rcases List.mem_append.mp hw with hw | hw
-    · exact h p (by simp) start hw
-    · exact ih (fun p hp => h p (by simp [hp])) _ hw
 
-theorem collectProgram_support (n : Nat)
-    (next : (cursor : Nat) → List (Fin cursor) → (count : Nat) × Straight n cursor (cursor+count))
-    (support : List Wire) (h : ∀ cursor prior, straightWires (next cursor prior).2 ⊆ support)
-    (ws : List Wire) (hw : ws ⊆ support) (start : Nat) (prior : List (Fin start)) :
-    straightWires (collectProgram n next ws start prior).2 ⊆ support := by
-  induction ws generalizing start with
-  | nil => exact h start prior
-  | cons w ws ih =>
-    simp only [collectProgram,straightWires_castFinish,straightWires,List.cons_subset]
-    exact ⟨hw List.mem_cons_self,ih (fun _ hx => hw (List.mem_cons_of_mem _ hx)) _ _⟩
 
-theorem resetProgram_support_static (n start : Nat) (ws : List Wire) :
-    straightWires (resetProgram n start ws)=ws := by
-  induction ws generalizing start <;> simp_all only [resetProgram,straightWires_castFinish,straightWires]
 
-/-- A syntactic allocation is a sound support certificate for every readout and
-history, including disabled constant gates and both measurement outcomes. -/
-theorem compiled_support_of_static {n start : Nat}
-    (p : (count : Nat) × Straight n start (start+count)) (support : List Wire)
-    (hp : straightWires p.2 ⊆ support) (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    (p.2.instantiate read history).wires ⊆ support :=
-  (straight_instantiate_support p.2 read history).trans hp
 
 
 def lookupOpWires {n : Nat} : LookupOp n → List Wire
@@ -5403,9 +1648,6 @@ theorem lookupProgram_support (n : Nat) (ops : List (LookupOp n)) (start : Nat) 
       gateProgram_support,andEraseProgram,straightWires,recordGates_support,List.append_nil,
       List.flatMap_cons,lookupOpWires,ih]
 
-theorem ordinaryOp_support {n : Nat} (gs : Circuit) :
-    lookupOpWires (@ordinaryOp n gs)=circuitWires gs := by
-  simp only [ordinaryOp,lookupOpWires,List.flatMap_map,templateGateWires,circuitWires]
 
 theorem unaryLookupOps_support {n : Nat} (leaf : Nat → Wire → List (TemplateGate n))
     (tree : UnaryActionTree) (q : Wire) (paths support : List Wire)
@@ -5501,55 +1743,7 @@ theorem circuitWires_subset_of_usesOnly {support : List Wire} {gs : Circuit}
   obtain ⟨g,hg,hw⟩ := List.mem_flatMap.mp hw
   exact h g hg w hw
 
-theorem registerEqualCircuit_support (cells : List (Wire × Wire)) (flag : Wire)
-    (scratch support : List Wire) (hf : flag ∈ support) (hs : scratch ⊆ support)
-    (hc : ∀ c ∈ cells, c.1 ∈ support ∧ c.2 ∈ support) :
-    circuitWires (registerEqualCircuit cells flag scratch) ⊆ support := by
-  have hx : circuitWires (xorWordCircuit cells) ⊆ support := by
-    intro w hw
-    obtain ⟨g,hg,hw⟩ := List.mem_flatMap.mp hw
-    obtain ⟨c,hc',rfl⟩ := List.mem_map.mp hg
-    simp only [gateWires,List.mem_cons,List.mem_nil_iff,or_false] at hw
-    rcases hw with rfl | rfl
-    · exact (hc c hc').1
-    · exact (hc c hc').2
-  have he : circuitWires (computeEqConst (cells.map Prod.snd) 0 flag scratch) ⊆ support := by
-    apply (circuitWires_subset_of_usesOnly (computeEqConst_usesOnly _ _ _ _)).trans
-    intro w hw
-    rcases List.mem_append.mp hw with hw | hw
-    · obtain ⟨c,hc',rfl⟩ := List.mem_map.mp hw
-      exact (hc c hc').2
-    · rcases List.mem_cons.mp hw with rfl | hw
-      · exact hf
-      · exact hs hw
-  simpa only [registerEqualCircuit,circuitWires,List.flatMap_append,List.append_subset] using
-    And.intro (And.intro hx he) hx
 
-theorem endpointTranspositionCircuit_support {n : Nat} (a b target : Fin n → Wire)
-    (flag : Wire) (scratch support : List Wire)
-    (ha : ∀ i, a i ∈ support) (hb : ∀ i, b i ∈ support) (ht : ∀ i, target i ∈ support)
-    (hf : flag ∈ support) (hs : scratch ⊆ support) :
-    circuitWires (endpointTranspositionCircuit a b target flag scratch) ⊆ support := by
-  have he (r : Fin n → Wire) (hr : ∀ i, r i ∈ support) :
-      circuitWires (registerEqualCircuit (equalityCells r target) flag scratch) ⊆ support := by
-    apply registerEqualCircuit_support _ _ _ _ hf hs
-    intro c hc
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hc
-    exact ⟨hr i,ht i⟩
-  have hu : circuitWires (endpointWordCircuit flag (endpointUpdateCells a b target)) ⊆ support := by
-    intro w hw
-    obtain ⟨g,hg,hw⟩ := List.mem_flatMap.mp hw
-    obtain ⟨c,hc,hg⟩ := List.mem_flatMap.mp hg
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hc
-    simp only [endpointBitCircuit,List.mem_cons,List.mem_nil_iff,or_false] at hg
-    rcases hg with rfl | rfl
-    all_goals simp only [gateWires,List.mem_cons,List.mem_nil_iff,or_false] at hw
-    all_goals rcases hw with rfl | rfl | rfl
-    all_goals first | exact hf | exact ha i | exact hb i | exact ht i
-  have he' : circuitWires (endpointTests a b target flag scratch) ⊆ support := by
-    simpa only [endpointTests,circuitWires,List.flatMap_append,List.append_subset] using And.intro (he a ha) (he b hb)
-  simpa only [endpointTranspositionCircuit,circuitWires,List.flatMap_append,List.append_subset] using
-    And.intro (And.intro he' hu) he'
 
 
 /-- Static support of a constant-controlled leaf, including disabled slots. -/
@@ -5579,66 +1773,9 @@ theorem endpointSelectGates_support {n : Nat} (control : Wire)
     · exact hq
     · exact hpw
 
-theorem batchLeaf_support {n : Nat} (row : Fin n) (base control : Wire)
-    (selection : List (Fin 8 × Fin 5)) (support : List Wire)
-    (hq : control ∈ support) (hb : List.range' base 2565 ⊆ support) :
-    (batchLeaf row base control selection).flatMap templateGateWires ⊆ support := by
-  simp only [batchLeaf,List.flatMap_append,List.append_subset]
-  constructor
-  · apply endpointSelectGates_support _ _ _ hq
-    intro p hp
-    exact hb (List.mem_range'_1.mpr (batchPorts_bounds row base p.1 selection (List.mem_map.mpr ⟨p,hp,rfl⟩)))
-  · intro w hw
-    simp only [List.flatMap_map,List.mem_flatMap] at hw
-    obtain ⟨p,hp,hw⟩ := hw
-    have hpw := hb (List.mem_range'_1.mpr (batchTags_bounds base p selection hp))
-    rcases (show w = control ∨ w = p by simpa [templateGateWires,gateWires] using hw) with rfl | rfl
-    · exact hq
-    · exact hpw
 
-theorem batchOpCircuit_support (base : Wire) (source : Fin 4) (target : Fin 6) :
-    circuitWires (batchOpCircuit base source target) ⊆ List.range' base 3590 := by
-  apply endpointTranspositionCircuit_support
-  all_goals simp only [List.mem_range'_1,batchWord,batchFlag,batchScratch]
-  all_goals try (intro i; have := i.isLt; dsimp only [Wire] at *; omega)
-  · dsimp only [Wire] at *; omega
-  · intro w hw
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hw
-    have := i.isLt
-    simp only [List.mem_range'_1]
-    dsimp only [Wire] at *; omega
 
-theorem batchOps_support {n : Nat} (rows : Nat → Fin n) (base : Wire)
-    (tree : UnaryActionTree) (control : Wire) (paths support : List Wire)
-    (hc : control ∈ support) (hp : paths ⊆ support) (ht : tree.indexWires ⊆ support)
-    (hb : List.range' base 3590 ⊆ support) (ops : List BatchOp) :
-    ∀ op ∈ batchOps rows base tree control paths ops, lookupOpWires op ⊆ support := by
-  have hsmall : List.range' base 2565 ⊆ support := by
-    intro w hw
-    apply hb
-    simp only [List.mem_range'_1] at hw ⊢
-    omega
-  induction ops with
-  | nil => simp [batchOps]
-  | cons op ops ih =>
-    cases op with
-    | query sources target =>
-      simp only [batchOps,List.forall_mem_append]
-      exact ⟨unaryLookupOps_support _ _ _ _ _ hc hp ht
-        (fun l q hq => batchLeaf_support _ _ _ _ _ hq hsmall),ih⟩
-    | swap source target =>
-      simp only [batchOps,List.forall_mem_cons,ordinaryOp_support]
-      exact ⟨(batchOpCircuit_support base source target).trans hb,ih⟩
 
-theorem batchedEndpointProgram_support {n : Nat} (rows : Nat → Fin n) (base : Wire)
-    (tree : UnaryActionTree) (control : Wire) (paths support : List Wire)
-    (hc : control ∈ support) (hp : paths ⊆ support) (ht : tree.indexWires ⊆ support)
-    (hb : List.range' base 3590 ⊆ support) (start : Nat) :
-    straightWires (batchedEndpointProgram rows base tree control paths start).2 ⊆ support := by
-  simp only [batchedEndpointProgram,lookupProgram_support]
-  intro w hw
-  obtain ⟨op,hop,hw⟩ := List.mem_flatMap.mp hw
-  exact batchOps_support rows base tree control paths support hc hp ht hb batchSchedule op hop hw
 
 
 /-- Allocation of the in-place XOR correction before the address-bank permutation: core wires
@@ -5739,25 +1876,6 @@ theorem ipxRawSupport_placed (z : Wire) (hz : z ∈ ipxRawSupport) :
 
 attribute [local irreducible] ipxProgramOf
 
-/-- The whole correction block, after the address-bank permutation, stays in the core reset
-allocation. -/
-theorem ipxProgram_support_static (w : OddWindow) (start : Nat) :
-    (straightWires (ipxProgram w start).2).map (windowAddressPerm 855 (by decide)) ⊆ resetWires := by
-  have hraw : straightWires (ipxProgram w start).2 ⊆ ipxRawSupport := by
-    apply ipxProgramOf_support
-    · intro c
-      have hc := ipxControl_lt c
-      apply ipxRawSupport_mem _ <;> (try dsimp only [Wire] at *) <;> omega
-    · intro z hz
-      simp only [pointLookupPath,List.mem_range'_1] at hz
-      apply ipxRawSupport_mem _ <;> (try dsimp only [Wire] at *) <;> omega
-    · intro z hz
-      have h := (tableAddressTree_mem_index pointLookupAddress 0 1 z).mp hz
-      simp only [pointLookupAddress,List.mem_range'_1] at h
-      apply ipxRawSupport_mem _ <;> (try dsimp only [Wire] at *) <;> omega
-  intro z hz
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hz
-  exact ipxRawSupport_placed v (hraw hv)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -5774,227 +1892,21 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem registerCorrectionProgram_support {n s e : Nat} (ws support : List Wire)
-    (indices : List (Fin s)) (next : Straight n s e) (hw : ws ⊆ support)
-    (hn : straightWires next ⊆ support) :
-    straightWires (registerCorrectionProgram ws indices next) ⊆ support := by
-  induction ws generalizing indices with
-  | nil => exact hn
-  | cons w ws ih =>
-    cases indices with
-    | nil => exact hn
-    | cons i is =>
-      simp only [registerCorrectionProgram,recordGates_support,List.append_subset]
-      refine ⟨?_,ih is (fun _ h => hw (List.mem_cons_of_mem _ h))⟩
-      simpa [pauliZ,circuitWires,gateWires] using hw List.mem_cons_self
-
-theorem deferredCorrectionProgram_support (n : Nat) (targets support : List Wire)
-    (cleanup : Circuit) (cells : List (Circuit × Wire))
-    (ht : targets ⊆ support) (hc : circuitWires cleanup ⊆ support)
-    (hcell : ∀ c ∈ cells, circuitWires c.1 ⊆ support ∧ c.2 ∈ support)
-    (start : Nat) (prior : List (Fin start)) :
-    straightWires (deferredCorrectionProgram n targets cleanup cells start prior) ⊆ support := by
-  induction cells generalizing start with
-  | nil =>
-    apply registerCorrectionProgram_support _ _ _ _ ht
-    simp only [straightWires_append,literalProgram_support,List.append_subset]
-    exact ⟨hc,registerCorrectionProgram_support _ _ _ _ ht (List.nil_subset _)⟩
-  | cons c cells ih =>
-    simp only [deferredCorrectionProgram,straightWires_castFinish,straightWires_append,
-      literalProgram_support,straightWires,List.append_subset,List.cons_subset]
-    exact ⟨(hcell c (by simp)).1,(hcell c (by simp)).2,
-      ih (fun d hd => hcell d (by simp [hd])) _ _⟩
-
-theorem gidneyAddCarryCell_support (q current spare ancilla input dirty : Wire)
-    (constant : Bool) (support : List Wire) (hq : q ∈ support) (hc : current ∈ support)
-    (hs : spare ∈ support) (ha : ancilla ∈ support) (hi : input ∈ support) (hd : dirty ∈ support) :
-    circuitWires (gidneyAddCarryCell q current spare ancilla input dirty constant) ⊆ support := by
-  cases constant <;> simp [gidneyAddCarryCell,circuitWires,gateWires,hq,hc,hs,ha,hi,hd]
-
-theorem gidneyCarryCells_support (q current spare ancilla : Wire)
-    (input dirty : List Wire) (constant : List Bool) (support : List Wire)
-    (hq : q ∈ support) (hc : current ∈ support) (hs : spare ∈ support) (ha : ancilla ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    ∀ c ∈ gidneyCarryCells q current spare ancilla input dirty constant,
-      circuitWires c.1 ⊆ support ∧ c.2 ∈ support := by
-  induction input generalizing current spare dirty constant with
-  | nil => simp [gidneyCarryCells]
-  | cons a input ih =>
-    have ha' := hi List.mem_cons_self
-    have hi' : input ⊆ support := fun _ h => hi (List.mem_cons_of_mem _ h)
-    cases constant with
-    | nil => cases input <;> cases dirty <;> simp [gidneyCarryCells]
-    | cons k ks =>
-      cases dirty with
-      | nil =>
-        cases input with
-        | nil =>
-          cases ks with
-          | nil => cases k <;> simp [gidneyCarryCells,circuitWires,gateWires,hq,hc,ha']
-          | cons _ _ => simp [gidneyCarryCells]
-        | cons _ _ => simp [gidneyCarryCells]
-      | cons d ds =>
-        simp only [gidneyCarryCells,List.forall_mem_cons]
-        exact ⟨⟨gidneyAddCarryCell_support _ _ _ _ _ _ _ _ hq hc hs ha ha' (hd List.mem_cons_self),hc⟩,
-          ih spare current ds ks hs hc hi' (fun _ h => hd (List.mem_cons_of_mem _ h))⟩
-
-theorem gidneyAddCleanup_support (input dirty : List Wire) (constant : List Bool)
-    (q carry : Wire) (support : List Wire) (hq : q ∈ support) (hc : carry ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    circuitWires (gidneyAddCleanup input dirty constant q carry) ⊆ support := by
-  have hf : circuitWires (gidneyFlipWord input) ⊆ support := by
-    intro w hw
-    obtain ⟨g,hg,hw⟩ := List.mem_flatMap.mp hw
-    obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hg
-    have he : w = v := by simpa only [gateWires,List.mem_singleton] using hw
-    exact he ▸ hi hv
-  have hm := circuitWires_subset_of_usesOnly (controlledConstCarryXor_usesOnly
-    (input.take dirty.length) dirty (constant.take dirty.length) q carry)
-  have hm' : circuitWires (controlledConstCarryXor (input.take dirty.length) dirty
-      (constant.take dirty.length) q carry) ⊆ support := by
-    apply hm.trans
-    intro w hw
-    simp only [List.mem_append,List.mem_cons] at hw
-    rcases hw with (rfl | rfl | hw) | hw
-    · exact hq
-    · exact hc
-    · exact hi (List.mem_of_mem_take hw)
-    · exact hd hw
-  simpa only [gidneyAddCleanup,circuitWires,List.flatMap_append,List.append_subset] using
-    And.intro (And.intro hf hm') hf
 
 
 
-theorem gidneyNontrivialProgram_support (n start : Nat) (a d q carry spare ancilla : Wire)
-    (input dirty : List Wire) (k : Bool) (constant : List Bool) (support : List Wire)
-    (ha : a ∈ support) (hd : d ∈ support) (hq : q ∈ support) (hc : carry ∈ support)
-    (hs : spare ∈ support) (ht : ancilla ∈ support)
-    (hi : input ⊆ support) (hds : dirty ⊆ support) :
-    straightWires (gidneyNontrivialProgram n start a d q carry spare ancilla input dirty k constant) ⊆ support := by
-  simp only [gidneyNontrivialProgram,straightWires_append,literalProgram_support,List.append_subset]
-  refine ⟨gidneyAddCarryCell_support _ _ _ _ _ _ _ _ hq hc hs ht ha hd,?_⟩
-  apply deferredCorrectionProgram_support
-  · exact List.cons_subset.mpr ⟨hd,hds⟩
-  · exact gidneyAddCleanup_support _ _ _ _ _ _ hq hc
-      (List.cons_subset.mpr ⟨ha,hi⟩) (List.cons_subset.mpr ⟨hd,hds⟩)
-  · exact gidneyCarryCells_support _ _ _ _ _ _ _ _ hq hs hc ht hi hds
-
-theorem gidneyProgram_support (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla : Wire) (support : List Wire)
-    (hlen : input.length = dirty.length+1) (hk : constant.length = input.length)
-    (hq : q ∈ support) (hc : carry ∈ support) (hs : spare ∈ support) (ht : ancilla ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    straightWires (gidneyProgram n start input dirty constant q carry spare ancilla).2 ⊆ support := by
-  by_cases hz : constant.all (fun k => !k) = true
-  · rw [show gidneyProgram n start input dirty constant q carry spare ancilla = ⟨0,.done⟩ by simp only [gidneyProgram,hz,ite_true]]
-    exact List.nil_subset _
-  · rw [show gidneyProgram n start input dirty constant q carry spare ancilla = _ by exact if_neg hz]
-    cases input with
-    | nil => simp at hlen
-    | cons a input =>
-      cases constant with
-      | nil => simp at hk
-      | cons k ks =>
-        cases dirty with
-        | nil =>
-          have he : input=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-          have he' : ks=[] := List.eq_nil_of_length_eq_zero (by simp_all)
-          subst input; subst ks
-          have ha := hi List.mem_cons_self
-          cases k <;> simp [literalProgram_support,circuitWires,gateWires,hq,ha]
-        | cons d ds =>
-          have h := gidneyNontrivialProgram_support n start a d q carry spare ancilla input ds k ks support
-            (hi List.mem_cons_self) (hd List.mem_cons_self) hq hc hs ht
-            (fun _ h => hi (List.mem_cons_of_mem _ h)) (fun _ h => hd (List.mem_cons_of_mem _ h))
-          cases input with
-          | nil => simp at hlen
-          | cons b bs => exact h
 
 
 
-theorem compareCarryCell_support (q current spare ancilla input dirty flag : Wire)
-    (constant last : Bool) (support : List Wire) (hq : q ∈ support) (hc : current ∈ support)
-    (hs : spare ∈ support) (ha : ancilla ∈ support) (hi : input ∈ support)
-    (hd : dirty ∈ support) (hf : flag ∈ support) :
-    circuitWires (gidneyCompareCarryCell q current spare ancilla input dirty flag constant last) ⊆ support := by
-  cases constant <;> cases last <;>
-    simp [gidneyCompareCarryCell,circuitWires,gateWires,hq,hc,hs,ha,hi,hd,hf]
 
-theorem compareCarryCells_support (q current spare ancilla flag : Wire)
-    (input dirty : List Wire) (constant : List Bool) (support : List Wire)
-    (hq : q ∈ support) (hc : current ∈ support) (hs : spare ∈ support)
-    (ha : ancilla ∈ support) (hf : flag ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    ∀ c ∈ compareCarryCells q current spare ancilla flag input dirty constant,
-      circuitWires c.1 ⊆ support ∧ c.2 ∈ support := by
-  induction input generalizing current spare dirty constant with
-  | nil => cases dirty <;> cases constant <;> simp [compareCarryCells,circuitWires,hc]
-  | cons a input ih =>
-    cases dirty with
-    | nil => simp [compareCarryCells]
-    | cons d ds =>
-      cases constant with
-      | nil => simp [compareCarryCells]
-      | cons k ks =>
-        simp only [compareCarryCells,List.forall_mem_cons]
-        exact ⟨⟨compareCarryCell_support _ _ _ _ _ _ _ _ _ _ hq hc hs ha
-          (hi List.mem_cons_self) (hd List.mem_cons_self) hf,hc⟩,
-          ih spare current ds ks hs hc (fun _ h => hi (List.mem_cons_of_mem _ h))
-            (fun _ h => hd (List.mem_cons_of_mem _ h))⟩
 
-theorem carryXor_support (input dirty : List Wire) (constant : List Bool)
-    (q carry : Wire) (support : List Wire) (hq : q ∈ support) (hc : carry ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    circuitWires (controlledConstCarryXor input dirty constant q carry) ⊆ support := by
-  apply (circuitWires_subset_of_usesOnly (controlledConstCarryXor_usesOnly _ _ _ _ _)).trans
-  intro w hw
-  simp only [List.mem_append,List.mem_cons] at hw
-  rcases hw with (rfl | rfl | hw) | hw
-  · exact hq
-  · exact hc
-  · exact hi hw
-  · exact hd hw
 
-theorem compareCarryProgram_support (n start : Nat) (a d q carry spare ancilla flag : Wire)
-    (input dirty : List Wire) (k : Bool) (constant : List Bool) (support : List Wire)
-    (ha : a ∈ support) (hd : d ∈ support) (hq : q ∈ support) (hc : carry ∈ support)
-    (hs : spare ∈ support) (ht : ancilla ∈ support) (hf : flag ∈ support)
-    (hi : input ⊆ support) (hds : dirty ⊆ support) :
-    straightWires (compareCarryProgram n start a d q carry spare ancilla flag input dirty k constant) ⊆ support := by
-  simp only [compareCarryProgram,straightWires_append,literalProgram_support,List.append_subset]
-  refine ⟨compareCarryCell_support _ _ _ _ _ _ _ _ _ _ hq hc hs ht ha hd hf,?_⟩
-  apply deferredCorrectionProgram_support
-  · exact List.cons_subset.mpr ⟨hd,hds⟩
-  · exact carryXor_support _ _ _ _ _ _ hq hc
-      (List.cons_subset.mpr ⟨ha,hi⟩) (List.cons_subset.mpr ⟨hd,hds⟩)
-  · exact compareCarryCells_support _ _ _ _ _ _ _ _ _ hq hs hc ht hf hi hds
 
-theorem compareGEProgram_support (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (q carry spare ancilla flag : Wire) (support : List Wire)
-    (hq : q ∈ support) (hc : carry ∈ support) (hs : spare ∈ support)
-    (ht : ancilla ∈ support) (hf : flag ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    straightWires (compareGEProgram n start input dirty threshold q carry spare ancilla flag).2 ⊆ support := by
-  by_cases hz : threshold = 0
-  · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = ⟨0,literalProgram [.CX q flag]⟩ by simp only [compareGEProgram,hz,ite_true]]
-    simp [literalProgram_support,circuitWires,gateWires,hq,hf]
-  · by_cases hb : 2^input.length ≤ threshold
-    · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = ⟨0,.done⟩ by simp only [compareGEProgram,hz,hb,ite_false,ite_true]]
-      exact List.nil_subset _
-    · rw [show compareGEProgram n start input dirty threshold q carry spare ancilla flag = _ by exact (if_neg hz).trans (if_neg hb)]
-      cases input with
-      | nil => exact List.nil_subset _
-      | cons a input =>
-        cases dirty with
-        | nil => exact List.nil_subset _
-        | cons d ds =>
-          generalize (List.map (2 ^ (a :: input).length - threshold).testBit (List.range (a :: input).length)) = bits
-          cases bits with
-          | nil => exact List.nil_subset _
-          | cons k ks =>
-            exact compareCarryProgram_support _ _ _ _ _ _ _ _ _ _ _ _ _ _
-              (hi List.mem_cons_self) (hd List.mem_cons_self) hq hc hs ht hf
-              (fun _ h => hi (List.mem_cons_of_mem _ h)) (fun _ h => hd (List.mem_cons_of_mem _ h))
+
+
+
+
+
 
 
 
@@ -6003,70 +1915,15 @@ theorem prependCompiled_support {n start : Nat} (gs : Circuit)
     straightWires (prependCompiled gs p).2 = circuitWires gs ++ straightWires p.2 := by
   simp only [prependCompiled,straightWires_append,literalProgram_support]
 
-theorem modularNegateProgram_support (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (support : List Wire)
-    (hd : target.length = dirty.length) (hk : modulus.length = target.length) (hpos : 0 < target.length)
-    (hq : q ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hx : target ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (modularNegateProgram n start target dirty modulus q c r t f).2 ⊆ support := by
-  have htake : target.length = (dirty.take (target.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have hyt : dirty.take (target.length-1) ⊆ support := fun _ h => hy (List.mem_of_mem_take h)
-  have htest cursor := compareGEProgram_support n cursor target dirty 1 q c r t f support hq hc hr ht hf hx hy
-  have hinc cursor := gidneyProgram_support n cursor target (dirty.take (target.length-1))
-    ((List.range target.length).map (Nat.testBit 1)) q c r t support htake (by simp) hq hc hr ht hx hyt
-  have hadd cursor := gidneyProgram_support n cursor target (dirty.take (target.length-1))
-    modulus f c r t support htake hk hf hc hr ht hx hyt
-  have hcomp : circuitWires (controlledComplement target q) ⊆ support := by
-    intro w hw
-    obtain ⟨g,hg,hw⟩ := List.mem_flatMap.mp hw
-    obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hg
-    have hv' := hx hv
-    rcases (show w = q ∨ w = v by simpa [gateWires] using hw) with rfl | rfl
-    · exact hq
-    · exact hv'
-  simp only [modularNegateProgram,appendCompiled_support,prependCompiled_support,List.append_subset]
-  exact ⟨htest _,hcomp,hinc _,hadd _,htest _⟩
 
-theorem negativeNegateProgram_support (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (support : List Wire)
-    (hd : target.length = dirty.length) (hk : modulus.length = target.length) (hpos : 0 < target.length)
-    (hq : q ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hx : target ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (negativeNegateProgram n start target dirty modulus q c r t f).2 ⊆ support := by
-  have hp := modularNegateProgram_support n start target dirty modulus q c r t f support hd hk hpos hq hc hr ht hf hx hy
-  have hq' : circuitWires [.X q] ⊆ support := by simpa [circuitWires,gateWires] using hq
-  simp only [negativeNegateProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hq',hp,hq'⟩
 
 /-- Active source bank before relocation; gap 837 is not an allocated wire. -/
 def windowBaseSupport : List Wire := List.range 837 ++ [838] ++ List.range' 839 16
 
-theorem yNegateProgram_support_static (start : Nat) :
-    straightWires (yNegateProgram start).2 ⊆ windowBaseSupport := by
-  apply negativeNegateProgram_support
-  all_goals try simp [windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_append,List.mem_cons,List.mem_range'_1,List.mem_range] at hw ⊢
-  all_goals (try dsimp only [Wire] at *); omega
 
 
 
-theorem windowBaseSupport_relocated (z : Wire) (hz : z ∈ windowBaseSupport) :
-    windowAddressPerm 855 (by decide) z ∈ resetWires := by
-  change windowAddressSwap 855 z ∈ resetWires
-  simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1] at hz
-  simp only [resetWires,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-  unfold windowAddressSwap
-  split_ifs <;> dsimp only [Wire] at * <;> omega
 
-theorem sharedYNegateProgram_support_static (w : OddWindow) (start : Nat) :
-    (straightWires (sharedYNegateProgram w start).2).map (windowAddressPerm 855 (by decide))
-      ⊆ resetWires := by
-  simp only [sharedYNegateProgram,reindexCompiled_support]
-  intro z hz
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hz
-  exact windowBaseSupport_relocated v (yNegateProgram_support_static start hv)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -6092,281 +1949,27 @@ def straightControlSafe {n s e : Nat} (q : Wire) : Straight n s e → Prop
   | .recordGate _ _ g p => constantControlSafe q g ∧ straightControlSafe q p
   | .measure w p => w ≠ q ∧ straightControlSafe q p
 
-theorem constantStraight_support_erase {n s e : Nat} (q : Wire) (p : Straight n s e)
-    (safe : straightControlSafe q p) (support : List Wire) (hp : straightWires p ⊆ q::support) :
-    straightWires (constantStraight q p) ⊆ support := by
-  have hg (g : Gate) (hs : constantControlSafe q g) (h : gateWires g ⊆ q::support) :
-      gateWires (constantControlGate q g) ⊆ support := by
-    intro w hw
-    have hh := (constantControlGate_wires q g hs w).mp hw
-    exact (List.mem_cons.mp (h hh.1)).resolve_left hh.2
-  induction p with
-  | done => exact List.nil_subset _
-  | gate g p ih =>
-    obtain ⟨hs,sp⟩ := safe
-    have hh := List.append_subset.mp hp
-    simp only [constantStraight,straightWires,List.append_subset]
-    refine ⟨?_,ih sp hh.2⟩
-    cases g <;> exact hg _ hs hh.1
-  | recordGate i b g p ih =>
-    have hh := List.append_subset.mp hp
-    exact List.append_subset.mpr ⟨hg g safe.1 hh.1,ih safe.2 hh.2⟩
-  | measure w p ih =>
-    have hh := List.cons_subset.mp hp
-    exact List.cons_subset.mpr ⟨(List.mem_cons.mp hh.1).resolve_left safe.1,ih safe.2 hh.2⟩
-
-theorem straightControlSafe_append {n s m e : Nat} (q : Wire) (p : Straight n s m) (r : Straight n m e) :
-    straightControlSafe q (p.append r) ↔ straightControlSafe q p ∧ straightControlSafe q r := by
-  induction p <;> simp_all only [Straight.append,straightControlSafe,true_and,and_assoc]
-
-theorem straightControlSafe_castFinish {n s e f : Nat} (q : Wire) (h : e=f) (p : Straight n s e) :
-    straightControlSafe q (castFinish h p) ↔ straightControlSafe q p := by subst f; rfl
-
-theorem literalProgram_controlSafe (n start : Nat) (q : Wire) (gs : Circuit)
-    (h : ∀ g ∈ gs, constantControlSafe q g) :
-    straightControlSafe q (literalProgram (n:=n) (s:=start) gs) := by
-  induction gs with
-  | nil => trivial
-  | cons g gs ih => exact ⟨h g (by simp),ih (fun x hx => h x (by simp [hx]))⟩
-
-theorem recordGates_controlSafe {n s e : Nat} (q : Wire) (i : Fin s) (gs : Circuit) (p : Straight n s e)
-    (hg : ∀ g ∈ gs, constantControlSafe q g) (hp : straightControlSafe q p) :
-    straightControlSafe q (recordGates i gs p) := by
-  induction gs with
-  | nil => exact hp
-  | cons g gs ih => exact ⟨hg g (by simp),ih (fun x hx => hg x (by simp [hx]))⟩
-
-theorem registerCorrectionProgram_controlSafe {n s e : Nat} (q : Wire) (ws : List Wire)
-    (indices : List (Fin s)) (p : Straight n s e) (hw : q ∉ ws) (hp : straightControlSafe q p) :
-    straightControlSafe q (registerCorrectionProgram ws indices p) := by
-  induction ws generalizing indices with
-  | nil => exact hp
-  | cons w ws ih =>
-    cases indices with
-    | nil => exact hp
-    | cons i indices =>
-      apply recordGates_controlSafe
-      · have hne : w ≠ q := by intro he; subst w; exact hw List.mem_cons_self
-        simp [pauliZ,constantControlSafe,hne]
-      · exact ih indices (fun h => hw (List.mem_cons_of_mem _ h))
-
-theorem deferredCorrectionProgram_controlSafe (n : Nat) (q : Wire) (targets : List Wire)
-    (cleanup : Circuit) (cells : List (Circuit × Wire))
-    (ht : q ∉ targets) (hc : ∀ g ∈ cleanup, constantControlSafe q g)
-    (hcell : ∀ c ∈ cells, (∀ g ∈ c.1, constantControlSafe q g) ∧ c.2 ≠ q)
-    (start : Nat) (prior : List (Fin start)) :
-    straightControlSafe q (deferredCorrectionProgram n targets cleanup cells start prior) := by
-  induction cells generalizing start with
-  | nil =>
-    apply registerCorrectionProgram_controlSafe _ _ _ _ ht
-    apply (straightControlSafe_append _ _ _).mpr
-    exact ⟨literalProgram_controlSafe _ _ _ _ hc,
-      registerCorrectionProgram_controlSafe _ _ _ _ ht trivial⟩
-  | cons c cells ih =>
-    simp only [deferredCorrectionProgram,straightControlSafe_castFinish,straightControlSafe_append,straightControlSafe]
-    exact ⟨literalProgram_controlSafe _ _ _ _ (hcell c (by simp)).1,
-      (hcell c (by simp)).2,ih (fun d hd => hcell d (by simp [hd])) _ _⟩
 
 
 
-theorem compareCarryCell_controlSafe (q c r t a d f : Wire) (k last : Bool)
-    (h : q ∉ [c,r,t,a,d,f]) :
-    ∀ g ∈ gidneyCompareCarryCell q c r t a d f k last, constantControlSafe q g := by
-  cases k <;> cases last <;> simp_all [gidneyCompareCarryCell,constantControlSafe,eq_comm]
-
-theorem compareCarryCells_controlSafe (q current spare ancilla flag : Wire)
-    (input dirty : List Wire) (constant : List Bool) (support : List Wire) (hq : q ∉ support)
-    (hc : current ∈ support) (hs : spare ∈ support) (ha : ancilla ∈ support) (hf : flag ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    ∀ c ∈ compareCarryCells q current spare ancilla flag input dirty constant,
-      (∀ g ∈ c.1, constantControlSafe q g) ∧ c.2 ≠ q := by
-  have hneq (w : Wire) (h : w ∈ support) : w ≠ q := fun he => hq (he ▸ h)
-  induction input generalizing current spare dirty constant with
-  | nil => cases dirty <;> cases constant <;> simp [compareCarryCells,hneq current hc]
-  | cons a input ih =>
-    cases dirty with
-    | nil => simp [compareCarryCells]
-    | cons d ds =>
-      cases constant with
-      | nil => simp [compareCarryCells]
-      | cons k ks =>
-        simp only [compareCarryCells,List.forall_mem_cons]
-        refine ⟨⟨compareCarryCell_controlSafe _ _ _ _ _ _ _ _ _ ?_,hneq current hc⟩,
-          ih spare current ds ks hs hc (fun _ h => hi (List.mem_cons_of_mem _ h))
-            (fun _ h => hd (List.mem_cons_of_mem _ h))⟩
-        intro h
-        have hsupp : [current,spare,ancilla,a,d,flag] ⊆ support := by
-          simp only [List.cons_subset,List.nil_subset,and_true]
-          exact ⟨hc,hs,ha,hi List.mem_cons_self,hd List.mem_cons_self,hf⟩
-        exact hq (hsupp h)
-
-theorem compareCarryProgram_controlSafe (n start : Nat) (a d q c r t f : Wire)
-    (input dirty : List Wire) (k : Bool) (constant : List Bool) (support : List Wire)
-    (hq : q ∉ support) (ha : a ∈ support) (hd : d ∈ support) (hc : c ∈ support)
-    (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hi : input ⊆ support) (hds : dirty ⊆ support) :
-    straightControlSafe q (compareCarryProgram n start a d q c r t f input dirty k constant) := by
-  have hneq (w : Wire) (h : w ∈ support) : w ≠ q := fun he => hq (he ▸ h)
-  simp only [compareCarryProgram,straightControlSafe_append]
-  refine ⟨literalProgram_controlSafe _ _ _ _ (compareCarryCell_controlSafe _ _ _ _ _ _ _ _ _ ?_),?_⟩
-  · intro h
-    have hsupp : [c,r,t,a,d,f] ⊆ support := by
-      simp only [List.cons_subset,List.nil_subset,and_true]
-      exact ⟨hc,hr,ht,ha,hd,hf⟩
-    exact hq (hsupp h)
-  · apply deferredCorrectionProgram_controlSafe
-    · intro h
-      rcases List.mem_cons.mp h with he | h
-      · exact hneq d hd he.symm
-      · exact hq (hds h)
-    · apply controlledConstCarryXor_controlSafe
-      intro h
-      simp only [List.mem_append,List.mem_cons] at h
-      rcases h with (he | he | h) | he | h
-      · exact hneq c hc he.symm
-      · exact hneq a ha he.symm
-      · exact hq (hi h)
-      · exact hneq d hd he.symm
-      · exact hq (hds h)
-    · exact compareCarryCells_controlSafe q r c t f input dirty constant support hq hr hc ht hf hi hds
-
-theorem compareGEProgram_controlSafe (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (q c r t f : Wire) (support : List Wire) (hq : q ∉ support)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hi : input ⊆ support) (hd : dirty ⊆ support) :
-    straightControlSafe q (compareGEProgram n start input dirty threshold q c r t f).2 := by
-  by_cases hz : threshold = 0
-  · rw [show compareGEProgram n start input dirty threshold q c r t f = ⟨0,literalProgram [.CX q f]⟩ by simp only [compareGEProgram,hz,ite_true]]
-    apply literalProgram_controlSafe
-    simp only [List.forall_mem_singleton,constantControlSafe]
-    exact fun he => hq (he ▸ hf)
-  · by_cases hb : 2^input.length ≤ threshold
-    · rw [show compareGEProgram n start input dirty threshold q c r t f = ⟨0,.done⟩ by simp only [compareGEProgram,hz,hb,ite_false,ite_true]]
-      trivial
-    · rw [show compareGEProgram n start input dirty threshold q c r t f = _ by exact (if_neg hz).trans (if_neg hb)]
-      cases input with
-      | nil => trivial
-      | cons a input =>
-        cases dirty with
-        | nil => trivial
-        | cons d ds =>
-          generalize (List.map (2 ^ (a :: input).length - threshold).testBit (List.range (a :: input).length)) = bits
-          cases bits with
-          | nil => trivial
-          | cons k ks =>
-            exact compareCarryProgram_controlSafe n start a d q c r t f input ds k ks support hq
-              (hi List.mem_cons_self) (hd List.mem_cons_self) hc hr ht hf
-              (fun _ h => hi (List.mem_cons_of_mem _ h)) (fun _ h => hd (List.mem_cons_of_mem _ h))
-
-theorem uncontrolledCompareProgram_support (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (c r t f : Wire) :
-    straightWires (uncontrolledCompareProgram n start input dirty threshold c r t f).2 ⊆
-      [c,r,t,f] ++ input ++ dirty := by
-  let support := [c,r,t,f] ++ input ++ dirty
-  let q := gidneyCompareVirtualControl input dirty c r t f
-  have hq : q ∉ support := by
-    intro h
-    have hh := List.le_sum_of_mem h
-    change support.sum+1 ≤ support.sum at hh
-    exact (Nat.not_succ_le_self _) hh
-  have hc : c ∈ support := by simp [support]
-  have hr : r ∈ support := by simp [support]
-  have ht : t ∈ support := by simp [support]
-  have hf : f ∈ support := by simp [support]
-  have hi : input ⊆ support := fun _ h => by simp [support,h]
-  have hd : dirty ⊆ support := fun _ h => by simp [support,h]
-  apply constantStraight_support_erase
-  · exact compareGEProgram_controlSafe n start input dirty threshold q c r t f support hq hc hr ht hf hi hd
-  · exact compareGEProgram_support n start input dirty threshold q c r t f (q::support)
-      List.mem_cons_self (List.mem_cons_of_mem _ hc) (List.mem_cons_of_mem _ hr)
-      (List.mem_cons_of_mem _ ht) (List.mem_cons_of_mem _ hf)
-      (fun _ h => List.mem_cons_of_mem _ (hi h)) (fun _ h => List.mem_cons_of_mem _ (hd h))
 
 
 
-theorem modularAddProgram_support (n start : Nat) (input acc : List Wire) (correction : List Bool)
-    (modulus : Nat) (q c r t f : Wire) (support : List Wire)
-    (hl : input.length = acc.length) (hk : correction.length = acc.length) (hpos : 0 < acc.length)
-    (hq : q ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (modularAddProgram n start input acc correction modulus q c r t f).2 ⊆ support := by
-  have hsmall : q::c::f::input++acc ⊆ support := by
-    simp only [List.append_subset,List.cons_subset]
-    exact ⟨⟨hq,hc,hf,hi⟩,ha⟩
-  have hfirst := (circuitWires_subset_of_usesOnly (controlledAddCarry_usesOnly input acc q c f)).trans hsmall
-  have hcompare cursor := (uncontrolledCompareProgram_support n cursor acc input modulus c r t f).trans
-    (show [c,r,t,f]++acc++input ⊆ support by
-      simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-      exact ⟨⟨⟨hc,hr,ht,hf⟩,ha⟩,hi⟩)
-  have htake : acc.length = (input.take (acc.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have hadd cursor := gidneyProgram_support n cursor acc (input.take (acc.length-1)) correction f c r t
-    support htake hk hf hc hr ht ha (fun _ h => hi (List.mem_of_mem_take h))
-  have hlast : circuitWires (controlledCompareLT acc input q c f) ⊆ support := by
-    cases acc with
-    | nil => simp at hpos
-    | cons a acc =>
-      intro w hw
-      have h := (controlledCompareLT_wires a acc input q c f w hl.symm).mp hw
-      have hsub : q::c::f::(a::acc)++input ⊆ support := by
-        simp only [List.append_subset,List.cons_subset]
-        exact ⟨⟨hq,hc,hf,(List.cons_subset.mp ha).1,(List.cons_subset.mp ha).2⟩,hi⟩
-      exact hsub h
-  simp only [modularAddProgram,straightWires_append,literalProgram_support,appendCompiled_support,List.append_subset]
-  exact ⟨hfirst,hcompare _,hadd _,hlast⟩
 
 
 
-theorem fieldLoadProgram_support_static (field : PointField) (start : Nat) :
-    straightWires (fieldLoadProgram field start) ⊆ windowBaseSupport := by
-  have hl : ∀ op ∈ fieldLoadOps field, lookupOpWires op ⊆ windowBaseSupport := by
-    apply unaryLookupOps_support
-    · simp [windowBaseSupport]
-    · intro z hz
-      simp only [pointLookupPath,List.mem_range'_1] at hz
-      simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-      (try dsimp only [Wire] at *); omega
-    · intro z hz
-      have h := (tableAddressTree_mem_index pointLookupAddress 0 1 z).mp hz
-      simp only [pointLookupAddress,List.mem_range'_1] at h
-      simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-      (try dsimp only [Wire] at *); omega
-    · intro label q hq
-      apply lookupLeafGates_support _ _ _ hq
-      intro p hp
-      have h := (List.of_mem_zip hp).2
-      simp only [List.mem_range'_1] at h
-      simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-      (try dsimp only [Wire] at *); omega
-  simp only [fieldLoadProgram,straightWires_castFinish,lookupProgram_support]
-  intro z hz
-  obtain ⟨op,hop,hz⟩ := List.mem_flatMap.mp hz
-  exact hl op hop hz
 
-theorem fieldLookupAddProgram_support_static (field : PointField) (acc : List Wire)
-    (ha : acc ⊆ windowBaseSupport) (hlen : acc.length = 256) (start : Nat) :
-    straightWires (fieldLookupAddProgram field acc start).2 ⊆ windowBaseSupport := by
-  have had cursor : straightWires (modularAddProgram 32768 cursor (List.range' 7 256) acc
-      secp256k1ReductionConstantBits ShorECDLP.p 836 559 560 561 558).2 ⊆ windowBaseSupport := by
-    apply modularAddProgram_support
-    all_goals try exact ha
-    all_goals try simp [hlen,secp256k1ReductionConstantBits,windowBaseSupport]
-    · intro w hw
-      simp only [List.mem_range'_1] at hw
-      simp only [List.mem_append,List.mem_range,List.mem_cons,List.mem_range'_1]
-      (try dsimp only [Wire] at *); omega
-  simp only [fieldLookupAddProgram,appendCompiled_support,List.append_subset]
-  exact ⟨fieldLoadProgram_support_static _ _,had _,fieldLoadProgram_support_static _ _⟩
 
-theorem signedFieldProgram_support_static (field : PointField) (start : Nat) :
-    straightWires (signedFieldProgram field start).2 ⊆ windowBaseSupport := by
-  have hy : List.range' 580 256 ⊆ windowBaseSupport := by
-    intro w hw
-    simp only [List.mem_range'_1] at hw
-    simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-    omega
-  simp only [signedFieldProgram,appendCompiled_support,List.append_subset]
-  exact ⟨yNegateProgram_support_static _,fieldLookupAddProgram_support_static _ _ hy (by simp) _,yNegateProgram_support_static _⟩
+
+
+
+
+
+
+
+
+
+
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -6383,95 +1986,13 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-/-- Mapping a shared allocation through a fixed wire permutation commutes with
-sequential compilation, without expanding any window body. -/
-theorem sequenceProgram_mapped_support (n : Nat) (ps : List (FixedSegment n))
-    (e : Wire → Wire) (support : List Wire)
-    (h : ∀ p ∈ ps, ∀ start, (straightWires (p start).2).map e ⊆ support) (start : Nat) :
-    (straightWires (sequenceProgram n ps start).2).map e ⊆ support := by
-  induction ps generalizing start with
-  | nil => exact List.nil_subset _
-  | cons p ps ih =>
-    simp only [sequenceProgram,appendCompiled_support,List.map_append,List.append_subset]
-    exact ⟨h p (by simp) start,ih (fun q hq => h q (by simp [hq])) _⟩
-
-theorem signedAddressCircuit_support_static :
-    (circuitWires (signedAddressCircuit 836 854 pointLookupAddress)).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires := by
-  have hx (q : Wire) (hq : q ∈ windowBaseSupport) :
-      circuitWires (tableXorGates q pointLookupAddress) ⊆ windowBaseSupport := by
-    intro z hz
-    obtain ⟨g,hg,hz⟩ := List.mem_flatMap.mp hz
-    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hg
-    have hw' : w ∈ windowBaseSupport := by simp [windowBaseSupport,pointLookupAddress] at hw ⊢; omega
-    rcases (show z = q ∨ z = w by simpa [gateWires] using hz) with rfl | rfl
-    · exact hq
-    · exact hw'
-  have hp : circuitWires (signedAddressCircuit 836 854 pointLookupAddress) ⊆ windowBaseSupport := by
-    simpa only [signedAddressCircuit,circuitWires,List.flatMap_append,List.append_subset] using
-      And.intro (hx 836 (by simp [windowBaseSupport])) (hx 854 (by simp [windowBaseSupport]))
-  intro z hz
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hz
-  exact windowBaseSupport_relocated v (hp hv)
-
-/-- The remaining arithmetic obligation is explicit. The correction and both
-negation segments have unconditional concrete support proofs. -/
-theorem actualIpxWindow_support_of_coordinate (w : OddWindow)
-    (hc : ∀ start, (straightWires (sharedAdaptiveCoordinateProgram w start).2).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires) (start : Nat) :
-    straightWires ((actualIpxWindow w).program start) ⊆ resetWires := by
-  have hcore cursor : (straightWires (ipxWindowCore w cursor).2).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires := by
-    apply sequenceProgram_mapped_support
-    simp only [ipxWindowSegments,List.forall_mem_cons,List.mem_nil_iff,false_implies,implies_true,and_true]
-    exact ⟨hc,sharedYNegateProgram_support_static w,ipxProgram_support_static w,
-      sharedYNegateProgram_support_static w⟩
-  simp only [actualIpxWindow,closedWindow,straightWires_shift,straightWires_relabel,
-    ipxWindowPrepared,surroundCompiled_support,List.map_append,List.append_subset]
-  exact ⟨⟨signedAddressCircuit_support_static,hcore 0⟩,signedAddressCircuit_support_static⟩
 
 
 
-theorem actualWindows_support_of_coordinate
-    (hc : ∀ w start, (straightWires (sharedAdaptiveCoordinateProgram w start).2).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires)
-    (window : OuterWindow 983040) (hw : window ∈ ipxLeftWindows ++ ipxRightWindows)
-    (start : Nat) : straightWires (window.program start) ⊆ resetWires := by
-  simp only [ipxLeftWindows,ipxRightWindows,List.mem_append,List.mem_cons,List.mem_ofFn] at hw
-  rcases hw with (rfl | ⟨k,rfl⟩) | ⟨k,rfl⟩
-  · exact actualFirstWindow_support_static start
-  · exact actualIpxWindow_support_of_coordinate _ (hc _) start
-  · exact actualIpxWindow_support_of_coordinate _ (hc _) start
 
-theorem ipxOuter_support_of_coordinate
-    (hc : ∀ w start, (straightWires (sharedAdaptiveCoordinateProgram w start).2).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires)
-    (count start : Nat) (read : ConstantBit 983040 → Bool) (history : Fin start → Bool) :
-    ((ipxOuterPlan.repeat count start).instantiate read history).wires ⊆ resetWires := by
-  apply OuterPlan.repeat_support
-  · intro w hw
-    simp only [ipxOuterPlan,standardOuterPlan,Vector.toList_mk,List.mem_reverse] at hw
-    exact List.mem_append_right _ hw
-  · exact List.Subset.refl _
-  · simp [resetWires]
-  · intro window hw cursor h
-    apply (straight_instantiate_support _ read h).trans
-    apply actualWindows_support_of_coordinate hc window _ cursor
-    simpa only [ipxOuterPlan,standardOuterPlan,Vector.toList_mk,List.toList_toArray] using hw
 
-/-- Conditional assembly only: the concrete coordinate compiler support must
-still be supplied. This is not an unconditional Streaming resource certificate. -/
-theorem ipxOuter_qubits_le_of_coordinate
-    (hc : ∀ w start, (straightWires (sharedAdaptiveCoordinateProgram w start).2).map
-      (windowAddressPerm 855 (by decide)) ⊆ resetWires)
-    (count start : Nat) (read : ConstantBit 983040 → Bool) (history : Fin start → Bool) :
-    ((ipxOuterPlan.repeat count start).instantiate read history).wires.toFinset.card ≤ 854 := by
-  have hs := ipxOuter_support_of_coordinate hc count start read history
-  have hfin : ((ipxOuterPlan.repeat count start).instantiate read history).wires.toFinset ⊆
-      resetWires.toFinset := by
-    intro w hw
-    exact List.mem_toFinset.mpr (hs (List.mem_toFinset.mp hw))
-  exact (Finset.card_le_card hfin).trans ((List.toFinset_card_le _).trans_eq resetWires_length)
+
+
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -6537,61 +2058,11 @@ theorem vchainProgram_support (n start : Nat) (controls : List Wire) (target : W
       · exact ht
       · exact hs
 
-theorem rippleMajProgram_support (n start : Nat) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleMajProgram n start control target addend carry scratch).2 ⊆ support := by
-  have hb := vchainProgram_support n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire) support
-    (by simp [hc,ht,ha]) hcarry (by simp [hs])
-  simp only [rippleMajProgram,prependCompiled_support,List.append_subset]
-  refine ⟨?_,hb⟩
-  simp [circuitWires,gateWires,ht,ha,hcarry]
 
-theorem rippleUmaProgram_support (n start : Nat) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleUmaProgram n start control target addend carry scratch).2 ⊆ support := by
-  have hb := vchainProgram_support n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire) support
-    (by simp [hc,ht,ha]) hcarry (by simp [hs])
-  simp only [rippleUmaProgram,appendCompiled_support,literalProgram_support,List.append_subset]
-  refine ⟨hb,?_⟩
-  simp [circuitWires,gateWires,hc,ht,ha,hcarry]
 
-theorem rippleMajInvProgram_support (n start : Nat) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleMajInvProgram n start control target addend carry scratch).2 ⊆ support := by
-  have hb := vchainProgram_support n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire) support
-    (by simp [hc,ht,ha]) hcarry (by simp [hs])
-  simp only [rippleMajInvProgram,appendCompiled_support,literalProgram_support,List.append_subset]
-  refine ⟨hb,?_⟩
-  simp [circuitWires,gateWires,ht,ha,hcarry]
 
-theorem rippleUmaInvProgram_support (n start : Nat) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleUmaInvProgram n start control target addend carry scratch).2 ⊆ support := by
-  have hb := vchainProgram_support n start ([control,target,addend] : List Wire) carry ([scratch] : List Wire) support
-    (by simp [hc,ht,ha]) hcarry (by simp [hs])
-  simp only [rippleUmaInvProgram,prependCompiled_support,List.append_subset]
-  refine ⟨?_,hb⟩
-  simp [circuitWires,gateWires,hc,ht,ha,hcarry]
 
-theorem rippleFirstProgram_support (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleFirstProgram n start mode control target addend carry scratch).2 ⊆ support := by
-  cases mode
-  · exact rippleMajProgram_support n start control target addend carry scratch support hc ht ha hcarry hs
-  · exact rippleUmaInvProgram_support n start control target addend carry scratch support hc ht ha hcarry hs
 
-theorem rippleSecondProgram_support (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire)
-    (support : List Wire) (hc : control ∈ support) (ht : target ∈ support)
-    (ha : addend ∈ support) (hcarry : carry ∈ support) (hs : scratch ∈ support) :
-    straightWires (rippleSecondProgram n start mode control target addend carry scratch).2 ⊆ support := by
-  cases mode
-  · exact rippleUmaProgram_support n start control target addend carry scratch support hc ht ha hcarry hs
-  · exact rippleMajInvProgram_support n start control target addend carry scratch support hc ht ha hcarry hs
 
 
 theorem equalityProgram_support (n start : Nat) (register : List Wire) (value : Nat)
@@ -6603,222 +2074,20 @@ theorem equalityProgram_support (n start : Nat) (register : List Wire) (value : 
   simp only [equalityProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
   exact ⟨hx,hb,hx⟩
 
-theorem toggleEqualityProgram_support (n start : Nat) (root : Wire) (register : List Wire)
-    (value : Nat) (acc flag : Wire) (scratch support : List Wire)
-    (hroot : root ∈ support) (hr : register ⊆ support) (ha : acc ∈ support)
-    (hf : flag ∈ support) (hs : scratch ⊆ support) :
-    straightWires (toggleEqualityProgram n start root register value acc flag scratch).2 ⊆ support := by
-  have hb cursor := equalityProgram_support n cursor register value flag scratch support hr hf hs
-  simp only [toggleEqualityProgram,appendCompiled_support,prependCompiled_support,List.append_subset]
-  refine ⟨hb _,?_,hb _⟩
-  simp [circuitWires,gateWires,hroot,ha,hf]
-
-theorem intervalFirstProgram_support (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire) (support : List Wire)
-    (hrt : rightTop ∈ support) (hlt : leftTop ∈ support) (ha : acc ∈ support)
-    (ht : target ∈ support) (had : addend ∈ support) (hc : carry ∈ support)
-    (hs : scratch ∈ support) (hrc : rightControl ∈ support) (hlc : leftControl ∈ support) :
-    straightWires (intervalFirstProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2 ⊆ support := by
-  have hr := (circuitWires_subset_of_usesOnly (endpointLeafToggle_usesOnly topSpecial label rightTop rightControl acc)).trans
-    (show [rightControl,rightTop,acc] ⊆ support by simp [hrc,hrt,ha])
-  have hl := (circuitWires_subset_of_usesOnly (endpointLeafToggle_usesOnly topSpecial label leftTop leftControl acc)).trans
-    (show [leftControl,leftTop,acc] ⊆ support by simp [hlc,hlt,ha])
-  have hb := rippleFirstProgram_support n start mode acc target addend carry scratch support ha ht had hc hs
-  simp only [intervalFirstProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hr,hb,hl⟩
-
-theorem intervalSecondProgram_support (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire) (support : List Wire)
-    (hrt : rightTop ∈ support) (hlt : leftTop ∈ support) (ha : acc ∈ support)
-    (ht : target ∈ support) (had : addend ∈ support) (hc : carry ∈ support)
-    (hs : scratch ∈ support) (hrc : rightControl ∈ support) (hlc : leftControl ∈ support) :
-    straightWires (intervalSecondProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2 ⊆ support := by
-  have hr := (circuitWires_subset_of_usesOnly (endpointLeafToggle_usesOnly topSpecial label rightTop rightControl acc)).trans
-    (show [rightControl,rightTop,acc] ⊆ support by simp [hrc,hrt,ha])
-  have hl := (circuitWires_subset_of_usesOnly (endpointLeafToggle_usesOnly topSpecial label leftTop leftControl acc)).trans
-    (show [leftControl,leftTop,acc] ⊆ support by simp [hlc,hlt,ha])
-  have hb := rippleSecondProgram_support n start mode acc target addend carry scratch support ha ht had hc hs
-  simp only [intervalSecondProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hl,hb,hr⟩
 
 
-theorem zeroEraseProgram_support (n start : Nat) (a b w : Wire) (support : List Wire)
-    (ha : a ∈ support) (hb : b ∈ support) (hw : w ∈ support) :
-    straightWires (zeroEraseProgram n start a b w).2 ⊆ support := by
-  have he := andEraseProgram_support n start a b w support ha hb hw
-  have hx : circuitWires [.X b] ⊆ support := by simp [circuitWires,gateWires,hb]
-  simp only [zeroEraseProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hx,he,hx⟩
-
-theorem dualEraseProgram_support (n start : Nat) (a i x b j y : Wire) (support : List Wire)
-    (ha : a ∈ support) (hi : i ∈ support) (hx : x ∈ support)
-    (hb : b ∈ support) (hj : j ∈ support) (hy : y ∈ support) :
-    straightWires (dualEraseProgram n start a i x b j y).2 ⊆ support := by
-  simp only [dualEraseProgram,appendCompiled_support,List.append_subset]
-  exact ⟨zeroEraseProgram_support n _ b j y support hb hj hy,
-    zeroEraseProgram_support n _ a i x support ha hi hx⟩
-
-private theorem compiledSupportIf {n start : Nat} (b : Prop) [Decidable b]
-    (p q : (count : Nat) × Straight n start (start+count)) :
-    straightWires (if b then p else q).2 = if b then straightWires p.2 else straightWires q.2 := by
-  by_cases hb : b
-  · rw [if_pos hb,if_pos hb]
-  · rw [if_neg hb,if_neg hb]
-
-theorem dualProgram_support (n : Nat) (order : UnaryOrder)
-    (leaf : (label : Nat) → (a b : Wire) → (start : Nat) →
-      (count : Nat) × Straight n start (start+count))
-    (tree : DualUnaryActionTree) (a b : Wire) (xs ys : List Wire) (start : Nat) (support : List Wire)
-    (hleaf : ∀ label ∈ tree.labels, ∀ a b start, a ∈ support → b ∈ support →
-      straightWires (leaf label a b start).2 ⊆ support)
-    (hi : tree.indexAWires ⊆ support) (hj : tree.indexBWires ⊆ support)
-    (ha : a ∈ support) (hb : b ∈ support) (hx : xs ⊆ support) (hy : ys ⊆ support) :
-    straightWires (dualProgram n order leaf tree a b xs ys start).2 ⊆ support := by
-  induction tree generalizing a b xs ys start with
-  | leaf label =>
-    rw [dualProgram]
-    exact hleaf label (by simp [DualUnaryActionTree.labels]) a b start ha hb
-  | node i j zero one ihz iho =>
-    cases xs with
-    | nil => rw [dualProgram] <;> simp [straightWires]
-    | cons x xs =>
-      cases ys with
-      | nil => rw [dualProgram] <;> simp [straightWires]
-      | cons y ys =>
-        have hix : i ∈ support := hi List.mem_cons_self
-        have hjy : j ∈ support := hj List.mem_cons_self
-        have hxx : x ∈ support := hx List.mem_cons_self
-        have hyy : y ∈ support := hy List.mem_cons_self
-        have hz cursor := ihz x y xs ys cursor
-          (fun l hl => hleaf l (List.mem_append_left _ hl))
-          (fun _ h => hi (List.mem_cons_of_mem _ (List.mem_append_left _ h)))
-          (fun _ h => hj (List.mem_cons_of_mem _ (List.mem_append_left _ h)))
-          hxx hyy (fun _ h => hx (List.mem_cons_of_mem _ h)) (fun _ h => hy (List.mem_cons_of_mem _ h))
-        have ho cursor := iho x y xs ys cursor
-          (fun l hl => hleaf l (List.mem_append_right _ hl))
-          (fun _ h => hi (List.mem_cons_of_mem _ (List.mem_append_right _ h)))
-          (fun _ h => hj (List.mem_cons_of_mem _ (List.mem_append_right _ h)))
-          hxx hyy (fun _ h => hx (List.mem_cons_of_mem _ h)) (fun _ h => hy (List.mem_cons_of_mem _ h))
-        have he cursor := dualEraseProgram_support n cursor a i x b j y support ha hix hxx hb hjy hyy
-        have hca : circuitWires (computeZeroAnd a i x) ⊆ support := by simp [computeZeroAnd,circuitWires,gateWires,ha,hix,hxx]
-        have hcb : circuitWires (computeZeroAnd b j y) ⊆ support := by simp [computeZeroAnd,circuitWires,gateWires,hb,hjy,hyy]
-        have hab : circuitWires [.CX a x,.CX b y] ⊆ support := by simp [circuitWires,gateWires,ha,hb,hxx,hyy]
-        have hba : circuitWires [.CX b y,.CX a x] ⊆ support := by simp [circuitWires,gateWires,ha,hb,hxx,hyy]
-        rw [dualProgram]
-        rw [compiledSupportIf]
-        cases order <;> simp only [ite_true,ite_false,reduceCtorEq,prependCompiled_support,appendCompiled_support,List.append_subset]
-        · exact ⟨hca,hcb,hz _,hab,ho _,hba,he _⟩
-        · exact ⟨hca,hcb,hab,ho _,hba,hz _,he _⟩
 
 
-theorem topFirstProgram_support (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire) (support : List Wire)
-    (hr : rightRegister ⊆ support) (hl : leftRegister ⊆ support)
-    (ha : acc ∈ support) (ht : target ∈ support) (had : addend ∈ support)
-    (hc : carry ∈ support) (hw : work ∈ support) (hf : flag ∈ support)
-    (hs : scratch ⊆ support) (hrr : rightRoot ∈ support) (hlr : leftRoot ∈ support) :
-    straightWires (topFirstProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2 ⊆ support := by
-  have hright cursor := toggleEqualityProgram_support n cursor rightRoot rightRegister value acc flag scratch support hrr hr ha hf hs
-  have hleft cursor := toggleEqualityProgram_support n cursor leftRoot leftRegister value acc flag scratch support hlr hl ha hf hs
-  have hb cursor := rippleFirstProgram_support n cursor mode acc target addend carry work support ha ht had hc hw
-  simp only [topFirstProgram,appendCompiled_support,List.append_subset]
-  exact ⟨hright _,hb _,hleft _⟩
-
-theorem topSecondProgram_support (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire) (support : List Wire)
-    (hr : rightRegister ⊆ support) (hl : leftRegister ⊆ support)
-    (ha : acc ∈ support) (ht : target ∈ support) (had : addend ∈ support)
-    (hc : carry ∈ support) (hw : work ∈ support) (hf : flag ∈ support)
-    (hs : scratch ⊆ support) (hrr : rightRoot ∈ support) (hlr : leftRoot ∈ support) :
-    straightWires (topSecondProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2 ⊆ support := by
-  have hright cursor := toggleEqualityProgram_support n cursor rightRoot rightRegister value acc flag scratch support hrr hr ha hf hs
-  have hleft cursor := toggleEqualityProgram_support n cursor leftRoot leftRegister value acc flag scratch support hlr hl ha hf hs
-  have hb cursor := rippleSecondProgram_support n cursor mode acc target addend carry work support ha ht had hc hw
-  simp only [topSecondProgram,appendCompiled_support,List.append_subset]
-  exact ⟨hleft _,hb _,hright _⟩
-
-theorem traversalFirstProgram_support (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths support : List Wire)
-    (hrt : rightTop ∈ support) (hlt : leftTop ∈ support) (ha : acc ∈ support)
-    (hc : carry ∈ support) (hs : scratch ∈ support)
-    (htarget : ∀ l ∈ tree.labels, targetAt l ∈ support)
-    (haddend : ∀ l ∈ tree.labels, addendAt l ∈ support)
-    (hi : tree.indexAWires ⊆ support) (hj : tree.indexBWires ⊆ support)
-    (hrr : rightRoot ∈ support) (hlr : leftRoot ∈ support)
-    (hrp : rightPaths ⊆ support) (hlp : leftPaths ⊆ support) :
-    straightWires (traversalFirstProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2 ⊆ support := by
-  unfold traversalFirstProgram
-  apply dualProgram_support n .dec _ tree rightRoot leftRoot rightPaths leftPaths start support
-  · intro l hl a b cursor hsa hsb
-    exact intervalFirstProgram_support n cursor mode topSpecial rightTop leftTop acc (targetAt l) (addendAt l) carry scratch l a b support hrt hlt ha (htarget l hl) (haddend l hl) hc hs hsa hsb
-  · exact hi
-  · exact hj
-  · exact hrr
-  · exact hlr
-  · exact hrp
-  · exact hlp
-
-theorem traversalSecondProgram_support (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths support : List Wire)
-    (hrt : rightTop ∈ support) (hlt : leftTop ∈ support) (ha : acc ∈ support)
-    (hc : carry ∈ support) (hs : scratch ∈ support)
-    (htarget : ∀ l ∈ tree.labels, targetAt l ∈ support)
-    (haddend : ∀ l ∈ tree.labels, addendAt l ∈ support)
-    (hi : tree.indexAWires ⊆ support) (hj : tree.indexBWires ⊆ support)
-    (hrr : rightRoot ∈ support) (hlr : leftRoot ∈ support)
-    (hrp : rightPaths ⊆ support) (hlp : leftPaths ⊆ support) :
-    straightWires (traversalSecondProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2 ⊆ support := by
-  unfold traversalSecondProgram
-  apply dualProgram_support n .inc _ tree rightRoot leftRoot rightPaths leftPaths start support
-  · intro l hl a b cursor hsa hsb
-    exact intervalSecondProgram_support n cursor mode topSpecial rightTop leftTop acc (targetAt l) (addendAt l) carry scratch l a b support hrt hlt ha (htarget l hl) (haddend l hl) hc hs hsa hsb
-  · exact hi
-  · exact hj
-  · exact hrr
-  · exact hlr
-  · exact hrp
-  · exact hlp
 
 
-theorem unaryProgram_support (n : Nat) (order : UnaryOrder)
-    (leaf : (label : Nat) → (control : Wire) → (start : Nat) →
-      (count : Nat) × Straight n start (start+count))
-    (tree : UnaryActionTree) (control : Wire) (paths : List Wire) (start : Nat) (support : List Wire)
-    (hleaf : ∀ label ∈ tree.labels, ∀ control start, control ∈ support →
-      straightWires (leaf label control start).2 ⊆ support)
-    (hi : tree.indexWires ⊆ support) (hc : control ∈ support) (hp : paths ⊆ support) :
-    straightWires (unaryProgram n order leaf tree control paths start).2 ⊆ support := by
-  induction tree generalizing control paths start with
-  | leaf label =>
-    rw [unaryProgram]
-    exact hleaf label (by simp [UnaryActionTree.labels]) control start hc
-  | node bit zero one ihz iho =>
-    cases paths with
-    | nil => rw [unaryProgram]; exact List.nil_subset _
-    | cons path rest =>
-      have hib : bit ∈ support := hi List.mem_cons_self
-      have hpath : path ∈ support := hp List.mem_cons_self
-      have hz cursor := ihz path rest cursor
-        (fun l hl => hleaf l (List.mem_append_left _ hl))
-        (fun _ h => hi (List.mem_cons_of_mem _ (List.mem_append_left _ h)))
-        hpath (fun _ h => hp (List.mem_cons_of_mem _ h))
-      have ho cursor := iho path rest cursor
-        (fun l hl => hleaf l (List.mem_append_right _ hl))
-        (fun _ h => hi (List.mem_cons_of_mem _ (List.mem_append_right _ h)))
-        hpath (fun _ h => hp (List.mem_cons_of_mem _ h))
-      have he cursor := zeroEraseProgram_support n cursor control bit path support hc hib hpath
-      have hca : circuitWires (computeZeroAnd control bit path) ⊆ support := by simp [computeZeroAnd,circuitWires,gateWires,hc,hib,hpath]
-      have hcx : circuitWires [.CX control path] ⊆ support := by simp [circuitWires,gateWires,hc,hpath]
-      rw [unaryProgram,compiledSupportIf]
-      cases order <;> simp only [ite_true,ite_false,reduceCtorEq,prependCompiled_support,appendCompiled_support,List.append_subset]
-      · exact ⟨hca,hz _,hcx,ho _,hcx,he _⟩
-      · exact ⟨hca,hcx,ho _,hcx,hz _,he _⟩
+
+
+
+
+
+
+
+
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -6835,67 +2104,9 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem constMinusProgram_support (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (q c r t : Wire) (support : List Wire)
-    (hd : input.length = dirty.length+1) (hk : bits.length = input.length)
-    (hq : q ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support)
-    (hi : input ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (constMinusProgram n start input dirty bits q c r t).2 ⊆ support := by
-  have hx : circuitWires (controlledComplement input q) ⊆ support := by
-    intro w hw
-    simp only [controlledComplement,circuitWires,List.mem_flatMap,List.mem_map] at hw
-    obtain ⟨g,⟨z,hz,rfl⟩,hw⟩ := hw
-    simp only [gateWires,List.mem_cons,List.mem_nil_iff,or_false] at hw
-    rcases hw with rfl | rfl
-    · exact hq
-    · exact hi hz
-  have hinc := gidneyProgram_support n start input dirty ((List.range input.length).map (Nat.testBit 1)) q c r t support hd (by simp) hq hc hr ht hi hy
-  have hbody cursor := gidneyProgram_support n cursor input dirty bits q c r t support hd hk hq hc hr ht hi hy
-  simp only [constMinusProgram,prependCompiled_support,appendCompiled_support,List.append_subset]
-  exact ⟨hx,hinc,hbody _⟩
 
-theorem eeaCenterProgram_support (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (support : List Wire)
-    (hd : input.length = dirty.length) (hk : bits.length = input.length) (hpos : 0 < input.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (he : iter ∈ support)
-    (hi : input ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (eeaCenterProgram n start input dirty bits p c r t iter).2 ⊆ support := by
-  have htake : input.length = (dirty.take (input.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have hb cursor := constMinusProgram_support n cursor input (dirty.take (input.length-1)) bits iter c r t support htake hk he hc hr ht hi (fun _ h => hy (List.mem_of_mem_take h))
-  have htst := (uncontrolledCompareProgram_support n start input dirty (p/2+1) c r t iter).trans
-    (show [c,r,t,iter]++input++dirty ⊆ support by
-      simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-      exact ⟨⟨⟨hc,hr,ht,he⟩,hi⟩,hy⟩)
-  simp only [eeaCenterProgram,appendCompiled_support,List.append_subset]
-  exact ⟨htst,hb _⟩
 
-theorem eeaUncenterProgram_support (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (support : List Wire)
-    (hd : input.length = dirty.length) (hk : bits.length = input.length) (hpos : 0 < input.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (he : iter ∈ support)
-    (hi : input ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (eeaUncenterProgram n start input dirty bits p c r t iter).2 ⊆ support := by
-  have htake : input.length = (dirty.take (input.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have hb := constMinusProgram_support n start input (dirty.take (input.length-1)) bits iter c r t support htake hk he hc hr ht hi (fun _ h => hy (List.mem_of_mem_take h))
-  have htst cursor := (uncontrolledCompareProgram_support n cursor input dirty (p/2+1) c r t iter).trans
-    (show [c,r,t,iter]++input++dirty ⊆ support by
-      simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-      exact ⟨⟨⟨hc,hr,ht,he⟩,hi⟩,hy⟩)
-  simp only [eeaUncenterProgram,appendCompiled_support,List.append_subset]
-  exact ⟨hb,htst _⟩
 
-theorem eeaParityProgram_support (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (c r t iter : Wire) (support : List Wire)
-    (hd : input.length = dirty.length+1) (hk : bits.length = input.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (he : iter ∈ support)
-    (hi : input ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (eeaParityProgram n start input dirty bits c r t iter).2 ⊆ support := by
-  have hb := constMinusProgram_support n start input dirty bits iter c r t support hd hk he hc hr ht hi hy
-  have hx : circuitWires [.X iter] ⊆ support := by simp [circuitWires,gateWires,he]
-  simp only [eeaParityProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hx,hb,hx⟩
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -6911,260 +2122,32 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem modularSubProgram_support (n start : Nat) (input acc : List Wire) (modulus : List Bool)
-    (p : Nat) (q c r t f : Wire) (support : List Wire)
-    (hl : input.length = acc.length) (hk : modulus.length = acc.length) (hpos : 0 < acc.length)
-    (hq : q ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (modularSubProgram n start input acc modulus p q c r t f).2 ⊆ support := by
-  have hsmall : q::c::f::input++acc ⊆ support := by
-    simp only [List.append_subset,List.cons_subset]
-    exact ⟨⟨hq,hc,hf,hi⟩,ha⟩
-  have hsub : circuitWires (controlledSubCarry input acc q c f) ⊆ support :=
-    (circuitWires_subset_of_usesOnly (controlledAddCarry_usesOnly input acc q c f).adjoint).trans hsmall
-  have hcompare cursor := (uncontrolledCompareProgram_support n cursor acc input p c r t f).trans
-    (show [c,r,t,f]++acc++input ⊆ support by
-      simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-      exact ⟨⟨⟨hc,hr,ht,hf⟩,ha⟩,hi⟩)
-  have htake : acc.length = (input.take (acc.length-1)).length+1 := by
-    simp only [List.length_take]; omega
-  have hadd cursor := gidneyProgram_support n cursor acc (input.take (acc.length-1)) modulus f c r t
-    support htake hk hf hc hr ht ha (fun _ h => hi (List.mem_of_mem_take h))
-  have hlast : circuitWires (controlledCompareLT acc input q c f) ⊆ support := by
-    cases acc with
-    | nil => simp at hpos
-    | cons a acc =>
-      intro w hw
-      have h := (controlledCompareLT_wires a acc input q c f w hl.symm).mp hw
-      have hsub : q::c::f::(a::acc)++input ⊆ support := by
-        simp only [List.append_subset,List.cons_subset]
-        exact ⟨⟨hq,hc,hf,(List.cons_subset.mp ha).1,(List.cons_subset.mp ha).2⟩,hi⟩
-      exact hsub h
-  simp only [modularSubProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hlast,hadd _,hcompare _,hsub⟩
-
-theorem modularDoubleProgram_support (n start : Nat) (acc dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (support : List Wire)
-    (hd : acc.length = dirty.length) (hk : bits.length = acc.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (ha : acc ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (modularDoubleProgram n start acc dirty bits p c r t f).2 ⊆ support := by
-  cases acc with
-  | nil => exact List.nil_subset _
-  | cons a acc =>
-    have hcompare cursor := (uncontrolledCompareProgram_support n cursor (a::acc) dirty p c r t f).trans
-      (show [c,r,t,f]++(a::acc)++dirty ⊆ support by
-        simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-        exact ⟨⟨⟨hc,hr,ht,hf⟩,(List.cons_subset.mp ha).1,(List.cons_subset.mp ha).2⟩,hy⟩)
-    have htake : (a::acc).length = (dirty.take acc.length).length+1 := by
-      simp only [List.length_take,List.length_cons] at hd ⊢; omega
-    have hadd cursor := gidneyProgram_support n cursor (a::acc) (dirty.take acc.length) bits f c r t
-      support htake hk hf hc hr ht ha (fun _ h => hy (List.mem_of_mem_take h))
-    have hshift := (circuitWires_subset_of_usesOnly (doublingShift_usesOnly a f acc)).trans
-      (List.cons_subset.mpr ⟨hf,ha⟩)
-    have hlast : circuitWires [.CX a f] ⊆ support := by
-      simp [circuitWires,gateWires,(List.cons_subset.mp ha).1,hf]
-    simp only [modularDoubleProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-    exact ⟨hshift,hcompare _,hadd _,hlast⟩
-
-theorem modularHalveProgram_support (n start : Nat) (acc dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (support : List Wire)
-    (hd : acc.length = dirty.length) (hk : bits.length = acc.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (ha : acc ⊆ support) (hy : dirty ⊆ support) :
-    straightWires (modularHalveProgram n start acc dirty bits p c r t f).2 ⊆ support := by
-  cases acc with
-  | nil => exact List.nil_subset _
-  | cons a acc =>
-    have hcompare cursor := (uncontrolledCompareProgram_support n cursor (a::acc) dirty p c r t f).trans
-      (show [c,r,t,f]++(a::acc)++dirty ⊆ support by
-        simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-        exact ⟨⟨⟨hc,hr,ht,hf⟩,(List.cons_subset.mp ha).1,(List.cons_subset.mp ha).2⟩,hy⟩)
-    have htake : (a::acc).length = (dirty.take acc.length).length+1 := by
-      simp only [List.length_take,List.length_cons] at hd ⊢; omega
-    have hadd cursor := gidneyProgram_support n cursor (a::acc) (dirty.take acc.length) bits f c r t
-      support htake hk hf hc hr ht ha (fun _ h => hy (List.mem_of_mem_take h))
-    have hshift := (circuitWires_subset_of_usesOnly (doublingShift_usesOnly a f acc).adjoint).trans
-      (List.cons_subset.mpr ⟨hf,ha⟩)
-    have hfirst : circuitWires [.CX a f] ⊆ support := by
-      simp [circuitWires,gateWires,(List.cons_subset.mp ha).1,hf]
-    simp only [modularHalveProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-    exact ⟨hfirst,hadd _,hcompare _,hshift⟩
 
 
 
-theorem compiledIf_support {n start : Nat} (b : Prop) [Decidable b]
-    (p q : (count : Nat) × Straight n start (start+count)) :
-    straightWires (if b then p else q).2 = if b then straightWires p.2 else straightWires q.2 := by
-  by_cases hb : b
-  · rw [if_pos hb,if_pos hb]
-  · rw [if_neg hb,if_neg hb]
+
+
 
 attribute [local irreducible] modularAddProgram modularSubProgram modularDoubleProgram modularHalveProgram
 
-theorem hornerProgram_support (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hqs : controls ⊆ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (hornerProgram n start controls input acc bits p c r t f).2 ⊆ support := by
-  induction controls generalizing start with
-  | nil => exact List.nil_subset _
-  | cons q qs ih =>
-    have hb cursor := ih cursor (fun _ h => hqs (List.mem_cons_of_mem _ h))
-    have hadd cursor := modularAddProgram_support n cursor input acc bits p q c r t f support hd hk hpos
-      (hqs List.mem_cons_self) hc hr ht hf hi ha
-    have hdbl cursor := modularDoubleProgram_support n cursor acc input bits p f r t c support hd.symm hk hf hr ht hc ha hi
-    rw [hornerProgram]
-    simp only [appendCompiled_support,compiledIf_support,List.append_subset]
-    refine ⟨hb _,?_⟩
-    split
-    · exact hadd _
-    · exact List.append_subset.mpr ⟨hdbl _,hadd _⟩
 
-theorem hornerInverseProgram_support (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hqs : controls ⊆ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (hornerInverseProgram n start controls input acc bits p c r t f).2 ⊆ support := by
-  induction controls generalizing start with
-  | nil => exact List.nil_subset _
-  | cons q qs ih =>
-    have hb cursor := ih cursor (fun _ h => hqs (List.mem_cons_of_mem _ h))
-    have hsub cursor := modularSubProgram_support n cursor input acc bits p q c r t f support hd hk hpos
-      (hqs List.mem_cons_self) hc hr ht hf hi ha
-    have hhalf cursor := modularHalveProgram_support n cursor acc input bits p f r t c support hd.symm hk hf hr ht hc ha hi
-    rw [hornerInverseProgram]
-    simp only [appendCompiled_support,compiledIf_support,List.append_subset]
-    refine ⟨hsub _,?_⟩
-    split
-    · exact List.nil_subset _
-    · exact List.append_subset.mpr ⟨hhalf _,hb _⟩
 
-theorem squareAddProgram_support (n start : Nat) (input acc : List Wire) (bits : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hq : q ∈ support) (hcopy : copied ∈ support) (hc : c ∈ support) (hr : r ∈ support)
-    (ht : t ∈ support) (hf : f ∈ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (squareAddProgram n start input acc bits p q copied c r t f).2 ⊆ support := by
-  have hb := modularAddProgram_support n start input acc bits p copied c r t f support hd hk hpos hcopy hc hr ht hf hi ha
-  have hx : circuitWires [.CX q copied] ⊆ support := by simp [circuitWires,gateWires,hq,hcopy]
-  simp only [squareAddProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hx,hb,hx⟩
 
-theorem squareSubProgram_support (n start : Nat) (input acc : List Wire) (bits : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hq : q ∈ support) (hcopy : copied ∈ support) (hc : c ∈ support) (hr : r ∈ support)
-    (ht : t ∈ support) (hf : f ∈ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (squareSubProgram n start input acc bits p q copied c r t f).2 ⊆ support := by
-  have hb := modularSubProgram_support n start input acc bits p copied c r t f support hd hk hpos hcopy hc hr ht hf hi ha
-  have hx : circuitWires [.CX q copied] ⊆ support := by simp [circuitWires,gateWires,hq,hcopy]
-  simp only [squareSubProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hx,hb,hx⟩
 
 attribute [local irreducible] squareAddProgram squareSubProgram
 
-theorem squareProgram_support (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (copied c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hcopy : copied ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hqs : controls ⊆ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (squareProgram n start controls input acc bits p copied c r t f).2 ⊆ support := by
-  induction controls generalizing start with
-  | nil => exact List.nil_subset _
-  | cons q qs ih =>
-    have hb cursor := ih cursor (fun _ h => hqs (List.mem_cons_of_mem _ h))
-    have hadd cursor := squareAddProgram_support n cursor input acc bits p q copied c r t f support hd hk hpos
-      (hqs List.mem_cons_self) hcopy hc hr ht hf hi ha
-    have hdbl cursor := modularDoubleProgram_support n cursor acc input bits p f r t c support hd.symm hk hf hr ht hc ha hi
-    rw [squareProgram]
-    simp only [appendCompiled_support,compiledIf_support,List.append_subset]
-    refine ⟨hb _,?_⟩
-    split
-    · exact hadd _
-    · exact List.append_subset.mpr ⟨hdbl _,hadd _⟩
 
-theorem squareInverseProgram_support (n start : Nat) (controls input acc : List Wire) (bits : List Bool)
-    (p : Nat) (copied c r t f : Wire) (support : List Wire)
-    (hd : input.length = acc.length) (hk : bits.length = acc.length) (hpos : 0 < acc.length)
-    (hcopy : copied ∈ support) (hc : c ∈ support) (hr : r ∈ support) (ht : t ∈ support) (hf : f ∈ support)
-    (hqs : controls ⊆ support) (hi : input ⊆ support) (ha : acc ⊆ support) :
-    straightWires (squareInverseProgram n start controls input acc bits p copied c r t f).2 ⊆ support := by
-  induction controls generalizing start with
-  | nil => exact List.nil_subset _
-  | cons q qs ih =>
-    have hb cursor := ih cursor (fun _ h => hqs (List.mem_cons_of_mem _ h))
-    have hsub cursor := squareSubProgram_support n cursor input acc bits p q copied c r t f support hd hk hpos
-      (hqs List.mem_cons_self) hcopy hc hr ht hf hi ha
-    have hhalf cursor := modularHalveProgram_support n cursor acc input bits p f r t c support hd.symm hk hf hr ht hc ha hi
-    rw [squareInverseProgram]
-    simp only [appendCompiled_support,compiledIf_support,List.append_subset]
-    refine ⟨hsub _,?_⟩
-    split
-    · exact List.nil_subset _
-    · exact List.append_subset.mpr ⟨hhalf _,hb _⟩
 
 
 
 attribute [local irreducible] squareProgram squareInverseProgram
 
-theorem squareSubtractProgram_support (n start : Nat) (x y acc : List Wire) (correction modulus : List Bool)
-    (p : Nat) (q copied c r t f : Wire) (support : List Wire)
-    (hx : x.length = acc.length) (hy : y.length = acc.length)
-    (hk : correction.length = acc.length) (hm : modulus.length = acc.length) (hpos : 0 < acc.length)
-    (hq : q ∈ support) (hcopy : copied ∈ support) (hc : c ∈ support) (hr : r ∈ support)
-    (ht : t ∈ support) (hf : f ∈ support)
-    (hsx : x ⊆ support) (hsy : y ⊆ support) (hsa : acc ⊆ support) :
-    straightWires (squareSubtractProgram n start x y acc correction modulus p q copied c r t f).2 ⊆ support := by
-  have hs cursor := squareProgram_support n cursor y y acc correction p copied c r t f support hy hk hpos hcopy hc hr ht hf hsy hsy hsa
-  have hu cursor := squareInverseProgram_support n cursor y y acc modulus p copied c r t f support hy hm hpos hcopy hc hr ht hf hsy hsy hsa
-  have hsub cursor := modularSubProgram_support n cursor acc x modulus p q copied f r c support hx.symm
-    (hm.trans hx.symm) (hx.symm ▸ hpos) hq hcopy hf hr hc hsa hsx
-  simp only [squareSubtractProgram,appendCompiled_support,List.append_subset]
-  exact ⟨hs _,hsub _,hu _⟩
-
-theorem pointSquareProgram_support_static (n start : Nat) :
-    straightWires (pointSquareProgram n start).2 ⊆ windowBaseSupport := by
-  apply squareSubtractProgram_support
-  all_goals try simp [secp256k1ReductionConstantBits,windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_range'_1,List.mem_cons,List.mem_append,List.mem_range] at hw ⊢
-  all_goals omega
 
 
-theorem multiplyWorkProgram_support_static (n start : Nat) :
-    straightWires (multiplyWorkProgram n start).2 ⊆ windowBaseSupport := by
-  apply hornerProgram_support
-  all_goals try simp [secp256k1ReductionConstantBits,windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_range'_1,List.mem_cons,List.mem_append,List.mem_range] at hw ⊢
-  all_goals omega
 
-theorem multiplyDataProgram_support_static (n start : Nat) :
-    straightWires (multiplyDataProgram n start).2 ⊆ windowBaseSupport := by
-  apply hornerProgram_support
-  all_goals try simp [secp256k1ReductionConstantBits,windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_range'_1,List.mem_cons,List.mem_append,List.mem_range] at hw ⊢
-  all_goals omega
 
-theorem unmultiplyDataProgram_support_static (n start : Nat) :
-    straightWires (unmultiplyDataProgram n start).2 ⊆ windowBaseSupport := by
-  apply hornerInverseProgram_support
-  all_goals try simp [windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_range'_1,List.mem_cons,List.mem_append,List.mem_range] at hw ⊢
-  all_goals omega
 
-theorem xNegateProgram_support_static (n start : Nat) :
-    straightWires (xNegateProgram n start).2 ⊆ windowBaseSupport := by
-  apply modularNegateProgram_support
-  all_goals try simp [windowBaseSupport]
-  all_goals intro w hw
-  all_goals simp only [List.mem_range'_1,List.mem_cons,List.mem_append,List.mem_range] at hw ⊢
-  all_goals omega
+
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -7181,109 +2164,11 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem coefficientFirstProgram_support (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire) (support : List Wire)
-    (hc : control ∈ support) (ha : r.accumulator k K ∈ support) (ht : r.targetAt target k label ∈ support)
-    (had : r.addendAt target k label ∈ support) (hcarry : r.carry k K ∈ support)
-    (hs : r.cellScratch k K ∈ support) :
-    straightWires (coefficientFirstProgram n start r k K mode target label control).2 ⊆ support := by
-  have hb := rippleFirstProgram_support n start mode _ _ _ _ _ support ha ht had hcarry hs
-  simp only [coefficientFirstProgram,appendCompiled_support,literalProgram_support,List.append_subset]
-  refine ⟨hb,?_⟩
-  simp [circuitWires,gateWires,hc,ha]
 
-theorem coefficientSecondProgram_support (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire) (support : List Wire)
-    (hc : control ∈ support) (ha : r.accumulator k K ∈ support) (ht : r.targetAt target k label ∈ support)
-    (had : r.addendAt target k label ∈ support) (hcarry : r.carry k K ∈ support)
-    (hs : r.cellScratch k K ∈ support) :
-    straightWires (coefficientSecondProgram n start r k K mode target label control).2 ⊆ support := by
-  have hb := rippleSecondProgram_support n start mode _ _ _ _ _ support ha ht had hcarry hs
-  simp only [coefficientSecondProgram,prependCompiled_support,List.append_subset]
-  refine ⟨?_,hb⟩
-  simp [circuitWires,gateWires,hc,ha]
 
-theorem coefficientProgram_support (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget) (support : List Wire)
-    (hc : r.control ∈ support) (ha : r.accumulator k K ∈ support)
-    (hcarry : r.carry k K ∈ support) (hs : r.cellScratch k K ∈ support)
-    (hindex : (coefficientPrefixTree r k K).indexWires ⊆ support)
-    (hpath : r.path k K ⊆ support)
-    (ht : ∀ l ∈ (coefficientPrefixTree r k K).labels, r.targetAt target k l ∈ support)
-    (had : ∀ l ∈ (coefficientPrefixTree r k K).labels, r.addendAt target k l ∈ support)
-    (hsgn : circuitWires (coefficientPrefixSignCircuit r k K signUpdate) ⊆ support) :
-    straightWires (coefficientProgram n start r k K mode signUpdate target).2 ⊆ support := by
-  have hfirst cursor := unaryProgram_support n .inc
-    (fun label control cursor => coefficientFirstProgram n cursor r k K mode target label control)
-    (coefficientPrefixTree r k K) r.control (r.path k K) cursor support
-    (fun l hl q cursor hq => coefficientFirstProgram_support n cursor r k K mode target l q support hq ha (ht l hl) (had l hl) hcarry hs)
-    hindex hc hpath
-  have hsecond cursor := unaryProgram_support n .dec
-    (fun label control cursor => coefficientSecondProgram n cursor r k K mode target label control)
-    (coefficientPrefixTree r k K) r.control (r.path k K) cursor support
-    (fun l hl q cursor hq => coefficientSecondProgram_support n cursor r k K mode target l q support hq ha (ht l hl) (had l hl) hcarry hs)
-    hindex hc hpath
-  have hx : circuitWires [.CX r.control (r.accumulator k K)] ⊆ support := by simp [circuitWires,gateWires,hc,ha]
-  simp only [coefficientProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hx,hfirst _,hsgn,hsecond _,hx⟩
 
-private theorem getD_support {xs support : List Wire} (i : Nat) (fallback : Wire)
-    (hxs : xs ⊆ support) (hf : fallback ∈ support) : xs.getD i fallback ∈ support := by
-  by_cases h : i < xs.length
-  · rw [List.getD_eq_getElem xs fallback h]
-    exact hxs (List.getElem_mem h)
-  · rw [List.getD_eq_default xs fallback (by omega)]
-    exact hf
 
-theorem coefficientProgram_support_layout (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget)
-    (hl : CoefficientPrefixLayout r k K) :
-    straightWires (coefficientProgram n start r k K mode signUpdate target).2 ⊆ r.allWires := by
-  have hscratch : r.scratch ⊆ r.allWires := by intro w hw; simp [CoefficientPrefixRegisters.allWires,hw]
-  have hsget (i : Nat) (hi : i < r.scratch.length) : r.scratch.getD i 0 ∈ r.allWires := by
-    rw [List.getD_eq_getElem r.scratch 0 hi]
-    exact hscratch (List.getElem_mem hi)
-  have hcarry : r.carry k K ∈ r.allWires := hsget _ (by rw [hl.scratch_length]; omega)
-  have hw1 : r.work1 ⊆ r.allWires := by intro w hw; simp [CoefficientPrefixRegisters.allWires,hw]
-  have hw2 : r.work2 ⊆ r.allWires := by intro w hw; simp [CoefficientPrefixRegisters.allWires,hw]
-  have hfirst1 : r.work1.getD 0 0 ∈ r.allWires := by
-    have hp : 0 < r.work1.length := by rw [hl.work1_length]; omega
-    rw [List.getD_eq_getElem r.work1 0 hp]
-    exact hw1 (List.getElem_mem hp)
-  have hfirst2 : r.work2.getD 0 0 ∈ r.allWires := by
-    have hp : 0 < r.work2.length := by rw [hl.work2_length]; omega
-    rw [List.getD_eq_getElem r.work2 0 hp]
-    exact hw2 (List.getElem_mem hp)
-  have hwork1 l : r.work1At k l ∈ r.allWires := getD_support _ _ hw1 hfirst1
-  have hwork2 l : r.work2At k l ∈ r.allWires := getD_support _ _ hw2 hfirst2
-  apply coefficientProgram_support
-  · simp [CoefficientPrefixRegisters.allWires]
-  · exact hsget _ (by rw [hl.scratch_length]; omega)
-  · exact hcarry
-  · exact hsget _ (by rw [hl.scratch_length]; omega)
-  · intro w hw
-    have hmem := quotientSwapTree_indexWires_mem_lengthQ (r.routing k K) hl.k_le_K
-      (by simpa [CoefficientPrefixRegisters.routing] using hl.index_width) w hw
-    have hb : w ∈ r.boundary := hmem
-    simp [CoefficientPrefixRegisters.allWires,hb]
-  · intro w hw
-    exact hscratch (List.mem_of_mem_take hw)
-  · intro l _
-    cases target
-    · exact hwork1 l
-    · exact hwork2 l
-  · intro l _
-    cases target
-    · exact hwork2 l
-    · exact hwork1 l
-  · have hsign : r.sign ∈ r.allWires := by simp [CoefficientPrefixRegisters.allWires]
-    cases signUpdate <;> simp [coefficientPrefixSignCircuit,circuitWires,gateWires,hcarry,hsign]
 
-theorem coefficientInverseProgram_support_layout (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget)
-    (hl : CoefficientPrefixLayout r k K) :
-    straightWires (coefficientInverseProgram n start r k K mode signUpdate target).2 ⊆ r.allWires := by
-  exact coefficientProgram_support_layout n start r k K mode.inverse signUpdate target hl
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -7299,57 +2184,10 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem phaseCoreGates_support (r : PhaseUpdateRegisters) :
-    circuitWires (phaseCoreGates r) ⊆ r.allWires := by
-  intro w hw
-  simp only [phaseCoreGates,circuitWires,List.flatMap_cons,List.flatMap_nil,gateWires,
-    List.mem_append,List.mem_cons,List.mem_nil_iff,or_false] at hw
-  simp only [PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch,
-    List.mem_append,List.mem_cons,List.mem_nil_iff,or_false]
-  tauto
 
-theorem phaseInverseCoreGates_support (r : PhaseUpdateRegisters) :
-    circuitWires (phaseInverseCoreGates r) ⊆ r.allWires := by
-  intro w hw
-  simp only [phaseInverseCoreGates,circuitWires,List.flatMap_cons,List.flatMap_nil,gateWires,
-    List.mem_append,List.mem_cons,List.mem_nil_iff,or_false] at hw
-  simp only [PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch,
-    List.mem_append,List.mem_cons,List.mem_nil_iff,or_false]
-  tauto
 
-theorem phaseSegments_support (n : Nat) (r : PhaseUpdateRegisters) (shift : Wire)
-    (core : Circuit) (hcore : circuitWires core ⊆ r.epochWires shift) :
-    ∀ seg ∈ phaseSegments n r shift core, ∀ start,
-      straightWires (seg start).2 ⊆ r.epochWires shift := by
-  have hq cursor := vchainProgram_support n cursor (r.withShiftEpoch shift).lengthQ
-    (r.withShiftEpoch shift).zeroQ (r.withShiftEpoch shift).equalityScratch (r.epochWires shift)
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,hw])
-    (by simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch])
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch,hw])
-  have hr cursor := vchainProgram_support n cursor (r.withShiftEpoch shift).lengthRPrime
-    (r.withShiftEpoch shift).zeroRPrime (r.withShiftEpoch shift).equalityScratch (r.epochWires shift)
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,hw])
-    (by simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch])
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch,hw])
-  have hs cursor := vchainProgram_support n cursor (r.withShiftEpoch shift).lengthS
-    (r.withShiftEpoch shift).zeroS (r.withShiftEpoch shift).equalityScratch (r.epochWires shift)
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,hw])
-    (by simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch])
-    (by intro w hw; simp [PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.allWires,PhaseUpdateRegisters.scratch,hw])
-  have hx : circuitWires [.X shift] ⊆ r.epochWires shift := by
-    simp [circuitWires,gateWires,PhaseUpdateRegisters.epochWires,PhaseUpdateRegisters.withShiftEpoch,PhaseUpdateRegisters.allWires]
-  intro seg hseg start
-  simp only [phaseSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  all_goals first | exact hq _ | exact hr _ | exact hs _ | simpa only [literalProgram_support] using hx | simpa only [literalProgram_support] using hcore
 
-theorem phaseProgram_support (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire) :
-    straightWires (phaseProgram n start r shift).2 ⊆ r.epochWires shift := by
-  exact sequenceProgram_support n _ _ (phaseSegments_support n r shift _ (phaseCoreGates_support _)) start
 
-theorem phaseInverseProgram_support (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire) :
-    straightWires (phaseInverseProgram n start r shift).2 ⊆ r.epochWires shift := by
-  exact sequenceProgram_support n _ _ (phaseSegments_support n r shift _ (phaseInverseCoreGates_support _)) start
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -7364,300 +2202,31 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
-private theorem list_getD_mem
-    (list : List α) (index : Nat) (fallback : α)
-    (hindex : index < list.length) :
-    list.getD index fallback ∈ list := by
-  rw [List.getD_eq_getElem list fallback hindex]
-  exact List.getElem_mem hindex
-
-
-private theorem intervalTopRelative_lt_laneCount
-    (k K : Nat) (hkK : k ≤ K) :
-    intervalTopRelative k K < intervalLaneCount k K := by
-  simp only [intervalTopRelative, intervalLaneCount]
-  omega
-
-
-private theorem intervalTargetAt_mem_allWires
-    (registers : IntervalRegisters) (k K label : Nat)
-    (target : IntervalTarget) (hlayout : IntervalLayout registers k K target)
-    (hlabel : label < intervalLaneCount k K) :
-    registers.targetAt target label ∈ registers.allWires := by
-  cases target with
-  | work1 =>
-      have hbound : label < registers.work1.length := by
-        rw [hlayout.work1_length]
-        exact hlabel
-      have hmem := list_getD_mem registers.work1 label 0 hbound
-      change registers.work1.getD label 0 ∈ registers.allWires
-      rw [IntervalRegisters.allWires]
-      exact List.mem_append_right _ (List.mem_append_left _ hmem)
-  | work2 =>
-      have hbound : label < registers.work2.length := by
-        rw [hlayout.work2_length]
-        exact hlabel
-      have hmem := list_getD_mem registers.work2 label 0 hbound
-      change registers.work2.getD label 0 ∈ registers.allWires
-      rw [IntervalRegisters.allWires]
-      exact List.mem_append_right _
-        (List.mem_append_right _ (List.mem_append_left _ hmem))
-
-
-private theorem intervalAddendAt_mem_allWires
-    (registers : IntervalRegisters) (k K label : Nat)
-    (target : IntervalTarget) (hlayout : IntervalLayout registers k K target)
-    (hlabel : label < intervalLaneCount k K) :
-    registers.addendAt target label ∈ registers.allWires := by
-  cases target with
-  | work1 =>
-      have hbound : label < registers.work2.length := by
-        rw [hlayout.work2_length]
-        exact hlabel
-      have hmem := list_getD_mem registers.work2 label 0 hbound
-      change registers.work2.getD label 0 ∈ registers.allWires
-      rw [IntervalRegisters.allWires]
-      exact List.mem_append_right _
-        (List.mem_append_right _ (List.mem_append_left _ hmem))
-  | work2 =>
-      have hbound : label < registers.work1.length := by
-        rw [hlayout.work1_length]
-        exact hlabel
-      have hmem := list_getD_mem registers.work1 label 0 hbound
-      change registers.work1.getD label 0 ∈ registers.allWires
-      rw [IntervalRegisters.allWires]
-      exact List.mem_append_right _ (List.mem_append_left _ hmem)
-
-
-private theorem intervalScratch_mem_allWires
-    (registers : IntervalRegisters) {wire : Wire}
-    (hwire : wire ∈ registers.scratch) :
-    wire ∈ registers.allWires := by
-  rw [IntervalRegisters.allWires]
-  exact List.mem_append_right _ (List.mem_append_right _
-    (List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_right _ hwire)))))
-
-
-private theorem intervalRightTop_mem_allWires
-    (registers : IntervalRegisters) (k K : Nat) (target : IntervalTarget)
-    (hlayout : IntervalLayout registers k K target) :
-    registers.rightTop k K ∈ registers.allWires := by
-  by_cases hspecial : intervalHasTopSpecial k K = true
-  · have hmem := list_getD_mem registers.lengthS (intervalTopBit k K) 0
-      (hlayout.right_top_capacity hspecial)
-    rw [IntervalRegisters.rightTop, if_pos hspecial, IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_right _
-        (List.mem_append_right _ (List.mem_append_left _ hmem)))))
-  · have hbound : 0 < registers.lengthT.length := by
-      have := hlayout.lengthT_two_le
-      omega
-    have hmem := list_getD_mem registers.lengthT 0 0 hbound
-    rw [IntervalRegisters.rightTop, if_neg hspecial, IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_left _ hmem)))
-
-
-private theorem intervalLeftTop_mem_allWires
-    (registers : IntervalRegisters) (k K : Nat) (target : IntervalTarget)
-    (hlayout : IntervalLayout registers k K target) :
-    registers.leftTop k K ∈ registers.allWires := by
-  by_cases hspecial : intervalHasTopSpecial k K = true
-  · have hmem := list_getD_mem registers.lengthQ (intervalTopBit k K) 0
-      (hlayout.left_top_capacity hspecial)
-    rw [IntervalRegisters.leftTop, if_pos hspecial, IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_right _
-        (List.mem_append_left _ hmem))))
-  · have hbound : 1 < registers.lengthT.length := by
-      have := hlayout.lengthT_two_le
-      omega
-    have hmem := list_getD_mem registers.lengthT 1 0 hbound
-    rw [IntervalRegisters.leftTop, if_neg hspecial, IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_left _ hmem)))
-
-
-private theorem intervalEndpointSupport_mem_allWires
-    (registers : IntervalRegisters) (k K : Nat) (target : IntervalTarget)
-    (hlayout : IntervalLayout registers k K target) :
-    ∀ wire,
-      wire ∈ intervalEndpointSupport registers.lengthT registers.lengthQ
-          registers.lengthS registers.endpointScratch (registers.carry k K) →
-        wire ∈ registers.allWires := by
-  intro wire hwire
-  simp only [intervalEndpointSupport, List.mem_append, List.mem_singleton] at hwire
-  rcases hwire with ((((hscratch | hcarry) | ht) | hq) | hs)
-  · exact intervalScratch_mem_allWires registers
-      (List.mem_of_mem_take hscratch)
-  · subst wire
-    exact intervalScratch_mem_allWires registers
-      (intervalCarry_mem_scratch registers k K target hlayout)
-  · simp [IntervalRegisters.allWires, ht]
-  · simp [IntervalRegisters.allWires, hq]
-  · simp [IntervalRegisters.allWires, hs]
-
-
-private theorem intervalDecoder_mem_allWires
-    (registers : IntervalRegisters) (k K : Nat) (target : IntervalTarget)
-    (hlayout : IntervalLayout registers k K target) :
-    ∀ wire,
-      wire ∈ (intervalTree registers k K).decoderWires registers.control
-          registers.control (registers.rightPaths k K) (registers.leftPaths k K) →
-        wire ∈ registers.allWires := by
-  intro wire hwire
-  simp only [DualUnaryActionTree.decoderWires, List.mem_append,
-    List.mem_dedup, List.mem_cons, List.not_mem_nil, or_false] at hwire
-  rcases hwire with hcontrol | hindexA | hindexB | hrightPath | hleftPath
-  · rcases hcontrol with rfl | rfl <;> simp [IntervalRegisters.allWires]
-  · obtain ⟨bit, hbit, rfl⟩ := DualUnaryActionTree.build_indexAWires
-      registers.rightIndex registers.leftIndex
-      (DualUnaryActionTree.sourceWidth (intervalMainLabels k K).toFinset)
-      (intervalMainLabels k K).toFinset (intervalTree registers k K) (by
-        simpa [DualUnaryActionTree.buildSourceFromList,
-          DualUnaryActionTree.buildSource] using intervalTree_built registers k K)
-      (by simpa using hindexA)
-    have hbound : bit < registers.lengthS.length :=
-      lt_of_lt_of_le hbit hlayout.right_index_capacity
-    have hmem := list_getD_mem registers.lengthS bit 0 hbound
-    change registers.lengthS.getD bit 0 ∈ registers.allWires
-    rw [IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_right _
-        (List.mem_append_right _ (List.mem_append_left _ hmem)))))
-  · obtain ⟨bit, hbit, rfl⟩ := DualUnaryActionTree.build_indexBWires
-      registers.rightIndex registers.leftIndex
-      (DualUnaryActionTree.sourceWidth (intervalMainLabels k K).toFinset)
-      (intervalMainLabels k K).toFinset (intervalTree registers k K) (by
-        simpa [DualUnaryActionTree.buildSourceFromList,
-          DualUnaryActionTree.buildSource] using intervalTree_built registers k K)
-      (by simpa using hindexB)
-    have hbound : bit < registers.lengthQ.length :=
-      lt_of_lt_of_le hbit hlayout.left_index_capacity
-    have hmem := list_getD_mem registers.lengthQ bit 0 hbound
-    change registers.lengthQ.getD bit 0 ∈ registers.allWires
-    rw [IntervalRegisters.allWires]
-    exact List.mem_append_right _ (List.mem_append_right _
-      (List.mem_append_right _ (List.mem_append_right _
-        (List.mem_append_left _ hmem))))
-  · have hscratch : wire ∈ registers.scratch :=
-      List.mem_of_mem_take hrightPath
-    simp [IntervalRegisters.allWires, hscratch]
-  · have hscratch : wire ∈ registers.scratch :=
-      List.mem_of_mem_drop (List.mem_of_mem_take hleftPath)
-    simp [IntervalRegisters.allWires, hscratch]
 
 
 
-theorem intervalTopFirstProgram_support (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) (hl : IntervalLayout r k K target) :
-    straightWires (intervalTopFirstProgram n start r k K mode target).2 ⊆ r.allWires := by
-  unfold intervalTopFirstProgram
-  rw [compiledIf_support]
-  split
-  · apply topFirstProgram_support
-    · intro w hw; simp [IntervalRegisters.allWires,hw]
-    · intro w hw; simp [IntervalRegisters.allWires,hw]
-    · exact intervalScratch_mem_allWires r (intervalAccumulator_mem_scratch r k K target hl)
-    · exact intervalTargetAt_mem_allWires r k K _ target hl (intervalTopRelative_lt_laneCount k K hl.k_le_K)
-    · exact intervalAddendAt_mem_allWires r k K _ target hl (intervalTopRelative_lt_laneCount k K hl.k_le_K)
-    · exact intervalScratch_mem_allWires r (intervalCarry_mem_scratch r k K target hl)
-    · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-    · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-    · intro w hw; exact intervalScratch_mem_allWires r (List.mem_of_mem_take hw)
-    · simp [IntervalRegisters.allWires]
-    · simp [IntervalRegisters.allWires]
-  · exact List.nil_subset _
-
-theorem intervalTopSecondProgram_support (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) (hl : IntervalLayout r k K target) :
-    straightWires (intervalTopSecondProgram n start r k K mode target).2 ⊆ r.allWires := by
-  unfold intervalTopSecondProgram
-  rw [compiledIf_support]
-  split
-  · apply topSecondProgram_support
-    · intro w hw; simp [IntervalRegisters.allWires,hw]
-    · intro w hw; simp [IntervalRegisters.allWires,hw]
-    · exact intervalScratch_mem_allWires r (intervalAccumulator_mem_scratch r k K target hl)
-    · exact intervalTargetAt_mem_allWires r k K _ target hl (intervalTopRelative_lt_laneCount k K hl.k_le_K)
-    · exact intervalAddendAt_mem_allWires r k K _ target hl (intervalTopRelative_lt_laneCount k K hl.k_le_K)
-    · exact intervalScratch_mem_allWires r (intervalCarry_mem_scratch r k K target hl)
-    · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-    · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-    · intro w hw; exact intervalScratch_mem_allWires r (List.mem_of_mem_take hw)
-    · simp [IntervalRegisters.allWires]
-    · simp [IntervalRegisters.allWires]
-  · exact List.nil_subset _
-
-theorem intervalTraversalFirstProgram_support (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) (hl : IntervalLayout r k K target) :
-    straightWires (traversalFirstProgram n start mode (intervalHasTopSpecial k K)
-      (r.rightTop k K) (r.leftTop k K) (r.accumulator k K) (r.carry k K)
-      (r.cellScratch k K) (r.targetAt target) (r.addendAt target) (intervalTree r k K)
-      r.control r.control (r.rightPaths k K) (r.leftPaths k K)).2 ⊆ r.allWires := by
-  have hd := intervalDecoder_mem_allWires r k K target hl
-  apply traversalFirstProgram_support
-  · exact intervalRightTop_mem_allWires r k K target hl
-  · exact intervalLeftTop_mem_allWires r k K target hl
-  · exact intervalScratch_mem_allWires r (intervalAccumulator_mem_scratch r k K target hl)
-  · exact intervalScratch_mem_allWires r (intervalCarry_mem_scratch r k K target hl)
-  · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-  · intro l hlab; exact intervalTargetAt_mem_allWires r k K l target hl (intervalTree_label_lt_laneCount r k K l hlab)
-  · intro l hlab; exact intervalAddendAt_mem_allWires r k K l target hl (intervalTree_label_lt_laneCount r k K l hlab)
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · simp [IntervalRegisters.allWires]
-  · simp [IntervalRegisters.allWires]
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-
-theorem intervalTraversalSecondProgram_support (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget) (hl : IntervalLayout r k K target) :
-    straightWires (traversalSecondProgram n start mode (intervalHasTopSpecial k K)
-      (r.rightTop k K) (r.leftTop k K) (r.accumulator k K) (r.carry k K)
-      (r.cellScratch k K) (r.targetAt target) (r.addendAt target) (intervalTree r k K)
-      r.control r.control (r.rightPaths k K) (r.leftPaths k K)).2 ⊆ r.allWires := by
-  have hd := intervalDecoder_mem_allWires r k K target hl
-  apply traversalSecondProgram_support
-  · exact intervalRightTop_mem_allWires r k K target hl
-  · exact intervalLeftTop_mem_allWires r k K target hl
-  · exact intervalScratch_mem_allWires r (intervalAccumulator_mem_scratch r k K target hl)
-  · exact intervalScratch_mem_allWires r (intervalCarry_mem_scratch r k K target hl)
-  · exact intervalScratch_mem_allWires r (intervalCellScratch_mem_scratch r k K target hl)
-  · intro l hlab; exact intervalTargetAt_mem_allWires r k K l target hl (intervalTree_label_lt_laneCount r k K l hlab)
-  · intro l hlab; exact intervalAddendAt_mem_allWires r k K l target hl (intervalTree_label_lt_laneCount r k K l hlab)
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · simp [IntervalRegisters.allWires]
-  · simp [IntervalRegisters.allWires]
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
-  · intro w hw; exact hd w (by simp [DualUnaryActionTree.decoderWires,hw])
 
 
-theorem intervalProgram_support_layout (n start : Nat) (r : IntervalRegisters) (width k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : IntervalTarget)
-    (hl : IntervalLayout r k K target) :
-    straightWires (intervalProgram n start r width k K mode signUpdate target).2 ⊆ r.allWires := by
-  have he := intervalEndpointSupport_mem_allWires r k K target hl
-  have hprep := (circuitWires_subset_of_usesOnly (prepareIntervalEndpoints_usesOnly r.lengthT r.lengthQ r.lengthS r.endpointScratch (r.carry k K) width k)).trans (fun _ h => he _ h)
-  have hrest := (circuitWires_subset_of_usesOnly (restoreIntervalEndpoints_usesOnly r.lengthT r.lengthQ r.lengthS r.endpointScratch (r.carry k K) width k)).trans (fun _ h => he _ h)
-  have ht1 cursor := intervalTopFirstProgram_support n cursor r k K mode target hl
-  have ht2 cursor := intervalTopSecondProgram_support n cursor r k K mode target hl
-  have hp1 cursor := intervalTraversalFirstProgram_support n cursor r k K mode target hl
-  have hp2 cursor := intervalTraversalSecondProgram_support n cursor r k K mode target hl
-  have hcarry := intervalScratch_mem_allWires r (intervalCarry_mem_scratch r k K target hl)
-  have hsign : r.sign ∈ r.allWires := by simp [IntervalRegisters.allWires]
-  have hsgn : circuitWires (intervalSignUpdate r k K signUpdate) ⊆ r.allWires := by
-    cases signUpdate <;> simp [intervalSignUpdate,circuitWires,gateWires,hcarry,hsign]
-  simp only [intervalProgram,prependCompiled_support,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨hprep,ht1 _,hp1 _,hsgn,hp2 _,ht2 _,hrest⟩
 
-theorem intervalInverseProgram_support_layout (n start : Nat) (r : IntervalRegisters) (width k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : IntervalTarget)
-    (hl : IntervalLayout r k K target) :
-    straightWires (intervalInverseProgram n start r width k K mode signUpdate target).2 ⊆ r.allWires := by
-  exact intervalProgram_support_layout n start r width k K mode.inverse signUpdate target hl
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -7673,235 +2242,23 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge
 
-theorem zeroCellProgram_support (n start : Nat) (base : Bool) (r bit guard target temporary : Wire)
-    (support : List Wire) (hr : r ∈ support) (hb : bit ∈ support)
-    (hg : guard ∈ support) (ht : target ∈ support) (hm : temporary ∈ support) :
-    straightWires (zeroCellProgram n start base r bit guard target temporary).2 ⊆ support := by
-  simp only [zeroCellProgram,prependCompiled_support,List.append_subset]
-  constructor
-  · cases base <;> simp [measuredZeroPrefix,circuitWires,gateWires,hr,hb,hg,ht,hm]
-  · exact andEraseProgram_support n start r bit temporary support hr hb hm
 
 attribute [local irreducible] zeroCellProgram
 
-theorem upperForwardLeafProgram_support (n start k K : Nat) (control temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) (support : List Wire)
-    (hr : r ∈ support) (ht : temporary ∈ support)
-    (hc : control ∈ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (upperForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2 ⊆ support := by
-  unfold upperForwardLeafProgram
-  rw [compiledIf_support]
-  split
-  · rw [compiledIf_support]
-    split <;> exact zeroCellProgram_support _ _ _ _ _ _ _ _ support hr (hb _) (by first | exact hc | exact hd _) (hd _) ht
-  · simp [straightWires]
-
-theorem upperReverseLeafProgram_support (n start k K : Nat) (temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) (support : List Wire)
-    (hr : r ∈ support) (ht : temporary ∈ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (upperReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2 ⊆ support := by
-  unfold upperReverseLeafProgram
-  rw [compiledIf_support]
-  split
-  · exact zeroCellProgram_support _ _ _ _ _ _ _ _ support hr (hb _) (hd _) (hd _) ht
-  · simp [straightWires]
-
-theorem lowerForwardLeafProgram_support (n start k K : Nat) (control temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) (support : List Wire)
-    (hr : r ∈ support) (ht : temporary ∈ support)
-    (hc : control ∈ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (lowerForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2 ⊆ support := by
-  unfold lowerForwardLeafProgram
-  rw [compiledIf_support]
-  split
-  · rw [compiledIf_support]
-    split <;> exact zeroCellProgram_support _ _ _ _ _ _ _ _ support hr (hb _) (by first | exact hc | exact hd _) (hd _) ht
-  · simp [straightWires]
-
-theorem lowerReverseLeafProgram_support (n start k K : Nat) (temporary : Wire)
-    (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire) (support : List Wire)
-    (hr : r ∈ support) (ht : temporary ∈ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (lowerReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2 ⊆ support := by
-  unfold lowerReverseLeafProgram
-  rw [compiledIf_support]
-  split
-  · exact zeroCellProgram_support _ _ _ _ _ _ _ _ support hr (hb _) (hd _) (hd _) ht
-  · simp [straightWires]
-
-theorem rangeLeafProgram_support (n : Nat) (after : Bool) (r : Wire)
-    (leaf : Nat → Wire → FixedSegment n) (label : Nat) (dynamic : Wire) (start : Nat)
-    (support : List Wire) (hr : r ∈ support) (hd : dynamic ∈ support)
-    (hl : straightWires (leaf label r start).2 ⊆ support) :
-    straightWires (rangeLeafProgram n after r leaf label dynamic start).2 ⊆ support := by
-  unfold rangeLeafProgram
-  rw [compiledIf_support]
-  cases after <;> simp only [Bool.false_eq_true,ite_false,ite_true,prependCompiled_support,appendCompiled_support,
-    literalProgram_support,List.append_subset]
-  · exact ⟨by simp [circuitWires,gateWires,hr,hd],hl⟩
-  · exact ⟨hl,by simp [circuitWires,gateWires,hr,hd]⟩
-
-theorem rangeScanProgram_support (n : Nat) (after : Bool) (order : UnaryOrder)
-    (tree : UnaryActionTree) (control r : Wire) (path : List Wire)
-    (leaf : Nat → Wire → FixedSegment n) (start : Nat) (support : List Wire)
-    (hl : ∀ label ∈ tree.labels, ∀ cursor,
-      straightWires (leaf label r cursor).2 ⊆ support)
-    (hi : tree.indexWires ⊆ support) (hc : control ∈ support)
-    (hr : r ∈ support) (hp : path ⊆ support) :
-    straightWires (rangeScanProgram n after order tree control r path leaf start).2 ⊆ support := by
-  have hu (a : Bool) := unaryProgram_support n order (rangeLeafProgram n a r leaf)
-    tree control path start support
-    (fun label hlabel dynamic cursor hd => rangeLeafProgram_support n a r leaf label dynamic cursor support hr hd (hl label hlabel cursor)) hi hc hp
-  unfold rangeScanProgram
-  rw [compiledIf_support]
-  cases after <;> simp only [Bool.false_eq_true,ite_false,ite_true,prependCompiled_support,appendCompiled_support,
-    literalProgram_support,List.append_subset]
-  · exact ⟨hu false,by simp [circuitWires,gateWires,hc,hr]⟩
-  · exact ⟨by simp [circuitWires,gateWires,hc,hr],hu true⟩
 
 
-theorem upperMapProgram_support (n k K : Nat) (tree : UnaryActionTree)
-    (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (start : Nat)
-    (support : List Wire) (hi : tree.indexWires ⊆ support) (hc : control ∈ support)
-    (hr : r ∈ support) (ht : t ∈ support) (hp : path ⊆ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (upperMapProgram n k K tree control r t path bitAt dirtyAt start).2 ⊆ support := by
-  unfold upperMapProgram
-  rw [appendCompiled_support,List.append_subset]
-  constructor
-  · apply rangeScanProgram_support _ _ _ _ _ _ _ _ _ support
-    · intro label _ cursor
-      exact upperForwardLeafProgram_support n cursor k K control t bitAt dirtyAt label r support hr ht hc hb hd
-    · exact hi
-    · exact hc
-    · exact hr
-    · exact hp
-  · apply rangeScanProgram_support _ _ _ _ _ _ _ _ _ support
-    · intro label _ cursor
-      exact upperReverseLeafProgram_support n cursor k K t bitAt dirtyAt label r support hr ht hb hd
-    · exact hi
-    · exact hc
-    · exact hr
-    · exact hp
-
-theorem lowerMapProgram_support (n k K : Nat) (tree : UnaryActionTree)
-    (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (start : Nat)
-    (support : List Wire) (hi : tree.indexWires ⊆ support) (hc : control ∈ support)
-    (hr : r ∈ support) (ht : t ∈ support) (hp : path ⊆ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support) :
-    straightWires (lowerMapProgram n k K tree control r t path bitAt dirtyAt start).2 ⊆ support := by
-  unfold lowerMapProgram
-  rw [appendCompiled_support,List.append_subset]
-  constructor
-  · apply rangeScanProgram_support _ _ _ _ _ _ _ _ _ support
-    · intro label _ cursor
-      exact lowerForwardLeafProgram_support n cursor k K control t bitAt dirtyAt label r support hr ht hc hb hd
-    · exact hi
-    · exact hc
-    · exact hr
-    · exact hp
-  · apply rangeScanProgram_support _ _ _ _ _ _ _ _ _ support
-    · intro label _ cursor
-      exact lowerReverseLeafProgram_support n cursor k K t bitAt dirtyAt label r support hr ht hb hd
-    · exact hi
-    · exact hc
-    · exact hr
-    · exact hp
 
 
-theorem upperWriterProgram_support (n k K : Nat) (tree : UnaryActionTree)
-    (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat)
-    (support : List Wire) (hi : tree.indexWires ⊆ support) (hc : control ∈ support)
-    (hr : r ∈ support) (ht : t ∈ support) (hp : path ⊆ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support)
-    (hx : targets ⊆ support) :
-    straightWires (upperWriterProgram n k K tree control r t path bitAt dirtyAt targets start).2 ⊆ support := by
-  have hseed := circuitWires_subset_of_usesOnly ((controlledXorConstant_usesOnly control targets (truthMinusOneValue targets.length K)).mono
-    (by
-      intro wire hw
-      rcases List.mem_cons.mp hw with rfl | hw
-      · exact hc
-      · exact hx hw))
-  have hwrites : circuitWires (highestPositionDirtyWrites k K targets dirtyAt) ⊆ support := by
-    unfold highestPositionDirtyWrites
-    apply circuitWires_subset_of_usesOnly
-    apply (dirtyConstantWrites_usesOnly targets dirtyAt _ _).mono
-    intro wire hw
-    simp only [dirtyConstantWritesSupport,List.mem_append,List.mem_map] at hw
-    rcases hw with hw | ⟨i,_,rfl⟩
-    · exact hx hw
-    · exact hd i
-  have hm cursor := upperMapProgram_support n k K tree control r t path bitAt dirtyAt cursor support hi hc hr ht hp hb hd
-  unfold upperWriterProgram
-  simp only [prependCompiled_support,appendCompiled_support,circuitWires,List.flatMap_append,List.append_subset] at hseed hwrites ⊢
-  exact ⟨⟨hseed,hwrites⟩,hm _,hwrites,hm _⟩
-
-theorem lowerWriterProgram_support (n width k K : Nat) (tree : UnaryActionTree)
-    (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat)
-    (support : List Wire) (hi : tree.indexWires ⊆ support) (hc : control ∈ support)
-    (hr : r ∈ support) (ht : t ∈ support) (hp : path ⊆ support)
-    (hb : ∀ i, bitAt i ∈ support) (hd : ∀ i, dirtyAt i ∈ support)
-    (hx : targets ⊆ support) :
-    straightWires (lowerWriterProgram n width k K tree control r t path bitAt dirtyAt targets start).2 ⊆ support := by
-  have hseed := circuitWires_subset_of_usesOnly ((controlledXorConstant_usesOnly control targets (rightLengthValue width targets.length k)).mono
-    (by
-      intro wire hw
-      rcases List.mem_cons.mp hw with rfl | hw
-      · exact hc
-      · exact hx hw))
-  have hwrites : circuitWires (rightLengthDirtyWrites width k K targets dirtyAt) ⊆ support := by
-    unfold rightLengthDirtyWrites
-    apply circuitWires_subset_of_usesOnly
-    apply (dirtyConstantWrites_usesOnly targets dirtyAt _ _).mono
-    intro wire hw
-    simp only [dirtyConstantWritesSupport,List.mem_append,List.mem_map] at hw
-    rcases hw with hw | ⟨i,_,rfl⟩
-    · exact hx hw
-    · exact hd i
-  have hm cursor := lowerMapProgram_support n k K tree control r t path bitAt dirtyAt cursor support hi hc hr ht hp hb hd
-  unfold lowerWriterProgram
-  simp only [prependCompiled_support,appendCompiled_support,circuitWires,List.flatMap_append,List.append_subset] at hseed hwrites ⊢
-  exact ⟨⟨hseed,hwrites⟩,hm _,hwrites,hm _⟩
 
 
-theorem ltUpdateProgram_support (n width k K : Nat) (tree : UnaryActionTree)
-    (control r t carry : Wire) (path : List Wire) (work1At work2At : Nat → Wire)
-    (lengthT lengthRP constants : List Wire) (start : Nat) (support : List Wire)
-    (hi : tree.indexWires ⊆ support) (hc : control ∈ support) (hr : r ∈ support)
-    (ht : t ∈ support) (hcarry : carry ∈ support) (hp : path ⊆ support)
-    (h1 : ∀ i, work1At i ∈ support) (h2 : ∀ i, work2At i ∈ support)
-    (hx : lengthT ⊆ support) (hy : lengthRP ⊆ support) (hz : constants ⊆ support) :
-    straightWires (ltUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2 ⊆ support := by
-  have hs : constants ++ lengthRP ++ [carry] ⊆ support := by
-    simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-    exact ⟨⟨hz,hy⟩,hcarry⟩
-  have ha := (circuitWires_subset_of_usesOnly (constMinus_usesOnly lengthRP constants carry (width+2))).trans hs
-  have hb := (circuitWires_subset_of_usesOnly (constMinus_usesOnly lengthRP constants carry (width+2))).trans hs
-  unfold ltUpdateProgram
-  simp only [surroundCompiled_support,appendCompiled_support,List.append_subset]
-  refine ⟨⟨ha,?_,?_⟩,hb⟩
-  all_goals apply upperWriterProgram_support <;> assumption
 
-theorem lrpUpdateProgram_support (n width k K : Nat) (tree : UnaryActionTree)
-    (control r t carry : Wire) (path : List Wire) (work1At work2At : Nat → Wire)
-    (lengthT lengthRP constants : List Wire) (start : Nat) (support : List Wire)
-    (hi : tree.indexWires ⊆ support) (hc : control ∈ support) (hr : r ∈ support)
-    (ht : t ∈ support) (hcarry : carry ∈ support) (hp : path ⊆ support)
-    (h1 : ∀ i, work1At i ∈ support) (h2 : ∀ i, work2At i ∈ support)
-    (hx : lengthT ⊆ support) (hy : lengthRP ⊆ support) (hz : constants ⊆ support) :
-    straightWires (lrpUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2 ⊆ support := by
-  have hs : constants ++ lengthT ++ [carry] ⊆ support := by
-    simp only [List.append_subset,List.cons_subset,List.nil_subset,and_true]
-    exact ⟨⟨hz,hx⟩,hcarry⟩
-  have ha := (circuitWires_subset_of_usesOnly (addConstant_usesOnly lengthT constants carry 3)).trans hs
-  have hb := (circuitWires_subset_of_usesOnly (subConstant_usesOnly lengthT constants carry 3)).trans hs
-  unfold lrpUpdateProgram
-  simp only [surroundCompiled_support,appendCompiled_support,List.append_subset]
-  refine ⟨⟨ha,?_,?_⟩,hb⟩
-  all_goals apply lowerWriterProgram_support <;> assumption
+
+
+
+
+
+
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -7916,155 +2273,25 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
-private theorem support_to_580 (support : List Wire)
-    (h : support.all (fun w => decide (w < 580)) = true) :
-    ∀ w ∈ support, w ∈ List.range 580 := by
-  intro w hw
-  exact List.mem_range.mpr (of_decide_eq_true ((List.all_eq_true.mp h) w hw))
 
 
-private theorem range580_of_closed (ws : List Wire) (h : ws.all (fun w => decide (w < 580)) = true)
-    (w : Wire) (hw : w ∈ ws) : w ∈ List.range 580 := support_to_580 ws h w hw
 
 
-private theorem window_mem {work : List Wire} {window : ActiveWindow} {w : Wire}
-    (hw : w ∈ IndexedStepRegisters.windowSlice work window) : w ∈ work :=
-  List.mem_of_mem_drop (List.mem_of_mem_take hw)
 
 
-private theorem production_remainder_support (window : ActiveWindow) :
-    ∀ w ∈ (indexedStepProductionRegisters.remainder window).allWires, w ∈ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  intro w hw
-  change w ∈ [r.control,r.sign] ++
-    (IndexedStepRegisters.windowSlice r.work1 window ++ (IndexedStepRegisters.windowSlice r.work2 window ++
-    (r.lengthT ++ (r.lengthQ ++ (r.lengthS ++
-    (r.shiftEpoch :: (r.sourceScratch ++ r.remainderRepairScratch)).take (r.remainderScratchSize window)))))) at hw
-  simp only [List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hw
-  rcases hw with (hw | hw) | hw | hw | hw | hw | hw | hw
-  · subst w; exact List.mem_range.mpr (show (558 : Nat) < 580 by decide)
-  · subst w; exact List.mem_range.mpr (show (3 : Nat) < 580 by decide)
-  · exact range580_of_closed r.work1 (by decide +kernel) w (window_mem hw)
-  · exact range580_of_closed r.work2 (by decide +kernel) w (window_mem hw)
-  · exact range580_of_closed r.lengthT (by decide +kernel) w hw
-  · exact range580_of_closed r.lengthQ (by decide +kernel) w hw
-  · exact range580_of_closed r.lengthS (by decide +kernel) w hw
-  · exact range580_of_closed (r.shiftEpoch :: (r.sourceScratch ++ r.remainderRepairScratch))
-      (by decide +kernel) w (List.mem_of_mem_take hw)
 
 
-private theorem gate_support_580 (g : Gate)
-    (h : (gateWires g).all (fun w => decide (w < 580)) = true) :
-    PaperCircuitUsesOnly (List.range 580) ([g] : Circuit) := by
-  intro g' hg
-  simp only [List.mem_singleton] at hg
-  subst g'
-  exact support_to_580 _ h
 
 
-private theorem production_coefficient_support (window : ActiveWindow) :
-    ∀ w ∈ (indexedStepProductionRegisters.coefficient window).allWires, w ∈ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  intro w hw
-  change w ∈ [r.control,r.sign] ++
-    (IndexedStepRegisters.windowSlice r.work1 window ++ (IndexedStepRegisters.windowSlice r.work2 window ++
-    (r.lengthT ++ r.blockScratch.take (max (quotientSwapUnaryDepth window.start window.stop) r.lengthT.length+3)))) at hw
-  simp only [List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hw
-  rcases hw with (hw | hw) | hw | hw | hw | hw
-  · subst w; exact List.mem_range.mpr (show (558 : Nat) < 580 by decide)
-  · subst w; exact List.mem_range.mpr (show (3 : Nat) < 580 by decide)
-  · exact range580_of_closed r.work1 (by decide +kernel) w (window_mem hw)
-  · exact range580_of_closed r.work2 (by decide +kernel) w (window_mem hw)
-  · exact range580_of_closed r.lengthT (by decide +kernel) w hw
-  · exact range580_of_closed r.blockScratch (by decide +kernel) w (List.mem_of_mem_take hw)
 
 
 attribute [local irreducible] intervalProgram rControlNonterminal coefficientProgram
 
-theorem remainderBlockProgram_support_production (n start width : Nat) (w : ActiveWindow)
-    (hl : IntervalLayout (indexedStepProductionRegisters.remainder w) w.start w.stop .work1) :
-    straightWires (remainderBlockProgram n start indexedStepProductionRegisters width w).2 ⊆ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  have hs := (rControlNonterminal_usesOnly [r.phase1] 0 r.control r.lengthRPrime
-    r.terminal r.blockScratch).mono (support_to_580 _ (by decide +kernel))
-  have hp := (rControlNonterminal_usesOnly [r.phase1,r.phase2] 2 r.control r.lengthRPrime
-    r.terminal r.blockScratch).mono (support_to_580 _ (by decide +kernel))
-  have hr := (rControlNonterminal_usesOnly [r.phase1,r.terminal] 0 r.control r.lengthRPrime
-    (r.blockScratch.getD 0 0) (r.blockScratch.drop 1)).mono
-    (support_to_580 _ (by decide +kernel))
-  have hc := gate_support_580 (.CCX r.phase2 r.sign r.terminal) (by decide +kernel)
-  have hx := gate_support_580 (.CX r.control r.sign) (by decide +kernel)
-  have hrestore := circuitWires_subset_of_usesOnly ((hc.append hr).append hc)
-  have h2 : circuitWires (blockB2 r) ⊆ List.range 580 := by
-    exact circuitWires_subset_of_usesOnly ((hp.append hx).append hp)
-  have hiSub cursor := (intervalProgram_support_layout n cursor (r.remainder w) width w.start w.stop .sub true .work1 hl).trans
-    (fun _ h => production_remainder_support w _ h)
-  have hiAdd cursor := (intervalProgram_support_layout n cursor (r.remainder w) width w.start w.stop .add false .work1 hl).trans
-    (fun _ h => production_remainder_support w _ h)
-  unfold remainderBlockProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [remainderBlockSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  all_goals first | exact hiSub _ | exact hiAdd _ | simpa only [literalProgram_support] using circuitWires_subset_of_usesOnly hs | simpa only [literalProgram_support] using h2 | simpa only [literalProgram_support] using hrestore
 
-theorem coefficientBlockProgram_support_production (n start width : Nat) (w : ActiveWindow)
-    (hl : CoefficientPrefixLayout (indexedStepProductionRegisters.coefficient w) w.start w.stop) :
-    straightWires (coefficientBlockProgram n start indexedStepProductionRegisters width w).2 ⊆ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  have ht := (computeControl_usesOnly [r.phase2,r.sign] 2 r.terminal r.blockScratch).mono
-    (support_to_580 _ (by decide +kernel))
-  have hs := (computeControl_usesOnly [r.phase1,r.terminal] 1 r.control r.blockScratch).mono
-    (support_to_580 _ (by decide +kernel))
-  have ha := (computeControl_usesOnly [r.phase1] 1 r.control r.blockScratch).mono
-    (support_to_580 _ (by decide +kernel))
-  have hp := (prepareLatestPaperTBoundary_usesOnly r.tBoundary width).mono
-    (support_to_580 _ (by decide +kernel))
-  have hr := (restoreLatestPaperTBoundary_usesOnly r.tBoundary width).mono
-    (support_to_580 _ (by decide +kernel))
-  have hx := gate_support_580 (.CX r.phase1 r.sign) (by decide +kernel)
-  have hfirst := circuitWires_subset_of_usesOnly (((ht.append hs).append ht).append hp)
-  have hmiddle := circuitWires_subset_of_usesOnly ((((ht.append hs).append ht).append hx).append ha)
-  have hlast := circuitWires_subset_of_usesOnly (ha.append hr)
-  have hiSub cursor := (coefficientProgram_support_layout n cursor (r.coefficient w) w.start w.stop .sub false .work2 hl).trans
-    (fun _ h => production_coefficient_support w _ h)
-  have hiAdd cursor := (coefficientProgram_support_layout n cursor (r.coefficient w) w.start w.stop .add true .work2 hl).trans
-    (fun _ h => production_coefficient_support w _ h)
-  unfold coefficientBlockProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [coefficientBlockSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl
-  all_goals first | exact hiSub _ | exact hiAdd _ | simpa only [literalProgram_support] using hfirst | simpa only [literalProgram_support] using hmiddle | simpa only [literalProgram_support] using hlast
 
 attribute [local irreducible] remainderBlockProgram coefficientBlockProgram phaseProgram
   blockAForward blockBForward blockCForward blockDForward blockEForward blockFForward blockGForward blockHForward
 
-theorem indexedStepProgram_support_production (n start T : Nat)
-    (hl : IndexedStepLayout indexedStepProductionRegisters 256 T) :
-    straightWires (indexedStepProgram n start indexedStepProductionRegisters 256 T).2 ⊆ List.range 580 := by
-  have hs := circuitWires_subset_of_usesOnly (indexedStepUnitary_production_usesOnly T hl)
-  simp only [indexedStepUnitary,circuitWires,List.flatMap_append,List.append_subset] at hs
-  obtain ⟨⟨⟨⟨⟨⟨⟨hA,hB⟩,hC⟩,hD⟩,hE⟩,hF⟩,hG⟩,hH⟩ := hs
-  have hCD : circuitWires (blockCForward indexedStepProductionRegisters ++ blockDForward indexedStepProductionRegisters (certifiedActiveWindows 256 T).quotientSwap) ⊆ List.range 580 := by
-    simp only [circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨hC,hD⟩
-  have hrem cursor := remainderBlockProgram_support_production n cursor 256 _ hl.remainder
-  have hcoef cursor := coefficientBlockProgram_support_production n cursor 256 _ hl.coefficient
-  have hphase cursor := (phaseProgram_support n cursor indexedStepProductionRegisters.phaseUpdate indexedStepProductionRegisters.shiftEpoch).trans
-    (support_to_580 _ (by decide +kernel))
-  unfold indexedStepProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [indexedStepSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · simpa only [literalProgram_support,circuitWires] using hA
-  · exact hrem _
-  · simpa only [literalProgram_support] using hCD
-  · exact hcoef _
-  · simpa only [literalProgram_support,circuitWires] using hF
-  · exact hphase _
-  · simpa only [literalProgram_support,circuitWires] using hH
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -8079,145 +2306,15 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
-private theorem getD_support_EndpointSupport (ws : List Wire) (i : Nat)
-    (hws : ∀ w ∈ ws, w ∈ List.range 580) : ws.getD i 0 ∈ List.range 580 := by
-  by_cases hi : i < ws.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact hws _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact List.mem_range.mpr (by decide)
-
-private theorem endpoint_width {k K : Nat} (hK : K ≤ 259) :
-    DualUnaryActionTree.sourceWidth (quotientSwapLabels k K).toFinset ≤ 9 := by
-  apply DualUnaryActionTree.sourceWidth_le _ 9 (by decide)
-  intro label hlabel
-  have hmem : label ∈ quotientSwapLabels k K := by simpa using hlabel
-  simp only [quotientSwapLabels, List.mem_range'_1] at hmem
-  norm_num
-  omega
-
-theorem endPrograms_support_production (n start T : Nat)
-    (hlayout : EndIterationLayout (indexedStepProductionRegisters.endIteration 256 T) 256
-      (endIterationWindowsAt 256 T)) :
-    straightWires (endProgram n start (indexedStepProductionRegisters.endIteration 256 T) 256 (endIterationWindowsAt 256 T)).2 ⊆ List.range 580 ∧
-    straightWires (endInverseProgram n start (indexedStepProductionRegisters.endIteration 256 T) 256 (endIterationWindowsAt 256 T)).2 ⊆ List.range 580 := by
-  let r := indexedStepProductionRegisters.endIteration 256 T
-  let windows := endIterationWindowsAt 256 T
-  have hc : r.control ∈ List.range 580 := List.mem_range.mpr (show (558 : Nat) < 580 by decide)
-  have h1 : ∀ w ∈ r.work1, w ∈ List.range 580 := support_to_580 indexedStepProductionRegisters.work1 (by decide +kernel)
-  have h2 : ∀ w ∈ r.work2, w ∈ List.range 580 := support_to_580 indexedStepProductionRegisters.work2 (by decide +kernel)
-  have hT : ∀ w ∈ r.lengthT, w ∈ List.range 580 := support_to_580 indexedStepProductionRegisters.lengthT (by decide +kernel)
-  have hRP : ∀ w ∈ r.lengthRP, w ∈ List.range 580 := support_to_580 indexedStepProductionRegisters.lengthRPrime (by decide +kernel)
-  have hs : ∀ w ∈ r.scratch, w ∈ List.range 580 := by
-    intro w hw
-    exact support_to_580 (indexedStepProductionRegisters.sourceScratch.drop 2)
-      (by decide +kernel) w (List.mem_of_mem_take hw)
-  have hpath : ∀ k K w, w ∈ r.path k K → w ∈ List.range 580 := by
-    intro k K w hw; exact hs w (List.mem_of_mem_take hw)
-  have hconst : ∀ w ∈ r.constants, w ∈ List.range 580 := by
-    intro w hw; exact hs w (List.mem_of_mem_take hw)
-  have huIndex : ∀ w ∈ (r.upperTree windows).indexWires, w ∈ List.range 580 := by
-    let q : QuotientSwapRegisters := ⟨0,0,[],[],r.lengthRP,[]⟩
-    intro w hw
-    exact hRP w (quotientSwapTree_indexWires_mem_lengthQ q hlayout.k4_le_K4
-      (endpoint_width hlayout.K4_le_work) w hw)
-  have hlIndex : ∀ w ∈ (r.lowerTree 256 windows).indexWires, w ∈ List.range 580 := by
-    let q : QuotientSwapRegisters := ⟨0,0,[],[],r.lengthT,[]⟩
-    intro w hw
-    exact hT w (quotientSwapTree_indexWires_mem_lengthQ q hlayout.k5_le_decode
-      (endpoint_width (Nat.min_le_right _ _)) w hw)
-  have hu cursor := ltUpdateProgram_support n 256 windows.k4 windows.K4 (r.upperTree windows) r.control
-    (r.rangeAccumulator windows.k4 windows.K4) (r.temporary windows.k4 windows.K4) r.carry
-    (r.path windows.k4 windows.K4) r.work1At r.work2At r.lengthT r.lengthRP r.constants cursor (List.range 580)
-    (fun _ h => huIndex _ h) hc (getD_support_EndpointSupport _ _ hs) (getD_support_EndpointSupport _ _ hs) (getD_support_EndpointSupport _ _ hs)
-    (fun _ h => hpath _ _ _ h) (fun _ => getD_support_EndpointSupport _ _ h1) (fun _ => getD_support_EndpointSupport _ _ h2)
-    (fun _ h => hT _ h) (fun _ h => hRP _ h) (fun _ h => hconst _ h)
-  have hl cursor := lrpUpdateProgram_support n 256 windows.k5 (windows.K5Decode 256) (r.lowerTree 256 windows) r.control
-    (r.rangeAccumulator windows.k5 (windows.K5Decode 256)) (r.temporary windows.k5 (windows.K5Decode 256)) r.carry
-    (r.path windows.k5 (windows.K5Decode 256)) r.work1At r.work2At r.lengthT r.lengthRP r.constants cursor (List.range 580)
-    (fun _ h => hlIndex _ h) hc (getD_support_EndpointSupport _ _ hs) (getD_support_EndpointSupport _ _ hs) (getD_support_EndpointSupport _ _ hs)
-    (fun _ h => hpath _ _ _ h) (fun _ => getD_support_EndpointSupport _ _ h1) (fun _ => getD_support_EndpointSupport _ _ h2)
-    (fun _ h => hT _ h) (fun _ h => hRP _ h) (fun _ h => hconst _ h)
-  have hws : r.control :: r.work1 ++ r.work2 ⊆ List.range 580 := by
-    simp only [List.append_subset,List.cons_subset]
-    exact ⟨⟨hc,fun _ h => h1 _ h⟩,fun _ h => h2 _ h⟩
-  have hf := (circuitWires_subset_of_usesOnly (controlledWorkSwap_usesOnly r.control r.work1 r.work2)).trans hws
-  have hb := (circuitWires_subset_of_usesOnly (controlledWorkSwapInverse_usesOnly r.control r.work1 r.work2)).trans hws
-  constructor
-  · simp only [endProgram,prependCompiled_support,appendCompiled_support,List.append_subset]
-    exact ⟨hf,hu _,hl _⟩
-  · simp only [endInverseProgram,appendCompiled_support,literalProgram_support,List.append_subset]
-    exact ⟨hl _,hu _,hb⟩
 
 
-private theorem production_h_literals :
-    circuitWires (blockHPrefix indexedStepProductionRegisters) ⊆ List.range 580 ∧
-    circuitWires (blockHSuffix indexedStepProductionRegisters) ⊆ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  have hq := (mcxVChain_usesOnly r.lengthQ (r.sourceScratch.getD 0 0)
-    (r.sourceScratch.drop 2)).mono (support_to_580 _ (by decide +kernel))
-  have hs := (mcxVChain_usesOnly (r.lengthS ++ [r.shiftEpoch]) (r.sourceScratch.getD 1 0)
-    (r.sourceScratch.drop 2)).mono (support_to_580 _ (by decide +kernel))
-  have hx : PaperCircuitUsesOnly (List.range 580) ([.X r.shiftEpoch] : Circuit) := by
-    intro g hg w hw
-    simp only [List.mem_singleton] at hg
-    subst g
-    exact support_to_580 _ (by decide +kernel) w hw
-  have hc : PaperCircuitUsesOnly (List.range 580)
-      ([.CCX (r.sourceScratch.getD 0 0) (r.sourceScratch.getD 1 0) r.control] : Circuit) := by
-    intro g hg w hw
-    simp only [List.mem_singleton] at hg
-    subst g
-    exact support_to_580 _ (by decide +kernel) w hw
-  constructor
-  · exact circuitWires_subset_of_usesOnly ((((hq.append hx).append hs).append hx).append hc)
-  · exact circuitWires_subset_of_usesOnly ((((hc.append hx).append hs).append hx).append hq)
 
-theorem hPrograms_support_production (n start T : Nat)
-    (hl : T%4=0 → EndIterationLayout (indexedStepProductionRegisters.endIteration 256 T) 256
-      (endIterationWindowsAt 256 T)) :
-    straightWires (hProgram n start indexedStepProductionRegisters 256 T).2 ⊆ List.range 580 ∧
-    straightWires (hInverseProgram n start indexedStepProductionRegisters 256 T).2 ⊆ List.range 580 := by
-  have hx : circuitWires ([.CX indexedStepProductionRegisters.control indexedStepProductionRegisters.iter] : Circuit) ⊆ List.range 580 := by
-    intro w hw
-    exact support_to_580 _ (by decide +kernel) w hw
-  unfold hProgram hInverseProgram
-  rw [compiledIf_support,compiledIf_support]
-  by_cases h : T%4=0
-  · simp only [h,ite_true,surroundCompiled_support,circuitWires,List.flatMap_append,List.append_subset]
-    obtain ⟨hf,hb⟩ := production_h_literals
-    obtain ⟨he,hi⟩ := endPrograms_support_production n start T (hl h)
-    exact ⟨⟨⟨hf,he⟩,hx,hb⟩,⟨⟨hf,hx⟩,hi⟩,hb⟩
-  · simp [h,straightWires]
+
+
 
 attribute [local irreducible] remainderBlockProgram coefficientBlockProgram phaseProgram
   blockAForward blockBForward blockCForward blockDForward blockEForward blockFForward blockGForward blockHForward
 
-theorem measuredStepProgram_support_production (n start T : Nat)
-    (hl : IndexedStepLayout indexedStepProductionRegisters 256 T) :
-    straightWires (measuredStepProgram n start indexedStepProductionRegisters 256 T).2 ⊆ List.range 580 := by
-  have hs := circuitWires_subset_of_usesOnly (indexedStepUnitary_production_usesOnly T hl)
-  simp only [indexedStepUnitary,circuitWires,List.flatMap_append,List.append_subset] at hs
-  obtain ⟨⟨⟨⟨⟨⟨⟨hA,hB⟩,hC⟩,hD⟩,hE⟩,hF⟩,hG⟩,hH⟩ := hs
-  have hCD : circuitWires (blockCForward indexedStepProductionRegisters ++ blockDForward indexedStepProductionRegisters (certifiedActiveWindows 256 T).quotientSwap) ⊆ List.range 580 := by
-    simp only [circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨hC,hD⟩
-  have hrem cursor := remainderBlockProgram_support_production n cursor 256 _ hl.remainder
-  have hcoef cursor := coefficientBlockProgram_support_production n cursor 256 _ hl.coefficient
-  have hphase cursor := (phaseProgram_support n cursor indexedStepProductionRegisters.phaseUpdate indexedStepProductionRegisters.shiftEpoch).trans
-    (support_to_580 _ (by decide +kernel))
-  unfold measuredStepProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [measuredStepSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · simpa only [literalProgram_support,circuitWires] using hA
-  · exact hrem _
-  · simpa only [literalProgram_support] using hCD
-  · exact hcoef _
-  · simpa only [literalProgram_support,circuitWires] using hF
-  · exact hphase _
-  · exact (hPrograms_support_production n _ T hl.endIteration).1
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -8248,138 +2345,17 @@ open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] coefficientInverseProgram intervalInverseProgram phaseInverseProgram hInverseProgram
   blockAInverse blockCInverse blockDInverse blockFForward
 
-theorem measuredInverseStepProgram_support_production (n start T : Nat)
-    (hl : IndexedStepLayout indexedStepProductionRegisters 256 T) :
-    straightWires (measuredInverseStepProgram n start indexedStepProductionRegisters T).2 ⊆ List.range 580 := by
-  let r := indexedStepProductionRegisters
-  have hs := circuitWires_subset_of_usesOnly (indexedStepInverseUnitary_production_usesOnly T hl)
-  simp only [indexedStepInverseUnitary,circuitWires,List.flatMap_append,List.append_subset] at hs
-  obtain ⟨⟨⟨⟨⟨⟨⟨hH,hG⟩,hF⟩,hE⟩,hD⟩,hC⟩,hB⟩,hA⟩ := hs
-  have hsf := circuitWires_subset_of_usesOnly (indexedStepUnitary_production_usesOnly T hl)
-  simp only [indexedStepUnitary,circuitWires,List.flatMap_append,List.append_subset] at hsf
-  have hforwardF : PaperCircuitUsesOnly (List.range 580) (blockFForward r) := by
-    intro g hg w hw
-    exact hsf.1.1.2 (List.mem_flatMap.mpr ⟨g,hg,hw⟩)
-  have hFadj := circuitWires_subset_of_usesOnly hforwardF.adjoint
-  have hcAdd := circuitWires_subset_of_usesOnly ((computeControl_usesOnly [r.phase1] 1 r.control r.blockScratch).mono (support_to_580 _ (by decide +kernel)))
-  have hcSub := circuitWires_subset_of_usesOnly ((computeControl_usesOnly [r.phase1,r.terminal] 1 r.control r.blockScratch).mono (support_to_580 _ (by decide +kernel)))
-  have hcTmp := circuitWires_subset_of_usesOnly ((computeControl_usesOnly [r.phase2,r.sign] 2 r.terminal r.blockScratch).mono (support_to_580 _ (by decide +kernel)))
-  have hprep := circuitWires_subset_of_usesOnly ((prepareLatestPaperTBoundary_usesOnly r.tBoundary 256).mono (support_to_580 _ (by decide +kernel)))
-  have hrest := circuitWires_subset_of_usesOnly ((restoreLatestPaperTBoundary_usesOnly r.tBoundary 256).mono (support_to_580 _ (by decide +kernel)))
-  have hx := circuitWires_subset_of_usesOnly (gate_support_580 (.CX r.phase1 r.sign) (by decide +kernel))
-  have hterm := circuitWires_subset_of_usesOnly (gate_support_580 (.CCX r.phase2 r.sign r.terminal) (by decide +kernel))
-  have hrst := circuitWires_subset_of_usesOnly ((rControlNonterminal_usesOnly [r.phase1,r.terminal] 0 r.control r.lengthRPrime (r.blockScratch.getD 0 0) (r.blockScratch.drop 1)).mono (support_to_580 _ (by decide +kernel)))
-  have hrsub := circuitWires_subset_of_usesOnly ((rControlNonterminal_usesOnly [r.phase1] 0 r.control r.lengthRPrime r.terminal r.blockScratch).mono (support_to_580 _ (by decide +kernel)))
-  have hrc := (rControlNonterminal_usesOnly [r.phase1,r.phase2] 2 r.control r.lengthRPrime r.terminal r.blockScratch).mono (support_to_580 _ (by decide +kernel))
-  have hrx := gate_support_580 (.CX r.control r.sign) (by decide +kernel)
-  have hB2 : circuitWires (blockB2 r) ⊆ List.range 580 := circuitWires_subset_of_usesOnly ((hrc.append hrx).append hrc)
-  have hci mode phase cursor := (coefficientInverseProgram_support_layout n cursor (r.coefficient (certifiedActiveWindows 256 T).coefficient) _ _ mode phase .work2 hl.coefficient).trans (fun _ h => production_coefficient_support _ _ h)
-  have hii mode phase cursor := (intervalInverseProgram_support_layout n cursor (r.remainder (certifiedActiveWindows 256 T).remainder) 256 _ _ mode phase .work1 hl.remainder).trans (fun _ h => production_remainder_support _ _ h)
-  have hphase cursor := (phaseInverseProgram_support n cursor r.phaseUpdate r.shiftEpoch).trans (support_to_580 _ (by decide +kernel))
-  unfold measuredInverseStepProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [measuredInverseStepSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact (hPrograms_support_production n _ T hl.endIteration).2
-  · exact hphase _
-  · simp only [literalProgram_support,circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨⟨hFadj,hprep⟩,hcAdd⟩
-  · exact hci _ _ _
-  · simp only [literalProgram_support,circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨⟨⟨⟨hcAdd,hx⟩,hcTmp⟩,hcSub⟩,hcTmp⟩
-  · exact hci _ _ _
-  · simp only [literalProgram_support,circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨⟨⟨⟨⟨⟨hcTmp,hcSub⟩,hcTmp⟩,hrest⟩,hD⟩,hC⟩,⟨hterm,hrst⟩,hterm⟩
-  · exact hii _ _ _
-  · simp only [literalProgram_support,circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨⟨⟨⟨hterm,hrst⟩,hterm⟩,hB2⟩,hrsub⟩
-  · exact hii _ _ _
-  · simp only [literalProgram_support,circuitWires,List.flatMap_append,List.append_subset]
-    exact ⟨hrsub,hA⟩
 
 
 attribute [local irreducible] measuredStepProgram measuredInverseStepProgram
 
-theorem measuredScheduleProgram_support_production (n first count start : Nat)
-    (hl : IndexedScheduleLayout indexedStepProductionRegisters 256 first count) :
-    straightWires (measuredScheduleProgram n indexedStepProductionRegisters 256 count first start).2 ⊆ List.range 580 := by
-  induction hl generalizing start with
-  | done first => simp [measuredScheduleProgram,literalProgram_support,circuitWires]
-  | step head tail ih =>
-    rw [measuredScheduleProgram,appendCompiled_support,List.append_subset]
-    exact ⟨measuredStepProgram_support_production n _ _ head,ih _⟩
-
-theorem measuredInverseScheduleProgram_support_production (n first count start : Nat)
-    (hl : IndexedScheduleLayout indexedStepProductionRegisters 256 first count) :
-    straightWires (measuredInverseScheduleProgram n indexedStepProductionRegisters count first start).2 ⊆ List.range 580 := by
-  induction hl generalizing start with
-  | done first => simp [measuredInverseScheduleProgram,literalProgram_support,circuitWires]
-  | step head tail ih =>
-    rw [measuredInverseScheduleProgram,appendCompiled_support,List.append_subset]
-    exact ⟨ih _,measuredInverseStepProgram_support_production n _ _ head⟩
-
-theorem measuredEEAForwardProgram_support_production (n start : Nat) :
-    straightWires (measuredEEAForwardProgram n start indexedStepProductionRegisters).2 ⊆ List.range 580 :=
-  measuredScheduleProgram_support_production n 1 secp256k1ScheduleLength start secp256k1ScheduleLayout_production
-
-theorem measuredEEAReverseProgram_support_production (n start : Nat) :
-    straightWires (measuredEEAReverseProgram n start indexedStepProductionRegisters).2 ⊆ List.range 580 :=
-  measuredInverseScheduleProgram_support_production n 1 secp256k1ScheduleLength start secp256k1ScheduleLayout_production
 
 
-theorem preprocessProgram_support (n start : Nat) :
-    straightWires (preprocessProgram n start).2 ⊆ List.range 580 := by
-  have hc := eeaCenterProgram_support n start (List.range' 266 256).reverse (List.range' 4 256)
-    (constantBits 256 (2^256-2^32-977)) (2^256-2^32-977) 560 561 562 2 (List.range 580)
-    (by simp) (by simp [constantBits_length]) (by simp)
-    (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide))
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
-  have hbefore : circuitWires workRegistersPrepare ⊆ List.range 580 := by
-    intro w hw
-    apply eeaPreprocess_wires_subset
-    simp only [eeaPreprocess,AdaptiveCircuit.wires,modularWires_seq,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inl hw
-  have hafter : circuitWires eeaLengthSetup ⊆ List.range 580 := by
-    intro w hw
-    apply eeaPreprocess_wires_subset
-    simp only [eeaPreprocess,AdaptiveCircuit.wires,modularWires_seq,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inr (Or.inr hw)
-  unfold preprocessProgram
-  simp only [surroundCompiled_support,List.append_subset]
-  exact ⟨⟨hbefore,hc⟩,hafter⟩
 
-theorem unpreprocessProgram_support (n start : Nat) :
-    straightWires (unpreprocessProgram n start).2 ⊆ List.range 580 := by
-  have hc := eeaUncenterProgram_support n start (List.range' 266 256).reverse (List.range' 4 256)
-    (constantBits 256 (2^256-2^32-977)) (2^256-2^32-977) 560 561 562 2 (List.range 580)
-    (by simp) (by simp [constantBits_length]) (by simp)
-    (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide))
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
-  have hbefore : circuitWires eeaLengthUndo ⊆ List.range 580 := by
-    intro w hw
-    apply eeaUnpreprocess_wires_subset
-    simp only [eeaUnpreprocess,AdaptiveCircuit.wires,modularWires_seq,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inl hw
-  have hafter : circuitWires workRegistersRestore ⊆ List.range 580 := by
-    intro w hw
-    apply eeaUnpreprocess_wires_subset
-    simp only [eeaUnpreprocess,AdaptiveCircuit.wires,modularWires_seq,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inr (Or.inr hw)
-  unfold unpreprocessProgram
-  simp only [surroundCompiled_support,List.append_subset]
-  exact ⟨⟨hbefore,hc⟩,hafter⟩
 
-theorem productionParityProgram_support (n start : Nat) :
-    straightWires (productionParityProgram n start).2 ⊆ List.range 580 := by
-  exact eeaParityProgram_support n start (List.range' 263 256) (List.range' 4 255)
-    secp256k1ModulusBits 560 561 562 2 (List.range 580)
-    (by simp) (by simp [secp256k1ModulusBits])
-    (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide))
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
-    (fun _ h => support_to_580 _ (by decide +kernel) _ h)
+
+
+
 
 
 attribute [local irreducible] preprocessProgram unpreprocessProgram productionParityProgram
@@ -8388,77 +2364,11 @@ attribute [local irreducible] preprocessProgram unpreprocessProgram productionPa
   secp256k1EEAParityCorrection canonicalWork2Rotation canonicalWork2InverseRotation
   terminalEpochCompression terminalWork1Clear
 
-theorem measuredForwardWrapperProgram_support (n start : Nat) :
-    straightWires (measuredForwardWrapperProgram n start).2 ⊆ List.range 580 := by
-  have hmid : circuitWires (canonicalWork2Rotation ++ terminalEpochCompression) ⊆ List.range 580 := by
-    intro w hw
-    apply secp256k1EEAForwardWrapper_wires_subset
-    simp only [secp256k1EEAForwardWrapper,modularWires_seq,AdaptiveCircuit.wires,
-      circuitWires,List.flatMap_append,List.mem_append,List.not_mem_nil,or_false] at hw ⊢
-    aesop
-  have hclear : circuitWires terminalWork1Clear ⊆ List.range 580 := by
-    intro w hw
-    apply secp256k1EEAForwardWrapper_wires_subset
-    simp only [secp256k1EEAForwardWrapper,modularWires_seq,AdaptiveCircuit.wires,
-      circuitWires,List.flatMap_append,List.mem_append,List.not_mem_nil,or_false] at hw ⊢
-    aesop
-  unfold measuredForwardWrapperProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [measuredForwardWrapperSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl
-  · exact preprocessProgram_support n _
-  · exact measuredEEAForwardProgram_support_production n _
-  · simpa only [literalProgram_support] using hmid
-  · exact productionParityProgram_support n _
-  · simpa only [literalProgram_support] using hclear
-
-theorem measuredReverseWrapperProgram_support (n start : Nat) :
-    straightWires (measuredReverseWrapperProgram n start).2 ⊆ List.range 580 := by
-  have hmid : circuitWires (terminalEpochCompression ++ canonicalWork2InverseRotation) ⊆ List.range 580 := by
-    intro w hw
-    apply secp256k1EEAReverseWrapper_wires_subset
-    simp only [secp256k1EEAReverseWrapper,secp256k1EEAReversePostprocessing,modularWires_seq,AdaptiveCircuit.wires,
-      circuitWires,List.flatMap_append,List.mem_append,List.not_mem_nil,or_false] at hw ⊢
-    aesop
-  have hclear : circuitWires terminalWork1Clear ⊆ List.range 580 := by
-    intro w hw
-    apply secp256k1EEAReverseWrapper_wires_subset
-    simp only [secp256k1EEAReverseWrapper,secp256k1EEAReversePostprocessing,modularWires_seq,AdaptiveCircuit.wires,
-      circuitWires,List.flatMap_append,List.mem_append,List.not_mem_nil,or_false] at hw ⊢
-    aesop
-  unfold measuredReverseWrapperProgram
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [measuredReverseWrapperSegments,List.mem_cons,List.mem_nil_iff,or_false] at hseg
-  rcases hseg with rfl|rfl|rfl|rfl|rfl
-  · simpa only [literalProgram_support] using hclear
-  · exact productionParityProgram_support n _
-  · simpa only [literalProgram_support] using hmid
-  · exact measuredEEAReverseProgram_support_production n _
-  · exact unpreprocessProgram_support n _
 
 
-private theorem exchanged_580_in_base (w : Wire) (hw : w ∈ List.range 580) :
-    eeaWorkspaceExchange w ∈ windowBaseSupport := by
-  have h : (List.range 580).all (fun w => decide (eeaWorkspaceExchange w < 837)) = true := by decide +kernel
-  have hlt := of_decide_eq_true ((List.all_eq_true.mp h) w hw)
-  simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-  exact Or.inl (Or.inl hlt)
 
-theorem measuredForwardDataBankProgram_support_static (n start : Nat) :
-    straightWires (measuredForwardDataBankProgram n start).2 ⊆ windowBaseSupport := by
-  rw [measuredForwardDataBankProgram,relabelCompiled_support]
-  intro w hw
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hw
-  exact exchanged_580_in_base v (measuredForwardWrapperProgram_support n start hv)
 
-theorem measuredReverseDataBankProgram_support_static (n start : Nat) :
-    straightWires (measuredReverseDataBankProgram n start).2 ⊆ windowBaseSupport := by
-  rw [measuredReverseDataBankProgram,relabelCompiled_support]
-  intro w hw
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hw
-  exact exchanged_580_in_base v (measuredReverseWrapperProgram_support n start hv)
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -8483,58 +2393,14 @@ private theorem swap_support : circuitWires fig15SwapOutput ⊆ List.range 836 :
     simp only [gateWires,List.mem_cons,List.not_mem_nil,or_false] at hw <;>
     simp only [List.mem_range] <;> dsimp only [Wire] at * <;> omega
 
-private theorem range_in_base (k : Nat) (hk : k ≤ 837) : List.range k ⊆ windowBaseSupport := by
-  intro w hw
-  have := List.mem_range.mp hw
-  simp only [windowBaseSupport,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-  exact Or.inl (Or.inl (by omega))
-private theorem data_in_base : List.range' 580 256 ⊆ windowBaseSupport := by
-  intro w hw
-  apply range_in_base 837 (by omega)
-  simp only [List.mem_range'_1] at hw
-  exact List.mem_range.mpr (by omega)
 
-theorem correctionCompiled_support (n start : Nat) (ws : List Wire) (prior : List (Fin start)) :
-    straightWires (correctionCompiled n start ws prior).2 ⊆ ws := by
-  unfold correctionCompiled
-  induction ws generalizing prior with
-  | nil => simp [registerCorrectionProgram,straightWires]
-  | cons w ws ih =>
-    cases prior with
-    | nil => simp [registerCorrectionProgram,straightWires]
-    | cons i rest =>
-      simp only [registerCorrectionProgram,recordGates_support]
-      intro z hz
-      simp only [circuitWires,pauliZ,List.flatMap_cons,List.flatMap_nil,List.append_nil,
-        gateWires,List.mem_append,List.mem_cons,List.mem_nil_iff,or_false,or_self] at hz
-      rcases hz with h | h
-      · exact List.mem_cons.mpr (Or.inl h)
-      · exact List.mem_cons_of_mem w (ih rest h)
 
 attribute [local irreducible] unmultiplyDataProgram multiplyDataProgram multiplyWorkProgram
   measuredForwardWrapperProgram measuredForwardDataBankProgram measuredReverseDataBankProgram
 
-theorem divisionCleanupProgram_support_static (n start : Nat) :
-    straightWires (divisionCleanupProgram n start).2 ⊆ windowBaseSupport := by
-  simp only [divisionCleanupProgram,appendLiteral,appendCompiled_support,literalProgram_support,List.append_subset]
-  exact ⟨unmultiplyDataProgram_support_static n start,swap_support.trans (range_in_base _ (by omega))⟩
 
-theorem divisionCorrectionProgram_support_static (n start : Nat) (prior : List (Fin start)) :
-    straightWires (divisionCorrectionProgram n start prior).2 ⊆ windowBaseSupport := by
-  simp only [divisionCorrectionProgram,appendCompiled_support,List.append_subset]
-  exact ⟨(correctionCompiled_support n start _ prior).trans data_in_base,divisionCleanupProgram_support_static n start⟩
 
-theorem divisionAfterResetProgram_support_static (n start : Nat) (prior : List (Fin start)) :
-    straightWires (divisionAfterResetProgram n start prior).2 ⊆ windowBaseSupport := by
-  simp only [divisionAfterResetProgram,appendRetaining,appendCompiled_support,List.append_subset]
-  exact ⟨⟨measuredReverseDataBankProgram_support_static n start,multiplyDataProgram_support_static n _⟩,divisionCorrectionProgram_support_static n _ _⟩
 
-theorem divisionProgram_support_static (n start : Nat) :
-    straightWires (divisionProgram n start).2 ⊆ windowBaseSupport := by
-  simp only [divisionProgram,appendCompiled_support,List.append_subset]
-  refine ⟨⟨(measuredForwardWrapperProgram_support n start).trans (range_in_base _ (by omega)),multiplyWorkProgram_support_static n _⟩,?_⟩
-  exact collectProgram_support n (divisionAfterResetProgram n) windowBaseSupport
-    (divisionAfterResetProgram_support_static n) _ data_in_base _ _
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -8552,51 +2418,8 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 /-- Complete coordinate candidate allocation, including the zero-divisor flag. -/
 def coordinateBaseSupport : List Wire := 837 :: windowBaseSupport
-private theorem old_in_complete : windowBaseSupport ⊆ coordinateBaseSupport :=
-  List.subset_cons_of_subset 837 (List.Subset.refl _)
-private theorem zero_layout_in_complete : zeroAllowedLayout ⊆ coordinateBaseSupport := by
-  intro w hw
-  simp only [zeroAllowedLayout,List.mem_append,List.mem_range,List.mem_singleton] at hw
-  simp only [coordinateBaseSupport,windowBaseSupport,List.mem_cons,List.mem_append,List.mem_range,List.mem_nil_iff,or_false,List.mem_range'_1]
-  dsimp only [Wire] at *
-  omega
-private theorem zero_wrapper_literals :
-    circuitWires fig15ZeroPrepare ⊆ coordinateBaseSupport ∧
-    circuitWires fig15ZeroRestore ⊆ coordinateBaseSupport := by
-  constructor
-  · intro w hw
-    apply zero_layout_in_complete
-    apply secp256k1ZeroAllowedDivision_wires_subset
-    simp only [secp256k1ZeroAllowedDivision,modularWires_seq,AdaptiveCircuit.wires,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inl (Or.inl hw)
-  · intro w hw
-    apply zero_layout_in_complete
-    apply secp256k1ZeroAllowedDivision_wires_subset
-    simp only [secp256k1ZeroAllowedDivision,modularWires_seq,AdaptiveCircuit.wires,List.mem_append,List.not_mem_nil,or_false]
-    exact Or.inr hw
 
-private theorem zero_eq_support (n start : Nat) :
-    straightWires (equalityProgram n start reg 0 837 scratch).2 ⊆ coordinateBaseSupport := by
-  apply equalityProgram_support
-  · intro w hw
-    simp [reg] at hw
-    simp [coordinateBaseSupport,windowBaseSupport]
-    dsimp only [Wire] at *
-    omega
-  · simp [coordinateBaseSupport]
-  · intro w hw
-    simp [scratch] at hw
-    simp [coordinateBaseSupport,windowBaseSupport]
-    dsimp only [Wire] at *
-    omega
-private theorem zero_cx_support : circuitWires cx ⊆ coordinateBaseSupport := by
-  simp [cx,circuitWires,gateWires,coordinateBaseSupport,windowBaseSupport]
 
-theorem zDivisionProgram_support_static (n start : Nat) :
-    straightWires (zDivisionProgram n start).2 ⊆ coordinateBaseSupport := by
-  simp only [zDivisionProgram,appendCompiled_support,prependCompiled_support,List.append_subset]
-  exact ⟨zero_eq_support _ _,zero_cx_support,(divisionProgram_support_static _ _).trans old_in_complete,
-    zero_cx_support,zero_eq_support _ _⟩
 
 attribute [local irreducible] fieldLookupAddProgram signedFieldProgram zDivisionProgram
   pointSquareProgram zMultiplicationProgram xNegateProgram
@@ -8618,15 +2441,8 @@ open ShorECDLP Quantum ShorECDLP.Challenge
 /-- Static allocation includes the zero-divisor flag even though the reset list omits it. -/
 def completeBatchedSupport : List Wire := 837 :: resetWires
 
-theorem completeBatchedSupport_length : completeBatchedSupport.length = 855 := by
-  simp only [completeBatchedSupport,List.length_cons,resetWires_length]
 
-private theorem old_in_complete_CompleteSupport : resetWires ⊆ completeBatchedSupport :=
-  List.subset_cons_of_subset 837 (List.Subset.refl _)
 
-theorem wire837_not_in_old_allocation : 837 ∉ resetWires := by
-  simp only [resetWires,List.mem_append,List.mem_range,List.mem_singleton,List.mem_range'_1]
-  norm_num
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -8659,46 +2475,9 @@ def BatchedPointReady (s : BasisState) : Prop := PointLookupValid s ∧ Clean ba
 theorem batchWorkspace_outside (w : Wire) (hw : w ∈ batchWorkspace) : w ∉ pointLogicalWires := by
   simp [batchWorkspace] at hw
 
-theorem windowYNegateState_batchedReady (s : BasisState) (hs : BatchedPointReady s) :
-    BatchedPointReady (windowYNegateState s) := by
-  have hf := (windowYNegateState_correct s hs.1.1).2
-  refine ⟨⟨windowYNegateState_ready s hs.1.1,?_⟩,?_⟩
-  · rw [hf 836 (by decide)]
-    exact hs.1.2
-  · intro w hw
-    rw [hf w (by
-      intro hy
-      exact batchWorkspace_outside w hw (List.mem_append_right _ (List.mem_append_left _ hy)))]
-    exact hs.2 w hw
-theorem signedLookupCoordinateState_batchedReady (x y : Nat → Nat) (s : BasisState)
-    (hs : BatchedPointReady s) : BatchedPointReady (signedLookupCoordinateState x y s) := by
-  refine ⟨signedLookupCoordinateState_ready x y s hs.1,?_⟩
-  intro w hw
-  have hout := batchWorkspace_outside w hw
-  rw [signedLookupCoordinateState_frame x y s hs.1 w
-    (fun hx => hout (List.mem_append_left _ hx))
-    (fun hy => hout (List.mem_append_right _ (List.mem_append_left _ hy)))]
-  exact hs.2 w hw
 
-private theorem address_frame (bits : List Wire) (s t : BasisState)
-    (h : ∀ w ∈ bits, s w=t w) : tableAddressValue bits s=tableAddressValue bits t := by
-  induction bits with
-  | nil => rfl
-  | cons w ws ih =>
-    simp only [tableAddressValue,h w (by simp),ih (fun w hw => h w (by simp [hw]))]
 
-theorem batchWindowTree_route (s : BasisState) :
-    batchWindowTree.routeLabel s = tableAddressValue pointLookupAddress s := by
-  rw [batchWindowTree,tableAddressTree_route,zero_add,one_mul]
 
-theorem windowYNegateState_address (s : BasisState) (hs : Secp256k1ZeroAllowedInputValid s) :
-    tableAddressValue pointLookupAddress (windowYNegateState s)=tableAddressValue pointLookupAddress s := by
-  apply address_frame
-  intro w hw
-  apply (windowYNegateState_correct s hs).2 w
-  simp only [pointLookupAddress,List.mem_range'_1] at hw
-  simp only [List.mem_range'_1]
-  omega
 
 theorem pointWrite_batchedReady (P : Point) (s : BasisState) (hs : BatchedPointReady s) :
     BatchedPointReady (pointWrite P s) := by
@@ -8723,159 +2502,17 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨p_prime⟩
 noncomputable def signedBatchState (Q : Point) (w : OddWindow) (s : BasisState) : BasisState :=
   windowYNegateState (ipxState Q w (windowYNegateState s))
 
-theorem pointWrite_frame_eq (P : Point) (s t : BasisState)
-    (h : ∀ w, w ∉ pointLogicalWires → s w=t w) : pointWrite P s=pointWrite P t := by
-  funext w
-  by_cases hw : w ∈ pointLogicalWires
-  · simp only [pointWrite,if_pos hw]
-  · simp only [pointWrite,if_neg hw,h w hw]
 
-theorem signedBatchState_pointWrite (Q : Point) (w : OddWindow) (s : BasisState)
-    (hs : Secp256k1ZeroAllowedInputValid s) (hq : s 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coefficientAt (batchWindowRows w
-      (batchWindowTree.routeLabel (windowYNegateState s)))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point)
-    (hdata : pointStateCoordinates s =
-      fig14EncodedEquiv x (if s 854 then y else -y) (fig14PointEncoding P)) :
-    signedBatchState Q w s = pointWrite (P + if s 854 then .some hC else -(.some hC)) s := by
-  let P' : Point := if s 854 then P else -P
-  have ht := windowYNegateState_ready s hs
-  have htq : windowYNegateState s 836 = true :=
-    ((windowYNegateState_correct s hs).2 836 (by decide)).trans hq
-  have hd : pointStateCoordinates (windowYNegateState s) = fig14EncodedEquiv x y (fig14PointEncoding P') := by
-    rw [windowYNegateState_coordinates s hs,hdata]
-    cases hsg : s 854
-    · simpa only [hsg,Bool.false_eq_true,ite_false,P',fig14PointEncoding_neg,encodedNegY] using
-        fig14EncodedEquiv_negY x y (fig14PointEncoding P)
-    · simp only [hsg,ite_true,P']
-  have he := ipxState_pointWrite Q w _ ht htq hC hr hord P' hd
-  have hsign : ipxState Q w (windowYNegateState s) 854 = s 854 :=
-    (ipxState_frame Q w _ (ipxInv_of_valid _ ht htq) 854 (by decide +kernel)
-      (ipxFlag_ne_of_ge 854 (by decide))).trans
-      ((windowYNegateState_correct s hs).2 854 (by decide +kernel))
-  have hv : Secp256k1ZeroAllowedInputValid (ipxState Q w (windowYNegateState s)) := by
-    rw [he]; exact pointWrite_valid _ _ ht
-  have hc : pointStateCoordinates (ipxState Q w (windowYNegateState s)) =
-      fig14PointEncoding (P' + .some hC) := by
-    rw [he]; exact pointWrite_coordinates _ _
-  unfold signedBatchState
-  rw [windowYNegateState_pointWrite (P' + .some hC) _ hv hc,hsign,he,pointWrite_overwrite]
-  have hpoint : (if s 854 then P' + .some hC else -(P' + .some hC)) =
-      P + if s 854 then .some hC else -(.some hC) := by
-    cases hsg : s 854 <;> simp [P',hsg,add_comm]
-  rw [hpoint]
-  apply pointWrite_frame_eq
-  intro v hv
-  apply (windowYNegateState_correct s hs).2 v
-  intro hy
-  exact hv (List.mem_append_right _ (List.mem_append_left _ hy))
-theorem windowPoint_order (Q : Point) (hQ : order • Q=0) (w : OddWindow) (a : Nat) :
-    order • windowPoint Q w a = 0 := by
-  have key : ∀ P : Point, order • P = 0 → ∀ j, order • oddWindowPoint P j a = 0 := by
-    intro P hP j
-    unfold oddWindowPoint
-    rw [smul_comm order,smul_comm order,signedWindowHalfPoint,smul_comm order,hP,nsmul_zero,nsmul_zero,
-      nsmul_zero]
-  cases w with
-  | left j => exact key G generator_nsmul_eq_zero j.val
-  | right j => exact key Q hQ j.val
 
 noncomputable def batchedWindowState (Q : Point) (w : OddWindow) (s : BasisState) : BasisState :=
   signedBatchState Q w (signedLookupCoordinateState
     (fun a => fieldValue (windowPoint Q w a) .x) (fun a => fieldValue (windowPoint Q w a) .y) s)
 
-theorem batchedWindowState_finite (Q : Point) (hQ : order • Q=0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s) {x y : Fp}
-    (hC : curve.toAffine.Nonsingular x y)
-    (hr : windowPoint Q w (tableAddressValue pointLookupAddress s)=.some hC)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    batchedWindowState Q w s = pointWrite (P + if s 854 then .some hC else -(.some hC)) s := by
-  let xs := fun a => fieldValue (windowPoint Q w a) .x
-  let ys := fun a => fieldValue (windowPoint Q w a) .y
-  let t := signedLookupCoordinateState xs ys s
-  have ht : BatchedPointReady t := signedLookupCoordinateState_batchedReady xs ys s hs
-  have ha : tableAddressValue pointLookupAddress t=tableAddressValue pointLookupAddress s := by
-    apply tableAddressValue_congr
-    intro v hv
-    apply signedLookupCoordinateState_frame xs ys s hs.1 v
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-  have hz : t 854=s 854 := signedLookupCoordinateState_sign xs ys s hs.1
-  have hr' : constantPoint Q (coefficientAt (batchWindowRows w
-      (batchWindowTree.routeLabel (windowYNegateState t)))) = .some hC := by
-    rw [batchWindowTree_route,windowYNegateState_address t ht.1.1,ha]
-    unfold batchWindowRows
-    rw [coefficientAt_window,oddWindowCoefficients_point w _ Q hQ]
-    have hb : tableAddressValue pointLookupAddress s < 32768 := tableAddressValue_lt pointLookupAddress s
-    simpa only [Nat.mod_eq_of_lt hb] using hr
-  have hx : xs (tableAddressValue pointLookupAddress s)=x.val := by simp [xs,hr,fieldValue,pointCoordinates]
-  have hy : ys (tableAddressValue pointLookupAddress s)=y.val := by simp [ys,hr,fieldValue,pointCoordinates]
-  have hyv : signedPointTableValue ys s=(if s 854 then y else -y).val := by
-    unfold signedPointTableValue
-    rw [hy]
-    cases s 854 <;> simp [ZMod.neg_val']
-  have hd : pointStateCoordinates t=fig14EncodedEquiv x (if t 854 then y else -y) (fig14PointEncoding P) := by
-    rw [hz]
-    dsimp only [t]
-    rw [signedLookupCoordinateState_eq xs ys s hs.1,hx,hyv]
-    rw [fig14CoordinateState_encoded x (if s 854 then y else -y) s hs.1.1 hs.1.2,hP]
-  have hord : order • (.some hC : Point) = 0 := hr ▸ windowPoint_order Q hQ w _
-  have he := signedBatchState_pointWrite Q w t ht.1.1 ht.1.2 hC hr' hord P hd
-  change signedBatchState Q w t= _
-  rw [he,hz]
-  apply pointWrite_frame_eq
-  intro v hv
-  exact signedLookupCoordinateState_frame xs ys s hs.1 v
-    (fun hx => hv (List.mem_append_left _ hx))
-    (fun hy => hv (List.mem_append_right _ (List.mem_append_left _ hy)))
-theorem windowPoint_ne_zero (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow) (a : Nat) :
-    windowPoint Q w a ≠ 0 := by
-  cases w with
-  | left j => exact oddWindowPoint_ne_zero G G_ne_zero generator_nsmul_eq_zero j.val a
-  | right j => exact oddWindowPoint_ne_zero Q hn hQ j.val a
 
-theorem batchedWindowState_correct (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    batchedWindowState Q w s = pointWrite
-      (P + if s 854 then windowPoint Q w (tableAddressValue pointLookupAddress s)
-        else -windowPoint Q w (tableAddressValue pointLookupAddress s)) s := by
-  cases he : windowPoint Q w (tableAddressValue pointLookupAddress s) with
-  | zero => exact False.elim (windowPoint_ne_zero Q hQ hn w _ he)
-  | some hC => exact batchedWindowState_finite Q hQ w s hs hC he P hP
 
-theorem signedBatchState_middle_ready (Q : Point) (w : OddWindow) (s : BasisState)
-    (hs : Secp256k1ZeroAllowedInputValid s) (hq : s 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coefficientAt (batchWindowRows w
-      (batchWindowTree.routeLabel (windowYNegateState s)))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point)
-    (hdata : pointStateCoordinates s =
-      fig14EncodedEquiv x (if s 854 then y else -y) (fig14PointEncoding P)) :
-    Secp256k1ZeroAllowedInputValid (ipxState Q w (windowYNegateState s)) := by
-  let P' : Point := if s 854 then P else -P
-  have ht := windowYNegateState_ready s hs
-  have htq : windowYNegateState s 836 = true :=
-    ((windowYNegateState_correct s hs).2 836 (by decide)).trans hq
-  have hd : pointStateCoordinates (windowYNegateState s) = fig14EncodedEquiv x y (fig14PointEncoding P') := by
-    rw [windowYNegateState_coordinates s hs,hdata]
-    cases hsg : s 854
-    · simpa only [hsg,Bool.false_eq_true,ite_false,P',fig14PointEncoding_neg,encodedNegY] using
-        fig14EncodedEquiv_negY x y (fig14PointEncoding P)
-    · simp only [hsg,ite_true,P']
-  rw [ipxState_pointWrite Q w _ ht htq hC hr hord P' hd]
-  exact pointWrite_valid _ _ ht
 
 def SignedBatchReady (Q : Point) (w : OddWindow) (s : BasisState) : Prop :=
   BatchedPointReady s ∧ ∃ (x y : Fp) (hC : curve.toAffine.Nonsingular x y),
@@ -8899,12 +2536,6 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨p_prime⟩
-private theorem restrictCoherent {a : AdaptiveCircuit} {v : State →ₗ[ℂ] State}
-    {P R : BasisState → Prop} (h : CoherentlyImplementsOn a v R)
-    (hp : ∀ s, P s → R s) : CoherentlyImplementsOn a v P := by
-  obtain ⟨cs,hc,hm⟩ := h
-  exact ⟨cs,hc.imp (fun _ _ hb s hs => hb s (hp s hs)),hm⟩
 
 theorem composeCoherent {a b : AdaptiveCircuit} {f g : BasisState → BasisState}
     {P R : BasisState → Prop}
@@ -8922,90 +2553,10 @@ theorem composeCoherent {a b : AdaptiveCircuit} {f g : BasisState → BasisState
 noncomputable def signedBatchSource (Q : Point) (w : OddWindow) : AdaptiveCircuit :=
   (windowYNegate.seq (ipxSource Q w)).seq windowYNegate
 
-theorem signedBatchSource_coherent (Q : Point) (w : OddWindow) :
-    CoherentlyImplementsOn (signedBatchSource Q w)
-      (Finsupp.lmapDomain ℂ ℂ (signedBatchState Q w)) (SignedBatchReady Q w) := by
-  have hneg : CoherentlyImplementsOn windowYNegate (Finsupp.lmapDomain ℂ ℂ windowYNegateState)
-      (SignedBatchReady Q w) := restrictCoherent windowYNegate_coherent (fun s hs => hs.1.1.1)
-  have hfirst := composeCoherent hneg (ipxSource_state Q w) (fun s hs => by
-    have hn := windowYNegateState_batchedReady s hs.1
-    exact ipxInv_of_valid _ hn.1.1 hn.1.2)
-  have hlast := composeCoherent hfirst windowYNegate_coherent (by
-    intro s hs
-    obtain ⟨hr,x,y,hC,hrow,hord,P,hdata⟩ := hs
-    exact signedBatchState_middle_ready Q w s hr.1.1 hr.1.2 hC hrow hord P hdata)
-  exact hlast
-theorem batchedWindow_coordinate_ready (Q : Point) (hQ : order • Q=0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s) {x y : Fp}
-    (hC : curve.toAffine.Nonsingular x y)
-    (hr : windowPoint Q w (tableAddressValue pointLookupAddress s)=.some hC)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    SignedBatchReady Q w (signedLookupCoordinateState
-      (fun a => fieldValue (windowPoint Q w a) .x) (fun a => fieldValue (windowPoint Q w a) .y) s) := by
-  let xs := fun a => fieldValue (windowPoint Q w a) .x
-  let ys := fun a => fieldValue (windowPoint Q w a) .y
-  let t := signedLookupCoordinateState xs ys s
-  have ht : BatchedPointReady t := signedLookupCoordinateState_batchedReady xs ys s hs
-  have ha : tableAddressValue pointLookupAddress t=tableAddressValue pointLookupAddress s := by
-    apply tableAddressValue_congr
-    intro v hv
-    apply signedLookupCoordinateState_frame xs ys s hs.1 v
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-  have hz : t 854=s 854 := signedLookupCoordinateState_sign xs ys s hs.1
-  have hr' : constantPoint Q (coefficientAt (batchWindowRows w
-      (batchWindowTree.routeLabel (windowYNegateState t)))) = .some hC := by
-    rw [batchWindowTree_route,windowYNegateState_address t ht.1.1,ha]
-    unfold batchWindowRows
-    rw [coefficientAt_window,oddWindowCoefficients_point w _ Q hQ]
-    have hb : tableAddressValue pointLookupAddress s < 32768 := tableAddressValue_lt pointLookupAddress s
-    simpa only [Nat.mod_eq_of_lt hb] using hr
-  have hx : xs (tableAddressValue pointLookupAddress s)=x.val := by simp [xs,hr,fieldValue,pointCoordinates]
-  have hy : ys (tableAddressValue pointLookupAddress s)=y.val := by simp [ys,hr,fieldValue,pointCoordinates]
-  have hyv : signedPointTableValue ys s=(if s 854 then y else -y).val := by
-    unfold signedPointTableValue
-    rw [hy]
-    cases s 854 <;> simp [ZMod.neg_val']
-  have hd : pointStateCoordinates t=fig14EncodedEquiv x (if t 854 then y else -y) (fig14PointEncoding P) := by
-    rw [hz]
-    dsimp only [t]
-    rw [signedLookupCoordinateState_eq xs ys s hs.1,hx,hyv]
-    rw [fig14CoordinateState_encoded x (if s 854 then y else -y) s hs.1.1 hs.1.2,hP]
-  exact ⟨ht,x,y,hC,hr',hr ▸ windowPoint_order Q hQ w _,P,hd⟩
 
 def BatchedWindowValid (s : BasisState) : Prop :=
   BatchedPointReady s ∧ ∃ P : Point, pointStateCoordinates s=fig14PointEncoding P
 
-theorem ipxWindowSources_coherent (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow) :
-    CoherentlyImplementsOn (sequenceCircuit (ipxWindowSources Q w))
-      (Finsupp.lmapDomain ℂ ℂ (batchedWindowState Q w)) BatchedWindowValid := by
-  let xs := fun a => fieldValue (windowPoint Q w a) .x
-  let ys := fun a => fieldValue (windowPoint Q w a) .y
-  have hfirst : CoherentlyImplementsOn (ShorECDLP.Entrant.ZeroAdaptive.coordinateSource xs ys)
-      (Finsupp.lmapDomain ℂ ℂ (signedLookupCoordinateState xs ys)) BatchedWindowValid :=
-    restrictCoherent (ShorECDLP.Entrant.ZeroAdaptive.coordinateSource_coherent xs ys) (fun s hs => hs.1.1)
-  have h := composeCoherent hfirst (signedBatchSource_coherent Q w) (by
-    intro s hs
-    obtain ⟨hs,P,hP⟩ := hs
-    cases he : windowPoint Q w (tableAddressValue pointLookupAddress s) with
-    | zero => exact False.elim (windowPoint_ne_zero Q hQ hn w _ he)
-    | some hC => exact batchedWindow_coordinate_ready Q hQ w s hs hC he P hP)
-  simpa only [ipxWindowSources,sequenceCircuit,signedBatchSource,adaptive_seq_assoc,adaptive_seq_done,
-    batchedWindowState,xs,ys] using h
-theorem ipxWindowCore_coherent (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((ipxWindowCore w start).2.instantiate (readConstant coefficientAt Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (batchedWindowState Q w)) BatchedWindowValid := by
-  have h := ipxWindowSources_coherent Q hQ hn w
-  unfold CoherentlyImplementsOn at h ⊢
-  have hr := ipxWindowCore_run w start Q hQ history
-  unfold compiledRun at hr
-  rw [hr]
-  exact h
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -9023,114 +2574,22 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
 def batchPrepareState : BasisState → BasisState := signedAddressState 836 854 pointLookupAddress
 
-theorem batchPrepareState_frame (s : BasisState) (w : Wire) (hw : w ∉ pointLookupAddress) :
-    batchPrepareState s w=s w := signedAddressState_frame 836 854 pointLookupAddress s w hw
 
-private theorem address_outside_point (w : Wire) (hw : w ∈ pointLogicalWires) : w ∉ pointLookupAddress := by
-  simp only [pointLogicalWires,pointCorrectionX,pointCorrectionYInf,List.mem_append,List.mem_range'_1,
-    List.mem_cons,List.not_mem_nil,or_false] at hw
-  simp only [pointLookupAddress,List.mem_range'_1]
-  dsimp only [Wire] at *
-  omega
 
-private theorem prepare_word (s : BasisState) (bits : List Wire)
-    (h : ∀ w ∈ bits, w ∉ pointLookupAddress) : wireValues bits (batchPrepareState s)=wireValues bits s := by
-  apply List.map_congr_left
-  intro w hw
-  exact batchPrepareState_frame s w (h w hw)
 
-theorem batchPrepareState_ready (s : BasisState) (hs : BatchedPointReady s) : BatchedPointReady (batchPrepareState s) := by
-  refine ⟨⟨⟨?_,?_,?_,?_⟩,?_⟩,?_⟩
-  · intro w hw
-    rw [batchPrepareState_frame s w (by
-      simp only [List.mem_append,List.mem_range'_1] at hw
-      simp only [pointLookupAddress,List.mem_range'_1]
-      omega)]
-    exact hs.1.1.1 w hw
-  · rw [batchPrepareState_frame s 837 (by decide)]
-    exact hs.1.1.2.1
-  · rw [prepare_word s (List.range' 263 256) (fun w hw => address_outside_point w (List.mem_append_left _ hw))]
-    exact hs.1.1.2.2.1
-  · rw [prepare_word s (List.range' 580 256) (fun w hw => address_outside_point w (List.mem_append_right _ (List.mem_append_left _ hw)))]
-    exact hs.1.1.2.2.2
-  · rw [batchPrepareState_frame s 836 (by decide)]
-    exact hs.1.2
-  · intro w hw
-    simp [batchWorkspace] at hw
 
-theorem batchPrepareState_coordinates (s : BasisState) : pointStateCoordinates (batchPrepareState s)=pointStateCoordinates s := by
-  unfold pointStateCoordinates
-  rw [batchPrepareState_frame s 838 (by decide),
-    prepare_word s (List.range' 263 256) (fun w hw => address_outside_point w (List.mem_append_left _ hw)),
-    prepare_word s (List.range' 580 256) (fun w hw => address_outside_point w (List.mem_append_right _ (List.mem_append_left _ hw)))]
 
-theorem batchPrepareState_pointWrite (P : Point) (s : BasisState) :
-    batchPrepareState (pointWrite P s)=pointWrite P (batchPrepareState s) := by
-  funext w
-  by_cases hw : w ∈ pointLogicalWires
-  · rw [batchPrepareState_frame _ w (address_outside_point w hw)]
-    simp only [pointWrite,if_pos hw]
-  · rw [pointWrite_frame _ _ w hw]
-    unfold batchPrepareState signedAddressState tableXorState
-    rw [pointWrite_frame P s 854 (by decide +kernel),pointWrite_frame P s 836 (by decide +kernel),pointWrite_frame P s w hw]
 
-theorem batchPrepareState_involution (s : BasisState) : batchPrepareState (batchPrepareState s)=s :=
-  signedAddressState_involution 836 854 pointLookupAddress (by decide) (by decide) s
-theorem batchPrepareState_valid (s : BasisState) (hs : BatchedWindowValid s) :
-    BatchedWindowValid (batchPrepareState s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  exact ⟨batchPrepareState_ready s hs,P,(batchPrepareState_coordinates s).trans hP⟩
 
-theorem batchedWindowState_valid (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedWindowValid s) : BatchedWindowValid (batchedWindowState Q w s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [batchedWindowState_correct Q hQ hn w s hs P hP]
-  exact ⟨pointWrite_batchedReady _ s hs,_,pointWrite_coordinates _ s⟩
 
 noncomputable def preparedBatchState (Q : Point) (w : OddWindow) (s : BasisState) : BasisState :=
   batchPrepareState (batchedWindowState Q w (batchPrepareState s))
 
-theorem preparedBatchState_correct (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    preparedBatchState Q w s = pointWrite
-      (P + if s 854 then windowPoint Q w (tableAddressValue pointLookupAddress (batchPrepareState s))
-        else -windowPoint Q w (tableAddressValue pointLookupAddress (batchPrepareState s))) s := by
-  unfold preparedBatchState
-  rw [batchedWindowState_correct Q hQ hn w _ (batchPrepareState_ready s hs) P
-    ((batchPrepareState_coordinates s).trans hP),batchPrepareState_pointWrite,
-    batchPrepareState_involution,batchPrepareState_frame s 854 (by decide)]
 
-theorem batchPrepare_coherent : CoherentlyImplementsOn
-    (.unitary (signedAddressCircuit 836 854 pointLookupAddress) .done)
-    (Finsupp.lmapDomain ℂ ℂ batchPrepareState) BatchedWindowValid := by
-  have h := CoherentlyImplementsOn.unitary (signedAddressCircuit 836 854 pointLookupAddress) BatchedWindowValid
-  apply h.congrIdeal
-  intro s hs
-  simpa only [Finsupp.lmapDomain_apply,Finsupp.mapDomain_single,ket,batchPrepareState] using
-    signedAddressCircuit_ket 836 854 pointLookupAddress (by decide) (by decide) (by decide) s
 
 attribute [local irreducible] batchPrepareState batchedWindowState
 
-theorem ipxWindowPreparedSource_coherent (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow) :
-    CoherentlyImplementsOn (ipxWindowPreparedSource Q w)
-      (Finsupp.lmapDomain ℂ ℂ (preparedBatchState Q w)) BatchedWindowValid := by
-  have hc := composeCoherent (ipxWindowSources_coherent Q hQ hn w) batchPrepare_coherent
-    (batchedWindowState_valid Q hQ hn w)
-  have h := composeCoherent (f := batchPrepareState)
-    (g := fun s => batchPrepareState (batchedWindowState Q w s))
-    batchPrepare_coherent hc batchPrepareState_valid
-  exact h
 
-theorem ipxWindowPrepared_coherent (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((ipxWindowPrepared w start).2.instantiate (readConstant coefficientAt Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (preparedBatchState Q w)) BatchedWindowValid := by
-  have h := ipxWindowPreparedSource_coherent Q hQ hn w
-  unfold CoherentlyImplementsOn at h ⊢
-  have hr := ipxWindowPrepared_run w start Q hQ history
-  unfold compiledRun at hr
-  rw [hr]
-  exact h
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -9146,174 +2605,25 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
-private theorem parkedWindow_valid (start : Nat) (hs : 855≤start) (s : BasisState)
-    (hv : PointLookupValid s) : PointLookupValid (relabelBasis (windowAddressPerm start hs).symm s) := by
-  have he (w : Wire) (hw : w<839) : relabelBasis (windowAddressPerm start hs).symm s w=s w := by
-    simp only [relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs w hw]
-  refine ⟨⟨?_,?_,?_,?_⟩,?_⟩
-  · intro w hw
-    have hb : w<839 := by simp only [List.mem_append,List.mem_range'_1] at hw; (try dsimp only [Wire] at *); omega
-    rw [he w hb]
-    exact hv.1.1 w hw
-  · rw [he 837 (by decide)]; exact hv.1.2.1
-  · have hh : wireValues (List.range' 263 256) (relabelBasis (windowAddressPerm start hs).symm s)=wireValues (List.range' 263 256) s := by
-      apply List.map_congr_left
-      intro w hw
-      apply he w
-      simp only [List.mem_range'_1] at hw
-      (try dsimp only [Wire] at *); omega
-    rw [hh]; exact hv.1.2.2.1
-  · have hh : wireValues (List.range' 580 256) (relabelBasis (windowAddressPerm start hs).symm s)=wireValues (List.range' 580 256) s := by
-      apply List.map_congr_left
-      intro w hw
-      apply he w
-      simp only [List.mem_range'_1] at hw
-      (try dsimp only [Wire] at *); omega
-    rw [hh]; exact hv.1.2.2.2
-  · rw [he 836 (by decide)]; exact hv.2
-
-private theorem point_bank_bound (w : Wire) (hw : w∈pointLogicalWires) : w<839 := by
-  simp only [pointLogicalWires,pointCorrectionX,pointCorrectionYInf,List.mem_append,
-    List.mem_cons,List.not_mem_nil,or_false,List.mem_range'_1] at hw
-  dsimp only [Wire] at *
-  omega
-private theorem relabel_pointWrite (start : Nat) (hs : 855≤start)
-    (P : ShorECDLP.Secp256k1.Point) (s : BasisState) :
-    relabelBasis (windowAddressPerm start hs)
-      (pointWrite P (relabelBasis (windowAddressPerm start hs).symm s))=pointWrite P s := by
-  have hsym : (windowAddressPerm start hs).symm=windowAddressPerm start hs := rfl
-  funext w
-  by_cases hw : w∈pointLogicalWires
-  · have he := windowAddressPerm_core start hs w (point_bank_bound w hw)
-    simp [relabelBasis,hsym,he,pointWrite,hw]
-  · have hn : (windowAddressPerm start hs).symm w∉pointLogicalWires := by
-      intro h
-      have he := windowAddressPerm_core start hs _ (point_bank_bound _ h)
-      rw [Equiv.apply_symm_apply] at he
-      exact hw (he ▸ h)
-    simp [relabelBasis,pointWrite,hw,hn]
-
-private theorem relabel_coordinates (start : Nat) (hs : 855≤start) (s : BasisState) :
-    pointStateCoordinates (relabelBasis (windowAddressPerm start hs).symm s)=pointStateCoordinates s := by
-  have he (bits : List Wire) (hb : ∀ w∈bits,w<839) :
-      wireValues bits (relabelBasis (windowAddressPerm start hs).symm s)=wireValues bits s := by
-    apply List.map_congr_left
-    intro w hw
-    simp only [relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs w (hb w hw)]
-  have hx := he (List.range' 263 256) (by intro w hw; simp only [List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
-  have hy := he (List.range' 580 256) (by intro w hw; simp only [List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
-  simp only [pointStateCoordinates,hx,hy,relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs 838 (by decide)]
 
 
-theorem windowAddressPerm_workspace (w : Wire) (hw : w ∈ batchWorkspace) :
-    windowAddressPerm 855 (by decide) w=w := by
-  simp [batchWorkspace] at hw
 
-theorem actualWindow_pullback_ready (s : BasisState) (hs : BatchedPointReady s) :
-    BatchedPointReady (relabelBasis (windowAddressPerm 855 (by decide)).symm s) := by
-  refine ⟨parkedWindow_valid 855 (by decide) s hs.1,?_⟩
-  intro w hw
-  change s (windowAddressPerm 855 (by decide) w)=false
-  rw [windowAddressPerm_workspace w hw]
-  exact hs.2 w hw
 
-theorem actualWindow_pullback_valid (s : BasisState) (hs : BatchedWindowValid s) :
-    BatchedWindowValid (relabelBasis (windowAddressPerm 855 (by decide)).symm s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  exact ⟨actualWindow_pullback_ready s hs,P,(relabel_coordinates 855 (by decide) s).trans hP⟩
+
+
 
 noncomputable def actualIpxWindowState (Q : Point) (w : OddWindow) (s : BasisState) : BasisState :=
   relabelBasis (windowAddressPerm 855 (by decide))
     (preparedBatchState Q w (relabelBasis (windowAddressPerm 855 (by decide)).symm s))
 
-theorem actualIpxWindow_coherent (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn (((actualIpxWindow w).program start).instantiate (readConstant coefficientAt Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid := by
-  have h := (ipxWindowPreparedSource_coherent Q hQ hn w).relabel (windowAddressPerm 855 (by decide))
-  have hr : CoherentlyImplementsOn ((ipxWindowPreparedSource Q w).relabel (windowAddressPerm 855 (by decide)))
-      ((relabelState (windowAddressPerm 855 (by decide))).comp
-        ((Finsupp.lmapDomain ℂ ℂ (preparedBatchState Q w)).comp
-          (relabelState (windowAddressPerm 855 (by decide)).symm))) BatchedWindowValid := by
-    obtain ⟨cs,hc,hm⟩ := h
-    exact ⟨cs,hc.imp (fun _ _ hb s hs => hb s (actualWindow_pullback_valid s hs)),hm⟩
-  have he : CoherentlyImplementsOn ((ipxWindowPreparedSource Q w).relabel (windowAddressPerm 855 (by decide)))
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid := by
-    apply hr.congrIdeal
-    intro s hs
-    simp [actualIpxWindowState,LinearMap.comp_apply,relabelState,ket]
-  unfold CoherentlyImplementsOn at he ⊢
-  rw [actualIpxWindow_run w start Q hQ history]
-  exact he
-
-theorem actualIpxWindowState_correct (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    actualIpxWindowState Q w s = pointWrite
-      (P + if s 870 then windowPoint Q w (tableAddressValue pointLookupAddress
-          (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s)))
-        else -windowPoint Q w (tableAddressValue pointLookupAddress
-          (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s)))) s := by
-  unfold actualIpxWindowState
-  rw [preparedBatchState_correct Q hQ hn w _ (actualWindow_pullback_ready s hs) P
-    ((relabel_coordinates 855 (by decide) s).trans hP),relabel_pointWrite]
-  have he : relabelBasis (windowAddressPerm 855 (by decide)).symm s 854=s 870 := by
-    simp only [relabelBasis,Equiv.symm_symm]
-    exact congrArg s (windowAddressPerm_address 855 (by decide) 15 (by decide))
-  rw [he]
-
-private theorem address_word_eq (bits : List Wire) (s : BasisState) :
-    tableAddressValue bits s=boolWordToNat (wireValues bits s) := by
-  induction bits with
-  | nil => rfl
-  | cons w ws ih => simpa only [tableAddressValue,wireValues,List.map_cons,boolWordToNat] using congrArg (fun n => (s w).toNat+2*n) ih
-
-theorem actualWindow_selected_address (s : BasisState) (hs : BatchedPointReady s) :
-    tableAddressValue pointLookupAddress
-      (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s))=
-      signedTableAddress 32768 (windowRawDigit 0 s) := by
-  have hq : relabelBasis (windowAddressPerm 855 (by decide)).symm s 836=true :=
-    (actualWindow_pullback_ready s hs).1.2
-  rw [address_word_eq,batchPrepareState,signedAddressState_value _ _ _ _ hq]
-  have ha := parkedWindow_address 855 (by decide) s
-  rw [address_word_eq,address_word_eq] at ha
-  have hz : relabelBasis (windowAddressPerm 855 (by decide)).symm s 854=s 870 := by
-    exact congrArg s (windowAddressPerm_address 855 (by decide) 15 (by decide))
-  rw [ha,hz]
-  rfl
 
 
-theorem actualIpxWindowState_selected (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    actualIpxWindowState Q w s = pointWrite
-      (P + if s 870 then windowPoint Q w (signedTableAddress 32768 (windowRawDigit 0 s))
-        else -windowPoint Q w (signedTableAddress 32768 (windowRawDigit 0 s))) s := by
-  rw [actualIpxWindowState_correct Q hQ hn w s hs P hP,actualWindow_selected_address s hs]
 
-theorem actualIpxWindowState_valid (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedWindowValid s) : BatchedWindowValid (actualIpxWindowState Q w s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [actualIpxWindowState_selected Q hQ hn w s hs P hP]
-  exact ⟨pointWrite_batchedReady _ s hs,_,pointWrite_coordinates _ s⟩
 
-theorem actualIpxWindowState_frame (Q : Point) (hQ : order • Q=0) (hn : Q≠0) (w : OddWindow)
-    (s : BasisState) (hs : BatchedWindowValid s) (v : Wire) (hv : v∉pointLogicalWires) :
-    actualIpxWindowState Q w s v=s v := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [actualIpxWindowState_selected Q hQ hn w s hs P hP]
-  simp [pointWrite,hv]
 
-/-- The mixed first-window table may contain infinity; this direct-load theorem
-has no nonzero-table-entry hypothesis. -/
-theorem actualFirstWindow_coherent (Q : Point) (hQ : order • Q=0)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((actualFirstWindow.program start).instantiate (readConstant coefficientAt Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (fun s => pointWrite
-        (firstWindowTable (axisWindowOffset G 16 + axisWindowOffset Q 13)
-          ((2^(16*15)) • G) (tableAddressValue (List.range' 855 16) s)) s))
-      (DirectPointLookupValid (List.range' 519 16) 836) := by
-  unfold CoherentlyImplementsOn
-  rw [actualFirstWindow_run start Q hQ history]
-  exact physicalPointLookup_coherent _
+
+
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -9371,85 +2681,13 @@ private theorem support_smul {V : BasisState → Prop} {ψ : State} (c : ℂ)
   apply hψ s
   intro h
   exact hs (by simp [h])
-private theorem support_linear (V : BasisState → Prop) (L : State →ₗ[ℂ] State)
-    (hL : ∀ s, V s → SupportedOn V (L (ket s))) (ψ : State)
-    (hψ : SupportedOn V ψ) : SupportedOn V (L ψ) := by
-  classical
-  induction ψ using Finsupp.induction with
-  | zero => simp
-  | single_add s c ψ hs hc ih =>
-    have hz : ψ s=0 := by simpa using hs
-    have hvs : V s := hψ s (by simp [hz,hc])
-    have hvψ : SupportedOn V ψ := by
-      intro u hu
-      apply hψ u
-      by_cases he : u=s
-      · subst u; exact (hu hz).elim
-      · simpa [he] using hu
-    have he : Finsupp.single s c=c • ket s := by ext u; simp [ket]
-    rw [map_add,he,map_smul]
-    exact support_add (support_smul c (hL s hvs)) (ih hvψ)
-
-theorem batchedWindowValid_fourierClear (ws : List Wire)
-    (hws : ∀ w ∈ ws, w ∈ streamAddress) (s : BasisState)
-    (hs : BatchedWindowValid s) : BatchedWindowValid (fourierClear ws s) := by
-  induction ws generalizing s with
-  | nil => exact hs
-  | cons w ws ih =>
-    exact ih (fun v hv => hws v (List.mem_cons_of_mem w hv)) _
-      (batchedWindowValid_address_update s hs w (hws w (by simp)) false)
-
-theorem batchedWindowValid_fourierBranch (dir : PhaseDir) (ws : List Wire)
-    (hws : ∀ w ∈ ws, w ∈ streamAddress) (prior bs : List Bool)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    SupportedOn BatchedWindowValid (fourierBranch dir ws prior bs ψ) := by
-  apply support_linear _ _ ?_ ψ hψ
-  intro s hs
-  rw [fourierBranch_ket]
-  exact support_smul _ (supportedOn_ket _ _
-    (batchedWindowValid_fourierClear ws hws s hs))
-
-theorem batchedWindowValid_H (w : Wire) (hw : w ∈ streamAddress)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    SupportedOn BatchedWindowValid (applyGate (.H w) ψ) := by
-  apply support_linear _ _ ?_ ψ hψ
-  intro s hs
-  rw [applyGate_ket]
-  exact support_add
-    (support_smul _ (supportedOn_ket _ _ (batchedWindowValid_address_update s hs w hw false)))
-    (support_smul _ (supportedOn_ket _ _ (batchedWindowValid_address_update s hs w hw true)))
-
-theorem batchedWindowValid_prepare (ws : List Wire)
-    (hws : ∀ w ∈ ws, w ∈ streamAddress) (ψ : State)
-    (hψ : SupportedOn BatchedWindowValid ψ) :
-    SupportedOn BatchedWindowValid (Quantum.run (ws.map Gate.H) ψ) := by
-  induction ws generalizing ψ with
-  | nil => exact hψ
-  | cons w ws ih =>
-    exact ih (fun v hv => hws v (List.mem_cons_of_mem w hv)) _
-      (batchedWindowValid_H w (hws w (by simp)) ψ hψ)
 
 
-theorem actualIpxWindowState_supported (Q : Point) (hQ : order • Q = 0)
-    (hn : Q ≠ 0) (w : OddWindow) (ψ : State)
-    (hψ : SupportedOn BatchedWindowValid ψ) :
-    SupportedOn BatchedWindowValid
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w) ψ) := by
-  apply support_linear _ _ ?_ ψ hψ
-  intro s hs
-  simpa [ket] using supportedOn_ket BatchedWindowValid _
-    (actualIpxWindowState_valid Q hQ hn w s hs)
 
-theorem actualIpxWindow_branch_supported (Q : Point) (hQ : order • Q = 0)
-    (hn : Q ≠ 0) (w : OddWindow) (start : Nat) (history : Fin start → Bool)
-    (b : InstrumentBranch)
-    (hb : b ∈ (((actualIpxWindow w).program start).instantiate
-      (readConstant coefficientAt Q) history).run)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    SupportedOn BatchedWindowValid (b.kraus ψ) := by
-  obtain ⟨c,hc⟩ := (actualIpxWindow_coherent Q hQ hn w start history).branch_coefficient b hb
-  rw [hc.on_supported hψ]
-  exact support_smul c (actualIpxWindowState_supported Q hQ hn w ψ hψ)
+
+
+
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -9593,33 +2831,8 @@ noncomputable def actualFirstWindowState (Q : Point) (s : BasisState) : BasisSta
   pointWrite (firstWindowTable (axisWindowOffset G 16 + axisWindowOffset Q 13)
     ((2^(16*15)) • G) (tableAddressValue (List.range' 855 16) s)) s
 
-theorem actualFirstWindowState_supported (Q : Point) (ψ : State)
-    (hψ : SupportedOn FirstWindowInput ψ) :
-    SupportedOn BatchedWindowValid
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q) ψ) := by
-  apply support_linear_FirstValidity FirstWindowInput BatchedWindowValid _ ?_ ψ hψ
-  intro s hs
-  rw [show Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q) (ket s) =
-      ket (actualFirstWindowState Q s) from by simp only [ket,Finsupp.lmapDomain_apply,Finsupp.mapDomain_single]]
-  exact supportedOn_ket _ _ (firstWindowInput_pointWrite s hs _)
 
-theorem actualFirstWindow_coherent_input (Q : Point) (hQ : order • Q = 0)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((actualFirstWindow.program start).instantiate
-      (readConstant coefficientAt Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)) FirstWindowInput := by
-  obtain ⟨cs,ha,hm⟩ := actualFirstWindow_coherent Q hQ start history
-  exact ⟨cs,ha.imp (fun _ _ hb s hs => hb s (firstWindowInput_lookup s hs)),hm⟩
 
-theorem actualFirstWindow_branch_supported (Q : Point) (hQ : order • Q = 0)
-    (start : Nat) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((actualFirstWindow.program start).instantiate
-      (readConstant coefficientAt Q) history).run)
-    (ψ : State) (hψ : SupportedOn FirstWindowInput ψ) :
-    SupportedOn BatchedWindowValid (b.kraus ψ) := by
-  obtain ⟨c,hc⟩ := (actualFirstWindow_coherent_input Q hQ start history).branch_coefficient b hb
-  rw [hc.on_supported hψ]
-  exact support_smul c (actualFirstWindowState_supported Q ψ hψ)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -9635,20 +2848,7 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 
-/-- Chronological outputs from later windows have the higher binary weights. -/
-theorem fourierWordLSB_append (xs ys : List Bool) :
-    fourierWordLSB (xs ++ ys) = fourierWordLSB xs + 2 ^ xs.length * fourierWordLSB ys := by
-  induction xs with
-  | nil => simp [fourierWordLSB]
-  | cons b xs ih =>
-    simp only [List.cons_append, fourierWordLSB, List.length_cons, ih, pow_succ]
-    ring
 
-/-- Reversing the newest-first feedback history restores chronological output. -/
-theorem fourierWordLSB_updated_history (bits prior : List Bool) :
-    fourierWordLSB (bits.reverse ++ prior).reverse =
-      fourierWordLSB prior.reverse + 2 ^ prior.length * fourierWordLSB bits := by
-  rw [List.reverse_append, List.reverse_reverse, fourierWordLSB_append, List.length_reverse]
 
 /-- Input words use the opposite convention: the first window is most significant. -/
 theorem fourierWordMSB_append (xs ys : List Bool) :
@@ -9673,14 +2873,6 @@ example : ([0, 32767, 32768, 65535] : List Nat).all (fun a =>
 example : fourierWordLSB (List.replicate 16 false ++ true :: List.replicate 15 false) =
     65536 := by decide +kernel
 
-/-- The offset cancellation holds for every pair of input digits, including the
-sign boundary. Multiplication by a half-point turns the right side into the
-ordinary unsigned two-window scalar. -/
-theorem two_window_signed_offset (a b : Nat) :
-    65535 * (65536 + 1) + signedTableOdd 32768 a * 65536 + signedTableOdd 32768 b =
-      2 * ((a : Int) * 65536 + b) := by
-  rw [signedTableOdd_value, signedTableOdd_value]
-  ring
 
 /-- Splitting a Fourier word at a window boundary retains all feedback phases. -/
 theorem fourierBitAmplitude_append (dir : PhaseDir) (xs ys prior bs cs : List Bool)
@@ -9702,14 +2894,6 @@ theorem fourierBitAmplitude_append (dir : PhaseDir) (xs ys prior bs cs : List Bo
       simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
       ring
 
-/-- Actual feedback order for any number of complete windows. -/
-theorem window_history_fold (windows : List (List Bool)) (prior : List Bool) :
-    windows.foldl (fun history bits => bits.reverse ++ history) prior =
-      windows.flatten.reverse ++ prior := by
-  induction windows generalizing prior with
-  | nil => simp
-  | cons bits windows ih =>
-    simp only [List.foldl_cons, ih, List.flatten_cons, List.reverse_append, List.append_assoc]
 
 /-- Product of the individual window amplitudes, with the actual newest-first
 history carried from one window to the next. -/
@@ -9754,80 +2938,11 @@ theorem windowFourierAmplitude_kernel (dir : PhaseDir)
     fourierBitAmplitude_eq dir _ List.nil _ he]
   simp [fourierHistoryPhase, fourierHistoryAngle]
 
-/-- All centered odd digits, including the first mixed-table digit, reconstruct
-an unsigned scalar after its fixed initial offset is added. -/
-theorem signed_odd_digits_reconstruct (digits : List Nat) :
-    signedWindowValue 65536 (digits.map (signedTableOdd 32768)) +
-      (65535 * radixGeometric digits.length : Nat) =
-      2 * (windowValue 65536 digits : Int) := by
-  induction digits with
-  | nil => simp [signedWindowValue, windowValue, radixGeometric]
-  | cons d ds ih =>
-    simp only [List.map_cons, List.length_cons, signedWindowValue,
-      windowValue, radixGeometric, signedTableOdd_value]
-    push_cast at ih ⊢
-    linear_combination 65536 * ih
 
-/-- Group-level reconstruction uses only the subgroup order, and imposes no
-exceptional-point exclusion on the accumulator. -/
-theorem signed_odd_digits_point {A : Type} [AddCommGroup A]
-    (P : A) (r : Nat) (hr : Odd r) (hP : r • P = 0) (digits : List Nat) :
-    signedWindowValue 65536 (digits.map (signedTableOdd 32768)) •
-        signedWindowHalfPoint P r +
-      (65535 * radixGeometric digits.length) • signedWindowHalfPoint P r =
-        windowValue 65536 digits • P := by
-  rw [← natCast_zsmul (signedWindowHalfPoint P r) (65535 * radixGeometric digits.length),
-    ← add_zsmul, signed_odd_digits_reconstruct]
-  rw [show 2 * (windowValue 65536 digits : Int) =
-    (windowValue 65536 digits : Int) + (windowValue 65536 digits : Int) by ring,
-    add_zsmul, natCast_zsmul, ← nsmul_add,
-    signedWindowHalfPoint_double P r hr hP]
 
-/-- A fixed-width list of windows retains leading zero windows. -/
-theorem fixed_windows_flatten_length (w : Nat) (windows : List (List Bool))
-    (hw : ∀ bits ∈ windows, bits.length = w) :
-    windows.flatten.length = w * windows.length := by
-  induction windows with
-  | nil => simp
-  | cons bits windows ih =>
-    simp only [List.flatten_cons, List.length_append, List.length_cons]
-    rw [hw bits (by simp), ih (fun bs hb => hw bs (List.mem_cons_of_mem bits hb))]
-    ring
 
-/-- Chronological window outputs are the little-endian radix digits of the
-integer accepted by the decoder. -/
-theorem output_windows_value (w : Nat) (windows : List (List Bool))
-    (hw : ∀ bits ∈ windows, bits.length = w) :
-    fourierWordLSB windows.flatten = windowValue (2 ^ w) (windows.map fourierWordLSB) := by
-  induction windows with
-  | nil => rfl
-  | cons bits windows ih =>
-    simp only [List.flatten_cons, List.map_cons, windowValue, fourierWordLSB_append]
-    rw [hw bits (by simp), ih (fun bs hb => hw bs (List.mem_cons_of_mem bits hb))]
 
-private theorem windowValue_append (base : Nat) (xs ys : List Nat) :
-    windowValue base (xs ++ ys) = windowValue base xs + base ^ xs.length * windowValue base ys := by
-  induction xs with
-  | nil => simp [windowValue]
-  | cons x xs ih =>
-    simp only [List.cons_append, windowValue, List.length_cons, ih, pow_succ]
-    ring
 
-/-- Input windows run in descending significance, opposite to emitted output
-weights. This is the unsigned scalar reconstructed by the signed point tables. -/
-theorem input_windows_value (w : Nat) (windows : List (List Bool))
-    (hw : ∀ bits ∈ windows, bits.length = w) :
-    fourierWordMSB windows.flatten =
-      windowValue (2 ^ w) (windows.map fourierWordMSB).reverse := by
-  induction windows with
-  | nil => rfl
-  | cons bits windows ih =>
-    have ht := fun bs hb => hw bs (List.mem_cons_of_mem bits hb)
-    simp only [List.flatten_cons, List.map_cons, List.reverse_cons,
-      fourierWordMSB_append, windowValue_append, List.length_reverse, List.length_map,
-      windowValue]
-    rw [ih ht, fixed_windows_flatten_length w windows ht, pow_mul]
-    ring
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -9852,98 +2967,10 @@ theorem reused_window_digit_low (s : BasisState) :
   change boolWordToNat (wireValues (windowAddressBits 0) s) < 32768 at hb
   cases hh : s 870 <;> simp_all [windowRawDigit, windowBankStart]
 
-/-- Actual signed table selection gives a centered odd scalar at its fixed
-power-of-two weight. No accumulator point is excluded. -/
-theorem reused_window_selected_odd (P : Point) (j : Nat) (s : BasisState) :
-    (if s 870 then oddWindowPoint P j (signedTableAddress 32768 (windowRawDigit 0 s))
-      else -oddWindowPoint P j (signedTableAddress 32768 (windowRawDigit 0 s))) =
-    signedTableOdd 32768 (windowRawDigit 0 s) •
-      ((2 ^ (16 * j)) • signedWindowHalfPoint P order) := by
-  have ha := signedTableAddress_bound 32768 (windowRawDigit 0 s) (windowRawDigit_bound 0 s)
-  simp only [oddWindowPoint, Nat.mod_eq_of_lt ha, signedTableOdd]
-  cases hs : s 870
-  · rw [if_neg (by decide), if_pos ((reused_window_digit_low s).mpr hs)]
-    simp only [neg_zsmul, natCast_zsmul]
-  · rw [if_pos rfl, if_neg (by intro h; have hh := (reused_window_digit_low s).mp h; simp [hs] at hh)]
-    simp only [natCast_zsmul]
 
-/-- The corrected actual left window has precisely its scalar digit action. -/
-theorem actual_left_window_digit (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (j : Fin 15) (s : BasisState) (hs : BatchedPointReady s)
-    (P : Point) (hP : pointStateCoordinates s = fig14PointEncoding P) :
-    actualIpxWindowState Q (.left j) s =
-      pointWrite (P + signedTableOdd 32768 (windowRawDigit 0 s) •
-        ((2 ^ (16 * j.val)) • signedWindowHalfPoint G order)) s := by
-  rw [actualIpxWindowState_selected Q hQ hn (.left j) s hs P hP]
-  simp only [windowPoint, reused_window_selected_odd]
 
-/-- The corrected actual right window has precisely its scalar digit action. -/
-theorem actual_right_window_digit (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (j : Fin 13) (s : BasisState) (hs : BatchedPointReady s)
-    (P : Point) (hP : pointStateCoordinates s = fig14PointEncoding P) :
-    actualIpxWindowState Q (.right j) s =
-      pointWrite (P + signedTableOdd 32768 (windowRawDigit 0 s) •
-        ((2 ^ (16 * j.val)) • signedWindowHalfPoint Q order)) s := by
-  rw [actualIpxWindowState_selected Q hQ hn (.right j) s hs P hP]
-  simp only [windowPoint, reused_window_selected_odd]
-/-- The mixed first table obeys the same centered odd-digit formula as the
-later tables, including any row whose resulting point is infinity. -/
-theorem actual_first_window_digit (Q : Point) (s : BasisState) :
-    actualFirstWindowState Q s =
-      pointWrite (axisWindowOffset G 16 + axisWindowOffset Q 13 +
-        signedTableOdd 32768 (windowRawDigit 0 s) •
-          ((2 ^ (16 * 15)) • signedWindowHalfPoint G order)) s := by
-  have ha : tableAddressValue (List.range' 855 16) s = windowRawDigit 0 s := by
-    simp [tableAddressValue, windowRawDigit, windowAddressBits, windowBankStart,
-      List.range', wireValues, boolWordToNat]
-    omega
-  have hd : (2 ^ (16 * 15)) • signedWindowHalfPoint G order +
-      (2 ^ (16 * 15)) • signedWindowHalfPoint G order = (2 ^ (16 * 15)) • G := by
-    rw [← nsmul_add, signedWindowHalfPoint_double G order (by decide +kernel)
-      generator_nsmul_eq_zero]
-  have he := signedTable_point ((2 ^ (16 * 15)) • signedWindowHalfPoint G order)
-    32768 (windowRawDigit 0 s)
-  rw [hd] at he
-  have hh : signedWindowHalfPoint ((2 ^ (16 * 15)) • G) order =
-      (2 ^ (16 * 15)) • signedWindowHalfPoint G order := by
-    exact smul_comm ((order + 1) / 2) (2 ^ (16 * 15)) G
-  simp only [actualFirstWindowState, firstWindowTable, ha, hh]
-  rw [sub_eq_iff_eq_add.mp he]
-  rfl
 
-/-- Once the actual signed digits have been accumulated, the two initial
- offsets cancel exactly. This is an exact group identity, without a loss term. -/
-theorem two_axis_signed_digits (Q : Point) (hQ : order • Q = 0)
-    (left right : List Nat) (hl : left.length = 16) (hr : right.length = 13) :
-    axisWindowOffset G 16 + axisWindowOffset Q 13 +
-      signedWindowValue 65536 (left.map (signedTableOdd 32768)) •
-        signedWindowHalfPoint G order +
-      signedWindowValue 65536 (right.map (signedTableOdd 32768)) •
-        signedWindowHalfPoint Q order =
-      windowValue 65536 left • G + windowValue 65536 right • Q := by
-  have hleft := signed_odd_digits_point G order (by decide +kernel)
-    generator_nsmul_eq_zero left
-  have hright := signed_odd_digits_point Q order (by decide +kernel) hQ right
-  rw [hl] at hleft
-  rw [hr] at hright
-  change _ + axisWindowOffset G 16 = _ at hleft
-  change _ + axisWindowOffset Q 13 = _ at hright
-  rw [← hleft, ← hright]
-  abel
 
-/-- In bit-word form, the signed tables reconstruct exactly the two integers
-used as input exponents by the 256/208 Fourier kernels. -/
-theorem two_axis_input_words (Q : Point) (hQ : order • Q = 0)
-    (left right : List (List Bool)) (hl : left.length = 16) (hr : right.length = 13)
-    (hlw : ∀ bits ∈ left, bits.length = 16) (hrw : ∀ bits ∈ right, bits.length = 16) :
-    axisWindowOffset G 16 + axisWindowOffset Q 13 +
-      signedWindowValue 65536 ((left.map fourierWordMSB).reverse.map (signedTableOdd 32768)) •
-        signedWindowHalfPoint G order +
-      signedWindowValue 65536 ((right.map fourierWordMSB).reverse.map (signedTableOdd 32768)) •
-        signedWindowHalfPoint Q order =
-      fourierWordMSB left.flatten • G + fourierWordMSB right.flatten • Q := by
-  rw [input_windows_value 16 left hlw, input_windows_value 16 right hrw]
-  exact two_axis_signed_digits Q hQ _ _ (by simpa using hl) (by simpa using hr)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -9967,30 +2994,9 @@ theorem literalProgram_wellFormed {n s : Nat} (gs : Circuit) (h : CircuitWellFor
   obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hg
   exact h v hv
 
-theorem appendCompiled_wellFormed {n start : Nat} (p : (count : Nat) × Straight n start (start+count))
-    (q : (count : Nat) × Straight n (start+p.1) (start+p.1+count))
-    (hp : p.2.WellFormed) (hq : q.2.WellFormed) : (appendCompiled p q).2.WellFormed := by
-  simpa only [appendCompiled,castFinish_wellFormed] using straight_append_wellFormed p.2 q.2 hp hq
 
-theorem prependCompiled_wellFormed {n start : Nat} (gs : Circuit)
-    (p : (count : Nat) × Straight n start (start+count))
-    (hg : CircuitWellFormed gs) (hp : p.2.WellFormed) : (prependCompiled gs p).2.WellFormed :=
-  straight_append_wellFormed _ _ (literalProgram_wellFormed gs hg) hp
 
-theorem surroundCompiled_wellFormed {n start : Nat} (before after : Circuit)
-    (p : (count : Nat) × Straight n start (start+count))
-    (hb : CircuitWellFormed before) (ha : CircuitWellFormed after) (hp : p.2.WellFormed) :
-    (surroundCompiled before after p).2.WellFormed :=
-  prependCompiled_wellFormed _ _ hb (appendCompiled_wellFormed _ _ hp (literalProgram_wellFormed after ha))
 
-theorem sequenceProgram_wellFormed (n : Nat) (ps : List (FixedSegment n))
-    (hp : ∀ p∈ps,∀ start,(p start).2.WellFormed) (start : Nat) :
-    (sequenceProgram n ps start).2.WellFormed := by
-  induction ps generalizing start with
-  | nil => trivial
-  | cons p ps ih =>
-    exact appendCompiled_wellFormed _ _ (hp p (by simp) start)
-      (ih (fun q hq => hp q (by simp [hq])) _)
 
 theorem reindexStraight_wellFormed {n m s e : Nat} (f : Fin n → Fin m) (p : Straight n s e) :
     (reindexStraight f p).WellFormed ↔ p.WellFormed := by
@@ -10002,247 +3008,23 @@ theorem reindexStraight_wellFormed {n m s e : Nat} (f : Fin n → Fin m) (p : St
   | recordGate i v g p ih => simp only [reindexStraight,Straight.WellFormed,ih]
   | measure w p ih => exact ih
 
-theorem reindexCompiled_wellFormed {n m start : Nat} (f : Fin n → Fin m)
-    (p : (count : Nat) × Straight n start (start+count)) :
-    (reindexCompiled f p).2.WellFormed ↔ p.2.WellFormed :=
-  reindexStraight_wellFormed f p.2
 
-theorem registerCorrectionProgram_wellFormed {n s e : Nat} (ws : List Wire)
-    (indices : List (Fin s)) (next : Straight n s e) (hn : next.WellFormed) :
-    (registerCorrectionProgram ws indices next).WellFormed := by
-  induction ws generalizing indices with
-  | nil => exact hn
-  | cons w ws ih =>
-    cases indices with
-    | nil => exact hn
-    | cons i is =>
-      exact recordGates_wellFormed i (pauliZ w) _ (by simp [pauliZ,CircuitWellFormed,Gate.WellFormed]) (ih is)
 
-theorem deferredCorrectionProgram_wellFormed (n : Nat) (targets : List Wire) (cleanup : Circuit)
-    (cells : List (Circuit × Wire)) (hc : CircuitWellFormed cleanup)
-    (hcs : ∀ cell ∈ cells, CircuitWellFormed cell.1) (start : Nat) (prior : List (Fin start)) :
-    (deferredCorrectionProgram n targets cleanup cells start prior).WellFormed := by
-  induction cells generalizing start with
-  | nil =>
-    exact registerCorrectionProgram_wellFormed _ _ _
-      (straight_append_wellFormed _ _ (literalProgram_wellFormed cleanup hc)
-        (registerCorrectionProgram_wellFormed _ _ _ trivial))
-  | cons cell cells ih =>
-    rcases cell with ⟨gs,w⟩
-    simp only [deferredCorrectionProgram,castFinish_wellFormed]
-    exact straight_append_wellFormed _ _ (literalProgram_wellFormed gs (hcs (gs,w) (by simp)))
-      (ih (fun c h => hcs c (by simp [h])) _ _)
 
-theorem deferredCorrectionCircuit_physical (targets : List Wire) (cleanup : Circuit)
-    (cells : List (Circuit × Wire)) (outcomes : List Bool)
-    (h : (deferredCorrectionCircuit targets cleanup cells outcomes).WellFormed) :
-    CircuitWellFormed cleanup ∧ ∀ cell∈cells,CircuitWellFormed cell.1 := by
-  induction cells generalizing outcomes with
-  | nil =>
-    have hc := h.1
-    simp only [CircuitWellFormed,List.forall_mem_append] at hc
-    exact ⟨hc.1.2,by simp⟩
-  | cons cell cells ih =>
-    rcases cell with ⟨gs,w⟩
-    obtain ⟨hc,ht⟩ := ih (outcomes++[false]) h.2.1
-    exact ⟨hc,by intro c hm; rcases List.mem_cons.mp hm with rfl|hm; exact h.1; exact ht c hm⟩
 
-theorem deferredCorrectionProgram_wellFormed_of_source (n : Nat) (targets : List Wire) (cleanup : Circuit)
-    (cells : List (Circuit × Wire)) (outcomes : List Bool)
-    (h : (deferredCorrectionCircuit targets cleanup cells outcomes).WellFormed)
-    (start : Nat) (prior : List (Fin start)) :
-    (deferredCorrectionProgram n targets cleanup cells start prior).WellFormed := by
-  obtain ⟨hc,ht⟩ := deferredCorrectionCircuit_physical targets cleanup cells outcomes h
-  exact deferredCorrectionProgram_wellFormed n targets cleanup cells hc ht start prior
 
-theorem gidneyNontrivialProgram_wellFormed (n start : Nat) (a d q carry spare ancilla : Wire)
-    (as ds : List Wire) (k : Bool) (ks : List Bool)
-    (hd : as.length = ds.length+1) (hk : ks.length=as.length)
-    (hnz : (k::ks).all (fun b => !b)=false)
-    (h : (controlledGidneyAddConst (a::as) (d::ds) (k::ks) q carry spare ancilla).WellFormed) :
-    (gidneyNontrivialProgram n start a d q carry spare ancilla as ds k ks).WellFormed := by
-  have hh : CircuitWellFormed (gidneyAddCarryCell q carry spare ancilla a d k) ∧
-      (deferredCorrectionCircuit (d::ds) (gidneyAddCleanup (a::as) (d::ds) (k::ks) q carry)
-        (gidneyCarryCells q spare carry ancilla as ds ks) List.nil).WellFormed := by
-    rw [← gidneyCarryCells_source q spare carry ancilla as ds ks _ _ List.nil hd hk]
-    cases as with
-    | nil => simp at hd
-    | cons b bs => simpa only [controlledGidneyAddConst,hnz,Bool.false_eq_true,if_false,
-        AdaptiveCircuit.WellFormed] using h
-  exact straight_append_wellFormed _ _ (literalProgram_wellFormed _ hh.1)
-    (deferredCorrectionProgram_wellFormed_of_source n _ _ _ List.nil hh.2 start List.nil)
 
-theorem gidneyProgram_wellFormed_of_source (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla : Wire) (hd : input.length=dirty.length+1) (hk : constant.length=input.length)
-    (h : (controlledGidneyAddConst input dirty constant q carry spare ancilla).WellFormed) :
-    (gidneyProgram n start input dirty constant q carry spare ancilla).2.WellFormed := by
-  let WF : ((count : Nat) × Straight n start (start+count)) → Prop := fun p => p.2.WellFormed
-  change WF (gidneyProgram n start input dirty constant q carry spare ancilla)
-  unfold gidneyProgram
-  split
-  · trivial
-  · rename_i hz
-    have hnz : constant.all (fun k => !k)=false := Bool.eq_false_iff.mpr hz
-    cases input with
-    | nil => simp at hd
-    | cons a as =>
-      cases constant with
-      | nil => simp at hk
-      | cons k ks =>
-        cases dirty with
-        | nil =>
-          have ha : as=[] := List.eq_nil_of_length_eq_zero (by simpa using hd)
-          subst as
-          have hks : ks=[] := List.eq_nil_of_length_eq_zero (by simpa using hk)
-          subst ks
-          dsimp only [WF]
-          apply literalProgram_wellFormed
-          have hh := h
-          unfold controlledGidneyAddConst at hh
-          simp only [hnz,Bool.false_eq_true,if_false,AdaptiveCircuit.WellFormed] at hh
-          exact hh.1
-        | cons d ds =>
-          cases as with
-          | nil => simp at hd
-          | cons b bs =>
-            dsimp only [WF]
-            exact gidneyNontrivialProgram_wellFormed n start a d q carry spare ancilla (b::bs) ds k ks
-              (by simpa using hd) (by simpa using hk) hnz h
 
-theorem gidneyProgram_wellFormed (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla : Wire) (hd : input.length=dirty.length+1) (hk : constant.length=input.length)
-    (hnd : ([q,carry,spare,ancilla]++input++dirty).Nodup) :
-    (gidneyProgram n start input dirty constant q carry spare ancilla).2.WellFormed :=
-  gidneyProgram_wellFormed_of_source n start input dirty constant q carry spare ancilla hd hk
-    (controlledGidneyAddConst_wellFormed input dirty constant q carry spare ancilla hk.symm hd hnd)
 
-theorem compareCarryCells_wellFormed (q current spare ancilla flag : Wire)
-    (input dirty : List Wire) (constant : List Bool) (targets : List Wire)
-    (cleanup : Circuit) (outcomes : List Bool)
-    (hd : input.length=dirty.length) (hk : constant.length=input.length)
-    (h : (gidneyCompareTail q current spare ancilla flag
-      (fun bs => registerZCorrection targets bs ++ cleanup ++ registerZCorrection targets bs)
-      outcomes input dirty constant).WellFormed) :
-    (deferredCorrectionCircuit targets cleanup
-      (compareCarryCells q current spare ancilla flag input dirty constant) outcomes).WellFormed := by
-  induction input generalizing current spare dirty constant outcomes with
-  | nil =>
-    have hd' : dirty=[] := List.eq_nil_of_length_eq_zero hd.symm
-    have hk' : constant=[] := List.eq_nil_of_length_eq_zero hk
-    subst dirty
-    subst constant
-    exact ⟨by simp [CircuitWellFormed],h⟩
-  | cons a input ih =>
-    cases dirty with
-    | nil => simp at hd
-    | cons d dirty =>
-      cases constant with
-      | nil => simp at hk
-      | cons k constant =>
-        exact ⟨h.1,ih spare current dirty constant (outcomes++[false]) (by simpa using hd)
-          (by simpa using hk) h.2.1,
-          ih spare current dirty constant (outcomes++[true]) (by simpa using hd)
-          (by simpa using hk) h.2.2⟩
 
-theorem compareCarryProgram_wellFormed_of_source (n start : Nat) (a d q carry spare ancilla flag : Wire)
-    (input dirty : List Wire) (k : Bool) (constant : List Bool)
-    (hd : input.length=dirty.length) (hk : constant.length=input.length)
-    (h : (controlledGidneyCompareCarry (a::input) (d::dirty) (k::constant) q carry spare ancilla flag).WellFormed) :
-    (compareCarryProgram n start a d q carry spare ancilla flag input dirty k constant).WellFormed := by
-  have hh := compareCarryCells_wellFormed q spare carry ancilla flag input dirty constant (d::dirty)
-    (controlledConstCarryXor (a::input) (d::dirty) (k::constant) q carry) List.nil hd hk h.2
-  exact straight_append_wellFormed _ _ (literalProgram_wellFormed _ h.1)
-    (deferredCorrectionProgram_wellFormed_of_source n _ _ _ List.nil hh start List.nil)
 
-theorem compareCoreProgram_wellFormed_of_source (n start : Nat) (input dirty : List Wire) (constant : List Bool)
-    (q carry spare ancilla flag : Wire) (hd : input.length=dirty.length) (hk : constant.length=input.length)
-    (h : (controlledGidneyCompareCarry input dirty constant q carry spare ancilla flag).WellFormed) :
-    (compareCoreProgram n start input dirty constant q carry spare ancilla flag).2.WellFormed := by
-  cases input with
-  | nil => trivial
-  | cons a input =>
-    cases dirty with
-    | nil => simp at hd
-    | cons d dirty =>
-      cases constant with
-      | nil => simp at hk
-      | cons k constant =>
-        exact compareCarryProgram_wellFormed_of_source n start a d q carry spare ancilla flag input dirty k constant
-          (by simpa using hd) (by simpa using hk) h
 
-theorem compareGEProgram_wellFormed_of_source (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (q carry spare ancilla flag : Wire) (hd : input.length=dirty.length)
-    (h : (controlledGidneyCompareGE input dirty threshold q carry spare ancilla flag).WellFormed) :
-    (compareGEProgram n start input dirty threshold q carry spare ancilla flag).2.WellFormed := by
-  let WF : ((count : Nat) × Straight n start (start+count)) → Prop := fun p => p.2.WellFormed
-  change WF (compareGEProgram n start input dirty threshold q carry spare ancilla flag)
-  unfold compareGEProgram
-  split
-  · rename_i hz
-    exact literalProgram_wellFormed _ (by simpa only [controlledGidneyCompareGE,if_pos hz,
-      AdaptiveCircuit.WellFormed,and_true] using h)
-  · rename_i hz
-    split
-    · trivial
-    · rename_i hh
-      apply compareCoreProgram_wellFormed_of_source _ _ _ _ _ _ _ _ _ _ hd (by simp)
-      simpa only [controlledGidneyCompareGE,if_neg hz,if_neg hh] using h
 
-theorem compareGEProgram_wellFormed (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (q carry spare ancilla flag : Wire) (hd : input.length=dirty.length)
-    (hnd : ([q,carry,spare,ancilla,flag]++input++dirty).Nodup) :
-    (compareGEProgram n start input dirty threshold q carry spare ancilla flag).2.WellFormed :=
-  compareGEProgram_wellFormed_of_source n start input dirty threshold q carry spare ancilla flag hd
-    (controlledGidneyCompareGE_wellFormed input dirty threshold q carry spare ancilla flag hd hnd)
 
-theorem modularNegateProgram_wellFormed (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (hk : target.length=modulus.length) (hd : target.length=dirty.length)
-    (hn : 0<target.length) (hnd : ([q,c,r,t,f]++target++dirty).Nodup) :
-    (modularNegateProgram n start target dirty modulus q c r t f).2.WellFormed := by
-  have hl := constantModular_layout target dirty q c r t f hnd
-  have htake : target.length=(dirty.take (target.length-1)).length+1 := by simp only [List.length_take]; omega
-  have hq : q∉target := by
-    intro hh
-    exact (List.nodup_append.mp (List.nodup_append.mp hnd).1).2.2 q (by simp) q hh rfl
-  unfold modularNegateProgram
-  apply appendCompiled_wellFormed
-  · exact compareGEProgram_wellFormed n start target dirty 1 q c r t f hd hnd
-  · apply prependCompiled_wellFormed
-    · intro gate hg
-      obtain ⟨w,hw,rfl⟩ := List.mem_map.mp hg
-      exact fun he => hq (he ▸ hw)
-    · apply appendCompiled_wellFormed
-      · exact gidneyProgram_wellFormed _ _ _ _ _ q c r t htake (by simp) hl.1
-      · apply appendCompiled_wellFormed
-        · exact gidneyProgram_wellFormed _ _ _ _ _ f c r t htake hk.symm hl.2.1
-        · exact compareGEProgram_wellFormed _ _ target dirty 1 q c r t f hd hnd
 
-theorem negativeNegateProgram_wellFormed (n start : Nat) (target dirty : List Wire) (modulus : List Bool)
-    (q c r t f : Wire) (hk : target.length=modulus.length) (hd : target.length=dirty.length)
-    (hn : 0<target.length) (hnd : ([q,c,r,t,f]++target++dirty).Nodup) :
-    (negativeNegateProgram n start target dirty modulus q c r t f).2.WellFormed :=
-  prependCompiled_wellFormed _ _ (by simp [CircuitWellFormed,Gate.WellFormed])
-    (appendCompiled_wellFormed _ _ (modularNegateProgram_wellFormed n start target dirty modulus q c r t f hk hd hn hnd)
-      (literalProgram_wellFormed _ (by simp [CircuitWellFormed,Gate.WellFormed])))
 
 attribute [local irreducible] modularNegateProgram
 
-theorem xNegateProgram_wellFormed (n start : Nat) : (xNegateProgram n start).2.WellFormed := by
-  unfold xNegateProgram
-  apply modularNegateProgram_wellFormed n start (List.range' 263 256) (List.range' 7 256)
-    (constantBits 256 ShorECDLP.p) 836 559 560 561 558 (by simp [constantBits_length]) (by simp) (by simp)
-  rw [List.nodup_append,List.nodup_append]
-  refine ⟨⟨by decide,by exact List.nodup_range',?_⟩,by exact List.nodup_range',?_⟩
-  · intro a ha b hb he
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at ha
-    simp only [List.mem_range'_1] at hb
-    dsimp only [Wire] at *
-    omega
-  · intro a ha b hb he
-    simp only [List.mem_append,List.mem_cons,List.not_mem_nil,or_false,List.mem_range'_1] at ha
-    simp only [List.mem_range'_1] at hb
-    dsimp only [Wire] at *
-    omega
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -10258,154 +3040,17 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem constantStraight_wellFormed {n s e : Nat} (q : Wire) (p : Straight n s e)
-    (h : p.WellFormed) : (constantStraight q p).WellFormed := by
-  have ht (g : TemplateGate n) (hg : g.WellFormed) : (constantTemplateGate q g).WellFormed := by
-    cases g <;> exact constantControlGate_wellFormed q _ hg
-  induction p with
-  | done => trivial
-  | gate g p ih => exact ⟨ht g h.1,ih h.2⟩
-  | recordGate i v g p ih => exact ⟨constantControlGate_wellFormed q g h.1,ih h.2⟩
-  | measure w p ih => exact ih h
 
-theorem uncontrolledCompareProgram_wellFormed (n start : Nat) (input dirty : List Wire) (threshold : Nat)
-    (c r t f : Wire) (hd : input.length=dirty.length)
-    (hnd : ([c,r,t,f]++input++dirty).Nodup) :
-    (uncontrolledCompareProgram n start input dirty threshold c r t f).2.WellFormed := by
-  apply constantStraight_wellFormed
-  apply compareGEProgram_wellFormed _ _ _ _ _ _ _ _ _ _ hd
-  change (gidneyCompareVirtualControl input dirty c r t f :: ([c,r,t,f]++input++dirty)).Nodup
-  refine List.nodup_cons.mpr ⟨?_,hnd⟩
-  intro hm
-  have hh : ([c,r,t,f]++input++dirty).sum+1 ≤ ([c,r,t,f]++input++dirty).sum := List.le_sum_of_mem hm
-  exact (Nat.not_succ_le_self _) hh
 
 attribute [local irreducible] uncontrolledCompareProgram gidneyProgram
 
-theorem modularAddProgram_wellFormed (n start : Nat) (input acc : List Wire) (correction : List Bool) (p : Nat)
-    (q c r t f : Wire) (hlen : input.length=acc.length) (hne : 0<acc.length)
-    (hk : acc.length=correction.length) (hnd : ([q,c,r,t,f]++input++acc).Nodup) :
-    (modularAddProgram n start input acc correction p q c r t f).2.WellFormed := by
-  have hl := modularAdd_layout input acc q c r t f hnd
-  have hd : acc.length=(input.take (acc.length-1)).length+1 := by
-    rw [List.length_take,hlen,Nat.min_eq_left (Nat.sub_le _ _)]
-    omega
-  unfold modularAddProgram
-  apply straight_append_wellFormed
-  · exact literalProgram_wellFormed _ (controlledAddCarry_wellFormed input acc q c f hlen hl.1)
-  · apply appendCompiled_wellFormed
-    · exact uncontrolledCompareProgram_wellFormed _ _ acc input p c r t f hlen.symm hl.2.1
-    · apply straight_append_wellFormed
-      · exact gidneyProgram_wellFormed _ _ acc _ correction f c r t hd hk.symm hl.2.2.1
-      · exact literalProgram_wellFormed _ (controlledCompareLT_wellFormed acc input q c f hlen.symm hl.2.2.2)
 
-theorem modularSubProgram_wellFormed (n start : Nat) (input acc : List Wire) (modulus : List Bool) (p : Nat)
-    (q c r t f : Wire) (hlen : input.length=acc.length) (hne : 0<acc.length)
-    (hk : acc.length=modulus.length) (hnd : ([q,c,r,t,f]++input++acc).Nodup) :
-    (modularSubProgram n start input acc modulus p q c r t f).2.WellFormed := by
-  have hl := modularAdd_layout input acc q c r t f hnd
-  have hd : acc.length=(input.take (acc.length-1)).length+1 := by
-    rw [List.length_take,hlen,Nat.min_eq_left (Nat.sub_le _ _)]
-    omega
-  unfold modularSubProgram
-  apply prependCompiled_wellFormed
-  · exact controlledCompareLT_wellFormed acc input q c f hlen.symm hl.2.2.2
-  · apply appendCompiled_wellFormed
-    · exact gidneyProgram_wellFormed _ _ acc _ modulus f c r t hd hk.symm hl.2.2.1
-    · apply appendCompiled_wellFormed
-      · exact uncontrolledCompareProgram_wellFormed _ _ acc input p c r t f hlen.symm hl.2.1
-      · apply literalProgram_wellFormed
-        exact (circuitWellFormed_adjoint _).mpr (controlledAddCarry_wellFormed input acc q c f hlen hl.1)
 
-theorem modularDoubleProgram_wellFormed (n start : Nat) (a : Wire) (rest dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (hk : (a::rest).length=bits.length) (hd : (a::rest).length=dirty.length)
-    (hnd : ([c,r,t,f]++(a::rest)++dirty).Nodup) :
-    (modularDoubleProgram n start (a::rest) dirty bits p c r t f).2.WellFormed := by
-  have hl := doubling_layout (a::rest) dirty c r t f hnd
-  have htlen : (a::rest).length=(dirty.take rest.length).length+1 := by
-    simp only [List.length_take,List.length_cons] at hd ⊢
-    rw [Nat.min_eq_left (by omega)]
-  have hshort : ([f,c,r,t]++(a::rest)++dirty.take rest.length).Nodup :=
-    List.Nodup.sublist ((List.Sublist.refl ([f,c,r,t]++(a::rest))).append (List.take_sublist _ _)) hl.2
-  unfold modularDoubleProgram
-  apply prependCompiled_wellFormed
-  · exact doublingShift_wellFormed a f rest hl.1
-  · apply appendCompiled_wellFormed
-    · exact uncontrolledCompareProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hnd
-    · apply appendCompiled_wellFormed
-      · exact gidneyProgram_wellFormed _ _ _ _ _ _ _ _ _ htlen hk.symm hshort
-      · apply literalProgram_wellFormed
-        have hfa : f≠a := fun he => (List.nodup_cons.mp hl.1).1 (by simp [he])
-        simp [CircuitWellFormed,Gate.WellFormed,Ne.symm hfa]
 
-theorem modularHalveProgram_wellFormed (n start : Nat) (a : Wire) (rest dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t f : Wire) (hk : (a::rest).length=bits.length) (hd : (a::rest).length=dirty.length)
-    (hnd : ([c,r,t,f]++(a::rest)++dirty).Nodup) :
-    (modularHalveProgram n start (a::rest) dirty bits p c r t f).2.WellFormed := by
-  have hl := doubling_layout (a::rest) dirty c r t f hnd
-  have htlen : (a::rest).length=(dirty.take rest.length).length+1 := by
-    simp only [List.length_take,List.length_cons] at hd ⊢
-    rw [Nat.min_eq_left (by omega)]
-  have hshort : ([f,c,r,t]++(a::rest)++dirty.take rest.length).Nodup :=
-    List.Nodup.sublist ((List.Sublist.refl ([f,c,r,t]++(a::rest))).append (List.take_sublist _ _)) hl.2
-  unfold modularHalveProgram
-  apply prependCompiled_wellFormed
-  · have hfa : f≠a := fun he => (List.nodup_cons.mp hl.1).1 (by simp [he])
-    simp [CircuitWellFormed,Gate.WellFormed,Ne.symm hfa]
-  · apply appendCompiled_wellFormed
-    · exact gidneyProgram_wellFormed _ _ _ _ _ _ _ _ _ htlen hk.symm hshort
-    · apply appendCompiled_wellFormed
-      · exact uncontrolledCompareProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hnd
-      · exact literalProgram_wellFormed _ ((circuitWellFormed_adjoint _).mpr (doublingShift_wellFormed a f rest hl.1))
 
 attribute [local irreducible] modularAddProgram modularSubProgram modularDoubleProgram modularHalveProgram
 
-theorem hornerProgram_wellFormed (n start : Nat) (controls input : List Wire) (a : Wire) (rest : List Wire)
-    (bits : List Bool) (p : Nat) (c r t f : Wire)
-    (hlen : input.length=(a::rest).length) (hk : (a::rest).length=bits.length)
-    (hnd : ([c,r,t,f]++controls++input++(a::rest)).Nodup) :
-    (hornerProgram n start controls input (a::rest) bits p c r t f).2.WellFormed := by
-  induction controls generalizing start with
-  | nil => trivial
-  | cons q qs ih =>
-    rw [hornerProgram]
-    apply appendCompiled_wellFormed
-    · exact ih _ (horner_tail_layout q qs input (a::rest) c r t f hnd)
-    · let WF := fun (cp : (count : Nat) × Straight n
-          (start+(hornerProgram n start qs input (a::rest) bits p c r t f).1)
-          (start+(hornerProgram n start qs input (a::rest) bits p c r t f).1+count)) => cp.2.WellFormed
-      change WF _
-      split
-      · exact modularAddProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-          (horner_add_layout q qs input (a::rest) c r t f hnd)
-      · apply appendCompiled_wellFormed
-        · exact modularDoubleProgram_wellFormed _ _ a rest input bits p f r t c hk hlen.symm
-            (horner_double_layout (q::qs) input (a::rest) c r t f hnd)
-        · exact modularAddProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-            (horner_add_layout q qs input (a::rest) c r t f hnd)
 
-theorem hornerInverseProgram_wellFormed (n start : Nat) (controls input : List Wire) (a : Wire) (rest : List Wire)
-    (bits : List Bool) (p : Nat) (c r t f : Wire)
-    (hlen : input.length=(a::rest).length) (hk : (a::rest).length=bits.length)
-    (hnd : ([c,r,t,f]++controls++input++(a::rest)).Nodup) :
-    (hornerInverseProgram n start controls input (a::rest) bits p c r t f).2.WellFormed := by
-  induction controls generalizing start with
-  | nil => trivial
-  | cons q qs ih =>
-    rw [hornerInverseProgram]
-    apply appendCompiled_wellFormed
-    · exact modularSubProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-        (horner_add_layout q qs input (a::rest) c r t f hnd)
-    · let WF := fun (cp : (count : Nat) × Straight n
-          (start+(modularSubProgram n start input (a::rest) bits p q c r t f).1)
-          (start+(modularSubProgram n start input (a::rest) bits p q c r t f).1+count)) => cp.2.WellFormed
-      change WF _
-      split
-      · trivial
-      · apply appendCompiled_wellFormed
-        · exact modularHalveProgram_wellFormed _ _ a rest input bits p f r t c hk hlen.symm
-            (horner_double_layout (q::qs) input (a::rest) c r t f hnd)
-        · exact ih _ (horner_tail_layout q qs input (a::rest) c r t f hnd)
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -10422,122 +3067,22 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] gidneyProgram uncontrolledCompareProgram
 
-theorem constMinusProgram_wellFormed (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (q c r t : Wire) (hd : input.length=dirty.length+1) (hk : input.length=bits.length)
-    (hnd : ([q,c,r,t]++input++dirty).Nodup) :
-    (constMinusProgram n start input dirty bits q c r t).2.WellFormed := by
-  unfold constMinusProgram
-  apply prependCompiled_wellFormed
-  · exact (controlledConstMinus_wellFormed input dirty bits q c r t hk hd hnd).1
-  · apply appendCompiled_wellFormed
-    · exact gidneyProgram_wellFormed _ _ _ _ _ _ _ _ _ hd (by simp) hnd
-    · exact gidneyProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hk.symm hnd
 
-private theorem center_layout (input dirty : List Wire) (c r t iter : Wire)
-    (hnd : ([c,r,t,iter] ++ input ++ dirty).Nodup) :
-    ([iter,c,r,t] ++ input ++ dirty.take (input.length - 1)).Nodup := by
-  have hp : ([c,r,t,iter] ++ input ++ dirty).Perm ([iter,c,r,t] ++ input ++ dirty) :=
-    ((show ([c,r,t] ++ [iter]).Perm ([iter] ++ [c,r,t]) from
-      List.perm_append_comm).append_right input).append_right dirty
-  exact (hp.nodup_iff.mp hnd).sublist
-    ((List.Sublist.refl _).append (List.take_sublist _ _))
 
 attribute [local irreducible] constMinusProgram
 
-theorem eeaCenterProgram_wellFormed (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (hd : input.length=dirty.length)
-    (hk : input.length=bits.length) (hpos : 0 < input.length)
-    (hnd : ([c,r,t,iter]++input++dirty).Nodup) :
-    (eeaCenterProgram n start input dirty bits p c r t iter).2.WellFormed := by
-  have ht : input.length=(dirty.take (input.length-1)).length+1 := by
-    rw [List.length_take, ← hd, Nat.min_eq_left (Nat.sub_le _ _)]
-    omega
-  unfold eeaCenterProgram
-  apply appendCompiled_wellFormed
-  · exact uncontrolledCompareProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hnd
-  · exact constMinusProgram_wellFormed _ _ _ _ _ _ _ _ _ ht hk (center_layout input dirty c r t iter hnd)
-
-theorem eeaUncenterProgram_wellFormed (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (p : Nat) (c r t iter : Wire) (hd : input.length=dirty.length)
-    (hk : input.length=bits.length) (hpos : 0 < input.length)
-    (hnd : ([c,r,t,iter]++input++dirty).Nodup) :
-    (eeaUncenterProgram n start input dirty bits p c r t iter).2.WellFormed := by
-  have ht : input.length=(dirty.take (input.length-1)).length+1 := by
-    rw [List.length_take, ← hd, Nat.min_eq_left (Nat.sub_le _ _)]
-    omega
-  unfold eeaUncenterProgram
-  apply appendCompiled_wellFormed
-  · exact constMinusProgram_wellFormed _ _ _ _ _ _ _ _ _ ht hk (center_layout input dirty c r t iter hnd)
-  · exact uncontrolledCompareProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hnd
-theorem eeaParityProgram_wellFormed (n start : Nat) (input dirty : List Wire) (bits : List Bool)
-    (c r t iter : Wire) (hd : input.length=dirty.length+1) (hk : input.length=bits.length)
-    (hnd : ([iter,c,r,t]++input++dirty).Nodup) :
-    (eeaParityProgram n start input dirty bits c r t iter).2.WellFormed := by
-  unfold eeaParityProgram
-  apply prependCompiled_wellFormed
-  · simp [CircuitWellFormed,Gate.WellFormed]
-  · apply appendCompiled_wellFormed
-    · exact constMinusProgram_wellFormed _ _ _ _ _ _ _ _ _ hd hk hnd
-    · exact literalProgram_wellFormed _ (by simp [CircuitWellFormed,Gate.WellFormed])
 
 
 
-theorem adaptive_seq_wellFormed_parts (first second : AdaptiveCircuit)
-    (h : (first.seq second).WellFormed) : first.WellFormed ∧ second.WellFormed := by
-  induction first with
-  | done => exact ⟨trivial,h⟩
-  | unitary gs next ih =>
-    have hh := ih h.2
-    exact ⟨⟨h.1,hh.1⟩,hh.2⟩
-  | xMeasureReset w p q ihp ihq =>
-    have hp := ihp h.1
-    have hq := ihq h.2
-    exact ⟨⟨hp.1,hq.1⟩,hp.2⟩
 
-private theorem preprocessCenter_layout :
-    ([560,561,562,2] ++ (List.range' 266 256).reverse ++ List.range' 4 256).Nodup := by
-  apply List.nodup_append.mpr
-  refine ⟨List.nodup_append.mpr ⟨by decide,
-    by simpa using (List.nodup_range' (s := 266) (n := 256)), ?_⟩,
-    List.nodup_range', ?_⟩
-  · intro a ha b hb he
-    simp at ha hb
-    rcases ha with rfl | rfl | rfl | rfl <;> omega
-  · intro a ha b hb he
-    simp at ha hb
-    rcases ha with ha | ha
-    · rcases ha with rfl | rfl | rfl | rfl; omega
-    · omega
 
-private theorem parity_layout :
-    ([2,560,561,562]++List.range' 263 256++List.range' 4 255).Nodup := by
-  simp only [List.nodup_append]
-  refine ⟨⟨by decide,List.nodup_range',?_⟩,List.nodup_range',?_⟩
-  all_goals
-    intro a ha b hb he
-    simp at ha hb
-    omega
+
 
 attribute [local irreducible] eeaCenterProgram eeaUncenterProgram eeaParityProgram
   eeaCenter eeaUncenter eeaLengthSetup eeaLengthUndo workRegistersPrepare workRegistersRestore
 
-theorem preprocessProgram_wellFormed (n start : Nat) : (preprocessProgram n start).2.WellFormed := by
-  unfold preprocessProgram
-  apply surroundCompiled_wellFormed
-  · exact workRegistersPrepare_resources.1
-  · exact (adaptive_seq_wellFormed_parts (eeaCenter (List.range' 266 256).reverse (List.range' 4 256) (constantBits 256 (2^256-2^32-977)) (2^256-2^32-977) 560 561 562 2) (.unitary eeaLengthSetup .done) eeaPreprocess_wellFormed.2).2.1
-  · exact eeaCenterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ (by simp) (by simp) (by simp) preprocessCenter_layout
 
-theorem unpreprocessProgram_wellFormed (n start : Nat) : (unpreprocessProgram n start).2.WellFormed := by
-  unfold unpreprocessProgram
-  apply surroundCompiled_wellFormed
-  · exact eeaUnpreprocess_wellFormed.1
-  · exact workRegistersRestore_resources.1
-  · exact eeaUncenterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ (by simp) (by simp) (by simp) preprocessCenter_layout
 
-theorem productionParityProgram_wellFormed (n start : Nat) : (productionParityProgram n start).2.WellFormed := by
-  unfold productionParityProgram
-  exact eeaParityProgram_wellFormed _ _ _ _ _ _ _ _ _ (by simp) (by simp [secp256k1ModulusBits]) parity_layout
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -10553,212 +3098,32 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 
-theorem vchainTailProgram_wellFormed (n : Nat) (controls : List Wire) (acc target : Wire)
-    (scratch : List Wire) (start : Nat)
-    (h : (mcxVChainTailAdaptive acc controls target scratch).WellFormed) :
-    (vchainTailProgram n controls acc target scratch start).2.WellFormed := by
-  induction controls generalizing acc scratch start with
-  | nil => trivial
-  | cons control controls ih =>
-    cases controls with
-    | nil => exact literalProgram_wellFormed _ h.1
-    | cons next controls =>
-      cases scratch with
-      | nil => trivial
-      | cons work scratch =>
-        have hs := adaptive_seq_wellFormed_parts _ _ h.2
-        apply prependCompiled_wellFormed
-        · exact h.1
-        · apply appendCompiled_wellFormed
-          · exact ih work scratch start hs.1
-          · apply andEraseProgram_wellFormed
-            have hg := h.1 (.CCX control acc work) (by simp)
-            exact hg.1
 
-theorem vchainProgram_wellFormed (n start : Nat) (controls : List Wire) (target : Wire)
-    (scratch : List Wire) (h : (mcxVChainAdaptive controls target scratch).WellFormed) :
-    (vchainProgram n start controls target scratch).2.WellFormed := by
-  cases controls with
-  | nil => exact literalProgram_wellFormed _ h.1
-  | cons first rest =>
-    cases rest with
-    | nil => exact literalProgram_wellFormed _ h.1
-    | cons second rest => exact vchainTailProgram_wellFormed _ _ _ _ _ _ h
 
 attribute [local irreducible] vchainProgram
 
-theorem rippleMajProgram_wellFormed (n start : Nat) (control target addend carry scratch : Wire)
-    (h : (controlledMajAdaptive control target addend carry scratch).WellFormed) :
-    (rippleMajProgram n start control target addend carry scratch).2.WellFormed := by
-  unfold rippleMajProgram
-  exact prependCompiled_wellFormed _ _ h.1 (vchainProgram_wellFormed _ _ _ _ _ h.2)
-
-theorem rippleUmaInvProgram_wellFormed (n start : Nat) (control target addend carry scratch : Wire)
-    (h : (controlledUmaInvAdaptive control target addend carry scratch).WellFormed) :
-    (rippleUmaInvProgram n start control target addend carry scratch).2.WellFormed := by
-  unfold rippleUmaInvProgram
-  exact prependCompiled_wellFormed _ _ h.1 (vchainProgram_wellFormed _ _ _ _ _ h.2)
-
-theorem rippleUmaProgram_wellFormed (n start : Nat) (control target addend carry scratch : Wire)
-    (h : (controlledUmaAdaptive control target addend carry scratch).WellFormed) :
-    (rippleUmaProgram n start control target addend carry scratch).2.WellFormed := by
-  unfold rippleUmaProgram
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  exact appendCompiled_wellFormed _ _ (vchainProgram_wellFormed _ _ _ _ _ hs.1)
-    (literalProgram_wellFormed _ hs.2.1)
-
-theorem rippleMajInvProgram_wellFormed (n start : Nat) (control target addend carry scratch : Wire)
-    (h : (controlledMajInvAdaptive control target addend carry scratch).WellFormed) :
-    (rippleMajInvProgram n start control target addend carry scratch).2.WellFormed := by
-  unfold rippleMajInvProgram
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  exact appendCompiled_wellFormed _ _ (vchainProgram_wellFormed _ _ _ _ _ hs.1)
-    (literalProgram_wellFormed _ hs.2.1)
-
-theorem rippleFirstProgram_wellFormed (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire)
-    (h : (rippleFirstCellAdaptive mode control target addend carry scratch).WellFormed) :
-    (rippleFirstProgram n start mode control target addend carry scratch).2.WellFormed := by
-  cases mode with
-  | add => exact rippleMajProgram_wellFormed _ _ _ _ _ _ _ h
-  | sub => exact rippleUmaInvProgram_wellFormed _ _ _ _ _ _ _ h
-
-theorem rippleSecondProgram_wellFormed (n start : Nat) (mode : RippleMode) (control target addend carry scratch : Wire)
-    (h : (rippleSecondCellAdaptive mode control target addend carry scratch).WellFormed) :
-    (rippleSecondProgram n start mode control target addend carry scratch).2.WellFormed := by
-  cases mode with
-  | add => exact rippleUmaProgram_wellFormed _ _ _ _ _ _ _ h
-  | sub => exact rippleMajInvProgram_wellFormed _ _ _ _ _ _ _ h
 
 
-theorem sequenceCircuit_wellFormed_members (sources : List AdaptiveCircuit)
-    (h : (sequenceCircuit sources).WellFormed) : ∀ source ∈ sources, source.WellFormed := by
-  induction sources with
-  | nil => simp
-  | cons source rest ih =>
-    have hs := adaptive_seq_wellFormed_parts source (sequenceCircuit rest) h
-    intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact hs.1
-    · exact ih hs.2 c hc
-
-theorem phaseSegments_wellFormed (n : Nat) (r : PhaseUpdateRegisters) (shift : Wire) (core : Circuit)
-    (h : (sequenceCircuit (phaseSources r shift core)).WellFormed) :
-    ∀ seg ∈ phaseSegments n r shift core, ∀ start, (seg start).2.WellFormed := by
-  have hs := sequenceCircuit_wellFormed_members _ h
-  have ha := hs (mcxVChainAdaptive (r.withShiftEpoch shift).lengthQ (r.withShiftEpoch shift).zeroQ (r.withShiftEpoch shift).equalityScratch) (by simp [phaseSources])
-  have hb := hs (mcxVChainAdaptive (r.withShiftEpoch shift).lengthRPrime (r.withShiftEpoch shift).zeroRPrime (r.withShiftEpoch shift).equalityScratch) (by simp [phaseSources])
-  have hc := hs (mcxVChainAdaptive (r.withShiftEpoch shift).lengthS (r.withShiftEpoch shift).zeroS (r.withShiftEpoch shift).equalityScratch) (by simp [phaseSources])
-  have hg := (hs (.unitary core .done) (by simp [phaseSources])).1
-  intro seg hm start
-  simp only [phaseSegments,List.mem_cons,List.not_mem_nil,or_false] at hm
-  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals first
-    | exact vchainProgram_wellFormed _ _ _ _ _ ha
-    | exact vchainProgram_wellFormed _ _ _ _ _ hb
-    | exact vchainProgram_wellFormed _ _ _ _ _ hc
-    | exact literalProgram_wellFormed _ hg
-    | exact literalProgram_wellFormed _ (by simp [CircuitWellFormed,Gate.WellFormed])
-
-theorem phaseProgram_wellFormed (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire)
-    (h : (phaseUpdateEpochAdaptive r shift).WellFormed) : (phaseProgram n start r shift).2.WellFormed := by
-  apply sequenceProgram_wellFormed
-  apply phaseSegments_wellFormed
-  rwa [phaseSources_forward]
-
-theorem phaseInverseProgram_wellFormed (n start : Nat) (r : PhaseUpdateRegisters) (shift : Wire)
-    (h : (phaseUpdateEpochInverseAdaptive r shift).WellFormed) : (phaseInverseProgram n start r shift).2.WellFormed := by
-  apply sequenceProgram_wellFormed
-  apply phaseSegments_wellFormed
-  rwa [phaseSources_inverse]
 
 
-theorem zeroEraseProgram_wellFormed (n start : Nat) (a b w : Wire) (hab : a ≠ b) :
-    (zeroEraseProgram n start a b w).2.WellFormed := by
-  apply prependCompiled_wellFormed
-  · simp [CircuitWellFormed,Gate.WellFormed]
-  · exact appendCompiled_wellFormed _ _ (andEraseProgram_wellFormed _ _ _ _ _ hab)
-      (literalProgram_wellFormed _ (by simp [CircuitWellFormed,Gate.WellFormed]))
 
-theorem unaryProgram_wellFormed (n : Nat) (order : UnaryOrder)
-    (leaf : Nat → Wire → (start : Nat) → (count : Nat) × Straight n start (start+count))
-    (source : Nat → Wire → AdaptiveCircuit)
-    (hleaf : ∀ label control start, (source label control).WellFormed → (leaf label control start).2.WellFormed)
-    (tree : UnaryActionTree) (control : Wire) (paths : List Wire) (start : Nat)
-    (h : (unaryAdaptiveAction order source tree control paths).WellFormed) :
-    (unaryProgram n order leaf tree control paths start).2.WellFormed := by
-  let WF := fun (start : Nat) (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF start _
-  induction tree generalizing control paths start with
-  | leaf label =>
-    simp only [unaryProgram]
-    exact hleaf label control start h
-  | node bit zero one ihz iho =>
-    cases paths with
-    | nil => simp only [unaryProgram]; trivial
-    | cons path rest =>
-      cases order with
-      | inc =>
-        have hs := adaptive_seq_wellFormed_parts _ _ h.2
-        have ht := adaptive_seq_wellFormed_parts _ _ hs.2.2
-        have hab := (h.1 (.CCX control bit path) (by simp [computeZeroAnd])).1
-        simp only [unaryProgram]
-        apply prependCompiled_wellFormed _ _ h.1
-        apply appendCompiled_wellFormed _ _ (ihz _ _ _ hs.1)
-        apply prependCompiled_wellFormed _ _ hs.2.1
-        apply appendCompiled_wellFormed _ _ (iho _ _ _ ht.1)
-        exact prependCompiled_wellFormed _ _ ht.2.1 (zeroEraseProgram_wellFormed _ _ _ _ _ hab)
-      | dec =>
-        have hs := adaptive_seq_wellFormed_parts _ _ h.2.2
-        have ht := adaptive_seq_wellFormed_parts _ _ hs.2.2
-        have hab := (h.1 (.CCX control bit path) (by simp [computeZeroAnd])).1
-        simp only [unaryProgram]
-        apply prependCompiled_wellFormed _ _ h.1
-        apply prependCompiled_wellFormed _ _ h.2.1
-        apply appendCompiled_wellFormed _ _ (iho _ _ _ hs.1)
-        apply prependCompiled_wellFormed _ _ hs.2.1
-        exact appendCompiled_wellFormed _ _ (ihz _ _ _ ht.1) (zeroEraseProgram_wellFormed _ _ _ _ _ hab)
+
+
+
+
+
+
+
+
 
 
 attribute [local irreducible] rippleFirstProgram rippleSecondProgram
 
-theorem coefficientFirstProgram_wellFormed (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire)
-    (h : (coefficientPrefixFirstLeafAdaptive r k K mode target label control).WellFormed) :
-    (coefficientFirstProgram n start r k K mode target label control).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  exact appendCompiled_wellFormed _ _ (rippleFirstProgram_wellFormed _ _ _ _ _ _ _ _ hs.1)
-    (literalProgram_wellFormed _ hs.2.1)
 
-theorem coefficientSecondProgram_wellFormed (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (target : CoefficientTarget) (label : Nat) (control : Wire)
-    (h : (coefficientPrefixSecondLeafAdaptive r k K mode target label control).WellFormed) :
-    (coefficientSecondProgram n start r k K mode target label control).2.WellFormed :=
-  prependCompiled_wellFormed _ _ h.1 (rippleSecondProgram_wellFormed _ _ _ _ _ _ _ _ h.2)
 
 attribute [local irreducible] coefficientFirstProgram coefficientSecondProgram
 
-theorem coefficientProgram_wellFormed (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget)
-    (h : (coefficientPrefixAdaptive r k K mode signUpdate target).WellFormed) :
-    (coefficientProgram n start r k K mode signUpdate target).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2.2
-  unfold coefficientProgram
-  apply prependCompiled_wellFormed _ _ h.1
-  apply appendCompiled_wellFormed
-  · exact unaryProgram_wellFormed _ _ _ _
-      (fun label control cursor h => coefficientFirstProgram_wellFormed n cursor r k K mode target label control h) _ _ _ _ hs.1
-  · apply prependCompiled_wellFormed _ _ hs.2.1
-    apply appendCompiled_wellFormed
-    · exact unaryProgram_wellFormed _ _ _ _
-        (fun label control cursor h => coefficientSecondProgram_wellFormed n cursor r k K mode target label control h) _ _ _ _ ht.1
-    · exact literalProgram_wellFormed _ ht.2.1
 
-theorem coefficientInverseProgram_wellFormed (n start : Nat) (r : CoefficientPrefixRegisters) (k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : CoefficientTarget)
-    (h : (coefficientPrefixInverseAdaptive r k K mode signUpdate target).WellFormed) :
-    (coefficientInverseProgram n start r k K mode signUpdate target).2.WellFormed :=
-  coefficientProgram_wellFormed _ _ _ _ _ _ _ _ h
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -10777,377 +3142,51 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] terminalWork1Clear
 
-theorem dualEraseProgram_wellFormed (n start : Nat) (a i x b j y : Wire) (ha : a ≠ i) (hb : b ≠ j) :
-    (dualEraseProgram n start a i x b j y).2.WellFormed :=
-  appendCompiled_wellFormed _ _ (zeroEraseProgram_wellFormed _ _ _ _ _ hb)
-    (zeroEraseProgram_wellFormed _ _ _ _ _ ha)
-
-theorem dualProgram_wellFormed (n : Nat) (order : UnaryOrder)
-    (leaf : Nat → Wire → Wire → (start : Nat) → (count : Nat) × Straight n start (start+count))
-    (source : Nat → Wire → Wire → AdaptiveCircuit)
-    (hleaf : ∀ label a b start, (source label a b).WellFormed → (leaf label a b start).2.WellFormed)
-    (tree : DualUnaryActionTree) (a b : Wire) (xs ys : List Wire) (start : Nat)
-    (h : (dualUnaryAdaptiveAction order source tree a b xs ys).WellFormed) :
-    (dualProgram n order leaf tree a b xs ys start).2.WellFormed := by
-  let WF := fun (start : Nat) (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF start _
-  induction tree generalizing a b xs ys start with
-  | leaf label => simp only [dualProgram]; exact hleaf label a b start h
-  | node i j zero one ihz iho =>
-    cases xs with
-    | nil => simp only [dualProgram]; trivial
-    | cons x xs =>
-      cases ys with
-      | nil => simp only [dualProgram]; trivial
-      | cons y ys =>
-        cases order with
-        | inc =>
-          have hs := adaptive_seq_wellFormed_parts _ _ h.2.2
-          have ht := adaptive_seq_wellFormed_parts _ _ hs.2.2
-          have ha := (h.1 (.CCX a i x) (by simp [computeZeroAnd])).1
-          have hb := (h.2.1 (.CCX b j y) (by simp [computeZeroAnd])).1
-          simp only [dualProgram]
-          apply prependCompiled_wellFormed _ _ h.1
-          apply prependCompiled_wellFormed _ _ h.2.1
-          apply appendCompiled_wellFormed _ _ (ihz _ _ _ _ _ hs.1)
-          apply prependCompiled_wellFormed _ _ hs.2.1
-          apply appendCompiled_wellFormed _ _ (iho _ _ _ _ _ ht.1)
-          exact prependCompiled_wellFormed _ _ ht.2.1 (dualEraseProgram_wellFormed _ _ _ _ _ _ _ _ ha hb)
-        | dec =>
-          have hs := adaptive_seq_wellFormed_parts _ _ h.2.2.2
-          have ht := adaptive_seq_wellFormed_parts _ _ hs.2.2
-          have ha := (h.1 (.CCX a i x) (by simp [computeZeroAnd])).1
-          have hb := (h.2.1 (.CCX b j y) (by simp [computeZeroAnd])).1
-          simp only [dualProgram]
-          apply prependCompiled_wellFormed _ _ h.1
-          apply prependCompiled_wellFormed _ _ h.2.1
-          apply prependCompiled_wellFormed _ _ h.2.2.1
-          apply appendCompiled_wellFormed _ _ (iho _ _ _ _ _ hs.1)
-          apply prependCompiled_wellFormed _ _ hs.2.1
-          exact appendCompiled_wellFormed _ _ (ihz _ _ _ _ _ ht.1) (dualEraseProgram_wellFormed _ _ _ _ _ _ _ _ ha hb)
 
 
-theorem equalityProgram_wellFormed (n start : Nat) (register : List Wire) (value : Nat) (flag : Wire)
-    (scratch : List Wire)
-    (h : (computeEqConstAdaptive register value flag scratch).WellFormed) :
-    (equalityProgram n start register value flag scratch).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  exact prependCompiled_wellFormed _ _ h.1
-    (appendCompiled_wellFormed _ _ (vchainProgram_wellFormed _ _ _ _ _ hs.1)
-      (literalProgram_wellFormed _ hs.2.1))
-
-theorem toggleEqualityProgram_wellFormed (n start : Nat) (root : Wire) (register : List Wire) (value : Nat)
-    (acc flag : Wire) (scratch : List Wire)
-    (h : (toggleEqConstUnderControlAdaptive root register value acc flag scratch).WellFormed) :
-    (toggleEqualityProgram n start root register value acc flag scratch).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  exact appendCompiled_wellFormed _ _ (equalityProgram_wellFormed _ _ _ _ _ _ hs.1)
-    (prependCompiled_wellFormed _ _ hs.2.1 (equalityProgram_wellFormed _ _ _ _ _ _ hs.2.2))
-
-theorem intervalFirstProgram_wellFormed (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire)
-    (h : (intervalFirstLeafAdaptive mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).WellFormed) :
-    (intervalFirstProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  exact prependCompiled_wellFormed _ _ h.1
-    (appendCompiled_wellFormed _ _ (rippleFirstProgram_wellFormed _ _ _ _ _ _ _ _ hs.1)
-      (literalProgram_wellFormed _ hs.2.1))
-
-theorem intervalSecondProgram_wellFormed (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc target addend carry scratch : Wire) (label : Nat)
-    (rightControl leftControl : Wire)
-    (h : (intervalSecondLeafAdaptive mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).WellFormed) :
-    (intervalSecondProgram n start mode topSpecial rightTop leftTop acc target addend carry scratch label rightControl leftControl).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  exact prependCompiled_wellFormed _ _ h.1
-    (appendCompiled_wellFormed _ _ (rippleSecondProgram_wellFormed _ _ _ _ _ _ _ _ hs.1)
-      (literalProgram_wellFormed _ hs.2.1))
-
-theorem topFirstProgram_wellFormed (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire)
-    (h : (topSpecialFirstLeafAdaptive mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).WellFormed) :
-    (topFirstProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2
-  exact appendCompiled_wellFormed _ _ (toggleEqualityProgram_wellFormed _ _ _ _ _ _ _ _ hs.1)
-    (appendCompiled_wellFormed _ _ (rippleFirstProgram_wellFormed _ _ _ _ _ _ _ _ ht.1)
-      (toggleEqualityProgram_wellFormed _ _ _ _ _ _ _ _ ht.2))
-
-theorem topSecondProgram_wellFormed (n start : Nat) (mode : RippleMode) (value : Nat)
-    (rightRegister leftRegister : List Wire) (acc target addend carry work flag : Wire)
-    (scratch : List Wire) (rightRoot leftRoot : Wire)
-    (h : (topSpecialSecondLeafAdaptive mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).WellFormed) :
-    (topSecondProgram n start mode value rightRegister leftRegister acc target addend carry work flag scratch rightRoot leftRoot).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2
-  exact appendCompiled_wellFormed _ _ (toggleEqualityProgram_wellFormed _ _ _ _ _ _ _ _ hs.1)
-    (appendCompiled_wellFormed _ _ (rippleSecondProgram_wellFormed _ _ _ _ _ _ _ _ ht.1)
-      (toggleEqualityProgram_wellFormed _ _ _ _ _ _ _ _ ht.2))
 
 
-theorem traversalFirstProgram_wellFormed (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths : List Wire)
-    (h : (intervalFirstTraversalAdaptive mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).WellFormed) :
-    (traversalFirstProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2.WellFormed := by
-  unfold traversalFirstProgram
-  apply dualProgram_wellFormed _ _ _ _ ?_ _ _ _ _ _ _ h
-  intro label right left cursor hh
-  exact intervalFirstProgram_wellFormed n cursor mode topSpecial rightTop leftTop acc (targetAt label) (addendAt label) carry scratch label right left hh
-
-theorem traversalSecondProgram_wellFormed (n start : Nat) (mode : RippleMode) (topSpecial : Bool)
-    (rightTop leftTop acc carry scratch : Wire) (targetAt addendAt : Nat → Wire)
-    (tree : DualUnaryActionTree) (rightRoot leftRoot : Wire) (rightPaths leftPaths : List Wire)
-    (h : (intervalSecondTraversalAdaptive mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).WellFormed) :
-    (traversalSecondProgram n start mode topSpecial rightTop leftTop acc carry scratch targetAt addendAt tree rightRoot leftRoot rightPaths leftPaths).2.WellFormed := by
-  unfold traversalSecondProgram
-  apply dualProgram_wellFormed _ _ _ _ ?_ _ _ _ _ _ _ h
-  intro label right left cursor hh
-  exact intervalSecondProgram_wellFormed n cursor mode topSpecial rightTop leftTop acc (targetAt label) (addendAt label) carry scratch label right left hh
 
 
-theorem intervalTopFirstProgram_wellFormed (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget)
-    (h : (if intervalHasTopSpecial k K then topSpecialFirstLeafAdaptive mode (intervalTopRelative k K) r.lengthS r.lengthQ (r.accumulator k K) (r.targetAt target (intervalTopRelative k K)) (r.addendAt target (intervalTopRelative k K)) (r.carry k K) (r.cellScratch k K) (r.cellScratch k K) (r.equalityScratch k K) r.control r.control else .unitary [] .done).WellFormed) :
-    (intervalTopFirstProgram n start r k K mode target).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold intervalTopFirstProgram
-  split
-  · rename_i he
-    simp only [he,ite_true] at h
-    exact topFirstProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h
-  · trivial
 
-theorem intervalTopSecondProgram_wellFormed (n start : Nat) (r : IntervalRegisters) (k K : Nat)
-    (mode : RippleMode) (target : IntervalTarget)
-    (h : (if intervalHasTopSpecial k K then topSpecialSecondLeafAdaptive mode (intervalTopRelative k K) r.lengthS r.lengthQ (r.accumulator k K) (r.targetAt target (intervalTopRelative k K)) (r.addendAt target (intervalTopRelative k K)) (r.carry k K) (r.cellScratch k K) (r.cellScratch k K) (r.equalityScratch k K) r.control r.control else .unitary [] .done).WellFormed) :
-    (intervalTopSecondProgram n start r k K mode target).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold intervalTopSecondProgram
-  split
-  · rename_i he
-    simp only [he,ite_true] at h
-    exact topSecondProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h
-  · trivial
+
+
+
+
+
+
+
 
 attribute [local irreducible] intervalTopFirstProgram intervalTopSecondProgram traversalFirstProgram traversalSecondProgram
 
-theorem intervalProgram_wellFormed (n start : Nat) (r : IntervalRegisters) (width k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : IntervalTarget)
-    (h : (intervalAddSub r width k K mode signUpdate target).WellFormed) :
-    (intervalProgram n start r width k K mode signUpdate target).2.WellFormed := by
-  have h0 := adaptive_seq_wellFormed_parts _ _ h
-  have h1 := adaptive_seq_wellFormed_parts _ _ h0.2
-  have h2 := adaptive_seq_wellFormed_parts _ _ h1.2
-  have h3 := adaptive_seq_wellFormed_parts _ _ h2.2
-  have h4 := adaptive_seq_wellFormed_parts _ _ h3.2
-  have h5 := adaptive_seq_wellFormed_parts _ _ h4.2
-  unfold intervalProgram
-  apply prependCompiled_wellFormed _ _ h0.1.1
-  apply appendCompiled_wellFormed _ _ (intervalTopFirstProgram_wellFormed _ _ _ _ _ _ _ h1.1)
-  apply appendCompiled_wellFormed
-  · exact traversalFirstProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h2.1
-  · apply prependCompiled_wellFormed _ _ h3.1.1
-    apply appendCompiled_wellFormed
-    · exact traversalSecondProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h4.1
-    · exact appendCompiled_wellFormed _ _ (intervalTopSecondProgram_wellFormed _ _ _ _ _ _ _ h5.1)
-        (literalProgram_wellFormed _ h5.2.1)
 
 
-theorem intervalInverseProgram_wellFormed (n start : Nat) (r : IntervalRegisters) (width k K : Nat)
-    (mode : RippleMode) (signUpdate : Bool) (target : IntervalTarget)
-    (h : (intervalAddSubInverse r width k K mode signUpdate target).WellFormed) :
-    (intervalInverseProgram n start r width k K mode signUpdate target).2.WellFormed :=
-  intervalProgram_wellFormed _ _ _ _ _ _ _ _ _ h
 
-theorem sequenceProgram_wellFormed_of_source (n start : Nat) (ps : List (FixedSegment n)) (sources : List AdaptiveCircuit)
-    (h : (sequenceCircuit sources).WellFormed)
-    (hp : List.Forall₂ (fun p source => ∀ start, source.WellFormed → (p start).2.WellFormed) ps sources) :
-    (sequenceProgram n ps start).2.WellFormed := by
-  induction hp generalizing start with
-  | nil => trivial
-  | @cons p source ps sources hp hps ih =>
-    have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (hp _ hs.1) (ih _ hs.2)
 
 attribute [local irreducible] intervalProgram intervalInverseProgram coefficientProgram coefficientInverseProgram
   phaseProgram phaseInverseProgram intervalAddSub intervalAddSubInverse coefficientPrefixAdaptive coefficientPrefixInverseAdaptive
   phaseUpdateEpochAdaptive phaseUpdateEpochInverseAdaptive
 
-theorem remainderBlockProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width : Nat) (w : ActiveWindow)
-    (h : (blockBAdaptive r width w).WellFormed) :
-    (remainderBlockProgram n start r width w).2.WellFormed := by
-  unfold remainderBlockProgram
-  rw [← remainderBlockSources_eq r width w] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold remainderBlockSegments remainderBlockSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalProgram_wellFormed n cursor (r.remainder w) width w.start w.stop .sub true .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalProgram_wellFormed n cursor (r.remainder w) width w.start w.stop .add false .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
-theorem coefficientBlockProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width : Nat) (w : ActiveWindow)
-    (h : (blockEAdaptive r width w).WellFormed) :
-    (coefficientBlockProgram n start r width w).2.WellFormed := by
-  unfold coefficientBlockProgram
-  rw [← coefficientBlockSources_eq r width w] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold coefficientBlockSegments coefficientBlockSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientProgram_wellFormed n cursor (r.coefficient w) w.start w.stop .sub false .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientProgram_wellFormed n cursor (r.coefficient w) w.start w.stop .add true .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
 attribute [local irreducible] remainderBlockProgram coefficientBlockProgram blockBAdaptive blockEAdaptive
 
-theorem indexedStepProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width T : Nat)
-    (h : (indexedStepAdaptive r width T).WellFormed) :
-    (indexedStepProgram n start r width T).2.WellFormed := by
-  unfold indexedStepProgram
-  rw [← indexedStepSources_eq r width T] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold indexedStepSegments indexedStepSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact remainderBlockProgram_wellFormed n cursor r width (certifiedActiveWindows width T).remainder hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientBlockProgram_wellFormed n cursor r width (certifiedActiveWindows width T).coefficient hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact phaseProgram_wellFormed n cursor r.phaseUpdate r.shiftEpoch hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
-theorem indexedInverseStepProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (T : Nat)
-    (h : (indexedStepInverseAdaptive r 256 T).WellFormed) :
-    (indexedInverseStepProgram n start r T).2.WellFormed := by
-  unfold indexedInverseStepProgram
-  rw [← indexedInverseStepSources_eq r T] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold indexedInverseStepSegments indexedInverseStepSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact phaseInverseProgram_wellFormed n cursor r.phaseUpdate r.shiftEpoch hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientInverseProgram_wellFormed n cursor (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop .add true .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientInverseProgram_wellFormed n cursor (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop .sub false .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalInverseProgram_wellFormed n cursor (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop .add false .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalInverseProgram_wellFormed n cursor (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop .sub true .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
 
 attribute [local irreducible] indexedStepProgram indexedInverseStepProgram indexedStepAdaptive indexedStepInverseAdaptive
 
-theorem scheduleProgram_wellFormed (n : Nat) (r : IndexedStepRegisters) (width count first start : Nat)
-    (h : (indexedScheduleAdaptive r width first count).WellFormed) :
-    (scheduleProgram n r width count first start).2.WellFormed := by
-  induction count generalizing first start with
-  | zero => trivial
-  | succ count ih =>
-    have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (indexedStepProgram_wellFormed _ _ _ _ _ hs.1)
-      (ih _ _ hs.2)
 
-theorem inverseScheduleProgram_wellFormed (n : Nat) (r : IndexedStepRegisters) (count first start : Nat)
-    (h : (indexedScheduleInverseAdaptive r 256 first count).WellFormed) :
-    (inverseScheduleProgram n r count first start).2.WellFormed := by
-  induction count generalizing first start with
-  | zero => trivial
-  | succ count ih =>
-    have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (ih _ _ hs.1)
-      (indexedInverseStepProgram_wellFormed _ _ _ _ hs.2)
 
 attribute [local irreducible] scheduleProgram inverseScheduleProgram indexedScheduleAdaptive indexedScheduleInverseAdaptive
 
-theorem eeaForwardProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters)
-    (h : (secp256k1EEAForwardAdaptive r).WellFormed) : (eeaForwardProgram n start r).2.WellFormed :=
-  scheduleProgram_wellFormed _ _ _ _ _ _ h
 
-theorem eeaReverseProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters)
-    (h : (secp256k1EEAReverseAdaptive r).WellFormed) : (eeaReverseProgram n start r).2.WellFormed :=
-  inverseScheduleProgram_wellFormed _ _ _ _ _ h
 
 
 attribute [local irreducible] eeaForwardProgram eeaReverseProgram preprocessProgram unpreprocessProgram productionParityProgram
   secp256k1EEAForwardAdaptive secp256k1EEAReverseAdaptive eeaPreprocess eeaUnpreprocess secp256k1EEAParityCorrection
 
-theorem forwardWrapperProgram_wellFormed (n start : Nat) : (forwardWrapperProgram n start).2.WellFormed := by
-  have h := secp256k1EEAForwardWrapper_wellFormed
-  unfold forwardWrapperProgram
-  rw [← forwardWrapperSources_eq ] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold forwardWrapperSegments forwardWrapperSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))
-  · intro cursor hh
-    exact preprocessProgram_wellFormed n cursor
-  · intro cursor hh
-    exact eeaForwardProgram_wellFormed n cursor indexedStepProductionRegisters hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact productionParityProgram_wellFormed n cursor
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
-theorem reverseWrapperProgram_wellFormed (n start : Nat) : (reverseWrapperProgram n start).2.WellFormed := by
-  have h := secp256k1EEAReverseWrapper_wellFormed
-  unfold reverseWrapperProgram
-  rw [← reverseWrapperSources_eq ] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold reverseWrapperSegments reverseWrapperSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact productionParityProgram_wellFormed n cursor
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact eeaReverseProgram_wellFormed n cursor indexedStepProductionRegisters hh
-  · intro cursor hh
-    exact unpreprocessProgram_wellFormed n cursor
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -11166,344 +3205,42 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge
 attribute [local irreducible] terminalWork1Clear
 
-theorem zeroCellProgram_wellFormed (n start : Nat) (base : Bool) (r bit guard target temporary : Wire)
-    (h : (measuredZeroCell base r bit guard target temporary).WellFormed) :
-    (zeroCellProgram n start base r bit guard target temporary).2.WellFormed := by
-  apply prependCompiled_wellFormed _ _ h.1
-  exact andEraseProgram_wellFormed _ _ _ _ _
-    (h.1 (.CCX r bit temporary) (by simp [measuredZeroPrefix])).1
 
-theorem upperForwardLeafProgram_wellFormed (n start : Nat) (k K : Nat) (control temporary : Wire) (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire)
-    (h : (measuredUpperForwardLeaf k K control temporary bitAt dirtyAt label r).WellFormed) :
-    (upperForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold upperForwardLeafProgram
-  unfold measuredUpperForwardLeaf at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · split <;> rename_i hd <;> (first | rw [if_pos hd] at h | rw [if_neg hd] at h)
-    all_goals exact zeroCellProgram_wellFormed _ _ _ _ _ _ _ _ h
-  · trivial
 
-theorem upperReverseLeafProgram_wellFormed (n start : Nat) (k K : Nat) (temporary : Wire) (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire)
-    (h : (measuredUpperReverseLeaf k K temporary bitAt dirtyAt label r).WellFormed) :
-    (upperReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold upperReverseLeafProgram
-  unfold measuredUpperReverseLeaf at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · exact zeroCellProgram_wellFormed _ _ _ _ _ _ _ _ h
-  · trivial
 
-theorem lowerForwardLeafProgram_wellFormed (n start : Nat) (k K : Nat) (control temporary : Wire) (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire)
-    (h : (measuredLowerForwardLeaf k K control temporary bitAt dirtyAt label r).WellFormed) :
-    (lowerForwardLeafProgram n start k K control temporary bitAt dirtyAt label r).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold lowerForwardLeafProgram
-  unfold measuredLowerForwardLeaf at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · split <;> rename_i hd <;> (first | rw [if_pos hd] at h | rw [if_neg hd] at h)
-    all_goals exact zeroCellProgram_wellFormed _ _ _ _ _ _ _ _ h
-  · trivial
 
-theorem lowerReverseLeafProgram_wellFormed (n start : Nat) (k K : Nat) (temporary : Wire) (bitAt dirtyAt : Nat → Wire) (label : Nat) (r : Wire)
-    (h : (measuredLowerReverseLeaf k K temporary bitAt dirtyAt label r).WellFormed) :
-    (lowerReverseLeafProgram n start k K temporary bitAt dirtyAt label r).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold lowerReverseLeafProgram
-  unfold measuredLowerReverseLeaf at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · exact zeroCellProgram_wellFormed _ _ _ _ _ _ _ _ h
-  · trivial
 
-theorem rangeLeafProgram_wellFormed (n : Nat) (after : Bool) (r : Wire)
-    (leaf : Nat → Wire → FixedSegment n) (source : Nat → Wire → AdaptiveCircuit)
-    (hl : ∀ label control start, (source label control).WellFormed → (leaf label control start).2.WellFormed)
-    (label : Nat) (dynamic : Wire) (start : Nat)
-    (h : (measuredRangeLeaf after r source label dynamic).WellFormed) :
-    (rangeLeafProgram n after r leaf label dynamic start).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold rangeLeafProgram
-  unfold measuredRangeLeaf at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (hl _ _ _ hs.1) (literalProgram_wellFormed _ hs.2.1)
-  · exact prependCompiled_wellFormed _ _ h.1 (hl _ _ _ h.2)
 
-theorem rangeScanProgram_wellFormed (n : Nat) (after : Bool) (order : UnaryOrder)
-    (tree : UnaryActionTree) (control r : Wire) (path : List Wire)
-    (leaf : Nat → Wire → FixedSegment n) (source : Nat → Wire → AdaptiveCircuit)
-    (hl : ∀ label control start, (source label control).WellFormed → (leaf label control start).2.WellFormed)
-    (start : Nat) (h : (measuredRangeScan after order tree control r path source).WellFormed) :
-    (rangeScanProgram n after order tree control r path leaf start).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold rangeScanProgram
-  unfold measuredRangeScan at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · apply prependCompiled_wellFormed _ _ h.1
-    exact unaryProgram_wellFormed n order _ _ (rangeLeafProgram_wellFormed n true r leaf source hl) tree control path start h.2
-  · have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _
-      (unaryProgram_wellFormed n order _ _ (rangeLeafProgram_wellFormed n false r leaf source hl) tree control path start hs.1)
-      (literalProgram_wellFormed _ hs.2.1)
 
-theorem upperMapProgram_wellFormed (n : Nat) (k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (start : Nat)
-    (h : (measuredUpperZeroMap k K tree control r t path bitAt dirtyAt).WellFormed) :
-    (upperMapProgram n k K tree control r t path bitAt dirtyAt start).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  unfold upperMapProgram
-  apply appendCompiled_wellFormed
-  · exact rangeScanProgram_wellFormed _ _ _ _ _ _ _ _ _
-      (fun label dynamic cursor hh => upperForwardLeafProgram_wellFormed n cursor k K control t bitAt dirtyAt label dynamic hh) _ hs.1
-  · exact rangeScanProgram_wellFormed _ _ _ _ _ _ _ _ _
-      (fun label dynamic cursor hh => upperReverseLeafProgram_wellFormed n cursor k K t bitAt dirtyAt label dynamic hh) _ hs.2
 
-theorem lowerMapProgram_wellFormed (n : Nat) (k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (start : Nat)
-    (h : (measuredLowerZeroMap k K tree control r t path bitAt dirtyAt).WellFormed) :
-    (lowerMapProgram n k K tree control r t path bitAt dirtyAt start).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  unfold lowerMapProgram
-  apply appendCompiled_wellFormed
-  · exact rangeScanProgram_wellFormed _ _ _ _ _ _ _ _ _
-      (fun label dynamic cursor hh => lowerForwardLeafProgram_wellFormed n cursor k K control t bitAt dirtyAt label dynamic hh) _ hs.1
-  · exact rangeScanProgram_wellFormed _ _ _ _ _ _ _ _ _
-      (fun label dynamic cursor hh => lowerReverseLeafProgram_wellFormed n cursor k K t bitAt dirtyAt label dynamic hh) _ hs.2
 
-theorem upperWriterProgram_wellFormed (n : Nat) (k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat)
-    (h : (measuredHighestPositionWrite k K tree control r t path bitAt dirtyAt targets).WellFormed) :
-    (upperWriterProgram n k K tree control r t path bitAt dirtyAt targets start).2.WellFormed := by
-  unfold measuredHighestPositionWrite at h
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  unfold upperWriterProgram
-  apply prependCompiled_wellFormed _ _ h.1
-  apply appendCompiled_wellFormed
-  · exact upperMapProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hs.1
-  · exact prependCompiled_wellFormed _ _ hs.2.1 (upperMapProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hs.2.2)
 
-theorem lowerWriterProgram_wellFormed (n : Nat) (width : Nat) (k K : Nat) (tree : UnaryActionTree) (control r t : Wire) (path : List Wire) (bitAt dirtyAt : Nat → Wire) (targets : List Wire) (start : Nat)
-    (h : (measuredRightLengthWrite width k K tree control r t path bitAt dirtyAt targets).WellFormed) :
-    (lowerWriterProgram n width k K tree control r t path bitAt dirtyAt targets start).2.WellFormed := by
-  unfold measuredRightLengthWrite at h
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  unfold lowerWriterProgram
-  apply prependCompiled_wellFormed _ _ h.1
-  apply appendCompiled_wellFormed
-  · exact lowerMapProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hs.1
-  · exact prependCompiled_wellFormed _ _ hs.2.1 (lowerMapProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hs.2.2)
 
-theorem ltUpdateProgram_wellFormed (n : Nat) (width k K : Nat) (tree : UnaryActionTree) (control r t carry : Wire) (path : List Wire) (work1At work2At : Nat → Wire) (lengthT lengthRP constants : List Wire) (start : Nat)
-    (h : (measuredLenUpdateLtUnary width k K tree control r t carry path work1At work2At lengthT lengthRP constants).WellFormed) :
-    (ltUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2.WellFormed := by
-  unfold measuredLenUpdateLtUnary at h
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  unfold ltUpdateProgram
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2
-  apply surroundCompiled_wellFormed _ _ _ h.1 ht.2.1
-  exact appendCompiled_wellFormed _ _ (upperWriterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ hs.1)
-    (upperWriterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ ht.1)
 
-theorem lrpUpdateProgram_wellFormed (n : Nat) (width k K : Nat) (tree : UnaryActionTree) (control r t carry : Wire) (path : List Wire) (work1At work2At : Nat → Wire) (lengthT lengthRP constants : List Wire) (start : Nat)
-    (h : (measuredLenUpdateLrpUnary width k K tree control r t carry path work1At work2At lengthT lengthRP constants).WellFormed) :
-    (lrpUpdateProgram n width k K tree control r t carry path work1At work2At lengthT lengthRP constants start).2.WellFormed := by
-  unfold measuredLenUpdateLrpUnary at h
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  unfold lrpUpdateProgram
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2
-  apply surroundCompiled_wellFormed _ _ _ h.1 ht.2.1
-  exact appendCompiled_wellFormed _ _ (lowerWriterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ hs.1)
-    (lowerWriterProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ ht.1)
 
-theorem upperEndProgram_wellFormed (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows)
-    (h : (measuredEndUpper r width w).WellFormed) :
-    (upperEndProgram n start r width w).2.WellFormed := by
-  exact ltUpdateProgram_wellFormed n width w.k4 w.K4 (r.upperTree w) r.control (r.rangeAccumulator w.k4 w.K4) (r.temporary w.k4 w.K4) r.carry (r.path w.k4 w.K4) r.work1At r.work2At r.lengthT r.lengthRP r.constants start h
 
-theorem lowerEndProgram_wellFormed (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows)
-    (h : (measuredEndLower r width w).WellFormed) :
-    (lowerEndProgram n start r width w).2.WellFormed := by
-  exact lrpUpdateProgram_wellFormed n width w.k5 (w.K5Decode width) (r.lowerTree width w) r.control (r.rangeAccumulator w.k5 (w.K5Decode width)) (r.temporary w.k5 (w.K5Decode width)) r.carry (r.path w.k5 (w.K5Decode width)) r.work1At r.work2At r.lengthT r.lengthRP r.constants start h
 
-theorem endProgram_wellFormed (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows)
-    (h : (measuredEndIteration r width w).WellFormed) :
-    (endProgram n start r width w).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h.2
-  unfold endProgram
-  exact prependCompiled_wellFormed _ _ h.1
-    (appendCompiled_wellFormed _ _ (upperEndProgram_wellFormed _ _ _ _ _ hs.1)
-      (lowerEndProgram_wellFormed _ _ _ _ _ hs.2))
 
-theorem endInverseProgram_wellFormed (n start : Nat) (r : EndIterationRegisters) (width : Nat) (w : EndIterationWindows)
-    (h : (measuredEndIterationInverse r width w).WellFormed) :
-    (endInverseProgram n start r width w).2.WellFormed := by
-  have hs := adaptive_seq_wellFormed_parts _ _ h
-  have ht := adaptive_seq_wellFormed_parts _ _ hs.2
-  unfold endInverseProgram
-  exact appendCompiled_wellFormed _ _ (lowerEndProgram_wellFormed _ _ _ _ _ hs.1)
-    (appendCompiled_wellFormed _ _ (upperEndProgram_wellFormed _ _ _ _ _ ht.1)
-      (literalProgram_wellFormed _ ht.2.1))
 
-theorem hProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width T : Nat)
-    (h : (measuredBlockHForward r width T).WellFormed) :
-    (hProgram n start r width T).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold hProgram
-  unfold measuredBlockHForward at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · have hs := adaptive_seq_wellFormed_parts _ _ h.2
-    exact surroundCompiled_wellFormed _ _ _ h.1 hs.2.1 (endProgram_wellFormed _ _ _ _ _ hs.1)
-  · trivial
 
-theorem hInverseProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width T : Nat)
-    (h : (measuredBlockHInverse r width T).WellFormed) :
-    (hInverseProgram n start r width T).2.WellFormed := by
-  let WF := fun (cp : (count : Nat) × Straight n start (start+count)) => cp.2.WellFormed
-  change WF _
-  unfold hInverseProgram
-  unfold measuredBlockHInverse at h
-  split <;> rename_i hc <;> (first | rw [if_pos hc] at h | rw [if_neg hc] at h)
-  · have hs := adaptive_seq_wellFormed_parts _ _ h.2
-    exact surroundCompiled_wellFormed _ _ _ h.1 hs.2.1 (endInverseProgram_wellFormed _ _ _ _ _ hs.1)
-  · trivial
 
 attribute [local irreducible] remainderBlockProgram coefficientBlockProgram phaseProgram phaseInverseProgram coefficientInverseProgram intervalInverseProgram
-theorem measuredStepProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (width T : Nat)
-    (h : (measuredIndexedStep r width T).WellFormed) :
-    (measuredStepProgram n start r width T).2.WellFormed := by
-  unfold measuredStepProgram
-  rw [← measuredStepSources_eq r width T] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold measuredStepSegments measuredStepSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact remainderBlockProgram_wellFormed n cursor r width (certifiedActiveWindows width T).remainder hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientBlockProgram_wellFormed n cursor r width (certifiedActiveWindows width T).coefficient hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact phaseProgram_wellFormed n cursor r.phaseUpdate r.shiftEpoch hh
-  · intro cursor hh
-    exact hProgram_wellFormed n cursor r width T hh
 
-theorem measuredInverseStepProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters) (T : Nat)
-    (h : (measuredIndexedStepInverse r 256 T).WellFormed) :
-    (measuredInverseStepProgram n start r T).2.WellFormed := by
-  unfold measuredInverseStepProgram
-  rw [← measuredInverseStepSources_eq r T] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold measuredInverseStepSegments measuredInverseStepSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))))
-  · intro cursor hh
-    exact hInverseProgram_wellFormed n cursor r 256 T hh
-  · intro cursor hh
-    exact phaseInverseProgram_wellFormed n cursor r.phaseUpdate r.shiftEpoch hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientInverseProgram_wellFormed n cursor (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop .add true .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact coefficientInverseProgram_wellFormed n cursor (r.coefficient (certifiedActiveWindows 256 T).coefficient) (certifiedActiveWindows 256 T).coefficient.start (certifiedActiveWindows 256 T).coefficient.stop .sub false .work2 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalInverseProgram_wellFormed n cursor (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop .add false .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact intervalInverseProgram_wellFormed n cursor (r.remainder (certifiedActiveWindows 256 T).remainder) 256 (certifiedActiveWindows 256 T).remainder.start (certifiedActiveWindows 256 T).remainder.stop .sub true .work1 hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
 attribute [local irreducible] measuredStepProgram measuredInverseStepProgram measuredIndexedStep measuredIndexedStepInverse
 
-theorem measuredScheduleProgram_wellFormed (n : Nat) (r : IndexedStepRegisters) (width count first start : Nat)
-    (h : (measuredIndexedSchedule r width first count).WellFormed) :
-    (measuredScheduleProgram n r width count first start).2.WellFormed := by
-  induction count generalizing first start with
-  | zero => trivial
-  | succ count ih =>
-    have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (measuredStepProgram_wellFormed _ _ _ _ _ hs.1)
-      (ih _ _ hs.2)
 
-theorem measuredInverseScheduleProgram_wellFormed (n : Nat) (r : IndexedStepRegisters) (count first start : Nat)
-    (h : (measuredIndexedScheduleInverse r 256 first count).WellFormed) :
-    (measuredInverseScheduleProgram n r count first start).2.WellFormed := by
-  induction count generalizing first start with
-  | zero => trivial
-  | succ count ih =>
-    have hs := adaptive_seq_wellFormed_parts _ _ h
-    exact appendCompiled_wellFormed _ _ (ih _ _ hs.1)
-      (measuredInverseStepProgram_wellFormed _ _ _ _ hs.2)
 
 attribute [local irreducible] measuredScheduleProgram measuredInverseScheduleProgram measuredIndexedSchedule measuredIndexedScheduleInverse
 
-theorem measuredEEAForwardProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters)
-    (h : (secp256k1MeasuredEEAForward r).WellFormed) : (measuredEEAForwardProgram n start r).2.WellFormed :=
-  measuredScheduleProgram_wellFormed _ _ _ _ _ _ h
 
-theorem measuredEEAReverseProgram_wellFormed (n start : Nat) (r : IndexedStepRegisters)
-    (h : (secp256k1MeasuredEEAReverse r).WellFormed) : (measuredEEAReverseProgram n start r).2.WellFormed :=
-  measuredInverseScheduleProgram_wellFormed _ _ _ _ _ h
 
 
 attribute [local irreducible] measuredEEAForwardProgram measuredEEAReverseProgram preprocessProgram unpreprocessProgram productionParityProgram
   secp256k1MeasuredEEAForward secp256k1MeasuredEEAReverse eeaPreprocess eeaUnpreprocess secp256k1EEAParityCorrection
 
-theorem measuredForwardWrapperProgram_wellFormed (n start : Nat) : (measuredForwardWrapperProgram n start).2.WellFormed := by
-  have h := secp256k1MeasuredEEAForwardWrapper_wellFormed
-  unfold measuredForwardWrapperProgram
-  rw [← measuredForwardWrapperSources_eq ] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold measuredForwardWrapperSegments measuredForwardWrapperSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))
-  · intro cursor hh
-    exact preprocessProgram_wellFormed n cursor
-  · intro cursor hh
-    exact measuredEEAForwardProgram_wellFormed n cursor indexedStepProductionRegisters hh
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact productionParityProgram_wellFormed n cursor
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
 
-theorem measuredReverseWrapperProgram_wellFormed (n start : Nat) : (measuredReverseWrapperProgram n start).2.WellFormed := by
-  have h := secp256k1MeasuredEEAReverseWrapper_wellFormed
-  unfold measuredReverseWrapperProgram
-  rw [← measuredReverseWrapperSources_eq ] at h
-  apply sequenceProgram_wellFormed_of_source _ _ _ _ h
-  unfold measuredReverseWrapperSegments measuredReverseWrapperSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact productionParityProgram_wellFormed n cursor
-  · intro cursor hh
-    exact literalProgram_wellFormed _ hh.1
-  · intro cursor hh
-    exact measuredEEAReverseProgram_wellFormed n cursor indexedStepProductionRegisters hh
-  · intro cursor hh
-    exact unpreprocessProgram_wellFormed n cursor
-theorem measuredForwardDataBankProgram_wellFormed (n start : Nat) :
-    (measuredForwardDataBankProgram n start).2.WellFormed :=
-  (relabelCompiled_wellFormed eeaWorkspaceExchange _).2 (measuredForwardWrapperProgram_wellFormed n start)
 
-theorem measuredReverseDataBankProgram_wellFormed (n start : Nat) :
-    (measuredReverseDataBankProgram n start).2.WellFormed :=
-  (relabelCompiled_wellFormed eeaWorkspaceExchange _).2 (measuredReverseWrapperProgram_wellFormed n start)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -11521,98 +3258,13 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
 attribute [local irreducible] modularAddProgram modularSubProgram modularDoubleProgram modularHalveProgram
 
-theorem squareAddProgram_wellFormed (n start : Nat) (input acc : List Wire) (bits : List Bool) (p : Nat)
-    (q copied c r t f : Wire) (hlen : input.length=acc.length) (hne : 0<acc.length)
-    (hk : acc.length=bits.length) (hnd : ([copied,c,r,t,f]++input++acc).Nodup)
-    (hq : q∈input) : (squareAddProgram n start input acc bits p q copied c r t f).2.WellFormed := by
-  have hqc : q≠copied := by
-    intro he
-    exact (List.nodup_cons.mp hnd).1 (by simp [← he,hq])
-  have hg : CircuitWellFormed [.CX q copied] := by simp [CircuitWellFormed,Gate.WellFormed,hqc]
-  exact prependCompiled_wellFormed _ _ hg
-    (appendCompiled_wellFormed _ _
-      (modularAddProgram_wellFormed n start input acc bits p copied c r t f hlen hne hk hnd)
-      (literalProgram_wellFormed _ hg))
 
-theorem squareSubProgram_wellFormed (n start : Nat) (input acc : List Wire) (bits : List Bool) (p : Nat)
-    (q copied c r t f : Wire) (hlen : input.length=acc.length) (hne : 0<acc.length)
-    (hk : acc.length=bits.length) (hnd : ([copied,c,r,t,f]++input++acc).Nodup)
-    (hq : q∈input) : (squareSubProgram n start input acc bits p q copied c r t f).2.WellFormed := by
-  have hqc : q≠copied := by
-    intro he
-    exact (List.nodup_cons.mp hnd).1 (by simp [← he,hq])
-  have hg : CircuitWellFormed [.CX q copied] := by simp [CircuitWellFormed,Gate.WellFormed,hqc]
-  exact prependCompiled_wellFormed _ _ hg
-    (appendCompiled_wellFormed _ _
-      (modularSubProgram_wellFormed n start input acc bits p copied c r t f hlen hne hk hnd)
-      (literalProgram_wellFormed _ hg))
 
 attribute [local irreducible] squareAddProgram squareSubProgram
 
-theorem squareProgram_wellFormed (n start : Nat) (controls input : List Wire) (a : Wire) (rest : List Wire)
-    (bits : List Bool) (p : Nat) (copied c r t f : Wire)
-    (hlen : input.length=(a::rest).length) (hk : (a::rest).length=bits.length)
-    (hnd : ([copied,c,r,t,f]++input++(a::rest)).Nodup)
-    (hcontrols : ∀ q∈controls,q∈input) :
-    (squareProgram n start controls input (a::rest) bits p copied c r t f).2.WellFormed := by
-  induction controls generalizing start with
-  | nil => trivial
-  | cons q qs ih =>
-    rw [squareProgram]
-    apply appendCompiled_wellFormed
-    · exact ih _ (fun z hz => hcontrols z (List.mem_cons_of_mem q hz))
-    · let WF := fun (cp : (count : Nat) × Straight n
-          (start+(squareProgram n start qs input (a::rest) bits p copied c r t f).1)
-          (start+(squareProgram n start qs input (a::rest) bits p copied c r t f).1+count)) => cp.2.WellFormed
-      change WF _
-      split
-      · exact squareAddProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-          hnd (hcontrols q (by simp))
-      · apply appendCompiled_wellFormed
-        · exact modularDoubleProgram_wellFormed _ _ a rest input bits p f r t c hk hlen.symm
-            (horner_double_layout [] input (a::rest) c r t f (List.nodup_cons.mp hnd).2)
-        · exact squareAddProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-            hnd (hcontrols q (by simp))
 
-theorem squareInverseProgram_wellFormed (n start : Nat) (controls input : List Wire) (a : Wire) (rest : List Wire)
-    (bits : List Bool) (p : Nat) (copied c r t f : Wire)
-    (hlen : input.length=(a::rest).length) (hk : (a::rest).length=bits.length)
-    (hnd : ([copied,c,r,t,f]++input++(a::rest)).Nodup)
-    (hcontrols : ∀ q∈controls,q∈input) :
-    (squareInverseProgram n start controls input (a::rest) bits p copied c r t f).2.WellFormed := by
-  induction controls generalizing start with
-  | nil => trivial
-  | cons q qs ih =>
-    rw [squareInverseProgram]
-    apply appendCompiled_wellFormed
-    · exact squareSubProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ hlen (by simp) hk
-        hnd (hcontrols q (by simp))
-    · let WF := fun (cp : (count : Nat) × Straight n
-          (start+(squareSubProgram n start input (a::rest) bits p q copied c r t f).1)
-          (start+(squareSubProgram n start input (a::rest) bits p q copied c r t f).1+count)) => cp.2.WellFormed
-      change WF _
-      split
-      · trivial
-      · apply appendCompiled_wellFormed
-        · exact modularHalveProgram_wellFormed _ _ a rest input bits p f r t c hk hlen.symm
-            (horner_double_layout [] input (a::rest) c r t f (List.nodup_cons.mp hnd).2)
-        · exact ih _ (fun z hz => hcontrols z (List.mem_cons_of_mem q hz))
 attribute [local irreducible] squareProgram squareInverseProgram
 
-theorem squareSubtractProgram_wellFormed (n start : Nat) (x y : List Wire) (a : Wire) (rest : List Wire)
-    (correction modulus : List Bool) (p : Nat) (q copied c r t f : Wire)
-    (hxlen : x.length=(a::rest).length) (hylen : y.length=(a::rest).length)
-    (hk : (a::rest).length=correction.length) (hm : (a::rest).length=modulus.length)
-    (hsq : ([copied,c,r,t,f]++y++(a::rest)).Nodup)
-    (hsub : ([q,copied,f,r,c]++(a::rest)++x).Nodup) :
-    (squareSubtractProgram n start x y (a::rest) correction modulus p q copied c r t f).2.WellFormed := by
-  unfold squareSubtractProgram
-  apply appendCompiled_wellFormed
-  · exact squareProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ hylen hk hsq (fun _ h => h)
-  · apply appendCompiled_wellFormed
-    · exact modularSubProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ hxlen.symm
-        (by rw [hxlen]; simp) (hxlen.trans hm) hsub
-    · exact squareInverseProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _ _ _ hylen hm hsq (fun _ h => h)
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -11628,53 +3280,13 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open ShorECDLP Quantum ShorECDLP.Challenge
-private theorem figure15_layout :
-    ([558,560,561,559] ++ List.range' 263 256 ++ List.range' 580 256 ++ List.range' 7 256).Nodup := by
-  simp only [List.nodup_append]
-  refine ⟨⟨⟨by decide,List.nodup_range',?_⟩,List.nodup_range',?_⟩,List.nodup_range',?_⟩
-  all_goals
-    intro a ha b hb he
-    simp at ha hb
-    omega
 
-private theorem figure15_data_layout :
-    ([558,560,561,559] ++ List.range' 263 256 ++ List.range' 7 256 ++ List.range' 580 256).Nodup := by
-  simp only [List.nodup_append]
-  refine ⟨⟨⟨by decide,List.nodup_range',?_⟩,List.nodup_range',?_⟩,List.nodup_range',?_⟩
-  all_goals
-    intro a ha b hb he
-    simp at ha hb
-    omega
 
 
 attribute [local irreducible] hornerProgram hornerInverseProgram
 
-theorem multiplyWorkProgram_wellFormed (n start : Nat) : (multiplyWorkProgram n start).2.WellFormed := by
-  have ha : List.range' 7 256 = 7 :: List.range' 8 255 := rfl
-  unfold multiplyWorkProgram
-  rw [ha]
-  apply hornerProgram_wellFormed
-  · simp
-  · simp [secp256k1ReductionConstantBits]
-  · rw [← ha]; exact figure15_layout
 
-theorem multiplyDataProgram_wellFormed (n start : Nat) : (multiplyDataProgram n start).2.WellFormed := by
-  have ha : List.range' 580 256 = 580 :: List.range' 581 255 := rfl
-  unfold multiplyDataProgram
-  rw [ha]
-  apply hornerProgram_wellFormed
-  · simp
-  · simp [secp256k1ReductionConstantBits]
-  · rw [← ha]; exact figure15_data_layout
 
-theorem unmultiplyDataProgram_wellFormed (n start : Nat) : (unmultiplyDataProgram n start).2.WellFormed := by
-  have ha : List.range' 580 256 = 580 :: List.range' 581 255 := rfl
-  unfold unmultiplyDataProgram
-  rw [ha]
-  apply hornerInverseProgram_wellFormed
-  · simp
-  · simp only [List.length_cons, List.length_range', constantBits_length]
-  · rw [← ha]; exact figure15_data_layout
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -11690,131 +3302,29 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge
 
-theorem correctionCompiled_wellFormed (n start : Nat) (ws : List Wire) (prior : List (Fin start)) :
-    (correctionCompiled n start ws prior).2.WellFormed :=
-  registerCorrectionProgram_wellFormed _ _ _ trivial
 
-theorem appendLiteral_wellFormed {n start : Nat} (p : (count : Nat) × Straight n start (start+count))
-    (gs : Circuit) (hp : p.2.WellFormed) (hg : CircuitWellFormed gs) :
-    (appendLiteral p gs).2.WellFormed :=
-  appendCompiled_wellFormed _ _ hp (literalProgram_wellFormed _ hg)
 
-theorem collectProgram_wellFormed (n : Nat)
-    (next : (cursor : Nat) → List (Fin cursor) → (count : Nat) × Straight n cursor (cursor+count))
-    (hn : ∀ cursor prior, (next cursor prior).2.WellFormed)
-    (ws : List Wire) (start : Nat) (prior : List (Fin start)) :
-    (collectProgram n next ws start prior).2.WellFormed := by
-  induction ws generalizing start with
-  | nil => exact hn _ _
-  | cons w ws ih => simpa only [collectProgram,castFinish_wellFormed,Straight.WellFormed] using ih (start+1) _
 
-theorem appendRetaining_wellFormed {n start : Nat}
-    (p : (count : Nat) × Straight n start (start+count))
-    (next : (cursor : Nat) → List (Fin cursor) → (count : Nat) × Straight n cursor (cursor+count))
-    (prior : List (Fin start)) (hp : p.2.WellFormed)
-    (hn : ∀ cursor prior, (next cursor prior).2.WellFormed) :
-    (appendRetaining p next prior).2.WellFormed :=
-  appendCompiled_wellFormed _ _ hp (hn _ _)
 
-private theorem swapOutput_wellFormed : CircuitWellFormed fig15SwapOutput := by
-  intro g hg
-  simp only [fig15SwapOutput,List.mem_flatMap,List.mem_range,List.mem_cons,List.not_mem_nil,or_false] at hg
-  obtain ⟨i,hi,hg⟩ := hg
-  rcases hg with rfl | rfl | rfl <;> simp [Gate.WellFormed]
 
 attribute [local irreducible] multiplyWorkProgram multiplyDataProgram unmultiplyDataProgram
   measuredForwardWrapperProgram measuredReverseWrapperProgram measuredForwardDataBankProgram measuredReverseDataBankProgram
 
-theorem divisionCleanupProgram_wellFormed (n start : Nat) : (divisionCleanupProgram n start).2.WellFormed :=
-  appendLiteral_wellFormed _ _ (unmultiplyDataProgram_wellFormed _ _) swapOutput_wellFormed
 
-theorem multiplicationCleanupProgram_wellFormed (n start : Nat) : (multiplicationCleanupProgram n start).2.WellFormed := by
-  unfold multiplicationCleanupProgram
-  exact appendCompiled_wellFormed _ _ (unmultiplyDataProgram_wellFormed _ _)
-    (appendLiteral_wellFormed _ _ (measuredReverseDataBankProgram_wellFormed _ _) swapOutput_wellFormed)
 
 attribute [local irreducible] divisionCleanupProgram multiplicationCleanupProgram
-theorem divisionCorrectionProgram_wellFormed (n start : Nat) (prior : List (Fin start)) :
-    (divisionCorrectionProgram n start prior).2.WellFormed :=
-  appendCompiled_wellFormed _ _ (correctionCompiled_wellFormed _ _ _ _) (divisionCleanupProgram_wellFormed _ _)
 
-theorem divisionAfterResetProgram_wellFormed (n start : Nat) (prior : List (Fin start)) :
-    (divisionAfterResetProgram n start prior).2.WellFormed := by
-  unfold divisionAfterResetProgram
-  apply appendRetaining_wellFormed
-  · exact appendCompiled_wellFormed _ _ (measuredReverseDataBankProgram_wellFormed _ _) (multiplyDataProgram_wellFormed _ _)
-  · exact divisionCorrectionProgram_wellFormed n
 
-theorem multiplicationCorrectionProgram_wellFormed (n start : Nat) (prior : List (Fin start)) :
-    (multiplicationCorrectionProgram n start prior).2.WellFormed :=
-  appendCompiled_wellFormed _ _ (correctionCompiled_wellFormed _ _ _ _) (multiplicationCleanupProgram_wellFormed _ _)
 
-theorem multiplicationAfterResetProgram_wellFormed (n start : Nat) (prior : List (Fin start)) :
-    (multiplicationAfterResetProgram n start prior).2.WellFormed := by
-  unfold multiplicationAfterResetProgram
-  apply appendRetaining_wellFormed
-  · exact appendCompiled_wellFormed _ _ (measuredForwardDataBankProgram_wellFormed _ _) (multiplyDataProgram_wellFormed _ _)
-  · exact multiplicationCorrectionProgram_wellFormed n
 
 attribute [local irreducible] divisionAfterResetProgram multiplicationAfterResetProgram collectProgram
-theorem divisionProgram_wellFormed (n start : Nat) : (divisionProgram n start).2.WellFormed := by
-  unfold divisionProgram
-  apply appendCompiled_wellFormed
-  · exact appendCompiled_wellFormed _ _ (measuredForwardWrapperProgram_wellFormed _ _) (multiplyWorkProgram_wellFormed _ _)
-  · exact collectProgram_wellFormed _ _ (divisionAfterResetProgram_wellFormed n) _ _ _
 
-theorem multiplicationProgram_wellFormed (n start : Nat) : (multiplicationProgram n start).2.WellFormed := by
-  unfold multiplicationProgram
-  exact appendCompiled_wellFormed _ _ (multiplyWorkProgram_wellFormed _ _)
-    (collectProgram_wellFormed _ _ (multiplicationAfterResetProgram_wellFormed n) _ _ _)
 attribute [local irreducible] divisionProgram multiplicationProgram equalityProgram
-private theorem zero_cx_wellFormed : CircuitWellFormed cx := by
-  intro g hg
-  have he := List.mem_singleton.mp hg
-  subst g
-  change (837 : Wire) ≠ 263
-  decide +kernel
 
-theorem zDivisionProgram_wellFormed (n start : Nat) : (zDivisionProgram n start).2.WellFormed := by
-  unfold zDivisionProgram
-  apply appendCompiled_wellFormed
-  · exact equalityProgram_wellFormed _ _ _ _ _ _ (computeEqConstAdaptive_wellFormed _ _ _ _ layout)
-  · apply prependCompiled_wellFormed _ _ zero_cx_wellFormed
-    apply appendCompiled_wellFormed
-    · exact divisionProgram_wellFormed _ _
-    · apply prependCompiled_wellFormed _ _ zero_cx_wellFormed
-      exact equalityProgram_wellFormed _ _ _ _ _ _ (computeEqConstAdaptive_wellFormed _ _ _ _ layout)
 
-theorem zMultiplicationProgram_wellFormed (n start : Nat) : (zMultiplicationProgram n start).2.WellFormed := by
-  unfold zMultiplicationProgram
-  apply appendCompiled_wellFormed
-  · exact equalityProgram_wellFormed _ _ _ _ _ _ (computeEqConstAdaptive_wellFormed _ _ _ _ layout)
-  · apply prependCompiled_wellFormed _ _ zero_cx_wellFormed
-    apply appendCompiled_wellFormed
-    · exact multiplicationProgram_wellFormed _ _
-    · apply prependCompiled_wellFormed _ _ zero_cx_wellFormed
-      exact equalityProgram_wellFormed _ _ _ _ _ _ (computeEqConstAdaptive_wellFormed _ _ _ _ layout)
 
 attribute [local irreducible] squareSubtractProgram
 
-theorem pointSquareProgram_wellFormed (n start : Nat) : (pointSquareProgram n start).2.WellFormed := by
-  unfold pointSquareProgram
-  apply squareSubtractProgram_wellFormed
-  · simp
-  · simp
-  · simp [secp256k1ReductionConstantBits]
-  · simp
-  all_goals
-    have hw : 7 :: List.range' 8 255 = List.range' 7 256 := rfl
-    rw [hw]
-    simp only [List.nodup_append]
-    refine ⟨⟨by decide,List.nodup_range',?_⟩,List.nodup_range',?_⟩
-    all_goals
-      intro a ha b hb he
-      subst a
-      simp at ha hb
-      rcases ha with h | h | h | h | h
-      all_goals first | omega | (rcases h with rfl | ⟨hl,hu⟩ <;> omega)
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -11830,58 +3340,12 @@ Moved into the editable Entrant tree; module imports renamed accordingly. -/
 namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge
 
-theorem fieldLoadOps_physical (field : PointField) : ∀ op ∈ fieldLoadOps field, op.Physical := by
-  apply unaryLookupOps_physical
-  · exact tableAddressTree_layout _ _ _ _ _ (by decide) (by decide)
-  · intro label control hc g hg
-    simp only [fieldLeaf,lookupLeafGates,List.mem_map] at hg
-    obtain ⟨⟨ref,target⟩,hm,rfl⟩ := hg
-    have ht := (List.of_mem_zip hm).2
-    simp only [List.mem_range'] at ht
-    simp only [List.mem_cons,pointLookupPath,List.mem_range'] at hc
-    change control ≠ target
-    rcases hc with rfl | hc
-    all_goals intro he; subst target; omega
 
-theorem fieldLoadProgram_wellFormed (field : PointField) (start : Nat) :
-    (fieldLoadProgram field start).WellFormed := by
-  unfold fieldLoadProgram
-  rw [castFinish_wellFormed]
-  exact lookupProgram_wellFormed _ (fieldLoadOps_physical field) _
 
 attribute [local irreducible] fieldLoadProgram modularAddProgram appendCompiled
 
-theorem fieldLookupAddProgram_wellFormed (field : PointField) (acc : List Wire) (start : Nat)
-    (hl : acc.length = 256) (hn : ([836,559,560,561,558] ++ List.range' 7 256 ++ acc).Nodup) :
-    (fieldLookupAddProgram field acc start).2.WellFormed := by
-  let add := modularAddProgram 32768 (start+32767) (List.range' 7 256) acc
-    secp256k1ReductionConstantBits ShorECDLP.p 836 559 560 561 558
-  have ha : add.2.WellFormed := modularAddProgram_wellFormed _ _ _ _ _ _ _ _ _ _ _
-    (by simpa using hl.symm) (by omega) (by simp [hl,secp256k1ReductionConstantBits]) hn
-  exact appendCompiled_wellFormed ⟨32767,fieldLoadProgram field start⟩
-    (appendCompiled add ⟨32767,fieldLoadProgram field (start+32767+add.1)⟩)
-    (fieldLoadProgram_wellFormed _ _)
-    (appendCompiled_wellFormed add ⟨32767,fieldLoadProgram field (start+32767+add.1)⟩ ha (fieldLoadProgram_wellFormed _ _))
-private theorem fieldAccumulator_layout (base : Nat) (hb : base=263 ∨ base=580) :
-    ([836,559,560,561,558] ++ List.range' 7 256 ++ List.range' base 256).Nodup := by
-  rcases hb with rfl | rfl
-  all_goals
-    simp only [List.nodup_append]
-    refine ⟨⟨by decide,List.nodup_range',?_⟩,List.nodup_range',?_⟩
-    all_goals
-      intro a ha b hb he
-      subst a
-      simp at ha hb
-      rcases ha with h | h | h | h | h
-      all_goals omega
 
-theorem fieldLookupXProgram_wellFormed (field : PointField) (start : Nat) :
-    (fieldLookupAddProgram field (List.range' 263 256) start).2.WellFormed :=
-  fieldLookupAddProgram_wellFormed _ _ _ (by simp) (fieldAccumulator_layout _ (Or.inl rfl))
 
-theorem fieldLookupYProgram_wellFormed (field : PointField) (start : Nat) :
-    (fieldLookupAddProgram field (List.range' 580 256) start).2.WellFormed :=
-  fieldLookupAddProgram_wellFormed _ _ _ (by simp) (fieldAccumulator_layout _ (Or.inr rfl))
 
 attribute [local irreducible] fieldLookupAddProgram yNegateProgram
 
@@ -11934,9 +3398,6 @@ theorem firstLookupProgram_wellFormed (start : Nat) : (firstLookupProgram start)
 
 attribute [local irreducible] firstLookupProgram
 
-theorem actualFirstWindow_wellFormed (start : Nat) :
-    (actualFirstWindow.program start).WellFormed :=
-  (reindexStraight_wellFormed _ _).mpr (firstLookupProgram_wellFormed start)
 
 attribute [local irreducible] actualIpxWindow actualFirstWindow
 
@@ -11999,46 +3460,8 @@ theorem historyAfter_old {s e : Nat} (history : Fin s → Bool) (bits : List Boo
   rw [List.getD_append _ _ _ _ (by simpa using hi)]
   simp [hi]
 
-theorem historyAfter_new {s e : Nat} (history : Fin s → Bool) (bits : List Bool)
-    (i : Fin e) (hi : s ≤ i.val) : historyAfter e history bits i = bits.getD (i.val-s) false := by
-  unfold historyAfter
-  rw [List.getD_append_right _ _ _ _ (by simpa using hi)]
-  simp
 
-/-- The Fourier suffix sees the exact new outcomes, not arithmetic-cleanup records. -/
-theorem nextBankPrior_map_historyAfter {s : Nat} (count : Nat) (prior : List (Fin s))
-    (history : Fin (s+count) → Bool) (bits : List Bool) (hl : bits.length = 16) :
-    (nextBankPrior count prior).map (historyAfter (s+count+16) history bits) =
-      bits.reverse ++ prior.map (fun i => history ⟨i.val,by omega⟩) := by
-  simp only [nextBankPrior,List.map_append,List.map_reverse,List.map_ofFn,List.map_map]
-  congr 1
-  · congr 1
-    have he : List.ofFn (fun i : Fin 16 => bits.getD i.val false) = bits := by
-      apply List.ext_getElem
-      · simpa using hl.symm
-      · intro i hi hj
-        simp only [List.getElem_ofFn]
-        exact List.getD_eq_getElem _ false hj
-    apply Eq.trans _ he
-    apply congrArg List.ofFn
-    funext i
-    dsimp only [Function.comp_def]
-    rw [historyAfter_new _ _ _ (by simp)]
-    simp
-  · apply List.map_congr_left
-    intro i hi
-    dsimp only [Function.comp_def]
-    exact historyAfter_old _ _ _ (by simpa using Nat.lt_add_right count i.isLt)
 
-/-- The complete ordered instrument of a Fourier bank followed by any straight suffix. -/
-theorem fourierProgram_append_run_history {n e : Nat} (dir : PhaseDir) (ws : List Wire)
-    (start : Nat) (prior : List (Fin start)) (q : Straight n (start+ws.length) e)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    (((fourierProgram n dir ws start prior).append q).instantiate read history).run =
-      (fourierOutcomes ws.length).flatMap (fun bits =>
-        (q.instantiate read (historyAfter (start+ws.length) history bits)).run.map
-          (fun b => InstrumentBranch.seq ⟨bits,fourierBranch dir ws (prior.map history) bits⟩ b)) := by
-  rw [straight_append_run_history,fourierProgram_run,semiclassicalFourier_run,List.flatMap_map]
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -12059,113 +3482,18 @@ noncomputable def sourceOuterAxis (wires : List Wire) : List AdaptiveCircuit →
   | call :: calls, prior => .unitary (wires.reverse.map Gate.H)
       (call.seq (fourierContinue .inverse wires prior (sourceOuterAxis wires calls)))
 
-theorem prepareOuterBank_append_run {n s m e : Nat} (wires : List Wire)
-    (p : Straight n s m) (q : Straight n m e) (read : ConstantBit n → Bool) (history : Fin s → Bool) :
-    (((prepareOuterBank wires p).append q).instantiate read history).run =
-      (AdaptiveCircuit.unitary (wires.map Gate.H) ((p.append q).instantiate read history)).run := by
-  induction wires with
-  | nil =>
-    simp only [prepareOuterBank,List.foldr_nil,List.map_nil,AdaptiveCircuit.run]
-    change _ = List.map (fun a => a) _
-    rw [List.map_id']
-  | cons w ws ih =>
-    simp only [prepareOuterBank,List.foldr_cons,Straight.append,Straight.instantiate,
-      TemplateGate.instantiate,AdaptiveCircuit.run,List.map_cons]
-    rw [show (((ws.foldr (fun w p => Straight.gate (.literal (.H w)) p) p).append q).instantiate read history).run =
-      (AdaptiveCircuit.unitary (ws.map Gate.H) ((p.append q).instantiate read history)).run from ih]
-    simp only [AdaptiveCircuit.run,List.map_map]
-    apply List.map_congr_left
-    intro a ha
-    cases a
-    rfl
 
-theorem bankPrior_map_historyAfter {s : Nat} (count : Nat) (prior : List (Fin s))
-    (history : Fin s → Bool) (bits : List Bool) :
-    (bankPrior count prior).map (historyAfter (s+count) history bits) = prior.map history := by
-  simp only [bankPrior,List.map_map]
-  apply List.map_congr_left
-  intro i hi
-  exact historyAfter_old _ _ _ i.isLt
 
-theorem fourierBank_append_run {n e : Nat} (wires : Vector Wire 16) (start : Nat)
-    (prior : List (Fin start)) (q : Straight n (start+16) e)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    (((castFinish (by simp) (fourierProgram n .inverse wires.toList start prior)).append q).instantiate read history).run =
-      (fourierOutcomes 16).flatMap (fun bits =>
-        (q.instantiate read (historyAfter (start+16) history bits)).run.map
-          (fun b => InstrumentBranch.seq ⟨bits,fourierBranch .inverse wires.toList (prior.map history) bits⟩ b)) := by
-  rw [straight_append_run_history,castFinish_instantiate,fourierProgram_run,semiclassicalFourier_run,List.flatMap_map]
-  simp
 
 attribute [local irreducible] fourierProgram prepareOuterBank
 
-theorem outerAxis_run {n : Nat} (wires : Vector Wire 16) (ws : List (OuterWindow n))
-    (calls : List AdaptiveCircuit) (read : ConstantBit n → Bool)
-    (hc : List.Forall₂ (fun w c => ∀ start history, ((w.program start).instantiate read history).run = c.run) ws calls)
-    (start : Nat) (prior : List (Fin start)) (history : Fin start → Bool) :
-    ((outerAxis wires ws start prior).instantiate read history).run =
-      (sourceOuterAxis wires.toList calls (prior.map history)).run := by
-  induction hc generalizing start with
-  | nil => rfl
-  | @cons w call ws calls hw hws ih =>
-    simp only [outerAxis,castFinish_instantiate,prepareOuterBank_append_run,sourceOuterAxis,AdaptiveCircuit.run]
-    congr 1
-    rw [straight_append_run_history,hw]
-    rw [AdaptiveCircuit.run_seq]
-    unfold Instrument.seq
-    apply List.flatMap_congr
-    intro a ha
-    rw [fourierBank_append_run]
-    simp only [fourierContinue_run,Vector.length_toList]
-    congr 1
-    apply List.flatMap_congr
-    intro bits hb
-    rw [ih]
-    rw [nextBankPrior_map_historyAfter _ _ _ _ ((fourierOutcomes_mem _ _).mp hb)]
-    rw [bankPrior_map_historyAfter]
-    have ho : prior.map (fun i => historyAfter (start+w.count) history a.history ⟨i.val,by omega⟩) = prior.map history := by
-      apply List.map_congr_left
-      intro i hi
-      exact historyAfter_old _ _ _ i.isLt
-    rw [ho]
 noncomputable def sourceOuterRound (wires : List Wire) (left right : List AdaptiveCircuit)
     (reset : List Wire) : AdaptiveCircuit :=
   .unitary [.X 836] ((sourceOuterAxis wires left List.nil).seq
     ((sourceOuterAxis wires right List.nil).seq
       (.unitary [.X 836] (measureResetWithCorrection reset (fun _ => [])))))
 
-theorem outerPlan_round_run {n : Nat} (p : OuterPlan n) (left right : List AdaptiveCircuit)
-    (read : ConstantBit n → Bool)
-    (hl : List.Forall₂ (fun w c => ∀ start history, ((w.program start).instantiate read history).run = c.run) p.left.toList left)
-    (hr : List.Forall₂ (fun w c => ∀ start history, ((w.program start).instantiate read history).run = c.run) p.right.toList right)
-    (start : Nat) (history : Fin start → Bool) :
-    ((p.round start).instantiate read history).run = (sourceOuterRound p.wires.toList left right p.reset).run := by
-  have htail (cursor : Nat) (history : Fin cursor → Bool) :
-      ((Straight.gate (.literal (.X 836)) (resetProgram n cursor p.reset)).instantiate read history).run =
-        (AdaptiveCircuit.unitary [.X 836] (measureResetWithCorrection p.reset (fun _ => []))).run := by
-    simp only [Straight.instantiate,TemplateGate.instantiate,AdaptiveCircuit.run,resetProgram_run]
-  have hright (cursor : Nat) (history : Fin cursor → Bool) :
-      (((outerAxis p.wires p.right.toList cursor List.nil).append
-        (.gate (.literal (.X 836)) (resetProgram n (cursor+axisCount p.right.toList) p.reset))).instantiate read history).run =
-        ((sourceOuterAxis p.wires.toList right List.nil).seq
-          (.unitary [.X 836] (measureResetWithCorrection p.reset (fun _ => [])))).run := by
-    rw [append_run_fixed _ _ _ _ _ (htail _),AdaptiveCircuit.run_seq,outerAxis_run _ _ _ _ hr]
-    simp only [List.map_nil,AdaptiveCircuit.run_seq]
-  simp only [OuterPlan.round,castFinish_instantiate,Straight.instantiate,TemplateGate.instantiate,sourceOuterRound,AdaptiveCircuit.run]
-  congr 1
-  rw [append_run_fixed _ _ _ _ _ (hright _),AdaptiveCircuit.run_seq,outerAxis_run _ _ _ _ hl]
-  simp only [List.map_nil,AdaptiveCircuit.run_seq]
 
-theorem outerPlan_repeat_run {n : Nat} (p : OuterPlan n) (source : AdaptiveCircuit)
-    (read : ConstantBit n → Bool)
-    (hround : ∀ start history, ((p.round start).instantiate read history).run = source.run)
-    (count start : Nat) (history : Fin start → Bool) :
-    ((p.repeat count start).instantiate read history).run = (repeatWindowProgram source count).run := by
-  induction count generalizing start with
-  | zero => simp only [OuterPlan.repeat,castFinish_instantiate,repeatWindowProgram,Straight.instantiate]
-  | succ k ih =>
-    simp only [OuterPlan.repeat,castFinish_instantiate,repeatWindowProgram]
-    rw [append_run_fixed _ _ _ _ _ (ih _),AdaptiveCircuit.run_seq,hround,← AdaptiveCircuit.run_seq]
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -12194,45 +3522,14 @@ noncomputable def actualRightSources (Q : Point) : List AdaptiveCircuit :=
 noncomputable def actualRoundSource (Q : Point) : AdaptiveCircuit :=
   sourceOuterRound streamAddress.reverse (actualLeftSources Q) (actualRightSources Q) resetWires
 
-private theorem forall₂_ofFn {α β : Type} (R : α → β → Prop) {n : Nat}
-    (a : Fin n → α) (b : Fin n → β) (h : ∀ i, R (a i) (b i)) : List.Forall₂ R (List.ofFn a) (List.ofFn b) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [List.ofFn_succ]
-    exact List.Forall₂.cons (h 0) (ih _ _ (fun i => h i.succ))
 
-theorem actualLeftSources_run (Q : Point) (hQ : order • Q=0) :
-    List.Forall₂ (fun w c => ∀ start history,
-      ((w.program start).instantiate (readConstant coefficientAt Q) history).run = c.run)
-      ipxLeftWindows (actualLeftSources Q) := by
-  apply List.Forall₂.cons
-  · exact fun start history => actualFirstWindow_run start Q hQ history
-  · apply forall₂_ofFn
-    intro k start history
-    exact actualIpxWindow_run _ start Q hQ history
 
-theorem actualRightSources_run (Q : Point) (hQ : order • Q=0) :
-    List.Forall₂ (fun w c => ∀ start history,
-      ((w.program start).instantiate (readConstant coefficientAt Q) history).run = c.run)
-      ipxRightWindows (actualRightSources Q) := by
-  apply forall₂_ofFn
-  intro k start history
-  exact actualIpxWindow_run _ start Q hQ history
 
 attribute [local irreducible] ipxLeftWindows ipxRightWindows actualLeftSources actualRightSources
 
-theorem ipxOuterPlan_round_run (Q : Point) (hQ : order • Q=0) (start : Nat) (history : Fin start → Bool) :
-    ((ipxOuterPlan.round start).instantiate (readConstant coefficientAt Q) history).run =
-      (actualRoundSource Q).run := by
-  exact outerPlan_round_run ipxOuterPlan _ _ _ (actualLeftSources_run Q hQ) (actualRightSources_run Q hQ) start history
 
 attribute [local irreducible] ipxOuterPlan actualRoundSource
 
-theorem ipxOuterPlan_repeat_run (Q : Point) (hQ : order • Q=0) (count start : Nat) (history : Fin start → Bool) :
-    ((ipxOuterPlan.repeat count start).instantiate (readConstant coefficientAt Q) history).run =
-      (repeatWindowProgram (actualRoundSource Q) count).run :=
-  outerPlan_repeat_run _ _ _ (ipxOuterPlan_round_run Q hQ) count start history
 
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
@@ -12259,70 +3556,11 @@ noncomputable def streamBlockContinuation (call : AdaptiveCircuit) (prior : List
     (next : List Bool → Instrument) : Instrument :=
   (streamBlockOutcomes call prior).flatMap (fun tagged => (next tagged.1).map (tagged.2.seq))
 
-theorem streamBlockContinuation_eq (call : AdaptiveCircuit) (prior : List Bool)
-    (next : List Bool → Instrument) :
-    streamBlockContinuation call prior next =
-      (AdaptiveCircuit.unitary (streamAddress.map Gate.H) .done).run.seq
-        (call.run.seq (fourierContinuationInstrument prior next)) := by
-  simp only [streamBlockContinuation,streamBlockOutcomes,AdaptiveCircuit.run_seq,
-    Instrument.seq,fourierContinuationInstrument,
-    show streamAddress.length=16 from by simp [streamAddress],
-    List.flatMap_assoc,List.flatMap_map,List.map_flatMap,List.map_map,Function.comp_def]
-  apply List.flatMap_congr
-  intro a ha
-  apply List.flatMap_congr
-  intro b hb
-  apply List.flatMap_congr
-  intro bits hbits
-  apply List.map_congr_left
-  intro c hc
-  cases a; cases b; cases c
-  simp only [InstrumentBranch.seq,List.append_assoc,LinearMap.comp_assoc]
-
-theorem unitary_done_seq_bornMass (c : Circuit) (J : Instrument) (ψ : State) :
-    ((AdaptiveCircuit.unitary c .done).run.seq J).bornMass ψ = J.bornMass (Quantum.run c ψ) := by
-  simp only [AdaptiveCircuit.run,Instrument.seq,List.flatMap_cons,List.flatMap_nil,List.map_cons,List.map_nil,
-    List.append_nil,Instrument.bornMass,List.map_map,Function.comp_def,InstrumentBranch.seq,LinearMap.comp_apply]
-  rfl
-
-/-- Eliminate all arithmetic measurement branches before a Fourier-dependent continuation. -/
-theorem streamBlockContinuation_mass {call : AdaptiveCircuit} {ideal : State →ₗ[ℂ] State}
-    {Valid : BasisState → Prop} (h : CoherentlyImplementsOn call ideal Valid)
-    (prior : List Bool) (next : List Bool → Instrument) (ψ : State)
-    (hs : SupportedOn Valid (Quantum.run (streamAddress.map Gate.H) ψ)) :
-    (streamBlockContinuation call prior next).bornMass ψ =
-      (fourierContinuationInstrument prior next).bornMass
-        (ideal (Quantum.run (streamAddress.map Gate.H) ψ)) := by
-  rw [streamBlockContinuation_eq]
-  rw [unitary_done_seq_bornMass]
-  exact h.terminalMass hs _
 
 
-theorem fourierContinuationInstrument_mass (prior : List Bool)
-    (next : List Bool → Instrument) (ψ : State) :
-    (fourierContinuationInstrument prior next).bornMass ψ =
-      ((fourierOutcomes 16).map (fun bits =>
-        (next bits).bornMass (fourierBranch .inverse streamAddress.reverse prior bits ψ))).sum := by
-  simp only [fourierContinuationInstrument, Instrument.bornMass, List.map_flatMap,
-    List.map_map, Function.comp_def, InstrumentBranch.seq,
-    LinearMap.comp_apply]
-  generalize fourierOutcomes 16 = outcomes
-  induction outcomes with
-  | nil => rfl
-  | cons a outcomes ih => simpa only [List.flatMap_cons, List.sum_append,
-      List.map_cons, List.sum_cons] using congrArg (_ + ·) ih
 
-/-- A continuation replacement only needs equality on the reached Fourier states. -/
-theorem fourierContinuationInstrument_mass_congr (prior : List Bool)
-    (next next' : List Bool → Instrument) (ψ : State)
-    (h : ∀ bits ∈ fourierOutcomes 16,
-      (next bits).bornMass (fourierBranch .inverse streamAddress.reverse prior bits ψ) =
-      (next' bits).bornMass (fourierBranch .inverse streamAddress.reverse prior bits ψ)) :
-    (fourierContinuationInstrument prior next).bornMass ψ =
-      (fourierContinuationInstrument prior next').bornMass ψ := by
-  rw [fourierContinuationInstrument_mass, fourierContinuationInstrument_mass]
-  congr 1
-  exact List.map_congr_left h
+
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -12356,49 +3594,9 @@ noncomputable def selectedIdealAxis (Q : Point) :
           ⟨[], (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)).comp
             (Quantum.run (streamAddress.map Gate.H))⟩ b)
 
-theorem selectedIdealAxis_cons_mass (Q : Point) (w : OddWindow) (ws : List OddWindow)
-    (prior : List Bool) (terminal : List Bool → Instrument) (ψ : State) :
-    (selectedIdealAxis Q (w :: ws) prior terminal).bornMass ψ =
-      (fourierContinuationInstrument prior
-        (fun bits => selectedIdealAxis Q ws (bits.reverse ++ prior) terminal)).bornMass
-        (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)
-          (Quantum.run (streamAddress.map Gate.H) ψ)) := by
-  simp only [selectedIdealAxis,Instrument.bornMass,List.map_map,Function.comp_def,
-    InstrumentBranch.seq,LinearMap.comp_apply]
-
-/-- All arithmetic records may be summed out, including before an arbitrary selected terminal event. -/
-theorem selectedSourceAxis_mass (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (call : OddWindow → AdaptiveCircuit) (ws : List OddWindow)
-    (hcall : ∀ w ∈ ws, CoherentlyImplementsOn (call w)
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid)
-    (prior : List Bool) (terminal : List Bool → Instrument)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    (selectedSourceAxis call ws prior terminal).bornMass ψ =
-      (selectedIdealAxis Q ws prior terminal).bornMass ψ := by
-  induction ws generalizing prior ψ with
-  | nil => rfl
-  | cons w ws ih =>
-    rw [selectedSourceAxis,streamBlockContinuation_mass (hcall w (by simp)) _ _ _
-      (batchedWindowValid_prepare _ (fun _ h => h) ψ hψ),selectedIdealAxis_cons_mass]
-    apply fourierContinuationInstrument_mass_congr
-    intro bits hbits
-    apply ih (fun v hv => hcall v (List.mem_cons_of_mem w hv))
-    apply batchedWindowValid_fourierBranch
-    · intro v hv
-      simpa only [List.mem_reverse] using hv
-    · exact actualIpxWindowState_supported Q hQ hn w _
-        (batchedWindowValid_prepare _ (fun _ h => h) ψ hψ)
 
 
-theorem selectedSourceAxis_constant (call : OddWindow → AdaptiveCircuit)
-    (ws : List OddWindow) (prior : List Bool) (tail : AdaptiveCircuit) :
-    selectedSourceAxis call ws prior (fun _ => tail.run) =
-      (streamAxis (ws.map call) prior tail).run := by
-  induction ws generalizing prior with
-  | nil => rfl
-  | cons w ws ih =>
-    simp only [selectedSourceAxis,List.map_cons,streamAxis_cons_run,
-      streamBlockContinuation,ih]
+
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -12415,38 +3613,7 @@ namespace ShorECDLP.Paper2607_13816.ChallengeMigration
 open Quantum ShorECDLP.Challenge Secp256k1
 attribute [local irreducible] fourierOutcomes streamAddress
 
-theorem selectedIdealAxis_terminal_congr (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (ws : List OddWindow) (prior : List Bool)
-    (terminal terminal' : List Bool → Instrument)
-    (he : ∀ prior ψ, SupportedOn BatchedWindowValid ψ →
-      (terminal prior).bornMass ψ = (terminal' prior).bornMass ψ)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    (selectedIdealAxis Q ws prior terminal).bornMass ψ =
-      (selectedIdealAxis Q ws prior terminal').bornMass ψ := by
-  induction ws generalizing prior ψ with
-  | nil => exact he prior ψ hψ
-  | cons w ws ih =>
-    rw [selectedIdealAxis_cons_mass,selectedIdealAxis_cons_mass]
-    apply fourierContinuationInstrument_mass_congr
-    intro bits _
-    apply ih
-    apply batchedWindowValid_fourierBranch
-    · intro v hv; simpa only [List.mem_reverse] using hv
-    · exact actualIpxWindowState_supported Q hQ hn w _
-        (batchedWindowValid_prepare _ (fun _ h => h) ψ hψ)
 
-theorem selectedSourceAxis_terminal_congr (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (call : OddWindow → AdaptiveCircuit) (ws : List OddWindow)
-    (hcall : ∀ w ∈ ws, CoherentlyImplementsOn (call w)
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid)
-    (prior : List Bool) (terminal terminal' : List Bool → Instrument)
-    (he : ∀ prior ψ, SupportedOn BatchedWindowValid ψ →
-      (terminal prior).bornMass ψ = (terminal' prior).bornMass ψ)
-    (ψ : State) (hψ : SupportedOn BatchedWindowValid ψ) :
-    (selectedSourceAxis call ws prior terminal).bornMass ψ =
-      (selectedIdealAxis Q ws prior terminal').bornMass ψ := by
-  rw [selectedSourceAxis_mass Q hQ hn call ws hcall prior terminal ψ hψ]
-  exact selectedIdealAxis_terminal_congr Q hQ hn ws prior terminal terminal' he ψ hψ
 
 noncomputable def selectedSourceTwoAxes (first : AdaptiveCircuit)
     (call : OddWindow → AdaptiveCircuit) (left right : List OddWindow)
@@ -12464,77 +3631,12 @@ noncomputable def selectedIdealTwoAxes (Q : Point) (left right : List OddWindow)
       ⟨List.nil, (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)).comp
         (Quantum.run (streamAddress.map Gate.H))⟩ b)
 
-/-- Exact selected-event probability for both axes, with Fourier history reset between axes. -/
-theorem selectedSourceTwoAxes_mass (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (first : AdaptiveCircuit)
-    (hfirst : CoherentlyImplementsOn first
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)) FirstWindowInput)
-    (call : OddWindow → AdaptiveCircuit) (left right : List OddWindow)
-    (hcall : ∀ w ∈ left ++ right, CoherentlyImplementsOn (call w)
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid)
-    (terminal : List Bool → List Bool → Instrument)
-    (ψ : State) (hψ : SupportedOn FirstWindowInput ψ) :
-    (selectedSourceTwoAxes first call left right terminal).bornMass ψ =
-      (selectedIdealTwoAxes Q left right terminal).bornMass ψ := by
-  rw [selectedSourceTwoAxes,streamBlockContinuation_mass hfirst _ _ _
-    (firstWindowInput_prepare _ (fun _ h => h) ψ hψ)]
-  have hm : (selectedIdealTwoAxes Q left right terminal).bornMass ψ =
-      (fourierContinuationInstrument List.nil (fun bits =>
-        selectedIdealAxis Q left bits.reverse (fun lhs =>
-          selectedIdealAxis Q right List.nil (terminal lhs)))).bornMass
-        (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)
-          (Quantum.run (streamAddress.map Gate.H) ψ)) := by
-    simp only [selectedIdealTwoAxes,Instrument.bornMass,List.map_map,Function.comp_def,
-      InstrumentBranch.seq,LinearMap.comp_apply]
-  rw [hm]
-  apply fourierContinuationInstrument_mass_congr
-  intro bits _
-  apply selectedSourceAxis_terminal_congr Q hQ hn call left
-    (fun w hw => hcall w (List.mem_append_left _ hw))
-  · intro lhs φ hφ
-    exact selectedSourceAxis_mass Q hQ hn call right
-      (fun w hw => hcall w (List.mem_append_right _ hw)) List.nil (terminal lhs) φ hφ
-  · apply batchedWindowValid_fourierBranch
-    · intro v hv; simpa only [List.mem_reverse] using hv
-    · exact actualFirstWindowState_supported Q _
-        (firstWindowInput_prepare _ (fun _ h => h) ψ hψ)
 
 
 
-theorem selectedSourceTwoAxes_constant (first : AdaptiveCircuit)
-    (call : OddWindow → AdaptiveCircuit) (left right : List OddWindow)
-    (tail : AdaptiveCircuit) :
-    selectedSourceTwoAxes first call left right (fun _ _ => tail.run) =
-      (streamAxis (first :: left.map call) List.nil
-        (streamAxis (right.map call) List.nil tail)).run := by
-  simp only [selectedSourceTwoAxes,selectedSourceAxis_constant,
-    streamAxis_cons_run,streamBlockContinuation,List.append_nil]
 
-theorem actualOddSource_coherent (Q : Point) (hQ : order • Q = 0)
-    (hn : Q ≠ 0) (w : OddWindow) :
-    CoherentlyImplementsOn (actualOddSource Q w)
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)) BatchedWindowValid := by
-  have h := actualIpxWindow_coherent Q hQ hn w 0 Fin.elim0
-  unfold CoherentlyImplementsOn at h ⊢
-  rw [actualIpxWindow_run w 0 Q hQ Fin.elim0] at h
-  exact h
 
-theorem actualFirstSource_coherent_input (Q : Point) (hQ : order • Q = 0) :
-    CoherentlyImplementsOn (actualFirstSource Q)
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)) FirstWindowInput := by
-  have h := actualFirstWindow_coherent_input Q hQ 0 Fin.elim0
-  unfold CoherentlyImplementsOn at h ⊢
-  rw [actualFirstWindow_run 0 Q hQ Fin.elim0] at h
-  exact h
 
-theorem actualSourcesTwoAxes_mass (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (left right : List OddWindow) (terminal : List Bool → List Bool → Instrument) :
-    (selectedSourceTwoAxes (actualFirstSource Q) (actualOddSource Q) left right terminal).bornMass
-      (ket (zeroBasisState[836 ↦ true])) =
-    (selectedIdealTwoAxes Q left right terminal).bornMass (ket (zeroBasisState[836 ↦ true])) :=
-  selectedSourceTwoAxes_mass Q hQ hn _ (actualFirstSource_coherent_input Q hQ)
-    _ left right (fun w _ => actualOddSource_coherent Q hQ hn w) terminal _
-    (supportedOn_ket _ _ firstWindowInput_start)
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -12581,10 +3683,6 @@ theorem actual_bits_range (before bits after : List Bool) :
     simp only [Nat.add_sub_cancel_left,Nat.one_mul]
     rw [List.getElem?_append_left hi,List.getElem?_eq_getElem hi]
 
-theorem readWord_actual_range (before bits after : List Bool) :
-    readWord (before ++ bits ++ after) (List.range' before.length bits.length) =
-      some (fourierWordLSB bits) :=
-  readWord_of_actual_bits _ _ _ (actual_bits_range before bits after)
 
 
 /-- A transcript decomposition records each arithmetic prefix and the next sixteen Fourier bits. -/
@@ -12618,42 +3716,7 @@ theorem AxisTranscript.readWord {n : Nat} {ws : List (OuterWindow n)}
   readWord_of_actual_bits _ _ _ (h.actual_bits before after)
 
 
-/-- Transcript blocks are obtained from the actual straight execution, not supplied as an assumption. -/
-theorem outerAxis_transcript {n : Nat} (wires : Vector Wire 16)
-    (ws : List (OuterWindow n)) (start : Nat) (prior : List (Fin start))
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((outerAxis wires ws start prior).instantiate read history).run) :
-    ∃ bits, AxisTranscript ws b.history bits := by
-  induction ws generalizing start b with
-  | nil =>
-    simp only [outerAxis,Straight.instantiate,AdaptiveCircuit.run,List.mem_singleton] at hb
-    subst b
-    exact ⟨[],AxisTranscript.nil⟩
-  | cons w ws ih =>
-    simp only [outerAxis,castFinish_instantiate] at hb
-    obtain ⟨h₁,a,rest,ha,hr,he₁,rfl⟩ := straight_append_branch _ _ read history b hb
-    obtain ⟨h₂,f,c,hf,hc,he₂,rfl⟩ := straight_append_branch _ _ read h₁ rest hr
-    obtain ⟨bits,hbits⟩ := ih _ _ h₂ c hc
-    have hla : a.history.length = w.count := by
-      have h := straight_history_length _ read history a ha
-      omega
-    have hlf : f.history.length = 16 := by
-      have h := straight_history_length _ read h₁ f hf
-      omega
-    refine ⟨f.history ++ bits,?_⟩
-    simpa only [InstrumentBranch.seq,List.append_assoc] using
-      AxisTranscript.cons w ws a.history f.history c.history bits hla hlf hbits
 
-theorem outerAxis_readWord {n : Nat} (wires : Vector Wire 16)
-    (ws : List (OuterWindow n)) (start : Nat) (prior : List (Fin start))
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((outerAxis wires ws start prior).instantiate read history).run)
-    (suffix : List Bool) :
-    ∃ bits, AxisTranscript ws b.history bits ∧
-      readWord (List.ofFn history ++ b.history ++ suffix) (axisPositions ws start) =
-        some (fourierWordLSB bits) := by
-  obtain ⟨bits,h⟩ := outerAxis_transcript wires ws start prior read history b hb
-  exact ⟨bits,h,by simpa only [List.length_ofFn] using h.readWord (List.ofFn history) suffix⟩
 
 
 theorem AxisTranscript.bits_length {n : Nat} {ws : List (OuterWindow n)}
@@ -12665,67 +3728,10 @@ theorem AxisTranscript.bits_length {n : Nat} {ws : List (OuterWindow n)}
     simp only [List.length_append,List.length_cons,hb,ih,Nat.add_mul]
     omega
 
-theorem OuterPlan.round_actualWords {n : Nat} (p : OuterPlan n) (start : Nat)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((p.round start).instantiate read history).run) (suffix : List Bool) :
-    ∃ left right : List Bool, left.length = 256 ∧ right.length = 208 ∧
-      readWord (List.ofFn history ++ b.history ++ suffix)
-        (axisPositions p.left.toList start) = some (fourierWordLSB left) ∧
-      readWord (List.ofFn history ++ b.history ++ suffix)
-        (axisPositions p.right.toList (start + axisCount p.left.toList)) =
-          some (fourierWordLSB right) := by
-  simp only [OuterPlan.round,castFinish_instantiate,Straight.instantiate,AdaptiveCircuit.run] at hb
-  obtain ⟨d,hd,rfl⟩ := List.mem_map.mp hb
-  obtain ⟨h₁,a,rest,ha,hr,he₁,rfl⟩ := straight_append_branch _ _ read history d hd
-  obtain ⟨h₂,f,c,hf,hc,he₂,rfl⟩ := straight_append_branch _ _ read h₁ rest hr
-  obtain ⟨left,hl,hlread⟩ := outerAxis_readWord p.wires p.left.toList start List.nil
-    read history a ha (f.history ++ c.history ++ suffix)
-  obtain ⟨right,hr,hrread⟩ := outerAxis_readWord p.wires p.right.toList _ List.nil
-    read h₁ f hf (c.history ++ suffix)
-  refine ⟨left,right,?_,?_,?_,?_⟩
-  · simpa using hl.bits_length
-  · simpa using hr.bits_length
-  · change readWord (List.ofFn history ++ (a.seq (f.seq c)).history ++ suffix) _ = _
-    simpa only [InstrumentBranch.seq,List.append_assoc] using hlread
-  · change readWord (List.ofFn history ++ (a.seq (f.seq c)).history ++ suffix) _ = _
-    simpa only [he₁,InstrumentBranch.seq,List.append_assoc] using hrread
 
 
 
-theorem OuterPlan.repeat_actualWords {n : Nat} (p : OuterPlan n) (count start : Nat)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((p.repeat count start).instantiate read history).run)
-    (r : Nat) (hr : r < count) (suffix : List Bool) :
-    ∃ left right : List Bool, left.length = 256 ∧ right.length = 208 ∧
-      readWord (List.ofFn history ++ b.history ++ suffix)
-        (axisPositions p.left.toList (start + r*p.stride)) = some (fourierWordLSB left) ∧
-      readWord (List.ofFn history ++ b.history ++ suffix)
-        (axisPositions p.right.toList (start + r*p.stride + axisCount p.left.toList)) =
-          some (fourierWordLSB right) := by
-  induction count generalizing start b r with
-  | zero => omega
-  | succ count ih =>
-    simp only [OuterPlan.repeat,castFinish_instantiate] at hb
-    obtain ⟨h₁,a,c,ha,hc,he,rfl⟩ := straight_append_branch _ _ read history b hb
-    cases r with
-    | zero =>
-      simpa only [Nat.zero_mul,Nat.add_zero,InstrumentBranch.seq,List.append_assoc] using
-        p.round_actualWords start read history a ha (c.history ++ suffix)
-    | succ r =>
-      have h := ih (start+p.stride) h₁ c hc r (by omega)
-      simpa only [he,InstrumentBranch.seq,List.append_assoc,Nat.succ_mul,
-        Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using h
 
-theorem OuterPlan.entry_actualWords (coefficients : List PointCoeff)
-    (p : OuterPlan coefficients.length) (Q : Secp256k1.Point)
-    (b : InstrumentBranch) (hb : b ∈ ((p.entry coefficients).instantiate Q).run) (r : Fin 56) :
-    ∃ left right : List Bool, left.length = 256 ∧ right.length = 208 ∧
-      readWord b.history (p.positions r).left.toList = some (fourierWordLSB left) ∧
-      readWord b.history (p.positions r).right.toList = some (fourierWordLSB right) := by
-  simp only [OuterPlan.entry,StraightEntry.instantiate,castFinish_instantiate] at hb
-  have h := p.repeat_actualWords 56 0 (readConstant coefficients.get Q) Fin.elim0 b hb r.val r.isLt List.nil
-  simpa only [OuterPlan.positions,Vector.toList,List.toList_toArray,List.ofFn_zero,
-    List.nil_append,List.append_nil,Nat.zero_add] using h
 end ShorECDLP.Paper2607_13816.ChallengeMigration
 
 end
@@ -12800,67 +3806,9 @@ theorem phaseWordState_preserves (V : BasisState → Prop) (ws : List Wire)
       exact ih (fun t ht v hv c => hV t ht v (List.mem_cons_of_mem w hv) c)
         input _ (hV s hs w (by simp) b)
 
-theorem actual_window_address_word (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : OddWindow) (s : BasisState) (hs : BatchedWindowValid s)
-    (input : List Bool) (hi : input.length = streamAddress.length) :
-    streamAddress.map (actualIpxWindowState Q w (phaseWordState streamAddress input s)) = input := by
-  have hv : BatchedWindowValid (phaseWordState streamAddress input s) :=
-    phaseWordState_preserves BatchedWindowValid streamAddress
-      (fun t ht v hv b => batchedWindowValid_address_update t ht v hv b) input s hs
-  calc
-    _ = streamAddress.map (phaseWordState streamAddress input s) := by
-      apply List.map_congr_left
-      intro v hva
-      exact actualIpxWindowState_frame Q hQ hn w _ hv v
-        ((show ∀ v ∈ streamAddress, v ∉ pointLogicalWires by decide +kernel) v hva)
-    _ = input := phaseWordState_word streamAddress (by decide +kernel) input hi s
 
-/-- Exact amplitude sum for an actual corrected window and one fixed Fourier
-output. All input amplitudes are added before any Born mass is taken. -/
-theorem actual_window_branch_sum (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : OddWindow) (prior output : List Bool) (s : BasisState)
-    (hs : BatchedWindowValid s) (hz : Clean streamAddress s) :
-    fourierBranch .inverse streamAddress.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)
-        (Quantum.run (streamAddress.map Gate.H) (ket s))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) •
-        ((fourierOutcomes 16).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (fourierClear streamAddress.reverse
-              (actualIpxWindowState Q w (phaseWordState streamAddress input s))))).sum := by
-  simpa only [show streamAddress.length = 16 by decide +kernel] using
-    window_branch_uniform .inverse streamAddress (by decide +kernel)
-      (actualIpxWindowState Q w) prior output s hz
-      (fun input hi => actual_window_address_word Q hQ hn w s hs input
-        ((fourierOutcomes_mem _ _).mp hi))
 
-theorem actual_first_address_word (Q : Point) (s : BasisState)
-    (input : List Bool) (hi : input.length = streamAddress.length) :
-    streamAddress.map (actualFirstWindowState Q (phaseWordState streamAddress input s)) = input := by
-  calc
-    _ = streamAddress.map (phaseWordState streamAddress input s) := by
-      apply List.map_congr_left
-      intro v hva
-      have hp := (show ∀ v ∈ streamAddress, v ∉ pointLogicalWires by decide +kernel) v hva
-      simp only [actualFirstWindowState, pointWrite, if_neg hp]
-    _ = input := phaseWordState_word streamAddress (by decide +kernel) input hi s
 
-/-- The first direct-load window obeys the same amplitude-sum rule, including
-infinity rows in its mixed table. -/
-theorem actual_first_branch_sum (Q : Point) (prior output : List Bool)
-    (s : BasisState) (hz : Clean streamAddress s) :
-    fourierBranch .inverse streamAddress.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)
-        (Quantum.run (streamAddress.map Gate.H) (ket s))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) •
-        ((fourierOutcomes 16).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (fourierClear streamAddress.reverse
-              (actualFirstWindowState Q (phaseWordState streamAddress input s))))).sum := by
-  simpa only [show streamAddress.length = 16 by decide +kernel] using
-    window_branch_uniform .inverse streamAddress (by decide +kernel)
-      (actualFirstWindowState Q) prior output s hz
-      (fun input hi => actual_first_address_word Q s input ((fourierOutcomes_mem _ _).mp hi))
 
 theorem clear_assigned_point (ws : List Wire) (input : List Bool) (s : BasisState)
     (hz : Clean ws s) (hd : ∀ v ∈ ws, v ∉ pointLogicalWires) (P : Point) :
@@ -12876,17 +3824,6 @@ theorem clear_assigned_point (ws : List Wire) (input : List Bool) (s : BasisStat
     · rfl
     · exact phaseWordState_frame ws input s v hv
 
-theorem assigned_window_digit (input : List Bool) (hi : input.length = streamAddress.length)
-    (s : BasisState) :
-    windowRawDigit 0 (phaseWordState streamAddress input s) = boolWordToNat input := by
-  have ha (t : BasisState) : tableAddressValue streamAddress t = windowRawDigit 0 t := by
-    simp [streamAddress, tableAddressValue, windowRawDigit, windowAddressBits, windowBankStart,
-      List.range', wireValues, boolWordToNat]
-    omega
-  rw [← ha]
-  have word := phaseWordState_word streamAddress (by decide +kernel) input hi s
-  change boolWordToNat (wireValues streamAddress (phaseWordState streamAddress input s)) = _
-  rw [word]
 
 
 theorem phaseWordState_pointWrite (ws : List Wire) (hd : ∀ w ∈ ws, w ∉ pointLogicalWires)
@@ -12907,9 +3844,6 @@ theorem phaseWordState_pointWrite (ws : List Wire) (hd : ∀ w ∈ ws, w ∉ poi
       simp only [phaseWordState, he]
       exact ih (fun v hv => hd v (List.mem_cons_of_mem w hv)) input _
 
-theorem assigned_point_coordinates (input : List Bool) (s : BasisState) (P : Point) :
-    pointStateCoordinates (phaseWordState streamAddress input (pointWrite P s)) = fig14PointEncoding P := by
-  rw [phaseWordState_pointWrite streamAddress (by decide +kernel), pointWrite_coordinates]
 
 noncomputable def windowDigitPoint (Q : Point) : OddWindow → Nat → Point
   | .left j, digit => signedTableOdd 32768 digit •
@@ -12917,85 +3851,10 @@ noncomputable def windowDigitPoint (Q : Point) : OddWindow → Nat → Point
   | .right j, digit => signedTableOdd 32768 digit •
       ((2 ^ (16 * j.val)) • signedWindowHalfPoint Q order)
 
-theorem actual_window_digit (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : OddWindow) (s : BasisState) (hs : BatchedPointReady s) (P : Point)
-    (hP : pointStateCoordinates s = fig14PointEncoding P) :
-    actualIpxWindowState Q w s = pointWrite (P + windowDigitPoint Q w (windowRawDigit 0 s)) s := by
-  cases w with
-  | left j => exact actual_left_window_digit Q hQ hn j s hs P hP
-  | right j => exact actual_right_window_digit Q hQ hn j s hs P hP
 
-theorem actual_window_assigned_clear (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : OddWindow) (P : Point) (s : BasisState) (hs : FirstWindowInput s)
-    (hz : Clean streamAddress s) (input : List Bool) (hi : input.length = streamAddress.length) :
-    fourierClear streamAddress.reverse
-      (actualIpxWindowState Q w (phaseWordState streamAddress input (pointWrite P s))) =
-      pointWrite (P + windowDigitPoint Q w (boolWordToNat input)) s := by
-  have hv : BatchedWindowValid (phaseWordState streamAddress input (pointWrite P s)) :=
-    phaseWordState_preserves BatchedWindowValid streamAddress
-      (fun t ht v hv b => batchedWindowValid_address_update t ht v hv b)
-      input _ (firstWindowInput_pointWrite s hs P)
-  have hc : Clean streamAddress (pointWrite P s) := by
-    intro v hv
-    have hp := (show ∀ v ∈ streamAddress, v ∉ pointLogicalWires by decide +kernel) v hv
-    simpa only [pointWrite, if_neg hp] using hz v hv
-  rw [actual_window_digit Q hQ hn w _ hv.1 P (assigned_point_coordinates input s P),
-    assigned_window_digit input hi,
-    clear_assigned_point streamAddress input (pointWrite P s) hc (by decide +kernel)]
-  funext v
-  simp only [pointWrite]
-  split <;> rfl
 
-theorem actual_first_assigned_clear (Q : Point) (s : BasisState) (hz : Clean streamAddress s)
-    (input : List Bool) (hi : input.length = streamAddress.length) :
-    fourierClear streamAddress.reverse (actualFirstWindowState Q (phaseWordState streamAddress input s)) =
-      pointWrite (axisWindowOffset G 16 + axisWindowOffset Q 13 +
-        signedTableOdd 32768 (boolWordToNat input) •
-          ((2 ^ (16 * 15)) • signedWindowHalfPoint G order)) s := by
-  rw [actual_first_window_digit, assigned_window_digit input hi,
-    clear_assigned_point streamAddress input s hz (by decide +kernel)]
 
-theorem actual_window_point_sum (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : OddWindow) (prior output : List Bool) (P : Point) (s : BasisState)
-    (hs : FirstWindowInput s) (hz : Clean streamAddress s) :
-    fourierBranch .inverse streamAddress.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (actualIpxWindowState Q w)
-        (Quantum.run (streamAddress.map Gate.H) (ket (pointWrite P s)))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) •
-        ((fourierOutcomes 16).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (pointWrite (P + windowDigitPoint Q w (boolWordToNat input)) s))).sum := by
-  have hc : Clean streamAddress (pointWrite P s) := by
-    intro v hv
-    have hp := (show ∀ v ∈ streamAddress, v ∉ pointLogicalWires by decide +kernel) v hv
-    simpa only [pointWrite, if_neg hp] using hz v hv
-  rw [actual_window_branch_sum Q hQ hn w prior output _
-    (firstWindowInput_pointWrite s hs P) hc]
-  apply congrArg (fun φ : State => (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) • φ)
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro input hi
-  rw [actual_window_assigned_clear Q hQ hn w P s hs hz input
-    (by simpa only [show streamAddress.length = 16 by decide +kernel] using (fourierOutcomes_mem 16 input).mp hi)]
 
-theorem actual_first_point_sum (Q : Point) (prior output : List Bool)
-    (s : BasisState) (hz : Clean streamAddress s) :
-    fourierBranch .inverse streamAddress.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (actualFirstWindowState Q)
-        (Quantum.run (streamAddress.map Gate.H) (ket s))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) •
-        ((fourierOutcomes 16).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (pointWrite (axisWindowOffset G 16 + axisWindowOffset Q 13 +
-              signedTableOdd 32768 (boolWordToNat input) •
-                ((2 ^ (16 * 15)) • signedWindowHalfPoint G order)) s))).sum := by
-  rw [actual_first_branch_sum Q prior output s hz]
-  apply congrArg (fun φ : State => (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 16) • φ)
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro input hi
-  rw [actual_first_assigned_clear Q s hz input
-    (by simpa only [show streamAddress.length = 16 by decide +kernel] using (fourierOutcomes_mem 16 input).mp hi)]
 
 /-- Fixed Fourier outputs for an axis, before the terminal event is selected. -/
 noncomputable def actualAxisBranch (Q : Point) :
@@ -13018,77 +3877,14 @@ noncomputable def pointAxisKernel (Q : Point) (s : BasisState) :
             pointAxisKernel Q s windows (output.reverse ++ prior)
               (P + windowDigitPoint Q w (boolWordToNat input)))).sum
 
-/-- Induction over the actual windows reduces execution to a coherent point sum;
-there is no classical mixture over inputs and no exceptional-event loss. -/
-theorem actualAxisBranch_point (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (s : BasisState) (hs : FirstWindowInput s) (hz : Clean streamAddress s)
-    (windows : List (OddWindow × List Bool)) (prior : List Bool) (P : Point) :
-    actualAxisBranch Q windows prior (ket (pointWrite P s)) =
-      pointAxisKernel Q s windows prior P := by
-  induction windows generalizing prior P with
-  | nil => rfl
-  | cons w windows ih =>
-    simp only [actualAxisBranch, LinearMap.comp_apply]
-    rw [actual_window_point_sum Q hQ hn w.1 prior w.2 P s hs hz]
-    simp only [map_smul, map_list_sum, List.map_map, Function.comp_def, ih, pointAxisKernel]
 
 noncomputable def windowOutputPaths : List OddWindow → List (List (OddWindow × List Bool))
   | [] => [[]]
   | w :: windows => (fourierOutcomes 16).flatMap (fun bits =>
       (windowOutputPaths windows).map (fun path => (w, bits) :: path))
 
-theorem selectedIdealAxis_paths (Q : Point) (windows : List OddWindow)
-    (prior : List Bool) (terminal : List Bool → Instrument) :
-    selectedIdealAxis Q windows prior terminal =
-      (windowOutputPaths windows).flatMap (fun path =>
-        (terminal ((path.map Prod.snd).flatten.reverse ++ prior)).map (fun b =>
-          InstrumentBranch.seq ⟨(path.map Prod.snd).flatten, actualAxisBranch Q path prior⟩ b)) := by
-  induction windows generalizing prior with
-  | nil =>
-    simp only [selectedIdealAxis, windowOutputPaths, List.flatMap_cons, List.flatMap_nil,
-      List.map_nil, List.flatten_nil, List.reverse_nil, List.nil_append, List.append_nil,
-      actualAxisBranch]
-    apply Eq.symm
-    exact List.map_id' _
-  | cons w windows ih =>
-    simp only [selectedIdealAxis, fourierContinuationInstrument, ih, windowOutputPaths,
-      List.map_flatMap, List.flatMap_map, List.flatMap_assoc, List.map_map,
-      Function.comp_def, List.map_cons, List.flatten_cons, List.reverse_append,
-      List.append_assoc, actualAxisBranch]
-    apply List.flatMap_congr
-    intro output ho
-    apply List.flatMap_congr
-    intro path hp
-    apply List.map_congr_left
-    intro b hb
-    cases b
-    simp [InstrumentBranch.seq, LinearMap.comp_assoc, List.append_assoc]
 
-theorem selectedIdealAxis_paths_mass (Q : Point) (windows : List OddWindow)
-    (prior : List Bool) (terminal : List Bool → Instrument) (ψ : State) :
-    (selectedIdealAxis Q windows prior terminal).bornMass ψ =
-      ((windowOutputPaths windows).map (fun path =>
-        (terminal ((path.map Prod.snd).flatten.reverse ++ prior)).bornMass
-          (actualAxisBranch Q path prior ψ))).sum := by
-  rw [selectedIdealAxis_paths]
-  simp only [Instrument.bornMass, List.map_flatMap, List.map_map,
-    Function.comp_def, InstrumentBranch.seq, LinearMap.comp_apply]
-  generalize windowOutputPaths windows = paths
-  induction paths with
-  | nil => rfl
-  | cons path paths ih =>
-    simpa only [List.flatMap_cons, List.map_cons, List.sum_cons, List.sum_append] using
-      congrArg (_ + ·) ih
 
-theorem selectedIdealAxis_point_mass (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (windows : List OddWindow) (prior : List Bool) (terminal : List Bool → Instrument)
-    (P : Point) (s : BasisState) (hs : FirstWindowInput s) (hz : Clean streamAddress s) :
-    (selectedIdealAxis Q windows prior terminal).bornMass (ket (pointWrite P s)) =
-      ((windowOutputPaths windows).map (fun path =>
-        (terminal ((path.map Prod.snd).flatten.reverse ++ prior)).bornMass
-          (pointAxisKernel Q s path prior P))).sum := by
-  rw [selectedIdealAxis_paths_mass]
-  simp only [actualAxisBranch_point Q hQ hn s hs hz]
 
 end
 end ShorECDLP.Paper2607_13816.ChallengeMigration
@@ -13195,14 +3991,7 @@ theorem zRecord_ket (w : Wire) (outcome : Bool) (s : BasisState) :
   · rw [if_neg (Ne.symm he), if_neg he, map_zero]
 
 
-theorem run_unitary_data (gs : Circuit) (p : AdaptiveCircuit) :
-    (AdaptiveCircuit.unitary gs p).run = p.run.map (fun b =>
-      (⟨b.history, b.kraus.comp (Quantum.run gs)⟩ : InstrumentBranch)) := rfl
 
-theorem run_measure_data (w : Wire) (p q : AdaptiveCircuit) :
-    (AdaptiveCircuit.xMeasureReset w p q).run =
-      p.run.map (fun b => (⟨false :: b.history, b.kraus.comp (xResetKraus w false)⟩ : InstrumentBranch)) ++
-      q.run.map (fun b => (⟨true :: b.history, b.kraus.comp (xResetKraus w true)⟩ : InstrumentBranch)) := rfl
 
 theorem run_done_data : AdaptiveCircuit.done.run = [⟨[], LinearMap.id⟩] := rfl
 
@@ -13230,15 +4019,7 @@ def sumMap (carry bit out : Bool) : State →ₗ[ℂ] State :=
 theorem run_singleton_map (g : Gate) : Quantum.run [g] = applyGate g := by
   ext ψ; rfl
 
-theorem run_nil_map : Quantum.run [] = LinearMap.id := rfl
 
-theorem branch_ext (a b : InstrumentBranch) (hh : a.history = b.history)
-    (hk : ∀ ψ, a.kraus ψ = b.kraus ψ) : a = b := by
-  cases a
-  cases b
-  cases hh
-  congr 1
-  exact LinearMap.ext hk
 
 attribute [local irreducible] xResetKraus applyGate Quantum.run
 
@@ -13448,11 +4229,6 @@ theorem sumBits_value (carry : Bool) (bits : List Bool) :
     boolWordToNat (sumBits carry bits) = (carry.toNat + boolWordToNat bits) % 2^bits.length := by
   rw [sumBits_eq_increment, boolWordToNat_incrementBits]
 
-theorem carryBits_length (carry : Bool) (bits : List Bool) :
-    (carryBits carry bits).length = 2 * bits.length := by
-  induction bits generalizing carry with
-  | nil => rfl
-  | cons bit bits ih => simp only [carryBits, List.length_cons, ih]; omega
 
 theorem carryBits_odd (carry : Bool) (bits : List Bool) (i : Nat) :
     (carryBits carry bits)[2*i+1]? = (sumBits carry bits)[i]? := by
@@ -13466,31 +4242,8 @@ theorem carryBits_odd (carry : Bool) (bits : List Bool) (i : Nat) :
       rw [show 2*(i+1)+1 = (2*i+1)+2 by omega]
       simpa only [List.getElem?_cons_succ, Nat.add_assoc] using ih (carry && bit) i
 
-theorem word_drop (bits : List Bool) (k : Nat) :
-    boolWordToNat (bits.drop k) = boolWordToNat bits / 2^k := by
-  induction k generalizing bits with
-  | zero => simp
-  | succ k ih =>
-    cases bits with
-    | nil => simp [boolWordToNat_nil]
-    | cons b bits =>
-      rw [List.drop_succ_cons, ih, boolWordToNat_cons, pow_succ,
-        Nat.mul_comm (2^k) 2, ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
-      have hsmall : b.toNat / 2 = 0 := by cases b <;> decide
-      rw [hsmall, Nat.zero_add]
 
 
-theorem rounded_word_value (bits : List Bool) (k : Nat) (hk : k < bits.length) :
-    boolWordToNat (sumBits bits[k] (bits.drop (k+1))) =
-      ((boolWordToNat bits + 2^k) / 2^(k+1)) % 2^(bits.length-(k+1)) := by
-  rw [sumBits_value, List.length_drop]
-  congr 1
-  have hword := word_drop bits k
-  rw [List.drop_eq_getElem_cons hk, boolWordToNat_cons] at hword
-  rw [pow_succ, ← Nat.div_div_eq_div_mul, Nat.add_div_right _ (by positivity), ← hword]
-  cases hb : bits[k] <;> simp only [Bool.toNat_false, Bool.toNat_true, Nat.zero_add]
-  · omega
-  · omega
 
 end ShorECDLP.Entrant.RoundedReadout
 
@@ -13526,122 +4279,23 @@ set_option maxHeartbeats 1000000
 attribute [local irreducible] Paper2607_13816.ChallengeMigration.divisionProgram
   Paper2607_13816.ChallengeMigration.multiplicationProgram equalityProgram
 
-private theorem sequence_count_eq {n : Nat} (ps qs : List (FixedSegment n))
-    (h : List.Forall₂ (fun p q => ∀ start, (p start).1 = (q start).1) ps qs) (start : Nat) :
-    (sequenceProgram n ps start).1 = (sequenceProgram n qs start).1 := by
-  induction h generalizing start with
-  | nil => rfl
-  | @cons p q ps qs hp h ih =>
-    simp only [sequenceProgram, appendCompiled]
-    rw [hp start, ih]
 
-theorem coordinate_numeric_counts (x y : Nat → Nat) :
-    (coordinateSource x y).tCount = 510196414 ∧
-    (coordinateSource x y).measurementCount = 30273718 := by
-  rw [coordinate_tCount, coordinate_measurements]
-  exact Paper2607_13816.ChallengeMigration.coordinate_numeric_counts x y
 
-private theorem cx_physical : CircuitWellFormed ZeroAdaptive.cx := by
-  intro g hg
-  have he := List.mem_singleton.mp hg
-  subst g
-  change (837 : Wire) ≠ 263
-  decide
 
-private theorem flip_physical : CircuitWellFormed flip := by
-  intro g hg
-  have he := List.mem_singleton.mp hg
-  subst g
-  trivial
 
-theorem prepareProgram_wellFormed (n start : Nat) : (prepareProgram n start).2.WellFormed := by
-  unfold prepareProgram
-  apply appendCompiled_wellFormed
-  · exact equalityProgram_wellFormed _ _ _ _ _ _
-      (computeEqConstAdaptive_wellFormed _ _ _ _ ZeroAdaptive.layout)
-  · exact literalProgram_wellFormed _ cx_physical
 
-theorem restoreProgram_wellFormed (n start : Nat) : (restoreProgram n start).2.WellFormed := by
-  unfold restoreProgram
-  apply prependCompiled_wellFormed _ _ cx_physical
-  exact equalityProgram_wellFormed _ _ _ _ _ _
-    (computeEqConstAdaptive_wellFormed _ _ _ _ ZeroAdaptive.layout)
 
-theorem fieldProgram_wellFormed (n start : Nat) (arithmetic : FixedSegment n)
-    (ha : ∀ start, (arithmetic start).2.WellFormed) :
-    (fieldProgram n start arithmetic).2.WellFormed := by
-  unfold fieldProgram
-  apply surroundCompiled_wellFormed _ _ _ flip_physical flip_physical
-  apply sequenceProgram_wellFormed
-  intro p hp cursor
-  simp only [coreSegments, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl
-  · exact (relabelCompiled_wellFormed exchange _).mpr (prepareProgram_wellFormed n cursor)
-  · exact ha cursor
-  · exact (relabelCompiled_wellFormed exchange _).mpr (restoreProgram_wellFormed n cursor)
 
-theorem divisionProgram_wellFormed (n start : Nat) : (divisionProgram n start).2.WellFormed :=
-  fieldProgram_wellFormed n start _ (Paper2607_13816.ChallengeMigration.divisionProgram_wellFormed n)
 
-theorem multiplicationProgram_wellFormed (n start : Nat) : (multiplicationProgram n start).2.WellFormed :=
-  fieldProgram_wellFormed n start _ (Paper2607_13816.ChallengeMigration.multiplicationProgram_wellFormed n)
 
-theorem prepareProgram_slots (n start : Nat) : (prepareProgram n start).2.gateSlots ≤ 1538 := by
-  have h := equalityProgram_slots n start ZeroAdaptive.reg 0 837 ZeroAdaptive.scratch
-  simp only [ZeroAdaptive.reg, List.length_cons, List.length_range'] at h
-  simp only [prepareProgram, appendCompiled_slots, literalProgram_slots,
-    ZeroAdaptive.cx, ZeroAdaptive.reg, List.length_singleton]
-  omega
 
-theorem restoreProgram_slots (n start : Nat) : (restoreProgram n start).2.gateSlots ≤ 1538 := by
-  have h := equalityProgram_slots n start ZeroAdaptive.reg 0 837 ZeroAdaptive.scratch
-  simp only [ZeroAdaptive.reg, List.length_cons, List.length_range'] at h
-  simp only [restoreProgram, prependCompiled_slots, ZeroAdaptive.cx, ZeroAdaptive.reg, List.length_singleton]
-  omega
 
-theorem fieldProgram_slots (n start : Nat) (arithmetic : FixedSegment n)
-    (ha : ∀ start, (arithmetic start).2.gateSlots ≤ 675000000) :
-    (fieldProgram n start arithmetic).2.gateSlots ≤ 676000000 := by
-  have h := sequenceProgram_slots_le n (coreSegments n arithmetic) ([1538,675000000,1538] : List Nat) (by
-    unfold coreSegments
-    refine List.Forall₂.cons ?_ (List.Forall₂.cons ha (List.Forall₂.cons ?_ .nil))
-    · intro cursor
-      rw [relabelCompiled_slots]
-      exact prepareProgram_slots n cursor
-    · intro cursor
-      rw [relabelCompiled_slots]
-      exact restoreProgram_slots n cursor) start
-  simp only [List.sum_cons, List.sum_nil] at h
-  simp only [fieldProgram, surroundCompiled_slots, flip, List.length_singleton]
-  omega
 
-theorem divisionProgram_slots (n start : Nat) : (divisionProgram n start).2.gateSlots ≤ 676000000 :=
-  fieldProgram_slots n start _ (Paper2607_13816.ChallengeMigration.divisionProgram_slots n)
 
-theorem multiplicationProgram_slots (n start : Nat) : (multiplicationProgram n start).2.gateSlots ≤ 676000000 :=
-  fieldProgram_slots n start _ (Paper2607_13816.ChallengeMigration.multiplicationProgram_slots n)
 
 attribute [local irreducible] divisionProgram multiplicationProgram
   fieldLookupAddProgram yNegateProgram pointSquareProgram signedFieldProgram xNegateProgram
 
-theorem adaptiveCoordinateProgram_slots (start : Nat) :
-    (ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram start).2.gateSlots≤1500000000 := by
-  have h := sequenceProgram_slots_le 32768 ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateSegments
-    ([17449459,17502203,676000000,15750663,17449459,676000000,26370,17449459,17502203] : List Nat) (by
-      unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateSegments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ List.Forall₂.nil))))))))
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact signedFieldProgram_slots _ s
-      · intro s; exact divisionProgram_slots _ s
-      · intro s; exact pointSquareProgram_slots _ s
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact multiplicationProgram_slots _ s
-      · intro s; exact xNegateProgram_slots _ s
-      · intro s; exact fieldLookupAddProgram_slots _ _ s (by simp)
-      · intro s; exact signedFieldProgram_slots _ s) start
-  simp only [List.sum_cons,List.sum_nil] at h
-  unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram
-  omega
 
 
 end ShorECDLP.Entrant.BorrowFlag
@@ -13667,55 +4321,16 @@ private theorem eq_layout_support (n start : Nat) :
 private theorem cx_layout_support : circuitWires ZeroAdaptive.cx ⊆ zeroAllowedLayout := by
   simp [ZeroAdaptive.cx, circuitWires, gateWires, zeroAllowedLayout]
 
-private theorem exchanged_layout_in_base (w : Wire) (hw : w ∈ zeroAllowedLayout) :
-    exchange w ∈ windowBaseSupport := by
-  simp only [zeroAllowedLayout, List.mem_append, List.mem_range, List.mem_singleton] at hw
-  rcases hw with hw | rfl
-  · have ha : w ≠ (836 : Wire) := by dsimp only [Wire] at *; omega
-    have hb : w ≠ (837 : Wire) := by dsimp only [Wire] at *; omega
-    simp only [exchange, Equiv.swap_apply_def, if_neg ha, if_neg hb]
-    simp only [windowBaseSupport, List.mem_append, List.mem_range, List.mem_singleton, List.mem_range'_1]
-    left; left; omega
-  · simp [exchange, windowBaseSupport]
 
 private theorem prepare_support (n start : Nat) :
     straightWires (prepareProgram n start).2 ⊆ zeroAllowedLayout := by
   simp only [prepareProgram, appendCompiled_support, literalProgram_support, List.append_subset]
   exact ⟨eq_layout_support n start, cx_layout_support⟩
 
-private theorem restore_support (n start : Nat) :
-    straightWires (restoreProgram n start).2 ⊆ zeroAllowedLayout := by
-  simp only [restoreProgram, prependCompiled_support, List.append_subset]
-  exact ⟨cx_layout_support, eq_layout_support n start⟩
 
-private theorem relabeled_support {n start : Nat}
-    (p : (count : Nat) × Straight n start (start+count))
-    (hp : straightWires p.2 ⊆ zeroAllowedLayout) :
-    straightWires (relabelCompiled exchange p).2 ⊆ windowBaseSupport := by
-  rw [relabelCompiled_support]
-  intro w hw
-  obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hw
-  exact exchanged_layout_in_base v (hp hv)
 
-private theorem flip_support : circuitWires flip ⊆ windowBaseSupport := by
-  simp [flip, circuitWires, gateWires, windowBaseSupport]
 
-theorem fieldProgram_support (n start : Nat) (arithmetic : FixedSegment n)
-    (ha : ∀ start, straightWires (arithmetic start).2 ⊆ windowBaseSupport) :
-    straightWires (fieldProgram n start arithmetic).2 ⊆ windowBaseSupport := by
-  simp only [fieldProgram, surroundCompiled_support, List.append_subset]
-  refine ⟨⟨flip_support, ?_⟩, flip_support⟩
-  apply sequenceProgram_support
-  intro seg hseg cursor
-  simp only [coreSegments, List.mem_cons, List.not_mem_nil, or_false] at hseg
-  rcases hseg with rfl | rfl | rfl
-  · exact relabeled_support _ (prepare_support n cursor)
-  · exact ha cursor
-  · exact relabeled_support _ (restore_support n cursor)
 
-theorem divisionProgram_support (n start : Nat) :
-    straightWires (divisionProgram n start).2 ⊆ windowBaseSupport :=
-  fieldProgram_support n start _ (Paper2607_13816.ChallengeMigration.divisionProgram_support_static n)
 
 end ShorECDLP.Entrant.BorrowFlag
 
@@ -13742,156 +4357,15 @@ attribute [local irreducible] fieldLoadProgram modularAddProgram divisionProgram
 noncomputable def tablePoint (coeffs : Fin 32768 → PointCoeff) (Q : Point) (a : Nat) : Point :=
   constantPoint Q (coeffs ⟨a % 32768, Nat.mod_lt _ (by decide)⟩)
 
-theorem fieldLoadOps_circuit (coeffs : Fin 32768 → PointCoeff) (field : PointField) (Q : Point) :
-    lookupCircuit (readConstant coeffs Q) (fieldLoadOps field) =
-    tableLookupProgram (fun l => tableWordMask (List.range' 7 256) (fieldValue (tablePoint coeffs Q l) field))
-      pointLookupAddress 836 pointLookupPath := by
-  rw [fieldLoadOps, unaryLookupOps_circuit]
-  unfold tableLookupProgram tableLookup
-  apply unaryAction_leaf_congr
-  intro l hl q
-  obtain ⟨i, hi, he⟩ := tableAddressTree_label _ 0 1 l hl
-  have hlt : l < 32768 := by simpa [he, pointLookupAddress] using hi
-  rw [fieldLeaf_instantiate]
-  simp only [tablePoint, Nat.mod_eq_of_lt hlt]
 
-theorem fieldLoadProgram_run (coeffs : Fin 32768 → PointCoeff) (field : PointField) (start : Nat)
-    (Q : Point) (history : Fin start → Bool) :
-    ((fieldLoadProgram field start).instantiate (readConstant coeffs Q) history).run =
-      (tableLookupProgram (fun l => tableWordMask (List.range' 7 256) (fieldValue (tablePoint coeffs Q l) field))
-        pointLookupAddress 836 pointLookupPath).run := by
-  rw [fieldLoadProgram, castFinish_instantiate, lookupProgram_run, fieldLoadOps_circuit coeffs field Q]
 
-theorem fieldLoadProgram_tCount (coeffs : Fin 32768 → PointCoeff) (field : PointField)
-    (start : Nat) (Q : Point) (history : Fin start → Bool) :
-    ((ShorECDLP.Paper2607_13816.ChallengeMigration.fieldLoadProgram field start).instantiate
-      (readConstant coeffs Q) history).tCount = 229369 := by
-  rw [ShorECDLP.Paper2607_13816.ChallengeMigration.fieldLoadProgram, castFinish_instantiate,
-    lookupProgram_tCount, fieldLoadOps_circuit coeffs field Q,
-    tableLookupProgram_tCount _ _ _ _ (by decide) (by decide)]
-  rfl
 
-theorem fieldLookupAddProgram_run (coeffs : Fin 32768 → PointCoeff) (field : PointField) (acc : List Wire)
-    (start : Nat) (Q : Point) (hl : acc.length = 256)
-    (history : Fin start → Bool) :
-    compiledRun (fieldLookupAddProgram field acc start) (readConstant coeffs Q) history =
-      (lookupModularAddProgram (fun l => fieldValue (tablePoint coeffs Q l) field)
-        pointLookupAddress pointLookupPath (List.range' 7 256) acc secp256k1ReductionConstantBits
-        ShorECDLP.p 836 559 560 561 558).run := by
-  let read := readConstant coeffs Q
-  let lookup := tableLookupProgram (fun l => tableWordMask (List.range' 7 256) (fieldValue (tablePoint coeffs Q l) field))
-    pointLookupAddress 836 pointLookupPath
-  let add := modularAddProgram 32768 (start+32767) (List.range' 7 256) acc
-    secp256k1ReductionConstantBits ShorECDLP.p 836 559 560 561 558
-  let target := controlledModularAdd (List.range' 7 256) acc secp256k1ReductionConstantBits
-    ShorECDLP.p 836 559 560 561 558
-  have addRun : ∀ h, (add.2.instantiate read h).run = target.run := by
-    intro h
-    exact modularAddProgram_run 32768 _ _ acc _ _ _ _ _ _ _
-      (by simp [hl]) (by simp [secp256k1ReductionConstantBits, hl]) (by omega) read h
-  have suffixRun : ∀ h, compiledRun
-      (appendCompiled add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩) read h =
-      (target.seq lookup).run := by
-    intro h
-    rw [appendCompiled_run add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩ read h lookup
-      (fun h => fieldLoadProgram_run coeffs field _ Q h),
-      AdaptiveCircuit.run_seq, addRun h, ← AdaptiveCircuit.run_seq]
-  change compiledRun
-    (appendCompiled ⟨32767, fieldLoadProgram field start⟩
-      (appendCompiled add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩)) read history = _
-  rw [appendCompiled_run _ _ _ _ (target.seq lookup) suffixRun,
-    AdaptiveCircuit.run_seq, fieldLoadProgram_run coeffs field start Q history,
-    ← AdaptiveCircuit.run_seq]
-  rw [← adaptive_seq_assoc]
-  rfl
 
-theorem fieldLookupAddProgram_tCount (coeffs : Fin 32768 → PointCoeff) (field : PointField) (acc : List Wire)
-    (start : Nat) (Q : Point) (hl : acc.length = 256)
-    (history : Fin start → Bool) :
-    compiledTCount (fieldLookupAddProgram field acc start) (readConstant coeffs Q) history =
-      229369 + (controlledModularAdd (List.range' 7 256) acc secp256k1ReductionConstantBits
-        ShorECDLP.p 836 559 560 561 558).tCount + 229369 := by
-  let read := readConstant coeffs Q
-  let add := modularAddProgram 32768 (start+32767) (List.range' 7 256) acc
-    secp256k1ReductionConstantBits ShorECDLP.p 836 559 560 561 558
-  let target := controlledModularAdd (List.range' 7 256) acc secp256k1ReductionConstantBits
-    ShorECDLP.p 836 559 560 561 558
-  have addT : ∀ h, (add.2.instantiate read h).tCount = target.tCount := by
-    intro h
-    exact modularAddProgram_tCount 32768 _ _ acc _ _ _ _ _ _ _
-      (by simp [hl]) (by simp [secp256k1ReductionConstantBits, hl]) (by omega) read h
-  have suffixT : ∀ h, compiledTCount
-      (appendCompiled add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩) read h =
-      target.tCount + 229369 := by
-    intro h
-    rw [appendCompiled_tCount add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩ read h 229369
-      (fun h => fieldLoadProgram_tCount coeffs field _ Q h), addT h]
-  change compiledTCount
-    (appendCompiled ⟨32767, fieldLoadProgram field start⟩
-      (appendCompiled add ⟨32767, fieldLoadProgram field (start+32767+add.1)⟩)) read history = _
-  rw [appendCompiled_tCount _ _ _ _ (target.tCount+229369) suffixT,
-    fieldLoadProgram_tCount coeffs field start Q history]
-  exact (Nat.add_assoc _ _ _).symm
 
-theorem fig14LookupX_compiled (coeffs : Fin 32768 → PointCoeff) (field : PointField) (start : Nat)
-    (Q : Point) (history : Fin start → Bool) :
-    compiledRun (fieldLookupAddProgram field (List.range' 263 256) start)
-      (readConstant coeffs Q) history =
-      (fig14LookupX (fun l => fieldValue (tablePoint coeffs Q l) field)).run := by
-  exact fieldLookupAddProgram_run coeffs field _ start Q (by simp) history
 
-theorem signedFieldProgram_run (coeffs : Fin 32768 → PointCoeff) (field : PointField) (start : Nat)
-    (Q : Point) (history : Fin start → Bool) :
-    compiledRun (signedFieldProgram field start) (readConstant coeffs Q) history =
-      (signedPointLookupY (fun l => fieldValue (tablePoint coeffs Q l) field)).run := by
-  unfold signedFieldProgram
-  dsimp only
-  unfold signedPointLookupY signedLookupModularAddProgram
-  simp only [List.length_range']
-  rw [adaptive_seq_assoc]
-  apply appendCompiled_run_eq
-  · exact yNegateProgram_run start _ history
-  · intro h
-    apply appendCompiled_run_eq
-    · exact fieldLookupAddProgram_run coeffs field _ _ Q (by simp) h
-    · intro h
-      exact yNegateProgram_run _ _ h
 
-theorem fieldLookupAddProgram_tCount_source (coeffs : Fin 32768 → PointCoeff) (field : PointField) (acc : List Wire)
-    (start : Nat) (Q : Point) (hl : acc.length = 256)
-    (history : Fin start → Bool) :
-    compiledTCount (fieldLookupAddProgram field acc start) (readConstant coeffs Q) history =
-      (lookupModularAddProgram (fun l => fieldValue (tablePoint coeffs Q l) field)
-        pointLookupAddress pointLookupPath (List.range' 7 256) acc secp256k1ReductionConstantBits
-        ShorECDLP.p 836 559 560 561 558).tCount := by
-  rw [fieldLookupAddProgram_tCount coeffs field acc start Q hl history]
-  simp only [lookupModularAddProgram, adaptive_tCount_seq]
-  rw [tableLookupProgram_tCount _ _ _ _ (by decide) (by decide)]
-  rfl
 
-theorem yNegateProgram_tCount (start : Nat) (read : ConstantBit 32768 → Bool) (history : Fin start → Bool) :
-    compiledTCount (yNegateProgram start) read history =
-      (negativeControlledModularNegate (List.range' 580 256) (List.range' 7 256)
-        (constantBits 256 ShorECDLP.p) 854 559 560 561 558).tCount := by
-  exact negativeNegateProgram_tCount 32768 start _ _ _ _ _ _ _ _
-    (by simp) (by rw [constantBits_length, List.length_range']) (by simp) read history
 
-theorem signedFieldProgram_tCount (coeffs : Fin 32768 → PointCoeff) (field : PointField) (start : Nat)
-    (Q : Point) (history : Fin start → Bool) :
-    compiledTCount (signedFieldProgram field start) (readConstant coeffs Q) history =
-      (signedPointLookupY (fun l => fieldValue (tablePoint coeffs Q l) field)).tCount := by
-  unfold signedFieldProgram
-  dsimp only
-  unfold signedPointLookupY signedLookupModularAddProgram
-  simp only [List.length_range']
-  rw [adaptive_seq_assoc]
-  apply appendCompiled_tCount_eq
-  · exact yNegateProgram_tCount start _ history
-  · intro h
-    apply appendCompiled_tCount_eq
-    · exact fieldLookupAddProgram_tCount_source coeffs field _ _ Q (by simp) h
-    · intro h
-      exact yNegateProgram_tCount _ _ h
 
 noncomputable def adaptiveCoordinateSources (Q : Point) (coeffs : Fin 32768 → PointCoeff) : List AdaptiveCircuit :=
   [fig14LookupX (fun l => baseFieldValue (tablePoint coeffs Q l) .negX),
@@ -13902,74 +4376,8 @@ noncomputable def adaptiveCoordinateSources (Q : Point) (coeffs : Fin 32768 → 
    fig14LookupX (fun l => baseFieldValue (tablePoint coeffs Q l) .x),
    signedPointLookupY (fun l => baseFieldValue (tablePoint coeffs Q l) .negY)]
 
-theorem adaptiveCoordinateSources_eq (Q : Point) (coeffs : Fin 32768 → PointCoeff) :
-    sequenceCircuit (adaptiveCoordinateSources Q coeffs) =
-      ShorECDLP.Entrant.BorrowFlag.coordinateSource (fun l => fieldValue (tablePoint coeffs Q l) .x)
-        (fun l => fieldValue (tablePoint coeffs Q l) .y) := by
-  have hx (P : Point) : baseFieldValue P .x = fieldValue P .x := rfl
-  have hn (P : Point) : baseFieldValue P .negX = fieldValue P .negX := rfl
-  have hy (P : Point) : baseFieldValue P .negY = fieldValue P .negY := rfl
-  have ht (P : Point) : baseFieldValue P .tripleX = fieldValue P .tripleX := rfl
-  simp only [adaptiveCoordinateSources, hx, hn, hy, ht, sequenceCircuit, ShorECDLP.Entrant.BorrowFlag.coordinateSource,
-    adaptive_seq_assoc, adaptive_seq_done, field_negX, field_negY, field_tripleX, field_x_mod]
 
-theorem adaptiveCoordinateProgram_run (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledRun (ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram start) (readConstant coeffs Q) history =
-      (ShorECDLP.Entrant.BorrowFlag.coordinateSource (fun l => fieldValue (tablePoint coeffs Q l) .x)
-        (fun l => fieldValue (tablePoint coeffs Q l) .y)).run := by
-  unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram
-  rw [← adaptiveCoordinateSources_eq]
-  apply sequenceProgram_run
-  unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateSegments adaptiveCoordinateSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))
-  · intro cursor h
-    exact fig14LookupX_compiled coeffs .negX cursor Q h
-  · intro cursor h
-    exact signedFieldProgram_run coeffs .negY cursor Q h
-  · intro cursor h
-    exact ShorECDLP.Entrant.BorrowFlag.divisionProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact pointSquareProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact fig14LookupX_compiled coeffs .tripleX cursor Q h
-  · intro cursor h
-    exact ShorECDLP.Entrant.BorrowFlag.multiplicationProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact xNegateProgram_run 32768 cursor _ h
-  · intro cursor h
-    exact fig14LookupX_compiled coeffs .x cursor Q h
-  · intro cursor h
-    exact signedFieldProgram_run coeffs .negY cursor Q h
 
-theorem adaptiveCoordinateProgram_tCount (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledTCount (ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram start) (readConstant coeffs Q) history =
-      (ShorECDLP.Entrant.BorrowFlag.coordinateSource (fun l => fieldValue (tablePoint coeffs Q l) .x)
-        (fun l => fieldValue (tablePoint coeffs Q l) .y)).tCount := by
-  unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram
-  rw [← adaptiveCoordinateSources_eq]
-  apply sequenceProgram_tCount
-  unfold ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateSegments adaptiveCoordinateSources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.nil)))))))))
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source coeffs .negX _ cursor Q (by simp) h
-  · intro cursor h
-    exact signedFieldProgram_tCount coeffs .negY cursor Q h
-  · intro cursor h
-    exact ShorECDLP.Entrant.BorrowFlag.divisionProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact pointSquareProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source coeffs .tripleX _ cursor Q (by simp) h
-  · intro cursor h
-    exact ShorECDLP.Entrant.BorrowFlag.multiplicationProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact xNegateProgram_tCount 32768 cursor _ h
-  · intro cursor h
-    exact fieldLookupAddProgram_tCount_source coeffs .x _ cursor Q (by simp) h
-  · intro cursor h
-    exact signedFieldProgram_tCount coeffs .negY cursor Q h
 
 end ShorECDLP.Entrant.Single.Physical
 
@@ -13996,50 +4404,8 @@ noncomputable def placedBatchState (coeffs : Fin 32768 → PointCoeff) (Q : Poin
 
 attribute [local irreducible] ipxUnitaryOps ipxSourceOps
 
-theorem placedBatchSource_state (coeffs : Fin 32768 → PointCoeff) (Q : Point) :
-    CoherentlyImplementsOn (placedBatchSource coeffs Q) (Finsupp.lmapDomain ℂ ℂ (placedBatchState coeffs Q))
-      (IpxInv pointLookupPath) := by
-  have h := ipxSourceOps_coherent coeffs Q tableRows batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule
-  apply h.congrIdeal
-  intro st _
-  rw [run_ket_agrees_classical _ st (ipxUnitaryOps_HPFree _ _ _ _ _)]
-  simp only [placedBatchState,ket,Finsupp.lmapDomain_apply,Finsupp.mapDomain_single]
 
-theorem placedBatchState_frame (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState)
-    (hs : IpxInv pointLookupPath s) (w : Wire) (hw : w ∉ pointLogicalWires)
-    (hf : ∀ k, w ≠ ipxFlag k) : placedBatchState coeffs Q s w = s w :=
-  (ipxUnitary_model coeffs Q tableRows batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule s hs).2.2 w hw hf
 
-theorem placedBatchState_pointWrite (coeffs : Fin 32768 → PointCoeff) (Q : Point) (st : BasisState)
-    (hv : Secp256k1ZeroAllowedInputValid st) (hq : st 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coeffs (tableRows (batchWindowTree.routeLabel st))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point) (hdata : pointStateCoordinates st = fig14EncodedEquiv x y (fig14PointEncoding P)) :
-    placedBatchState coeffs Q st = pointWrite (P + .some hC) st := by
-  have hinv := ipxInv_of_valid st hv hq
-  have hm := ipxUnitary_model coeffs Q tableRows batchWindowTree pointLookupPath
-    ipxGeometry_window ipxSchedule st hinv
-  have hA : st ∘ accumulatorPort = coordinateWordBits (fig14EncodedEquiv x y (fig14PointEncoding P)) :=
-    (accumulatorPort_coordinates st hv).trans (congrArg coordinateWordBits hdata)
-  have hF : (fun k => st (ipxFlag k)) = fun _ => false := funext (ipxFlags_clean st hv)
-  have hres := hm.1
-  rw [hA,hF] at hres
-  change _ = ipxModel _ _ at hres
-  rw [ipxModel_point coeffs Q _ hC hr hord P] at hres
-  have hacc := congrArg Prod.fst hres
-  have hfl := congrArg Prod.snd hres
-  dsimp only at hacc hfl
-  apply ShorECDLP.Paper2607_13816.ChallengeMigration.accumulator_word_frame_ext
-  · exact (accumulatorPort_encoding_iff _ _).mp hacc
-  · intro v hv'
-    by_cases hk : ∃ k, v = ipxFlag k
-    · obtain ⟨k,rfl⟩ := hk
-      exact (congrFun hfl k).trans (ipxFlags_clean st hv k).symm
-    · push_neg at hk
-      exact hm.2.2 v hv' hk
 
 theorem tablePoint_order (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0) (a : Nat) :
     order • tablePoint coeffs Q a = 0 := by
@@ -14060,141 +4426,16 @@ exceptional cases are supplied by the existing coordinate and batch results. -/
 namespace ShorECDLP.Entrant.Single.Physical
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
 open ShorECDLP.Paper2607_13816 ShorECDLP.Paper2607_13816.ChallengeMigration
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨p_prime⟩
 
 noncomputable def signedBatchState (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : BasisState :=
   windowYNegateState (placedBatchState coeffs Q (windowYNegateState s))
 
-theorem pointWrite_frame_eq (P : Point) (s t : BasisState)
-    (h : ∀ w, w ∉ pointLogicalWires → s w=t w) : pointWrite P s=pointWrite P t := by
-  funext w
-  by_cases hw : w ∈ pointLogicalWires
-  · simp only [pointWrite,if_pos hw]
-  · simp only [pointWrite,if_neg hw,h w hw]
 
-theorem signedBatchState_pointWrite (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState)
-    (hs : Secp256k1ZeroAllowedInputValid s) (hq : s 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coeffs (tableRows
-      (batchWindowTree.routeLabel (windowYNegateState s)))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point)
-    (hdata : pointStateCoordinates s =
-      fig14EncodedEquiv x (if s 854 then y else -y) (fig14PointEncoding P)) :
-    signedBatchState coeffs Q s = pointWrite (P + if s 854 then .some hC else -(.some hC)) s := by
-  let P' : Point := if s 854 then P else -P
-  have ht := windowYNegateState_ready s hs
-  have htq : windowYNegateState s 836 = true :=
-    ((windowYNegateState_correct s hs).2 836 (by decide)).trans hq
-  have hd : pointStateCoordinates (windowYNegateState s) = fig14EncodedEquiv x y (fig14PointEncoding P') := by
-    rw [windowYNegateState_coordinates s hs,hdata]
-    cases hsg : s 854
-    · simpa only [hsg,Bool.false_eq_true,ite_false,P',fig14PointEncoding_neg,encodedNegY] using
-        fig14EncodedEquiv_negY x y (fig14PointEncoding P)
-    · simp only [hsg,ite_true,P']
-  have he := placedBatchState_pointWrite coeffs Q _ ht htq hC hr hord P' hd
-  have hsign : placedBatchState coeffs Q (windowYNegateState s) 854 = s 854 :=
-    (placedBatchState_frame coeffs Q _ (ipxInv_of_valid _ ht htq) 854 (by decide +kernel)
-      (ipxFlag_ne_of_ge 854 (by decide))).trans
-      ((windowYNegateState_correct s hs).2 854 (by decide +kernel))
-  have hv : Secp256k1ZeroAllowedInputValid (placedBatchState coeffs Q (windowYNegateState s)) := by
-    rw [he]; exact pointWrite_valid _ _ ht
-  have hc : pointStateCoordinates (placedBatchState coeffs Q (windowYNegateState s)) =
-      fig14PointEncoding (P' + .some hC) := by
-    rw [he]; exact pointWrite_coordinates _ _
-  unfold signedBatchState
-  rw [windowYNegateState_pointWrite (P' + .some hC) _ hv hc,hsign,he,pointWrite_overwrite]
-  have hpoint : (if s 854 then P' + .some hC else -(P' + .some hC)) =
-      P + if s 854 then .some hC else -(.some hC) := by
-    cases hsg : s 854 <;> simp [P',hsg,add_comm]
-  rw [hpoint]
-  apply pointWrite_frame_eq
-  intro v hv
-  apply (windowYNegateState_correct s hs).2 v
-  intro hy
-  exact hv (List.mem_append_right _ (List.mem_append_left _ hy))
 noncomputable def batchedWindowState (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : BasisState :=
   signedBatchState coeffs Q (signedLookupCoordinateState
     (fun a => fieldValue (tablePoint coeffs Q a) .x) (fun a => fieldValue (tablePoint coeffs Q a) .y) s)
 
-theorem batchedWindowState_finite (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (s : BasisState) (hs : BatchedPointReady s) {x y : Fp}
-    (hC : curve.toAffine.Nonsingular x y)
-    (hr : tablePoint coeffs Q (tableAddressValue pointLookupAddress s)=.some hC)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    batchedWindowState coeffs Q s = pointWrite (P + if s 854 then .some hC else -(.some hC)) s := by
-  let xs := fun a => fieldValue (tablePoint coeffs Q a) .x
-  let ys := fun a => fieldValue (tablePoint coeffs Q a) .y
-  let t := signedLookupCoordinateState xs ys s
-  have ht : BatchedPointReady t := signedLookupCoordinateState_batchedReady xs ys s hs
-  have ha : tableAddressValue pointLookupAddress t=tableAddressValue pointLookupAddress s := by
-    apply tableAddressValue_congr
-    intro v hv
-    apply signedLookupCoordinateState_frame xs ys s hs.1 v
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-  have hz : t 854=s 854 := signedLookupCoordinateState_sign xs ys s hs.1
-  have hr' : constantPoint Q (coeffs (tableRows
-      (batchWindowTree.routeLabel (windowYNegateState t)))) = .some hC := by
-    rw [batchWindowTree_route,windowYNegateState_address t ht.1.1,ha]
-    exact hr
-  have hx : xs (tableAddressValue pointLookupAddress s)=x.val := by simp [xs,hr,fieldValue,pointCoordinates]
-  have hy : ys (tableAddressValue pointLookupAddress s)=y.val := by simp [ys,hr,fieldValue,pointCoordinates]
-  have hyv : signedPointTableValue ys s=(if s 854 then y else -y).val := by
-    unfold signedPointTableValue
-    rw [hy]
-    cases s 854 <;> simp [ZMod.neg_val']
-  have hd : pointStateCoordinates t=fig14EncodedEquiv x (if t 854 then y else -y) (fig14PointEncoding P) := by
-    rw [hz]
-    dsimp only [t]
-    rw [signedLookupCoordinateState_eq xs ys s hs.1,hx,hyv]
-    rw [fig14CoordinateState_encoded x (if s 854 then y else -y) s hs.1.1 hs.1.2,hP]
-  have he := signedBatchState_pointWrite coeffs Q t ht.1.1 ht.1.2 hC hr'
-    (hr ▸ tablePoint_order coeffs Q hQ _) P hd
-  change signedBatchState coeffs Q t= _
-  rw [he,hz]
-  apply pointWrite_frame_eq
-  intro v hv
-  exact signedLookupCoordinateState_frame xs ys s hs.1 v
-    (fun hx => hv (List.mem_append_left _ hx))
-    (fun hy => hv (List.mem_append_right _ (List.mem_append_left _ hy)))
-theorem batchedWindowState_correct (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedPointReady s)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    batchedWindowState coeffs Q s = pointWrite
-      (P + if s 854 then tablePoint coeffs Q (tableAddressValue pointLookupAddress s)
-        else -tablePoint coeffs Q (tableAddressValue pointLookupAddress s)) s := by
-  cases he : tablePoint coeffs Q (tableAddressValue pointLookupAddress s) with
-  | zero => exact False.elim (hn _ he)
-  | some hC => exact batchedWindowState_finite coeffs Q hQ s hs hC he P hP
 
-theorem signedBatchState_middle_ready (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState)
-    (hs : Secp256k1ZeroAllowedInputValid s) (hq : s 836 = true)
-    {x y : Fp} (hC : curve.toAffine.Nonsingular x y)
-    (hr : constantPoint Q (coeffs (tableRows
-      (batchWindowTree.routeLabel (windowYNegateState s)))) = .some hC)
-    (hord : order • (.some hC : Point) = 0)
-    (P : Point)
-    (hdata : pointStateCoordinates s =
-      fig14EncodedEquiv x (if s 854 then y else -y) (fig14PointEncoding P)) :
-    Secp256k1ZeroAllowedInputValid (placedBatchState coeffs Q (windowYNegateState s)) := by
-  let P' : Point := if s 854 then P else -P
-  have ht := windowYNegateState_ready s hs
-  have htq : windowYNegateState s 836 = true :=
-    ((windowYNegateState_correct s hs).2 836 (by decide)).trans hq
-  have hd : pointStateCoordinates (windowYNegateState s) = fig14EncodedEquiv x y (fig14PointEncoding P') := by
-    rw [windowYNegateState_coordinates s hs,hdata]
-    cases hsg : s 854
-    · simpa only [hsg,Bool.false_eq_true,ite_false,P',fig14PointEncoding_neg,encodedNegY] using
-        fig14EncodedEquiv_negY x y (fig14PointEncoding P)
-    · simp only [hsg,ite_true,P']
-  rw [placedBatchState_pointWrite coeffs Q _ ht htq hC hr hord P' hd]
-  exact pointWrite_valid _ _ ht
 
 def SignedBatchReady (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : Prop :=
   BatchedPointReady s ∧ ∃ (x y : Fp) (hC : curve.toAffine.Nonsingular x y),
@@ -14222,21 +4463,10 @@ attribute [local irreducible] batchWindowTree
 attribute [local irreducible] ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram yNegateProgram
   ipxProgramOf sequenceProgram surroundCompiled relabelCompiled
 
-theorem correction_count (start : Nat) :
-    (ipxProgramOf tableRows batchWindowTree pointLookupPath start).1 = 432091 := by
-  simp only [ipxProgramOf]
-  rw [ipxOps_measurements _ _ _ ipxTree_layout, ipxSchedule_queries, batchWindowTree_nodes]
-  norm_num [ipxSchedule_tests]
 
 @[irreducible] def placedProgram (start : Nat) : (count : Nat) × Straight 32768 start (start+count) :=
   ipxProgramOf tableRows batchWindowTree pointLookupPath start
 
-theorem placedProgram_run (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledRun (placedProgram start) (readConstant coeffs Q) history =
-      (placedBatchSource coeffs Q).run := by
-  unfold placedProgram compiledRun
-  simp only [ipxProgramOf, lookupProgram_run, ipxOps_source, placedBatchSource]
 
 def segments : List (FixedSegment 32768) :=
   [ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram, yNegateProgram, placedProgram, yNegateProgram]
@@ -14249,18 +4479,6 @@ def segments : List (FixedSegment 32768) :=
 @[irreducible] def core (start : Nat) : (count : Nat) × Straight 32768 start (start+count) :=
   sequenceProgram 32768 segments start
 
-theorem core_run (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledRun (core start) (readConstant coeffs Q) history =
-      (sequenceCircuit (sources coeffs Q)).run := by
-  unfold core
-  apply sequenceProgram_run
-  unfold segments sources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-  · intro cursor h; exact adaptiveCoordinateProgram_run coeffs cursor Q h
-  · intro cursor h; exact yNegateProgram_run cursor _ h
-  · intro cursor h; exact placedProgram_run coeffs cursor Q h
-  · intro cursor h; exact yNegateProgram_run cursor _ h
 
 @[irreducible] def prepared (start : Nat) : (count : Nat) × Straight 32768 start (start+count) :=
   surroundCompiled (signedAddressCircuit 836 854 pointLookupAddress)
@@ -14271,29 +4489,9 @@ theorem core_run (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
     ((sequenceCircuit (sources coeffs Q)).seq
       (AdaptiveCircuit.unitary (signedAddressCircuit 836 854 pointLookupAddress) .done))
 
-theorem prepared_run (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledRun (prepared start) (readConstant coeffs Q) history =
-      (preparedSource coeffs Q).run := by
-  unfold prepared preparedSource
-  exact surroundCompiled_run _ _ _ _ _ _ (core_run coeffs start Q history)
 
-theorem negate_count (start : Nat) : (yNegateProgram start).1 = 1022 := by
-  have h := sharedYNegateProgram_count (.right ⟨0, by decide⟩) start
-  simpa only [sharedYNegateProgram, reindexCompiled] using h
 
-theorem placed_count (start : Nat) : (placedProgram start).1 = 432091 := by
-  unfold placedProgram
-  exact correction_count start
 
-private theorem sequence_count (n : Nat) (ps : List (FixedSegment n)) (counts : List Nat)
-    (h : List.Forall₂ (fun p count => ∀ start, (p start).1 = count) ps counts) (start : Nat) :
-    (sequenceProgram n ps start).1 = counts.sum := by
-  induction h generalizing start with
-  | nil => simp only [sequenceProgram, List.sum_nil]
-  | cons hp _ ih =>
-    simp only [sequenceProgram, appendCompiled, List.sum_cons]
-    rw [hp, ih]
 
 end ShorECDLP.Entrant.Single.Physical
 
@@ -14309,269 +4507,38 @@ and address-placement proofs. The library supplies all arithmetic coherence. -/
 namespace ShorECDLP.Entrant.Single.Physical
 open ShorECDLP Classical Quantum ShorECDLP.Secp256k1 ShorECDLP.Challenge
 open ShorECDLP.Paper2607_13816 ShorECDLP.Paper2607_13816.ChallengeMigration
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨p_prime⟩
 
-private theorem restrictCoherent_bundleSinglePhysical {a : AdaptiveCircuit} {v : State →ₗ[ℂ] State}
-    {P R : BasisState → Prop} (h : CoherentlyImplementsOn a v R)
-    (hp : ∀ s, P s → R s) : CoherentlyImplementsOn a v P := by
-  obtain ⟨cs,hc,hm⟩ := h
-  exact ⟨cs,hc.imp (fun _ _ hb s hs => hb s (hp s hs)),hm⟩
 
 noncomputable def signedBatchSource (coeffs : Fin 32768 → PointCoeff) (Q : Point) : AdaptiveCircuit :=
   (windowYNegate.seq (placedBatchSource coeffs Q)).seq windowYNegate
 
-theorem signedBatchSource_coherent (coeffs : Fin 32768 → PointCoeff) (Q : Point) :
-    CoherentlyImplementsOn (signedBatchSource coeffs Q)
-      (Finsupp.lmapDomain ℂ ℂ (signedBatchState coeffs Q)) (SignedBatchReady coeffs Q) := by
-  have hneg : CoherentlyImplementsOn windowYNegate (Finsupp.lmapDomain ℂ ℂ windowYNegateState)
-      (SignedBatchReady coeffs Q) := restrictCoherent_bundleSinglePhysical windowYNegate_coherent (fun s hs => hs.1.1.1)
-  have hfirst := composeCoherent hneg (placedBatchSource_state coeffs Q) (fun s hs => by
-    have hn := windowYNegateState_batchedReady s hs.1
-    exact ipxInv_of_valid _ hn.1.1 hn.1.2)
-  have hlast := composeCoherent hfirst windowYNegate_coherent (by
-    intro s hs
-    obtain ⟨hr,x,y,hC,hrow,hord,P,hdata⟩ := hs
-    exact signedBatchState_middle_ready coeffs Q s hr.1.1 hr.1.2 hC hrow hord P hdata)
-  exact hlast
-theorem batchedWindow_coordinate_ready (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (s : BasisState) (hs : BatchedPointReady s) {x y : Fp}
-    (hC : curve.toAffine.Nonsingular x y)
-    (hr : tablePoint coeffs Q (tableAddressValue pointLookupAddress s)=.some hC)
-    (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    SignedBatchReady coeffs Q (signedLookupCoordinateState
-      (fun a => fieldValue (tablePoint coeffs Q a) .x) (fun a => fieldValue (tablePoint coeffs Q a) .y) s) := by
-  let xs := fun a => fieldValue (tablePoint coeffs Q a) .x
-  let ys := fun a => fieldValue (tablePoint coeffs Q a) .y
-  let t := signedLookupCoordinateState xs ys s
-  have ht : BatchedPointReady t := signedLookupCoordinateState_batchedReady xs ys s hs
-  have ha : tableAddressValue pointLookupAddress t=tableAddressValue pointLookupAddress s := by
-    apply tableAddressValue_congr
-    intro v hv
-    apply signedLookupCoordinateState_frame xs ys s hs.1 v
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-    · simp only [pointLookupAddress,List.mem_range'_1] at hv
-      simp only [List.mem_range'_1]
-      omega
-  have hz : t 854=s 854 := signedLookupCoordinateState_sign xs ys s hs.1
-  have hr' : constantPoint Q (coeffs (tableRows
-      (batchWindowTree.routeLabel (windowYNegateState t)))) = .some hC := by
-    rw [batchWindowTree_route,windowYNegateState_address t ht.1.1,ha]
-    exact hr
-  have hx : xs (tableAddressValue pointLookupAddress s)=x.val := by simp [xs,hr,fieldValue,pointCoordinates]
-  have hy : ys (tableAddressValue pointLookupAddress s)=y.val := by simp [ys,hr,fieldValue,pointCoordinates]
-  have hyv : signedPointTableValue ys s=(if s 854 then y else -y).val := by
-    unfold signedPointTableValue
-    rw [hy]
-    cases s 854 <;> simp [ZMod.neg_val']
-  have hd : pointStateCoordinates t=fig14EncodedEquiv x (if t 854 then y else -y) (fig14PointEncoding P) := by
-    rw [hz]
-    dsimp only [t]
-    rw [signedLookupCoordinateState_eq xs ys s hs.1,hx,hyv]
-    rw [fig14CoordinateState_encoded x (if s 854 then y else -y) s hs.1.1 hs.1.2,hP]
-  exact ⟨ht,x,y,hC,hr',hr ▸ tablePoint_order coeffs Q hQ _,P,hd⟩
 
-theorem batchedWindowSources_coherent (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0) :
-    CoherentlyImplementsOn (sequenceCircuit (sources coeffs Q))
-      (Finsupp.lmapDomain ℂ ℂ (batchedWindowState coeffs Q)) BatchedWindowValid := by
-  let xs := fun a => fieldValue (tablePoint coeffs Q a) .x
-  let ys := fun a => fieldValue (tablePoint coeffs Q a) .y
-  have hfirst : CoherentlyImplementsOn (ShorECDLP.Entrant.BorrowFlag.coordinateSource xs ys)
-      (Finsupp.lmapDomain ℂ ℂ (signedLookupCoordinateState xs ys)) BatchedWindowValid :=
-    restrictCoherent_bundleSinglePhysical (ShorECDLP.Entrant.BorrowFlag.coordinateSource_coherent xs ys) (fun s hs => hs.1.1)
-  have h := composeCoherent hfirst (signedBatchSource_coherent coeffs Q) (by
-    intro s hs
-    obtain ⟨hs,P,hP⟩ := hs
-    cases he : tablePoint coeffs Q (tableAddressValue pointLookupAddress s) with
-    | zero => exact False.elim (hn _ he)
-    | some hC => exact batchedWindow_coordinate_ready coeffs Q hQ s hs hC he P hP)
-  simpa only [sources,sequenceCircuit,signedBatchSource,adaptive_seq_assoc,adaptive_seq_done,
-    batchedWindowState,xs,ys] using h
-theorem batchedWindowState_valid (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedWindowValid s) : BatchedWindowValid (batchedWindowState coeffs Q s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [batchedWindowState_correct coeffs Q hQ hn s hs P hP]
-  exact ⟨pointWrite_batchedReady _ s hs,_,pointWrite_coordinates _ s⟩
 
 noncomputable def preparedBatchState (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : BasisState :=
   batchPrepareState (batchedWindowState coeffs Q (batchPrepareState s))
 
-theorem preparedBatchState_correct (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    preparedBatchState coeffs Q s = pointWrite
-      (P + if s 854 then tablePoint coeffs Q (tableAddressValue pointLookupAddress (batchPrepareState s))
-        else -tablePoint coeffs Q (tableAddressValue pointLookupAddress (batchPrepareState s))) s := by
-  unfold preparedBatchState
-  rw [batchedWindowState_correct coeffs Q hQ hn _ (batchPrepareState_ready s hs) P
-    ((batchPrepareState_coordinates s).trans hP),batchPrepareState_pointWrite,
-    batchPrepareState_involution,batchPrepareState_frame s 854 (by decide)]
 
-theorem batchPrepare_coherent : CoherentlyImplementsOn
-    (.unitary (signedAddressCircuit 836 854 pointLookupAddress) .done)
-    (Finsupp.lmapDomain ℂ ℂ batchPrepareState) BatchedWindowValid := by
-  have h := CoherentlyImplementsOn.unitary (signedAddressCircuit 836 854 pointLookupAddress) BatchedWindowValid
-  apply h.congrIdeal
-  intro s hs
-  simpa only [Finsupp.lmapDomain_apply,Finsupp.mapDomain_single,ket,batchPrepareState] using
-    signedAddressCircuit_ket 836 854 pointLookupAddress (by decide) (by decide) (by decide) s
 
 attribute [local irreducible] batchPrepareState batchedWindowState
 
-theorem preparedSource_coherent (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0) :
-    CoherentlyImplementsOn (preparedSource coeffs Q)
-      (Finsupp.lmapDomain ℂ ℂ (preparedBatchState coeffs Q)) BatchedWindowValid := by
-  have hc := composeCoherent (batchedWindowSources_coherent coeffs Q hQ hn) batchPrepare_coherent
-    (batchedWindowState_valid coeffs Q hQ hn)
-  have h := composeCoherent (f := batchPrepareState)
-    (g := fun s => batchPrepareState (batchedWindowState coeffs Q s))
-    batchPrepare_coherent hc batchPrepareState_valid
-  unfold preparedSource
-  exact h
-
-private theorem parkedWindow_valid_bundleSinglePhysical (start : Nat) (hs : 855≤start) (s : BasisState)
-    (hv : PointLookupValid s) : PointLookupValid (relabelBasis (windowAddressPerm start hs).symm s) := by
-  have he (w : Wire) (hw : w<839) : relabelBasis (windowAddressPerm start hs).symm s w=s w := by
-    simp only [relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs w hw]
-  refine ⟨⟨?_,?_,?_,?_⟩,?_⟩
-  · intro w hw
-    have hb : w<839 := by simp only [List.mem_append,List.mem_range'_1] at hw; (try dsimp only [Wire] at *); omega
-    rw [he w hb]
-    exact hv.1.1 w hw
-  · rw [he 837 (by decide)]; exact hv.1.2.1
-  · have hh : wireValues (List.range' 263 256) (relabelBasis (windowAddressPerm start hs).symm s)=wireValues (List.range' 263 256) s := by
-      apply List.map_congr_left
-      intro w hw
-      apply he w
-      simp only [List.mem_range'_1] at hw
-      (try dsimp only [Wire] at *); omega
-    rw [hh]; exact hv.1.2.2.1
-  · have hh : wireValues (List.range' 580 256) (relabelBasis (windowAddressPerm start hs).symm s)=wireValues (List.range' 580 256) s := by
-      apply List.map_congr_left
-      intro w hw
-      apply he w
-      simp only [List.mem_range'_1] at hw
-      (try dsimp only [Wire] at *); omega
-    rw [hh]; exact hv.1.2.2.2
-  · rw [he 836 (by decide)]; exact hv.2
-
-private theorem point_bank_bound_bundleSinglePhysical (w : Wire) (hw : w∈pointLogicalWires) : w<839 := by
-  simp only [pointLogicalWires,pointCorrectionX,pointCorrectionYInf,List.mem_append,
-    List.mem_cons,List.not_mem_nil,or_false,List.mem_range'_1] at hw
-  dsimp only [Wire] at *
-  omega
-private theorem relabel_pointWrite_bundleSinglePhysical (start : Nat) (hs : 855≤start)
-    (P : ShorECDLP.Secp256k1.Point) (s : BasisState) :
-    relabelBasis (windowAddressPerm start hs)
-      (pointWrite P (relabelBasis (windowAddressPerm start hs).symm s))=pointWrite P s := by
-  have hsym : (windowAddressPerm start hs).symm=windowAddressPerm start hs := rfl
-  funext w
-  by_cases hw : w∈pointLogicalWires
-  · have he := windowAddressPerm_core start hs w (point_bank_bound_bundleSinglePhysical w hw)
-    simp [relabelBasis,hsym,he,pointWrite,hw]
-  · have hn : (windowAddressPerm start hs).symm w∉pointLogicalWires := by
-      intro h
-      have he := windowAddressPerm_core start hs _ (point_bank_bound_bundleSinglePhysical _ h)
-      rw [Equiv.apply_symm_apply] at he
-      exact hw (he ▸ h)
-    simp [relabelBasis,pointWrite,hw,hn]
-
-private theorem relabel_coordinates_bundleSinglePhysical (start : Nat) (hs : 855≤start) (s : BasisState) :
-    pointStateCoordinates (relabelBasis (windowAddressPerm start hs).symm s)=pointStateCoordinates s := by
-  have he (bits : List Wire) (hb : ∀ w∈bits,w<839) :
-      wireValues bits (relabelBasis (windowAddressPerm start hs).symm s)=wireValues bits s := by
-    apply List.map_congr_left
-    intro w hw
-    simp only [relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs w (hb w hw)]
-  have hx := he (List.range' 263 256) (by intro w hw; simp only [List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
-  have hy := he (List.range' 580 256) (by intro w hw; simp only [List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
-  simp only [pointStateCoordinates,hx,hy,relabelBasis,Equiv.symm_symm,windowAddressPerm_core start hs 838 (by decide)]
 
 
-theorem windowAddressPerm_workspace (w : Wire) (hw : w ∈ batchWorkspace) :
-    windowAddressPerm 855 (by decide) w=w := by
-  simp [batchWorkspace] at hw
 
-theorem actualWindow_pullback_ready (s : BasisState) (hs : BatchedPointReady s) :
-    BatchedPointReady (relabelBasis (windowAddressPerm 855 (by decide)).symm s) := by
-  refine ⟨parkedWindow_valid_bundleSinglePhysical 855 (by decide) s hs.1,?_⟩
-  intro w hw
-  change s (windowAddressPerm 855 (by decide) w)=false
-  rw [windowAddressPerm_workspace w hw]
-  exact hs.2 w hw
 
-theorem actualWindow_pullback_valid (s : BasisState) (hs : BatchedWindowValid s) :
-    BatchedWindowValid (relabelBasis (windowAddressPerm 855 (by decide)).symm s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  exact ⟨actualWindow_pullback_ready s hs,P,(relabel_coordinates_bundleSinglePhysical 855 (by decide) s).trans hP⟩
+
+
+
 
 noncomputable def actualBatchedWindowState (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : BasisState :=
   relabelBasis (windowAddressPerm 855 (by decide))
     (preparedBatchState coeffs Q (relabelBasis (windowAddressPerm 855 (by decide)).symm s))
 
-theorem actualBatchedWindowState_correct (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    actualBatchedWindowState coeffs Q s = pointWrite
-      (P + if s 870 then tablePoint coeffs Q (tableAddressValue pointLookupAddress
-          (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s)))
-        else -tablePoint coeffs Q (tableAddressValue pointLookupAddress
-          (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s)))) s := by
-  unfold actualBatchedWindowState
-  rw [preparedBatchState_correct coeffs Q hQ hn _ (actualWindow_pullback_ready s hs) P
-    ((relabel_coordinates_bundleSinglePhysical 855 (by decide) s).trans hP),relabel_pointWrite_bundleSinglePhysical]
-  have he : relabelBasis (windowAddressPerm 855 (by decide)).symm s 854=s 870 := by
-    simp only [relabelBasis,Equiv.symm_symm]
-    exact congrArg s (windowAddressPerm_address 855 (by decide) 15 (by decide))
-  rw [he]
-
-private theorem address_word_eq_bundleSinglePhysical (bits : List Wire) (s : BasisState) :
-    tableAddressValue bits s=boolWordToNat (wireValues bits s) := by
-  induction bits with
-  | nil => rfl
-  | cons w ws ih => simpa only [tableAddressValue,wireValues,List.map_cons,boolWordToNat] using congrArg (fun n => (s w).toNat+2*n) ih
-
-theorem actualWindow_selected_address (s : BasisState) (hs : BatchedPointReady s) :
-    tableAddressValue pointLookupAddress
-      (batchPrepareState (relabelBasis (windowAddressPerm 855 (by decide)).symm s))=
-      signedTableAddress 32768 (windowRawDigit 0 s) := by
-  have hq : relabelBasis (windowAddressPerm 855 (by decide)).symm s 836=true :=
-    (actualWindow_pullback_ready s hs).1.2
-  rw [address_word_eq_bundleSinglePhysical,batchPrepareState,signedAddressState_value _ _ _ _ hq]
-  have ha := parkedWindow_address 855 (by decide) s
-  rw [address_word_eq_bundleSinglePhysical,address_word_eq_bundleSinglePhysical] at ha
-  have hz : relabelBasis (windowAddressPerm 855 (by decide)).symm s 854=s 870 := by
-    exact congrArg s (windowAddressPerm_address 855 (by decide) 15 (by decide))
-  rw [ha,hz]
-  rfl
 
 
-theorem actualBatchedWindowState_selected (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedPointReady s) (P : Point) (hP : pointStateCoordinates s=fig14PointEncoding P) :
-    actualBatchedWindowState coeffs Q s = pointWrite
-      (P + if s 870 then tablePoint coeffs Q (signedTableAddress 32768 (windowRawDigit 0 s))
-        else -tablePoint coeffs Q (signedTableAddress 32768 (windowRawDigit 0 s))) s := by
-  rw [actualBatchedWindowState_correct coeffs Q hQ hn s hs P hP,actualWindow_selected_address s hs]
 
-theorem actualBatchedWindowState_valid (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedWindowValid s) : BatchedWindowValid (actualBatchedWindowState coeffs Q s) := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [actualBatchedWindowState_selected coeffs Q hQ hn s hs P hP]
-  exact ⟨pointWrite_batchedReady _ s hs,_,pointWrite_coordinates _ s⟩
 
-theorem actualBatchedWindowState_frame (coeffs : Fin 32768 → PointCoeff) (Q : Point) (hQ : order • Q = 0)
-    (hn : ∀ a, tablePoint coeffs Q a ≠ 0)
-    (s : BasisState) (hs : BatchedWindowValid s) (v : Wire) (hv : v∉pointLogicalWires) :
-    actualBatchedWindowState coeffs Q s v=s v := by
-  obtain ⟨hs,P,hP⟩ := hs
-  rw [actualBatchedWindowState_selected coeffs Q hQ hn s hs P hP]
-  simp [pointWrite,hv]
+
+
 
 end ShorECDLP.Entrant.Single.Physical
 
@@ -14642,9 +4609,6 @@ variable [b : WindowBody]
 
 def BatchedWindowValid (s : BasisState) : Prop := BodyValid b s
 
-theorem bodyValid_write (P : Point) (s : BasisState) (hs : BatchedWindowValid s) :
-    BatchedWindowValid (pointWrite P s) :=
-  ⟨b.ready_write P s hs.1, P, pointWrite_coordinates P s⟩
 
 theorem bodyValid_address (s : BasisState) (hs : BatchedWindowValid s)
     (v : Wire) (hv : v ∈ streamAddress) (bit : Bool) :
@@ -14671,13 +4635,6 @@ theorem bodyValid_address (s : BasisState) (hs : BatchedWindowValid s)
     exact he u (List.mem_append_right _ (List.mem_append_left _ hu))
   simpa only [pointStateCoordinates, hx, hy, he 838 (by decide +kernel)] using hP
 
-theorem bodyValid_clear (ws : List Wire) (hws : ∀ v ∈ ws, v ∈ streamAddress)
-    (s : BasisState) (hs : BatchedWindowValid s) : BatchedWindowValid (fourierClear ws s) := by
-  induction ws generalizing s with
-  | nil => exact hs
-  | cons v vs ih =>
-    exact ih (fun u hu => hws u (List.mem_cons_of_mem v hu)) _
-      (bodyValid_address s hs v (hws v (by simp)) false)
 
 theorem bodyValid_first (s : BasisState) (hs : FirstWindowInput s) (P : Point) :
     BatchedWindowValid (pointWrite P s) :=
@@ -14711,14 +4668,10 @@ open ShorECDLP.Paper2607_13816
 
 theorem rightWidths_sum : rightWidths.sum = 208 := by simp [rightWidths]
 
-theorem widths_length : widths.length = 17 := by
-  simp [widths]
 
 theorem widths_sum : widths.sum = 266 := by
   simp [widths]
 
-theorem exponents_length : exponents.length = 17 := by
-  simp [exponents]
 
 /-- The zero padding bit is between the low magnitude bits and the sign. -/
 def paddedValue (low : Nat) (sign : Bool) : Nat := low + 32768 * sign.toNat
@@ -14828,9 +4781,6 @@ def axis {n : Nat} :
 def axisPositions {n : Nat} (ws : List (Window n)) (start : Nat) : List Nat :=
   positions (ws.map (fun w => (w.count, w.wires.length))) start
 
-theorem axisPositions_length {n : Nat} (ws : List (Window n)) (start : Nat) :
-    (axisPositions ws start).length = (ws.map (fun w => w.wires.length)).sum := by
-  simp only [axisPositions, positions_length, List.map_map, Function.comp_def]
 
 theorem recordCount_eq_axisCount {n : Nat} (ws : List (Window n)) :
     recordCount (ws.map (fun w => (w.count, w.wires.length))) = axisCount ws := by
@@ -14838,11 +4788,6 @@ theorem recordCount_eq_axisCount {n : Nat} (ws : List (Window n)) :
   | nil => rfl
   | cons w ws ih => simp [recordCount, axisCount, ih]
 
-theorem axisPositions_bounds {n : Nat} (ws : List (Window n)) (start i : Nat)
-    (hi : i ∈ axisPositions ws start) : start ≤ i ∧ i < start + axisCount ws := by
-  have h := positions_bounds (ws.map (fun w => (w.count, w.wires.length))) start i
-    (show i ∈ positions (ws.map (fun w => (w.count, w.wires.length))) start from hi)
-  simpa only [recordCount_eq_axisCount] using h
 
 /-- Evidence that a selected position was produced by a Fourier bank. -/
 def FourierRecord {n : Nat} (read : ConstantBit n → Bool)
@@ -14853,41 +4798,6 @@ def FourierRecord {n : Nat} (read : ConstantBit n → Bool)
       i = bankStart + bit.val ∧ whole[i]? = f.history[bit.val]? ∧
       List.ofFn h = whole.take bankStart
 
-theorem axis_records {n : Nat} (ws : List (Window n))
-    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((axis ws start prior).instantiate read history).run) :
-    ∀ i ∈ axisPositions ws start, FourierRecord read (List.ofFn history ++ b.history) i := by
-  induction ws generalizing start b with
-  | nil => intro i hi; simp [axisPositions, positions] at hi
-  | cons w ws ih =>
-    simp only [axis, castFinish_instantiate] at hb
-    obtain ⟨h₁, a, rest, ha, hr, he₁, rfl⟩ := straight_append_branch _ _ read history b hb
-    obtain ⟨h₂, f, c, hf, hc, he₂, rfl⟩ := straight_append_branch _ _ read h₁ rest hr
-    simp only [castFinish_instantiate] at hf
-    have hfull : List.ofFn history ++ (a.seq (f.seq c)).history =
-        List.ofFn h₁ ++ f.history ++ c.history := by
-      simp only [InstrumentBranch.seq, he₁, List.append_assoc]
-    have htail : List.ofFn h₂ ++ c.history =
-        List.ofFn history ++ (a.seq (f.seq c)).history := by
-      rw [he₂, ← hfull]
-    intro i hi
-    change i ∈ List.range' (start+w.count) w.wires.length ++
-      axisPositions ws (start+w.count+w.wires.length) at hi
-    rcases List.mem_append.mp hi with hi | hi
-    · have hi' := List.mem_range'.mp hi
-      let bit : Fin w.wires.length := ⟨i - (start+w.count), by omega⟩
-      have hbit : i = start+w.count+bit.val := by dsimp [bit]; omega
-      refine ⟨w.wires, start+w.count, bankPrior w.count prior, h₁, f, bit, hf, hbit, ?_, ?_⟩
-      · rw [hfull, hbit]
-        exact fourierProgram_record_at n .inverse w.wires _ _ read h₁ f hf
-          (List.ofFn h₁) c.history (by simp) bit
-      · rw [hfull, List.append_assoc]
-        have hlen : (List.ofFn h₁).length = start+w.count := by simp
-        simpa only [hlen] using (show (List.ofFn h₁ ++ (f.history ++ c.history)).take
-          (List.ofFn h₁).length = List.ofFn h₁ from List.take_left).symm
-    · have ht := ih _ _ h₂ c hc i hi
-      simpa only [htail] using ht
 
 end ShorECDLP.Entrant.Single
 
@@ -14905,8 +4815,6 @@ def suffixExponents : List Nat → List Nat
   | [] => []
   | _ :: rest => rest.sum :: suffixExponents rest
 
-theorem exponents_match_widths : suffixExponents widths = exponents := by
-  simp [widths, exponents, suffixExponents]
 
 @[irreducible] def leftMetadata : List (Nat × Nat) :=
   (65535, 16) :: List.replicate 10 (b.records, 16) ++ List.replicate 6 (b.records, 15)
@@ -14932,9 +4840,7 @@ theorem left_positions_length (start : Nat) : (positions leftMetadata start).len
 theorem right_positions_length (start : Nat) : (positions rightMetadata start).length = 208 := by
   rw [positions_length, right_widths, rightWidths_sum]
 
-theorem projected_rows : 65536 + 23 * 32768 + 6 * 16384 = 917504 := by omega
 
-theorem projected_records : (65535 + 16 * b.records + 266) + (13 * b.records + 208) + b.reset.length = (65535 + 29 * b.records + 474 + b.reset.length) := by omega
 
 end ShorECDLP.Entrant.Single
 
@@ -14965,19 +4871,7 @@ def signedRow : SignedWindow → Fin 32768 → Fin 917504
       omega⟩
   | .right16 j, a => ⟨491520 + j.val * 32768 + a.val, by omega⟩
 
-theorem left15_alias (j : Fin 6) (a : Fin 32768) :
-    signedRow (.left15 j) a = signedRow (.left15 j) ⟨a.val % 16384, by
-      have h := Nat.mod_lt a.val (by omega : 0 < 16384)
-      omega⟩ := by
-  apply Fin.ext
-  simp [signedRow]
 
-/-- The reindexing preserves the behavior under the corresponding table read. -/
-theorem signed_reindex_instantiate {s e : Nat} (w : SignedWindow)
-    (p : Straight 32768 s e) (read : ConstantBit 917504 → Bool) (history : Fin s → Bool) :
-    (reindexStraight (signedRow w) p).instantiate read history =
-      p.instantiate (read ∘ reindexBit (signedRow w)) history :=
-  reindexStraight_instantiate (signedRow w) p read history
 
 end ShorECDLP.Entrant.Single
 
@@ -15105,9 +4999,6 @@ open ShorECDLP.Paper2607_13816 ShorECDLP.Paper2607_13816.ChallengeMigration
 
 @[irreducible] def mixedCoefficientTable : List PointCoeff := List.ofFn mixedCoefficientAt
 
-theorem mixedCoefficientTable_length : mixedCoefficientTable.length = 917504 := by
-  unfold mixedCoefficientTable
-  exact List.length_ofFn
 
 theorem mixedCoefficientAt_first (a : Fin 65536) :
     mixedCoefficientAt (firstRow a) = initialCoefficients a.val := by
@@ -15236,10 +5127,6 @@ theorem physical_padding (s : BasisState) (hs : s 869 = false) :
   simp [windowRawDigit, windowAddressBits, windowBankStart, paddedValue,
     tableAddressValue, List.range', wireValues, boolWordToNat, hs]
 
-theorem digit_bound (w : SignedWindow) (s : BasisState) : digit w.width s < 2^w.width := by
-  have h := tableAddressValue_lt (bank w.width) s
-  rw [bank_length _ (window_width w)] at h
-  exact h
 
 theorem digit_low_sign (w : SignedWindow) (s : BasisState) :
     digit w.width s < 2^(w.width-1) ↔ s 870 = false := by
@@ -15347,11 +5234,7 @@ theorem firstWindow_t (Q : Point) (hQ : order • Q = 0) (start : Nat)
   rw [firstLookupProgram, castFinish_instantiate, lookupProgram_tCount, initialLookup_circuit Q hQ]
   exact (physicalPointLookup_resources _).1
 
-theorem firstUpdate_valid (Q : Point) (s : BasisState) (hs : FirstWindowInput s) :
-    BatchedWindowValid (firstUpdate Q s) := bodyValid_first s hs _
 
-theorem firstUpdate_frame (Q : Point) (s : BasisState) (v : Wire)
-    (hv : v ∉ pointLogicalWires) : firstUpdate Q s v = s v := pointWrite_frame _ _ v hv
 
 /- The following uniform cost argument is adapted from the Apache-2.0
 licensed Streaming UniformT module. -/
@@ -15457,29 +5340,8 @@ noncomputable def concreteSignedWindowLaw : SignedWindowLaw mixedCoefficientAt s
   correct := fun Q w s hQ hn hs P hP => windowUpdate_correct Q hQ hn w s hs P hP
   coherent := fun w Q hQ hn start history => signedWindow_coherent Q hQ hn w start history
 
-theorem windowUpdate_frame (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (s : BasisState) (hs : WindowValid w s) (v : Wire)
-    (hv : v ∉ pointLogicalWires) : windowUpdate Q w s v = s v := by
-  obtain ⟨P, hP⟩ := hs.1.2
-  rw [windowUpdate_correct Q hQ hn w s hs P hP]
-  exact pointWrite_frame _ _ v hv
 
-/-- The unused magnitude wire is restored, for both signs and all transcripts
-through the coherent implementation. -/
-theorem windowUpdate_padding (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (s : BasisState) (hs : WindowValid w s) :
-    w.width = 15 → windowUpdate Q w s 869 = false := by
-  intro hw
-  rw [windowUpdate_frame Q hQ hn w s hs 869 (by decide +kernel)]
-  exact hs.2 hw
 
-theorem windowUpdate_valid (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (s : BasisState) (hs : WindowValid w s) :
-    WindowValid w (windowUpdate Q w s) := by
-  obtain ⟨P, hP⟩ := hs.1.2
-  rw [windowUpdate_correct Q hQ hn w s hs P hP]
-  exact ⟨bodyValid_write _ s hs.1,
-    fun hw => (pointWrite_frame _ s 869 (by decide +kernel)).trans (hs.2 hw)⟩
 
 theorem signedWindow_wires (w : SignedWindow) : (signedWindow w).wires = (bank w.width).reverse := by
   unfold signedWindow
@@ -15501,35 +5363,9 @@ attribute [local irreducible] ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinatePro
   ShorECDLP.Entrant.BorrowFlag.coordinateSource placedBatchSource windowYNegate ipxProgramOf
   sequenceProgram surroundCompiled relabelCompiled
 
-theorem placed_t (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledTCount (placedProgram start) (readConstant coeffs Q) history =
-      (placedBatchSource coeffs Q).tCount := by
-  unfold placedProgram compiledTCount
-  simp only [ipxProgramOf, lookupProgram_tCount, ipxOps_source, placedBatchSource]
 
-theorem batch_t (coeffs : Fin 32768 → PointCoeff) (Q : Point) :
-    (placedBatchSource coeffs Q).tCount = 3024805 := by
-  rw [placedBatchSource, ipxSourceOps_tCount _ _ _ _ ipxTree_layout, ipxSchedule_cost, batchWindowTree_nodes]
 
-theorem sources_t (coeffs : Fin 32768 → PointCoeff) (Q : Point) :
-    (sequenceCircuit (sources coeffs Q)).tCount = 513264087 := by
-  unfold sources
-  rw [sequenceCircuit_four_tCount, (ShorECDLP.Entrant.BorrowFlag.coordinate_numeric_counts _ _).1,
-    windowYNegate_numeric_counts.1, batch_t]
 
-theorem core_t (coeffs : Fin 32768 → PointCoeff) (start : Nat) (Q : Point)
-    (history : Fin start → Bool) :
-    compiledTCount (core start) (readConstant coeffs Q) history =
-      (sequenceCircuit (sources coeffs Q)).tCount := by
-  unfold core
-  apply sequenceProgram_tCount
-  unfold segments sources
-  refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-  · intro cursor h; exact adaptiveCoordinateProgram_tCount coeffs cursor Q h
-  · intro cursor h; unfold windowYNegate; exact yNegateProgram_tCount cursor _ h
-  · intro cursor h; exact placed_t coeffs cursor Q h
-  · intro cursor h; unfold windowYNegate; exact yNegateProgram_tCount cursor _ h
 
 end ShorECDLP.Entrant.Single.Physical
 
@@ -15705,17 +5541,6 @@ theorem axis_support {n : Nat} (ws : List (Window n)) (support : List Wire)
         exact ih (fun v hv => hb v (List.mem_cons_of_mem w hv))
           (fun v hv => hp v (List.mem_cons_of_mem w hv)) _ _ h₂
 
-/-- Newest-first feedback contains exactly the earlier selected axis outputs. -/
-theorem nextPrior_values {start : Nat} (count width : Nat) (prior : List (Fin start)) :
-    (nextPrior count width prior).map Fin.val =
-      (List.range' (start + count) width).reverse ++ prior.map Fin.val := by
-  simp only [nextPrior, List.map_append, List.map_reverse, List.map_ofFn, List.map_map,
-    Function.comp_def]
-  congr 1
-  apply congrArg List.reverse
-  apply List.ext_getElem
-  · simp
-  · intro i hi hj; simp
 
 end ShorECDLP.Entrant.Single
 
@@ -15801,15 +5626,6 @@ theorem framed_run {n s m k e f : Nat} (p : Straight n s m) (q : Straight n m k)
   unfold framed
   simp only [Straight.instantiate, TemplateGate.instantiate, castFinish_instantiate]
 
-theorem framed_branch {n s m k e f : Nat} (p : Straight n s m) (q : Straight n m k)
-    (r : Straight n k e) (h : e = f) (read : ConstantBit n → Bool) (history : Fin s → Bool)
-    (b : InstrumentBranch) (hb : b ∈ ((framed p q r h).instantiate read history).run) :
-    ∃ c ∈ ((p.append (q.append (.gate (.literal (.X 836)) r))).instantiate read history).run,
-      b = ⟨c.history, c.kraus.comp (Quantum.run [.X 836])⟩ := by
-  simp only [framed, castFinish_instantiate, Straight.instantiate, TemplateGate.instantiate,
-    AdaptiveCircuit.run] at hb
-  obtain ⟨c, hc, he⟩ := List.mem_map.mp hb
-  exact ⟨c, hc, he.symm⟩
 
 end ShorECDLP.Entrant.Single
 
@@ -15894,44 +5710,12 @@ theorem trialCount_eq : trialCount = (65535 + 29 * b.records + 474 + b.reset.len
 @[irreducible] def program : Straight 917504 0 (65535 + 29 * b.records + 474 + b.reset.length) :=
   castFinish (by rw [trialCount_eq]; omega) (trial 0)
 
-theorem left_output_records (start : Nat) (prior : List (Fin start))
-    (read : ConstantBit 917504 → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((axis leftWindows start prior).instantiate read history).run) :
-    ∀ i ∈ positions leftMetadata start, FourierRecord read (List.ofFn history ++ b.history) i := by
-  rw [← left_positions]
-  exact axis_records leftWindows start prior read history b hb
 
-theorem right_output_records (start : Nat) (prior : List (Fin start))
-    (read : ConstantBit 917504 → Bool) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((axis rightWindows start prior).instantiate read history).run) :
-    ∀ i ∈ positions rightMetadata start, FourierRecord read (List.ofFn history ++ b.history) i := by
-  rw [← right_positions]
-  exact axis_records rightWindows start prior read history b hb
 
-theorem layout_left_positions : trialPositions.left.toList = axisPositions leftWindows 0 := by
-  rw [left_positions]
-  simp only [trialPositions, Vector.toList, List.toList_toArray]
 
-theorem layout_right_positions : trialPositions.right.toList =
-    axisPositions rightWindows (axisCount leftWindows) := by
-  rw [right_positions, left_count]
-  simp only [trialPositions, Vector.toList, List.toList_toArray]
 
-/-- The protected decoder reads the actual Fourier position vectors in their
-stored little-endian order. -/
-theorem layout_read_left (history : List Bool) :
-    readWord history trialPositions.left.toList = readWord history (axisPositions leftWindows 0) := by
-  rw [layout_left_positions]
 
-theorem layout_read_right (history : List Bool) :
-    readWord history trialPositions.right.toList =
-      readWord history (axisPositions rightWindows (axisCount leftWindows)) := by
-  rw [layout_right_positions]
 
-theorem program_history_length (read : ConstantBit 917504 → Bool) (branch : InstrumentBranch)
-    (hb : branch ∈ (program.instantiate read Fin.elim0).run) :
-    branch.history.length = (65535 + 29 * b.records + 474 + b.reset.length) := by
-  exact straight_history_length program read Fin.elim0 branch hb
 
 end ShorECDLP.Entrant.Single
 
@@ -15949,47 +5733,11 @@ attribute [local irreducible] ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinatePro
 
 private theorem old_in_complete_bundleSinglePhysical : resetWires ⊆ resetWires := List.Subset.refl _
 
-theorem placed_wellFormed (start : Nat) : (placedProgram start).2.WellFormed := by
-  unfold placedProgram
-  exact ipxProgramOf_wellFormed _ _ _ ipxTree_layout ipxPaths_outside start
 
-private theorem closed_relabel_support {n e f : Nat} (h : e = f) (perm : Wire ≃ Wire)
-    (p : Straight n 0 e) (start : Nat) :
-    straightWires ((closedWindow (castFinish h (relabelStraight perm p))).program start) =
-      (straightWires p).map perm := by
-  simp only [closedWindow, straightWires_shift, straightWires_castFinish, straightWires_relabel]
 
-theorem placed_slots (start : Nat) : (placedProgram start).2.gateSlots ≤ 1183842436 := by
-  unfold placedProgram
-  simp only [ipxProgramOf, lookupProgram_slots]
-  have h := ipxOps_slots_le tableRows batchWindowTree pointLookupPath ipxSchedule
-  rw [ipxSlotBound_schedule, batchWindowTree_nodes] at h
-  omega
 
-theorem core_slots (start : Nat) : (core start).2.gateSlots ≤ 2683895180 := by
-  have h := sequenceProgram_slots_le 32768 segments
-    ([1500000000, 26372, 1183842436, 26372] : List Nat) (by
-      unfold segments
-      refine List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ (List.Forall₂.cons ?_ .nil)))
-      · intro s; exact ShorECDLP.Entrant.BorrowFlag.adaptiveCoordinateProgram_slots s
-      · intro s; exact yNegateProgram_slots_le s
-      · intro s; exact placed_slots s
-      · intro s; exact yNegateProgram_slots_le s) start
-  unfold core
-  simpa only [List.sum_cons, List.sum_nil] using h
 
-theorem prepared_slots (start : Nat) : (prepared start).2.gateSlots ≤ 3000000000 := by
-  have h := core_slots start
-  unfold prepared
-  simp only [surroundCompiled_slots, signedAddressCircuit_length,
-    pointLookupAddress, List.length_range']
-  omega
 
-theorem negate_support (start : Nat) :
-    (straightWires (yNegateProgram start).2).map (windowAddressPerm 855 (by decide)) ⊆
-      resetWires := by
-  have h := (sharedYNegateProgram_support_static (.right ⟨0, by decide⟩) start).trans old_in_complete_bundleSinglePhysical
-  simpa only [sharedYNegateProgram, reindexCompiled_support] using h
 
 theorem placed_support (start : Nat) :
     (straightWires (placedProgram start).2).map (windowAddressPerm 855 (by decide)) ⊆
@@ -16087,25 +5835,8 @@ theorem windowBank_subset (w : SignedWindow) : bank w.width ⊆ streamAddress :=
   · rw [hw] at hv
     simpa only [bank, show (16 : Nat) ≠ 15 by decide, if_false, streamAddress] using hv
 
-theorem bank_padding_excluded (w : SignedWindow) (hw : w.width = 15) : 869 ∉ bank w.width := by
-  rw [hw]
-  simp [bank, List.mem_range'_1]
 
-theorem bank_outside_point (w : SignedWindow) (v : Wire) (hv : v ∈ bank w.width) :
-    v ∉ pointLogicalWires := by
-  have hb := windowBank_subset w hv
-  simp only [streamAddress, List.mem_range'_1] at hb
-  simp only [pointLogicalWires, pointCorrectionX, pointCorrectionYInf, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false, List.mem_range'_1]
-  dsimp only [Wire] at *
-  omega
 
-theorem windowValid_update (w : SignedWindow) (s : BasisState) (hs : WindowValid w s)
-    (v : Wire) (hv : v ∈ bank w.width) (b : Bool) : WindowValid w (s[v ↦ b]) := by
-  refine ⟨bodyValid_address s hs.1 v (windowBank_subset w hv) b, ?_⟩
-  intro hw
-  have hne : (869 : Wire) ≠ v := by intro he; subst v; exact bank_padding_excluded w hw hv
-  simpa only [upd, if_neg hne] using hs.2 hw
 
 private theorem supported_smul {V : BasisState → Prop} {ψ : State} (c : ℂ)
     (hψ : SupportedOn V ψ) : SupportedOn V (c • ψ) := by
@@ -16121,161 +5852,27 @@ private theorem supported_add {V : BasisState → Prop} {ψ φ : State}
   · exact hφ s (by simpa [h] using hs)
   · exact hψ s h
 
-theorem supported_transform (V W : BasisState → Prop) (L : State →ₗ[ℂ] State)
-    (hL : ∀ s, V s → SupportedOn W (L (ket s))) (ψ : State)
-    (hψ : SupportedOn V ψ) : SupportedOn W (L ψ) := by
-  classical
-  induction ψ using Finsupp.induction with
-  | zero => simp
-  | single_add s c ψ hs hc ih =>
-    have hz : ψ s = 0 := by simpa using hs
-    have hvs : V s := hψ s (by simp [hz, hc])
-    have hvψ : SupportedOn V ψ := by
-      intro u hu
-      apply hψ u
-      by_cases he : u = s
-      · subst u; exact (hu hz).elim
-      · simpa [he] using hu
-    have he : Finsupp.single s c = c • ket s := by ext u; simp [ket]
-    rw [map_add, he, map_smul]
-    exact supported_add (supported_smul c (hL s hvs)) (ih hvψ)
 
-theorem supported_linear (V : BasisState → Prop) (L : State →ₗ[ℂ] State)
-    (hL : ∀ s, V s → SupportedOn V (L (ket s))) (ψ : State)
-    (hψ : SupportedOn V ψ) : SupportedOn V (L ψ) :=
-  supported_transform V V L hL ψ hψ
 
-theorem windowValid_prepare (w : SignedWindow) (ws : List Wire)
-    (hws : ws ⊆ bank w.width) (ψ : State) (hψ : SupportedOn (WindowValid w) ψ) :
-    SupportedOn (WindowValid w) (Quantum.run (ws.map Gate.H) ψ) := by
-  induction ws generalizing ψ with
-  | nil => exact hψ
-  | cons v vs ih =>
-    apply ih (fun z hz => hws (List.mem_cons_of_mem v hz))
-    apply supported_linear (WindowValid w) (applyGate (.H v)) ?_ ψ hψ
-    intro s hs
-    rw [applyGate_ket]
-    exact supported_add
-      (supported_smul _ (supportedOn_ket _ _ (windowValid_update w s hs v (hws (by simp)) false)))
-      (supported_smul _ (supportedOn_ket _ _ (windowValid_update w s hs v (hws (by simp)) true)))
 
-theorem windowValid_clear (w : SignedWindow) (ws : List Wire)
-    (hws : ws ⊆ bank w.width) (s : BasisState) (hs : WindowValid w s) :
-    WindowValid w (fourierClear ws s) := by
-  induction ws generalizing s with
-  | nil => exact hs
-  | cons v vs ih =>
-    exact ih (fun z hz => hws (List.mem_cons_of_mem v hz)) _
-      (windowValid_update w s hs v (hws (by simp)) false)
 
-theorem windowValid_fourier (w : SignedWindow) (dir : PhaseDir) (ws : List Wire)
-    (hws : ws ⊆ bank w.width) (prior bs : List Bool) (ψ : State)
-    (hψ : SupportedOn (WindowValid w) ψ) :
-    SupportedOn (WindowValid w) (fourierBranch dir ws prior bs ψ) := by
-  apply supported_linear _ _ ?_ ψ hψ
-  intro s hs
-  rw [fourierBranch_ket]
-  exact supported_smul _ (supportedOn_ket _ _ (windowValid_clear w ws hws s hs))
 
-/-- Clearing the Fourier bank commutes with writing the point accumulator. -/
-theorem clear_pointWrite (w : SignedWindow) (P : Point) (s : BasisState) :
-    fourierClear (bank w.width) (pointWrite P s) =
-      pointWrite P (fourierClear (bank w.width) s) := by
-  funext v
-  rw [fourierClear_apply]
-  by_cases hv : v ∈ bank w.width
-  · simp only [hv, if_true, pointWrite_frame P _ v (bank_outside_point w v hv), fourierClear_apply]
-  · rw [if_neg hv]
-    unfold pointWrite
-    split_ifs <;> simp [fourierClear_apply, hv]
 
-theorem windowUpdate_cleared (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (s : BasisState) (hs : WindowValid w s) (P : Point)
-    (hP : pointStateCoordinates s = fig14PointEncoding P) :
-    fourierClear (bank w.width) (windowUpdate Q w s) =
-      pointWrite (P + increment Q w (digit w.width s)) (fourierClear (bank w.width) s) := by
-  rw [windowUpdate_correct Q hQ hn w s hs P hP, clear_pointWrite]
 
 def TrialReady (s : BasisState) : Prop := BatchedWindowValid s ∧ Clean streamAddress s
 
 def Prepared (w : SignedWindow) (s : BasisState) : Prop :=
   BatchedWindowValid s ∧ ∀ v ∈ streamAddress, v ∉ bank w.width → s v = false
 
-theorem prepared_valid (w : SignedWindow) (s : BasisState) (hs : Prepared w s) : WindowValid w s := by
-  refine ⟨hs.1, ?_⟩
-  intro hw
-  exact hs.2 869 (by simp [streamAddress]) (bank_padding_excluded w hw)
 
-theorem ready_prepared (w : SignedWindow) (s : BasisState) (hs : TrialReady s) : Prepared w s :=
-  ⟨hs.1, fun v hv _ => hs.2 v hv⟩
 
-theorem prepared_update (w : SignedWindow) (s : BasisState) (hs : Prepared w s)
-    (v : Wire) (hv : v ∈ bank w.width) (b : Bool) : Prepared w (s[v ↦ b]) := by
-  refine ⟨bodyValid_address s hs.1 v (windowBank_subset w hv) b, ?_⟩
-  intro z hz hn
-  have hne : z ≠ v := by intro h; subst z; exact hn hv
-  simpa only [upd, if_neg hne] using hs.2 z hz hn
 
-theorem prepared_prepare (w : SignedWindow) (ws : List Wire) (hws : ws ⊆ bank w.width)
-    (ψ : State) (hψ : SupportedOn (Prepared w) ψ) :
-    SupportedOn (Prepared w) (Quantum.run (ws.map Gate.H) ψ) := by
-  induction ws generalizing ψ with
-  | nil => exact hψ
-  | cons v vs ih =>
-    apply ih (fun z hz => hws (List.mem_cons_of_mem v hz))
-    apply supported_linear (Prepared w) (applyGate (.H v)) ?_ ψ hψ
-    intro s hs
-    rw [applyGate_ket]
-    exact supported_add
-      (supported_smul _ (supportedOn_ket _ _ (prepared_update w s hs v (hws (by simp)) false)))
-      (supported_smul _ (supportedOn_ket _ _ (prepared_update w s hs v (hws (by simp)) true)))
 
-theorem stream_outside_point (v : Wire) (hv : v ∈ streamAddress) : v ∉ pointLogicalWires := by
-  simp only [streamAddress, List.mem_range'_1] at hv
-  simp only [pointLogicalWires, pointCorrectionX, pointCorrectionYInf, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false, List.mem_range'_1]
-  dsimp only [Wire] at *
-  omega
 
-theorem prepared_windowUpdate (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (s : BasisState) (hs : Prepared w s) : Prepared w (windowUpdate Q w s) := by
-  refine ⟨(windowUpdate_valid Q hQ hn w s (prepared_valid w s hs)).1, ?_⟩
-  intro v hv ha
-  rw [windowUpdate_frame Q hQ hn w s (prepared_valid w s hs) v (stream_outside_point v hv)]
-  exact hs.2 v hv ha
 
-theorem prepared_clear_ready (w : SignedWindow) (s : BasisState) (hs : Prepared w s) :
-    TrialReady (fourierClear (bank w.width).reverse s) := by
-  refine ⟨bodyValid_clear _ (fun _ h => windowBank_subset w (List.mem_reverse.mp h)) s hs.1, ?_⟩
-  intro v hv
-  rw [fourierClear_apply]
-  split_ifs with h
-  · rfl
-  · exact hs.2 v hv (fun hmem => h (List.mem_reverse.mpr hmem))
 
-theorem ready_prepare (w : SignedWindow) (ψ : State) (hψ : SupportedOn TrialReady ψ) :
-    SupportedOn (Prepared w) (Quantum.run ((bank w.width).map Gate.H) ψ) :=
-  prepared_prepare w _ (List.Subset.refl _) ψ (fun s hs => ready_prepared w s (hψ s hs))
 
-theorem signed_branch_prepared (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
-    (w : SignedWindow) (start : Nat) (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ (((signedWindow w).program start).instantiate (readConstant mixedCoefficientAt Q) history).run)
-    (ψ : State) (hψ : SupportedOn (Prepared w) ψ) : SupportedOn (Prepared w) (b.kraus ψ) := by
-  obtain ⟨c, hc⟩ := (signedWindow_coherent Q hQ hn w start history).branch_coefficient b hb
-  rw [hc.on_supported (fun s hs => prepared_valid w s (hψ s hs))]
-  apply supported_smul
-  apply supported_linear (Prepared w) _ ?_ ψ hψ
-  intro s hs
-  simpa only [ket, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single] using
-    supportedOn_ket (Prepared w) _ (prepared_windowUpdate Q hQ hn w s hs)
 
-theorem prepared_fourier_ready (w : SignedWindow) (prior bs : List Bool)
-    (ψ : State) (hψ : SupportedOn (Prepared w) ψ) :
-    SupportedOn TrialReady (fourierBranch .inverse (bank w.width).reverse prior bs ψ) := by
-  apply supported_transform (Prepared w) TrialReady _ ?_ ψ hψ
-  intro s hs
-  rw [fourierBranch_ket]
-  exact supported_smul _ (supportedOn_ket _ _ (prepared_clear_ready w s hs))
 
 end ShorECDLP.Entrant.Single
 
@@ -16510,18 +6107,8 @@ theorem program_qubits (read : ConstantBit 917504 → Bool) :
   rw [List.toFinset_card_of_nodup (List.nodup_dedup _)] at hc
   simpa only [AdaptiveCircuit.qubitCount] using hc
 
-theorem program_resource_facts (Q : Point) :
-    (resources (program.instantiate (readConstant mixedCoefficientAt Q) Fin.elim0)).qubits ≤ ledger.support.length ∧
-    (resources (program.instantiate (readConstant mixedCoefficientAt Q) Fin.elim0)).tModel ≤ (458745 + 29 * b.tBound + 56773) ∧
-    (resources (program.instantiate (readConstant mixedCoefficientAt Q) Fin.elim0)).measurements = (65535 + 29 * b.records + 474 + b.reset.length) :=
-  ⟨program_qubits _, program_t Q, program_measurements _⟩
 
-theorem table_rows_limit : mixedCoefficientTable.length ≤ 983040 := by
-  rw [mixedCoefficientTable_length]
-  norm_num
 
-theorem one_candidate_check : layout.trials.length * decoderCandidateLimit layout.kind layout.params = 1 := by
-  simp [layout, decoderCandidateLimit]
 
 end ShorECDLP.Entrant.Single
 
@@ -17151,11 +6738,7 @@ theorem residue_away (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u < 1) (ε : ℝ)
     rw [abs_of_nonpos (by linarith)]
     linarith
 
-/-- Exact arithmetic for the proposed public resource bounds. -/
-theorem target_score : 855 * 15398440784 = 13165666870320 := by norm_num
 
-theorem one_trial_budget :
-    2 * (ShorECDLP.order / 2 ^ 203 + 2) ≤ 56 * (2 ^ 49 + 2) := by decide +kernel
 
 end
 end ShorECDLP.Entrant.RoundedReadout
@@ -17760,19 +7343,7 @@ theorem far_tail_budget : 3/(Real.pi^2*(4096-1)) ≤ (1 : ℝ)/10000 := by
   norm_num at hp ⊢
   nlinarith
 
-theorem left266_tail_budget : 3/(Real.pi^2*(512-1)) ≤ (6 : ℝ)/10000 := by
-  have hp := Real.pi_gt_d2
-  have hd : 0 < Real.pi^2*((512 : ℝ)-1) := by positivity
-  rw [div_le_div_iff₀ hd (by norm_num)]
-  norm_num at hp ⊢
-  nlinarith
 
-theorem left265_tail_budget : 3/(Real.pi^2*(256-1)) ≤ (12 : ℝ)/10000 := by
-  have hp := Real.pi_gt_d2
-  have hd : 0 < Real.pi^2*((256 : ℝ)-1) := by positivity
-  rw [div_le_div_iff₀ hd (by norm_num)]
-  norm_num at hp ⊢
-  nlinarith
 
 theorem success_budget (r : ℝ) (hr : 1000000 ≤ r) :
     (99 : ℝ)/100 ≤ (9994/10000)*(9913/10000)*(1-1/r) := by
@@ -17787,10 +7358,7 @@ theorem decoder_budget :
     55*decoderCandidateLimit .wrappedShift params ≤ budget55 := by
   norm_num [decoderCandidateLimit,trialCandidateLimit,params,budget55,order]
 
-theorem table_budget : 65536+(10+13)*32768+6*16384 ≤ 983040 := by norm_num
 
-theorem left_width : 16+10*16+6*15=266 := by norm_num
-theorem right_width : 13*16=208 := by norm_num
 
 end
 end ShorECDLP.Entrant.NeighborReadout
@@ -18564,12 +8132,6 @@ theorem Transcript.readWord {ws : List (Nat × Nat)} {history bits : List Bool}
       some (fourierWordLSB bits) :=
   readWord_of_actual_bits _ _ _ (h.actual_bits before after)
 
-theorem Transcript.history_length {ws : List (Nat × Nat)} {history bits : List Bool}
-    (h : Transcript ws history bits) : history.length = recordCount ws := by
-  induction h with
-  | nil => rfl
-  | cons count width ws a bs rest out ha hb ht ih =>
-    simp only [List.length_append, ha, hb, ih, recordCount]
 
 theorem Transcript.bits_length {ws : List (Nat × Nat)} {history bits : List Bool}
     (h : Transcript ws history bits) : bits.length = (ws.map Prod.snd).sum := by
@@ -18578,57 +8140,8 @@ theorem Transcript.bits_length {ws : List (Nat × Nat)} {history bits : List Boo
   | cons count width ws a bs rest out ha hb ht ih =>
     simp only [List.length_append, hb, ih, List.map_cons, List.sum_cons]
 
-/-- Every actual straight-axis branch has a mixed-width transcript decomposition. -/
-theorem axis_transcript {n : Nat} (ws : List (Window n))
-    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((axis ws start prior).instantiate read history).run) :
-    ∃ bits, Transcript (ws.map (fun w => (w.count, w.wires.length))) b.history bits := by
-  induction ws generalizing start b with
-  | nil =>
-    simp only [axis, Straight.instantiate, AdaptiveCircuit.run, List.mem_singleton] at hb
-    subst b
-    exact ⟨[], Transcript.nil⟩
-  | cons w ws ih =>
-    simp only [axis, castFinish_instantiate] at hb
-    obtain ⟨h₁, a, rest, ha, hr, he₁, rfl⟩ := straight_append_branch _ _ read history b hb
-    obtain ⟨h₂, f, c, hf, hc, he₂, rfl⟩ := straight_append_branch _ _ read h₁ rest hr
-    obtain ⟨bits, hbits⟩ := ih _ _ h₂ c hc
-    have hla : a.history.length = w.count := by
-      have h := straight_history_length _ read history a ha
-      omega
-    have hlf : f.history.length = w.wires.length := by
-      have h := straight_history_length _ read h₁ f hf
-      omega
-    refine ⟨f.history ++ bits, ?_⟩
-    simpa only [List.map_cons, InstrumentBranch.seq, List.append_assoc] using
-      Transcript.cons w.count w.wires.length _ a.history f.history c.history bits hla hlf hbits
 
-theorem axis_readWord {n : Nat} (ws : List (Window n))
-    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool)
-    (history : Fin start → Bool) (b : InstrumentBranch)
-    (hb : b ∈ ((axis ws start prior).instantiate read history).run) (suffix : List Bool) :
-    ∃ bits, Transcript (ws.map (fun w => (w.count, w.wires.length))) b.history bits ∧
-      ShorECDLP.Challenge.readWord (List.ofFn history ++ b.history ++ suffix)
-        (axisPositions ws start) = some (fourierWordLSB bits) := by
-  obtain ⟨bits, h⟩ := axis_transcript ws start prior read history b hb
-  exact ⟨bits, h, by simpa only [List.length_ofFn] using h.readWord (List.ofFn history) suffix⟩
 
-/-- Readout for the proposed concrete metadata, allowing an arbitrary reset suffix. -/
-theorem layout_readWords (leftHistory rightHistory leftBits rightBits after : List Bool)
-    (hl : Transcript leftMetadata leftHistory leftBits)
-    (hr : Transcript rightMetadata rightHistory rightBits) :
-    ShorECDLP.Challenge.readWord (leftHistory ++ rightHistory ++ after) trialPositions.left.toList =
-      some (fourierWordLSB leftBits) ∧
-    ShorECDLP.Challenge.readWord (leftHistory ++ rightHistory ++ after) trialPositions.right.toList =
-      some (fourierWordLSB rightBits) := by
-  have hleft := hl.readWord List.nil (rightHistory ++ after)
-  have hright := hr.readWord leftHistory after
-  rw [hl.history_length, left_record_count] at hright
-  constructor
-  · simpa only [List.nil_append, List.length_nil, trialPositions, Vector.toList_mk,
-      List.toList_toArray, List.append_assoc] using hleft
-  · simpa only [trialPositions, Vector.toList_mk, List.toList_toArray] using hright
 
 end ShorECDLP.Entrant.Single
 
@@ -18884,13 +8397,6 @@ theorem axis_run_tagged {n : Nat} {read : ConstantBit n → Bool}
     rw [ih]
     simp only [List.map_map, Function.comp_def]
 
-theorem selectedAxis_constant {n : Nat} {read : ConstantBit n → Bool}
-    (ws : List (WindowModel read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start)) (J : Instrument) :
-    selectedAxis ws start history prior (fun _ => J) =
-      ((axis (ws.map WindowModel.physical) start prior).instantiate read history).run.seq J := by
-  rw [axis_run_tagged]
-  simp only [selectedAxis, Instrument.seq, List.flatMap_map]
 
 theorem taggedAxis_transcript {n : Nat} {read : ConstantBit n → Bool}
     (ws : List (WindowModel read)) (start : Nat) (history : Fin start → Bool)
@@ -19470,25 +8976,6 @@ def axisBranch (step : DigitWindow → List Bool → List Bool → State →ₗ[
   | (w, output) :: path, prior =>
       (axisBranch step path (output.reverse ++ prior)).comp (step w prior output)
 
-theorem axisBranch_point
-    (step : DigitWindow → List Bool → List Bool → State →ₗ[ℂ] State)
-    (root : BasisState) (path : List (DigitWindow × List Bool))
-    (hstep : ∀ w ∈ path, ∀ prior P,
-      step w.1 prior w.2 (ket (pointWrite P root)) =
-        (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ w.1.width) •
-          ((fourierOutcomes w.1.width).map (fun input =>
-            fourierBitAmplitude .inverse input.reverse prior w.2 •
-              ket (pointWrite (P + w.1.point (boolWordToNat input)) root))).sum)
-    (prior : List Bool) (P : Point) :
-    axisBranch step path prior (ket (pointWrite P root)) = pointKernel root path prior P := by
-  induction path generalizing prior P with
-  | nil => rfl
-  | cons w path ih =>
-    simp only [axisBranch, LinearMap.comp_apply]
-    rw [hstep w (by simp)]
-    simp only [map_smul, map_list_sum, List.map_map, Function.comp_def]
-    simp_rw [ih (fun v hv => hstep v (List.mem_cons_of_mem w hv))]
-    rfl
 
 def twoInputState (root : BasisState) (left right : List (DigitWindow × List Bool))
     (P : Point) : State :=
@@ -19497,24 +8984,6 @@ def twoInputState (root : BasisState) (left right : List (DigitWindow × List Bo
       (inputWeight left List.nil inputsL * inputWeight right List.nil inputsR) •
         ket (pointWrite (pathEnd right inputsR (pathEnd left inputsL P)) root))).sum)).sum
 
-theorem two_axes_input_state
-    (step : DigitWindow → List Bool → List Bool → State →ₗ[ℂ] State)
-    (root : BasisState) (left right : List (DigitWindow × List Bool))
-    (hstep : ∀ w ∈ left ++ right, ∀ prior P,
-      step w.1 prior w.2 (ket (pointWrite P root)) =
-        (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ w.1.width) •
-          ((fourierOutcomes w.1.width).map (fun input =>
-            fourierBitAmplitude .inverse input.reverse prior w.2 •
-              ket (pointWrite (P + w.1.point (boolWordToNat input)) root))).sum)
-    (P : Point) :
-    axisBranch step right List.nil (axisBranch step left List.nil (ket (pointWrite P root))) =
-      twoInputState root left right P := by
-  rw [axisBranch_point step root left (fun w hw => hstep w (List.mem_append_left _ hw)),
-    pointKernel_inputs]
-  simp only [map_list_sum, map_smul, List.map_map, Function.comp_def]
-  simp_rw [axisBranch_point step root right (fun w hw => hstep w (List.mem_append_right _ hw)),
-    pointKernel_inputs]
-  simp only [List.smul_sum, List.map_map, Function.comp_def, smul_smul, twoInputState]
 
 theorem twoInputState_ideal (Q : Point) (root : BasisState)
     (left right : List (DigitWindow × List Bool)) (P : Point)
@@ -20478,12 +9947,6 @@ theorem increment_offset (Q : Point) (hQ : order • Q = 0) (w : SignedWindow) (
   simp only [hd] at hcalc
   exact hcalc.trans (mul_smul v (2^w.exponent) P).symm
 
-/-- Scalar reconstruction expressed without division or modular representatives. -/
-theorem increment_eq_unsigned_sub_offset (Q : Point) (hQ : order • Q = 0)
-    (w : SignedWindow) (v : Nat) :
-    increment Q w v = (v * 2^w.exponent) • w.base Q -
-      offsetScalar w.width w.exponent • w.base Q :=
-  eq_sub_iff_add_eq.mpr (increment_offset Q hQ w v)
 
 theorem left_offsets :
     (leftSigned.map (fun w => offsetScalar w.width w.exponent)).sum = leftOffset := by
@@ -20504,32 +9967,7 @@ theorem right_base (Q : Point) (w : SignedWindow) (hw : w ∈ rightSigned) : w.b
   obtain ⟨i, rfl⟩ := hw
   rfl
 
-theorem increments_sum (Q : Point) (hQ : order • Q = 0) (ws : List SignedWindow)
-    (P : Point) (hbase : ∀ w ∈ ws, w.base Q = P) (values : SignedWindow → Nat) :
-    (ws.map (fun w => increment Q w (values w))).sum =
-      (ws.map (fun w => values w * 2^w.exponent)).sum • P -
-        (ws.map (fun w => offsetScalar w.width w.exponent)).sum • P := by
-  induction ws with
-  | nil => simp
-  | cons w ws ih =>
-    simp only [List.map_cons, List.sum_cons]
-    rw [increment_eq_unsigned_sub_offset Q hQ w, hbase w (by simp),
-      ih (fun v hv => hbase v (List.mem_cons_of_mem w hv))]
-    simp only [add_nsmul]
-    abel
 
-/-- The direct-load offsets cancel all 33 signed biases exactly. -/
-theorem unsigned_reconstruction (Q : Point) (hQ : order • Q = 0)
-    (first : Nat) (values : SignedWindow → Nat) :
-    initialPoint Q first + (leftSigned.map (fun w => increment Q w (values w))).sum +
-      (rightSigned.map (fun w => increment Q w (values w))).sum =
-    (first * 2^250 + (leftSigned.map (fun w => values w * 2^w.exponent)).sum) • G +
-      (rightSigned.map (fun w => values w * 2^w.exponent)).sum • Q := by
-  rw [increments_sum Q hQ leftSigned G (left_base Q) values,
-    increments_sum Q hQ rightSigned Q (right_base Q) values, left_offsets, right_offsets]
-  unfold initialPoint
-  simp only [add_nsmul]
-  abel
 
 end ShorECDLP.Entrant.Single
 
@@ -20804,10 +10242,6 @@ def physicalAxesData {n : Nat} (left right : List (Window n)) (read : ConstantBi
     (start : Nat) (history : Fin start → Bool) : Instrument :=
   (((axis left start List.nil).append (axis right (start + axisCount left) List.nil)).instantiate read history).run
 
-theorem physicalAxes_asData {n : Nat} {read : ConstantBit n → Bool}
-    (left right : List (WindowModel read)) (start : Nat) (history : Fin start → Bool) :
-    physicalAxes left right start history = physicalAxesData (left.map WindowModel.physical)
-      (right.map WindowModel.physical) read start history := rfl
 
 theorem prefix_filter_mass (I : Instrument) (gs : Circuit) (accept : List Bool → Bool) (ψ : State) :
     Instrument.bornMass ((I.map (fun b =>
@@ -21134,11 +10568,6 @@ def complementRecords : List Bool→List Bool
   | []=>[]
   | bit::bits=>bit::(!bit)::complementRecords bits
 
-theorem complementRecords_length (bits : List Bool) :
-    (complementRecords bits).length=2*bits.length := by
-  induction bits with
-  | nil=>rfl
-  | cons bit bits ih=>simp only [complementRecords,List.length_cons,ih];omega
 
 theorem complementRecords_odd (bits : List Bool) (i : Nat) :
     (complementRecords bits)[2*i+1]?=(bits.map Bool.not)[i]? := by
@@ -21558,13 +10987,6 @@ def cursorValue {start width : Nat} (c : WordCursor start width) (history : Fin 
 def cursorPositions {start width : Nat} (c : WordCursor start width) : List Nat :=
   c.bits.toList.map Fin.val
 
-theorem cursorValue_lt {start width : Nat} (c : WordCursor start width) (history : Fin start→Bool) :
-    cursorValue c history<2^width := by
-  have h:=word_complement_sum (c.bits.toList.map history)
-  simp only [List.length_map,Vector.length_toList] at h
-  have hp : 0<2^width := by positivity
-  unfold cursorValue
-  omega
 
 theorem cursor_read {start width : Nat} (c : WordCursor start width) (history : Fin start→Bool) :
     readWord (List.ofFn history) (cursorPositions c)=some (cursorValue c history) := by
@@ -21585,9 +11007,6 @@ theorem nextNegative_positions {start width : Nat} (c : WordCursor start width) 
     cursorPositions c.nextNegative=(sumPositions start width).toList := by
   simp only [cursorPositions,WordCursor.nextNegative,sumPositions,Vector.toList_ofFn,List.map_ofFn,Function.comp_def]
 
-theorem lift_positions {start width : Nat} (c : WordCursor start width) (extra : Nat) :
-    cursorPositions (c.lift extra)=cursorPositions c := by
-  simp only [cursorPositions,WordCursor.lift,Vector.toList_map,List.map_map,Function.comp_def]
 
 /-- Old records retain exactly their values after any straight-program append. -/
 theorem prefix_value {s e : Nat} (history : Fin s→Bool) (mid : Fin e→Bool) (ys : List Bool)
@@ -22261,12 +11680,6 @@ theorem program_t (Q : Point) :
   change ((Single.program.append readout).instantiate (readConstant Single.mixedCoefficientAt Q) Fin.elim0).tCount ≤ (458745 + 29 * body.tBound + 56773)
   exact h.trans (by simpa only [Nat.add_zero] using Single.program_t Q)
 
-theorem program_resource_facts (Q : Point) :
-    (resources (program.instantiate (readConstant Single.mixedCoefficientAt Q) Fin.elim0)).qubits ≤ ledger.support.length ∧
-    (resources (program.instantiate (readConstant Single.mixedCoefficientAt Q) Fin.elim0)).tModel ≤ 458745 + 29 * body.tBound + 56773 ∧
-    (resources (program.instantiate (readConstant Single.mixedCoefficientAt Q) Fin.elim0)).measurements =
-      65535 + 29 * body.records + 474 + body.reset.length + 34114 :=
-  ⟨program_qubits _, program_t Q, program.measurementCount _ _⟩
 
 theorem program_slots : program.gateSlots ≤ 30 * Single.windowSlots + 176648 := by
   unfold program
@@ -22313,11 +11726,6 @@ namespace ShorECDLP.Entrant.Single
 open ShorECDLP.Challenge
 variable [body : WindowBody] [ledger : ProducerResources body]
 
-theorem neighbor_certificate
-    (hSlots : 30 * windowSlots + 176648 ≤ officialLimits.gateSlots)
-    (hRecords : 65535 + 29 * body.records + 474 + body.reset.length + 34114 ≤ officialLimits.measurements) :
-    Certificate officialLimits Rounded.layout Rounded.entry Rounded.bounds :=
-  Rounded.certificate hSlots hRecords
 
 end ShorECDLP.Entrant.Single
 
@@ -22430,46 +11838,9 @@ theorem optimize_sublist (xs : Circuit) : (optimize xs).Sublist xs := by
   | cons g xs ih =>
     exact (push_sublist g (optimize xs)).trans (List.Sublist.cons₂ g ih)
 
-private theorem erase_mem (g : Gate) (xs ys : Circuit) (h : erase g xs = some ys) :
-    ∀ a ∈ ys, a ∈ xs := by
-  induction xs generalizing ys with
-  | nil => simp [erase] at h
-  | cons a xs ih =>
-    simp only [erase] at h
-    split at h
-    · cases h
-      exact fun b hb => List.mem_cons_of_mem _ hb
-    · split at h
-      · cases he : erase g xs with
-        | none => simp [he] at h
-        | some zs =>
-          simp only [he, Option.map_some, Option.some.injEq] at h
-          subst ys
-          intro b hb
-          rcases List.mem_cons.mp hb with rfl | hb
-          · exact List.mem_cons_self
-          · exact List.mem_cons_of_mem _ (ih zs he b hb)
-      · simp at h
 
-theorem push_mem (g : Gate) (xs : Circuit) :
-    ∀ a ∈ push g xs, a ∈ g :: xs := by
-  unfold push
-  cases h : erase g xs with
-  | none => exact fun _ ha => ha
-  | some ys => exact fun a ha => List.mem_cons_of_mem _ (erase_mem g xs ys h a ha)
 
-theorem optimize_mem (xs : Circuit) : ∀ a ∈ optimize xs, a ∈ xs := by
-  induction xs with
-  | nil => simp [optimize]
-  | cons g xs ih =>
-    intro a ha
-    rcases List.mem_cons.mp (push_mem g (optimize xs) a ha) with rfl | hh
-    · exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (ih a hh)
 
-theorem optimize_wellFormed (xs : Circuit) (h : CircuitWellFormed xs) :
-    CircuitWellFormed (optimize xs) :=
-  fun a ha => h a (optimize_mem xs a ha)
 
 private theorem erase_run (g : Gate) (xs ys : Circuit)
     (hg : g.WellFormed) (h : erase g xs = some ys) (ψ : State) :
@@ -22858,47 +12229,11 @@ theorem Drops.castFinish {n s e f d} {p q : Straight n s e} (h : Drops p q d)
   subst f
   exact h
 
-private theorem qubitCount_mono (a b : AdaptiveCircuit)
-    (h : ∀ w ∈ a.wires, w ∈ b.wires) : a.qubitCount ≤ b.qubitCount := by
-  have hh : a.wires.toFinset ⊆ b.wires.toFinset := by
-    intro w hw
-    exact List.mem_toFinset.mpr (h w (List.mem_toFinset.mp hw))
-  simpa only [AdaptiveCircuit.qubitCount, List.card_toFinset] using Finset.card_le_card hh
 
 /-- Retain the exact table and decoder cursor while substituting an equivalent program. -/
 def replaceEntry (e : StraightEntry) (p : Straight e.coefficients.length 0 e.finalCursor) : StraightEntry :=
   ⟨e.coefficients,e.finalCursor,p⟩
 
-/-- Transport the protected certificate along a verified gate deletion with exact T savings. -/
-theorem replacement_certificate {limits : Limits} {layout : DecodeLayout}
-    {entry : StraightEntry} {bounds : Bounds} (original : Certificate limits layout entry bounds)
-    {p : Straight entry.coefficients.length 0 entry.finalCursor} {saving : Nat}
-    (hd : Drops entry.program p saving) (he : Rewrites entry.program p) :
-    Certificate limits layout (replaceEntry entry p)
-      ⟨bounds.qubits,bounds.tModel-saving,bounds.measurements⟩ := by
-  refine ⟨hd.slots.trans original.gateBudget, original.recordBudget, original.tableBudget,
-    original.candidateBudget, hd.wellFormed original.wellFormed, ?_, ?_⟩
-  · intro Q
-    have ho := original.resources Q
-    have hq := qubitCount_mono (p.instantiate (readConstant entry.coefficients.get Q) Fin.elim0)
-      (entry.instantiate Q) (hd.wires _ _)
-    have ht := hd.tCount (readConstant entry.coefficients.get Q) Fin.elim0
-    have hm := Straight.measurementCount p (readConstant entry.coefficients.get Q) Fin.elim0
-    have hm' := Straight.measurementCount entry.program (readConstant entry.coefficients.get Q) Fin.elim0
-    change (entry.instantiate Q).qubitCount ≤ bounds.qubits ∧
-      (entry.instantiate Q).tCount ≤ bounds.tModel ∧
-      (entry.instantiate Q).measurementCount ≤ bounds.measurements at ho
-    change (p.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).qubitCount ≤ bounds.qubits ∧
-      (p.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).tCount ≤ bounds.tModel-saving ∧
-      (p.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).measurementCount ≤ bounds.measurements
-    exact ⟨hq.trans ho.1, by dsimp only [StraightEntry.instantiate] at ho; omega,
-      by dsimp only [StraightEntry.instantiate] at ho; omega⟩
-  · intro Q d hQ hdQ
-    have hh := he.run (readConstant entry.coefficients.get Q) Fin.elim0
-    change (99 : ℝ)/100 ≤ Instrument.bornMass
-      (((p.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run).filter _) (ket zeroBasisState)
-    rw [← hh]
-    exact original.success Q d hQ hdQ
 
 /-- A program together with the exact proof needed to replace a fixed source context. -/
 structure Patch {n s e : Nat} (source : Straight n s e) (saving : Nat) where
@@ -23395,23 +12730,6 @@ end
 namespace ShorECDLP.Entrant.Optimization
 open Quantum Challenge Paper2607_13816.ChallengeMigration
 
-theorem Drops.static_wires {n s e d} {p q : Straight n s e}
-    (h : Drops p q d) : straightWires q ⊆ straightWires p := by
-  induction h with
-  | refl => exact List.Subset.refl _
-  | skip g h ih => exact fun _ hw => List.mem_append_right _ (ih hw)
-  | gate g h ih =>
-    intro w hw
-    simp only [straightWires, List.mem_append] at hw ⊢
-    exact hw.imp id (fun h => ih h)
-  | record i v g h ih =>
-    intro w hw
-    simp only [straightWires, List.mem_append] at hw ⊢
-    exact hw.imp id (fun h => ih h)
-  | measure w h ih =>
-    intro v hv
-    simp only [straightWires, List.mem_cons] at hv ⊢
-    exact hv.imp id (fun h => ih h)
 
 end ShorECDLP.Entrant.Optimization
 
@@ -24284,19 +13602,6 @@ def map (f : Instr → Instr) (t : Tmpl n) : Tmpl n := List.map (TInstr.map f) t
   | nil => rfl
   | cons i p ih => exact congrArg (List.cons i) ih
 
-theorem instantiate_sublist (read : CBit n → Bool) (t : Tmpl n) :
-    (instantiate read t).Sublist (all t) := by
-  induction t with
-  | nil => exact List.Sublist.slnil
-  | cons g t ih =>
-    rw [instantiate_cons]
-    cases g with
-    | lit i => exact ih.cons₂ i
-    | gated r v i =>
-      simp only [TInstr.instantiate, all, List.map_cons, TInstr.instr]
-      split
-      · exact ih.cons₂ i
-      · exact ih.cons i
 
 theorem _root_.ECDSAAdd.ShorPort.TInstr.instantiate_map (read : CBit n → Bool)
     (f : Instr → Instr) (g : TInstr n) :
@@ -24374,7 +13679,6 @@ theorem coords_y (P : Point) : (pointCoordinates (toA P)).2.2.val = pointY P := 
 
 theorem toA_add (P R : Point) : toA P + toA R = toA (P + R) := rfl
 
-theorem toA_neg (P : Point) : -toA P = toA (-P) := rfl
 
 theorem negY_eq (x y : Fp) : curve.toAffine.negY x y = -y := by
   simp [WeierstrassCurve.Affine.negY, curve]
@@ -24965,126 +14269,21 @@ variable {n : Nat}
 /-- Every gated instruction of `t` is an `X` or a `CX`. -/
 def Tmpl.Clifford (t : Tmpl n) : Prop := ∀ g ∈ t, g.CliffordGated
 
-theorem Tmpl.clifford_append_iff (s t : Tmpl n) :
-    Tmpl.Clifford (s ++ t) ↔ Tmpl.Clifford s ∧ Tmpl.Clifford t := by
-  simp only [Tmpl.Clifford, List.mem_append, or_imp, forall_and]
 
-theorem Tmpl.clifford_lit (p : Program) : Tmpl.Clifford (Tmpl.lit p : Tmpl n) := by
-  intro g hg
-  obtain ⟨i, -, rfl⟩ := List.mem_map.mp hg
-  exact True.intro
 
-theorem maskedT_clifford (c : Wire) (ws : List Wire) (ref : Nat → CBit n) :
-    Tmpl.Clifford (maskedT c ws ref) := by
-  induction ws generalizing ref with
-  | nil => intro g hg; simp [maskedT] at hg
-  | cons w ws ih =>
-    intro g hg
-    rw [maskedT, List.mem_cons] at hg
-    rcases hg with rfl | hg
-    · exact True.intro
-    · exact ih _ g hg
 
-theorem xorT_clifford (ws : List Wire) (ref : Nat → CBit n) : Tmpl.Clifford (xorT ws ref) := by
-  induction ws generalizing ref with
-  | nil => intro g hg; simp [xorT] at hg
-  | cons w ws ih =>
-    intro g hg
-    rw [xorT, List.mem_cons] at hg
-    rcases hg with rfl | hg
-    · exact True.intro
-    · exact ih _ g hg
 
-theorem Tmpl.clifford_single_X (r : CBit n) (v : Bool) (w : Wire) :
-    Tmpl.Clifford ([.gated r v (.X w)] : Tmpl n) := by
-  intro g hg
-  rw [List.mem_singleton] at hg
-  subst hg
-  exact True.intro
 
-theorem Tmpl.clifford_single_CX (r : CBit n) (v : Bool) (c w : Wire) :
-    Tmpl.Clifford ([.gated r v (.CX c w)] : Tmpl n) := by
-  intro g hg
-  rw [List.mem_singleton] at hg
-  subst hg
-  exact True.intro
 
-theorem bitTestT_clifford (w y t : Wire) (r : CBit n) : Tmpl.Clifford (bitTestT w y t r) := by
-  intro g hg
-  simp only [bitTestT, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> exact True.intro
 
-theorem zeroWithT_clifford (T : Wire → Tmpl n) (hT : ∀ w, Tmpl.Clifford (T w)) (c : Wire)
-    (bs : List ZeroBit) : Tmpl.Clifford (zeroWithT T c bs) := by
-  induction bs generalizing c with
-  | nil => exact hT c
-  | cons b bs ih =>
-    simp only [zeroWithT, Tmpl.clifford_append_iff, Tmpl.clifford_lit, ih, and_self]
 
-theorem pairEqualT_clifford (L : ControlledPointLayout) (t₁ t₂ : Wire) (fin : CBit n)
-    (xr : Nat → CBit n) (r₁ r₂ : CBit n) : Tmpl.Clifford (pairEqualT L t₁ t₂ fin xr r₁ r₂) := by
-  have hz := zeroWithT_clifford (pairTailT (yLow L) t₁ t₂ r₁ r₂)
-    (fun w => (Tmpl.clifford_append_iff _ _).mpr ⟨bitTestT_clifford _ _ _ _, bitTestT_clifford _ _ _ _⟩)
-    L.control (pairPorts L)
-  simp only [pairEqualT, pairXorT, Tmpl.clifford_append_iff, Tmpl.clifford_single_X, xorT_clifford,
-    hz, and_self]
 
-theorem shortEqualT_clifford (L : ControlledPointLayout) (c t : Wire) (fin : CBit n)
-    (xr : Nat → CBit n) (y0 : CBit n) : Tmpl.Clifford (shortEqualT L c t fin xr y0) := by
-  simp only [shortEqualT, shortXorT, Tmpl.clifford_append_iff, Tmpl.clifford_single_X,
-    xorT_clifford, Tmpl.clifford_lit, and_self]
 
-theorem constAddT_clifford (L : ControlledPointLayout) (r : List Wire) (ref : Nat → CBit n) :
-    Tmpl.Clifford (constAddT L r ref) := by
-  simp only [constAddT, Tmpl.clifford_append_iff, maskedT_clifford, Tmpl.clifford_lit, and_self]
 
-theorem maskedPointT_clifford (c : Wire) (r : PointReg) (fin : CBit n) (xr yr : Nat → CBit n) :
-    Tmpl.Clifford (maskedPointT c r fin xr yr) := by
-  simp only [maskedPointT, Tmpl.clifford_append_iff, Tmpl.clifford_single_CX, maskedT_clifford,
-    and_self]
 
-/-- Every gated instruction of the block template is an `X` or a `CX`. -/
-theorem finiteT_clifford (L : ControlledPointLayout) (row rowD : Fin n) :
-    Tmpl.Clifford (finiteT L row rowD) := by
-  simp only [finiteT, cornersT, genericT, recoveryT, Tmpl.clifford_append_iff, Tmpl.clifford_lit,
-    pairEqualT_clifford, shortEqualT_clifford, constAddT_clifford, maskedPointT_clifford, and_self]
 
-/-- With only `X`/`CX` gated, the Toffoli and measurement counts do not depend on the table. -/
-theorem Tmpl.counts_instantiate (read : CBit n → Bool) {t : Tmpl n} (h : Tmpl.Clifford t) :
-    toffoliCount (t.instantiate read) = toffoliCount (Tmpl.all t) ∧
-      measurementCount (t.instantiate read) = measurementCount (Tmpl.all t) := by
-  induction t with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons g t ih =>
-    have ht : Tmpl.Clifford t := fun g' hg' => h g' (List.mem_cons_of_mem _ hg')
-    have hg : g.CliffordGated := h g List.mem_cons_self
-    obtain ⟨i1, i2⟩ := ih ht
-    rw [Tmpl.instantiate_cons, toffoliCount_append, measurementCount_append, i1, i2]
-    simp only [Tmpl.all, List.map_cons]
-    cases g with
-    | lit i => cases i <;> simp [TInstr.instantiate, TInstr.instr, toffoliCount, measurementCount]
-    | gated r v i =>
-      cases i with
-      | X w =>
-        by_cases hr : read r = v <;>
-          simp [TInstr.instantiate, TInstr.instr, hr, toffoliCount, measurementCount]
-      | CX c w =>
-        by_cases hr : read r = v <;>
-          simp [TInstr.instantiate, TInstr.instr, hr, toffoliCount, measurementCount]
-      | CCX a b c => exact absurd hg (by simp [TInstr.CliffordGated])
-      | measureX w c₀ c₁ => exact absurd hg (by simp [TInstr.CliffordGated])
 
-/-- Wires of a sublist program are wires of the program. -/
-theorem wires_subset_of_sublist {p q : Program} (h : p.Sublist q) : wires p ⊆ wires q := by
-  induction h with
-  | slnil => exact Finset.Subset.refl _
-  | cons i _ ih => simp only [wires]; exact ih.trans Finset.subset_union_right
-  | cons₂ i _ ih => simp only [wires]; exact Finset.union_subset_union (Finset.Subset.refl _) ih
 
-/-- For every table reader, the instantiated template only touches wires of `Tmpl.all t`. -/
-theorem Tmpl.wires_instantiate (read : CBit n → Bool) (t : Tmpl n) :
-    wires (t.instantiate read) ⊆ wires (Tmpl.all t) :=
-  wires_subset_of_sublist (Tmpl.instantiate_sublist read t)
 
 end Clifford
 
@@ -25092,26 +14291,6 @@ section CountsAny
 open Challenge MappedCompressed Baselines CompressedPointDialog ControlledPointLayout
 variable {n : Nat}
 
-/-- For every table reader (any `Q`, including points the specification does not cover), the
-instantiated block has the same Toffoli and measurement counts: only `X`/`CX` are gated. -/
-theorem finiteT_counts_any (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (row rowD : Fin n) (hr : row ≠ rowD) (read : CBit n → Bool) :
-    toffoliCount ((finiteT L row rowD).instantiate read) = 2215341 ∧
-      measurementCount ((finiteT L row rowD).instantiate read) = 1555877 := by
-  have hcl := finiteT_clifford L row rowD
-  -- a reader for `row = G`, `rowD = G + G`
-  let P : Point := .some (ShorECDLP.Secp256k1.generator_nonsingular :
-    curve.toAffine.Nonsingular _ _)
-  let read₀ : CBit n → Bool := fun ref =>
-    (ShorECDLP.Challenge.fieldValue (toA (if ref.point = row then P else P + P)) ref.field).testBit
-      ref.bit.val
-  have h₀ : RowReads read₀ row P := fun f b => by simp [read₀]
-  have hD₀ : RowReads read₀ rowD (P + P) := fun f b => by simp [read₀, Ne.symm hr]
-  have hk : toA P = (1 : ℕ) • ShorECDLP.Secp256k1.G := by rw [one_nsmul]; rfl
-  obtain ⟨a1, a2⟩ := Tmpl.counts_instantiate read hcl
-  obtain ⟨b1, b2⟩ := Tmpl.counts_instantiate read₀ hcl
-  obtain ⟨c1, c2⟩ := finiteT_counts (read := read₀) L hw hn _ 1 hk h₀ hD₀
-  exact ⟨by rw [a1, ← b1, c1], by rw [a2, ← b2, c2]⟩
 
 end CountsAny
 
@@ -25125,37 +14304,8 @@ section Contract
 open Challenge Baselines Entrant
 variable {n : Nat} {read : CBit n → Bool} {row rowD : Fin n}
 
-theorem finiteT_encodes {cx cy : Fp} (hc : curve.toAffine.Nonsingular cx cy) (k : ℕ)
-    (hk : toA (.some hc) = k • ShorECDLP.Secp256k1.G)
-    (h : RowReads read row (.some hc)) (hD : RowReads read rowD (.some hc + .some hc))
-    (b : Bool) (R : Point) :
-    Triple (Challenge.encodes b R) ((finiteT layout row rowD).instantiate read)
-      (Challenge.encodes b (if b then R + .some hc else R)) := by
-  rw [finiteT_eq layout layout_widths hc k hk h hD]
-  exact fixed_correct _ b R _ (finiteS_full_spec layout layout_widths layout_nodup R hc b)
-    ((finiteS_support layout layout_widths layout_nodup _ cx cy).trans
-      (sites_used layout layout_widths))
 
-/-- The 514 I/O wires are sites of `sitesQ layout` (copied from B's `Entrant.Main`). -/
-theorem io_subset_sitesQ : ioWires ⊆ (sitesQ layout).toFinset := by
-  intro w hw
-  have h := io_partition w hw
-  simp only [sitesQ, CompressedPointSquare.residents, List.mem_toFinset, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false]
-  rcases h with hp | hc
-  · exact Or.inl (Or.inl (Or.inl hp))
-  · exact Or.inl (Or.inl (Or.inr hc))
 
-theorem finiteT_qubits_le {cx cy : Fp} (hc : curve.toAffine.Nonsingular cx cy) (k : ℕ)
-    (hk : toA (.some hc) = k • ShorECDLP.Secp256k1.G)
-    (h : RowReads read row (.some hc)) (hD : RowReads read rowD (.some hc + .some hc)) :
-    Challenge.qubits ((finiteT layout row rowD).instantiate read) ≤ 1898 := by
-  have hs := finiteT_supportQ layout layout_widths layout_nodup hc k hk h hD
-  have hu : ioWires ∪ wires ((finiteT layout row rowD).instantiate read) ⊆
-      (sitesQ layout).toFinset := Finset.union_subset io_subset_sitesQ hs
-  calc Challenge.qubits _ ≤ (sitesQ layout).toFinset.card := Finset.card_le_card hu
-    _ ≤ (sitesQ layout).length := List.toFinset_card_le _
-    _ = 1898 := sitesQ_length layout layout_widths
 
 end Contract
 
@@ -26069,26 +15219,18 @@ with the same group law.  The ECDSAAdd point register (finite tag on wire 1, `x`
 
 namespace ShorECDLP.Entrant.Bridge
 
-theorem point_type_eq : ECDSAAdd.Secp256k1.Point = ShorECDLP.Secp256k1.Point := rfl
 
 /-- View a challenge point as a vendored ECDSAAdd point (the identity map). -/
 def toB (P : ShorECDLP.Secp256k1.Point) : ECDSAAdd.Secp256k1.Point := P
 
 section
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 
 theorem toB_add (P Q : ShorECDLP.Secp256k1.Point) : toB (P + Q) = toB P + toB Q := rfl
 
-theorem toB_zero : toB 0 = 0 := rfl
 
 theorem toB_neg (P : ShorECDLP.Secp256k1.Point) : toB (-P) = -toB P := rfl
 
-theorem toB_nsmul (k : Nat) (P : ShorECDLP.Secp256k1.Point) : toB (k • P) = k • toB P := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [succ_nsmul, toB_add, ih, succ_nsmul]
 
-theorem toB_G : toB ShorECDLP.Secp256k1.G = ECDSAAdd.Secp256k1.G := rfl
 end
 
 /-! ## Registers -/
@@ -26486,39 +15628,11 @@ def tmplWires {n : Nat} (t : List (TInstr n)) : List Wire := t.flatMap fun i => 
 
 /-! ## Append and literal lemmas -/
 
-theorem tmplMeas_append {n : Nat} (a b : List (TInstr n)) :
-    tmplMeas (a ++ b) = tmplMeas a + tmplMeas b := by
-  induction a with
-  | nil => simp [tmplMeas]
-  | cons i a ih => simp only [List.cons_append, tmplMeas, ih, Nat.add_assoc]
 
-theorem tmplToffoli_append {n : Nat} (a b : List (TInstr n)) :
-    tmplToffoli (a ++ b) = tmplToffoli a + tmplToffoli b := by
-  simp [tmplToffoli]
 
-theorem tmplSlots_append {n : Nat} (a b : List (TInstr n)) :
-    tmplSlots (a ++ b) = tmplSlots a + tmplSlots b := by
-  simp [tmplSlots]
 
-theorem tmplWires_append {n : Nat} (a b : List (TInstr n)) :
-    tmplWires (a ++ b) = tmplWires a ++ tmplWires b := by
-  simp [tmplWires]
 
-theorem tmplMeas_lit {n : Nat} (p : ECDSAAdd.Program) :
-    tmplMeas (p.map (TInstr.lit (n := n))) = ECDSAAdd.measurementCount p := by
-  induction p with
-  | nil => rfl
-  | cons i p ih =>
-    cases i <;> simp only [List.map_cons, tmplMeas, TInstr.meas, ECDSAAdd.measurementCount, ih,
-      Nat.zero_add]
 
-theorem tmplToffoli_lit {n : Nat} (p : ECDSAAdd.Program) :
-    tmplToffoli (p.map (TInstr.lit (n := n))) = ECDSAAdd.toffoliCount p := by
-  induction p with
-  | nil => rfl
-  | cons i p ih =>
-    simp only [tmplToffoli, List.map_cons, List.map_map, List.sum_cons] at ih ⊢
-    cases i <;> simp only [TInstr.toffoli, ECDSAAdd.toffoliCount, ih, Nat.zero_add]
 
 theorem instB_lit {n : Nat} (read : ConstantBit n → Bool) (p : ECDSAAdd.Program) :
     instB read (p.map (TInstr.lit (n := n))) = p := by
@@ -26529,9 +15643,6 @@ theorem instB_lit {n : Nat} (read : ConstantBit n → Bool) (p : ECDSAAdd.Progra
     rw [ih]
     rfl
 
-theorem instB_append {n : Nat} (read : ConstantBit n → Bool) (a b : List (TInstr n)) :
-    instB read (a ++ b) = instB read a ++ instB read b := by
-  simp [instB]
 
 theorem static_lit {n : Nat} (p : ECDSAAdd.Program) : ∀ i ∈ p.map (TInstr.lit (n := n)), i.Static := by
   intro i hi
@@ -27236,7 +16347,6 @@ open Quantum Secp256k1 Challenge NaiveChallenge
 open ShorECDLP.Quantum.OrderFinding ShorECDLP.Quantum.PhaseEstimation
 noncomputable section
 
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 /-! ## Wire layout -/
 
@@ -27779,11 +16889,6 @@ theorem fieldLeaf_source {n : Nat} (read : ConstantBit n → Bool) (row : Fin n)
     (Gate.CX q) ∘ Prod.snd from rfl, ← List.map_map, filtered_zip_mask]
   rfl
 
-theorem fieldRefs_read {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (row : Fin n) (f : PointField) :
-    (fieldRefs row f).map (readConstant coeffs Q) =
-      constantBits 256 (fieldValue (constantPoint Q (coeffs row)) f) := by
-  simp only [fieldRefs, List.map_ofFn, constantBits_ofFn, Function.comp_def, readConstant]
 
 def fieldOps {n : Nat} (rows : Nat → Fin n) (f : PointField)
     (targets bits paths : List Wire) (q : Wire) : List (LookupOp n) :=
@@ -27807,12 +16912,6 @@ theorem fieldOps_measurements {n : Nat} (rows : Nat → Fin n) (f : PointField)
   have h := tableAddressTree_nodes bits 0 1
   omega
 
-theorem fieldProgram_run {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (targets bits paths : List Wire) (q start : Nat)
-    (history : Fin start → Bool) :
-    ((lookupProgram n (fieldOps rows f targets bits paths q) start).instantiate read history).run =
-      (tableLookupProgram (fieldMask read rows f targets) bits q paths).run := by
-  rw [lookupProgram_run, fieldOps_circuit]
 
 theorem fieldProgram_tCount {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
     (f : PointField) (targets bits paths : List Wire) (q start : Nat)
@@ -27823,54 +16922,8 @@ theorem fieldProgram_tCount {n : Nat} (read : ConstantBit n → Bool) (rows : Na
   rw [lookupProgram_tCount, fieldOps_circuit]
   exact tableLookupProgram_tCount _ _ _ _ hl hn
 
-theorem fieldProgram_coherent {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (targets bits paths : List Wire) (q start : Nat)
-    (history : Fin start → Bool) (hl : bits.length ≤ paths.length)
-    (hn : (q :: bits ++ paths).Nodup) (ht : targets.Nodup)
-    (hd : (q :: bits ++ paths).Disjoint targets) :
-    CoherentlyImplementsOn
-      ((lookupProgram n (fieldOps rows f targets bits paths q) start).instantiate read history)
-      (Finsupp.lmapDomain ℂ ℂ (tableLookupState (fieldMask read rows f targets) bits q))
-      (Clean paths) := by
-  unfold CoherentlyImplementsOn
-  rw [fieldProgram_run]
-  exact tableLookupProgram_coherent_state _ _ _ _ hl hn
-    (fun label => tableBitsMask_nodup _ _ ht)
-    (by intro label w hw hm; exact List.disjoint_left.mp hd hw (tableBitsMask_subset _ _ hm))
 
-theorem fieldProgram_wellFormed {n : Nat} (rows : Nat → Fin n)
-    (f : PointField) (targets bits paths : List Wire) (q start : Nat)
-    (hl : bits.length ≤ paths.length) (hn : (q :: bits ++ paths).Nodup)
-    (hd : (q :: bits ++ paths).Disjoint targets) :
-    (lookupProgram n (fieldOps rows f targets bits paths q) start).WellFormed := by
-  apply lookupProgram_wellFormed
-  apply unaryLookupOps_physical _ _ _ _ (tableAddressTree_layout _ _ _ _ _ hl hn)
-  intro label root hr g hg
-  obtain ⟨port, hp, rfl⟩ := List.mem_map.mp hg
-  have htarget : port.2 ∈ targets := (List.of_mem_zip hp).2
-  change root ≠ port.2
-  intro he
-  have hroot : root ∈ q :: bits ++ paths := by
-    rcases List.mem_cons.mp hr with rfl | h
-    · simp
-    · simp [h]
-  exact List.disjoint_left.mp hd hroot (by simpa [he] using htarget)
 
-theorem fieldProgram_perAddress {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (targets bits paths : List Wire) (q start address : Nat)
-    (history : Fin start → Bool) (hl : bits.length ≤ paths.length)
-    (hn : (q :: bits ++ paths).Nodup) (ht : targets.Nodup)
-    (hd : (q :: bits ++ paths).Disjoint targets) :
-    CoherentlyImplementsOn
-      ((lookupProgram n (fieldOps rows f targets bits paths q) start).instantiate read history)
-      (Finsupp.lmapDomain ℂ ℂ (fun s => tableXorState
-        (fieldMask read rows f targets address) (s q) s))
-      (fun s => Clean paths s ∧ tableAddressValue bits s = address) := by
-  obtain ⟨cs, hc, hm⟩ := fieldProgram_coherent read rows f targets bits paths q start history
-    hl hn ht hd
-  refine ⟨cs, hc.imp ?_, hm⟩
-  intro branch coefficient hb s hs
-  simpa [ket, tableLookupState, hs.2] using hb s hs.1
 
 /-! The bridge's record controls are local to the translated program. -/
 
@@ -27921,13 +16974,6 @@ theorem literal_meas {n : Nat} (p : ECDSAAdd.Program) :
   | cons i p ih => cases i <;> simp [literalT, Bridge.tmplMeas, Bridge.TInstr.meas,
       ECDSAAdd.measurementCount, literalT] at ih ⊢ <;> omega
 
-theorem literal_tCount (p : ECDSAAdd.Program) :
-    (literalSource p).tCount = 7 * ECDSAAdd.toffoliCount p := by
-  induction p with
-  | nil => rfl
-  | cons i p ih =>
-    cases i <;> simp only [literalSource, AdaptiveCircuit.tCount, Bridge.tCount_corrs, ih]
-    all_goals simp [tCount, tCost, ECDSAAdd.toffoliCount, Nat.mul_add]
 
 theorem recordGates_tCount {n k e : Nat} (r : Fin k) (v : Bool) (gs : Circuit)
     (next : Straight n k e) (read : ConstantBit n → Bool) (h : Fin k → Bool) :
@@ -27996,34 +17042,7 @@ def CoreValid (K : ModLayout) (p : Nat) (s : BasisState) : Prop :=
 def coreState (K : ModLayout) (p : Nat) (s : BasisState) : BasisState :=
   writeReg K.out ((regValue K.src s + regValue K.out s) % p) s
 
-theorem core_run (K : ModLayout) (n c p : Nat) (hw : K.Widths n) (hn : K.wires.Nodup)
-    (hnpos : 0 < n) (hpc : p + c = 2 ^ n) (hc : 0 < c) (hp : 0 < p)
-    (s : BasisState) (hs : CoreValid K p s) (m : List Bool) :
-    ECDSAAdd.run (K.program c p) m ⟨false, s⟩ = ⟨false, coreState K p s⟩ := by
-  have h := K.program_correct n c p hw hn hnpos hpc hc
-    (regValue K.src s) (regValue K.out s) hs.1 hs.2.1 ⟨false, s⟩ m
-    (Bridge.regValueB_eq _ _) (Bridge.regValueB_eq _ _)
-    (hs.2.2 _ (by simp)) (hs.2.2 _ (by simp))
-    (fun w h => hs.2.2 w (by simp [h])) (hs.2.2 _ (by simp))
-  rw [Bridge.regValueB_eq] at h
-  apply ECDSAAdd.State.extensionality
-  · exact h.1
-  funext w
-  change (ECDSAAdd.run (K.program c p) m ⟨false, s⟩).basis w = coreState K p s w
-  by_cases hwmem : w ∈ K.out
-  · apply Bridge.regValue_bits K.out _ _ _ w hwmem
-    rw [h.2.1, coreState, Bridge.regValue_writeReg]
-    · exact hn.of_append_left.of_append_left.of_append_right
-    · rw [hw.out]
-      exact (Nat.mod_lt _ hp).trans_le (by omega)
-  · rw [coreState, Bridge.writeReg_apply_not_mem _ _ _ hwmem]
-    exact h.2.2 w hwmem
 
-theorem core_coherent (K : ModLayout) (n c p : Nat) (hw : K.Widths n) (hn : K.wires.Nodup)
-    (hnpos : 0 < n) (hpc : p + c = 2 ^ n) (hc : 0 < c) (hp : 0 < p) :
-    CoherentlyImplementsOn (literalSource (K.program c p))
-      (Finsupp.lmapDomain ℂ ℂ (coreState K p)) (CoreValid K p) :=
-  literal_coherent _ _ _ (core_run K n c p hw hn hnpos hpc hc hp)
 
 def loadState {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
     (f : PointField) (K : ModLayout) (bits : List Wire) (q : Wire) : BasisState → BasisState :=
@@ -28041,37 +17060,6 @@ def windowState {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
   let load := loadState read rows f K bits q
   load (coreState K p (load s))
 
-theorem window_coherent {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (K : ModLayout) (width c p : Nat) (hw : K.Widths width)
-    (hk : K.wires.Nodup) (hwidth : 0 < width) (hpc : p + c = 2 ^ width)
-    (hc : 0 < c) (hp : 0 < p) (bits paths : List Wire) (q : Wire)
-    (hl : bits.length ≤ paths.length) (hn : (q :: bits ++ paths).Nodup)
-    (hd : (q :: bits ++ paths).Disjoint K.src)
-    (Valid : BasisState → Prop) (hpaths : ∀ s, Valid s → Clean paths s)
-    (hloaded : ∀ s, Valid s → CoreValid K p (loadState read rows f K bits q s))
-    (hafter : ∀ s, Valid s → Clean paths
-      (coreState K p (loadState read rows f K bits q s))) :
-    CoherentlyImplementsOn (windowSource read rows f K c p bits paths q)
-      (Finsupp.lmapDomain ℂ ℂ (windowState read rows f K p bits q)) Valid := by
-  have hsrc : K.src.Nodup := hk.of_append_left.of_append_left.of_append_left
-  have hquery := tableLookupProgram_coherent_state (fieldMask read rows f K.src) bits paths q
-    hl hn (fun label => tableBitsMask_nodup _ _ hsrc)
-    (by intro label w hw hm; exact List.disjoint_left.mp hd hw (tableBitsMask_subset _ _ hm))
-  have hfirst : CoherentlyImplementsOn
-      (tableLookupProgram (fieldMask read rows f K.src) bits q paths)
-      (Finsupp.lmapDomain ℂ ℂ (loadState read rows f K bits q)) Valid := by
-    obtain ⟨cs, ha, hm⟩ := hquery
-    exact ⟨cs, ha.imp (fun _ _ hb s hs => hb s (hpaths s hs)), hm⟩
-  have hcore := core_coherent K width c p hw hk hwidth hpc hc hp
-  have hboth := hfirst.seq hcore (by
-    intro s hs
-    simpa [ket] using supportedOn_ket (CoreValid K p) _ (hloaded s hs))
-  have hall := hboth.seq hquery (by
-    intro s hs
-    simpa [ket] using supportedOn_ket (Clean paths) _ (hafter s hs))
-  apply hall.congrIdeal
-  intro s _
-  simp [windowState, loadState, ket]
 
 def windowProgram {n : Nat} (rows : Nat → Fin n) (f : PointField) (K : ModLayout)
     (c p : Nat) (bits paths : List Wire) (q start : Nat) :
@@ -28085,33 +17073,7 @@ def windowProgram {n : Nat} (rows : Nat → Fin n) (f : PointField) (K : ModLayo
         (lookupProgram n query (start + lookupMeasurements query +
           Bridge.tmplMeas (literalT (n := n) (K.program c p)))))
 
-theorem windowProgram_wellFormed {n : Nat} (rows : Nat → Fin n) (f : PointField)
-    (K : ModLayout) (c p : Nat) (bits paths : List Wire) (q start : Nat)
-    (hl : bits.length ≤ paths.length) (hn : (q :: bits ++ paths).Nodup)
-    (hd : (q :: bits ++ paths).Disjoint K.src)
-    (hcore : ∀ i ∈ K.program c p, ECDSAAdd.Challenge.instructionValid i) :
-    (windowProgram rows f K c p bits paths q start).WellFormed := by
-  rw [windowProgram, castFinish_wellFormed]
-  apply straight_append_wellFormed
-  · apply straight_append_wellFormed
-    · exact fieldProgram_wellFormed rows f K.src bits paths q start hl hn hd
-    · apply Bridge.translate_wellFormed
-      intro i hi
-      obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hi
-      exact hcore j hj
-  · exact fieldProgram_wellFormed rows f K.src bits paths q _ hl hn hd
 
-theorem windowProgram_run {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (K : ModLayout) (c p : Nat) (bits paths : List Wire) (q start : Nat)
-    (history : Fin start → Bool) :
-    ((windowProgram rows f K c p bits paths q start).instantiate read history).run =
-      (windowSource read rows f K c p bits paths q).run := by
-  rw [windowProgram, castFinish_instantiate, append_run_fixed _ _ _ _ _
-    (fun h => fieldProgram_run read rows f K.src bits paths q _ h)]
-  rw [AdaptiveCircuit.run_seq, append_run_fixed _ _ _ _ _
-    (fun h => literal_run (K.program c p) _ read h), AdaptiveCircuit.run_seq,
-    fieldProgram_run]
-  simp only [windowSource, AdaptiveCircuit.run_seq]
 
 theorem windowProgram_tCount {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
     (f : PointField) (K : ModLayout) (width c p : Nat) (hw : K.Widths width)
@@ -28135,122 +17097,15 @@ theorem regValue_wireValues (ws : List Wire) (s : BasisState) :
   | nil => rfl
   | cons w ws ih => cases hs : s w <;> simp [regValue, wireValues, boolWordToNat, hs, ih]
 
-theorem fieldMask_read {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (targets : List Wire) (ht : targets.length = 256)
-    (label : Nat) :
-    fieldMask (readConstant coeffs Q) rows f targets label =
-      tableWordMask targets (fieldValue (constantPoint Q (coeffs (rows label))) f) := by
-  rw [fieldMask, fieldRefs_read, tableWordMask, ht]
 
-theorem loadState_frame {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (K : ModLayout) (bits : List Wire) (q : Wire)
-    (s : BasisState) (w : Wire) (hw : w ∉ K.src) :
-    loadState read rows f K bits q s w = s w :=
-  tableXorState_outside _ _ _ _ (fun hm => hw (tableBitsMask_subset _ _ hm))
 
-theorem loadState_source {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hsrc : K.src.Nodup) (bits : List Wire) (q : Wire) (s : BasisState)
-    (hs : Clean K.src s)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p) :
-    regValue K.src (loadState (readConstant coeffs Q) rows f K bits q s) =
-      if s q then fieldValue (constantPoint Q (coeffs (rows (tableAddressValue bits s)))) f else 0 := by
-  unfold loadState tableLookupState
-  rw [fieldMask_read coeffs Q rows f K.src hw.src]
-  cases hq : s q
-  · simp only [tableXorState_false, if_false]
-    exact (Bridge.regValueB_eq K.src s).symm.trans ((ECDSAAdd.Arithmetic.regValue_zero K.src s).mpr hs)
-  · have hbound : fieldValue (constantPoint Q (coeffs (rows (tableAddressValue bits s)))) f <
-        2 ^ K.src.length := by
-      rw [hw.src]
-      exact (hv _).trans (by norm_num [ECDSAAdd.p])
-    rw [regValue_wireValues, tableWordMask_read K.src _ s hsrc hs, Nat.mod_eq_of_lt hbound]
-    simp
 
 def WindowValid (K : ModLayout) (paths : List Wire) (p : Nat) (s : BasisState) : Prop :=
   Clean paths s ∧ Clean (K.src ++ K.carry ++ [K.high, K.cin, K.flag]) s ∧ regValue K.out s < p
 
-theorem loadState_valid {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hk : K.wires.Nodup) (bits paths : List Wire) (q : Wire)
-    (s : BasisState) (hs : WindowValid K paths ECDSAAdd.p s)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p) :
-    CoreValid K ECDSAAdd.p (loadState (readConstant coeffs Q) rows f K bits q s) := by
-  have hsrc : K.src.Nodup := hk.of_append_left.of_append_left.of_append_left
-  have hdis : K.src.Disjoint (K.out ++ K.carry ++ [K.high, K.cin, K.flag]) :=
-    List.disjoint_of_nodup_append (by simpa only [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires,
-      List.append_assoc] using hk)
-  have hclean : Clean K.src s := fun w hw => hs.2.1 w (by simp [hw])
-  refine ⟨?_, ?_, ?_⟩
-  · rw [loadState_source coeffs Q rows f K hw hsrc bits q s hclean hv]
-    split
-    · exact hv _
-    · norm_num [ECDSAAdd.p]
-  · have he : regValue K.out (loadState (readConstant coeffs Q) rows f K bits q s) =
-        regValue K.out s := Bridge.regValue_congr _ _ _ (by
-      intro w hw
-      exact loadState_frame _ _ _ _ _ _ _ _ (List.disjoint_right.mp hdis (by simp [hw])))
-    rw [he]
-    exact hs.2.2
-  · intro w hw
-    rw [loadState_frame _ _ _ _ _ _ _ _ (List.disjoint_right.mp hdis (by
-      simpa only [List.mem_append, or_assoc] using Or.inr hw))]
-    exact hs.2.1 w (by simp only [List.mem_append] at hw ⊢; tauto)
 
-theorem window_loaded_paths {n : Nat} (read : ConstantBit n → Bool) (rows : Nat → Fin n)
-    (f : PointField) (K : ModLayout) (p : Nat) (bits paths : List Wire) (q : Wire)
-    (hd : paths.Disjoint K.wires) (s : BasisState) (hs : Clean paths s) :
-    Clean paths (coreState K p (loadState read rows f K bits q s)) := by
-  intro w hw
-  have hnot : w ∉ K.wires := List.disjoint_left.mp hd hw
-  have hsrc : w ∉ K.src := by intro h; exact hnot (by
-    simp [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires, h])
-  have hout : w ∉ K.out := by intro h; exact hnot (by
-    simp [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires, h])
-  rw [coreState, Bridge.writeReg_apply_not_mem _ _ _ hout, loadState_frame _ _ _ _ _ _ _ _ hsrc]
-  exact hs w hw
 
-theorem secp_window_coherent {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hk : K.wires.Nodup) (bits paths : List Wire) (q : Wire)
-    (hl : bits.length ≤ paths.length) (hn : (q :: bits ++ paths).Nodup)
-    (hd : (q :: bits ++ paths).Disjoint K.wires)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p) :
-    CoherentlyImplementsOn
-      (windowSource (readConstant coeffs Q) rows f K ECDSAAdd.Arithmetic.SquareReduction.c
-        ECDSAAdd.p bits paths q)
-      (Finsupp.lmapDomain ℂ ℂ (windowState (readConstant coeffs Q) rows f K
-        ECDSAAdd.p bits q))
-      (WindowValid K paths ECDSAAdd.p) := by
-  apply window_coherent _ _ _ _ 256 _ _ hw hk (by decide)
-    (by norm_num [ECDSAAdd.p, ECDSAAdd.Arithmetic.SquareReduction.c])
-    (by norm_num [ECDSAAdd.Arithmetic.SquareReduction.c])
-    (by norm_num [ECDSAAdd.p]) bits paths q hl hn
-  · apply List.disjoint_left.mpr
-    intro w hw hm
-    exact List.disjoint_left.mp hd hw (by
-      simp [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires, hm])
-  · exact fun _ hs => hs.1
-  · exact fun s hs => loadState_valid coeffs Q rows f K hw hk bits paths q s hs hv
-  · intro s hs
-    apply window_loaded_paths _ _ _ _ _ _ _ _ _ s hs.1
-    exact List.disjoint_left.mpr (by intro w hw; exact List.disjoint_left.mp hd (by simp [hw]))
 
-theorem windowProgram_coherent {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hk : K.wires.Nodup) (bits paths : List Wire) (q start : Nat) (history : Fin start → Bool)
-    (hl : bits.length ≤ paths.length) (hn : (q :: bits ++ paths).Nodup)
-    (hd : (q :: bits ++ paths).Disjoint K.wires)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p) :
-    CoherentlyImplementsOn
-      ((windowProgram rows f K ECDSAAdd.Arithmetic.SquareReduction.c ECDSAAdd.p
-        bits paths q start).instantiate (readConstant coeffs Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (windowState (readConstant coeffs Q) rows f K
-        ECDSAAdd.p bits q))
-      (WindowValid K paths ECDSAAdd.p) := by
-  unfold CoherentlyImplementsOn
-  rw [windowProgram_run]
-  exact secp_window_coherent coeffs Q rows f K hw hk bits paths q hl hn hd hv
 
 theorem windowProgram_15_counts {n : Nat} (read : ConstantBit n → Bool)
     (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
@@ -28282,93 +17137,7 @@ theorem tableAddressValue_congr (bits : List Wire) (s t : BasisState)
 def addState (K : ModLayout) (p value : Nat) (q : Wire) (s : BasisState) : BasisState :=
   writeReg K.out ((regValue K.out s + if s q then value else 0) % p) s
 
-theorem windowState_eq_addState {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hk : K.wires.Nodup) (bits paths : List Wire) (q : Wire)
-    (hd : (q :: bits ++ paths).Disjoint K.wires)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p)
-    (s : BasisState) (hs : WindowValid K paths ECDSAAdd.p s) :
-    windowState (readConstant coeffs Q) rows f K ECDSAAdd.p bits q s =
-      addState K ECDSAAdd.p
-        (fieldValue (constantPoint Q (coeffs (rows (tableAddressValue bits s)))) f) q s := by
-  let read := readConstant coeffs Q
-  let load := loadState read rows f K bits q
-  let u := load s
-  let v := coreState K ECDSAAdd.p u
-  let value := fieldValue (constantPoint Q (coeffs (rows (tableAddressValue bits s)))) f
-  have houtsrc : K.out.Disjoint K.src :=
-    (List.disjoint_of_nodup_append hk.of_append_left.of_append_left).symm
-  have hnot (w : Wire) (hw : w ∈ q :: bits ++ paths) : w ∉ K.src ∧ w ∉ K.out := by
-    have h := List.disjoint_left.mp hd hw
-    constructor <;> intro hm <;> exact h (by
-      simp [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires, hm])
-  have hvframe (w : Wire) (hw : w ∉ K.out) : v w = u w :=
-    Bridge.writeReg_apply_not_mem _ _ _ hw
-  have haddress : tableAddressValue bits v = tableAddressValue bits s := by
-    apply tableAddressValue_congr
-    intro w hw
-    rw [hvframe w (hnot w (by simp [hw])).2]
-    exact loadState_frame _ _ _ _ _ _ _ _ (hnot w (by simp [hw])).1
-  have hcontrol : v q = s q := by
-    rw [hvframe q (hnot q (by simp)).2]
-    exact loadState_frame _ _ _ _ _ _ _ _ (hnot q (by simp)).1
-  have hsource : regValue K.src u = if s q then value else 0 :=
-    loadState_source coeffs Q rows f K hw hk.of_append_left.of_append_left.of_append_left
-      bits q s (by intro w hw; exact hs.2.1 w (by simp [hw])) hv
-  have hout : regValue K.out u = regValue K.out s := Bridge.regValue_congr _ _ _ (by
-    intro w hw
-    exact loadState_frame _ _ _ _ _ _ _ _ (List.disjoint_left.mp houtsrc hw))
-  have hnumber : (regValue K.src u + regValue K.out u) % ECDSAAdd.p =
-      (regValue K.out s + if s q then value else 0) % ECDSAAdd.p := by
-    rw [hsource, hout, Nat.add_comm]
-  have hloadv : load v = tableXorState
-      (fieldMask read rows f K.src (tableAddressValue bits s)) (s q) v := by
-    change tableXorState _ (v q) v = _
-    rw [haddress, hcontrol]
-  have hloadout : regValue K.out (load v) = regValue K.out v := Bridge.regValue_congr _ _ _ (by
-    intro w hw
-    exact loadState_frame _ _ _ _ _ _ _ _ (List.disjoint_left.mp houtsrc hw))
-  have houtnd : K.out.Nodup := hk.of_append_left.of_append_left.of_append_right
-  have hbound : (regValue K.out s + if s q then value else 0) % ECDSAAdd.p <
-      2 ^ K.out.length := by
-    rw [hw.out]
-    exact (Nat.mod_lt _ (by norm_num [ECDSAAdd.p])).trans
-      (by norm_num [ECDSAAdd.p])
-  funext w
-  by_cases hm : w ∈ K.out
-  · apply Bridge.regValue_bits K.out _ _ _ w hm
-    change regValue K.out (load v) = regValue K.out (addState K _ value q s)
-    rw [hloadout]
-    change regValue K.out (writeReg K.out _ u) = _
-    rw [hnumber, Bridge.regValue_writeReg _ houtnd _ _ hbound,
-      addState, Bridge.regValue_writeReg _ houtnd _ _ hbound]
-  · change load v w = addState K _ value q s w
-    rw [addState, Bridge.writeReg_apply_not_mem _ _ _ hm, hloadv]
-    change (v w ^^ _) = s w
-    rw [hvframe w hm]
-    change ((s w ^^ _) ^^ _) = s w
-    simp only [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
 
-theorem windowProgram_perAddress {n : Nat} (coeffs : Fin n → PointCoeff) (Q : Secp256k1.Point)
-    (rows : Nat → Fin n) (f : PointField) (K : ModLayout) (hw : K.Widths 256)
-    (hk : K.wires.Nodup) (bits paths : List Wire) (q start address : Nat)
-    (history : Fin start → Bool) (hl : bits.length ≤ paths.length)
-    (hn : (q :: bits ++ paths).Nodup) (hd : (q :: bits ++ paths).Disjoint K.wires)
-    (hv : ∀ label, fieldValue (constantPoint Q (coeffs (rows label))) f < ECDSAAdd.p) :
-    CoherentlyImplementsOn
-      ((windowProgram rows f K ECDSAAdd.Arithmetic.SquareReduction.c ECDSAAdd.p
-        bits paths q start).instantiate (readConstant coeffs Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (addState K ECDSAAdd.p
-        (fieldValue (constantPoint Q (coeffs (rows address))) f) q))
-      (fun s => WindowValid K paths ECDSAAdd.p s ∧
-        tableAddressValue bits s = address) := by
-  obtain ⟨cs, ha, hm⟩ := windowProgram_coherent coeffs Q rows f K hw hk bits paths q start
-    history hl hn hd hv
-  refine ⟨cs, ha.imp ?_, hm⟩
-  intro branch coefficient hb s hs
-  have he := windowState_eq_addState coeffs Q rows f K hw hk bits paths q hd hv s hs.1
-  rw [hs.2] at he
-  simpa only [Finsupp.lmapDomain_apply, ket, Finsupp.mapDomain_single, he] using hb s hs.1
 
 /-! Concrete 15-bit experiment on the exact recovery-constant layout. -/
 
@@ -28380,35 +17149,15 @@ def probeBits : List Wire := List.range' 10000 15
 def probePaths : List Wire := List.range' 10015 15
 def probeRows (label : Nat) : Fin 32768 := ⟨label % 32768, Nat.mod_lt _ (by decide)⟩
 
-set_option maxRecDepth 5000 in
-theorem probe_layout_eq : probeLayout =
-    {src := List.range' 4115 256, out := (List.range 256).map (· + 2),
-     carry := List.range' 4371 256, high := 4627, cin := 4628, flag := 4629} := by rfl
 
 
 theorem probe_widths : probeLayout.Widths 256 :=
   ECDSAAdd.Baselines.layout.recoveryConstant_widths ECDSAAdd.Baselines.layout_widths _
     ECDSAAdd.Baselines.layout_widths.inputX
 
-theorem probe_nodup : probeLayout.wires.Nodup :=
-  (ECDSAAdd.Baselines.layout.recoveryConstant_nodup ECDSAAdd.Baselines.layout_widths
-    ECDSAAdd.Baselines.layout_nodup _ (Or.inl rfl)).of_cons
 
 theorem probe_bank_nodup : (probeControl :: probeBits ++ probePaths).Nodup := by decide +kernel
 
-theorem probe_disjoint : (probeControl :: probeBits ++ probePaths).Disjoint probeLayout.wires := by
-  apply List.disjoint_left.mpr
-  intro w hw hm
-  simp only [List.mem_cons, probeBits, probePaths, List.mem_append, List.mem_range'_1] at hw
-  change (w = 4113 ∨ (10000 ≤ w ∧ w < 10000 + 15)) ∨
-    (10015 ≤ w ∧ w < 10015 + 15) at hw
-  rw [probe_layout_eq] at hm
-  simp only [ECDSAAdd.Arithmetic.MeasuredCanonicalModLayout.wires,
-    List.mem_append, List.mem_range'_1, List.mem_map, List.mem_range, List.mem_cons,
-    List.not_mem_nil, or_false, or_assoc] at hm
-  rcases hw with (hw | hw) | hw <;>
-    rcases hm with h | ⟨i, hi, he⟩ | h | h | h | h <;>
-    dsimp only [Wire] at * <;> omega
 
 
 theorem probe_record_count :
@@ -28435,62 +17184,12 @@ def instructionOK : ECDSAAdd.Instr → Bool
   | .CCX a b t => a != b && a != t && b != t
   | .measureX _ c0 c1 => c0.all correctionOK && c1.all correctionOK
 
-theorem correctionOK_iff (c : ECDSAAdd.Correction) :
-    correctionOK c = true ↔ ECDSAAdd.Challenge.correctionValid c := by
-  cases c <;> simp [correctionOK, ECDSAAdd.Challenge.correctionValid]
-
-theorem instructionOK_iff (i : ECDSAAdd.Instr) :
-    instructionOK i = true ↔ ECDSAAdd.Challenge.instructionValid i := by
-  cases i <;> simp [instructionOK, ECDSAAdd.Challenge.instructionValid,
-    List.all_eq_true, correctionOK_iff, and_assoc]
 
 
-theorem probeProgram_tCount (start : Nat) (read : ConstantBit 32768 → Bool)
-    (history : Fin start → Bool) :
-    ((probeProgram start).instantiate read history).tCount = 465899 := by
-  rw [probeProgram, castFinish_instantiate]
-  exact (windowProgram_15_counts read probeRows .negX probeLayout probe_widths
-    probeBits probePaths probeControl start history rfl (by decide) probe_bank_nodup).1
 
-theorem probeProgram_records (start : Nat) (read : ConstantBit 32768 → Bool)
-    (history : Fin start → Bool) (branch : InstrumentBranch)
-    (hb : branch ∈ ((probeProgram start).instantiate read history).run) :
-    branch.history.length = 66557 := by
-  have h := straight_history_length (probeProgram start) read history branch hb
-  simpa using h
 
-theorem probeProgram_perAddress (coeffs : Fin 32768 → PointCoeff) (Q : Secp256k1.Point)
-    (start address : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((probeProgram start).instantiate (readConstant coeffs Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (addState probeLayout ECDSAAdd.p
-        (fieldValue (constantPoint Q (coeffs (probeRows address))) .negX) probeControl))
-      (fun s => WindowValid probeLayout probePaths ECDSAAdd.p s ∧
-        tableAddressValue probeBits s = address) := by
-  unfold CoherentlyImplementsOn
-  rw [probeProgram, castFinish_instantiate]
-  exact windowProgram_perAddress coeffs Q probeRows .negX probeLayout probe_widths probe_nodup
-    probeBits probePaths probeControl start address history (by decide) probe_bank_nodup
-    probe_disjoint (fun _ => (-(pointCoordinates _).2.1).isLt)
 
-theorem probeProgram_allAddresses (coeffs : Fin 32768 → PointCoeff) (Q : Secp256k1.Point)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((probeProgram start).instantiate (readConstant coeffs Q) history)
-      (Finsupp.lmapDomain ℂ ℂ (fun s => addState probeLayout ECDSAAdd.p
-        (fieldValue (constantPoint Q (coeffs (probeRows (tableAddressValue probeBits s)))) .negX)
-        probeControl s))
-      (WindowValid probeLayout probePaths ECDSAAdd.p) := by
-  have hv : ∀ label, fieldValue (constantPoint Q (coeffs (probeRows label))) .negX <
-      ECDSAAdd.p := fun _ => (-(pointCoordinates _).2.1).isLt
-  have h := windowProgram_coherent coeffs Q probeRows .negX probeLayout probe_widths probe_nodup
-    probeBits probePaths probeControl start history (by decide) probe_bank_nodup probe_disjoint hv
-  unfold CoherentlyImplementsOn at h ⊢
-  rw [probeProgram, castFinish_instantiate]
-  obtain ⟨cs, ha, hm⟩ := h
-  refine ⟨cs, ha.imp ?_, hm⟩
-  intro branch coefficient hb s hs
-  have he := windowState_eq_addState coeffs Q probeRows .negX probeLayout probe_widths probe_nodup
-    probeBits probePaths probeControl probe_disjoint hv s hs
-  simpa only [Finsupp.lmapDomain_apply, ket, Finsupp.mapDomain_single, he] using hb s hs
+
 
 end
 end ShorECDLP.Entrant.WEX
@@ -28567,36 +17266,7 @@ theorem portProgram_tCount {n : Nat} (read : ConstantBit n → Bool)
   rw [lookupProgram_tCount, portOps_circuit]
   exact tableLookupProgram_tCount _ _ _ _ hl hn
 
-theorem portProgram_coherent {n : Nat} (read : ConstantBit n → Bool)
-    (ports : List (LookupPort n)) (bits paths : List Wire) (root start : Nat)
-    (history : Fin start → Bool) (hl : bits.length ≤ paths.length)
-    (hn : (root :: bits ++ paths).Nodup) (ht : (portTargets ports).Nodup)
-    (hd : (root :: bits ++ paths).Disjoint (portTargets ports)) :
-    CoherentlyImplementsOn
-      ((lookupProgram n (portOps ports bits paths root) start).instantiate read history)
-      (Finsupp.lmapDomain ℂ ℂ (tableLookupState (portMask read ports) bits root))
-      (Clean paths) := by
-  unfold CoherentlyImplementsOn
-  rw [portProgram_run]
-  exact tableLookupProgram_coherent_state _ _ _ _ hl hn
-    (fun address => tableBitsMask_nodup _ _ ht)
-    (by intro address w hw hm
-        exact List.disjoint_left.mp hd hw (tableBitsMask_subset _ _ hm))
 
-theorem portProgram_perAddress {n : Nat} (read : ConstantBit n → Bool)
-    (ports : List (LookupPort n)) (bits paths : List Wire) (root start address : Nat)
-    (history : Fin start → Bool) (hl : bits.length ≤ paths.length)
-    (hn : (root :: bits ++ paths).Nodup) (ht : (portTargets ports).Nodup)
-    (hd : (root :: bits ++ paths).Disjoint (portTargets ports)) :
-    CoherentlyImplementsOn
-      ((lookupProgram n (portOps ports bits paths root) start).instantiate read history)
-      (Finsupp.lmapDomain ℂ ℂ (fun s => tableXorState
-        (portMask read ports address) (s root) s))
-      (fun s => Clean paths s ∧ tableAddressValue bits s = address) := by
-  obtain ⟨cs, hc, hm⟩ := portProgram_coherent read ports bits paths root start history hl hn ht hd
-  refine ⟨cs, hc.imp ?_, hm⟩
-  intro branch coefficient hb s hs
-  simpa [ket, tableLookupState, hs.2] using hb s hs.1
 
 def wordPorts {n : Nat} (rows : Nat → Fin n) (f : PointField)
     (targets : List Wire) (value : Bool := true) : List (LookupPort n) :=
@@ -29305,9 +17975,6 @@ theorem traversals_zeroWith {n : Nat} (tail : Wire → WCode n) (k : Nat)
 @[simp] theorem traversals_corners {n : Nat} (L : ControlledPointLayout)
     (rows doubles : Nat → Fin n) : traversals (wCorners L rows doubles) = 6 := by simp [wCorners]
 
-/-- Literal finite-addend replacement needs exactly 32 physical traversals. -/
-theorem traversals_finite {n : Nat} (L : ControlledPointLayout) (rows doubles : Nat → Fin n) :
-    traversals (wFinite L rows doubles) = 32 := by simp [wFinite]
 
 end
 end ShorECDLP.Entrant.WEX
@@ -29458,33 +18125,7 @@ theorem specialize_counts {n : Nat} (read : ConstantBit n → Bool) (code : WCod
       have h := portTemplate_counts read c p address
       simpa [WInstr.specialize, h.1, h.2, literalToffolis, literalRecords] using ih
 
-theorem finite_literal_counts {n : Nat} (L : ControlledPointLayout) (hw : L.Widths)
-    (hn : L.wires.Nodup) (rows doubles : Nat → Fin n) (address : Nat)
-    (hd : rows address ≠ doubles address) :
-    literalToffolis (wFinite L rows doubles) = 2215341 ∧
-      literalRecords (wFinite L rows doubles) = 1555877 := by
-  let read : ConstantBit n → Bool := fun _ => false
-  have counts := ECDSAAdd.ShorPort.finiteT_counts_any L hw hn
-    (rows address) (doubles address) hd read
-  have literals := specialize_counts read (wFinite L rows doubles) address
-  rw [specialize_finite] at literals
-  exact ⟨literals.1.symm.trans counts.1, literals.2.symm.trans counts.2⟩
 
-/-- Exact literal-replacement counts, uniform over every reader and incoming history. -/
-theorem finite_compile_counts {n : Nat} (L : ControlledPointLayout) (hw : L.Widths)
-    (hn : L.wires.Nodup) (rows doubles : Nat → Fin n) (address : Nat)
-    (hd : rows address ≠ doubles address) (bits paths : List Wire) (root : Wire)
-    (hl : LookupLayouts bits paths root (wFinite L rows doubles)) (hbits : bits.length = 15)
-    (read : ConstantBit n → Bool) (start : Nat) (history : Fin start → Bool) :
-    codeRecords bits paths root (wFinite L rows doubles) = 2604421 ∧
-      ((compile bits paths root (wFinite L rows doubles) start).instantiate read history).tCount =
-        22847195 := by
-  obtain ⟨ht, hm⟩ := finite_literal_counts L hw hn rows doubles address hd
-  constructor
-  · rw [codeRecords_eq _ _ _ _ hl, hm, traversals_finite, hbits]
-    norm_num
-  · rw [compile_tCount _ _ _ _ _ hl, ht, traversals_finite, hbits]
-    norm_num
 
 end
 end ShorECDLP.Entrant.WEX
@@ -29868,28 +18509,6 @@ open Quantum Challenge Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 3000000
 
-/-- Once every specialized arithmetic record has the same result, the emitted window
-has one coefficient list for all addresses, all clean-path states and every history. -/
-theorem compile_specialization_coherent {n : Nat} (read : ConstantBit n → Bool)
-    (bits paths : List Wire) (root : Wire) (code : WCode n)
-    (hl : bits.length ≤ paths.length) (hp : ∀ i ∈ code, Placed bits paths root i)
-    (Valid : BasisState → Prop) (result : BasisState → BasisState)
-    (hrun : ∀ s, Valid s → ∀ m,
-      ECDSAAdd.run ((specialize code (tableAddressValue bits s)).instantiate read) m ⟨false, s⟩ =
-        ⟨false, result s⟩)
-    (start : Nat) (history : Fin start → Bool) :
-    CoherentlyImplementsOn ((compile bits paths root code start).instantiate read history)
-      (Finsupp.lmapDomain ℂ ℂ result)
-      (fun s => Clean paths s ∧ s root = true ∧ Valid s) := by
-  obtain ⟨cs, aligned, mass⟩ := source_simulation read bits paths root hl code hp
-  refine ⟨cs, ?_, mass⟩
-  rw [compile_run]
-  apply aligned.imp
-  intro b c hb s hs
-  obtain ⟨m, _, h⟩ := hb
-  have hresult := h (tableAddressValue bits s) ⟨false, s⟩ ⟨hs.1, rfl, hs.2.1⟩
-  rw [Bridge.signedKet_false, hrun s hs.2.2 m, Bridge.signedKet_false] at hresult
-  simpa [ket] using hresult
 
 end
 end ShorECDLP.Entrant.WEX
@@ -30083,28 +18702,6 @@ theorem geometry_zeroWith {n : Nat} (bits paths : List Wire) (root : Wire)
   | nil => exact h c
   | cons b bs ih => simp [wZeroWith, ih]
 
-/-- The original finite-addend support theorem controls every literal segment. -/
-theorem native_literal_support (rows doubles : Nat → Fin 32768)
-    (hd : rows 0 ≠ doubles 0) (p : ECDSAAdd.Program)
-    (hp : WInstr.literal p ∈ wFinite ECDSAAdd.Baselines.layout rows doubles) :
-    ECDSAAdd.wires p ⊆ (ECDSAAdd.Entrant.sitesQ ECDSAAdd.Baselines.layout).toFinset := by
-  let C : ECDSAAdd.Secp256k1.Point := .some
-    (Secp256k1.generator_nonsingular : ECDSAAdd.Secp256k1.curve.toAffine.Nonsingular _ _)
-  let read : ConstantBit 32768 → Bool := fun ref =>
-    (fieldValue (ECDSAAdd.ShorPort.toA (if ref.point = rows 0 then C else C+C)) ref.field).testBit
-      ref.bit.val
-  have hrow : ECDSAAdd.ShorPort.RowReads read (rows 0) C := by
-    intro f b
-    simp [read]
-  have hdbl : ECDSAAdd.ShorPort.RowReads read (doubles 0) (C+C) := by
-    intro f b
-    simp [read, Ne.symm hd]
-  have hk : ECDSAAdd.ShorPort.toA C = (1 : Nat) • Secp256k1.G := by rw [one_nsmul]; rfl
-  have hsupp := ECDSAAdd.ShorPort.finiteT_supportQ ECDSAAdd.Baselines.layout
-    ECDSAAdd.Baselines.layout_widths ECDSAAdd.Baselines.layout_nodup
-    (Secp256k1.generator_nonsingular : ECDSAAdd.Secp256k1.curve.toAffine.Nonsingular _ _) 1 hk hrow hdbl
-  rw [← specialize_finite ECDSAAdd.Baselines.layout rows doubles 0] at hsupp
-  exact (literal_wires_subset read _ 0 p hp).trans hsupp
 
 end
 end ShorECDLP.Entrant.WEX
@@ -30193,20 +18790,7 @@ theorem literalToffolis_normalize {n : Nat} (code : WCode n) :
     simp only [normalizeW] at ih
     cases i <;> simp [normalizeW, normalizeWInstr, traversals, ih]
 
-theorem placed_normalize {n : Nat} (bits paths : List Wire) (root : Wire) (code : WCode n)
-    (hp : ∀ i ∈ code, Placed bits paths root i) :
-    ∀ i ∈ normalizeW code, Placed bits paths root i := by
-  intro i hi
-  obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hi
-  have h := hp j hj
-  cases j with
-  | literal p => simpa [normalizeWInstr, Placed, ECDSAAdd.Baselines.normalize_wires] using h
-  | lookup c p => exact h
 
-theorem layouts_of_placed {n : Nat} (bits paths : List Wire) (root : Wire) (code : WCode n)
-    (hl : bits.length ≤ paths.length) (hp : ∀ i ∈ code, Placed bits paths root i) :
-    LookupLayouts bits paths root code :=
-  ⟨hl, fun c p hm => (hp (.lookup c p) hm).1⟩
 
 theorem portProgram_wellFormed {n : Nat} (ports : List (LookupPort n))
     (bits paths : List Wire) (q start : Nat) (hl : bits.length ≤ paths.length)
@@ -30262,27 +18846,7 @@ open Quantum Challenge Paper2607_13816 Paper2607_13816.ChallengeMigration
 open Secp256k1
 noncomputable section
 set_option maxHeartbeats 3000000
-local instance : Fact (Nat.Prime p) := ⟨Secp256k1.p_prime⟩
 
-/-- The finite-addend specification in the bridge's full-state form, at any table size. -/
-theorem finite_BSpec {n : Nat} {read : ConstantBit n → Bool} {row rowD : Fin n}
-    {cx cy : ECDSAAdd.Fp} (hc : ECDSAAdd.Secp256k1.curve.toAffine.Nonsingular cx cy) (k : Nat)
-    (hk : ECDSAAdd.ShorPort.toA (.some hc) = k • G)
-    (h : ECDSAAdd.ShorPort.RowReads read row (.some hc))
-    (hD : ECDSAAdd.ShorPort.RowReads read rowD (.some hc + .some hc)) :
-    Bridge.BSpec ((ECDSAAdd.ShorPort.finiteT ECDSAAdd.Baselines.layout row rowD).instantiate read)
-      (ECDSAAdd.ShorPort.toA (.some hc)) ECDSAAdd.Baselines.layout.work := by
-  intro b R
-  have spec := ECDSAAdd.ShorPort.finiteT_spec ECDSAAdd.Baselines.layout
-    ECDSAAdd.Baselines.layout_widths ECDSAAdd.Baselines.layout_nodup hc k hk h hD (Bridge.toB R) b
-  refine ECDSAAdd.Triple.conseq ?_ spec ?_
-  · intro s hs
-    obtain ⟨hb, hR, hw⟩ := hs
-    exact ⟨⟨hb, hR⟩, (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr hw⟩
-  · intro s hs
-    obtain ⟨⟨hb, hR⟩, hw⟩ := hs
-    refine ⟨hb, ?_, (ECDSAAdd.Arithmetic.regValue_zero _ _).mp hw⟩
-    cases b <;> simpa [Secp256k1.controlledPointResult, Bridge.toB_add] using hR
 
 end
 end ShorECDLP.Entrant.WEX
@@ -30293,7 +18857,6 @@ open ECDSAAdd.ShorPort (Tmpl finiteT maskedT xorT maskedPointT pairXorT shortXor
   pairTailT zeroWithT pairEqualT shortEqualT constAddT recoveryT genericT cornersT)
 noncomputable section
 
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 /-! ## Port templates as bridge templates -/
 
@@ -31001,39 +19564,7 @@ def NegateValid (K : NegLayout) (p : Nat) (s : BasisState) : Prop :=
 def negateState (K : NegLayout) (p : Nat) (q : Wire) (s : BasisState) : BasisState :=
   writeReg K.word (if s q then (p - regValue K.word s) % p else regValue K.word s) s
 
-theorem negate_run (K : NegLayout) (q p c : Nat) (hn : (K.wires q).Nodup)
-    (hw : K.work.length = K.word.length) (npos : 0 < K.word.length)
-    (hpc : p+c = 2 ^ K.word.length) (hc : 1 < c) (hp : 0 < p)
-    (s : BasisState) (hs : NegateValid K p s) (m : List Bool) :
-    ECDSAAdd.run (K.program q p c) m ⟨false, s⟩ = ⟨false, negateState K p q s⟩ := by
-  have h := K.program_correct q hn hw npos p c (regValue K.word s) hpc hc hs.1
-    ⟨false, s⟩ m (Bridge.regValueB_eq _ _)
-    ((ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => hs.2 w (by simp [hw])))
-    (hs.2 _ (by simp)) (hs.2 _ (by simp))
-  rw [Bridge.regValueB_eq] at h
-  have hword : K.word.Nodup :=
-    (List.nodup_cons.mp (List.nodup_cons.mp (List.nodup_cons.mp hn).2).2).2.of_append_left
-  have hbound : (if s q then (p-regValue K.word s)%p else regValue K.word s) < 2^K.word.length := by
-    have hpN : p ≤ 2^K.word.length := by omega
-    split
-    · exact (Nat.mod_lt _ hp).trans_le hpN
-    · exact hs.1.trans_le hpN
-  apply ECDSAAdd.State.extensionality
-  · exact h.1
-  funext w
-  change (ECDSAAdd.run (K.program q p c) m ⟨false, s⟩).basis w = negateState K p q s w
-  by_cases hm : w ∈ K.word
-  · apply Bridge.regValue_bits K.word _ _ _ w hm
-    rw [h.2.1, negateState, Bridge.regValue_writeReg K.word hword _ _ hbound]
-  · rw [negateState, Bridge.writeReg_apply_not_mem _ _ _ hm]
-    exact h.2.2 w hm
 
-theorem negate_coherent (K : NegLayout) (q p c : Nat) (hn : (K.wires q).Nodup)
-    (hw : K.work.length = K.word.length) (npos : 0 < K.word.length)
-    (hpc : p+c = 2 ^ K.word.length) (hc : 1 < c) (hp : 0 < p) :
-    CoherentlyImplementsOn (literalSource (K.program q p c))
-      (Finsupp.lmapDomain ℂ ℂ (negateState K p q)) (NegateValid K p) :=
-  literal_coherent _ _ _ (fun s hs m => negate_run K q p c hn hw npos hpc hc hp s hs m)
 
 theorem negate_256_counts (K : NegLayout) (q p c : Nat)
     (hw : K.work.length = K.word.length) (hn : K.word.length = 256) :
@@ -31404,8 +19935,6 @@ theorem streamLayout_point : streamLayout.point =
 
 theorem streamLayout_control : streamLayout.control = 836 := rfl
 
-theorem streamLayout_sites : (ECDSAAdd.Entrant.sitesQ streamLayout).length = 1898 :=
-  ECDSAAdd.Entrant.sitesQ_length _ streamLayout_widths
 
 end
 end ShorECDLP.Entrant.WEX
@@ -32119,13 +20648,6 @@ theorem secondCorners_boundary [DecidableEq Point] (L : ControlledPointLayout)
   rw [← secondCorners_run L hn C m st]
   exact singleRowCorners_boundary L hw hn R C hc b f ho hd hi hh st m hs
 
-theorem singleRowCorners_counts (L : ControlledPointLayout) (hw : L.Widths) (C : Point) :
-    toffoliCount (singleRowCorners L C) = 1022 ∧ measurementCount (singleRowCorners L C) = 1022 := by
-  have widths := negateYLayout_widths L hw
-  have counts := negate_256_counts (negateYLayout L) L.core.equalNegY ECDSAAdd.p SquareReduction.c
-    widths.2 widths.1
-  simp [singleRowCorners, mergedInPlaceCorners, counts.1, counts.2, maskedPointConstant_counts,
-    toffoliCount, measurementCount]
 
 theorem secondCorners_counts (L : ControlledPointLayout) (hw : L.Widths) (C : Point) :
     toffoliCount (secondCorners L C) = 1022 ∧ measurementCount (secondCorners L C) = 1022 := by
@@ -32501,8 +21023,6 @@ def wFiniteOne {n : Nat} (L : ControlledPointLayout) (rows : Nat → Fin n) : WC
 @[simp] theorem traversals_cornersOne {n : Nat} (L : ControlledPointLayout) (rows : Nat → Fin n) :
     traversals (wCornersOne L rows) = 4 := by simp [wCornersOne]
 
-theorem traversals_finiteOne {n : Nat} (L : ControlledPointLayout) (rows : Nat → Fin n) :
-    traversals (wFiniteOne L rows) = 26 := by simp [wFiniteOne]
 
 end
 end ShorECDLP.Entrant.WEX
@@ -32789,39 +21309,7 @@ theorem one_boundary_work_subset (L : ControlledPointLayout) :
     List.count_cons,List.count_nil] at h1 ht ⊢
   omega
 
-theorem one_work_not_point (L : ControlledPointLayout) (hn : L.wires.Nodup)
-    (q : Wire) (hq : q∈L.work) : q∉PointAddLayout.pointWires L.point := by
-  intro hp
-  have hh := List.nodup_iff_count.mp hn q
-  have h1 := List.count_pos_iff.mpr hq
-  have h2 := List.count_pos_iff.mpr hp
-  simp only [ControlledPointLayout.wires,work,outWork,temporary,point,extras,selectors,
-    PointAddLayout.wires,List.count_append,List.count_cons,List.count_nil] at hh h1 h2
-  omega
 
-/-- Control `b`, point `R`, workspace `L.work` zero before; control `b`, point `R + C` when
-`b`, workspace zero after; phase restored; for every measurement record. Wires outside
-`L.dialogUsedWires` are untouched (`finiteS_used`, `run_preserves_outside`). -/
-theorem finiteOneS_full_spec (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (R : Point) {cx cy : Fp} (hc : curve.toAffine.Nonsingular cx cy) (b : Bool) :
-    Triple (fun st => (Holds.holds st L.control b ∧ Holds.holds st L.point R) ∧
-        Holds.holds st L.work 0) (finiteOneS L (.some hc) cx cy)
-      (fun st => (Holds.holds st L.control b ∧
-        Holds.holds st L.point (if b then R+.some hc else R)) ∧ Holds.holds st L.work 0) := by
-  intro s m hs
-  have hz : ECDSAAdd.regValue L.work s.basis=0 := hs.2
-  have clean (q : Wire) (hq : q∈L.inPlaceFlags++L.dialogPool) : s.basis q=false :=
-    (ECDSAAdd.Arithmetic.regValue_zero _ _).mp hz q (one_boundary_work_subset L hq)
-  have hi : PointDialogBoundary L R b (fun _ => false) s.basis := by
-    refine ⟨hs.1.2,hs.1.1,fun q hq => clean q (by simp [hq]),?_⟩
-    · exact (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun q hq => clean q (by simp [hq]))
-  obtain ⟨hp,ho⟩ := finiteOneS_spec L hw hn R hc b s m hi
-  refine ⟨hp,⟨ho.control,ho.point⟩,?_⟩
-  apply (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr
-  intro q hq
-  have hsup := finiteOneS_used L hw hn (.some hc) cx cy
-  rw [one_boundary_frame L _ hsup R _ b s m hi ho q (one_work_not_point L hn q hq)]
-  exact (ECDSAAdd.Arithmetic.regValue_zero _ _).mp hz q hq
 
 end
 end ShorECDLP.Entrant.WEX
@@ -32869,19 +21357,6 @@ theorem finiteOne_literal_counts {n : Nat} (L : ControlledPointLayout)
       rw [nsmul_add, ShorECDLP.Secp256k1.generator_nsmul_eq_zero, zero_add]
     exact finiteOne_literal_counts_of_point L hw hn rows 0 hc en.1 en.2 structural.1 ho
 
-/-- Exact unnormalized T/record ledger for the single-row finite body, for every reader. -/
-theorem finiteOne_compile_counts {n : Nat} (L : ControlledPointLayout) (hw : L.Widths)
-    (hn : L.wires.Nodup) (rows : Nat → Fin n) (bits paths : List Wire) (root : Wire)
-    (hl : LookupLayouts bits paths root (wFiniteOne L rows)) (hbits : bits.length = 15)
-    (read : ConstantBit n → Bool) (start : Nat) (history : Fin start → Bool) :
-    codeRecords bits paths root (wFiniteOne L rows) = 2408841 ∧
-      ((compile bits paths root (wFiniteOne L rows) start).instantiate read history).tCount = 21059990 := by
-  obtain ⟨ht, hm⟩ := finiteOne_literal_counts L hw hn rows
-  constructor
-  · rw [codeRecords_eq _ _ _ _ hl, hm, traversals_finiteOne, hbits]
-    norm_num
-  · rw [compile_tCount _ _ _ _ _ hl, ht, traversals_finiteOne, hbits]
-    norm_num
 
 end
 end ShorECDLP.Entrant.WEX
@@ -33072,7 +21547,6 @@ open Quantum Challenge ShorECDLP.Secp256k1
 open Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 4000000
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 def StreamPoint (s : BasisState) (P : ECDSAAdd.Secp256k1.Point) : Prop :=
   s 838 = !ECDSAAdd.Arithmetic.pointFinite P ∧
@@ -33216,7 +21690,6 @@ open Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 8192
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 def liveReady (s : BasisState) : Prop :=
   Paper2607_13816.ChallengeMigration.BatchedWindowValid s ∧
@@ -33429,25 +21902,6 @@ theorem finiteOne_literal_facts {n : Nat} (L : ControlledPointLayout) (hw : L.Wi
     show List.map LookupPort.target _ = _ from indexedPorts_targets _ _ _]
   rfl
 
-theorem finiteOne_geometry {n : Nat} (L : ControlledPointLayout) (rows : Nat → Fin n)
-    (bits paths : List Wire) (root : Wire)
-    (hpair : geometryOK bits paths root none (L.point.finite :: L.point.x) = true)
-    (hshort : geometryOK bits paths root none (L.point.finite :: (L.point.x ++ L.point.y.take 1)) = true)
-    (hy : geometryOK bits paths root none ([yLow L]) = true)
-    (hp : ∀ c ∈ [L.infinitySelect,L.doubleSelect,L.genericSelect,L.core.equalNegY],
-      geometryOK bits paths root (some c) (L.point.finite :: (L.point.x ++ L.point.y)) = true)
-    (hc : ∀ r, geometryOK bits paths root (some L.core.generic) (L.recoveryConstant r).src = true) :
-    geometryCodeOK bits paths root (wFiniteOne L rows) = true := by
-  have heq (t₁ t₂ : Wire) (fin : Nat → CBit n) (xr : Nat → Nat → CBit n) (r₁ r₂ : Nat → CBit n) :
-      geometryCodeOK bits paths root (wPairEqualOpposite L t₁ t₂ fin xr r₁ r₂) = true := by
-    have ht (w : Wire) : geometryCodeOK bits paths root (wPairTailOpposite (yLow L) t₁ t₂ r₁ r₂ w) = true := by
-      simp [wPairTailOpposite, geometryCodeOK, lookupPlacedOK, portTargets, hy]
-    have hz := geometry_zeroWith bits paths root _ ht L.control (pairPorts L)
-    simp [wPairEqualOpposite, hpair, hz]
-  simp [wFiniteOne, wShortNegEqual, wGeneric, wRecovery, wCornersOne, wConstAdd,
-    wShortEqual, List.cons_append, hshort, heq,
-    hp L.doubleSelect (by simp),
-    hp L.core.equalNegY (by simp), hc]
 
 end
 end ShorECDLP.Entrant.WEX
@@ -33492,19 +21946,7 @@ theorem x_disjoint_commutes (p : Program) (y : Wire) (hy : y ∉ wires p)
 
 open ECDSAAdd.Entrant
 
-theorem chainAnd_x_commutes (c a t y : Wire) (hyc : y ≠ c) (hya : y ≠ a) (hyt : y ≠ t)
-    (m n : List Bool) (s : State) :
-    run (chainAnd c a t) m (run [.X y] n s) =
-      run [.X y] n (run (chainAnd c a t) m s) := by
-  apply x_disjoint_commutes
-  simp [chainAnd, wires, Instr.wires, hyc, hya, hyt]
 
-theorem chainErase_x_commutes (c a t y : Wire) (hyc : y ≠ c) (hya : y ≠ a) (hyt : y ≠ t)
-    (m n : List Bool) (s : State) :
-    run (chainErase c a t) m (run [.X y] n s) =
-      run [.X y] n (run (chainErase c a t) m s) := by
-  apply x_disjoint_commutes
-  simp [chainErase, wires, Instr.wires, correctionWires, hyc, hya, hyt]
 
 
 def chainPrefix (c : Wire) : List ZeroBit → Program
@@ -33771,14 +22213,6 @@ theorem tight_pair_measurements {n : Nat} (read : CBit n → Bool) (L : Controll
     simp [measurementCount_append, conditionalX, measurementCount, Nat.add_comm, Nat.add_left_comm]
 
 
-theorem tight_pair_toffolis {n : Nat} (read : CBit n → Bool) (L : ControlledPointLayout)
-    (t₁ t₂ : Wire) (fin : Nat → CBit n) (xr : Nat → Nat → CBit n)
-    (r₁ r₂ : Nat → CBit n) (address : Nat) (h : read (r₂ address) = !(read (r₁ address))) :
-    toffoliCount ((specialize (wPairEqual L t₁ t₂ fin xr r₁ r₂) address).instantiate read) =
-      toffoliCount ((specialize (wPairEqualTight L t₁ t₂ fin xr r₁ r₂) address).instantiate read) := by
-  rw [oldPair_inst read L t₁ t₂ fin xr r₁ r₂ address h, tight_inst]
-  cases read (r₁ address) <;> cases read (r₂ address) <;>
-    simp [ECDSAAdd.toffoliCount_append, conditionalX, ECDSAAdd.toffoliCount, Nat.add_comm, Nat.add_left_comm]
 
 
 theorem ytake_one (L : ControlledPointLayout) (hw : L.Widths) :
@@ -33888,23 +22322,8 @@ theorem tight_finite_literal_counts {n : Nat} (L : ControlledPointLayout)
   have old := finiteOne_literal_counts L hw hn rows
   exact ⟨h.1.symm.trans old.1, h.2.symm.trans old.2⟩
 
-theorem tight_finite_traversals {n : Nat} (L : ControlledPointLayout) (rows : Nat → Fin n) :
-    traversals (wFiniteTight L rows) = 22 := by
-  simp [wFiniteTight, tight_traversals]
 
 
-theorem tight_finite_compile_counts {n : Nat} (L : ControlledPointLayout) (hw : L.Widths)
-    (hn : L.wires.Nodup) (rows : Nat → Fin n) (bits paths : List Wire) (root : Wire)
-    (hl : LookupLayouts bits paths root (wFiniteTight L rows)) (hbits : bits.length = 15)
-    (read : CBit n → Bool) (start : Nat) (history : Fin start → Bool) :
-    codeRecords bits paths root (wFiniteTight L rows) = 2277773 ∧
-      ((compile bits paths root (wFiniteTight L rows) start).instantiate read history).tCount = 20142514 := by
-  obtain ⟨ht, hm⟩ := tight_finite_literal_counts L hw hn rows
-  constructor
-  · rw [codeRecords_eq _ _ _ _ hl, hm, tight_finite_traversals, hbits]
-    norm_num
-  · rw [compile_tCount _ _ _ _ _ hl, ht, tight_finite_traversals, hbits]
-    norm_num
 
 
 theorem tight_finite_geometry {n : Nat} (L : ControlledPointLayout) (hw : L.Widths)
@@ -34222,27 +22641,6 @@ theorem pairPort_coherent_state {n : Nat} (read : ConstantBit n → Bool)
           exact List.disjoint_left.mp hdb hw (tableBitsMask_subset _ _ hm)) s hs]
   simp [tableAddressTree_route, ket]
 
-/-- Specialization of the fused leaf has the same action as both masks in order. -/
-theorem pairPort_specialize_run {n : Nat} (read : ConstantBit n → Bool)
-    (left right : List (LookupPort n)) (address root : Nat) (m : List Bool)
-    (st : ECDSAAdd.State) (ha : (portTargets left).Nodup)
-    (hb : (portTargets right).Nodup) (hqa : root ∉ portTargets left)
-    (hqb : root ∉ portTargets right) (hv : st.basis root = true) :
-    ECDSAAdd.run ((portTemplate none (left ++ right) address).instantiate read) m st =
-      ⟨st.phase, tableXorState (portMask read right address) true
-        (tableXorState (portMask read left address) true st.basis)⟩ := by
-  rw [portTemplate_append, ECDSAAdd.ShorPort.Tmpl.instantiate_append, ECDSAAdd.run_append,
-    (portTemplate_counts read none left address).2]
-  simp only [List.take_zero, List.drop_zero]
-  rw [portTemplate_run read none left address root ([] : List Bool) st ha hqa hv]
-  simp only [lookupRoot, Option.getD_none, hv]
-  have hmask : root ∉ portMask read left address := by
-    intro h
-    exact hqa (tableBitsMask_subset _ _ h)
-  have hroot : tableXorState (portMask read left address) true st.basis root = true := by
-    rw [tableXorState_outside _ _ _ _ hmask, hv]
-  rw [portTemplate_run read none right address root m _ hb hqb hroot]
-  simp [lookupRoot, hroot]
 
 /-- The same specialization result supports an optional outer control. -/
 theorem pairPort_specialize_run_control {n : Nat} (read : ConstantBit n → Bool)
@@ -34737,12 +23135,6 @@ theorem rowAddCode_physical (rows : Nat → Fin 32768) :
 
 attribute [local irreducible] compile normalizeW rowAddCode
 
-theorem rowAddProgram_wellFormed (rows : Nat → Fin 32768) (start : Nat) :
-    (compile windowBits windowPaths windowRoot (normalizeW (rowAddCode rows)) start).WellFormed := by
-  exact pair_compile_wellFormed windowBits windowPaths windowRoot (normalizeW (rowAddCode rows))
-    (by simp [windowBits,windowPaths])
-    (pair_placed_normalize windowBits windowPaths windowRoot (rowAddCode rows) (rowAddCode_placed rows))
-    (normalized_literals_valid (rowAddCode rows) (rowAddCode_physical rows)) start
 
 end
 end ShorECDLP.Entrant.WEX
@@ -34753,7 +23145,6 @@ open Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 20000
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 attribute [local irreducible] compile ECDSAAdd.run
 
 def rowPointState (coeffs : Fin 32768 → PointCoeff) (Q : Point) (s : BasisState) : BasisState :=
@@ -34831,7 +23222,6 @@ open Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 20000
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 def rowAddSource (coeffs : Fin 32768 → PointCoeff) (Q : Point) : AdaptiveCircuit :=
   source (readConstant coeffs Q) windowBits windowPaths windowRoot (normalizeW (rowAddCode probeRows))
@@ -35089,7 +23479,6 @@ open Paper2607_13816 Paper2607_13816.ChallengeMigration
 noncomputable section
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 20000
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 
 theorem rootFlip_coordinates (s : BasisState) (P : Point) (hs : Secp256k1ZeroAllowedInputValid s)
     (hP : pointStateCoordinates s = fig14PointEncoding P) :
@@ -35455,10 +23844,6 @@ theorem bodyT_bound :
   rw [hrow] at ha
   omega
 
-theorem bodyT_tight_bound :
-    7 * ECDSAAdd.toffoliCount (ECDSAAdd.Baselines.normalizeProgram windowSignProgram) +
-      (7 * literalToffolis (normalizeW (rowAddCode probeRows)) + 4816749) +
-      7 * ECDSAAdd.toffoliCount (ECDSAAdd.Baselines.normalizeProgram windowSignProgram) ≤ 19964056 := bodyT_bound
 
 end
 end ShorECDLP.Entrant.WEX
@@ -35661,13 +24046,6 @@ theorem negate_slots_bound (q : Nat) : ECDSAAdd.Challenge.gateSlots
 
 attribute [local irreducible] Arith.genericS Arith.padding ECDSAAdd.Frontier.arithS ECDSAAdd.Frontier.SquareOB5.program
 
-theorem secondCorners_slots (L : ControlledPointLayout) (C : ECDSAAdd.Secp256k1.Point) :
-    ECDSAAdd.Challenge.gateSlots (secondCorners L C) ≤
-      ECDSAAdd.Challenge.gateSlots (singleRowCorners L C) + 2 := by
-  simp only [secondCorners, singleRowCorners, mergedInPlaceCorners,
-    ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.gateSlots_cons,
-    ECDSAAdd.Baselines.gateSlots_nil, ECDSAAdd.Challenge.instructionSlots]
-  omega
 
 set_option linter.unusedSimpArgs false in
 theorem finiteOneS_slots_bound (C : ECDSAAdd.Secp256k1.Point) (cx cy : ECDSAAdd.Fp) :
@@ -35813,8 +24191,6 @@ instance (w : Nat) : Decidable (wireBound w) := inferInstanceAs (Decidable (w < 
 def bodySupport : List Wire := completeBatchedSupport ++ List.range' 14111 2617 ++
   List.range' 19814 3 ++ windowPaths ++ [windowRoot]
 
-theorem bodySupport_length : bodySupport.length = 3491 := by
-  norm_num [bodySupport,completeBatchedSupport,resetWires,windowPaths]
 
 theorem base_subset_support : completeBatchedSupport ⊆ bodySupport := by
   intro w hw
@@ -36183,7 +24559,6 @@ theorem compactPerm_bound (w : Wire) (h : w ∈ sourceSupport) : compactPerm w <
     have hh := freeAt_mem _ (oldRank_lt w ho)
     unfold freeWork at hh; omega
 
-theorem sourceSupport_length : sourceSupport.length = 1634 := by norm_num [sourceSupport]
 
 theorem source_of_bounds (xs : List Wire) (h : ∀ w ∈ xs, fixedPort w ∨ oldWork w) : xs ⊆ sourceSupport :=
   fun w hw => (sourceSupport_mem w).mpr (h w hw)
@@ -36338,16 +24713,6 @@ theorem secondCorners_source (C : ECDSAAdd.Secp256k1.Point) :
   intro q hq
   exact streamFlagsPoint_source (List.mem_append_left _ hq)
 
-theorem finiteOneS_support_of (L : ControlledPointLayout)
-    (C : ECDSAAdd.Secp256k1.Point) (cx cy : ECDSAAdd.Fp) (S : Finset Wire)
-    (old : ECDSAAdd.wires (ECDSAAdd.ShorPort.finiteS L C cx cy) ⊆ S)
-    (new : ECDSAAdd.wires (secondCorners L C) ⊆ S)
-    (gen : ECDSAAdd.wires (Arith.genericS L cx cy) ⊆ S)
-    (pad : ECDSAAdd.wires (Arith.padding (L.core.poolWire 0) 51716) ⊆ S) :
-    ECDSAAdd.wires (finiteOneS L C cx cy) ⊆ S := by
-  simp only [finiteOneS,finiteOneS_base,ECDSAAdd.ShorPort.finiteS,ECDSAAdd.wires_append,
-    Finset.union_subset_iff] at old ⊢
-  tauto
 
 theorem finiteOneS_source (C : ECDSAAdd.Secp256k1.Point) (cx cy : ECDSAAdd.Fp) :
     ECDSAAdd.wires (finiteOneS streamLayout C cx cy) ⊆ sourceSupport.toFinset := by
@@ -36564,10 +24929,6 @@ theorem compactProgram_tCount (read : ConstantBit 32768 → Bool) (start : Nat) 
       ((bodyProgram start).instantiate read history).tCount := by
   rw [compactProgram,relabelStraight_instantiate,AdaptiveCircuit.relabel_tCount]
 
-theorem compactProgram_run (read : ConstantBit 32768 → Bool) (start : Nat) (history : Fin start → Bool) :
-    ((compactProgram start).instantiate read history).run =
-      (((bodyProgram start).instantiate read history).relabel compactPerm).run := by
-  rw [compactProgram,relabelStraight_instantiate]
 
 theorem compactPerm_point (w : Wire) (h : w ∈ pointLogicalWires) : compactPerm w = w := by
   apply compactPerm_fixed
@@ -36741,15 +25102,9 @@ def compactBody : Single.WindowBody where
   reset_support := fun _ hw => compact_base_support (List.mem_cons_of_mem 837 hw)
   skeleton_support := compact_base_support
 
-theorem compactBody_resource_ledger : compactBody.records = 2247050 ∧ compactBody.tBound = 19964056 ∧
-    compactBody.support.length = 1634 ∧ compactBody.reset.length = 854 := by
-  exact ⟨rfl,rfl,List.length_range,by norm_num [compactBody,resetWires]⟩
 end
 end CompactPhysicalLabels
 
-theorem body_resource_ledger : body.records = 2247050 ∧ body.tBound = 19964056 ∧
-    body.support.length = 3491 ∧ body.reset.length = 854 := by
-  exact ⟨rfl,rfl,bodySupport_length,by norm_num [body,resetWires]⟩
 
 end
 end ShorECDLP.Entrant.WEX

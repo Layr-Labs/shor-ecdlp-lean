@@ -32,63 +32,14 @@ def rightWords3 {start width : Nat} (bits : Vector (Fin start) width) : List (Ve
     List.ofFn (fun i : Fin 1 => sumPositions
       (start + 2 + 1 * (2 * width) + 2 * width + i.val * (4 * width) + 2 * width) width)
 
-theorem rightWords3_length {start width : Nat} (bits : Vector (Fin start) width) :
-    (rightWords3 bits).length = 3 := by simp [rightWords3]
 
 attribute [local irreducible] positiveWords negativeWords incrementStep complementStep
 
-theorem suffix3_wellFormed (n start width : Nat) (bits : Vector (Fin start) width) :
-    (suffix3 n start width bits).WellFormed := by
-  unfold suffix3
-  rw [castFinish_wellFormed]
-  apply straight_append_wellFormed _ _ (constantStep_wellFormed _ _)
-  apply straight_append_wellFormed _ _ (positiveWords_wellFormed _ _ _ _ _)
-  exact straight_append_wellFormed _ _ (complementStep_wellFormed _ _)
-    (negativeWords_wellFormed _ _ _ _ _)
 
-theorem suffix3_slots (n start width : Nat) (bits : Vector (Fin start) width) :
-    (suffix3 n start width bits).gateSlots = 7 + 28 * width := by
-  simp only [suffix3, castFinish_gateSlots, Straight.gateSlots_append,
-    constantStep_slots, positiveWords_slots, complementStep_slots, negativeWords_slots]
-  ring
 
-theorem suffix3_t (n start width : Nat) (bits : Vector (Fin start) width)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    ((suffix3 n start width bits).instantiate read history).tCount = 0 := by
-  unfold suffix3
-  rw [castFinish_instantiate]
-  apply Readout56.append_t_zero _ _ read (constantStep_t _ _ _)
-  intro h
-  apply Readout56.append_t_zero _ _ read (positiveWords_t _ _ _ _ _ _)
-  intro h
-  exact Readout56.append_t_zero _ _ read (complementStep_t _ _ _)
-    (negativeWords_t _ _ _ _ _ _) h
 
-theorem suffix3_support (n start width : Nat) (bits : Vector (Fin start) width)
-    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
-    ((suffix3 n start width bits).instantiate read history).wires ⊆ [0, 1] := by
-  unfold suffix3
-  rw [castFinish_instantiate]
-  apply outer_append_support _ _ read history ([0, 1] : List Wire) (constantStep_support _ _ _ _)
-  intro h
-  apply outer_append_support _ _ read h ([0, 1] : List Wire) (positiveWords_support _ _ _ _ _ _ _)
-  intro h
-  exact outer_append_support _ _ read h ([0, 1] : List Wire) (complementStep_support _ _ _ _)
-    (fun hh => negativeWords_support _ _ _ _ _ _ hh)
 
-theorem weight4_suffix3 (n start width : Nat) (bits : Vector (Fin start) width) :
-    ConditionalCatalyst.weight4 (suffix3 n start width bits) = 0 := by
-  simp [suffix3, ConditionalCatalyst.weight4_cast, ConditionalCatalyst.weight4_append,
-    ConditionalCatalyst.weight4_positive, ConditionalCatalyst.weight4_negative,
-    ConditionalCatalyst.weight4_complement]
-  rfl
 
-theorem residue_suffix3 (n start width : Nat) (bits : Vector (Fin start) width) :
-    AndGadget.residue (suffix3 n start width bits) = 0 := by
-  simp [suffix3, AndGadget.residue_cast, AndGadget.residue_append,
-    ApproximatePhase34.residue_positive, ApproximatePhase34.residue_negative,
-    ApproximatePhase34.residue_complement]
-  rfl
 
 /-- Every nonzero readout branch writes all 3 neighbouring 204-bit residues explicitly. -/
 theorem suffix3_branch (n start : Nat) (bits : Vector (Fin start) 204)
@@ -1266,21 +1217,6 @@ theorem sineFromPlus_weight4 {n s : Nat} (ws : List Wire) (hl : ws.length = 10) 
   simp [ConditionalCatalyst.weightedLiteral, ConditionalCatalyst.weightedGate,
     ConditionalCatalyst.phaseTwoGate, tCost, hl]
 
-theorem sineFromPlus_added {n s : Nat} (ws : List Wire) :
-    AndGadget.added (literalProgram (n := n) (s := s) (sineFromPlus ws)) = 0 := by
-  rw [literalProgram_added_eq]
-  have hc : ∀ (c : Wire) (ts : List Wire) (k : Nat),
-      ((cPhaseLoop c ts k).map (fun g => match g with | .CCX _ _ _ => 1 | _ => 0)).sum = 0 := by
-    intro c ts; induction ts with
-    | nil => intro _; rfl
-    | cons t ts ih => intro k; simp [cPhaseLoop, cPhaseBlock, ih]
-  have hd : ∀ (ts : List Wire) (k : Nat),
-      ((centerLoop ts k).map (fun g => match g with | .CCX _ _ _ => 1 | _ => 0)).sum = 0 := by
-    intro ts; induction ts with
-    | nil => intro _; rfl
-    | cons t ts ih => intro k; simp [centerLoop, ih]
-  unfold sineFromPlus
-  simp [List.map_append, List.sum_append, hc, hd]
 
 theorem sineFromPlus_largePhase_false (ws : List Wire) (cutoff : Nat) (hc : 11 ≤ cutoff) :
     ∀ g ∈ sineFromPlus ws, ApproximatePhase34.largePhase cutoff g = false := by
@@ -1318,19 +1254,7 @@ theorem sineFromPlus_largePhase_false (ws : List Wire) (cutoff : Nat) (hc : 11 �
   · rfl
   · exact h2 ws 11 hc g hg
 
-theorem literalProgram_removed_zero {n s : Nat} (cutoff : Nat) (c : Circuit)
-    (h : ∀ g ∈ c, ApproximatePhase34.largePhase cutoff g = false) :
-    ApproximatePhase34.removed cutoff (literalProgram (n := n) (s := s) c) = 0 := by
-  induction c with
-  | nil => rfl
-  | cons g gs ih =>
-    change ApproximatePhase34.removed cutoff (.gate (.literal g) (literalProgram gs)) = 0
-    simp [ApproximatePhase34.removed, h g List.mem_cons_self,
-      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
-theorem sineFromPlus_removed {n s : Nat} (ws : List Wire) (cutoff : Nat) (hc : 11 ≤ cutoff) :
-    ApproximatePhase34.removed cutoff (literalProgram (n := n) (s := s) (sineFromPlus ws)) = 0 :=
-  literalProgram_removed_zero cutoff (sineFromPlus ws) (sineFromPlus_largePhase_false ws cutoff hc)
 
 /-! ### Extending `sineFromPlus` to a full window bank `bank = pref ++ top10` -/
 
@@ -2013,35 +1937,7 @@ theorem sin_jordan (u : ℝ) (hu0 : 0 ≤ u) (hu : u ≤ 1/2) :
   have he : 2 / Real.pi * (Real.pi * u) = 2 * u := by field_simp [hpi.ne']
   linarith
 
-theorem cos_le_taylor4 (x : ℝ) (hx : 0 ≤ x) :
-    Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
-  let f : ℝ → ℝ := fun t => 1 - t ^ 2 / 2 + t ^ 4 / 24 - Real.cos t
-  have hderiv : ∀ t : ℝ, HasDerivAt f (Real.sin t - t + t ^ 3 / 6) t := by
-    intro t
-    have h1 : HasDerivAt (fun s : ℝ => (1 : ℝ) - s ^ 2 / 2 + s ^ 4 / 24) (-t + t ^ 3 / 6) t := by
-      have ha : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t := hasDerivAt_const t 1
-      have hb : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
-        simpa [mul_comm] using (hasDerivAt_pow 2 t).div_const (2 : ℝ)
-      have hc : HasDerivAt (fun s : ℝ => s ^ 4 / 24) (t ^ 3 / 6) t := by
-        convert (hasDerivAt_pow 4 t).div_const (24 : ℝ) using 1; ring
-      convert (ha.sub hb).add hc using 1; ring
-    convert h1.sub (Real.hasDerivAt_cos t) using 1; ring
-  have hmono : MonotoneOn f (Set.Ici 0) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-    · exact (show Differentiable ℝ f from fun t => (hderiv t).differentiableAt).continuous.continuousOn
-    · exact fun t _ => (hderiv t).differentiableAt.differentiableWithinAt
-    · intro t ht
-      have ht0 : 0 ≤ t := le_of_lt (by simpa [interior_Ici] using ht)
-      rw [(hderiv t).deriv]
-      linarith [sin_ge_cubic t ht0]
-  have h0 : f 0 ≤ f x := hmono (by simp) (by simpa using hx) hx
-  simp only [f, Real.cos_zero] at h0
-  linarith
 
-theorem cos_le_pi_div_two_sub (x : ℝ) (hx : x ≤ Real.pi / 2) :
-    Real.cos x ≤ Real.pi / 2 - x := by
-  rw [← Real.sin_pi_div_two_sub]
-  exact Real.sin_le (by linarith)
 
 /-- General discrete Parseval identity on `Finset.range N`. -/
 theorem dft_parseval (N : ℕ) (hN : 0 < N) (f : ℕ → ℂ) :
@@ -2174,19 +2070,6 @@ theorem sum_cos_eq_zero (r M : ℕ) (hr : 0 < r) (hndvd : ¬ r ∣ M) :
     rw [harg, eigenvalue_int]
   rw [geom_sum_eq hne, hpow, sub_self, zero_div, Complex.zero_re]
 
-/-- Exact average of `cos²(π M k / r)` over `Fin r` when `¬ r ∣ M`. -/
-theorem sum_cos_sq_eq (r M : ℕ) (hr : 0 < r) (hndvd : ¬ r ∣ M) :
-    ∑ k : Fin r, Real.cos (Real.pi * M * (k.val : ℝ) / r) ^ 2 = (r : ℝ) / 2 := by
-  rw [Fin.sum_univ_eq_sum_range (fun k => Real.cos (Real.pi * M * (k : ℝ) / r) ^ 2)]
-  have he : ∀ k ∈ range r, Real.cos (Real.pi * M * (k : ℝ) / r) ^ 2 =
-      1 / 2 + Real.cos (2 * Real.pi * M * (k : ℝ) / r) / 2 := by
-    intro k _
-    rw [Real.cos_sq, show 2 * (Real.pi * (M : ℝ) * (k : ℝ) / r) = 2 * Real.pi * M * (k : ℝ) / r by ring]
-  have hsum2 : ∑ k ∈ range r, Real.cos (2 * Real.pi * M * (k : ℝ) / r) / 2 = 0 := by
-    rw [← Finset.sum_div, sum_cos_eq_zero r M hr hndvd, zero_div]
-  rw [Finset.sum_congr rfl he, Finset.sum_add_distrib, hsum2]
-  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, add_zero]
-  ring
 
 theorem cos_sq_mod (r m t : ℕ) (hr : 0 < r) :
     Real.cos (Real.pi * m * ((t % r : ℕ) : ℝ) / r) ^ 2 = Real.cos (Real.pi * m * t / r) ^ 2 := by
@@ -3713,11 +3596,6 @@ theorem cos_sq_eq_abs_round (c : ℝ) :
   · rw [abs_of_nonneg h]
   · rw [abs_of_neg h, mul_neg, Real.cos_neg]
 
-theorem order_not_dvd_pow2 (k : ℕ) : ¬ order ∣ 2 ^ k := by
-  intro h
-  have h2 := order_prime.dvd_of_dvd_pow h
-  have hlt : 2 < order := by norm_num [order]
-  exact (Nat.le_of_dvd (by decide) h2).not_gt hlt
 
 theorem order_not_dvd_of_ne_zero (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
     ¬ order ∣ d := by
@@ -4384,23 +4262,7 @@ theorem sel_swap_ket (read : ConstantBit 262144 → Bool) (s : BasisState) :
   rw [LinearMap.comp_apply, lmap_ket, run_ket_agrees_classical _ _ swap_hp]
   rfl
 
-theorem loaded_supported (read : ConstantBit 262144 → Bool) (s : BasisState)
-    (hs : SelectSchedule18.Input s) :
-    SupportedOn (fun s => Clean clearPaths s ∧
-        MeasuredClear.LoadedClear9 clearData read low (tableAddressTree high 0 1) 836 s)
-      (((Quantum.run swapCircuit).comp
-        (Finsupp.lmapDomain ℂ ℂ (tableLookupState (selMask read) selBits 836))) (ket s)) := by
-  rw [sel_swap_ket]
-  exact supportedOn_ket _ _ ⟨clear_paths_clean read s hs, loaded_clear read s hs⟩
 
-theorem source_ket (coeffs : Fin 262144 → PointCoeff) (Q : Point) (s : BasisState)
-    (hs : SelectSchedule18.Input s) :
-    ((Finsupp.lmapDomain ℂ ℂ (clearRegister (clearData.map MeasuredClear.ClearPort.target))).comp
-      ((Quantum.run swapCircuit).comp
-        (Finsupp.lmapDomain ℂ ℂ (tableLookupState (selMask (readConstant coeffs Q)) selBits 836)))) (ket s) =
-      Finsupp.lmapDomain ℂ ℂ (fun s => pointWrite (SelectSchedule18.tablePoint coeffs Q
-        (tableAddressValue SelectSchedule18.bits s)) s) (ket s) := by
-  rw [LinearMap.comp_apply, sel_swap_ket, lmap_ket, lmap_ket, clearData_targets, final_state coeffs Q s hs]
 
 theorem source_coherent (coeffs : Fin 262144 → PointCoeff) (Q : Point) :
     CoherentlyImplementsOn (source (readConstant coeffs Q))
@@ -4686,66 +4548,11 @@ noncomputable section
 set_option maxRecDepth 10000
 set_option maxHeartbeats 2000000
 attribute [local irreducible] fourierOutcomes
-theorem select18_nodup : SelectSchedule18.bits.Nodup := by decide +kernel
-
-theorem select18_not_point : ∀ v ∈ SelectSchedule18.bits, v ∉ pointLogicalWires := by decide +kernel
-
-theorem select18_clean (s : BasisState) (hs : FirstWindowInput s)
-    (hz : Clean streamAddress s) : Clean SelectSchedule18.bits s := by
-  intro v hv
-  simp only [SelectSchedule18.bits,List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hv
-  rcases hv with hv | rfl
-  · have hb : 855 ≤ v ∧ v < 872 := by simpa only [List.mem_range'_1] using hv
-    by_cases he : v = 871
-    · subst v; exact hs.2 871 (by decide +kernel) (by decide +kernel)
-    · apply hz v
-      simp only [streamAddress, List.mem_range'_1]
-      dsimp only [Wire] at *
-      omega
-  · exact hs.2 537 (by decide +kernel) (by decide +kernel)
-
-theorem select18_assigned_digit (s : BasisState) (input : List Bool)
-    (hi : input.length = SelectSchedule18.bits.length) :
-    tableAddressValue SelectSchedule18.bits (phaseWordState SelectSchedule18.bits input s) = boolWordToNat input := by
-  have he (ws : List Wire) (t : BasisState) :
-      tableAddressValue ws t = boolWordToNat (wireValues ws t) := by
-    induction ws with
-    | nil => rfl
-    | cons w ws ih =>
-      change (t w).toNat + 2 * tableAddressValue ws t =
-        (t w).toNat + 2 * boolWordToNat (wireValues ws t)
-      rw [ih]
-  rw [he,phaseWordState_word _ select18_nodup input hi s]
 
 
-theorem select18_window_point_sum_generic (init : Point → Nat → Point) (Q : Point) (prior output : List Bool)
-    (s : BasisState) (hs : FirstWindowInput s) (hz : Clean streamAddress s) :
-    fourierBranch .inverse SelectSchedule18.bits.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (SelectSchedule18.update init Q)
-        (Quantum.run (SelectSchedule18.bits.map Gate.H) (ket s))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 18) •
-        ((fourierOutcomes 18).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (pointWrite (init Q (boolWordToNat input)) s))).sum := by
-  have hlen : SelectSchedule18.bits.length = 18 := by decide +kernel
-  rw [window_branch_uniform .inverse SelectSchedule18.bits select18_nodup
-    (SelectSchedule18.update init Q) prior output s (select18_clean s hs hz) (by
-      intro input hi
-      have he : SelectSchedule18.bits.map (SelectSchedule18.update init Q (phaseWordState SelectSchedule18.bits input s)) =
-          SelectSchedule18.bits.map (phaseWordState SelectSchedule18.bits input s) := by
-        apply List.map_congr_left
-        intro v hv
-        exact pointWrite_frame _ _ v (select18_not_point v hv)
-      rw [he]
-      exact phaseWordState_word _ select18_nodup input
-        ((fourierOutcomes_mem _ _).mp hi) s), hlen]
-  apply congrArg (fun ψ : State => (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 18) • ψ)
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro input hi
-  unfold SelectSchedule18.update
-  rw [select18_assigned_digit s input (by simpa only [hlen] using (fourierOutcomes_mem _ _).mp hi),
-    clear_assigned_point _ input s (select18_clean s hs hz) select18_not_point]
+
+
+
 end
 end ShorECDLP.Entrant.Single
 
@@ -4865,17 +4672,7 @@ theorem seededZeroAnd_ket (root bit path : Wire) (s : BasisState)
   simp [computeZeroAnd,seededZeroAnd,Classical.run,Classical.applyGate,upd,hr,hneq]
 
 
-theorem lookup_prefix_congr {n} (root bit path : Wire) (ops : List (LookupOp n))
-    (read : ConstantBit n → Bool) (ideal : State →ₗ[ℂ] State) (Valid : BasisState → Prop)
-    (hneq : root≠bit) (hr : ∀ s,Valid s→s root=true)
-    (hc : CoherentlyImplementsOn (lookupCircuit read (ordinaryOp (computeZeroAnd root bit path)::ops)) ideal Valid) :
-    CoherentlyImplementsOn (lookupCircuit read (ordinaryOp (seededZeroAnd root bit path)::ops)) ideal Valid := by
-  simp only [lookupCircuit,ordinaryOp,literal_gates] at hc ⊢
-  exact unitary_prefix_congr _ _ _ _ _ (fun s hs => seededZeroAnd_ket root bit path s (hr s hs) hneq) hc
 
-theorem lookup_prefix_measurements {n} (root bit path : Wire) (ops : List (LookupOp n)) :
-    lookupMeasurements (ordinaryOp (seededZeroAnd root bit path)::ops) =
-      lookupMeasurements (ordinaryOp (computeZeroAnd root bit path)::ops) := rfl
 
 theorem lookup_prefix_weight {n} (root bit path : Wire) (ops : List (LookupOp n)) (start : Nat) :
     ConditionalCatalyst.weight4 (lookupProgram n (ordinaryOp (seededZeroAnd root bit path)::ops) start)+4 =
@@ -4893,18 +4690,6 @@ theorem first18_head : First18.selOps = ordinaryOp (computeZeroAnd 836 856 519):
 def first18_seededOps : List (LookupOp 262144) :=
   ordinaryOp (seededZeroAnd 836 856 519)::First18.selOps.tail
 
-theorem first18_seeded_coherent (read : ConstantBit 262144 → Bool) :
-    CoherentlyImplementsOn (lookupCircuit read first18_seededOps)
-      (Finsupp.lmapDomain ℂ ℂ (tableLookupState (First18.selMask read) First18.selBits 836))
-      SelectSchedule18.Input := by
-  have hc := First18.sel_coherent read
-  obtain ⟨cs,ha,hm⟩ := hc
-  have hc : CoherentlyImplementsOn (lookupCircuit read First18.selOps)
-      (Finsupp.lmapDomain ℂ ℂ (tableLookupState (First18.selMask read) First18.selBits 836))
-      SelectSchedule18.Input :=
-    ⟨cs,ha.imp (fun b c hb s hs => hb s (First18.input_selPaths s hs)),hm⟩
-  rw [first18_head] at hc
-  exact lookup_prefix_congr 836 856 519 First18.selOps.tail read _ _ (by decide) (fun s hs => hs.1) hc
 
 
 open WEXCredit
@@ -5418,19 +5203,7 @@ def hit (root : Wire) : Gate → Nat
   | .CCX a b _ => if a=root ∨ b=root then 1 else 0
   | _ => 0
 
-theorem seed_literal_weight (root : Wire) (g : Gate) :
-    ConditionalCatalyst.weightedLiteral (seed root g)+4*hit root g=ConditionalCatalyst.weightedLiteral g := by
-  cases g <;> simp only [seed,hit]
-  all_goals first | rfl | skip
-  split <;> split <;> simp_all [ConditionalCatalyst.weightedLiteral,ConditionalCatalyst.weightedGate,
-    ShorECDLP.tCost,ConditionalCatalyst.phaseTwoGate]
 
-theorem seed_conditional_weight (root : Wire) (g : Gate) :
-    ConditionalCatalyst.weightedGate (seed root g)+7*hit root g=ConditionalCatalyst.weightedGate g := by
-  cases g <;> simp only [seed,hit]
-  all_goals first | rfl | skip
-  split <;> split <;> simp_all [ConditionalCatalyst.weightedGate,
-    ShorECDLP.tCost,ConditionalCatalyst.phaseTwoGate]
 
 def literalHits {n s e} (root : Wire) : Straight n s e → Nat
   | .done => 0
@@ -5446,26 +5219,6 @@ def conditionalHits {n s e} (root : Wire) : Straight n s e → Nat
   | .recordGate _ _ g p => hit root g+conditionalHits root p
   | .measure _ p => conditionalHits root p
 
-theorem seedProgram_weight {n s e} (root : Wire) (p : Straight n s e) :
-    ConditionalCatalyst.weight4 (seedProgram root p)+4*literalHits root p+7*conditionalHits root p=
-      ConditionalCatalyst.weight4 p := by
-  induction p with
-  | done => rfl
-  | gate g p ih =>
-    cases g with
-    | literal g =>
-      have h := seed_literal_weight root g
-      simp only [seedProgram,seedTemplate,ConditionalCatalyst.weight4,literalHits,conditionalHits]
-      omega
-    | whenBit i v g =>
-      have h := seed_conditional_weight root g
-      simp only [seedProgram,seedTemplate,ConditionalCatalyst.weight4,literalHits,conditionalHits]
-      omega
-  | recordGate i v g p ih =>
-    have h := seed_conditional_weight root g
-    simp only [seedProgram,ConditionalCatalyst.weight4,literalHits,conditionalHits]
-    omega
-  | measure w p ih => exact ih
 
 
 theorem seed_wires (root : Wire) (g : Gate) : gateWires (seed root g) ⊆ gateWires g := by
@@ -5861,15 +5614,6 @@ theorem seedProgram_residue_le {n s e} (root : Wire) (p : Straight n s e) :
   | recordGate i v g p ih => exact Nat.add_le_add (seed_tCost_le root g) ih
   | measure w p ih => exact ih
 
-theorem seedProgram_credit {n s e} (root : Wire) (p : Straight n s e) (credit : Nat)
-    (h : ProgramCredit p credit) : ProgramCredit (seedProgram root p) (credit-literalHits root p) := by
-  constructor
-  · have hh := seedProgram_residue_le root p
-    rw [h.1] at hh
-    exact Nat.eq_zero_of_le_zero hh
-  · have hh := seedProgram_added root p
-    rw [h.2] at hh
-    omega
 
 theorem safe_of_not_mem (root : Wire) (g : Gate) (h : root∉gateWires g) : safe root g := by
   cases g <;> simp_all [gateWires,safe] <;> aesop
@@ -6482,10 +6226,6 @@ theorem mem_evens_or_odds {α : Type} : ∀ (xs : List α) {x : α},
     simp only [evens, odds, List.mem_cons, mem_evens_or_odds rest]
     tauto
 
-theorem evens_head {α : Type} : ∀ (a : α) (rest : List α),
-    ∃ t, evens (a :: rest) = a :: t
-  | a, [] => ⟨[], rfl⟩
-  | a, _ :: rest => ⟨evens rest, rfl⟩
 
 theorem nodup_evens_odds {α : Type} : ∀ (xs : List (List α)),
     xs.flatten.Nodup → (evens xs).flatten.Nodup ∧ (odds xs).flatten.Nodup ∧
@@ -9793,11 +9533,6 @@ theorem window_support_drop01 {n : Nat} (rows : Fin 524288 → Fin n) (start : N
   rw [straightWires_reindex]
   exact program_support_drop01 start
 
-theorem window_added_eq {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
-    added ((windowGeneric rows).program start) = 193370 + ECDSAAdd.toffoliCount negYNorm := by
-  unfold windowGeneric
-  rw [added_reindex]
-  exact program_added_eq start
 
 theorem window_residue {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
     residue ((windowGeneric rows).program start) = 0 := by
@@ -9892,12 +9627,6 @@ theorem suffix5_support (n start width : Nat) (bits : Vector (Fin start) width)
   exact outer_append_support _ _ read h ([0, 1] : List Wire) (complementStep_support _ _ _ _)
     (fun hh => negativeWords_support _ _ _ _ _ _ hh)
 
-theorem weight4_suffix5 (n start width : Nat) (bits : Vector (Fin start) width) :
-    ConditionalCatalyst.weight4 (suffix5 n start width bits) = 0 := by
-  simp [suffix5, ConditionalCatalyst.weight4_cast, ConditionalCatalyst.weight4_append,
-    ConditionalCatalyst.weight4_positive, ConditionalCatalyst.weight4_negative,
-    ConditionalCatalyst.weight4_complement]
-  rfl
 
 theorem residue_suffix5 (n start width : Nat) (bits : Vector (Fin start) width) :
     AndGadget.residue (suffix5 n start width bits) = 0 := by

@@ -6792,29 +6792,6 @@ def dualPrograms (n13 : ModNarrow body 12) (n14 : ModNarrow body 13) : Programs 
     · rw [dif_neg h, castFinish_instantiate, reindexStraight_instantiate]
       simpa only [count, h, if_false] using n14.tCount start _ history
 
-theorem dualProgramCredit (n13 : ModNarrow body 12) (n14 : ModNarrow body 13) :
-    @ProgramCredit body (dualPrograms n13 n14) n13.credit n14.credit := by
-  refine @ProgramCredit.mk body (dualPrograms n13 n14) n13.credit n14.credit ?_ ?_
-  · intro w start
-    by_cases h : w.width = 13
-    · change residue (if h : w.width = 13 then castFinish _ (reindexStraight (paddedRow w) (n13.program start))
-        else castFinish _ (reindexStraight (paddedRow w) (n14.program start))) = 0
-      rw [dif_pos h, residue_cast, residue_reindex]
-      exact n13.zero start
-    · change residue (if h : w.width = 13 then castFinish _ (reindexStraight (paddedRow w) (n13.program start))
-        else castFinish _ (reindexStraight (paddedRow w) (n14.program start))) = 0
-      rw [dif_neg h, residue_cast, residue_reindex]
-      exact n14.zero start
-  · intro w start
-    by_cases h : w.width = 13
-    · change added (if h : w.width = 13 then castFinish _ (reindexStraight (paddedRow w) (n13.program start))
-        else castFinish _ (reindexStraight (paddedRow w) (n14.program start))) = count n13.credit n14.credit w
-      rw [dif_pos h, added_cast, added_reindex, n13.count_eq start]
-      simp [count,h]
-    · change added (if h : w.width = 13 then castFinish _ (reindexStraight (paddedRow w) (n13.program start))
-        else castFinish _ (reindexStraight (paddedRow w) (n14.program start))) = count n13.credit n14.credit w
-      rw [dif_neg h, added_cast, added_reindex, n14.count_eq start]
-      simp [count,h]
 
 
 variable [ledger : Single.ProducerResources body] [cover : SupportCover body ledger]
@@ -7233,31 +7210,9 @@ set_option maxRecDepth 10000
 set_option maxHeartbeats 2000000
 attribute [local irreducible] fourierOutcomes
 
-theorem first18_nodup : ScheduleFirst18.bits.Nodup := by decide +kernel
 
-theorem first18_not_point : ∀ v ∈ ScheduleFirst18.bits, v ∉ pointLogicalWires := by decide +kernel
 
-theorem first18_clean (s : BasisState) (hs : FirstWindowInput s)
-    (hz : Clean streamAddress s) : Clean ScheduleFirst18.bits s := by
-  intro v hv
-  simp only [ScheduleFirst18.bits,List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hv
-  rcases hv with hv | rfl | rfl
-  · exact hz v hv
-  · exact hs.2 537 (by decide) (by decide +kernel)
-  · exact hs.2 538 (by decide) (by decide +kernel)
 
-theorem first18_assigned_digit (s : BasisState) (input : List Bool)
-    (hi : input.length = ScheduleFirst18.bits.length) :
-    tableAddressValue ScheduleFirst18.bits (phaseWordState ScheduleFirst18.bits input s) = boolWordToNat input := by
-  have he (ws : List Wire) (t : BasisState) :
-      tableAddressValue ws t = boolWordToNat (wireValues ws t) := by
-    induction ws with
-    | nil => rfl
-    | cons w ws ih =>
-      change (t w).toNat + 2 * tableAddressValue ws t =
-        (t w).toNat + 2 * boolWordToNat (wireValues ws t)
-      rw [ih]
-  rw [he,phaseWordState_word _ first18_nodup input hi s]
 
 
 end
@@ -7372,34 +7327,6 @@ set_option maxRecDepth 10000
 set_option maxHeartbeats 2000000
 attribute [local irreducible] fourierOutcomes
 
-theorem first18_window_point_sum_generic (init : Point → Nat → Point) (Q : Point) (prior output : List Bool)
-    (s : BasisState) (hs : FirstWindowInput s) (hz : Clean streamAddress s) :
-    fourierBranch .inverse ScheduleFirst18.bits.reverse prior output
-      (Finsupp.lmapDomain ℂ ℂ (ScheduleFirst18.update init Q)
-        (Quantum.run (ScheduleFirst18.bits.map Gate.H) (ket s))) =
-      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 18) •
-        ((fourierOutcomes 18).map (fun input =>
-          fourierBitAmplitude .inverse input.reverse prior output •
-            ket (pointWrite (init Q (boolWordToNat input)) s))).sum := by
-  have hlen : ScheduleFirst18.bits.length = 18 := by decide +kernel
-  rw [window_branch_uniform .inverse ScheduleFirst18.bits first18_nodup
-    (ScheduleFirst18.update init Q) prior output s (first18_clean s hs hz) (by
-      intro input hi
-      have he : ScheduleFirst18.bits.map (ScheduleFirst18.update init Q (phaseWordState ScheduleFirst18.bits input s)) =
-          ScheduleFirst18.bits.map (phaseWordState ScheduleFirst18.bits input s) := by
-        apply List.map_congr_left
-        intro v hv
-        exact pointWrite_frame _ _ v (first18_not_point v hv)
-      rw [he]
-      exact phaseWordState_word _ first18_nodup input
-        ((fourierOutcomes_mem _ _).mp hi) s), hlen]
-  apply congrArg (fun ψ : State => (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 18) • ψ)
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro input hi
-  unfold ScheduleFirst18.update
-  rw [first18_assigned_digit s input (by simpa only [hlen] using (fourierOutcomes_mem _ _).mp hi),
-    clear_assigned_point _ input s (first18_clean s hs hz) first18_not_point]
 end
 end ShorECDLP.Entrant.Single
 
@@ -9479,44 +9406,12 @@ def seededSplitNetwork7 : List SplitCell → Circuit
   | c :: cs => [.CX c.bit c.child, .CX c.child c.parent] ++ splitNetwork cs
 
 
-theorem seededSplitNetwork_run7 (c : SplitCell) (cs : List SplitCell) (s : BasisState)
-    (hp : s c.parent = true) :
-    Classical.run (seededSplitNetwork7 (c :: cs)) s =
-      Classical.run (splitNetwork (c :: cs)) s := by
-  simp only [seededSplitNetwork7,splitNetwork,SplitCell.circuit,splitCircuit,Classical.run_append]
-  congr 1
-  funext w
-  simp [Classical.run,Classical.applyGate,upd,hp]
 
 
-theorem hotNetN_first7 (bitsN hotN : Nat → Wire) (j : Nat) :
-    ∃ cs, hotNetN bitsN hotN (j+1) = ⟨bitsN 0,hotN 0,hotN 1⟩ :: cs := by
-  induction j with
-  | zero => exact ⟨[], by simp [hotNetN,hotLevelN]⟩
-  | succ j ih =>
-    obtain ⟨cs,he⟩ := ih
-    exact ⟨cs ++ hotLevelN bitsN hotN (j+1), by rw [hotNetN,he,List.cons_append]⟩
 
 
-theorem seededHotNet_run7 (bitsN hotN : Nat → Wire) (j : Nat) (s : BasisState)
-    (hp : s (hotN 0) = true) :
-    Classical.run (seededSplitNetwork7 (hotNetN bitsN hotN (j+1))) s =
-    Classical.run (splitNetwork (hotNetN bitsN hotN (j+1))) s := by
-  obtain ⟨cs,he⟩ := hotNetN_first7 bitsN hotN j
-  rw [he]
-  exact seededSplitNetwork_run7 _ _ _ hp
 
 
-theorem seededSplitNetwork_frame7 (cs : List SplitCell) (s : BasisState) (w : Wire)
-    (hw : ∀ c ∈ cs, w ≠ c.parent ∧ w ≠ c.child) :
-    Classical.run (seededSplitNetwork7 cs) s w = s w := by
-  cases cs with
-  | nil => rfl
-  | cons c cs =>
-    have hc := hw c (by simp)
-    rw [seededSplitNetwork7,Classical.run_append,
-      splitNetwork_frame cs _ w (fun d hd => hw d (by simp [hd]))]
-    simp [Classical.run,Classical.applyGate,upd,hc.1,hc.2]
 
 
 def slowHotPrepare7 (low : Fin 7 → Wire) (hot : Fin 128 → Wire) : Circuit :=
@@ -10302,9 +10197,6 @@ theorem phasePorts_targets {n base : Nat} (hot : Fin 128 → Wire)
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hi
   exact List.mem_ofFn.mpr ⟨i, rfl⟩
 
-theorem seededSplitNetwork_hp7 (cs : List SplitCell) :
-    Classical.HPFree (seededSplitNetwork7 cs) := by
-  cases cs <;> simp [seededSplitNetwork7,splitNetwork_hp]
 
 
 theorem hotPrepare_hp (low : Fin 7 → Wire) (hot : Fin 128 → Wire) :
@@ -10603,15 +10495,6 @@ theorem phaseLookupSource_wellFormed {n base : Nat} (ports : List (RecordPort n 
         (fun he => hs (he ▸ hc)) ht
     · exact ⟨(circuitWellFormed_adjoint _).mpr hH, trivial⟩
 
-theorem seededSplitNetwork_wellFormed7 (cs : List SplitCell)
-    (hp : ∀ c ∈ cs, c.Physical) : CircuitWellFormed (seededSplitNetwork7 cs) := by
-  cases cs with
-  | nil => simp [seededSplitNetwork7,CircuitWellFormed]
-  | cons c cs =>
-    have hc := hp c (by simp)
-    rw [seededSplitNetwork7,circuitWellFormed_append]
-    exact ⟨by simp [CircuitWellFormed,Gate.WellFormed,hc.2.1,Ne.symm hc.2.2],
-      splitNetwork_wellFormed cs (fun d hd => hp d (by simp [hd]))⟩
 
 
 theorem fixupSource_wellFormed {n : Nat} (data : List (ClearPort n)) (outcomes : List Bool)
@@ -10665,22 +10548,8 @@ theorem eraseNetwork_slots (n : Nat) (cs : List SplitCell) (start : Nat) :
 theorem hadamards_tCount (ws : List Wire) : ShorECDLP.tCount (ws.map Gate.H) = 0 := by
   simp [ShorECDLP.tCount, List.map_map, Function.comp_def, ShorECDLP.tCost]
 
-theorem seededSplitNetwork_tCount7 (cs : List SplitCell) :
-    ShorECDLP.tCount (seededSplitNetwork7 cs) = 7 * (cs.length-1) := by
-  cases cs with
-  | nil => rfl
-  | cons c cs =>
-    rw [seededSplitNetwork7,ShorECDLP.tCount_append,splitNetwork_tCount]
-    simp [ShorECDLP.tCount,ShorECDLP.tCost]
 
 
-theorem seededSplitNetwork_length7 (cs : List SplitCell) :
-    (seededSplitNetwork7 cs).length = 2 * cs.length := by
-  cases cs with
-  | nil => rfl
-  | cons c cs =>
-    simp only [seededSplitNetwork7,List.length_append,List.length_cons,List.length_nil,splitNetwork_length]
-    omega
 
 
 theorem hotPrepare_tCount (low : Fin 7 → Wire) (hot : Fin 128 → Wire) :
@@ -10921,21 +10790,6 @@ theorem hotNetwork_within (low : Fin 7 → Wire) (hot : Fin 128 → Wire) (S : L
   obtain ⟨j, x, y, rfl, _⟩ := mem_hotNetwork low hot c hc
   exact ⟨hl _, hh _, hh _⟩
 
-theorem seededSplitNetwork_within7 (cs : List SplitCell) (S : List Wire)
-    (hp : ∀ c ∈ cs, c.bit ∈ S ∧ c.parent ∈ S ∧ c.child ∈ S) :
-    circuitWires (seededSplitNetwork7 cs) ⊆ S := by
-  cases cs with
-  | nil => simp [seededSplitNetwork7,circuitWires]
-  | cons c cs =>
-    have hc := hp c (by simp)
-    rw [seededSplitNetwork7,circuitWires_append]
-    refine List.append_subset.mpr ⟨?_,splitNetwork_within cs S (fun d hd => hp d (by simp [hd]))⟩
-    intro w hw
-    simp [circuitWires,gateWires] at hw
-    rcases hw with rfl | rfl | rfl
-    · exact hc.1
-    · exact hc.2.2
-    · exact hc.2.1
 
 
 theorem hotPrepare_within (low : Fin 7 → Wire) (hot : Fin 128 → Wire) (S : List Wire)
@@ -12258,10 +12112,6 @@ theorem scr_not_of_far (L : List Wire) (h : (L.all fun b => decide (b < 14373 �
   dsimp only [Wire] at *
   omega
 
-theorem scr_all_not (S L : List Wire) (h : (S.all fun a => !L.contains a) = true) : ∀ a ∈ S, a ∉ L := by
-  intro a ha hl
-  have := List.all_eq_true.mp h a ha
-  simp [hl] at this
 
 theorem scrWires_nodup : scrWires.Nodup := by
   rw [scrWires, scrPairWires_explicit, scrShortWires_explicit]
@@ -12291,26 +12141,7 @@ theorem scrWires_pool (a : Wire) (ha : a ∈ scrWires) : a ∈ streamLayout.dial
   rcases ha with ((rfl | ⟨i, hi, rfl⟩) | rfl) | ((rfl | ⟨i, hi, rfl⟩) | rfl) <;>
     exact deltaPool_mem_dialog _ (by omega)
 
-theorem scrP1_wires (a : Wire) (ha : a ∈ scrWires) : a ∉ wires scrP1 := by
-  have htail (c : Wire) : wires
-      ([.CCX c (yLow streamLayout) streamLayout.infinitySelect, .X (yLow streamLayout),
-        .CCX c (yLow streamLayout) streamLayout.core.equalNegY] : Program) ⊆
-      (c :: [yLow streamLayout, streamLayout.infinitySelect, streamLayout.core.equalNegY]).toFinset := by
-    intro q hq
-    simp [wires, Instr.wires] at hq ⊢
-    tauto
-  have hz := deltaZeroWith_support
-    (fun c : Wire => ([.CCX c (yLow streamLayout) streamLayout.infinitySelect, .X (yLow streamLayout),
-      .CCX c (yLow streamLayout) streamLayout.core.equalNegY] : Program))
-    ([yLow streamLayout, streamLayout.infinitySelect, streamLayout.core.equalNegY] : List Wire) htail
-    streamLayout.control (pairPorts streamLayout)
-  intro hq
-  exact scrWires_p1 a ha (List.mem_toFinset.mp (hz hq))
 
-theorem scrP2_wires (a : Wire) (ha : a ∈ scrWires) : a ∉ wires scrP2 := by
-  intro hq
-  rw [scrP2, zeroControlled_wires] at hq
-  exact scrWires_p2 a ha (List.mem_toFinset.mp hq)
 
 theorem scrPairBits_length (rows : Nat → Fin 32768) (r : Nat → ConstantBit 32768) :
     (scrPairBits rows r).length = 258 := by
@@ -12371,14 +12202,6 @@ theorem scr_chain_inst (read : ConstantBit 32768 → Bool) (a : Nat) :
   intro w
   simp
 
-theorem scrOut_inst (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat) :
-    (specialize (scrOutCompare rows) a).instantiate read =
-      xBits scrWires (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) ++
-      (cxList scrPairWires scrPairTargets ++ (scrP1 ++ ((cxList scrPairWires scrPairTargets ++ [.X (yLow streamLayout)]) ++
-        (cxList scrShortWires scrShortTargets ++ (scrP2 ++ cxList scrShortWires scrShortTargets))))) ++
-      xBits scrWires (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) := by
-  simp only [scrOutCompare, specialize_append, Tmpl.instantiate_append, scr_lookup_inst, specialize_literal,
-    Tmpl.instantiate_lit, scr_chain_inst, scrPorts_targets, scrPorts_bits, List.append_assoc]
 
 theorem scrOld_inst (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat) :
     (specialize (scrOldCompare rows) a).instantiate read =
@@ -12429,60 +12252,8 @@ theorem scr_parity_fix (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 3
   · simp only [Bool.not_true, decide_true, reduceIte, Bool.true_eq_false, decide_false, Bool.false_eq_true,
       List.append_nil]
 
-theorem scrCompare_sim (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat) :
-    ScrSim scrWires (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a)
-      (cxList scrPairWires scrPairTargets ++ (scrP1 ++ ((cxList scrPairWires scrPairTargets ++ [.X (yLow streamLayout)]) ++
-        (cxList scrShortWires scrShortTargets ++ (scrP2 ++ cxList scrShortWires scrShortTargets)))))
-      (xBits scrPairTargets (portBits read (scrPairBits rows (wBit rows .y)) a) ++
-        (scrP1 ++ ((xBits scrPairTargets (portBits read (scrPairBits rows (wBit rows .y)) a) ++ [.X (yLow streamLayout)]) ++
-        (xBits scrShortTargets (portBits read (scrShortBits rows) a) ++
-        (scrP2 ++ xBits scrShortTargets (portBits read (scrShortBits rows) a)))))) := by
-  have hlA : scrPairWires.length = (portBits read (scrPairBits rows (wBit rows .y)) a).length := by
-    simp [portBits, scrPairBits_length, scrPairWires_length]
-  have hlB : scrShortWires.length = (portBits read (scrShortBits rows) a).length := by
-    simp [portBits, scrShortBits_length, scrShortWires_length]
-  have h1 := ScrSim.cx scrWires scrPairWires scrPairTargets
-    (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) _
-    (xMask_map_left _ _ _ _ scrWires_nodup hlA)
-    (fun w hw => List.mem_append_left _ hw) scrWires_pair_targets
-  have h2 := ScrSim.cx scrWires scrShortWires scrShortTargets
-    (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) _
-    (xMask_map_right _ _ _ _ scrWires_nodup hlA hlB)
-    (fun w hw => List.mem_append_right _ hw) scrWires_short_targets
-  have hp1 := ScrSim.disjoint scrWires
-    (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) scrP1 scrP1_wires
-  have hp2 := ScrSim.disjoint scrWires
-    (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a) scrP2 scrP2_wires
-  have hx := ScrSim.disjoint scrWires
-    (portBits read (scrPairBits rows (wBit rows .y)) a ++ portBits read (scrShortBits rows) a)
-    ([.X (yLow streamLayout)] : Program) (by
-      intro w hw hq
-      apply scrWires_y w hw
-      simpa [wires, Instr.wires] using hq)
-  exact h1.append (hp1.append ((h1.append hx).append (h2.append (hp2.append h2))))
 
-theorem scrCompare_records (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat) :
-    measurementCount ((specialize (scrOutCompare rows) a).instantiate read) =
-      measurementCount ((specialize (scrOldCompare rows) a).instantiate read) := by
-  rw [scrOut_inst, scrOld_inst]
-  simp only [measurementCount_append, xBits_records, cxList_records, measurementCount]
-  omega
 
-theorem scrCompare_run (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat)
-    (hop : read (wBit rows .negY 0 a) = !(read (wBit rows .y 0 a))) (m : List Bool) (s : State)
-    (hs : ∀ w ∈ scrWires, s.basis w = false) :
-    run ((specialize (scrOutCompare rows) a).instantiate read) m s =
-      run ((specialize (scrOldCompare rows) a).instantiate read) m s := by
-  rw [scrOut_inst, scr_sandwich _ _ _ _ (scrCompare_sim read rows a) m s hs, scrOld_inst]
-  have h := run_replace_inside
-    (xBits scrPairTargets (portBits read (scrPairBits rows (wBit rows .y)) a) ++ scrP1)
-    (xBits scrShortTargets (portBits read (scrShortBits rows) a) ++
-      (scrP2 ++ xBits scrShortTargets (portBits read (scrShortBits rows) a)))
-    (xBits scrPairTargets (portBits read (scrPairBits rows (wBit rows .y)) a) ++ [.X (yLow streamLayout)])
-    (xBits scrPairTargets (portBits read (scrPairBits rows (wBit rows .negY)) a))
-    (by simp [xBits_records, measurementCount])
-    (fun m st => scr_parity_fix read rows a hop m st) m s
-  simpa only [List.append_assoc] using h
 
 end
 end ShorECDLP.Entrant.WEX
@@ -12900,48 +12671,7 @@ theorem portSuffix_inst_pre (read : ConstantBit 32768 → Bool) (rows : Nat → 
   · simp only [specialize_append, Tmpl.instantiate_append, specialize_literal, Tmpl.instantiate_lit,
       scrCorners_inst read rows address C row]
 
-theorem portSuffix_records (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat) (C : Point)
-    (row : RowReads read (rows address) C) :
-    measurementCount ((specialize (portSuffixCode rows) address).instantiate read) =
-      measurementCount ((specialize (WEXUnlookup.suffixCode streamLayout rows) address).instantiate read) := by
-  have hs := portSuffix_shape rows
-  dsimp only at hs
-  rw [hs.1, hs.2]
-  have hp := portSuffix_inst_pre read rows address C row
-  simp only [specialize_append, Tmpl.instantiate_append, measurementCount_append] at hp ⊢
-  have h1 := congrArg measurementCount hp.1
-  have h2 := congrArg measurementCount hp.2
-  simp only [measurementCount_append, Tmpl.instantiate_append, thirdCorners_records] at h1 h2
-  have h3 := scrCompare_records read rows address
-  simp only [h1, h2, h3]
 
-theorem portSuffix_run (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat) (C : Point)
-    (row : RowReads read (rows address) C)
-    (hop : read (wBit rows .negY 0 address) = !(read (wBit rows .y 0 address)))
-    (m : List Bool) (s : State)
-    (hclean : ∀ n, ∀ w ∈ scrWires,
-      (run (secondCorners streamLayout C ++ pointDialogGenericFlag streamLayout) n s).basis w = false) :
-    run ((specialize (portSuffixCode rows) address).instantiate read) m s =
-      run ((specialize (WEXUnlookup.suffixCode streamLayout rows) address).instantiate read) m s := by
-  have hs := portSuffix_shape rows
-  dsimp only at hs
-  rw [hs.1, hs.2]
-  have hp := portSuffix_inst_pre read rows address C row
-  have hrecp : measurementCount (thirdCorners streamLayout C ++ pointDialogGenericFlag streamLayout) =
-      measurementCount (secondCorners streamLayout C ++ pointDialogGenericFlag streamLayout) := by
-    simp only [measurementCount_append, thirdCorners_records]
-  have hrunp (n : List Bool) (u : State) : run (thirdCorners streamLayout C ++ pointDialogGenericFlag streamLayout) n u =
-      run (secondCorners streamLayout C ++ pointDialogGenericFlag streamLayout) n u := by
-    simp only [run_append, thirdCorners_records, thirdCorners_run streamLayout streamLayout_widths streamLayout_nodup]
-  have hsp (A B D : WCode 32768) : (specialize (A ++ B ++ D) address).instantiate read =
-      (specialize A address).instantiate read ++ (specialize B address).instantiate read ++
-        (specialize D address).instantiate read := by
-    simp only [specialize_append, Tmpl.instantiate_append]
-  rw [hsp _ (scrOutCompare rows), hsp _ (scrOldCompare rows), hp.1, hp.2]
-  generalize thirdCorners streamLayout C ++ pointDialogGenericFlag streamLayout = pre' at hrecp hrunp ⊢
-  generalize secondCorners streamLayout C ++ pointDialogGenericFlag streamLayout = pre at hrecp hrunp hclean ⊢
-  simp only [run_append, measurementCount_append, hrecp, hrunp, scrCompare_records read rows address]
-  rw [scrCompare_run read rows address hop _ _ (hclean _)]
 
 theorem portSuffix_middle (A B B' D : Program) (hmc : measurementCount B = measurementCount B') (s : State)
     (h : ∀ k n, run B n (run A k s) = run B' n (run A k s)) (m : List Bool) :
@@ -12965,72 +12695,6 @@ theorem wFinite23_split (rows : Nat → Fin 32768) :
       WEXUnlookup.suffixCode streamLayout rows := by
   simp only [WEXUnlookup.fusedPrefixCode, WEXUnlookup.suffixCode, wFinite23, List.append_assoc]
 
-attribute [local irreducible] streamLayout ECDSAAdd.regValue ECDSAAdd.run in
-theorem portRow_run_eq (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat)
-    (R : Point) {cx cy : ECDSAAdd.Fp} (hc : curve.toAffine.Nonsingular cx cy)
-    (hr : RowReads read (rows address) (.some hc))
-    (h₁ : cy ≠ -cy) (h₂ : exceptionBit (.some hc) = true)
-    (hD : (.some hc : Point)+.some hc ≠ 0)
-    (hDo : ShorECDLP.order • ((.some hc : Point)+.some hc) = 0)
-    (s : BasisState) (hs : PointDialogBoundary streamLayout R true (fun _=>false) (flipInfinity s)) (m : List Bool) :
-    run ((specialize (portRowCode rows) address).instantiate read) m ⟨false,s⟩ =
-      run ((specialize (rowAddCode rows) address).instantiate read) m ⟨false,s⟩ := by
-  classical
-  have hw := streamLayout_widths
-  have hn := streamLayout_nodup
-  have hop := WEXUnlookup.row_opposite read rows address hc hr h₁
-  have hpe := WEXUnlookup.prefixCode_equiv read streamLayout hw hn rows address hop
-  have hpi := WEXUnlookup.referencePrefix_inst read streamLayout hw rows address hc hr h₁ h₂ hD hDo
-  have hG : (specialize (wGeneric streamLayout rows) address).instantiate read = Arith.genericS streamLayout cx cy := by
-    rw [specialize_generic]
-    exact Arith.genericT_inst streamLayout hc hr
-  let P0 := (specialize (WEXUnlookup.prefixCode streamLayout rows) address).instantiate read
-  let G0 := (specialize (wGeneric streamLayout rows) address).instantiate read
-  let B := (specialize (portSuffixCode rows) address).instantiate read
-  let B' := (specialize (WEXUnlookup.suffixCode streamLayout rows) address).instantiate read
-  have e1 : (specialize (portRowCode rows) address).instantiate read = (([.X 838] : Program) ++ P0 ++ G0) ++ B ++ ([.X 838] : Program) := by
-    simp only [portRowCode, portFinite, specialize_append, specialize_literal, Tmpl.instantiate_append, Tmpl.instantiate_lit,
-      WEXUnlookup.specialize_fusedPrefix, P0, G0, B, List.append_assoc]
-  have e2 : (specialize (rowAddCode rows) address).instantiate read = (([.X 838] : Program) ++ P0 ++ G0) ++ B' ++ ([.X 838] : Program) := by
-    simp only [rowAddCode, wFinite23_split, specialize_append, specialize_literal, Tmpl.instantiate_append, Tmpl.instantiate_lit,
-      WEXUnlookup.specialize_fusedPrefix, P0, G0, B', List.append_assoc]
-  rw [e1, e2]
-  apply portSuffix_middle _ _ _ _ (portSuffix_records read rows address _ hr)
-  intro k n
-  apply portSuffix_run read rows address _ hr hop
-  intro n' w hw'
-  let C : Point := .some hc
-  let O := dialogInfinity true R
-  let D := dialogDouble true R C
-  let I := dialogInversePoint true R C
-  let H := dialogException true R C
-  let Gf := dialogOrdinary true R C
-  let E := true && decide (dialogExceptionEnabled C)
-  let K := true && decide (cy≠-cy)
-  have reads := dialogFlagState_read streamLayout hn O D I Gf E H K
-  have h7 := Arith.boundary_genericS streamLayout hw hn R true (dialogFlagState streamLayout O D I Gf E H K) hc
-    (fun hg => ((dialogOrdinary_true true R C (WeierstrassCurve.Affine.Point.some_ne_zero hc)).mp (reads.2.2.2.1.symm.trans hg)).2)
-  rw [reads.2.2.2.1] at h7
-  have h8 := secondCorners_boundary streamLayout hw hn R C (WeierstrassCurve.Affine.Point.some_ne_zero hc) true
-    (dialogFlagState streamLayout O D I Gf E H K) reads.1 reads.2.1 reads.2.2.1 reads.2.2.2.2.2.1
-  have h9 := dialogFlag_generic streamLayout hw hn (if true then R+C else R) true O D I Gf E H K
-  have hP (k' : List Bool) : PointDialogBoundary streamLayout R true (dialogFlagState streamLayout O D I Gf E H K)
-      (run P0 k' ⟨false, flipInfinity s⟩).basis := by
-    have hb := (WEXUnlookup.prefixS_checked streamLayout hw hn R hc true ⟨false, flipInfinity s⟩ k' hs).2
-    have he := hpe.2 k' ⟨false, flipInfinity s⟩
-    rw [hpi] at he
-    change PointDialogBoundary streamLayout R true (dialogFlagState streamLayout O D I Gf E H K)
-      (run ((specialize (WEXUnlookup.prefixCode streamLayout rows) address).instantiate read) k' ⟨false, flipInfinity s⟩).basis
-    rw [← he]
-    exact hb
-  have hA := portRun_split ([.X 838] : Program) P0 G0 ⟨false,s⟩ ⟨false, flipInfinity s⟩ (fun n => flip_run _ n) k
-  obtain ⟨k1, k2, hA⟩ := hA
-  rw [hA]
-  have hG' : G0 = Arith.genericS streamLayout cx cy := hG
-  have hu := (h7 (run P0 k2 ⟨false, flipInfinity s⟩) k1 (hP _)).2
-  rw [← hG'] at hu
-  have hv := ((h8.seq h9) _ n' hu).2
-  exact (regValue_zero _ _).mp hv.clean w (scrWires_pool w hw')
 
 end
 end ShorECDLP.Entrant.WEX
@@ -13248,7 +12912,6 @@ set_option maxRecDepth 20000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 
 
 end
@@ -13830,26 +13493,6 @@ def portFinite2 (rows : Nat → Fin 32768) : WCode 32768 :=
 def portRowCode2 (rows : Nat → Fin 32768) : WCode 32768 :=
   wLiteral ([.X 838]) ++ portFinite2 rows ++ wLiteral ([.X 838])
 
-theorem portRow2_run_eq (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat)
-    (hop : read (wBit rows .negY 0 address) = !(read (wBit rows .y 0 address)))
-    (s : BasisState) (hclean : ∀ w ∈ scrWires, flipInfinity s w = false) (m : List Bool) :
-    run ((specialize (portRowCode2 rows) address).instantiate read) m ⟨false,s⟩ =
-      run ((specialize (portRowCode rows) address).instantiate read) m ⟨false,s⟩ := by
-  let P' := (specialize (portPrefixCode rows) address).instantiate read
-  let P := (specialize (WEXUnlookup.prefixCode streamLayout rows) address).instantiate read
-  let R := (specialize (wGeneric streamLayout rows) address).instantiate read ++
-    (specialize (portSuffixCode rows) address).instantiate read ++ ([.X 838] : Program)
-  have e1 : (specialize (portRowCode2 rows) address).instantiate read = ([.X 838] : Program) ++ P' ++ R := by
-    simp only [portRowCode2, portFinite2, specialize_append, specialize_literal, Tmpl.instantiate_append,
-      Tmpl.instantiate_lit, P', R, List.append_assoc]
-  have e2 : (specialize (portRowCode rows) address).instantiate read = ([.X 838] : Program) ++ P ++ R := by
-    simp only [portRowCode, portFinite, specialize_append, specialize_literal, Tmpl.instantiate_append,
-      Tmpl.instantiate_lit, WEXUnlookup.specialize_fusedPrefix, P, R, List.append_assoc]
-  rw [e1, e2]
-  apply portSuffix_middle _ _ _ _ (portPrefix_records read rows address) ⟨false,s⟩
-  intro k n
-  rw [flip_run]
-  exact portPrefix_run read rows address hop n _ hclean
 
 theorem portRow2_shape (rows : Nat → Fin 32768) :
     let A : WCode 32768 := wLiteral ([.CX streamLayout.control streamLayout.core.double]) ++
@@ -13917,53 +13560,7 @@ set_option maxRecDepth 20000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 
-theorem portRow2_run_same (a : Nat) (coeffs : Fin 32768 → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
-    (hQ : ShorECDLP.order • Q = 0) (hn : ∀ a, constantPoint Q (coeffs a) ≠ 0)
-    (s : BasisState) (hs : liveReady s) (m : List Bool) :
-    ECDSAAdd.run ((specialize (normalizeW (portRowCode2 probeRows)) a).instantiate (readConstant coeffs Q)) m ⟨false,s⟩ =
-      ECDSAAdd.run ((specialize (normalizeW (rowAddCode probeRows)) a).instantiate (readConstant coeffs Q)) m ⟨false,s⟩ := by
-  rw [specialize_normalize_run, specialize_normalize_run]
-  let C := Single.Physical.tablePoint coeffs Q a
-  have hC : C ≠ 0 := hn _
-  have hord : ShorECDLP.order • C = 0 := Single.Physical.tablePoint_order coeffs Q hQ a
-  obtain ⟨P,hP⟩ := hs.1.2
-  have work : ECDSAAdd.regValue streamLayout.work s = 0 :=
-    (regValue_zero _ _).mpr (fun w hw => hs.2.1 w (List.mem_append_left _ hw))
-  have h838 : (838 : Wire) ∉ streamLayout.work := by
-    intro hm; have h := streamWork_lower _ hm; norm_num at h
-  have pool : ECDSAAdd.regValue streamLayout.work (flipInfinity s) = 0 :=
-    (reg_update_outside _ _ _ _ h838).trans work
-  have clean (w : Wire) (hw : w ∈ streamLayout.inPlaceFlags ++ streamLayout.dialogPool) :
-      flipInfinity s w = false := (regValue_zero _ _).mp pool w (one_boundary_work_subset streamLayout hw)
-  have initial : PointDialogBoundary streamLayout (Bridge.toB P) true (fun _=>false) (flipInfinity s) := by
-    refine ⟨flipInfinity_holds s (Bridge.toB P) (StreamPoint.of_coordinates s P hs.1.1.1.1 hP),?_,?_,?_⟩
-    · simpa [streamLayout_control,flipInfinity,ECDSAAdd.writeBit] using hs.1.1.1.2
-    · intro w hw; exact clean w (by simp [hw])
-    · exact (regValue_zero _ _).mpr (fun w hw => clean w (by simp [hw]))
-  cases he : Bridge.toB C with
-  | zero =>
-    have hzero : C = 0 := congrArg ECDSAAdd.ShorPort.toA he
-    exact (hC hzero).elim
-  | @some cx cy hc =>
-    have ce : C = toA (.some hc) := congrArg toA he
-    have hr : RowReads (readConstant coeffs Q) (probeRows a) (.some hc) :=
-      readConstant_rowReads coeffs Q _ _ ce
-    have ho : ShorECDLP.order • (.some hc : Point) = 0 := by rw [← he]; exact hord
-    have hp2 := torsion_unit_remainder_ne_zero (.some hc) ShorECDLP.order 2
-      (WeierstrassCurve.Affine.Point.some_ne_zero hc) ho (by norm_num [ShorECDLP.order])
-    have hp3 := torsion_unit_remainder_ne_zero (.some hc) ShorECDLP.order 3
-      (WeierstrassCurve.Affine.Point.some_ne_zero hc) ho (by norm_num [ShorECDLP.order])
-    have hd : (.some hc : Point)+.some hc ≠ 0 := by simpa only [two_nsmul] using hp2
-    have ht : (.some hc : Point)+.some hc+.some hc ≠ 0 := by
-      simpa only [show (3 : Nat) = 2+1 from rfl,succ_nsmul,two_nsmul] using hp3
-    have en := enables_true hc hd ht
-    have hdo : ShorECDLP.order • ((.some hc : Point)+.some hc) = 0 := by rw [nsmul_add,ho,zero_add]
-    have hop := WEXUnlookup.row_opposite (readConstant coeffs Q) probeRows a hc hr en.1
-    exact (portRow2_run_eq (readConstant coeffs Q) probeRows a hop s
-      (fun w hw => clean w (List.mem_append_right _ (scrWires_pool w hw))) m).trans
-      (portRow_run_eq (readConstant coeffs Q) probeRows a (Bridge.toB P) hc hr en.1 en.2 hd hdo s initial m)
 
 theorem portRow2_placed (rows : Nat → Fin 32768) :
     ∀ i ∈ portRowCode2 rows, PlacedPair windowBits windowPaths windowRoot i := by
@@ -13990,29 +13587,12 @@ theorem port2_nat_sub (a b : Nat) (h : a + 1 = b) (hb : b = 18) : a = 17 := by o
 theorem portRow2_traversals' (rows : Nat → Fin 32768) : traversals (portRowCode2 rows) = 17 :=
   port2_nat_sub _ _ (portRow2_measures rows).2.2.1 (portRow_traversals' rows)
 
-theorem portRow2_traversals : traversals (normalizeW (portRowCode2 probeRows)) = 17 := by
-  rw [traversals_normalize]
-  exact portRow2_traversals' probeRows
 
 theorem portRow2_literalRecords (rows : Nat → Fin 32768) : literalRecords (portRowCode2 rows) = 1556899 :=
   (portRow2_measures rows).2.1.trans (portRow_literalRecords rows)
 
-theorem port2_records_arith (a b k : Nat) (ha : a = 1556899) (hb : b = 17) (l : Nat) (hl : l = k) :
-    a + b * (2 ^ l - 1) = 1556899 + 17 * (2 ^ k - 1) := by
-  subst ha hb hl
-  rfl
 
-theorem port2_records15 (a b l : Nat) (ha : a = 1556899) (hb : b = 17) (hl : l = 15) :
-    a + b * (2 ^ l - 1) = 2113938 := by
-  subst ha hb hl
-  rfl
 
-theorem portRow2_records : codeRecords windowBits windowPaths windowRoot
-    (normalizeW (portRowCode2 probeRows)) = 2113938 := by
-  have layouts := pair_layouts_of_placed windowBits windowPaths windowRoot _
-    (by simp [windowBits,windowPaths]) (pair_placed_normalize _ _ _ _ (portRow2_placed probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port2_records15 _ _ _ (portRow2_literalRecords _) (portRow2_traversals' _) (by simp [windowBits])
 
 theorem portRow2_sourceLookupOK : (normalizeW (portRowCode2 probeRows)).all sourceLookupOK = true := by
   apply List.all_eq_true.mpr
@@ -14044,28 +13624,7 @@ theorem portRow2_count_upper (k : Nat) :
       2163901 + 17 * (2^k-1) :=
   port2_nat_count _ _ _ _ (portRow_count_upper k) (portRow2_measures probeRows).2.2.2.2.2
 
-theorem portRow2_width_placed (k : Nat) (hk : k ≤ 15) (rows : Nat → Fin 32768) :
-    ∀ i ∈ portRowCode2 rows, PlacedPair (widthBits k) windowPaths windowRoot i := by
-  intro i hi
-  have hp := portRow2_placed rows i hi
-  cases i with
-  | literal p =>
-    intro w hw
-    exact hp w ((List.Sublist.cons₂ windowRoot (width_sublist k hk)).subset hw)
-  | lookup c ports =>
-    refine ⟨(List.Sublist.cons₂ _ (width_sublist k hk)).nodup hp.1, hp.2.1, hp.2.2.1, ?_⟩
-    apply List.disjoint_left.mpr
-    intro w hw ht
-    exact List.disjoint_left.mp hp.2.2.2
-      ((List.Sublist.cons₂ _ (List.Sublist.cons₂ _ (width_sublist k hk))).subset hw) ht
 
-theorem portRow2_width_records (k : Nat) (hk : k ≤ 15) :
-    codeRecords (widthBits k) windowPaths windowRoot (normalizeW (portRowCode2 probeRows)) =
-      1556899 + 17 * (2 ^ k - 1) := by
-  have layouts := pair_layouts_of_placed (widthBits k) windowPaths windowRoot _
-    (by simpa [widthBits,windowPaths] using hk) (pair_placed_normalize _ _ _ _ (portRow2_width_placed k hk probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port2_records_arith _ _ _ (portRow2_literalRecords _) (portRow2_traversals' _) _ (by simp [widthBits])
 
 end
 end ShorECDLP.Entrant.WEX
@@ -15138,7 +14697,6 @@ set_option maxRecDepth 20000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 
 theorem portRow3_run_same (a : Nat) (coeffs : Fin 32768 → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hQ : ShorECDLP.order • Q = 0) (hn : ∀ a, constantPoint Q (coeffs a) ≠ 0)
@@ -15212,29 +14770,12 @@ theorem port3_nat_sub (a b : Nat) (h : a + 1 = b) (hb : b = 17) : a = 16 := by o
 theorem portRow3_traversals' (rows : Nat → Fin 32768) : traversals (portRowCode3 rows) = 16 :=
   port3_nat_sub _ _ (portRow3_measures rows).2.2.1 (portRow2_traversals' rows)
 
-theorem portRow3_traversals : traversals (normalizeW (portRowCode3 probeRows)) = 16 := by
-  rw [traversals_normalize]
-  exact portRow3_traversals' probeRows
 
 theorem portRow3_literalRecords (rows : Nat → Fin 32768) : literalRecords (portRowCode3 rows) = 1556899 :=
   (portRow3_measures rows).2.1.trans (portRow2_literalRecords rows)
 
-theorem port3_records_arith (a b k : Nat) (ha : a = 1556899) (hb : b = 16) (l : Nat) (hl : l = k) :
-    a + b * (2 ^ l - 1) = 1556899 + 16 * (2 ^ k - 1) := by
-  subst ha hb hl
-  rfl
 
-theorem port3_records15 (a b l : Nat) (ha : a = 1556899) (hb : b = 16) (hl : l = 15) :
-    a + b * (2 ^ l - 1) = 2081171 := by
-  subst ha hb hl
-  rfl
 
-theorem portRow3_records : codeRecords windowBits windowPaths windowRoot
-    (normalizeW (portRowCode3 probeRows)) = 2081171 := by
-  have layouts := pair_layouts_of_placed windowBits windowPaths windowRoot _
-    (by simp [windowBits,windowPaths]) (pair_placed_normalize _ _ _ _ (portRow3_placed probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port3_records15 _ _ _ (portRow3_literalRecords _) (portRow3_traversals' _) (by simp [windowBits])
 
 theorem portRow3_sourceLookupOK : (normalizeW (portRowCode3 probeRows)).all sourceLookupOK = true := by
   apply List.all_eq_true.mpr
@@ -15268,28 +14809,7 @@ theorem portRow3_count_upper (k : Nat) :
       2164414 + 16 * (2^k-1) :=
   port3_nat_count _ _ _ _ (portRow2_count_upper k) (portRow3_measures probeRows).2.2.2.2.2
 
-theorem portRow3_width_placed (k : Nat) (hk : k ≤ 15) (rows : Nat → Fin 32768) :
-    ∀ i ∈ portRowCode3 rows, PlacedPair (widthBits k) windowPaths windowRoot i := by
-  intro i hi
-  have hp := portRow3_placed rows i hi
-  cases i with
-  | literal p =>
-    intro w hw
-    exact hp w ((List.Sublist.cons₂ windowRoot (width_sublist k hk)).subset hw)
-  | lookup c ports =>
-    refine ⟨(List.Sublist.cons₂ _ (width_sublist k hk)).nodup hp.1, hp.2.1, hp.2.2.1, ?_⟩
-    apply List.disjoint_left.mpr
-    intro w hw ht
-    exact List.disjoint_left.mp hp.2.2.2
-      ((List.Sublist.cons₂ _ (List.Sublist.cons₂ _ (width_sublist k hk))).subset hw) ht
 
-theorem portRow3_width_records (k : Nat) (hk : k ≤ 15) :
-    codeRecords (widthBits k) windowPaths windowRoot (normalizeW (portRowCode3 probeRows)) =
-      1556899 + 16 * (2 ^ k - 1) := by
-  have layouts := pair_layouts_of_placed (widthBits k) windowPaths windowRoot _
-    (by simpa [widthBits,windowPaths] using hk) (pair_placed_normalize _ _ _ _ (portRow3_width_placed k hk probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port3_records_arith _ _ _ (portRow3_literalRecords _) (portRow3_traversals' _) _ (by simp [widthBits])
 
 end
 end ShorECDLP.Entrant.WEX
@@ -15494,10 +15014,6 @@ theorem cBits_eq_xBits_run (c : Wire) (T : List Wire) (k m : List Bool) (s : Sta
   rw [cBits_run c T k m s hc, xBits_run]
   simp [hs]
 
-theorem cBits_keeps (c : Wire) (T : List Wire) (k m : List Bool) (s : State) (hc : c ∉ T) :
-    (run (cBits c T k) m s).basis c = s.basis c := by
-  rw [cBits_run c T k m s hc]
-  simp [xMask_outside T k c hc]
 
 theorem windowRoot_not_scr : windowRoot ∉ scrWires := by
   intro h
@@ -15743,18 +15259,10 @@ theorem portRow4_literal_source (p : ECDSAAdd.Program) (hp : WInstr.literal p �
 theorem portRow4_traversals' : traversals (portRowCode4 probeRows) = 16 :=
   (portRow4_measures probeRows).2.2.1.trans (portRow3_traversals' probeRows)
 
-theorem portRow4_traversals : traversals (normalizeW (portRowCode4 probeRows)) = 16 := by
-  rw [traversals_normalize]; exact portRow4_traversals'
 
 theorem portRow4_literalRecords : literalRecords (portRowCode4 probeRows) = 1556899 :=
   (portRow4_measures probeRows).2.1.trans (portRow3_literalRecords probeRows)
 
-theorem portRow4_records : codeRecords windowBits windowPaths windowRoot
-    (normalizeW (portRowCode4 probeRows)) = 2081171 := by
-  have layouts := pair_layouts_of_placed windowBits windowPaths windowRoot _
-    (by simp [windowBits,windowPaths]) (pair_placed_normalize _ _ _ _ (portRow4_placed probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port3_records15 _ _ _ portRow4_literalRecords portRow4_traversals' (by simp [windowBits])
 
 theorem portRow4_sourceLookupOK : (normalizeW (portRowCode4 probeRows)).all sourceLookupOK = true := by
   apply List.all_eq_true.mpr
@@ -15784,28 +15292,7 @@ theorem portRow4_count_upper (k : Nat) :
       2164414 + 16 * (2^k-1) := by
   rw [(portRow4_measures probeRows).2.2.2.2.2]; exact portRow3_count_upper k
 
-theorem portRow4_width_placed (k : Nat) (hk : k ≤ 15) :
-    ∀ i ∈ portRowCode4 probeRows, PlacedPair (widthBits k) windowPaths windowRoot i := by
-  intro i hi
-  have hp := portRow4_placed probeRows i hi
-  cases i with
-  | literal p =>
-    intro w hw
-    exact hp w ((List.Sublist.cons₂ windowRoot (width_sublist k hk)).subset hw)
-  | lookup c ports =>
-    refine ⟨(List.Sublist.cons₂ _ (width_sublist k hk)).nodup hp.1, hp.2.1, hp.2.2.1, ?_⟩
-    apply List.disjoint_left.mpr
-    intro w hw ht
-    exact List.disjoint_left.mp hp.2.2.2
-      ((List.Sublist.cons₂ _ (List.Sublist.cons₂ _ (width_sublist k hk))).subset hw) ht
 
-theorem portRow4_width_records (k : Nat) (hk : k ≤ 15) :
-    codeRecords (widthBits k) windowPaths windowRoot (normalizeW (portRowCode4 probeRows)) =
-      1556899 + 16 * (2 ^ k - 1) := by
-  have layouts := pair_layouts_of_placed (widthBits k) windowPaths windowRoot _
-    (by simpa [widthBits,windowPaths] using hk) (pair_placed_normalize _ _ _ _ (portRow4_width_placed k hk))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact port3_records_arith _ _ _ portRow4_literalRecords portRow4_traversals' _ (by simp [widthBits])
 
 theorem portRow4_run_eq (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat)
     (s : BasisState) (hr : s windowRoot = true) (m : List Bool) :
@@ -16795,18 +16282,6 @@ theorem trim_slots {n s e} (cutoff : Nat) (p : Straight n s e) :
       simp_all only [Straight.gateSlots] <;> omega
   | measure w p ih => exact ih
 
-theorem removed_le_residue {n s e} (p : Straight n s e) : removed 34 p ≤ residue p := by
-  have hg (g : Gate) : (largePhase 34 g).toNat ≤ primitivePhaseCost g ∧
-      (largePhase 34 g).toNat ≤ tCost g := by
-    cases g <;> simp [largePhase, primitivePhaseCost, tCost]
-    rename_i dir k t
-    cases h : decide (34 < k) <;> simp [h]
-  induction p with
-  | done => rfl
-  | gate g p ih => cases g <;> simp only [removed, residue] <;>
-      first | exact Nat.add_le_add (hg _).1 ih | exact Nat.add_le_add (hg _).2 ih
-  | recordGate i v g p ih => exact Nat.add_le_add (hg g).2 ih
-  | measure w p ih => exact ih
 
 theorem dropped_weight (g : Gate) (hg : largePhase 34 g = true) :
     ConditionalCatalyst.weightedGate g = 1 ∧ ConditionalCatalyst.weightedLiteral g = 1 := by

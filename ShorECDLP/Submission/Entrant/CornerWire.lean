@@ -63,25 +63,11 @@ attribute [local irreducible] ECDSAAdd.run scrInP1 scrInP2 pair1Prog
   MeasuredClear.recordMeasurements MeasuredClear.recordUnaryOps WEX.compile Bridge.translate
   ECDSAAdd.Baselines.normalizeProgram
 
-theorem list_all_congr {α : Type*} (l : List α) (p q : α → Bool) (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons, h a List.mem_cons_self, ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
-theorem scrDExtraWires_explicit : scrDExtraWires = List.range' 15399 255 := by
-  unfold scrDExtraWires
-  exact WEX.map_poolWire 1284 255 (by norm_num)
 
-theorem sl_yLow : yLow streamLayout = 580 := by
-  simp only [yLow, streamLayout_point, List.range'_succ, List.headD_cons]
 theorem sl_control : streamLayout.control = 836 := rfl
-theorem sl_doubleSelect : streamLayout.doubleSelect = 19815 := rfl
-theorem sl_genericSelect : streamLayout.genericSelect = 19814 := rfl
 theorem sl_equalX : streamLayout.core.equalX = 14111 := rfl
 theorem sl_equalNegY : streamLayout.core.equalNegY = 14112 := rfl
-theorem sl_generic : streamLayout.core.generic = 14113 := rfl
 
 /-! ### Part 1: Pure `ECDSAAdd` two-pass decomposition of `site1` -/
 
@@ -106,29 +92,11 @@ def pairExtraPorts (rows : Nat → Fin 32768) : List (LookupPort 32768) :=
 def shortWires : List Wire := scrShortWires
 def pairExtraWires : List Wire := scrPairWires ++ scrDExtraWires
 
-theorem shortPorts_targets (rows : Nat → Fin 32768) : portTargets (shortPorts rows) = shortWires :=
-  retarget_targets _ _ ((scrInShortBits_length rows).trans scrShortWires_length.symm)
 
-theorem pairExtraPorts_targets (rows : Nat → Fin 32768) : portTargets (pairExtraPorts rows) = pairExtraWires := by
-  simp only [pairExtraPorts, portTargets, List.map_append, pairExtraWires]
-  exact congrArg₂ (· ++ ·)
-    (retarget_targets _ _ ((scrPairBits_length rows _).trans scrPairWires_length.symm))
-    (negYExtra_targets rows)
 
-theorem shortWires_length : shortWires.length = 258 := scrShortWires_length
 
-theorem pairExtraWires_length : pairExtraWires.length = 513 := by
-  have h1 : scrPairWires.length = 258 := scrPairWires_length
-  have h2 : scrDExtraWires.length = 255 := by rw [scrDExtraWires_explicit]; simp
-  simp [pairExtraWires, h1, h2]
 
-theorem shortPorts_length (rows : Nat → Fin 32768) : (shortPorts rows).length = 258 := by
-  have h := congrArg List.length (shortPorts_targets rows)
-  simpa [portTargets, shortWires_length] using h
 
-theorem pairExtraPorts_length (rows : Nat → Fin 32768) : (pairExtraPorts rows).length = 513 := by
-  have h := congrArg List.length (pairExtraPorts_targets rows)
-  simpa [portTargets, pairExtraWires_length] using h
 
 /-- Concrete target effect of `scrInP1` on `yLow`, `doubleSelect`, and `genericSelect`. -/
 def p1Effect (v : Bool) (s : BasisState) : BasisState :=
@@ -143,19 +111,6 @@ theorem p1Effect_frame (v : Bool) (s : BasisState) (w : Wire)
   obtain ⟨h1, h2, h3⟩ := hw
   simp [p1Effect, ECDSAAdd.writeBit, Function.update, h1, h2, h3]
 
-theorem p1Effect_write (v : Bool) (s : BasisState) (w : Wire) (z : Bool)
-    (hw : w ∉ [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect]) :
-    p1Effect v (ECDSAAdd.writeBit s w z) = ECDSAAdd.writeBit (p1Effect v s) w z := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hw
-  obtain ⟨h1, h2, h3⟩ := hw
-  have hy1 : yLow streamLayout ≠ streamLayout.doubleSelect := by rw [sl_yLow, sl_doubleSelect]; decide
-  have hy2 : yLow streamLayout ≠ streamLayout.genericSelect := by rw [sl_yLow, sl_genericSelect]; decide
-  have h12 : streamLayout.doubleSelect ≠ streamLayout.genericSelect := by rw [sl_doubleSelect, sl_genericSelect]; decide
-  funext u
-  by_cases hu : u = w
-  · subst hu; simp [p1Effect, ECDSAAdd.writeBit, Function.update, h1, h2, h3]
-  · simp [p1Effect, ECDSAAdd.writeBit, Function.update, hu, Ne.symm h1, Ne.symm h2, Ne.symm h3,
-      hy1, hy2, h12, Ne.symm hy1, Ne.symm hy2, Ne.symm h12]
 
 theorem run_outside_basis : ∀ (p : ECDSAAdd.Program) (m : List Bool) (s : ECDSAAdd.State) (w : Wire),
     w ∉ ECDSAAdd.wires p → (ECDSAAdd.run p m s).basis w = s.basis w
@@ -180,17 +135,6 @@ theorem run_outside_basis : ∀ (p : ECDSAAdd.Program) (m : List Bool) (s : ECDS
     rw [run_cons_measureX, run_outside_basis p m.tail _ w hw.2, ECDSAAdd.measureAndCorrect, correct_basis]
     simp [ECDSAAdd.writeBit, Function.update, hw.1.1]
 
-theorem p1Tail_run (c : Wire)
-    (hc : c ∉ [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect])
-    (s : ECDSAAdd.State) (m : List Bool) :
-    ECDSAAdd.run ([.CCX c (yLow streamLayout) streamLayout.doubleSelect,
-      .X (yLow streamLayout), .CCX c (yLow streamLayout) streamLayout.genericSelect] : ECDSAAdd.Program) m s =
-      ⟨s.phase, p1Effect (s.basis c) s.basis⟩ := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hc
-  obtain ⟨hc1, hc2, hc3⟩ := hc
-  have hy1 : yLow streamLayout ≠ streamLayout.doubleSelect := by rw [sl_yLow, sl_doubleSelect]; decide
-  rw [run_cons_CCX, run_cons_X, run_cons_CCX, run_nil]
-  simp [p1Effect, ECDSAAdd.writeBit, Function.update, hc1, hc2, hc3, hy1, Ne.symm hy1]
 
 theorem pool_take_eq (k : Nat) (hk : k ≤ 2613) :
     streamLayout.dialogPool.take k = List.range' 14115 k := by
@@ -243,18 +187,6 @@ theorem zeroPorts_flatMap_nodup {xs ys : List Wire} (hx : xs.Nodup) (hy : ys.Nod
         · exact hxy y (List.mem_cons_of_mem _ h) List.mem_cons_self
         · exact hyn h
 
-theorem zeroPorts_mem_input_work {xs ys : List Wire} {b : ZeroBit} (hb : b ∈ zeroPorts xs ys) :
-    b.input ∈ xs ∧ b.work ∈ ys := by
-  induction xs generalizing ys with
-  | nil => simp [zeroPorts] at hb
-  | cons x xs ih =>
-    cases ys with
-    | nil => simp [zeroPorts] at hb
-    | cons y ys =>
-      simp only [zeroPorts, List.mem_cons] at hb
-      rcases hb with rfl | hb
-      · exact ⟨List.mem_cons_self, List.mem_cons_self⟩
-      · exact ⟨List.mem_cons_of_mem _ (ih hb).1, List.mem_cons_of_mem _ (ih hb).2⟩
 
 theorem pairSrc_eq : ECDSAAdd.Entrant.pairSrc streamLayout = 838 :: List.range' 263 256 := by
   simp [ECDSAAdd.Entrant.pairSrc, streamLayout_point]
@@ -283,45 +215,8 @@ theorem pairPorts_nodup : (streamLayout.control :: (pairPorts streamLayout).flat
   · rw [mem_pool_take 257 (by decide), sl_control] at h
     dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem pairPorts_disj : ∀ b ∈ pairPorts streamLayout,
-    b.input ∉ [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect] ∧
-    b.work ∉ [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect] := by
-  intro b hb
-  obtain ⟨hi, hw⟩ := zeroPorts_mem_input_work hb
-  rw [pairSrc_eq, List.mem_cons, List.mem_range'_1] at hi
-  rw [mem_pool_take 257 (by decide)] at hw
-  constructor <;> intro hm <;>
-    (simp only [List.mem_cons, List.not_mem_nil, or_false, sl_yLow, sl_doubleSelect, sl_genericSelect] at hm;
-     dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
-theorem pairPorts_work_in_pool : ∀ b ∈ pairPorts streamLayout, b.work ∈ streamLayout.dialogPool.take 258 := by
-  intro b hb
-  have hw := (zeroPorts_mem_input_work hb).2
-  rw [mem_pool_take 257 (by decide)] at hw
-  rw [mem_pool_take 258 (by decide)]
-  dsimp only [Wire, ECDSAAdd.Wire] at *
-  omega
 
-theorem scrInP1_run (s : ECDSAAdd.State) (m : List Bool)
-    (hz : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    ECDSAAdd.run scrInP1 m s =
-      ⟨s.phase, p1Effect (s.basis streamLayout.control &&
-        (pairPorts streamLayout).all (fun b => !s.basis b.input)) s.basis⟩ := by
-  have hcu : streamLayout.control ∉ [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, sl_control, sl_yLow, sl_doubleSelect, sl_genericSelect]
-    decide
-  rw [show scrInP1 = zeroWith (fun w => [.CCX w (yLow streamLayout) streamLayout.doubleSelect,
-      .X (yLow streamLayout), .CCX w (yLow streamLayout) streamLayout.genericSelect])
-      streamLayout.control (pairPorts streamLayout) by unfold scrInP1; rfl]
-  exact ECDSAAdd.Frontier.zeroWith_effect_run
-    [yLow streamLayout, streamLayout.doubleSelect, streamLayout.genericSelect]
-    (fun _ => True) p1Effect
-    (fun w => [.CCX w (yLow streamLayout) streamLayout.doubleSelect,
-      .X (yLow streamLayout), .CCX w (yLow streamLayout) streamLayout.genericSelect])
-    (fun _ _ _ _ => Iff.rfl) p1Effect_frame p1Effect_write
-    (fun c hc st k _ => p1Tail_run c hc st k)
-    streamLayout.control (pairPorts streamLayout) hcu pairPorts_nodup pairPorts_disj
-    s m trivial (fun b hb => hz b.work (pairPorts_work_in_pool b hb))
 
 theorem shortPorts2_nodup :
     (streamLayout.core.equalX :: streamLayout.core.equalNegY ::
@@ -355,501 +250,38 @@ theorem shortPorts2_nodup :
     · rw [mem_pool_take 258 (by decide), sl_equalNegY] at h
       dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem shortPorts2_work_in_pool :
-    ∀ b ∈ zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258),
-      b.work ∈ streamLayout.dialogPool.take 258 := fun _ hb => (zeroPorts_mem_input_work hb).2
 
-theorem scrInP2_run (s : ECDSAAdd.State) (m : List Bool)
-    (hz : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    ECDSAAdd.run scrInP2 m s =
-      ⟨s.phase, ECDSAAdd.writeBit s.basis streamLayout.core.equalNegY
-        (s.basis streamLayout.core.equalNegY ^^
-          (s.basis streamLayout.core.equalX &&
-            (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)).all
-              (fun b => !s.basis b.input)))⟩ := by
-  rw [show scrInP2 = zeroControlled streamLayout.core.equalX streamLayout.core.equalNegY
-      (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)) by unfold scrInP2; rfl]
-  exact zeroControlled_correct streamLayout.core.equalX streamLayout.core.equalNegY
-    (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258))
-    shortPorts2_nodup s m (fun b hb => hz b.work (shortPorts2_work_in_pool b hb))
 
-theorem cxList_run_exact : ∀ (cs ts : List Wire) (hl : cs.length = ts.length), (cs ++ ts).Nodup →
-    ∀ (s : ECDSAAdd.State) (m : List Bool),
-      (ECDSAAdd.run (cxList cs ts) m s).phase = s.phase ∧
-      (∀ w, w ∉ ts → (ECDSAAdd.run (cxList cs ts) m s).basis w = s.basis w) ∧
-      (∀ i (hi : i < ts.length),
-        (ECDSAAdd.run (cxList cs ts) m s).basis (ts[i]'hi) =
-          (s.basis (ts[i]'hi) ^^ s.basis (cs[i]'(hl.symm ▸ hi)))) := by
-  intro cs
-  induction cs with
-  | nil =>
-    intro ts hl _ s m
-    cases ts with
-    | nil =>
-      have h0 : ECDSAAdd.run (cxList List.nil List.nil) m s = s := run_nil m s
-      exact ⟨by rw [h0], fun _ _ => by rw [h0], fun i hi => by simp at hi⟩
-    | cons _ _ => simp at hl
-  | cons c cs ih =>
-    intro ts hl hnd s m
-    cases ts with
-    | nil => simp at hl
-    | cons t ts =>
-      have hl' : cs.length = ts.length := by simpa using hl
-      have hnd' : c ∉ cs ++ t :: ts ∧ (cs ++ t :: ts).Nodup := by
-        simpa [List.cons_append] using List.nodup_cons.mp hnd
-      have hts : t ∉ cs ∧ t ∉ ts ∧ (cs ++ ts).Nodup := by
-        have h1 := List.nodup_append.mp hnd'.2
-        have h2 := List.nodup_cons.mp h1.2.1
-        exact ⟨fun hc => h1.2.2 t hc t List.mem_cons_self rfl, h2.1,
-          List.nodup_append.mpr ⟨h1.1, h2.2, fun a ha b hb => h1.2.2 a ha b (List.mem_cons_of_mem _ hb)⟩⟩
-      have hstep : ECDSAAdd.run (cxList (c :: cs) (t :: ts)) m s =
-          ECDSAAdd.run (cxList cs ts) m ⟨s.phase, ECDSAAdd.writeBit s.basis t (s.basis t ^^ s.basis c)⟩ :=
-        run_cons_CX c t (cxList cs ts) m s
-      rw [hstep]
-      have hrec := ih ts hl' hts.2.2 ⟨s.phase, ECDSAAdd.writeBit s.basis t (s.basis t ^^ s.basis c)⟩ m
-      refine ⟨hrec.1, ?_, ?_⟩
-      · intro w hw
-        simp only [List.mem_cons, not_or] at hw
-        rw [hrec.2.1 w hw.2]
-        simp [ECDSAAdd.writeBit, Function.update, hw.1]
-      · intro i hi
-        cases i with
-        | zero =>
-          simp only [List.getElem_cons_zero]
-          rw [hrec.2.1 t hts.2.1]
-          simp [ECDSAAdd.writeBit, Function.update]
-        | succ j =>
-          simp only [List.getElem_cons_succ]
-          have hj : j < ts.length := Nat.lt_of_succ_lt_succ hi
-          rw [hrec.2.2 j hj]
-          have hne1 : ts[j]'hj ≠ t := fun e => hts.2.1 (e ▸ List.getElem_mem hj)
-          have hne2 : cs[j]'(hl'.symm ▸ hj) ≠ t := fun e => hts.1 (e ▸ List.getElem_mem _)
-          simp [ECDSAAdd.writeBit, Function.update, hne1, hne2]
 
-theorem scrPairTargets_eq : scrPairTargets = 838 :: List.range' 263 256 ++ [580] := by
-  simp [scrPairTargets, sl_yLow, streamLayout_point]
-theorem scrShortTargets_eq : scrShortTargets = 838 :: List.range' 263 256 ++ [580] := by
-  simp [scrShortTargets, streamLayout_point]
 
 theorem targets_nodup : (838 :: List.range' 263 256 ++ [580] : List Wire).Nodup := by
   rw [List.cons_append, List.nodup_cons, List.nodup_append]
   refine ⟨by simp [List.mem_range'_1], List.nodup_range', List.nodup_singleton _, fun a ha b hb hab => ?_⟩
   simp only [List.mem_range'_1, List.mem_singleton] at ha hb; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem scrPairWires_nd : scrPairWires.Nodup := (List.nodup_append.mp scrWires_nodup).1
-theorem scrShortWires_nd : scrShortWires.Nodup := (List.nodup_append.mp scrWires_nodup).2.1
 
-theorem scrPair_cx_nd : (scrPairWires ++ scrPairTargets).Nodup := by
-  rw [List.nodup_append]
-  refine ⟨scrPairWires_nd, by rw [scrPairTargets_eq]; exact targets_nodup, fun a ha b hb hab => ?_⟩
-  subst hab
-  exact scrWires_pair_targets a (List.mem_append_left _ ha) hb
 
-theorem scrShort_cx_nd : (scrShortWires ++ scrShortTargets).Nodup := by
-  rw [List.nodup_append]
-  refine ⟨scrShortWires_nd, by rw [scrShortTargets_eq]; exact targets_nodup, fun a ha b hb hab => ?_⟩
-  subst hab
-  exact scrWires_short_targets a (List.mem_append_right _ ha) hb
 
-theorem scrPair_len_eq : scrPairWires.length = scrPairTargets.length := by
-  have h1 : scrPairWires.length = 258 := scrPairWires_length
-  have h2 : scrPairTargets.length = 258 := by rw [scrPairTargets_eq]; simp
-  omega
 
-theorem scrShort_len_eq : scrShortWires.length = scrShortTargets.length := by
-  have h1 : scrShortWires.length = 258 := scrShortWires_length
-  have h2 : scrShortTargets.length = 258 := by rw [scrShortTargets_eq]; simp
-  omega
 
-theorem pairTargets_not_pool : ∀ w ∈ streamLayout.dialogPool.take 258, w ∉ scrPairTargets := by
-  intro w hw hm
-  rw [mem_pool_take 258 (by decide)] at hw
-  rw [scrPairTargets_eq, List.cons_append, List.mem_cons, List.mem_append, List.mem_range'_1, List.mem_singleton] at hm
-  dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem shortTargets_not_pool : ∀ w ∈ streamLayout.dialogPool.take 258, w ∉ scrShortTargets := pairTargets_not_pool
 
-theorem pairTargets_no_flags :
-    streamLayout.doubleSelect ∉ scrPairTargets ∧ streamLayout.genericSelect ∉ scrPairTargets ∧
-    streamLayout.core.equalX ∉ scrPairTargets ∧ streamLayout.core.equalNegY ∉ scrPairTargets := by
-  rw [sl_doubleSelect, sl_genericSelect, sl_equalX, sl_equalNegY]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro hm <;>
-    (rw [scrPairTargets_eq, List.cons_append, List.mem_cons, List.mem_append, List.mem_range'_1, List.mem_singleton] at hm;
-     dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
-theorem shortTargets_no_flags :
-    streamLayout.doubleSelect ∉ scrShortTargets ∧ streamLayout.genericSelect ∉ scrShortTargets ∧
-    streamLayout.core.equalX ∉ scrShortTargets ∧ streamLayout.core.equalNegY ∉ scrShortTargets :=
-  pairTargets_no_flags
 
-theorem shortWires_bounds (w : Wire) (hw : w ∈ shortWires) : 14884 ≤ w ∧ w < 15142 := by
-  rw [shortWires, scrShortWires_explicit] at hw
-  simp only [List.mem_append, List.mem_cons, List.mem_range'_1, List.mem_singleton,
-    List.not_mem_nil, or_false] at hw
-  dsimp only [Wire, ECDSAAdd.Wire] at *
-  omega
 
-theorem pairWires_bounds (w : Wire) (hw : w ∈ scrPairWires) :
-    (14373 ≤ w ∧ w < 14630) ∨ w = 14883 := by
-  rw [scrPairWires_explicit] at hw
-  simp only [List.mem_append, List.mem_cons, List.mem_range'_1, List.mem_singleton,
-    List.not_mem_nil, or_false] at hw
-  dsimp only [Wire, ECDSAAdd.Wire] at *
-  omega
 
-theorem scrPairWires_no_flags :
-    streamLayout.doubleSelect ∉ scrPairWires ∧ streamLayout.genericSelect ∉ scrPairWires ∧
-    streamLayout.core.equalX ∉ scrPairWires ∧ streamLayout.core.equalNegY ∉ scrPairWires := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro h <;>
-    (have hb := pairWires_bounds _ h;
-     simp only [sl_doubleSelect, sl_genericSelect, sl_equalX, sl_equalNegY] at hb;
-     dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
-theorem scrShortWires_no_flags :
-    streamLayout.doubleSelect ∉ scrShortWires ∧ streamLayout.genericSelect ∉ scrShortWires ∧
-    streamLayout.core.equalX ∉ scrShortWires ∧ streamLayout.core.equalNegY ∉ scrShortWires := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro h <;>
-    (have hb := shortWires_bounds _ h;
-     simp only [sl_doubleSelect, sl_genericSelect, sl_equalX, sl_equalNegY] at hb;
-     dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
-/-- Closed-form action of `pairPart`: flips only `doubleSelect` and `genericSelect`, preserves every other wire. -/
-theorem pairPart_run (s : ECDSAAdd.State) (m : List Bool)
-    (hz : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    let u := ECDSAAdd.run (cxList scrPairWires scrPairTargets) List.nil s
-    let v := u.basis streamLayout.control && (pairPorts streamLayout).all (fun b => !u.basis b.input)
-    let y0 := u.basis (yLow streamLayout)
-    ECDSAAdd.run pairPart m s =
-      ⟨s.phase, ECDSAAdd.writeBit (ECDSAAdd.writeBit s.basis streamLayout.doubleSelect
-        (s.basis streamLayout.doubleSelect ^^ (v && y0)))
-        streamLayout.genericSelect (s.basis streamLayout.genericSelect ^^ (v && !y0))⟩ := by
-  intro u v y0
-  have hcx := cxList_run_exact scrPairWires scrPairTargets scrPair_len_eq scrPair_cx_nd s List.nil
-  have hu_pool : Clean (streamLayout.dialogPool.take 258) u.basis := fun w hw => by
-    dsimp only [u]; rw [hcx.2.1 w (pairTargets_not_pool w hw)]; exact hz w hw
-  have hmc : ECDSAAdd.measurementCount (cxList scrPairWires scrPairTargets) = 0 := cxList_records _ _
-  simp only [pairPart]
-  rw [run_zero_append _ _ hmc, run_meas_append scrInP1, scrInP1_run u _ hu_pool,
-    run_zero_append _ _ hmc]
-  set p1 : ECDSAAdd.State := ⟨u.phase, p1Effect v u.basis⟩ with hp1
-  have hcx2 := cxList_run_exact scrPairWires scrPairTargets scrPair_len_eq scrPair_cx_nd p1 List.nil
-  have hnd_flags : yLow streamLayout ≠ streamLayout.doubleSelect ∧
-      yLow streamLayout ≠ streamLayout.genericSelect ∧
-      streamLayout.doubleSelect ≠ streamLayout.genericSelect := by
-    rw [sl_yLow, sl_doubleSelect, sl_genericSelect]; decide
-  have hp1_agree_cs : ∀ i (hi : i < scrPairWires.length),
-      p1.basis (scrPairWires[i]'hi) = u.basis (scrPairWires[i]'hi) := by
-    intro i hi
-    apply p1Effect_frame v u.basis
-    intro hm
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with hm | hm | hm
-    · have hb := pairWires_bounds _ (List.getElem_mem hi)
-      rw [hm, sl_yLow] at hb; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-    · exact scrPairWires_no_flags.1 (hm ▸ List.getElem_mem hi)
-    · exact scrPairWires_no_flags.2.1 (hm ▸ List.getElem_mem hi)
-  have hrunX (st : ECDSAAdd.State) :
-      ECDSAAdd.run ([.X (yLow streamLayout)] : ECDSAAdd.Program) (m.drop (ECDSAAdd.measurementCount scrInP1)) st =
-        ⟨st.phase, ECDSAAdd.writeBit st.basis (yLow streamLayout) (!st.basis (yLow streamLayout))⟩ := by
-    rw [run_cons_X, run_nil]
-  rw [hrunX]
-  have hph : (ECDSAAdd.run (cxList scrPairWires scrPairTargets) List.nil p1).phase = s.phase :=
-    hcx2.1.trans hcx.1
-  refine ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨hph, ?_⟩
-  funext w
-  by_cases hw2 : w = streamLayout.genericSelect
-  · subst hw2
-    have h1 := hcx2.2.1 _ pairTargets_no_flags.2.1
-    have h2 := hcx.2.1 _ pairTargets_no_flags.2.1
-    simp only [ECDSAAdd.writeBit, Function.update, Ne.symm hnd_flags.2.1, ↓reduceDIte]
-    rw [h1, hp1]
-    simp [p1Effect, ECDSAAdd.writeBit, Function.update, hnd_flags.1, hnd_flags.2.1, hnd_flags.2.2,
-      Ne.symm hnd_flags.1, Ne.symm hnd_flags.2.1, Ne.symm hnd_flags.2.2, u, y0, h2]
-  · by_cases hw1 : w = streamLayout.doubleSelect
-    · subst hw1
-      have h1 := hcx2.2.1 _ pairTargets_no_flags.1
-      have h2 := hcx.2.1 _ pairTargets_no_flags.1
-      simp only [ECDSAAdd.writeBit, Function.update, Ne.symm hnd_flags.1, Ne.symm hnd_flags.2.2,
-        hnd_flags.2.2, ↓reduceDIte]
-      rw [h1, hp1]
-      simp [p1Effect, ECDSAAdd.writeBit, Function.update, hnd_flags.1, hnd_flags.2.1, hnd_flags.2.2,
-        Ne.symm hnd_flags.1, Ne.symm hnd_flags.2.1, Ne.symm hnd_flags.2.2, u, y0, h2]
-    · simp only [ECDSAAdd.writeBit, Function.update, hw2, hw1, ↓reduceDIte]
-      by_cases hwy : w = yLow streamLayout
-      · subst hwy
-        simp only [↓reduceDIte]
-        have hmem : yLow streamLayout ∈ scrPairTargets := by
-          rw [scrPairTargets_eq, sl_yLow]; simp
-        obtain ⟨i, hi, he⟩ := List.getElem_of_mem hmem
-        have h1 := hcx2.2.2 i hi
-        have h2 := hcx.2.2 i hi
-        rw [he] at h1 h2
-        rw [h1, hp1_agree_cs i (scrPair_len_eq.symm ▸ hi)]
-        have hp1y : p1.basis (yLow streamLayout) = !u.basis (yLow streamLayout) := by
-          simp [hp1, p1Effect, ECDSAAdd.writeBit, Function.update, hnd_flags.1, hnd_flags.2.1]
-        have huw : u.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) =
-            s.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) := by
-          dsimp only [u]
-          exact hcx.2.1 _ (fun hm => scrWires_pair_targets _ (List.mem_append_left _ (List.getElem_mem _)) hm)
-        rw [hp1y, huw]
-        dsimp only [u]
-        rw [h2]
-        cases s.basis (yLow streamLayout) <;> cases s.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) <;> rfl
-      · simp only [hwy, ↓reduceDIte]
-        by_cases hwt : w ∈ scrPairTargets
-        · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hwt
-          rw [hcx2.2.2 i hi, hp1_agree_cs i (scrPair_len_eq.symm ▸ hi)]
-          have hp1w : p1.basis (scrPairTargets[i]'hi) = u.basis (scrPairTargets[i]'hi) := by
-            rw [hp1]; exact p1Effect_frame v u.basis _ (by simp [hwy, hw1, hw2])
-          have huw : u.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) =
-              s.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) := by
-            dsimp only [u]
-            exact hcx.2.1 _ (fun hm => scrWires_pair_targets _ (List.mem_append_left _ (List.getElem_mem _)) hm)
-          rw [hp1w, huw]
-          dsimp only [u]
-          rw [hcx.2.2 i hi]
-          cases s.basis (scrPairTargets[i]'hi) <;> cases s.basis (scrPairWires[i]'(scrPair_len_eq.symm ▸ hi)) <;> rfl
-        · rw [hcx2.2.1 w hwt, hp1]
-          dsimp only
-          rw [p1Effect_frame v u.basis w (by simp [hwy, hw1, hw2])]
-          dsimp only [u]
-          exact hcx.2.1 w hwt
 
-/-- Closed-form action of `shortPart`: flips only `equalNegY`, preserves every other wire. -/
-theorem shortPart_run (s : ECDSAAdd.State) (m : List Bool)
-    (hz : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    let u := ECDSAAdd.run (cxList scrShortWires scrShortTargets) List.nil s
-    let v := u.basis streamLayout.core.equalX &&
-      (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)).all (fun b => !u.basis b.input)
-    ECDSAAdd.run shortPart m s =
-      ⟨s.phase, ECDSAAdd.writeBit s.basis streamLayout.core.equalNegY (s.basis streamLayout.core.equalNegY ^^ v)⟩ := by
-  intro u v
-  have hcx := cxList_run_exact scrShortWires scrShortTargets scrShort_len_eq scrShort_cx_nd s List.nil
-  have hu_pool : Clean (streamLayout.dialogPool.take 258) u.basis := fun w hw => by
-    dsimp only [u]; rw [hcx.2.1 w (shortTargets_not_pool w hw)]; exact hz w hw
-  have hmc : ECDSAAdd.measurementCount (cxList scrShortWires scrShortTargets) = 0 := cxList_records _ _
-  simp only [shortPart]
-  rw [run_zero_append _ _ hmc, run_meas_append scrInP2, scrInP2_run u _ hu_pool]
-  set p2 : ECDSAAdd.State := ⟨u.phase, ECDSAAdd.writeBit u.basis streamLayout.core.equalNegY
-    (u.basis streamLayout.core.equalNegY ^^ v)⟩ with hp2
-  have hcx2 := cxList_run_exact scrShortWires scrShortTargets scrShort_len_eq scrShort_cx_nd p2
-    (m.drop (ECDSAAdd.measurementCount scrInP2))
-  have hp2_agree_cs : ∀ i (hi : i < scrShortWires.length),
-      p2.basis (scrShortWires[i]'hi) = u.basis (scrShortWires[i]'hi) := by
-    intro i hi
-    have hne : scrShortWires[i]'hi ≠ streamLayout.core.equalNegY :=
-      fun e => scrShortWires_no_flags.2.2.2 (e ▸ List.getElem_mem hi)
-    simp [hp2, ECDSAAdd.writeBit, Function.update, hne]
-  have hph : (ECDSAAdd.run (cxList scrShortWires scrShortTargets)
-      (m.drop (ECDSAAdd.measurementCount scrInP2)) p2).phase = s.phase := hcx2.1.trans hcx.1
-  refine ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨hph, ?_⟩
-  funext w
-  by_cases hw : w = streamLayout.core.equalNegY
-  · subst hw
-    rw [hcx2.2.1 _ shortTargets_no_flags.2.2.2]
-    simp only [hp2, ECDSAAdd.writeBit, Function.update, ↓reduceDIte]
-    dsimp only [u]
-    rw [hcx.2.1 _ shortTargets_no_flags.2.2.2]
-  · simp only [ECDSAAdd.writeBit, Function.update, hw, ↓reduceDIte]
-    by_cases hwt : w ∈ scrShortTargets
-    · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hwt
-      rw [hcx2.2.2 i hi, hp2_agree_cs i (scrShort_len_eq.symm ▸ hi)]
-      simp only [hp2, ECDSAAdd.writeBit, Function.update, hw, ↓reduceDIte]
-      have huw : u.basis (scrShortWires[i]'(scrShort_len_eq.symm ▸ hi)) =
-          s.basis (scrShortWires[i]'(scrShort_len_eq.symm ▸ hi)) := by
-        dsimp only [u]
-        exact hcx.2.1 _ (fun hm => scrWires_short_targets _ (List.mem_append_right _ (List.getElem_mem _)) hm)
-      rw [huw]
-      dsimp only [u]
-      rw [hcx.2.2 i hi]
-      cases s.basis (scrShortTargets[i]'hi) <;> cases s.basis (scrShortWires[i]'(scrShort_len_eq.symm ▸ hi)) <;> rfl
-    · rw [hcx2.2.1 w hwt]
-      simp only [hp2, ECDSAAdd.writeBit, Function.update, hw, ↓reduceDIte]
-      dsimp only [u]
-      exact hcx.2.1 w hwt
 
-/-- `shortPart` and `pairPart` commute on any state with clean `dialogPool.take 258`. -/
-theorem shortPart_pairPart_comm (s : ECDSAAdd.State) (m₁ m₂ : List Bool)
-    (hz : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    ECDSAAdd.run (shortPart ++ pairPart) m₁ s = ECDSAAdd.run (pairPart ++ shortPart) m₂ s := by
-  have hne : streamLayout.core.equalNegY ≠ streamLayout.doubleSelect ∧
-      streamLayout.core.equalNegY ≠ streamLayout.genericSelect ∧
-      streamLayout.doubleSelect ≠ streamLayout.genericSelect := by
-    rw [sl_equalNegY, sl_doubleSelect, sl_genericSelect]; decide
-  have heq_pool : streamLayout.core.equalNegY ∉ streamLayout.dialogPool.take 258 ∧
-      streamLayout.doubleSelect ∉ streamLayout.dialogPool.take 258 ∧
-      streamLayout.genericSelect ∉ streamLayout.dialogPool.take 258 := by
-    rw [sl_equalNegY, sl_doubleSelect, sl_genericSelect]
-    refine ⟨?_, ?_, ?_⟩ <;> intro hm <;>
-      (rw [mem_pool_take 258 (by decide)] at hm; dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
-  let uS := ECDSAAdd.run (cxList scrShortWires scrShortTargets) List.nil s
-  let vS := uS.basis streamLayout.core.equalX &&
-    (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)).all (fun b => !uS.basis b.input)
-  let uP := ECDSAAdd.run (cxList scrPairWires scrPairTargets) List.nil s
-  let vP := uP.basis streamLayout.control && (pairPorts streamLayout).all (fun b => !uP.basis b.input)
-  let y0 := uP.basis (yLow streamLayout)
-  let bA : BasisState := ECDSAAdd.writeBit s.basis streamLayout.core.equalNegY
-    (s.basis streamLayout.core.equalNegY ^^ vS)
-  let bB : BasisState := ECDSAAdd.writeBit (ECDSAAdd.writeBit s.basis streamLayout.doubleSelect
-    (s.basis streamLayout.doubleSelect ^^ (vP && y0)))
-    streamLayout.genericSelect (s.basis streamLayout.genericSelect ^^ (vP && !y0))
-  have h1 : ECDSAAdd.run shortPart (m₁.take (ECDSAAdd.measurementCount shortPart)) s = ⟨s.phase, bA⟩ :=
-    shortPart_run s (m₁.take (ECDSAAdd.measurementCount shortPart)) hz
-  have h2 : ECDSAAdd.run pairPart (m₂.take (ECDSAAdd.measurementCount pairPart)) s = ⟨s.phase, bB⟩ :=
-    pairPart_run s (m₂.take (ECDSAAdd.measurementCount pairPart)) hz
-  rw [ECDSAAdd.run_append, h1, ECDSAAdd.run_append, h2]
-  have hzA : Clean (streamLayout.dialogPool.take 258) bA := fun w hw => by
-    have hne' : w ≠ streamLayout.core.equalNegY := fun e => heq_pool.1 (e ▸ hw)
-    simp [bA, ECDSAAdd.writeBit, Function.update, hne', hz w hw]
-  have hzB : Clean (streamLayout.dialogPool.take 258) bB := fun w hw => by
-    have hne1 : w ≠ streamLayout.doubleSelect := fun e => heq_pool.2.1 (e ▸ hw)
-    have hne2 : w ≠ streamLayout.genericSelect := fun e => heq_pool.2.2 (e ▸ hw)
-    simp [bB, ECDSAAdd.writeBit, Function.update, hne1, hne2, hz w hw]
-  rw [pairPart_run ⟨s.phase, bA⟩ _ hzA, shortPart_run ⟨s.phase, bB⟩ _ hzB]
-  have hcxP_agree : ∀ w, w ≠ streamLayout.core.equalNegY →
-      (ECDSAAdd.run (cxList scrPairWires scrPairTargets) List.nil ⟨s.phase, bA⟩).basis w = uP.basis w := by
-    intro w hw
-    have ha := cxList_run_exact scrPairWires scrPairTargets scrPair_len_eq scrPair_cx_nd ⟨s.phase, bA⟩ List.nil
-    have hb := cxList_run_exact scrPairWires scrPairTargets scrPair_len_eq scrPair_cx_nd s List.nil
-    by_cases hwt : w ∈ scrPairTargets
-    · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hwt
-      rw [ha.2.2 i hi]; dsimp only [uP]; rw [hb.2.2 i hi]
-      have hne1 : scrPairWires[i]'(scrPair_len_eq.symm ▸ hi) ≠ streamLayout.core.equalNegY :=
-        fun e => scrPairWires_no_flags.2.2.2 (e ▸ List.getElem_mem _)
-      simp [bA, ECDSAAdd.writeBit, Function.update, hw, hne1]
-    · rw [ha.2.1 w hwt]; dsimp only [uP]; rw [hb.2.1 w hwt]
-      simp [bA, ECDSAAdd.writeBit, Function.update, hw]
-  have hcxS_agree : ∀ w, w ≠ streamLayout.doubleSelect → w ≠ streamLayout.genericSelect →
-      (ECDSAAdd.run (cxList scrShortWires scrShortTargets) List.nil ⟨s.phase, bB⟩).basis w = uS.basis w := by
-    intro w hw1 hw2
-    have ha := cxList_run_exact scrShortWires scrShortTargets scrShort_len_eq scrShort_cx_nd ⟨s.phase, bB⟩ List.nil
-    have hb := cxList_run_exact scrShortWires scrShortTargets scrShort_len_eq scrShort_cx_nd s List.nil
-    by_cases hwt : w ∈ scrShortTargets
-    · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hwt
-      rw [ha.2.2 i hi]; dsimp only [uS]; rw [hb.2.2 i hi]
-      have hne1 : scrShortWires[i]'(scrShort_len_eq.symm ▸ hi) ≠ streamLayout.doubleSelect :=
-        fun e => scrShortWires_no_flags.1 (e ▸ List.getElem_mem _)
-      have hne2 : scrShortWires[i]'(scrShort_len_eq.symm ▸ hi) ≠ streamLayout.genericSelect :=
-        fun e => scrShortWires_no_flags.2.1 (e ▸ List.getElem_mem _)
-      simp [bB, ECDSAAdd.writeBit, Function.update, hw1, hw2, hne1, hne2]
-    · rw [ha.2.1 w hwt]; dsimp only [uS]; rw [hb.2.1 w hwt]
-      simp [bB, ECDSAAdd.writeBit, Function.update, hw1, hw2]
-  have hallP : (pairPorts streamLayout).all
-      (fun b => !(ECDSAAdd.run (cxList scrPairWires scrPairTargets) List.nil ⟨s.phase, bA⟩).basis b.input) =
-      (pairPorts streamLayout).all (fun b => !uP.basis b.input) := by
-    apply list_all_congr
-    intro b hb
-    have hne' : b.input ≠ streamLayout.core.equalNegY := by
-      have hi := (zeroPorts_mem_input_work hb).1
-      rw [pairSrc_eq, List.mem_cons, List.mem_range'_1] at hi
-      rw [sl_equalNegY]
-      dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-    rw [hcxP_agree b.input hne']
-  have hallS : (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)).all
-      (fun b => !(ECDSAAdd.run (cxList scrShortWires scrShortTargets) List.nil ⟨s.phase, bB⟩).basis b.input) =
-      (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)).all (fun b => !uS.basis b.input) := by
-    apply list_all_congr
-    intro b hb
-    have hne' : b.input ≠ streamLayout.doubleSelect ∧ b.input ≠ streamLayout.genericSelect := by
-      have hi := (zeroPorts_mem_input_work hb).1
-      rw [shortSrc_eq, List.cons_append, List.mem_cons, List.mem_append, List.mem_range'_1, List.mem_singleton] at hi
-      rw [sl_doubleSelect, sl_genericSelect]
-      dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-    rw [hcxS_agree b.input hne'.1 hne'.2]
-  have hctlP := hcxP_agree streamLayout.control (by rw [sl_control, sl_equalNegY]; decide)
-  have hyP := hcxP_agree (yLow streamLayout) (by rw [sl_yLow, sl_equalNegY]; decide)
-  have heqS := hcxS_agree streamLayout.core.equalX (by rw [sl_equalX, sl_doubleSelect]; decide)
-    (by rw [sl_equalX, sl_genericSelect]; decide)
-  refine ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨rfl, ?_⟩
-  funext w
-  dsimp only
-  rw [hallP, hallS, hctlP, hyP, heqS]
-  by_cases h1 : w = streamLayout.core.equalNegY
-  · subst h1; simp [bA, bB, vS, vP, y0, ECDSAAdd.writeBit, Function.update, hne.1, hne.2.1, Ne.symm hne.1, Ne.symm hne.2.1]
-  · by_cases h2 : w = streamLayout.doubleSelect
-    · subst h2; simp [bA, bB, vS, vP, y0, ECDSAAdd.writeBit, Function.update, hne.1, hne.2.2, Ne.symm hne.1, Ne.symm hne.2.2]
-    · by_cases h3 : w = streamLayout.genericSelect
-      · subst h3; simp [bA, bB, vS, vP, y0, ECDSAAdd.writeBit, Function.update, hne.2.1, hne.2.2, Ne.symm hne.2.1, Ne.symm hne.2.2]
-      · simp [bA, bB, vS, vP, y0, ECDSAAdd.writeBit, Function.update, h1, h2, h3]
 
-theorem shortPart_avoid_pairExtra : ∀ w ∈ pairExtraWires, w ∉ ECDSAAdd.wires shortPart := by
-  intro w hw
-  have hS : w ∈ scrAllWires := by
-    rcases List.mem_append.mp hw with h | h
-    · exact List.mem_append_left _ (List.mem_append_left _ h)
-    · exact List.mem_append_right _ h
-  have hns : w ∉ scrShortWires := by
-    rcases List.mem_append.mp hw with h | h
-    · exact fun hm => (List.nodup_append.mp scrWires_nodup).2.2 w h w hm rfl
-    · exact fun hm => extra_not_scrWires w h (List.mem_append_right _ hm)
-  simp only [shortPart, ECDSAAdd.wires_append, Finset.mem_union, not_or]
-  refine ⟨?_, scrAll_not_P2 w hS, ?_⟩
-  · intro hm; rcases cxList_wires _ _ _ hm with hm | hm
-    · exact hns hm
-    · exact scrAll_short_targets w hS hm
-  · intro hm; rcases cxList_wires _ _ _ hm with hm | hm
-    · exact hns hm
-    · exact scrAll_short_targets w hS hm
 
-theorem tailPart_avoid_short : ∀ w ∈ shortWires, w ∉ ECDSAAdd.wires tailPart := by
-  intro w hw
-  have hS : w ∈ scrAllWires := List.mem_append_left _ (List.mem_append_right _ hw)
-  have hnp : w ∉ scrPairWires := fun hm => (List.nodup_append.mp scrWires_nodup).2.2 w hm w hw rfl
-  have hpair : w ∉ ECDSAAdd.wires pairPart := by
-    simp only [pairPart, ECDSAAdd.wires_append, Finset.mem_union, not_or]
-    refine ⟨?_, scrAll_not_P1 w hS, ?_, ?_⟩
-    · intro hm; rcases cxList_wires _ _ _ hm with hm | hm
-      · exact hnp hm
-      · exact scrAll_pair_targets w hS hm
-    · intro hm; rcases cxList_wires _ _ _ hm with hm | hm
-      · exact hnp hm
-      · exact scrAll_pair_targets w hS hm
-    · intro hm
-      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.union_empty, Finset.mem_singleton] at hm
-      have hb := shortWires_bounds w hw
-      rw [hm, sl_yLow] at hb; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-  have hp1 : w ∉ ECDSAAdd.wires pair1Prog := by
-    intro hm
-    have hsub := List.mem_toFinset.mp (pair1Prog_subset hm)
-    have hsw := shortWires_bounds w hw
-    simp only [pair1List, xAdd, yAdd, negXW, MeasuredCanonicalModLayout.wires,
-      CompactRecoveryNegateLayout.wires, cxWord, cyWord, addCarry,
-      streamLayout_point, sl_control, List.mem_append, List.mem_cons, List.mem_range'_1,
-      List.not_mem_nil, or_false] at hsub
-    dsimp only [Wire, ECDSAAdd.Wire] at *
-    omega
-  simp only [tailPart, ECDSAAdd.wires_append, Finset.mem_union, not_or]
-  exact ⟨hpair, scrAll_avoid_gf w hS, scrAll_avoid_zrep w hS, hp1⟩
 
-theorem site1Arith_eq : site1Arith = pairPart ++ (shortPart ++
-    (pointDialogGenericFlag streamLayout ++ (ECDSAAdd.Frontier.zrep streamLayout ++ pair1Prog))) := by
-  simp only [site1Arith, scrInArith_eq, pairPart, shortPart, List.append_assoc]
 
-theorem shortPart_wires_sub : ECDSAAdd.wires shortPart ⊆ ECDSAAdd.wires site1Arith := by
-  rw [site1Arith_eq]
-  intro w hw
-  simp [ECDSAAdd.wires_append, hw]
 
-theorem tailPart_wires_sub : ECDSAAdd.wires tailPart ⊆ ECDSAAdd.wires site1Arith := by
-  rw [site1Arith_eq, tailPart]
-  intro w hw
-  simp only [ECDSAAdd.wires_append, Finset.mem_union] at hw ⊢
-  tauto
 
-theorem shortPart_root : windowRoot ∉ ECDSAAdd.wires shortPart :=
-  fun hm => site1Arith_window windowRoot List.mem_cons_self (shortPart_wires_sub hm)
 
-theorem tailPart_root : windowRoot ∉ ECDSAAdd.wires tailPart :=
-  fun hm => site1Arith_window windowRoot List.mem_cons_self (tailPart_wires_sub hm)
 
-theorem site1_counts_split :
-    ECDSAAdd.toffoliCount shortPart + ECDSAAdd.toffoliCount tailPart = ECDSAAdd.toffoliCount site1Arith ∧
-    ECDSAAdd.measurementCount shortPart + ECDSAAdd.measurementCount tailPart = ECDSAAdd.measurementCount site1Arith ∧
-    ECDSAAdd.Challenge.gateSlots shortPart + ECDSAAdd.Challenge.gateSlots tailPart = ECDSAAdd.Challenge.gateSlots site1Arith := by
-  rw [site1Arith_eq, tailPart]
-  simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
-    ECDSAAdd.Challenge.gateSlots_append]
-  omega
 
 theorem site1Arith_physical : GatePhysical site1Arith := by
   apply WEXUnlookup.rowC_physical site1Arith
@@ -865,32 +297,8 @@ theorem site1Arith_physical : GatePhysical site1Arith := by
     Block2.code, UnitSite.code, site1, MaskedSite.prefix]
   exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
-theorem shortPart_physical : GatePhysical shortPart := by
-  have h := site1Arith_physical
-  rw [site1Arith_eq] at h
-  intro i hi
-  exact h i (List.mem_append_right _ (List.mem_append_left _ hi))
 
-theorem tailPart_physical : GatePhysical tailPart := by
-  have h := site1Arith_physical
-  rw [site1Arith_eq] at h
-  intro i hi
-  rcases List.mem_append.mp hi with hi | hi
-  · exact h i (List.mem_append_left _ hi)
-  · exact h i (List.mem_append_right _ (List.mem_append_right _ hi))
 
-theorem cBits_commute (c : Wire) (A B : List Wire) (kA kB : List Bool)
-    (hcA : c ∉ A) (hcB : c ∉ B) (hAB : ∀ a ∈ A, a ∉ B) (s : ECDSAAdd.State) :
-    ECDSAAdd.run (cBits c A kA) List.nil (ECDSAAdd.run (cBits c B kB) List.nil s) =
-      ECDSAAdd.run (cBits c B kB) List.nil (ECDSAAdd.run (cBits c A kA) List.nil s) := by
-  rw [cBits_run _ _ _ _ _ hcB, cBits_run _ _ _ _ _ hcA, cBits_run _ _ _ _ _ hcA, cBits_run _ _ _ _ _ hcB]
-  simp only [xMask_outside B kB c hcB, xMask_outside A kA c hcA, Bool.and_false, Bool.xor_false]
-  cases s with
-  | mk ph b =>
-    refine ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨rfl, ?_⟩
-    funext w
-    dsimp only
-    cases b w <;> cases b c <;> cases xMask A kA w <;> cases xMask B kB w <;> rfl
 
 theorem portMask_append {n : Nat} (read : ConstantBit n → Bool) (ps₁ ps₂ : List (LookupPort n)) (a : Nat) :
     portMask read (ps₁ ++ ps₂) a = portMask read ps₁ a ++ portMask read ps₂ a := by
@@ -902,298 +310,12 @@ theorem portMask_append {n : Nat} (read : ConstantBit n → Bool) (ps₁ ps₂ :
     · simp only [h, ↓reduceIte, List.cons_append, ih]
     · simp only [h, Bool.false_eq_true, ↓reduceIte, ih]
 
-theorem xMask_get : ∀ (T : List Wire) (k : List Bool), T.Nodup → (hl : T.length = k.length) →
-    ∀ (i : Nat) (hi : i < T.length), xMask T k (T[i]'hi) = k[i]'(hl ▸ hi)
-  | [], [], _, _, _, hi => by simp at hi
-  | [], _ :: _, _, hl, _, _ => by simp at hl
-  | _ :: _, [], _, hl, _, _ => by simp at hl
-  | t :: ts, b :: bs, hnd, hl, 0, _ => by
-    have ⟨ht, _⟩ := List.nodup_cons.mp hnd
-    simp [xMask, xMask_outside ts bs t ht]
-  | t :: ts, b :: bs, hnd, hl, i + 1, hi => by
-    have ⟨ht, hnd'⟩ := List.nodup_cons.mp hnd
-    have hl' : ts.length = bs.length := by simpa using hl
-    have hi' : i < ts.length := Nat.lt_of_succ_lt_succ hi
-    have hne : ts[i]'hi' ≠ t := fun e => ht (e ▸ List.getElem_mem hi')
-    simp only [List.getElem_cons_succ, xMask, hne, decide_false, Bool.false_and, Bool.false_xor]
-    exact xMask_get ts bs hnd' hl' i hi'
 
-theorem short_not_pairExtra : ∀ w ∈ shortWires, w ∉ pairExtraWires := by
-  intro w hw hm
-  rcases List.mem_append.mp hm with h | h
-  · exact (List.nodup_append.mp scrWires_nodup).2.2 w h w hw rfl
-  · exact extra_not_scrWires w h (List.mem_append_right _ hw)
 
-theorem windowRoot_not_short : windowRoot ∉ shortWires :=
-  fun h => windowRoot_not_scr (List.mem_append_right _ h)
 
-theorem windowRoot_not_pairExtra : windowRoot ∉ pairExtraWires := by
-  intro h
-  rcases List.mem_append.mp h with h | h
-  · exact windowRoot_not_scr (List.mem_append_left _ h)
-  · have := extra_bounds windowRoot h; dsimp only [Wire, ECDSAAdd.Wire, windowRoot] at *; omega
 
-/-- Loading all of `sitePorts` is identical to loading `shortPorts` followed by `pairExtraPorts`. -/
-theorem siteLoad_eq_two {n : Nat} (read : ConstantBit n → Bool) (r : Nat → Fin n)
-    (a : Nat) (s : ECDSAAdd.State) :
-    let sp := WideSigned.Rows.ports r (shortPorts probeRows)
-    let pp := WideSigned.Rows.ports r (pairExtraPorts probeRows)
-    let allp := WideSigned.Rows.ports r (sitePorts probeRows)
-    tableXorState (portMask read allp a) (s.basis windowRoot) s.basis =
-      tableXorState (portMask read pp a) (s.basis windowRoot)
-        (tableXorState (portMask read sp a) (s.basis windowRoot) s.basis) := by
-  intro sp pp allp
-  let p1 := WideSigned.Rows.ports r (retarget (scrPairBits probeRows (wBit probeRows .y)) scrPairWires)
-  let p3 := WideSigned.Rows.ports r (negYExtraPorts probeRows)
-  have hall : portMask read allp a = portMask read p1 a ++ portMask read sp a ++ portMask read p3 a := by
-    simp only [allp, sp, p1, p3, sitePorts, scrInPorts, shortPorts, WideSigned.Rows.ports,
-      List.map_append, portMask_append, List.append_assoc]
-  have hpp : portMask read pp a = portMask read p1 a ++ portMask read p3 a := by
-    simp only [pp, p1, p3, pairExtraPorts, WideSigned.Rows.ports, List.map_append, portMask_append]
-  have hdisj_sp_p3 : ∀ w, w ∈ portMask read sp a → w ∉ portMask read p3 a := fun w h1 h2 => by
-    have ha : w ∈ scrShortWires := by
-      have := tableBitsMask_subset _ _ h1
-      simpa [sp, WideSigned.Rows.targets, shortPorts_targets, shortWires] using this
-    have hb : w ∈ scrDExtraWires := by
-      have := tableBitsMask_subset _ _ h2
-      simpa [p3, WideSigned.Rows.targets, negYExtra_targets] using this
-    exact extra_not_scrWires w hb (List.mem_append_right _ ha)
-  funext w
-  simp only [tableXorState, hall, hpp, List.mem_append]
-  by_cases h1 : w ∈ portMask read p1 a
-  · have h2 : w ∉ portMask read sp a := fun hm => by
-      have ha : w ∈ scrPairWires := by
-        have := tableBitsMask_subset _ _ h1
-        simpa [p1, WideSigned.Rows.targets,
-          retarget_targets _ _ ((scrPairBits_length probeRows _).trans scrPairWires_length.symm)] using this
-      have hb : w ∈ scrShortWires := by
-        have := tableBitsMask_subset _ _ hm
-        simpa [sp, WideSigned.Rows.targets, shortPorts_targets, shortWires] using this
-      exact (List.nodup_append.mp scrWires_nodup).2.2 w ha w hb rfl
-    simp [h1, h2]
-  · by_cases h2 : w ∈ portMask read sp a
-    · have h3 := hdisj_sp_p3 w h2
-      simp [h1, h2, h3]
-    · simp [h1, h2]
 
-theorem twoPass_abstract (Lsp Lpp pairP shortP restP : ECDSAAdd.Program)
-    (s : ECDSAAdd.State) (mA mB : List Bool)
-    (hmA : mA.length = ECDSAAdd.measurementCount shortP)
-    (hmB : mB.length = ECDSAAdd.measurementCount (pairP ++ restP))
-    (hcomm_ps : ∀ t m₁ m₂, Clean (streamLayout.dialogPool.take 258) t.basis →
-      ECDSAAdd.run (shortP ++ pairP) m₁ t = ECDSAAdd.run (pairP ++ shortP) m₂ t)
-    (hclean : Clean (streamLayout.dialogPool.take 258) (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil s)).basis)
-    (hcomm_Lpp_short : ∀ k t, ECDSAAdd.run shortP k (ECDSAAdd.run Lpp List.nil t) = ECDSAAdd.run Lpp List.nil (ECDSAAdd.run shortP k t))
-    (hcomm_Lsp_tail : ∀ k t, ECDSAAdd.run (pairP ++ restP) k (ECDSAAdd.run Lsp List.nil t) = ECDSAAdd.run Lsp List.nil (ECDSAAdd.run (pairP ++ restP) k t))
-    (hcomm_Lpp_Lsp : ∀ t, ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil t) = ECDSAAdd.run Lsp List.nil (ECDSAAdd.run Lpp List.nil t)) :
-    let mPerm := mB.take (ECDSAAdd.measurementCount pairP) ++ mA ++ mB.drop (ECDSAAdd.measurementCount pairP)
-    ECDSAAdd.run Lpp List.nil (ECDSAAdd.run (pairP ++ restP) mB (ECDSAAdd.run Lpp List.nil
-      (ECDSAAdd.run Lsp List.nil (ECDSAAdd.run shortP mA (ECDSAAdd.run Lsp List.nil s))))) =
-    ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil
-      (ECDSAAdd.run ((pairP ++ shortP) ++ restP) mPerm (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil s)))) := by
-  intro mPerm
-  have hp_le : ECDSAAdd.measurementCount pairP ≤ mB.length := by
-    rw [hmB, ECDSAAdd.measurementCount_append]; omega
-  have hmc_ps : ECDSAAdd.measurementCount (pairP ++ shortP) =
-      ECDSAAdd.measurementCount pairP + ECDSAAdd.measurementCount shortP :=
-    ECDSAAdd.measurementCount_append _ _
-  have htake_ps : mPerm.take (ECDSAAdd.measurementCount (pairP ++ shortP)) =
-      mB.take (ECDSAAdd.measurementCount pairP) ++ mA := by
-    rw [hmc_ps, show mPerm = (mB.take (ECDSAAdd.measurementCount pairP) ++ mA) ++
-      mB.drop (ECDSAAdd.measurementCount pairP) from rfl, List.take_left' (by
-      rw [List.length_append, List.length_take, Nat.min_eq_left hp_le, hmA])]
-  have hdrop_ps : mPerm.drop (ECDSAAdd.measurementCount (pairP ++ shortP)) =
-      mB.drop (ECDSAAdd.measurementCount pairP) := by
-    rw [hmc_ps, show mPerm = (mB.take (ECDSAAdd.measurementCount pairP) ++ mA) ++
-      mB.drop (ECDSAAdd.measurementCount pairP) from rfl, List.drop_left' (by
-      rw [List.length_append, List.length_take, Nat.min_eq_left hp_le, hmA])]
-  rw [ECDSAAdd.run_append (pairP ++ shortP) restP, htake_ps, hdrop_ps,
-    ← hcomm_ps _ (mA ++ mB.take (ECDSAAdd.measurementCount pairP)) _ hclean,
-    ECDSAAdd.run_append shortP pairP, ← hmA, List.take_left, List.drop_left]
-  have hre : ECDSAAdd.run restP (mB.drop (ECDSAAdd.measurementCount pairP))
-      (ECDSAAdd.run pairP (mB.take (ECDSAAdd.measurementCount pairP))
-        (ECDSAAdd.run shortP mA (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil s)))) =
-      ECDSAAdd.run (pairP ++ restP) mB (ECDSAAdd.run shortP mA (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil s))) := by
-    rw [ECDSAAdd.run_append pairP restP]
-  rw [hre, hcomm_Lpp_short, hcomm_Lpp_Lsp, hcomm_Lsp_tail, hcomm_Lpp_Lsp]
 
-/-- Key two-pass equivalence on `ECDSAAdd.run`: running Pass A (`shortPorts` + `shortPart`)
-    then Pass B (`pairExtraPorts` + `tailPart`) computes the exact same state as `site1`
-    with permuted measurement list `mB_pair ++ mA ++ mB_pair1`. -/
-theorem site1_twoPass_run {n : Nat} (read : ConstantBit n → Bool) (r : Nat → Fin n)
-    (a : Nat) (s : ECDSAAdd.State) (mA mB : List Bool)
-    (hmA : mA.length = ECDSAAdd.measurementCount shortPart)
-    (hmB : mB.length = ECDSAAdd.measurementCount tailPart)
-    (hroot : s.basis windowRoot = true)
-    (hclean : Clean (streamLayout.dialogPool.take 258) s.basis) :
-    let sp := WideSigned.Rows.ports r (shortPorts probeRows)
-    let pp := WideSigned.Rows.ports r (pairExtraPorts probeRows)
-    let sL1 : ECDSAAdd.State := ⟨s.phase, tableXorState (portMask read sp a) true s.basis⟩
-    let sA1 := ECDSAAdd.run shortPart mA sL1
-    let sMid : ECDSAAdd.State := ⟨sA1.phase, tableXorState (portMask read sp a) true sA1.basis⟩
-    let sL2 : ECDSAAdd.State := ⟨sMid.phase, tableXorState (portMask read pp a) true sMid.basis⟩
-    let sB1 := ECDSAAdd.run tailPart mB sL2
-    let sOut : ECDSAAdd.State := ⟨sB1.phase, tableXorState (portMask read pp a) true sB1.basis⟩
-    let mPerm := mB.take (ECDSAAdd.measurementCount pairPart) ++ mA ++ mB.drop (ECDSAAdd.measurementCount pairPart)
-    mPerm.length = ECDSAAdd.measurementCount site1Arith ∧
-    sOut = ECDSAAdd.run ((specialize (WideSigned.Rows.site r (site1 probeRows)).code a).instantiate read) mPerm s := by
-  intro sp pp sL1 sA1 sMid sL2 sB1 sOut mPerm
-  let allp := WideSigned.Rows.ports r (sitePorts probeRows)
-  have hmc_len : mPerm.length = ECDSAAdd.measurementCount site1Arith := by
-    have hcs := site1_counts_split.2.1
-    have htail_mc : ECDSAAdd.measurementCount pairPart ≤ ECDSAAdd.measurementCount tailPart := by
-      rw [tailPart, ECDSAAdd.measurementCount_append]; omega
-    simp only [mPerm, List.length_append, List.length_take, List.length_drop]
-    omega
-  refine ⟨hmc_len, ?_⟩
-  have hsp_t : portTargets sp = shortWires := by
-    simpa [sp, WideSigned.Rows.targets] using shortPorts_targets probeRows
-  have hpp_t : portTargets pp = pairExtraWires := by
-    simpa [pp, WideSigned.Rows.targets] using pairExtraPorts_targets probeRows
-  have hall_t : portTargets allp = scrAllWires := by
-    simpa [allp, WideSigned.Rows.targets] using sitePorts_targets probeRows
-  have hsp_nd : (portTargets sp).Nodup := by rw [hsp_t]; exact scrShortWires_nd
-  have hpp_nd : (portTargets pp).Nodup := by
-    rw [hpp_t, pairExtraWires, List.nodup_append]
-    refine ⟨scrPairWires_nd, ?_, fun x hx y hy hxy => ?_⟩
-    · have := (List.nodup_append.mp WEX.scrAllWires_nodup).2.1
-      simpa [scrAllWires] using this
-    · subst hxy
-      exact extra_not_scrWires x hy (List.mem_append_left _ hx)
-  have hall_nd : (portTargets allp).Nodup := by rw [hall_t]; exact WEX.scrAllWires_nodup
-  have hroot_all : windowRoot ∉ portTargets allp := by
-    rw [hall_t]; intro h; rcases List.mem_append.mp h with h | h
-    · exact windowRoot_not_scr h
-    · have := extra_bounds windowRoot h; dsimp only [Wire, ECDSAAdd.Wire, windowRoot] at *; omega
-  have hrhs_inst : (specialize (WideSigned.Rows.site r (site1 probeRows)).code a).instantiate read =
-      (portTemplate (some windowRoot) allp a).instantiate read ++
-        (site1Arith ++ (portTemplate (some windowRoot) allp a).instantiate read) := by
-    simp only [WideSigned.Rows.site, site1, MaskedSite.code, MaskedSite.prefix, specialize,
-      List.flatMap_append, List.flatMap_cons, List.flatMap_nil, WInstr.specialize,
-      Tmpl.instantiate_append, specialize_literal, Tmpl.instantiate_lit, List.append_nil,
-      List.append_assoc, WideSigned.Rows.code, WideSigned.Rows.instr, wLiteral, List.map_cons,
-      List.map_nil]
-    rfl
-  rw [hrhs_inst]
-  have hpt_all (t : ECDSAAdd.State) (hr : t.basis windowRoot = true) :
-      ECDSAAdd.run ((portTemplate (some windowRoot) allp a).instantiate read) List.nil t =
-        ⟨t.phase, tableXorState (portMask read allp a) true t.basis⟩ := by
-    simpa [lookupRoot, hr] using portTemplate_run read (some windowRoot) allp a windowRoot List.nil t hall_nd hroot_all hr
-  have hpt_all_mc : ECDSAAdd.measurementCount ((portTemplate (some windowRoot) allp a).instantiate read) = 0 :=
-    (portTemplate_counts read (some windowRoot) allp a).2
-  rw [run_zero_append _ _ hpt_all_mc, hpt_all s hroot, run_meas_append site1Arith,
-    run_zero_records _ hpt_all_mc]
-  have hxor_cBits (ps : List (LookupPort n)) (hnd : (portTargets ps).Nodup) (hrp : windowRoot ∉ portTargets ps)
-      (t : ECDSAAdd.State) (hr : t.basis windowRoot = true) :
-      (⟨t.phase, tableXorState (portMask read ps a) true t.basis⟩ : ECDSAAdd.State) =
-        ECDSAAdd.run (cBits windowRoot (portTargets ps) (portBits read ps a)) List.nil t := by
-    rw [cBits_run windowRoot _ _ List.nil t hrp]
-    refine ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨rfl, ?_⟩
-    funext w
-    simp only [hr, Bool.true_and, tableXorState]
-    by_cases hw : w ∈ portTargets ps
-    · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-      have hi' : i < ps.length := by simpa [portTargets] using hi
-      have hp : ps[i]'hi' ∈ ps := List.getElem_mem hi'
-      have hmask : (portTargets ps)[i]'hi ∈ portMask read ps a ↔
-          decide (read ((ps[i]'hi').ref a) = (ps[i]'hi').value) = true := by
-        have hps := port_selected read ps a hnd (ps[i]'hi') hp
-        simpa [portTargets, List.getElem_map] using hps
-      have hxmask : xMask (portTargets ps) (portBits read ps a) ((portTargets ps)[i]'hi) =
-          decide (read ((ps[i]'hi').ref a) = (ps[i]'hi').value) := by
-        have hlen : (portTargets ps).length = (portBits read ps a).length := by simp [portTargets, portBits]
-        have hx := xMask_get (portTargets ps) (portBits read ps a) hnd hlen i hi
-        simpa [portBits, List.getElem_map] using hx
-      rw [hxmask]
-      by_cases hb : decide (read ((ps[i]'hi').ref a) = (ps[i]'hi').value) = true
-      · simp [hb, hmask.mpr hb]
-      · have hbf : decide (read ((ps[i]'hi').ref a) = (ps[i]'hi').value) = false := Bool.eq_false_iff.mpr hb
-        have hnm : (portTargets ps)[i]'hi ∉ portMask read ps a := fun hm => hb (hmask.mp hm)
-        simp [hbf, hnm]
-    · have hnm : w ∉ portMask read ps a := fun hm => hw (tableBitsMask_subset _ _ hm)
-      rw [xMask_outside _ _ w hw]
-      simp [hnm]
-  have hroot_sp : windowRoot ∉ portTargets sp := by rw [hsp_t]; exact windowRoot_not_short
-  have hroot_pp : windowRoot ∉ portTargets pp := by rw [hpp_t]; exact windowRoot_not_pairExtra
-  set Lsp := cBits windowRoot (portTargets sp) (portBits read sp a)
-  set Lpp := cBits windowRoot (portTargets pp) (portBits read pp a)
-  have hroot_Lsp (t : ECDSAAdd.State) (hr : t.basis windowRoot = true) :
-      (ECDSAAdd.run Lsp List.nil t).basis windowRoot = true := by
-    rw [cBits_run _ _ _ _ _ hroot_sp]; dsimp only
-    rw [xMask_outside _ _ windowRoot hroot_sp]; simpa using hr
-  have hroot_Lpp (t : ECDSAAdd.State) (hr : t.basis windowRoot = true) :
-      (ECDSAAdd.run Lpp List.nil t).basis windowRoot = true := by
-    rw [cBits_run _ _ _ _ _ hroot_pp]; dsimp only
-    rw [xMask_outside _ _ windowRoot hroot_pp]; simpa using hr
-  have hroot_short (t : ECDSAAdd.State) (k : List Bool) (hr : t.basis windowRoot = true) :
-      (ECDSAAdd.run shortPart k t).basis windowRoot = true := by
-    rw [run_outside_basis shortPart k t windowRoot shortPart_root]; exact hr
-  have hroot_tail (t : ECDSAAdd.State) (k : List Bool) (hr : t.basis windowRoot = true) :
-      (ECDSAAdd.run tailPart k t).basis windowRoot = true := by
-    rw [run_outside_basis tailPart k t windowRoot tailPart_root]; exact hr
-  have h1 : sL1 = ECDSAAdd.run Lsp List.nil s := hxor_cBits sp hsp_nd hroot_sp s hroot
-  have hr1 : sL1.basis windowRoot = true := h1 ▸ hroot_Lsp s hroot
-  have h2 : sA1 = ECDSAAdd.run shortPart mA (ECDSAAdd.run Lsp List.nil s) := congrArg (ECDSAAdd.run shortPart mA) h1
-  have hr2 : sA1.basis windowRoot = true := hroot_short sL1 mA hr1
-  have h3 : sMid = ECDSAAdd.run Lsp List.nil (ECDSAAdd.run shortPart mA (ECDSAAdd.run Lsp List.nil s)) :=
-    (hxor_cBits sp hsp_nd hroot_sp sA1 hr2).trans (congrArg (ECDSAAdd.run Lsp List.nil) h2)
-  have hr3 : sMid.basis windowRoot = true := h3 ▸ hroot_Lsp _ (hroot_short _ mA (hroot_Lsp s hroot))
-  have h4 : sL2 = ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil (ECDSAAdd.run shortPart mA (ECDSAAdd.run Lsp List.nil s))) :=
-    (hxor_cBits pp hpp_nd hroot_pp sMid hr3).trans (congrArg (ECDSAAdd.run Lpp List.nil) h3)
-  have hr4 : sL2.basis windowRoot = true := h4 ▸ hroot_Lpp _ (hroot_Lsp _ (hroot_short _ mA (hroot_Lsp s hroot)))
-  have h5 : sB1 = ECDSAAdd.run tailPart mB (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil (ECDSAAdd.run shortPart mA (ECDSAAdd.run Lsp List.nil s)))) :=
-    congrArg (ECDSAAdd.run tailPart mB) h4
-  have hr5 : sB1.basis windowRoot = true := hroot_tail sL2 mB hr4
-  have hsOut_eq : sOut = ECDSAAdd.run Lpp List.nil (ECDSAAdd.run tailPart mB (ECDSAAdd.run Lpp List.nil
-      (ECDSAAdd.run Lsp List.nil (ECDSAAdd.run shortPart mA (ECDSAAdd.run Lsp List.nil s))))) :=
-    (hxor_cBits pp hpp_nd hroot_pp sB1 hr5).trans (congrArg (ECDSAAdd.run Lpp List.nil) h5)
-  have hall_eq (t : ECDSAAdd.State) (hr : t.basis windowRoot = true) :
-      (⟨t.phase, tableXorState (portMask read allp a) true t.basis⟩ : ECDSAAdd.State) =
-        ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil t) := by
-    have h1' := siteLoad_eq_two read r a t
-    rw [hr] at h1'
-    rw [← hxor_cBits pp hpp_nd hroot_pp _ (hroot_Lsp t hr), ← hxor_cBits sp hsp_nd hroot_sp t hr]
-    exact ECDSAAdd.State.mk.injEq _ _ _ _ |>.mpr ⟨rfl, h1'⟩
-  have hroot_site : (ECDSAAdd.run site1Arith mPerm
-      ⟨s.phase, tableXorState (portMask read allp a) true s.basis⟩).basis windowRoot = true := by
-    have hroot_sAll : (⟨s.phase, tableXorState (portMask read allp a) true s.basis⟩ : ECDSAAdd.State).basis windowRoot = true := by
-      rw [hall_eq s hroot]; exact hroot_Lpp _ (hroot_Lsp s hroot)
-    rw [run_outside_basis site1Arith mPerm _ windowRoot (site1Arith_window windowRoot List.mem_cons_self)]
-    exact hroot_sAll
-  rw [hpt_all _ hroot_site, hall_eq _ hroot_site, hall_eq s hroot, hsOut_eq]
-  let rest := pointDialogGenericFlag streamLayout ++ (ECDSAAdd.Frontier.zrep streamLayout ++ pair1Prog)
-  have hsite1_split : site1Arith = (pairPart ++ shortPart) ++ rest := by
-    rw [site1Arith_eq]; simp [rest, List.append_assoc]
-  have htail_split : tailPart = pairPart ++ rest := rfl
-  have hclean_all : Clean (streamLayout.dialogPool.take 258)
-      (ECDSAAdd.run Lpp List.nil (ECDSAAdd.run Lsp List.nil s)).basis := by
-    have hpool_sp : ∀ w ∈ streamLayout.dialogPool.take 258, w ∉ portTargets sp := by
-      intro w hw hm
-      rw [mem_pool_take 258 (by decide)] at hw
-      rw [hsp_t] at hm
-      have := shortWires_bounds w hm
-      dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-    have hpool_pp : ∀ w ∈ streamLayout.dialogPool.take 258, w ∉ portTargets pp := by
-      intro w hw hm
-      rw [mem_pool_take 258 (by decide)] at hw
-      rw [hpp_t, pairExtraWires, List.mem_append] at hm
-      rcases hm with hm | hm
-      · have := pairWires_bounds w hm; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-      · have := extra_bounds w hm; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-    intro w hw
-    rw [cBits_run _ _ _ _ _ hroot_pp]; dsimp only
-    rw [xMask_outside _ _ w (hpool_pp w hw), cBits_run _ _ _ _ _ hroot_sp]; dsimp only
-    rw [xMask_outside _ _ w (hpool_sp w hw)]
-    simpa using hclean w hw
-  rw [hsite1_split, htail_split]
-  exact twoPass_abstract Lsp Lpp pairPart shortPart rest s mA mB hmA hmB
-    (fun t m₁ m₂ hc => shortPart_pairPart_comm t m₁ m₂ hc) hclean_all
-    (fun k t => load_commute windowRoot (portTargets pp) (portBits read pp a) shortPart
-      shortPart_root (by rw [hpp_t]; exact shortPart_avoid_pairExtra) k t)
-    (fun k t => load_commute windowRoot (portTargets sp) (portBits read sp a) tailPart
-      tailPart_root (by rw [hsp_t]; exact tailPart_avoid_short) k t)
-    (fun t => cBits_commute windowRoot (portTargets pp) (portTargets sp) _ _ hroot_pp hroot_sp
-      (by rw [hpp_t, hsp_t]; exact fun w hw hm => short_not_pairExtra w hm hw) t)
 
 /-! ### Part 2: Bank-generic SelectSwap load + swap gadgets (2-bit and 1-bit) -/
 
@@ -1944,11 +1066,6 @@ theorem circuit_frame (y : Wire) (gs : Circuit) (hy : y ∉ circuitWires gs)
     rw [Quantum.run_cons]
     exact ih hy'.2 _ (ConditionalCatalyst.gate_frame y g hy'.1 psi hp)
 
-theorem circuit_frame_pair (q y : Wire) (gs : Circuit) (hq : q ∉ circuitWires gs) (hy : y ∉ circuitWires gs)
-    (psi : State) (hp : SupportedOn (fun s => s q = false ∧ s y = false) psi) :
-    SupportedOn (fun s => s q = false ∧ s y = false) (Quantum.run gs psi) :=
-  fun s hs => ⟨circuit_frame q gs hq psi (fun t ht => (hp t ht).1) s hs,
-    circuit_frame y gs hy psi (fun t ht => (hp t ht).2) s hs⟩
 
 theorem reset_frame_pair (q y w : Wire) (hq : q ≠ w) (hy : y ≠ w) (outcome : Bool)
     (psi : State) (hp : SupportedOn (fun s => s q = false ∧ s y = false) psi) :
@@ -2771,16 +1888,6 @@ theorem removed_append {n s m e : Nat} (cutoff : Nat) (p : Straight n s m) (q : 
 theorem removed_castFinish {n s e f : Nat} (cutoff : Nat) (h : e = f) (p : Straight n s e) :
     removed cutoff (castFinish h p) = removed cutoff p := by subst h; rfl
 
-theorem removed_relabel {n s e : Nat} (cutoff : Nat) (f : Wire ≃ Wire) (p : Straight n s e) :
-    removed cutoff (relabelStraight f p) = removed cutoff p := by
-  induction p with
-  | done => rfl
-  | gate g p ih =>
-    cases g with
-    | literal g => cases g <;> simp [relabelStraight, relabelTemplateGate, Gate.relabel, largePhase, removed, ih]
-    | whenBit r v g => cases g <;> simp [relabelStraight, relabelTemplateGate, Gate.relabel, largePhase, removed, ih]
-  | recordGate i v g p ih => cases g <;> simp [relabelStraight, Gate.relabel, largePhase, removed, ih]
-  | measure w p ih => simp [relabelStraight, removed, ih]
 
 /-! #### `CatCoherent` and `CatLitSim` from `compileLower` and composition -/
 
@@ -2830,23 +1937,6 @@ theorem compileLower_catLitSim {n oldStart oldFinish : Nat} (q y : Wire)
     exact right_ne_zero_of_mul hs
   rw [hlift _ hsup, hb st hst, map_smul, smul_smul, hc']
 
-theorem catCoherent_seq {y : Wire} {C₁ C₂ : AdaptiveCircuit} {U₁ U₂ : State →ₗ[ℂ] State}
-    {V₁ V₂ : BasisState → Prop}
-    (h1 : CatCoherent y C₁ U₁ V₁) (h2 : CatCoherent y C₂ U₂ V₂)
-    (hstep : ∀ s, V₁ s → SupportedOn V₂ (U₁ (ket s))) :
-    CatCoherent y (C₁.seq C₂) (U₂.comp U₁) V₁ := by
-  obtain ⟨c1, a1, m1⟩ := h1
-  obtain ⟨c2, a2, m2⟩ := h2
-  refine ⟨coherentSeqCoefficients c1 c2, ?_, by rw [WEX.simulationCoefficients_mass, m1, m2]; norm_num⟩
-  rw [AdaptiveCircuit.run_seq]
-  apply WEX.simulationAligned_seq a1 a2
-  intro b1 k1 b2 k2 hb1 hb2 s hs
-  change b2.kraus (b1.kraus (Prep y (ket s))) = (k1 * k2) • Prep y (U₂ (U₁ (ket s)))
-  rw [hb1 s hs, map_smul]
-  have hlin : b2.kraus (Prep y (U₁ (ket s))) = k2 • Prep y (U₂ (U₁ (ket s))) :=
-    Catalyst.linear_comp_supported b2.kraus (Prep y) (k2 • Prep y) U₂ V₂
-      (fun t ht => by simpa [LinearMap.smul_apply] using hb2 t ht) (U₁ (ket s)) (hstep s hs)
-  rw [hlin, smul_smul, mul_comm k1 k2]
 
 theorem catLitSim_seq {y : Wire} {C₁ C₂ : AdaptiveCircuit} {P₁ P₂ : ECDSAAdd.Program}
     {V₁ V₂ : BasisState → Prop}
@@ -2913,11 +2003,6 @@ theorem swapCircuit_prep_ket (y₁ y₂ : Wire) (hne : y₁ ≠ y₂) (s : Basis
     applyGate_H_ket, map_smul, map_add, applyGate_P_ket, upd_same, h1, h2, h1s, h2s,
     Bool.false_eq_true, if_false, if_true, one_smul, swapCircuit_ket y₁ y₂ hne, hsw0, hsw1]
 
-theorem swapCircuit_prep (y₁ y₂ : Wire) (hne : y₁ ≠ y₂) (psi : State)
-    (hp : SupportedOn (fun s => s y₁ = false ∧ s y₂ = false) psi) :
-    Quantum.run (swapCircuit y₁ y₂) (Prep y₁ psi) = Prep y₂ psi :=
-  Catalyst.linear_comp_supported (Quantum.run (swapCircuit y₁ y₂)) (Prep y₁) (Prep y₂) LinearMap.id
-    (fun s => s y₁ = false ∧ s y₂ = false) (fun s hs => swapCircuit_prep_ket y₁ y₂ hne s hs.1 hs.2) psi hp
 
 /-- Clean-target 4-T AND using catalyst `y` (0 scratch wire, 0 measurements!). -/
 def andComputeCat (y a b c : Wire) : Circuit :=
@@ -3087,8 +2172,6 @@ def mapStraight {n s e : Nat} (f : Wire → Wire) : Straight n s e → Straight 
   | .recordGate i v g p => .recordGate i v (mapGate f g) (mapStraight f p)
   | .measure w p => .measure (f w) (mapStraight f p)
 
-theorem mapGate_eq_relabel (e : Wire ≃ Wire) (g : Gate) : mapGate e g = g.relabel e := by
-  cases g <;> rfl
 
 theorem mapStraight_eq_relabel {n s e : Nat} (f : Wire → Wire) (eqv : Wire ≃ Wire)
     (p : Straight n s e) (h : ∀ w ∈ ChallengeMigration.straightWires p, f w = eqv w) :
@@ -3936,15 +3019,6 @@ theorem catLitSim_weaken {y : Wire} {C : AdaptiveCircuit} {P : ECDSAAdd.Program}
   obtain ⟨cs, hal, hm⟩ := h
   exact ⟨cs, hal.imp (fun b c ⟨m, lm, hb⟩ => ⟨m, lm, fun st hst => hb st (himp _ hst)⟩), hm⟩
 
-theorem catLitSim_congr_prog {y : Wire} {C : AdaptiveCircuit} {P₁ P₂ : ECDSAAdd.Program} {V : BasisState → Prop}
-    (h : CatLitSim y C P₁ V)
-    (hmc : ECDSAAdd.measurementCount P₁ = ECDSAAdd.measurementCount P₂)
-    (hrun : ∀ st m, V st.basis → m.length = ECDSAAdd.measurementCount P₁ →
-      ECDSAAdd.run P₁ m st = ECDSAAdd.run P₂ m st) :
-    CatLitSim y C P₂ V := by
-  obtain ⟨cs, hal, hm⟩ := h
-  exact ⟨cs, hal.imp (fun b c ⟨m, lm, hb⟩ =>
-    ⟨m, lm.trans hmc, fun st hst => by rw [hb st hst, hrun st m hst lm]⟩), hm⟩
 
 theorem catLitSim_append {n start : Nat} {y : Wire}
     (a : CatProg n start) (b : CatProg n a.finish) (hb : Indep b.prog)
@@ -4298,7 +3372,6 @@ theorem lit_removed18 {n : Nat} (gs : Circuit)
     removed 26 (lit (n := n) gs s).prog = 0 := by
   rw [lit, CatProg.lit_removed, h]
 
-theorem lit_finish {n : Nat} (gs : Circuit) (s : Nat) : (lit (n := n) gs s).finish = s + 0 := rfl
 
 theorem lit_shiftFin {n : Nat} (gs : Circuit) : ShiftFin (lit (n := n) gs) 0 :=
   ⟨fun _ => rfl, le_rfl⟩
@@ -4317,13 +3390,6 @@ theorem lit_wires {n : Nat} (gs : Circuit) {S : List Wire} (h : circuitWires gs 
 theorem lit_wellFormed {n : Nat} (gs : Circuit) (hw : CircuitWellFormed gs) (s : Nat) :
     (lit (n := n) gs s).prog.WellFormed := CatProg.lit_wellFormed gs hw
 
-theorem lit_catLitSim {n : Nat} {y : Wire} (gs : Circuit) (P : ECDSAAdd.Program) (V : BasisState → Prop)
-    (hm0 : ECDSAAdd.measurementCount P = 0)
-    (hket : ∀ st : ECDSAAdd.State, V st.basis →
-      Quantum.run gs (Prep y (Bridge.signedKet st)) = Prep y (Bridge.signedKet (ECDSAAdd.run P List.nil st)))
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim y ((lit (n := n) gs s).prog.instantiate read h) P V :=
-  catLitSim_lit_unitary gs P V hm0 hket read h
 
 -- `noT` lemmas
 theorem noT_indep {n : Nat} (P : ECDSAAdd.Program) (s : Nat) : Indep (noT (n := n) P s).prog :=
@@ -4575,62 +3641,13 @@ theorem swapSurround_catLitSim {n : Nat} {y₁ y₂ : Wire} (hne : y₁ ≠ y₂
   catLitSim_swap_surround hne (body s) (hbi s) P V read h (fun h' => hsim s read h') hclean_in hclean_out
 
 -- `flipSwapSurround` lemmas
-theorem flipSwapSurround_indep {n : Nat} (y w : Wire) (body : CatFn n)
-    (hb : ∀ s, Indep (body s).prog) (s : Nat) : Indep (flipSwapSurround y w body s).prog :=
-  seq_indep _ _ (seq_indep _ _ (lit_indep _) hb) (lit_indep _) s
 
-theorem flipSwapSurround_removed18 {n : Nat} (y w : Wire) (body : CatFn n)
-    (hb : ∀ s, removed 26 (body s).prog = 0) (s : Nat) : removed 26 (flipSwapSurround y w body s).prog = 0 :=
-  seq_removed18 _ _ (seq_removed18 _ _ (lit_removed18 _ (flipSwapCircuit_removed18 y w)) hb)
-    (lit_removed18 _ (unflipSwapCircuit_removed18 y w)) s
 
-theorem flipSwapSurround_shiftFin {n : Nat} (y w : Wire) (body : CatFn n) {B : Nat} (hb : ShiftFin body B) :
-    ShiftFin (flipSwapSurround y w body) B := hb
 
-theorem flipSwapSurround_tCount_le {n : Nat} (y w : Wire) (body : CatFn n) {tb : Nat}
-    (hbi : ∀ s, Indep (body s).prog)
-    (hb : ∀ s read h, ((body s).prog.instantiate read h).tCount ≤ tb)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((flipSwapSurround y w body s).prog.instantiate read h).tCount ≤ tb := by
-  have h1 := seq_tCount_le _ _ (lit_indep (unflipSwapCircuit y w))
-    (seq_tCount_le _ _ hbi (fun s' r' h' => le_of_eq ((lit_tCount _ s' r' h').trans (flipSwapCircuit_tCount y w))) hb)
-    (fun s' r' h' => le_of_eq ((lit_tCount _ s' r' h').trans (unflipSwapCircuit_tCount y w))) s read h
-  simpa using h1
 
-theorem flipSwapSurround_slots {n : Nat} (y w : Wire) (body : CatFn n) {sb : Nat}
-    (hb : ∀ s, (body s).prog.gateSlots ≤ sb) (s : Nat) :
-    (flipSwapSurround y w body s).prog.gateSlots ≤ sb + 8 := by
-  rw [flipSwapSurround]
-  have h1 := seq_slots _ _ (seq_slots _ _ (lit_slots (flipSwapCircuit y w)) hb) (lit_slots (unflipSwapCircuit y w)) s
-  have hl1 : (flipSwapCircuit y w).length = 4 := flipSwapCircuit_length y w
-  have hl2 : (unflipSwapCircuit y w).length = 4 := unflipSwapCircuit_length y w
-  omega
 
-theorem flipSwapSurround_wires {n : Nat} (y w : Wire) (body : CatFn n) {S : List Wire}
-    (hy : y ∈ S) (hw' : w ∈ S)
-    (hb : ∀ s, ChallengeMigration.straightWires (body s).prog ⊆ S) (s : Nat) :
-    ChallengeMigration.straightWires (flipSwapSurround y w body s).prog ⊆ S := by
-  refine seq_wires _ _ (seq_wires _ _ (lit_wires _ ?_) hb) (lit_wires _ ?_) s
-  · intro u hu; have h' := flipSwapCircuit_wires y w hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at h'
-    rcases h' with rfl | rfl <;> assumption
-  · intro u hu; have h' := unflipSwapCircuit_wires y w hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at h'
-    rcases h' with rfl | rfl <;> assumption
 
-theorem flipSwapSurround_wellFormed {n : Nat} (y w : Wire) (body : CatFn n)
-    (hne : y ≠ w) (hb : ∀ s, (body s).prog.WellFormed) (s : Nat) :
-    (flipSwapSurround y w body s).prog.WellFormed :=
-  seq_wellFormed _ _ (seq_wellFormed _ _ (lit_wellFormed _ (flipSwapCircuit_wellFormed y w hne)) hb)
-    (lit_wellFormed _ (unflipSwapCircuit_wellFormed y w hne)) s
 
-theorem flipSwapSurround_catLitSim {n : Nat} {y w : Wire} (hne : y ≠ w) (body : CatFn n)
-    (hbi : ∀ s, Indep (body s).prog) (P : ECDSAAdd.Program) (V : BasisState → Prop)
-    (hwP : w ∉ ECDSAAdd.wires P)
-    (hsim : ∀ s read h, CatLitSim w ((body s).prog.instantiate read h) P (fun bs => ∃ bs0, V bs0 ∧ bs = bs0[w ↦ false]))
-    (hclean_in : ∀ bs, V bs → bs y = false ∧ bs w = true)
-    (hclean_out : ∀ st m, V st.basis → m.length = ECDSAAdd.measurementCount P → (ECDSAAdd.run P m st).basis y = false)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim y ((flipSwapSurround y w body s).prog.instantiate read h) P V :=
-  catLitSim_flipSwap_surround hne (body s) (hbi s) P V read h hwP (fun h' => hsim s read h') hclean_in hclean_out
 
 end CatFn
 
@@ -4675,10 +3692,6 @@ private theorem eraseCarry_norm_toff (a b cin c : Wire) :
   have h0 : ECDSAAdd.toffoliCount (eraseCarry a b cin c) = 0 := rfl
   omega
 
-private theorem majority_norm_toff (a b cin c : Wire) (hbc : b ≠ cin) :
-    ECDSAAdd.toffoliCount (ECDSAAdd.Baselines.normalizeProgram (majority a b cin c)) = 1 := by
-  simp [majority, ECDSAAdd.Baselines.normalizeProgram, ECDSAAdd.Baselines.normalizeInstr, hbc,
-    ECDSAAdd.toffoliCount]
 
 theorem compileAddInPlace_indep {n : Nat} (y : Wire) :
     ∀ (x ys carry : List Wire) (cin start : Nat),
@@ -6254,8 +5267,6 @@ theorem base_1541_mem_carry : base 1541 ∈ cellLayout.carry := by
 theorem base_1026_mem_carry : base 1026 ∈ cellLayout.carry := by
   simp [cellLayout, OneBankCell5.ports]
 
-theorem base_1026_mem_carry_tail : base 1026 ∈ cellLayout.carry.tail := by
-  simp [cellLayout, OneBankCell5.ports, wireBlock, List.range'_succ]
 
 theorem cellLayout_carry_take254_ne (k : Nat) (hk : k = 1541 ∨ k = 1026) :
     base k ∉ cellLayout.carry.take 254 := by
@@ -11223,13 +10234,6 @@ theorem compiledSegHS_indep {n : Nat} (divide : Bool) (s : Nat) :
     (CatFn.seq_indep _ _ (CatFn.map_indep _ _ (compiledSegmentS_indep divide)
       (fun _ _ _ _ _ e => HostOB5.hostSwap_injective e)) (CatFn.noT_indep _)) s
 
-theorem compiledKernelS_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledKernelS (n := n) divide s).prog := by
-  rw [compiledKernelS]
-  exact CatFn.seq_indep _ _
-    (CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
-      (CatFn.swapSurround_indep _ _ _ (compiledSegHS_indep divide)))
-    (CatFn.compileProg_indep _ _ _) s
 
 -- Removed18 for segmentS, segHS, kernelS
 theorem compiledSegmentS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
@@ -12114,12 +11118,6 @@ theorem EnvSchedule.width_bounds (E : EnvSchedule) (i : Nat) (hi : i < E.S) :
     have hs1 : E.stageW (i + 1) = E.postW i := by simp [EnvSchedule.stageW]
     unfold EnvSchedule.S at *; omega
 
-theorem EnvSchedule.stageW_bounds (E : EnvSchedule) (i : Nat) (hi : i ≤ E.S) :
-    2 ≤ E.stageW i ∧ E.stageW i ≤ 258 ∧ E.stageW i ≤ E.S - i + 2 := by
-  by_cases h0 : i = 0
-  · subst h0; have hS := E.S_bounds; simp only [EnvSchedule.stageW, if_true]; unfold EnvSchedule.S at *; omega
-  · have hb := E.hPost_bounds (i - 1) (by unfold EnvSchedule.S at *; omega)
-    simp only [EnvSchedule.stageW, h0, if_false]; unfold EnvSchedule.S at *; omega
 
 theorem EnvSchedule.stageW_one (E : EnvSchedule) : E.stageW 1 = 258 := by
   simp [EnvSchedule.stageW, E.hPost0]
@@ -15327,7 +14325,7 @@ def env465PostW : Nat → Nat := env460PostW
 
 def env465 : EnvSchedule := env460
 
-def env485PostW (i : Nat) : Nat := min 258 (min (486 - i) (max 157 (314 - 23 * i / 35)))
+def env485PostW (i : Nat) : Nat := min 258 (min (486 - i) (max 157 (313 - 15 * i / 23)))
 
 def env485 : EnvSchedule where
   nGroups := 96
@@ -15340,7 +14338,7 @@ def env485 : EnvSchedule where
   hPost_bounds := fun i hi => by unfold env485PostW; omega
   hPost_step := fun i h1 hi => by unfold env485PostW; omega
 
-def env500PostW (i : Nat) : Nat := min 258 (min (501 - i) (max 166 (331 - 20 * i / 31)))
+def env500PostW (i : Nat) : Nat := min 258 (min (501 - i) (max 166 (333 - 19 * i / 29)))
 
 def env500 : EnvSchedule where
   nGroups := 99
@@ -15353,7 +14351,7 @@ def env500 : EnvSchedule where
   hPost_bounds := fun i hi => by unfold env500PostW; omega
   hPost_step := fun i h1 hi => by unfold env500PostW; omega
 
-def env510PostW (i : Nat) : Nat := min 258 (min (511 - i) (max 176 (350 - 24 * i / 37)))
+def env510PostW (i : Nat) : Nat := min 258 (min (511 - i) (max 176 (350 - 13 * i / 20)))
 
 def env510 : EnvSchedule where
   nGroups := 101
@@ -15403,60 +14401,60 @@ theorem arithSEnv_env465_counts (L : ControlledPointLayout) :
   arithSEnv_env460_counts L
 
 theorem arithSEnv_env485_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 941733 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 657689 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 941732 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 657945 := by
+    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 941613 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 657629 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 941612 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 657885 := by
   have hf := arithSEnv_counts_formula env485 L
-  have h1 : envSumRange (envTickFTofFn env485PostW) 1 484 = 159612 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 484 = 80062 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env485PostW) 1 484 = 159384 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 484 = 79806 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env485PostW) 1 484 = 159552 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 484 = 80032 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env485PostW) 1 484 = 159324 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 484 = 79776 := by decide +kernel
   have h5 : envPackCount 1 484 = 96 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 159612 := h1
-  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 80062 := h2
-  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 159384 := h3
-  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 79806 := h4
+  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 159552 := h1
+  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 80032 := h2
+  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 159324 := h3
+  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 79776 := h4
   have e5 : envPackCount 1 (env485.S - 1) = 96 := h5
   have h6 : env485.nGroups = 96 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env500_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 984942 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 685052 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 984941 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 685308 := by
+    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 985026 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 685094 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 985025 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 685350 := by
   have hf := arithSEnv_counts_formula env500 L
-  have h1 : envSumRange (envTickFTofFn env500PostW) 1 499 = 171594 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 499 = 86053 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env500PostW) 1 499 = 171351 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 499 = 85797 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env500PostW) 1 499 = 171636 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 499 = 86074 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env500PostW) 1 499 = 171393 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 499 = 85818 := by decide +kernel
   have h5 : envPackCount 1 499 = 99 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 171594 := h1
-  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 86053 := h2
-  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 171351 := h3
-  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 85797 := h4
+  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 171636 := h1
+  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 86074 := h2
+  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 171393 := h3
+  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 85818 := h4
   have e5 : envPackCount 1 (env500.S - 1) = 99 := h5
   have h6 : env500.nGroups = 99 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env510_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 1017320 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 705080 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 1017319 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 705336 := by
+    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 1017176 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 705008 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 1017175 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 705264 := by
   have hf := arithSEnv_counts_formula env510 L
-  have h1 : envSumRange (envTickFTofFn env510PostW) 1 509 = 181368 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 509 = 90940 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env510PostW) 1 509 = 181115 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 509 = 90684 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env510PostW) 1 509 = 181296 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 509 = 90904 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env510PostW) 1 509 = 181043 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 509 = 90648 := by decide +kernel
   have h5 : envPackCount 1 509 = 101 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 181368 := h1
-  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 90940 := h2
-  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 181115 := h3
-  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 90684 := h4
+  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 181296 := h1
+  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 90904 := h2
+  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 181043 := h3
+  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 90648 := h4
   have e5 : envPackCount 1 (env510.S - 1) = 101 := h5
   have h6 : env510.nGroups = 101 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
@@ -15526,13 +14524,6 @@ theorem compiledSegHSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : 
   exact CatFn.map_indep _ _ (compiledSegmentSEnv_indep E divide)
     (fun _ _ _ _ _ e => HostOB5.hostSwap_injective e) s
 
-theorem compiledKernelSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledKernelSEnv E (n := n) divide s).prog := by
-  rw [compiledKernelSEnv]
-  exact CatFn.seq_indep _ _
-    (CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
-      (CatFn.swapSurround_indep _ _ _ (compiledSegHSEnv_indep E divide)))
-    (CatFn.compileProg_indep _ _ _) s
 
 theorem compiledLogicalReplaySEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledLogicalReplaySEnv E (n := n) divide s).prog = 0 := by
@@ -16634,11 +15625,6 @@ def CatFn.lower {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) : CatFn n :=
     let r := compileLower q y p0 start Fin.elim0
     ⟨r.finish, r.program⟩
 
-theorem CatFn.lower_indep {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) (s : Nat) :
-    Indep (CatFn.lower q y p0 s).prog := by
-  intro read h₁ h₂
-  have heq := compileLower_inst_indep q y p0 s Fin.elim0 read h₁ h₂ (fun i => Fin.elim0 i)
-  exact ⟨congrArg AdaptiveCircuit.run heq, congrArg AdaptiveCircuit.tCount heq⟩
 
 theorem CatFn.lower_removed18 {n R : Nat} (q y : Wire) (p0 : Straight n 0 R)
     (hres : AndGadget.residue p0 = 0) (s : Nat) :
@@ -16652,9 +15638,6 @@ theorem CatFn.lower_finish {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) (s : N
   change (CatFn.lower q y p0 s).finish + 0 = s + R + AndGadget.added p0 at h
   omega
 
-theorem CatFn.lower_shiftFin {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) :
-    ShiftFin (CatFn.lower q y p0) (R + AndGadget.added p0) :=
-  ShiftFin.of_exact (CatFn.lower_finish q y p0) le_rfl
 
 theorem CatFn.lower_tCount {n R : Nat} (q y : Wire) (p0 : Straight n 0 R)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
@@ -16678,12 +15661,6 @@ theorem CatFn.lower_tCount_of_credit {n R : Nat} (q y : Wire) (p0 : Straight n 0
   rw [ha] at hw
   exact (CatFn.lower_tCount q y p0 s read h).trans (le_of_eq hw)
 
-theorem CatFn.lower_shiftFin_of_credit {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) (tp : Nat)
-    (hres : AndGadget.residue p0 = 0)
-    (ht : (p0.instantiate (fun _ => false) Fin.elim0).tCount = 7 * tp) :
-    ShiftFin (CatFn.lower q y p0) (R + tp) := by
-  have ha := added_eq_of_residue_tCount p0 tp hres ht
-  simpa [ha] using CatFn.lower_shiftFin q y p0
 
 theorem CatFn.lower_slots {n R : Nat} (q y : Wire) (p0 : Straight n 0 R) (s : Nat) :
     (CatFn.lower q y p0 s).prog.gateSlots ≤ 4 * (p0.gateSlots + 18 * AndGadget.added p0) :=
@@ -16714,31 +15691,7 @@ theorem CatFn.lower_lift_raw {n R : Nat} (q y : Wire) (p0 : Straight n 0 R)
   compileLower_lift_raw q y p0 s Fin.elim0 read Fin.elim0 h (fun i => Fin.elim0 i) hp
     (fresh_of_not_mem_straightWires q p0 hq) (fresh_of_not_mem_straightWires y p0 hy) hqy P cs hal
 
-theorem CatFn.lower_catCoherent {n R : Nat} (q y : Wire) (p0 : Straight n 0 R)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool)
-    (hp : p0.WellFormed) (hq : q ∉ ChallengeMigration.straightWires p0)
-    (hy : y ∉ ChallengeMigration.straightWires p0) (hqy : q ≠ y)
-    (U : State →ₗ[ℂ] State) (V : BasisState → Prop)
-    (hclean : ∀ bs, V bs → bs q = false ∧ bs y = false)
-    (hcoh : CoherentlyImplementsOn (p0.instantiate read Fin.elim0) U V) :
-    CatCoherent y ((CatFn.lower q y p0 s).prog.instantiate read h) U V :=
-  compileLower_catCoherent q y p0 s Fin.elim0 read Fin.elim0 h (fun i => Fin.elim0 i) hp
-    (fresh_of_not_mem_straightWires q p0 hq) (fresh_of_not_mem_straightWires y p0 hy) hqy U V hclean hcoh
 
-theorem CatFn.lower_catLitSim {n R : Nat} (q y : Wire) (p0 : Straight n 0 R)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool)
-    (hp : p0.WellFormed) (hq : q ∉ ChallengeMigration.straightWires p0)
-    (hy : y ∉ ChallengeMigration.straightWires p0) (hqy : q ≠ y)
-    (P : ECDSAAdd.Program) (V : BasisState → Prop)
-    (hclean : ∀ bs, V bs → bs q = false ∧ bs y = false)
-    (hsim : ∃ cs : List ℂ, List.Forall₂
-      (fun b c => ∃ m : List Bool, m.length = ECDSAAdd.measurementCount P ∧
-        ∀ st : ECDSAAdd.State, V st.basis →
-          b.kraus (Bridge.signedKet st) = c • Bridge.signedKet (ECDSAAdd.run P m st))
-      (p0.instantiate read Fin.elim0).run cs ∧ (cs.map Complex.normSq).sum = 1) :
-    CatLitSim y ((CatFn.lower q y p0 s).prog.instantiate read h) P V :=
-  compileLower_catLitSim q y p0 s Fin.elim0 read Fin.elim0 h (fun i => Fin.elim0 i) hp
-    (fresh_of_not_mem_straightWires q p0 hq) (fresh_of_not_mem_straightWires y p0 hy) hqy P V hclean hsim
 
 attribute [local irreducible] CatFn.lower
 
@@ -18008,10 +16961,6 @@ private theorem phase_cancel_prep (mag c prev p : ℂ) (hp : p * p = 1) :
   calc mag * p * (c * (prev * p)) = (mag * c * prev) * (p * p) := by ring
     _ = mag * c * prev := by rw [hp, mul_one]
 
-private theorem phase_cancel_prep_0 (mag c p : ℂ) (hp : p * p = 1) :
-    mag * p * (c * p) = mag * c := by
-  calc mag * p * (c * p) = (mag * c) * (p * p) := by ring
-    _ = mag * c := by rw [hp, mul_one]
 
 -- Helper for lifting `CatProg.lit` prepend/append on `Forall₂`
 private theorem b_literal_append_run {n s e : Nat} (gs : Circuit) (p : Straight n s e)
@@ -18055,13 +17004,6 @@ private theorem b_catProg_surround_run {n start : Nat} (c₁ c₂ : Circuit)
   intro br _; cases br
   simp only [Function.comp_def, InstrumentBranch.seq, List.append_nil, LinearMap.comp_assoc]
 
-private theorem b_catProg_swapSurround_run {n start : Nat} (y₁ y₂ : Wire)
-    (body : CatProg n start) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((((CatProg.lit (n := n) (start := start) (swapCircuit y₁ y₂)).append body).append
-        (CatProg.lit (n := n) (start := body.finish) (swapCircuit y₂ y₁))).prog.instantiate read h).run =
-      (body.prog.instantiate read h).run.map (fun br =>
-        ⟨br.history, ((Quantum.run (swapCircuit y₂ y₁)).comp br.kraus).comp (Quantum.run (swapCircuit y₁ y₂))⟩) :=
-  b_catProg_surround_run (swapCircuit y₁ y₂) (swapCircuit y₂ y₁) body read h
 
 private theorem b_catFn_swapSurround_run {n : Nat} (y₁ y₂ : Wire) (body : CatFn n)
     (hbi : ∀ s, Indep (body s).prog) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
@@ -18159,16 +17101,7 @@ private theorem b_catFn_compileProg_tCount {n : Nat} (q y : Wire) (P : ECDSAAdd.
       4 * ECDSAAdd.toffoliCount P :=
   CatFn.compileProg_tCount q y P s read h
 
-private theorem b_catFn_compileProg_finish_le {n : Nat} (q y : Wire) (P : ECDSAAdd.Program) (s : Nat) :
-    (CatFn.compileProg (n := n) q y P s).finish ≤
-      s + (ECDSAAdd.measurementCount P + ECDSAAdd.toffoliCount P) := by
-  have h := CatFn.compileProg_shiftFin (n := n) q y P
-  have hf := h.1 s
-  have hb := h.2
-  (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))
 
-private theorem b_catFn_lit_finish {n : Nat} (gs : Circuit) (s : Nat) :
-    (CatFn.lit (n := n) gs s).finish = s := by rw [CatFn.lit]; rfl
 
 private theorem b_catFn_seq_finish {n : Nat} (a b : CatFn n) (D1 D2 : Nat)
     (ha : ∀ s, (a s).finish = s + D1) (hb : ∀ s, (b s).finish = s + D2) (s : Nat) :
@@ -18397,7 +17330,6 @@ def compact1612 : Wire ≃ Wire where
 
 theorem compact1612_symm : compact1612.symm = compact1612 := rfl
 theorem compact1612_invol (w : Wire) : compact1612 (compact1612 w) = w := compact1612Fn_invol w
-theorem compact1612_14832 : compact1612 14832 = 0 := by decide
 theorem compact1612_14833 : compact1612 14833 = 1 := by decide
 
 theorem compact1612_fix (w : Wire)
@@ -18459,11 +17391,6 @@ theorem cleanOutside_dialogPool (bs : BasisState) (h : CleanOutsideXYBank bs) :
   have hb := (Site1Fast.mem_pool_take 2613 (le_refl _)).mp h1
   exact h w (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
 
-theorem cleanOutside_upd_bank (bs : BasisState) (h : CleanOutsideXYBank bs) (w : Wire)
-    (hw : w ∈ bank19) (b : Bool) : CleanOutsideXYBank (bs[w ↦ b]) := by
-  intro u h1 h2 h3
-  have hne : u ≠ w := fun e => h3 (mem_bank19.mp (e ▸ hw))
-  simp [upd, hne, h u h1 h2 h3]
 
 theorem cleanOutside_frame (bs t : BasisState) (h : CleanOutsideXYBank bs)
     (hfr : ∀ w, ¬(263 ≤ w ∧ w < 519) → ¬(580 ≤ w ∧ w < 836) → ¬(855 ≤ w ∧ w < 874) → t w = bs w) :
@@ -18673,12 +17600,6 @@ theorem signedDeltaW_relabel {k : Nat} (hk : k ≤ 18) (coeffs : Fin (2 ^ k) →
     rw [compact1612_fix w (Or.inr (Or.inr ⟨hwb.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩))]
   simp only [signedDeltaW, hsb, hr]
 
-theorem goodW_relabel {k : Nat} (hk : k ≤ 18) (coeffs : Fin (2 ^ k) → PointCoeff)
-    (Q : ShorECDLP.Secp256k1.Point) (bs : BasisState) (h : GoodW k coeffs Q bs) :
-    GoodW k coeffs Q (relabelBasis compact1612 bs) := by
-  obtain ⟨hcl, R, hR, hg⟩ := h
-  refine ⟨cleanOutside_relabel bs hcl, R, hasFinitePoint_relabel hR, ?_⟩
-  rwa [signedDeltaW_relabel hk]
 
 theorem goodPoint_add_ne_zero {R Δ : ShorECDLP.Secp256k1.Point} (hg : GoodPoint R Δ) : R + Δ ≠ 0 :=
   fun hz => hg.2.2.1 (eq_neg_of_add_eq_zero_left hz)
@@ -19414,12 +18335,6 @@ private theorem wireFn2_mem_support1612 (w : Wire) (hw : w ∈ logicalNo2400)
       · exact mem_support1612_p3 ⟨by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)), by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
     · exact mem_support1612_p4 ⟨by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)), by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
 
-theorem compiledDirectArith_indep {n : Nat} (multiply : Bool) (s : Nat) :
-    Indep (compiledDirectArith (n := n) multiply s).prog := by
-  rw [compiledDirectArith]
-  exact CatFn.map_indep _ _ (compiledKernelS_indep (!multiply))
-    (fun s' a ha b hb => wireFn2_inj_logical a (Finset.mem_toList.mp (compiledKernelS_wires (!multiply) s' ha))
-      b (Finset.mem_toList.mp (compiledKernelS_wires (!multiply) s' hb))) s
 
 theorem compiledDirectArith_removed18 {n : Nat} (multiply : Bool) (s : Nat) :
     removed 26 (compiledDirectArith (n := n) multiply s).prog = 0 := by
@@ -19542,12 +18457,6 @@ def compiledDirectArithEnv (E : EnvSchedule) {n : Nat} (multiply : Bool) : CatFn
 
 attribute [local irreducible] compiledDirectArithEnv
 
-theorem compiledDirectArithEnv_indep (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
-    Indep (compiledDirectArithEnv E (n := n) multiply s).prog := by
-  rw [compiledDirectArithEnv]
-  exact CatFn.map_indep _ _ (compiledKernelSEnv_indep E (!multiply))
-    (fun s' a ha b hb => wireFn2_inj_logical a (Finset.mem_toList.mp (compiledKernelSEnv_wires E (!multiply) s' ha))
-      b (Finset.mem_toList.mp (compiledKernelSEnv_wires E (!multiply) s' hb))) s
 
 theorem compiledDirectArithEnv_removed18 (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
     removed 26 (compiledDirectArithEnv E (n := n) multiply s).prog = 0 := by
@@ -19825,10 +18734,10 @@ def arithSpecEnv485 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env485 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env485 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1599422
-  finMul := 1599677
-  tofDiv := 941733
-  tofMul := 941732
+  finDiv := 1599242
+  finMul := 1599497
+  tofDiv := 941613
+  tofMul := 941612
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env485 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env485_counts streamLayout
@@ -19847,10 +18756,10 @@ def arithSpecEnv500 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env500 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env500 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1669994
-  finMul := 1670249
-  tofDiv := 984942
-  tofMul := 984941
+  finDiv := 1670120
+  finMul := 1670375
+  tofDiv := 985026
+  tofMul := 985025
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env500 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env500_counts streamLayout
@@ -19869,10 +18778,10 @@ def arithSpecEnv510 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env510 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env510 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1722400
-  finMul := 1722655
-  tofDiv := 1017320
-  tofMul := 1017319
+  finDiv := 1722184
+  finMul := 1722439
+  tofDiv := 1017176
+  tofMul := 1017175
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env510 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env510_counts streamLayout
@@ -22378,9 +21287,6 @@ private theorem setXY_bitsW (kw : Nat) (bg : BasisState) (X Y : ECDSAAdd.Fp) :
     have hwb := mem_bitsW.mp hw
     exact setXY_outside bg X Y w (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))))
 
-private theorem setXY_setXY (bg : BasisState) (X₁ Y₁ X₂ Y₂ : ECDSAAdd.Fp) :
-    setXY (setXY bg X₁ Y₁) X₂ Y₂ = setXY bg X₂ Y₂ := by
-  funext w; simp only [setXY]; split_ifs <;> rfl
 
 private theorem eq_setXY {bg t : BasisState} {X Y : ECDSAAdd.Fp}
     (hx : ECDSAAdd.regValue (List.range' 263 256) t = X.val)
@@ -23678,64 +22584,28 @@ theorem compiledRec17_bound : (compiledProgramFnW arithSpecFull fixupSpec17 0).f
 theorem compiledRec18_bound : (compiledProgramFnW arithSpecFull fixupSpec18 0).finish ≤ 4350000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecFull fixupSpec18).trans (by decide)
 
-theorem compiled16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgram16 start).instantiate read h).tCount ≤ 4 * 2238256 :=
-  (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec16 start read h).trans (by decide)
 theorem compiled17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
     ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2320431 :=
   (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec17 start read h).trans (by decide)
-theorem compiled18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgram18 start).instantiate read h).tCount ≤ 4 * 2484527 :=
-  (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec18 start read h).trans (by decide)
 
-theorem compiled16_slots (start : Nat) : (compiledProgram16 start).gateSlots ≤ 80000000000 :=
-  (compiledW_slots (by decide) (by decide) arithSpecFull fixupSpec16 start).trans (by decide)
 theorem compiled17_slots (start : Nat) : (compiledProgram17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecFull fixupSpec17 start).trans (by decide)
-theorem compiled18_slots (start : Nat) : (compiledProgram18 start).gateSlots ≤ 80000000000 :=
-  (compiledW_slots (by decide) (by decide) arithSpecFull fixupSpec18 start).trans (by decide)
 
-theorem compiled16_wellFormed (start : Nat) : (compiledProgram16 start).WellFormed :=
-  compiledW_wellFormed (by decide) (by decide) arithSpecFull fixupSpec16 start
 theorem compiled17_wellFormed (start : Nat) : (compiledProgram17 start).WellFormed :=
   compiledW_wellFormed (by decide) (by decide) arithSpecFull fixupSpec17 start
-theorem compiled18_wellFormed (start : Nat) : (compiledProgram18 start).WellFormed :=
-  compiledW_wellFormed (by decide) (by decide) arithSpecFull fixupSpec18 start
 
-theorem compiled16_removed18 (start : Nat) : removed 26 (compiledProgram16 start) = 0 :=
-  compiledW_removed18 (by decide) (by decide) arithSpecFull fixupSpec16 start
 theorem compiled17_removed18 (start : Nat) : removed 26 (compiledProgram17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecFull fixupSpec17 start
-theorem compiled18_removed18 (start : Nat) : removed 26 (compiledProgram18 start) = 0 :=
-  compiledW_removed18 (by decide) (by decide) arithSpecFull fixupSpec18 start
 
-theorem compiled16_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1612 (compiledProgram16 start)) ⊆ List.range 1612 :=
-  compiledW_packed_support (by decide) (by decide) arithSpecFull fixupSpec16 start
 theorem compiled17_packed_support (start : Nat) :
     ChallengeMigration.straightWires (relabelStraight compact1612 (compiledProgram17 start)) ⊆ List.range 1612 :=
   compiledW_packed_support (by decide) (by decide) arithSpecFull fixupSpec17 start
-theorem compiled18_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1612 (compiledProgram18 start)) ⊆ List.range 1612 :=
-  compiledW_packed_support (by decide) (by decide) arithSpecFull fixupSpec18 start
 
-theorem compiled16_packed_coherent (coeffs : Fin (2 ^ 16) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
-    (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1612 (compiledProgram16 start)).instantiate (readConstant coeffs Q) h)
-      (Finsupp.lmapDomain ℂ ℂ (updateW 16 coeffs Q)) (GoodW 16 coeffs Q) := by
-  obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent (by decide) (by decide) arithSpecFull fixupSpec16 coeffs Q hn start h
-  exact ⟨cs, al.imp (fun b c hb bs hgd => hb bs (goodW_to_goodWA_full hgd)), hm⟩
 theorem compiled17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
     CatCoherent 1 ((relabelStraight compact1612 (compiledProgram17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodW 17 coeffs Q) := by
   obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent (by decide) (by decide) arithSpecFull fixupSpec17 coeffs Q hn start h
-  exact ⟨cs, al.imp (fun b c hb bs hgd => hb bs (goodW_to_goodWA_full hgd)), hm⟩
-theorem compiled18_packed_coherent (coeffs : Fin (2 ^ 18) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
-    (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1612 (compiledProgram18 start)).instantiate (readConstant coeffs Q) h)
-      (Finsupp.lmapDomain ℂ ℂ (updateW 18 coeffs Q)) (GoodW 18 coeffs Q) := by
-  obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent (by decide) (by decide) arithSpecFull fixupSpec18 coeffs Q hn start h
   exact ⟨cs, al.imp (fun b c hb bs hgd => hb bs (goodW_to_goodWA_full hgd)), hm⟩
 
 def compiledProgramEnv460_16 (start : Nat) : Straight (2 ^ 16) start (start + (compiledProgramFnW arithSpecEnv460 fixupSpec16 0).finish) :=
@@ -23774,13 +22644,13 @@ theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → 
     ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1980469 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2272091 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2271851 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2358509 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2358677 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2259169 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2258881 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=

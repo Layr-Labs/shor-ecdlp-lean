@@ -74,10 +74,6 @@ theorem gates_phase (p : Program) (hp : measurementCount p = 0) (m : List Bool) 
 
 def pad (q : Wire) (n : Nat) : Program := List.replicate n (.measureX q ([]) ([]))
 
-theorem pad_counts (q : Wire) (n : Nat) : measurementCount (pad q n) = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [pad, List.replicate_succ, measurementCount] at ih ⊢; omega
 
 theorem pad_clean (q : Wire) (n : Nat) (m : List Bool) (s : State) (h : s.basis q = false) :
     run (pad q n) m s = s := by
@@ -185,31 +181,9 @@ theorem negH_counts (L : ControlledPointLayout) (hw : L.Widths) :
 
 /-! ### Small run facts -/
 
-theorem cx_off_state (c t : Wire) (s : State) (hc : s.basis c = false) :
-    (⟨s.phase, writeBit s.basis t (s.basis t ^^ s.basis c)⟩ : State) = s := by
-  apply State.extensionality
-  · rfl
-  · funext w
-    by_cases hw : w = t
-    · subst hw; simp [writeBit, hc]
-    · simp [writeBit, hw]
 
-theorem cx_off_run (c t : Wire) (P : Program) (m : List Bool) (s : State)
-    (hc : s.basis c = false) : run ([.CX c t] ++ P) m s = run P m s := by
-  rw [List.singleton_append]
-  change run P m ⟨s.phase, writeBit s.basis t (s.basis t ^^ s.basis c)⟩ = run P m s
-  rw [cx_off_state c t s hc]
 
-theorem cx_run_basis (c t : Wire) (P : Program) (m : List Bool) (s : State) :
-    run ([.CX c t] ++ P) m s = run P m ⟨s.phase, writeBit s.basis t (s.basis t ^^ s.basis c)⟩ := by
-  rw [List.singleton_append]
-  rfl
 
-theorem prefix_replace (p q rest : Program)
-    (hc : measurementCount p = measurementCount q)
-    (he : ∀ m st, run p m st = run q m st) (m : List Bool) (st : State) :
-    run (p ++ rest) m st = run (q ++ rest) m st := by
-  simpa using run_replace_inside [] rest p q hc he m st
 
 theorem point_flag_away (L : ControlledPointLayout) (hn : L.wires.Nodup) (q : Wire)
     (hq : q ∈ L.inPlaceFlags) : q ∉ PointAddLayout.pointWires L.point := by
@@ -241,30 +215,8 @@ theorem flags_distinct (L : ControlledPointLayout) (hn : L.wires.Nodup) :
   simp only [inPlaceFlags, List.nodup_cons, List.mem_cons, not_or] at sep
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> intro h <;> simp_all
 
-/-- A disabled mask is the identity. -/
-theorem mask_off_state (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (c : Wire) (hc : c ∈ L.inPlaceFlags) (C : Point) (m : List Bool) (s : State)
-    (hs : s.basis c = false) : run (maskedPointConstant c L.point C) m s = s := by
-  have e := maskedPointConstant_correct c L.point C (point_nodup' L hn) (point_flag_away L hn c hc)
-    hw.inputX hw.inputY s m
-  rw [hs] at e
-  have id : PointEffect L.point false 0 0 s s :=
-    ⟨rfl, fun _ _ => rfl, by simp, by simp, by simp⟩
-  simpa using pointEffect_eq e id
 
-theorem mask_off_run (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (c : Wire) (hc : c ∈ L.inPlaceFlags) (C : Point) (P : Program) (m : List Bool) (s : State)
-    (hs : s.basis c = false) : run (maskedPointConstant c L.point C ++ P) m s = run P m s := by
-  rw [run_append, (maskedPointConstant_counts c L.point C).2, List.drop_zero,
-    mask_off_state L hw hn c hc C _ s hs]
 
-/-- A mask changes only point wires. -/
-theorem mask_outside (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (c : Wire) (hc : c ∈ L.inPlaceFlags) (C : Point) (m : List Bool) (s : State)
-    (q : Wire) (hq : q ∉ PointAddLayout.pointWires L.point) :
-    (run (maskedPointConstant c L.point C) m s).basis q = s.basis q :=
-  (maskedPointConstant_correct c L.point C (point_nodup' L hn) (point_flag_away L hn c hc)
-    hw.inputX hw.inputY s m).outside q hq
 
 /-! ### The controlled negation -/
 
@@ -305,104 +257,8 @@ theorem negH_clean (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nod
   rw [e.2.2 q (pool_not_y L hn q hq)]
   exact hclean q hq
 
-/-- A disabled negation is the identity. -/
-theorem negH_off_state (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (s : State) (m : List Bool) (hY : ECDSAAdd.regValue L.point.y s.basis < ECDSAAdd.p)
-    (hclean : ECDSAAdd.regValue L.dialogPool s.basis = 0)
-    (hq : s.basis L.core.equalNegY = false) : run (negH L) m s = s := by
-  have e := negH_effect L hw hn s m hY hclean
-  rw [hq] at e
-  simp only [Bool.false_eq_true, if_false] at e
-  apply State.extensionality
-  · exact e.1
-  · funext w
-    by_cases hy : w ∈ L.point.y
-    · exact Bridge.regValue_bits L.point.y _ _ (by simpa only [Bridge.regValueB_eq] using e.2.1) w hy
-    · exact e.2.2 w hy
 
-theorem negH_off_run (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (P : Program) (m : List Bool) (s : State)
-    (hY : ECDSAAdd.regValue L.point.y s.basis < ECDSAAdd.p)
-    (hclean : ECDSAAdd.regValue L.dialogPool s.basis = 0)
-    (hq : s.basis L.core.equalNegY = false) :
-    run (negH L ++ P) m s = run P (m.drop 1022) s := by
-  rw [run_append, (negH_counts L hw).2, negH_off_state L hw hn s _ hY hclean hq]
 
-/-- Mirror of `negative_corner_clear`: XOR a point into a cleared word, then negate. -/
-theorem positive_corner_negate (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
-    (D : Point) (st : State) (hY : ECDSAAdd.regValue L.point.y st.basis < ECDSAAdd.p)
-    (hclean : ECDSAAdd.regValue L.dialogPool st.basis = 0)
-    (hzero : st.basis L.core.equalNegY = true → Holds.holds st.basis L.point (0 : Point)) (m : List Bool) :
-    run (maskedPointConstant L.core.equalNegY L.point D ++ negH L) m st =
-      run (maskedPointConstant L.core.equalNegY L.point (-D)) ([]) st := by
-  have hpoint := point_nodup' L hn
-  have hH : L.core.equalNegY ∈ L.inPlaceFlags := by simp [inPlaceFlags]
-  have hq := point_flag_away L hn _ hH
-  let u := run (maskedPointConstant L.core.equalNegY L.point D) ([]) st
-  have eu := maskedPointConstant_correct _ L.point D hpoint hq hw.inputX hw.inputY st ([])
-  have eo := maskedPointConstant_correct _ L.point (-D) hpoint hq hw.inputX hw.inputY st ([])
-  have hqU : u.basis L.core.equalNegY = st.basis L.core.equalNegY := eu.outside _ hq
-  have hYu : ECDSAAdd.regValue L.point.y u.basis < ECDSAAdd.p := by
-    change ECDSAAdd.regValue L.point.y
-      (run (maskedPointConstant L.core.equalNegY L.point D) ([]) st).basis < ECDSAAdd.p
-    rw [eu.y]
-    cases hb : st.basis L.core.equalNegY with
-    | false => simpa using hY
-    | true =>
-      have hz := (point_holds _ _ _).mp (hzero hb)
-      rw [hz.2.2]
-      simpa [pointY, ECDSAAdd.Secp256k1.coordinates] using (point_coordinates_lt D).2
-  have hcu : ECDSAAdd.regValue L.dialogPool u.basis = 0 := by
-    rw [ECDSAAdd.Arithmetic.regValue_zero] at hclean ⊢
-    intro q hq'
-    change (run (maskedPointConstant L.core.equalNegY L.point D) ([]) st).basis q = false
-    rw [eu.outside q (point_pool_away L hn q hq')]
-    exact hclean q hq'
-  have eN := negH_effect L hw hn u m hYu hcu
-  let v := run (negH L) m u
-  let old := run (maskedPointConstant L.core.equalNegY L.point (-D)) ([]) st
-  have hxy := (List.nodup_append'.mp (List.nodup_cons.mp hpoint).2).2.2
-  have hfinite : L.point.finite ∉ L.point.y := fun hm =>
-    (List.nodup_cons.mp hpoint).1 (List.mem_append_right _ hm)
-  have hfiniteEq : v.basis L.point.finite = old.basis L.point.finite := by
-    change (run (negH L) m u).basis L.point.finite = old.basis L.point.finite
-    rw [eN.2.2 _ hfinite, eu.finite, eo.finite, ECDSAAdd.ShorPort.pointFinite_neg]
-  have hxEq : ECDSAAdd.regValue L.point.x v.basis = ECDSAAdd.regValue L.point.x old.basis := by
-    have hx : ECDSAAdd.regValue L.point.x v.basis = ECDSAAdd.regValue L.point.x u.basis := by
-      apply ECDSAAdd.Arithmetic.regValue_congr
-      intro w hw'
-      exact eN.2.2 w (List.disjoint_left.mp hxy hw')
-    rw [hx, eu.x, eo.x, ECDSAAdd.ShorPort.pointX_neg]
-  have hyEq : ECDSAAdd.regValue L.point.y v.basis = ECDSAAdd.regValue L.point.y old.basis := by
-    change ECDSAAdd.regValue L.point.y (run (negH L) m u).basis = _
-    rw [eN.2.1, hqU, eo.y]
-    cases hb : st.basis L.core.equalNegY with
-    | false =>
-      simp only [Bool.false_eq_true, if_false]
-      rw [eu.y, hb]
-      simp
-    | true =>
-      have hz := (point_holds _ _ _).mp (hzero hb)
-      simp only [if_true]
-      rw [eu.y, hb, hz.2.2]
-      simp only [if_true]
-      have h0 : pointY (0 : Point) = 0 := rfl
-      rw [h0, Nat.zero_xor, Nat.zero_xor, pointY_neg_mod]
-  have heq : v = old := by
-    apply State.extensionality
-    · exact (eN.1.trans eu.phase).trans eo.phase.symm
-    funext w
-    by_cases hf : w = L.point.finite
-    · subst w; exact hfiniteEq
-    by_cases hxm : w ∈ L.point.x
-    · exact Bridge.regValue_bits L.point.x _ _ (by simpa only [Bridge.regValueB_eq] using hxEq) w hxm
-    by_cases hym : w ∈ L.point.y
-    · exact Bridge.regValue_bits L.point.y _ _ (by simpa only [Bridge.regValueB_eq] using hyEq) w hym
-    have hout : w ∉ PointAddLayout.pointWires L.point := by
-      simpa only [PointAddLayout.pointWires, List.mem_cons, List.mem_append, not_or] using ⟨⟨hf,hxm⟩,hym⟩
-    exact ((eN.2.2 w hym).trans (eu.outside w hout)).trans (eo.outside w hout).symm
-  rw [run_append, (maskedPointConstant_counts _ L.point D).2, List.take_zero, List.drop_zero]
-  exact heq
 
 /-! ### Per-block behaviour on the corner states -/
 
@@ -428,8 +284,6 @@ theorem writeBit_twice (b : BasisState) (t : Wire) (v w : Bool) :
     writeBit (writeBit b t v) t w = writeBit b t w := by
   funext q; by_cases h : q = t <;> simp [writeBit, Function.update, h]
 
-theorem writeBit_self (b : BasisState) (t : Wire) : writeBit b t (b t) = b := by
-  funext q; by_cases h : q = t <;> simp [writeBit, Function.update, h]
 
 /-- A selector sandwich: `pre` toggles `t` by `X`, the mask runs under `t`, `post` toggles back. -/
 theorem selector_effect (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
@@ -651,9 +505,6 @@ theorem flag_not_pool (L : ControlledPointLayout) (hn : L.wires.Nodup) (q : Wire
   simp only [dialogUsedWires, List.count_append] at h
   omega
 
-theorem pointFinite_zero' : pointFinite (0 : Point) = false := rfl
-theorem pointX_zero' : pointX (0 : Point) = 0 := rfl
-theorem pointY_zero' : pointY (0 : Point) = 0 := rfl
 
 /-- On every corner state, the merged block equals the reference mask chain. -/
 theorem fourCorners_eq (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup)
@@ -1496,94 +1347,16 @@ theorem suffixE_counts (rows : Nat → Fin 32768) :
     d.1, d.2.1, d.2.2.1, d.2.2.2.1, d.2.2.2.2.1, d.2.2.2.2.2]
   refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
-theorem portRowE_shape (rows : Nat → Fin 32768) :
-    let H : WCode 32768 := portPrefixCode rows ++ wGeneric streamLayout rows
-    let X : WCode 32768 := wLiteral ([.X 838])
-    portRowCodeE rows = X ++ (H ++ portSuffixCodeE rows) ++ X ∧
-    portRowCode3 rows = X ++ (H ++ portSuffixCodeD rows) ++ X := by
-  dsimp only
-  constructor
-  · simp only [portRowCodeE, portFiniteE]
-  · simp only [portRowCode3, portFinite3]
 
-theorem portRowE_member (rows : Nat → Fin 32768) (i : WInstr 32768) (hi : i ∈ portRowCodeE rows) :
-    i = WInstr.literal scrNegE ∨ i = WInstr.literal scrW1 ∨ i = WInstr.literal scrW2 ∨
-    i = WInstr.literal (Arith.padding (streamLayout.core.poolWire 0) 50694) ∨ i ∈ portRowCode3 rows := by
-  have hs := portRowE_shape rows
-  dsimp only at hs
-  rw [hs.1] at hi
-  rw [hs.2]
-  simp only [List.mem_append] at hi ⊢
-  rcases hi with (hi | (hi | hi)) | hi
-  · tauto
-  · tauto
-  · rcases suffixE_member rows i hi with h | h | h | h | h
-    · exact Or.inl h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr (Or.inl h))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-    · tauto
-  · tauto
 
-theorem portRowE_measures (rows : Nat → Fin 32768) :
-    literalToffolis (portRowCodeE rows) = literalToffolis (portRowCode3 rows) + 1022 ∧
-    literalRecords (portRowCodeE rows) = literalRecords (portRowCode3 rows) ∧
-    traversals (portRowCodeE rows) + 1 = traversals (portRowCode3 rows) ∧
-    literalSlotSum (portRowCodeE rows) + 1026 =
-      literalSlotSum (portRowCode3 rows) + ECDSAAdd.Challenge.gateSlots scrNegP + 8 ∧
-    portTotal (portRowCodeE rows) + 513 = portTotal (portRowCode3 rows) ∧
-    literalToffolis (normalizeW (portRowCodeE rows)) ≤ literalToffolis (normalizeW (portRowCode3 rows)) + 1022 := by
-  have hs := portRowE_shape rows
-  dsimp only at hs
-  rw [hs.1, hs.2]
-  have c := suffixE_counts rows
-  simp only [literalToffolis_append, literalRecords_append, traversals_append, literalSlotSum_append',
-    portTotal_append', portLit_append]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
-theorem portRowE_placed (rows : Nat → Fin 32768) :
-    ∀ i ∈ portRowCodeE rows, PlacedPair windowBits windowPaths windowRoot i := by
-  intro i hi
-  have f := newLiteral_facts
-  rcases portRowE_member rows i hi with rfl | rfl | rfl | rfl | h
-  · exact lit_facts_placed _ f.1.1
-  · exact lit_facts_placed _ f.2.1.1
-  · exact lit_facts_placed _ f.2.2.1
-  · exact lit_facts_placed _ padE_facts.1
-  · exact portRow3_placed rows i h
 
-theorem portRowE_physical (rows : Nat → Fin 32768) :
-    ∀ p, WInstr.literal p ∈ portRowCodeE rows → GatePhysical p := by
-  intro p hp
-  have f := newLiteral_facts
-  rcases portRowE_member rows _ hp with he | he | he | he | h
-  · cases he; exact f.1.2.1
-  · cases he; exact f.2.1.2.1
-  · cases he; exact f.2.2.2.1
-  · cases he; exact padE_facts.2.1
-  · exact portRow3_physical rows p h
 
-theorem portRowE_literal_source (p : ECDSAAdd.Program) (hp : WInstr.literal p ∈ portRowCodeE probeRows) :
-    ECDSAAdd.wires p ⊆ sourceSupport.toFinset := by
-  have f := newLiteral_facts
-  rcases portRowE_member probeRows _ hp with he | he | he | he | h
-  · cases he; exact f.1.2.2
-  · cases he; exact f.2.1.2.2
-  · cases he; exact f.2.2.2.2
-  · cases he; exact padE_facts.2.2
-  · exact portRow3_literal_source p h
 
 theorem portE_nat_sub (a b : Nat) (h : a + 1 = b) (hb : b = 16) : a = 15 := by omega
 
-theorem portRowE_traversals' (rows : Nat → Fin 32768) : traversals (portRowCodeE rows) = 15 :=
-  portE_nat_sub _ _ (portRowE_measures rows).2.2.1 (portRow3_traversals' rows)
 
-theorem portRowE_traversals : traversals (normalizeW (portRowCodeE probeRows)) = 15 := by
-  rw [traversals_normalize]
-  exact portRowE_traversals' probeRows
 
-theorem portRowE_literalRecords (rows : Nat → Fin 32768) : literalRecords (portRowCodeE rows) = 1556899 :=
-  (portRowE_measures rows).2.1.trans (portRow3_literalRecords rows)
 
 theorem portE_records_arith (a b k : Nat) (ha : a = 1556899) (hb : b = 15) (l : Nat) (hl : l = k) :
     a + b * (2 ^ l - 1) = 1556899 + 15 * (2 ^ k - 1) := by
@@ -1595,70 +1368,15 @@ theorem portE_records15 (a b l : Nat) (ha : a = 1556899) (hb : b = 15) (hl : l =
   subst ha hb hl
   rfl
 
-theorem portRowE_records : codeRecords windowBits windowPaths windowRoot
-    (normalizeW (portRowCodeE probeRows)) = 2048404 := by
-  have layouts := pair_layouts_of_placed windowBits windowPaths windowRoot _
-    (by simp [windowBits,windowPaths]) (pair_placed_normalize _ _ _ _ (portRowE_placed probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact portE_records15 _ _ _ (portRowE_literalRecords _) (portRowE_traversals' _) (by simp [windowBits])
 
-theorem portRowE_sourceLookupOK : (normalizeW (portRowCodeE probeRows)).all sourceLookupOK = true := by
-  apply List.all_eq_true.mpr
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
-  cases i with
-  | literal p => rfl
-  | lookup c ports =>
-    rcases portRowE_member probeRows _ hi with he | he | he | he | h
-    · cases he
-    · cases he
-    · cases he
-    · cases he
-    · exact List.all_eq_true.mp portRow3_sourceLookupOK _ (List.mem_map.mpr ⟨_, h, rfl⟩)
 
-theorem portRowE_literal_slots_bound : literalSlotSum (portRowCodeE probeRows) ≤ 50021565 := by
-  have h := (portRowE_measures probeRows).2.2.2.1
-  have h3 := portRow3_literal_slots_bound
-  have hn := negate_slots_bound streamLayout.core.equalNegY
-  change ECDSAAdd.Challenge.gateSlots scrNegP ≤ 20000 at hn
-  omega
 
-theorem portRowE_portTotal : portTotal (portRowCodeE probeRows) ≤ 20000 := by
-  have h := (portRowE_measures probeRows).2.2.2.2.1
-  have h3 := portRow3_portTotal
-  omega
 
 theorem portE_nat_count (a b b' t : Nat) (h : a + b + 16 * t ≤ 2164414 + 16 * t) (hb : b' ≤ b + 1022) :
     a + b' + 15 * t ≤ 2165436 + 15 * t := by omega
 
-theorem portRowE_count_upper (k : Nat) :
-    2 * ECDSAAdd.toffoliCount (ECDSAAdd.Baselines.normalizeProgram windowSignProgram) +
-      literalToffolis (normalizeW (portRowCodeE probeRows)) + 15 * (2^k-1) ≤
-      2165436 + 15 * (2^k-1) :=
-  portE_nat_count _ _ _ _ (portRow3_count_upper k) (portRowE_measures probeRows).2.2.2.2.2
 
-theorem portRowE_width_placed (k : Nat) (hk : k ≤ 15) (rows : Nat → Fin 32768) :
-    ∀ i ∈ portRowCodeE rows, PlacedPair (widthBits k) windowPaths windowRoot i := by
-  intro i hi
-  have hp := portRowE_placed rows i hi
-  cases i with
-  | literal p =>
-    intro w hw
-    exact hp w ((List.Sublist.cons₂ windowRoot (width_sublist k hk)).subset hw)
-  | lookup c ports =>
-    refine ⟨(List.Sublist.cons₂ _ (width_sublist k hk)).nodup hp.1, hp.2.1, hp.2.2.1, ?_⟩
-    apply List.disjoint_left.mpr
-    intro w hw ht
-    exact List.disjoint_left.mp hp.2.2.2
-      ((List.Sublist.cons₂ _ (List.Sublist.cons₂ _ (width_sublist k hk))).subset hw) ht
 
-theorem portRowE_width_records (k : Nat) (hk : k ≤ 15) :
-    codeRecords (widthBits k) windowPaths windowRoot (normalizeW (portRowCodeE probeRows)) =
-      1556899 + 15 * (2 ^ k - 1) := by
-  have layouts := pair_layouts_of_placed (widthBits k) windowPaths windowRoot _
-    (by simpa [widthBits,windowPaths] using hk) (pair_placed_normalize _ _ _ _ (portRowE_width_placed k hk probeRows))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact portE_records_arith _ _ _ (portRowE_literalRecords _) (portRowE_traversals' _) _ (by simp [widthBits])
 
 
 /-! ### The merged corners on top of the measured-clear entry prefix -/
@@ -1783,19 +1501,10 @@ theorem portRow5_literal_source (p : ECDSAAdd.Program) (hp : WInstr.literal p �
 theorem portRow5_traversals' : traversals (portRowCode5 probeRows) = 15 :=
   portE_nat_sub _ _ (portRow5_measures probeRows).2.2.1 portRow4_traversals'
 
-theorem portRow5_traversals : traversals (normalizeW (portRowCode5 probeRows)) = 15 := by
-  rw [traversals_normalize]
-  exact portRow5_traversals'
 
 theorem portRow5_literalRecords : literalRecords (portRowCode5 probeRows) = 1556899 :=
   (portRow5_measures probeRows).2.1.trans portRow4_literalRecords
 
-theorem portRow5_records : codeRecords windowBits windowPaths windowRoot
-    (normalizeW (portRowCode5 probeRows)) = 2048404 := by
-  have layouts := pair_layouts_of_placed windowBits windowPaths windowRoot _
-    (by simp [windowBits,windowPaths]) (pair_placed_normalize _ _ _ _ portRow5_placed)
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact portE_records15 _ _ _ portRow5_literalRecords portRow5_traversals' (by simp [windowBits])
 
 theorem portRow5_sourceLookupOK : (normalizeW (portRowCode5 probeRows)).all sourceLookupOK = true := by
   apply List.all_eq_true.mpr
@@ -1844,13 +1553,6 @@ theorem portRow5_width_placed (k : Nat) (hk : k ≤ 15) :
     exact List.disjoint_left.mp hp.2.2.2
       ((List.Sublist.cons₂ _ (List.Sublist.cons₂ _ (width_sublist k hk))).subset hw) ht
 
-theorem portRow5_width_records (k : Nat) (hk : k ≤ 15) :
-    codeRecords (widthBits k) windowPaths windowRoot (normalizeW (portRowCode5 probeRows)) =
-      1556899 + 15 * (2 ^ k - 1) := by
-  have layouts := pair_layouts_of_placed (widthBits k) windowPaths windowRoot _
-    (by simpa [widthBits,windowPaths] using hk) (pair_placed_normalize _ _ _ _ (portRow5_width_placed k hk))
-  rw [codeRecords_eq _ _ _ _ layouts,literalRecords_normalize,traversals_normalize]
-  exact portE_records_arith _ _ _ portRow5_literalRecords portRow5_traversals' _ (by simp [widthBits])
 
 end
 end ShorECDLP.Entrant.WEX
@@ -2366,7 +2068,6 @@ open ECDSAAdd ECDSAAdd.RecordedQuantum ECDSAAdd.Arithmetic ECDSAAdd.Arithmetic.C
 noncomputable section
 set_option maxRecDepth 30000
 set_option maxHeartbeats 16000000
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 attribute [local irreducible] compile ECDSAAdd.run literalToffolis literalRecords normalizeW codeRecords
   ECDSAAdd.toffoliCount ECDSAAdd.measurementCount ECDSAAdd.Baselines.normalizeProgram
 
@@ -2432,9 +2133,6 @@ noncomputable def clearReferenceRow (rows : Nat → Fin 32768) : WCode 32768 := 
 theorem clearReferenceRow_eq (rows : Nat → Fin 32768) :
     clearReferenceRow rows = wLiteral ([.X 838]) ++ portFinite6 rows ++ wLiteral ([.X 838]) := rfl
 
-theorem portFinite_eq (rows : Nat → Fin 32768) :
-    portFinite3 rows = portPrefixCode rows ++ wGeneric streamLayout rows ++
-      portSuffixCodeD rows := rfl
 
 
 theorem clearReferenceRow_placed :
@@ -3941,7 +3639,6 @@ theorem row_geometry : ∀ b ∈ row, BlockGeometry b := by
     · subst hs
       exact ⟨scrD_placed windowBits hp,hh,Or.inr (Or.inr (Or.inr (Or.inl ⟨WEX.scrDPorts_targets probeRows,rfl⟩)))⟩
 
-local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 
 theorem row_safe (coeffs : Fin 32768 → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hQ : ShorECDLP.order • Q = 0) (hn : ∀ a, constantPoint Q (coeffs a) ≠ 0)
@@ -10285,7 +9982,6 @@ end
 
 namespace ShorECDLP.Entrant
 open ShorECDLP Secp256k1
-local instance : Fact (Nat.Prime p) := ⟨p_prime⟩
 set_option maxRecDepth 30000
 set_option maxHeartbeats 0
 theorem numericNoncube : ((115792089237316195423570985008687907853269984665640564039457584007908834671656 : Nat) : Fp) ^ 38597363079105398474523661669562635951089994888546854679819194669302944890554 = ((55594575648329892869085402983802832744385952214688224221778511981742606582254 : Nat) : Fp) := by
@@ -11581,13 +11277,6 @@ theorem fastWindowSignProgram_point (st : State) (P : ECDSAAdd.Secp256k1.Point)
 
 
 
-theorem finiteSignMeasured_counts (K : NegLayout) (sign inf flag p : Nat)
-    (hw : K.work.length = K.word.length) (hn : K.word.length = 256) :
-    ECDSAAdd.toffoliCount (finiteSignMeasured K sign inf flag p) = 256 ∧
-      ECDSAAdd.measurementCount (finiteSignMeasured K sign inf flag p) = 256 := by
-  have h := K.reflection_counts flag (p+1) hw (by omega)
-  simp [finiteSignMeasured, finiteSignFlag, finiteSignErase, chainErase,
-    toffoliCount_append, measurementCount_append, toffoliCount, measurementCount, h.1, h.2, hn]
 
 theorem fastWindowSign_counts : ECDSAAdd.toffoliCount fastWindowSignProgram = 252 ∧
     ECDSAAdd.measurementCount fastWindowSignProgram = 256 := by
@@ -11635,12 +11324,6 @@ theorem finiteSignFlag_physical (sign inf flag : Wire) (hsf : sign ≠ flag) (hi
 theorem finiteSignErase_physical (sign inf flag : Wire) : GatePhysical (finiteSignErase sign inf flag) := by
   simp [finiteSignErase, chainErase, GatePhysical, PhysicalInstr, ECDSAAdd.ProperGate]
 
-theorem finiteSignMeasured_physical (K : NegLayout) (sign inf flag p : Nat)
-    (hn : (K.wires flag).Nodup) (hsf : sign ≠ flag) (hif : inf ≠ flag) :
-    GatePhysical (finiteSignMeasured K sign inf flag p) := by
-  simp only [finiteSignMeasured, gatePhysical_append]
-  exact ⟨⟨finiteSignFlag_physical sign inf flag hsf hif,
-    K.reflection_physical flag (p+1) hn⟩, finiteSignErase_physical sign inf flag⟩
 
 theorem fastWindowSign_physical : GatePhysical fastWindowSignProgram := by
   simp only [fastWindowSignProgram, gatePhysical_append]
@@ -12774,13 +12457,9 @@ def narrow13 : ModNarrow WEXUnlookup.compactBody 13 := WEXUnlookupWidth13.fastNa
 def narrow14 : ModNarrow WEXUnlookup.compactBody 14 := WEXUnlookupWidth14.fastNarrow
 def narrow15 : ModNarrow WEXUnlookup.compactBody 15 := WEXUnlookup.Width15Fast.fastNarrow
 
-theorem n13_records : narrow13.records ≤ 1626836 := by
-  exact le_rfl
 theorem n14_records : narrow14.records ≤ 1692820 := by
   exact le_rfl
 theorem n15_records : narrow15.records ≤ 1824788 := by
-  exact le_rfl
-theorem n13_cost : narrow13.tBound ≤ 15615278 := by
   exact le_rfl
 theorem n14_cost : narrow14.tBound ≤ 16077166 := by
   exact le_rfl
@@ -12797,20 +12476,11 @@ local instance resourcesInstance : Single.ProducerResources bodyInstance :=
 local instance coverInstance : SupportCover bodyInstance resourcesInstance := ⟨by intro w hw; exact hw⟩
 local instance programInstance : Programs bodyInstance := triPrograms narrow13 narrow14 narrow15
 
-private theorem count13_bound (t c : Nat) (he : t = 7*c) (hb : t ≤ 15615278) :
-    c ≤ 2230754 := by omega
 private theorem count14_bound (t c : Nat) (he : t = 7*c) (hb : t ≤ 16077166) :
     c ≤ 2296738 := by omega
 private theorem count15_bound (t c : Nat) (he : t = 7*c) (hb : t ≤ 17000942) :
     c ≤ 2428706 := by omega
 
-theorem n13_credit : narrow13.credit ≤ 2230754 := by
-  let read : ConstantBit 32768 → Bool := fun _ => false
-  have ht := narrow13.tCount 0 read Fin.elim0
-  have he := WEXCredit.exact_t (narrow13.program 0) (narrow13.zero 0) read Fin.elim0
-  have hc := narrow13.count_eq 0
-  have he' := he.trans (congrArg (fun k : Nat => 7*k) hc)
-  exact count13_bound _ _ he' (ht.trans n13_cost)
 theorem n14_credit : narrow14.credit ≤ 2296738 := by
   let read : ConstantBit 32768 → Bool := fun _ => false
   have ht := narrow14.tCount 0 read Fin.elim0
