@@ -14325,7 +14325,7 @@ def env465PostW : Nat → Nat := env460PostW
 
 def env465 : EnvSchedule := env460
 
-def env485PostW (i : Nat) : Nat := min 258 (min (486 - i) (max 157 (314 - 29 * i / 44)))
+def env485PostW (i : Nat) : Nat := min 258 (min (486 - i) (max 157 (313 - 36 * i / 55)))
 
 def env485 : EnvSchedule where
   nGroups := 96
@@ -14338,7 +14338,7 @@ def env485 : EnvSchedule where
   hPost_bounds := fun i hi => by unfold env485PostW; omega
   hPost_step := fun i h1 hi => by unfold env485PostW; omega
 
-def env500PostW (i : Nat) : Nat := min 258 (min (501 - i) (max 167 (333 - 23 * i / 35)))
+def env500PostW (i : Nat) : Nat := min 258 (min (501 - i) (max 166 (333 - 33 * i / 50)))
 
 def env500 : EnvSchedule where
   nGroups := 99
@@ -14351,7 +14351,7 @@ def env500 : EnvSchedule where
   hPost_bounds := fun i hi => by unfold env500PostW; omega
   hPost_step := fun i h1 hi => by unfold env500PostW; omega
 
-def env510PostW (i : Nat) : Nat := min 258 (min (511 - i) (max 176 (350 - 32 * i / 49)))
+def env510PostW (i : Nat) : Nat := min 258 (min (511 - i) (max 176 (351 - 29 * i / 44)))
 
 def env510 : EnvSchedule where
   nGroups := 101
@@ -14401,60 +14401,60 @@ theorem arithSEnv_env465_counts (L : ControlledPointLayout) :
   arithSEnv_env460_counts L
 
 theorem arithSEnv_env485_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 941549 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 657597 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 941548 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 657853 := by
+    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 941385 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 657515 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 941384 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 657771 := by
   have hf := arithSEnv_counts_formula env485 L
-  have h1 : envSumRange (envTickFTofFn env485PostW) 1 484 = 159520 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 484 = 80016 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env485PostW) 1 484 = 159292 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 484 = 79760 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env485PostW) 1 484 = 159438 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 484 = 79975 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env485PostW) 1 484 = 159210 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 484 = 79719 := by decide +kernel
   have h5 : envPackCount 1 484 = 96 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 159520 := h1
-  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 80016 := h2
-  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 159292 := h3
-  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 79760 := h4
+  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 159438 := h1
+  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 79975 := h2
+  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 159210 := h3
+  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 79719 := h4
   have e5 : envPackCount 1 (env485.S - 1) = 96 := h5
   have h6 : env485.nGroups = 96 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env500_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 985142 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 685152 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 985141 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 685408 := by
+    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 984526 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 684844 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 984525 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 685100 := by
   have hf := arithSEnv_counts_formula env500 L
-  have h1 : envSumRange (envTickFTofFn env500PostW) 1 499 = 171694 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 499 = 86103 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env500PostW) 1 499 = 171451 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 499 = 85847 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env500PostW) 1 499 = 171386 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 499 = 85949 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env500PostW) 1 499 = 171143 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 499 = 85693 := by decide +kernel
   have h5 : envPackCount 1 499 = 99 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 171694 := h1
-  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 86103 := h2
-  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 171451 := h3
-  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 85847 := h4
+  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 171386 := h1
+  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 85949 := h2
+  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 171143 := h3
+  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 85693 := h4
   have e5 : envPackCount 1 (env500.S - 1) = 99 := h5
   have h6 : env500.nGroups = 99 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env510_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 1016864 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 704852 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 1016863 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 705108 := by
+    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 1016744 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 704792 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 1016743 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 705048 := by
   have hf := arithSEnv_counts_formula env510 L
-  have h1 : envSumRange (envTickFTofFn env510PostW) 1 509 = 181140 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 509 = 90826 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env510PostW) 1 509 = 180887 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 509 = 90570 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env510PostW) 1 509 = 181080 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 509 = 90796 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env510PostW) 1 509 = 180827 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 509 = 90540 := by decide +kernel
   have h5 : envPackCount 1 509 = 101 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 181140 := h1
-  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 90826 := h2
-  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 180887 := h3
-  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 90570 := h4
+  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 181080 := h1
+  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 90796 := h2
+  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 180827 := h3
+  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 90540 := h4
   have e5 : envPackCount 1 (env510.S - 1) = 101 := h5
   have h6 : env510.nGroups = 101 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
@@ -18734,10 +18734,10 @@ def arithSpecEnv485 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env485 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env485 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1599146
-  finMul := 1599401
-  tofDiv := 941549
-  tofMul := 941548
+  finDiv := 1598900
+  finMul := 1599155
+  tofDiv := 941385
+  tofMul := 941384
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env485 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env485_counts streamLayout
@@ -18756,10 +18756,10 @@ def arithSpecEnv500 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env500 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env500 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1670294
-  finMul := 1670549
-  tofDiv := 985142
-  tofMul := 985141
+  finDiv := 1669370
+  finMul := 1669625
+  tofDiv := 984526
+  tofMul := 984525
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env500 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env500_counts streamLayout
@@ -18778,10 +18778,10 @@ def arithSpecEnv510 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env510 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env510 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1721716
-  finMul := 1721971
-  tofDiv := 1016864
-  tofMul := 1016863
+  finDiv := 1721536
+  finMul := 1721791
+  tofDiv := 1016744
+  tofMul := 1016743
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env510 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env510_counts streamLayout
@@ -22644,13 +22644,13 @@ theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → 
     ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1978461 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2271723 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2271395 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2358909 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2357677 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2258257 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2258017 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=
