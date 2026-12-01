@@ -1324,26 +1324,27 @@ theorem sqrt_div_le_amgm {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
   nlinarith
 
 def P_F4 (C D : ℝ) : ℝ :=
-  10000002 * D ^ 44 + 1225021162 * C * D ^ 43 + 22823812651 * C ^ 2 * D ^ 42 + 467016338906 * C ^ 3 * D ^ 41 +
-  8849415648673 * C ^ 4 * D ^ 40 + 770126966480235 * C ^ 6 * D ^ 38 + 2259529946528840 * C ^ 7 * D ^ 37 +
-  106326475046828368 * C ^ 9 * D ^ 35 + 229354462674671488 * C ^ 10 * D ^ 34 +
-  2394705167307814400 * C ^ 12 * D ^ 32 + 10844365874114646016 * C ^ 13 * D ^ 31 +
-  152140872622746894336 * C ^ 16 * D ^ 28 + 298392404729731678208 * C ^ 19 * D ^ 25 +
-  455169967770085294080 * C ^ 20 * D ^ 24 + 669908394651099332608 * C ^ 23 * D ^ 21 +
-  314888599483673673728 * C ^ 24 * D ^ 20 + 324430469079026630656 * C ^ 27 * D ^ 17 +
-  25811638525032366080 * C ^ 30 * D ^ 14 + 12760238342408781824 * C ^ 31 * D ^ 13 +
-  621713567127078528 * C ^ 33 * D ^ 11 + 679080655294057984 * C ^ 34 * D ^ 10 +
-  22878871065835420 * C ^ 36 * D ^ 8 + 6004514119804930 * C ^ 37 * D ^ 7 + 203703316256421 * C ^ 39 * D ^ 5 +
-  1504679821361 * C ^ 41 * D ^ 3 + 34694733221 * C ^ 42 * D ^ 2 + 2427650978 * C ^ 43 * D + 27677648 * C ^ 44
-
+  10000002 * D ^ 68 + 2040934513 * C * D ^ 67 + 37404714629 * C ^ 2 * D ^ 66 + 2132473121929 * C ^ 3 * D ^ 65 +
+  41513673619820 * C ^ 4 * D ^ 64 + 9239671995940848 * C ^ 6 * D ^ 62 + 82932963481082608 * C ^ 7 * D ^ 61 +
+  71975439685374885888 * C ^ 10 * D ^ 58 + 812325408816006299648 * C ^ 13 * D ^ 55 +
+  39774721832475907063808 * C ^ 14 * D ^ 54 + 5221019763297693357572096 * C ^ 18 * D ^ 50 +
+  187213502044978198559588352 * C ^ 22 * D ^ 46 + 2279586665800300627840991232 * C ^ 26 * D ^ 42 +
+  10053494092199779101766057984 * C ^ 30 * D ^ 38 + 17009572480949387207712440320 * C ^ 34 * D ^ 34 +
+  10810483435609470458151305216 * C ^ 38 * D ^ 30 + 571785553633523849486139392 * C ^ 41 * D ^ 27 +
+  2170807148059092546815524864 * C ^ 42 * D ^ 26 + 213162273242957764360142848 * C ^ 45 * D ^ 23 +
+  116038919659920771954769920 * C ^ 46 * D ^ 22 + 16253427907000716937396224 * C ^ 49 * D ^ 19 +
+  352653035504203034787840 * C ^ 52 * D ^ 16 + 116390278985776390733824 * C ^ 53 * D ^ 15 +
+  2844243920847458795520 * C ^ 56 * D ^ 12 + 12010730298240802816 * C ^ 59 * D ^ 9 +
+  755026984105350400 * C ^ 60 * D ^ 8 + 14535763188210704 * C ^ 62 * D ^ 6 + 1232815622653820 * C ^ 63 * D ^ 5 +
+  5910745576448 * C ^ 65 * D ^ 3 + 63773087583 * C ^ 66 * D ^ 2 + 3899208381 * C ^ 67 * D + 27986931 * C ^ 68
 def phiF4 (C D : ℝ) : ℝ :=
-  P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)
+  P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D)
 
-def rhoF4 : ℝ := 41760 / 100000
-def rhoEO4 : ℝ := 41760 / 100000
+def rhoF4 : ℝ := 41710 / 100000
+def rhoEO4 : ℝ := 41710 / 100000
 
 namespace HPoly
-def pF4n : List Nat := [10000002, 1225021162, 22823812651, 467016338906, 8849415648673, 0, 770126966480235, 2259529946528840, 0, 106326475046828368, 229354462674671488, 0, 2394705167307814400, 10844365874114646016, 0, 0, 152140872622746894336, 0, 0, 298392404729731678208, 455169967770085294080, 0, 0, 669908394651099332608, 314888599483673673728, 0, 0, 324430469079026630656, 0, 0, 25811638525032366080, 12760238342408781824, 0, 621713567127078528, 679080655294057984, 0, 22878871065835420, 6004514119804930, 0, 203703316256421, 0, 1504679821361, 34694733221, 2427650978, 27677648]
+def pF4n : List Nat := [10000002, 2040934513, 37404714629, 2132473121929, 41513673619820, 0, 9239671995940848, 82932963481082608, 0, 0, 71975439685374885888, 0, 0, 812325408816006299648, 39774721832475907063808, 0, 0, 0, 5221019763297693357572096, 0, 0, 0, 187213502044978198559588352, 0, 0, 0, 2279586665800300627840991232, 0, 0, 0, 10053494092199779101766057984, 0, 0, 0, 17009572480949387207712440320, 0, 0, 0, 10810483435609470458151305216, 0, 0, 571785553633523849486139392, 2170807148059092546815524864, 0, 0, 213162273242957764360142848, 116038919659920771954769920, 0, 0, 16253427907000716937396224, 0, 0, 352653035504203034787840, 116390278985776390733824, 0, 0, 2844243920847458795520, 0, 0, 12010730298240802816, 755026984105350400, 0, 14535763188210704, 1232815622653820, 0, 5910745576448, 63773087583, 3899208381, 27986931]
 def bpF0 : List (Nat × Nat) := [(1, 64), (1, 32), (1, 16), (1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 1), (1, 0)]
 
 theorem evalH_pF4n (X Y : ℝ) : evalH (pF4n.map Int.ofNat) X Y = P_F4 X Y := by
@@ -1363,68 +1364,68 @@ theorem evalH_w3n (X Y : ℝ) : evalH [121, 4260, 15000, 15500, 5000] X Y = 2500
 theorem evalH_dd (X Y : ℝ) : evalH [1, 0, 0] X Y = Y ^ 2 := by simp [evalH]
 theorem evalH_cc (X Y : ℝ) : evalH [0, 0, 1] X Y = X ^ 2 := by simp [evalH]; ring
 
-def cF4A : FPoly := [(2338560000, [⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 1, 0, 0, 1, 1⟩])]
-def cF4B : FPoly := [(990000000, [⟨[1, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 0, 1, 1⟩]), (9900000, [⟨[5000, 15500, 15000, 4260, 121], 1, 0, 0, 1, 1⟩, ⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 1, 1, 1⟩]), (9900000, [⟨[121, 4260, 15000, 15500, 5000], 1, 0, 0, 1, 1⟩, ⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨pF4n, 0, 2, 1, 1, 1⟩])]
+def cF4A : FPoly := [(2335760000, [⟨[1, 2], 1, 0, 0, 1, 65⟩, ⟨[1, 3], 1, 0, 0, 1, 65⟩, ⟨[3, 1], 1, 0, 0, 1, 65⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 1, 0, 0, 1, 1⟩])]
+def cF4B : FPoly := [(990000000, [⟨[1, 1], 1, 0, 0, 1, 65⟩, ⟨[1, 3], 1, 0, 0, 1, 65⟩, ⟨[3, 1], 1, 0, 0, 1, 65⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 0, 1, 1⟩]), (9900000, [⟨[5000, 15500, 15000, 4260, 121], 1, 0, 0, 1, 1⟩, ⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 61⟩, ⟨[1, 2], 1, 0, 0, 1, 65⟩, ⟨[3, 1], 1, 0, 0, 1, 65⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 1, 1, 1⟩]), (9900000, [⟨[121, 4260, 15000, 15500, 5000], 1, 0, 0, 1, 1⟩, ⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 61⟩, ⟨[1, 2], 1, 0, 0, 1, 65⟩, ⟨[1, 3], 1, 0, 0, 1, 65⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨pF4n, 0, 2, 1, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem cF4_ident (C D : ℝ) : fEvR cF4A C D - fEvR cF4B C D =
-    41760 * 56000 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 C D
+    41710 * 56000 * (2 * C + D) ^ 65 * (3 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 C D
         - 100000 * 99 * (
-            100 * (C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) D
-            + (2500 * D * (C + D) ^ 3 + (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) ^ 2) * D ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) (C + D)
-            + (2500 * C * (C + D) ^ 3 + (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) ^ 2) * C ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * P_F4 (2 * D) (C + D)) := by
+            100 * (C + D) ^ 65 * (3 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) D
+            + (2500 * D * (C + D) ^ 3 + (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) ^ 2) * D ^ 2 * (C + D) ^ 61 * (2 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) (C + D)
+            + (2500 * C * (C + D) ^ 3 + (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) ^ 2) * C ^ 2 * (C + D) ^ 61 * (2 * C + D) ^ 65 * (3 * C + D) ^ 65 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * P_F4 (2 * D) (C + D)) := by
   simp only [cF4A, cF4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF4n, evalH_qFn, evalH_f21, evalH_f31, evalH_f13, evalH_f11, evalH_t2n, evalH_t3n, evalH_w2n, evalH_w3n, evalH_dd, evalH_cc]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (2 * C + D) ^ 41 = g0
-  generalize (3 * C + D) ^ 41 = g1
-  generalize (C + 3 * D) ^ 41 = g2
-  generalize (C + D) ^ 41 = g3
-  generalize (C + D) ^ 37 = g4
+  generalize (2 * C + D) ^ 65 = g0
+  generalize (3 * C + D) ^ 65 = g1
+  generalize (C + 3 * D) ^ 65 = g2
+  generalize (C + D) ^ 65 = g3
+  generalize (C + D) ^ 61 = g4
   ring
 
 set_option maxRecDepth 100000 in
-theorem cF4_cert : checkPiecesF cF4A cF4B 177 1352 ((0, 1) :: bpF0) = true := by
+theorem cF4_cert : checkPiecesF cF4A cF4B 273 2050 ((0, 1) :: bpF0) = true := by
   decide +kernel
 
 def loF4A : FPoly := [(1, [⟨pF4n, 1, 0, 0, 1, 1⟩])]
-def loF4B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 42⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+def loF4B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 66⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem loF4_ident (C D : ℝ) : fEvR loF4A C D - fEvR loF4B C D =
-    P_F4 C D - 10000000 * (C + D) ^ 42 * Q_F C D := by
+    P_F4 C D - 10000000 * (C + D) ^ 66 * Q_F C D := by
   simp only [loF4A, loF4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF4n, evalH_qFn, evalH_f11]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (C + D) ^ 42 = g0
+  generalize (C + D) ^ 66 = g0
   ring
 
 set_option maxRecDepth 100000 in
-theorem loF4_cert : checkPiecesF loF4A loF4B 44 318 ((0, 1) :: bpF0) = true := by
+theorem loF4_cert : checkPiecesF loF4A loF4B 68 477 ((0, 1) :: bpF0) = true := by
   decide +kernel
 
 def l2F4A : FPoly := [(1, [⟨pF4n, 1, 0, 0, 1, 1⟩])]
-def l2F4B : FPoly := [(1000000, [⟨[10, 27], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+def l2F4B : FPoly := [(1000000, [⟨[10, 27], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 65⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem l2F4_ident (C D : ℝ) : fEvR l2F4A C D - fEvR l2F4B C D =
-    P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 41 * Q_F C D := by
+    P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 65 * Q_F C D := by
   simp only [l2F4A, l2F4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF4n, evalH_qFn, evalH_f11, evalH_f1027]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (C + D) ^ 41 = g0
+  generalize (C + D) ^ 65 = g0
   ring
 
 set_option maxRecDepth 100000 in
-theorem l2F4_cert : checkPiecesF l2F4A l2F4B 44 318 ((0, 1) :: bpF0) = true := by
+theorem l2F4_cert : checkPiecesF l2F4A l2F4B 68 477 ((0, 1) :: bpF0) = true := by
   decide +kernel
 end HPoly
 
 theorem phiF4_le_of_sqrt {C D s : ℝ} (hC : 0 < C) (hD : 0 < D) (hs : 0 < s) (hss : s ^ 2 ≤ C * D) :
-    phiF4 C D ≤ P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * s * (C + D) ^ 41 * Q_F C D) := by
+    phiF4 C D ≤ P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * s * (C + D) ^ 65 * Q_F C D) := by
   have hsq : s ≤ Real.sqrt (C * D) := by
     rw [show s = Real.sqrt (s ^ 2) from (Real.sqrt_sq hs.le).symm]; exact Real.sqrt_le_sqrt hss
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
@@ -1442,15 +1443,15 @@ theorem phiF4_lower {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   unfold phiF4
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
   have hs : 0 < Real.sqrt (C * D) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D := by positivity
+  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hpol : 0 ≤ P_F4 C D - 10000000 * (C + D) ^ 42 * Q_F C D := by
-    have h := HPoly.le_of_piecesF HPoly.loF4A HPoly.loF4B 44 318 HPoly.bpF0 1 HPoly.loF4_cert (by decide) C D hC hD
+  have hpol : 0 ≤ P_F4 C D - 10000000 * (C + D) ^ 66 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.loF4A HPoly.loF4B 68 477 HPoly.bpF0 1 HPoly.loF4_cert (by decide) C D hC hD
     have hid := HPoly.loF4_ident C D
     linarith
   have hm : 0 ≤ C ^ 2 * D ^ 2 * Real.sqrt (C * D) := by positivity
-  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D) =
-      (10000000 * (C + D) ^ 42 * Q_F C D) * (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) := by ring
+  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D) =
+      (10000000 * (C + D) ^ 66 * Q_F C D) * (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) := by ring
   rw [hid]
   nlinarith [mul_nonneg hpol hm]
 
@@ -1474,22 +1475,22 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have h13 : 2 * D + (C + D) = C + 3 * D := by ring
   rw [h31, h13]
   -- Eliminate all square roots via `1/√2 ≤ 99/140` and `sqrt_div_le_amgm`!
-  have hE_le : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * Real.sqrt (2 * C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D) ≤
-      (99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) := by
+  have hE_le : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * Real.sqrt (2 * C * D) * (2 * C + D) ^ 65 * Q_F (2 * C) D) ≤
+      (99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 65 * Q_F (2 * C) D)) := by
     have hsr : Real.sqrt (2 * C * D) = Real.sqrt 2 * Real.sqrt (C * D) := by
       rw [mul_assoc, Real.sqrt_mul (by norm_num)]
     rw [hsr]
-    have hlhs : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D)) * (2 * C + D) ^ 41 * Q_F (2 * C) D) =
-        (1 / Real.sqrt 2 / 4) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) := by
-      have hA : 0 < (2 * C + D) ^ 41 := by positivity
-      generalize (2 * C + D) ^ 41 = A at hA ⊢
+    have hlhs : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D)) * (2 * C + D) ^ 65 * Q_F (2 * C) D) =
+        (1 / Real.sqrt 2 / 4) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 65 * Q_F (2 * C) D)) := by
+      have hA : 0 < (2 * C + D) ^ 65 := by positivity
+      generalize (2 * C + D) ^ 65 = A at hA ⊢
       field_simp [hs2.ne', hsCD.ne', hC.ne', hD.ne', hQE.ne', hA.ne']; ring
     rw [hlhs]
     have h1 : 1 / Real.sqrt 2 / 4 ≤ 99 / 560 := by linarith [inv_sqrt_two_le]
     exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  have hO0_le : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * C * (C + D)) * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D)) ≤
+  have hO0_le : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * C * (C + D)) * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D)) ≤
       (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) := by
+        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D))) := by
     have hsr : Real.sqrt (2 * C * (C + D)) = Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D)) := by
       rw [Real.sqrt_div hD.le, Real.sqrt_mul hC.le, mul_assoc, Real.sqrt_mul (by norm_num), Real.sqrt_mul hC.le]
       have hsC : Real.sqrt C ≠ 0 := (Real.sqrt_pos.mpr hC).ne'
@@ -1499,21 +1500,21 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     rw [hsr]
     have h1 : (1 / Real.sqrt 2 / 4) * Real.sqrt (D / (C + D)) ≤ (99 / 560 : ℝ) * ((2500 * D * (C + D) ^ 3 + T2 ^ 2) / (100 * (C + D) ^ 2 * T2)) := by
       exact mul_le_mul (by linarith [inv_sqrt_two_le]) (sqrt_div_le_amgm hD (by positivity) hT2) (Real.sqrt_nonneg _) (by norm_num)
-    have hlhs : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D))) * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D)) =
+    have hlhs : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D))) * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D)) =
         ((1 / Real.sqrt 2 / 4) * Real.sqrt (D / (C + D))) *
-          (D ^ 2 * P_F4 (2 * C) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) := by
+          (D ^ 2 * P_F4 (2 * C) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D))) := by
       have hsR : Real.sqrt (D / (C + D)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      have hA : 0 < (3 * C + D) ^ 41 := by positivity
-      generalize (3 * C + D) ^ 41 = A at hA ⊢
+      have hA : 0 < (3 * C + D) ^ 65 := by positivity
+      generalize (3 * C + D) ^ 65 = A at hA ⊢
       field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO0.ne', hA.ne']; ring
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
-    have hA : 0 < (3 * C + D) ^ 41 := by positivity
-    generalize (3 * C + D) ^ 41 = A at hA ⊢
+    have hA : 0 < (3 * C + D) ^ 65 := by positivity
+    generalize (3 * C + D) ^ 65 = A at hA ⊢
     field_simp [hC.ne', hD.ne', hsCD.ne', hT2.ne', hQO0.ne', hA.ne']; ring
-  have hO1_le : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * D * (C + D)) * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D)) ≤
+  have hO1_le : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * D * (C + D)) * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D)) ≤
       (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))) := by
+        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D))) := by
     have hsr : Real.sqrt (2 * D * (C + D)) = Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D)) := by
       rw [Real.sqrt_div hC.le, Real.sqrt_mul hC.le, mul_assoc, Real.sqrt_mul (by norm_num), Real.sqrt_mul hD.le]
       have hsC : Real.sqrt C ≠ 0 := (Real.sqrt_pos.mpr hC).ne'
@@ -1523,63 +1524,63 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     rw [hsr]
     have h1 : (1 / Real.sqrt 2 / 4) * Real.sqrt (C / (C + D)) ≤ (99 / 560 : ℝ) * ((2500 * C * (C + D) ^ 3 + T3 ^ 2) / (100 * (C + D) ^ 2 * T3)) := by
       exact mul_le_mul (by linarith [inv_sqrt_two_le]) (sqrt_div_le_amgm hC (by positivity) hT3) (Real.sqrt_nonneg _) (by norm_num)
-    have hlhs : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D))) * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D)) =
+    have hlhs : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D))) * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D)) =
         ((1 / Real.sqrt 2 / 4) * Real.sqrt (C / (C + D))) *
-          (C ^ 2 * P_F4 (2 * D) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))) := by
+          (C ^ 2 * P_F4 (2 * D) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D))) := by
       have hsR : Real.sqrt (C / (C + D)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      have hA : 0 < (C + 3 * D) ^ 41 := by positivity
-      generalize (C + 3 * D) ^ 41 = A at hA ⊢
+      have hA : 0 < (C + 3 * D) ^ 65 := by positivity
+      generalize (C + 3 * D) ^ 65 = A at hA ⊢
       field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO1.ne', hA.ne']; ring
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
-    have hA : 0 < (C + 3 * D) ^ 41 := by positivity
-    generalize (C + 3 * D) ^ 41 = A at hA ⊢
+    have hA : 0 < (C + 3 * D) ^ 65 := by positivity
+    generalize (C + 3 * D) ^ 65 = A at hA ⊢
     field_simp [hC.ne', hD.ne', hsCD.ne', hT3.ne', hQO1.ne', hA.ne']; ring
   refine (add_le_add (add_le_add hE_le hO0_le) hO1_le).trans ?_
-  set M := 100000 * 56000 * 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 20 * (C + D) ^ 37 *
-      (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 *
+  set M := 100000 * 56000 * 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 20 * (C + D) ^ 61 *
+      (2 * C + D) ^ 65 * (3 * C + D) ^ 65 * (C + 3 * D) ^ 65 *
       Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3
   have hM : 0 < M := by dsimp [M]; positivity
-  suffices hsub : 0 ≤ M * ((41760 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)) -
-      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) +
+  suffices hsub : 0 ≤ M * ((41710 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D)) -
+      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 65 * Q_F (2 * C) D)) +
        (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) +
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D))) +
        (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))))) by
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D))))) by
     have hnn := nonneg_of_mul_nonneg_right hsub hM
     linarith
-  have hclear : M * ((41760 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)) -
-      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) +
+  have hclear : M * ((41710 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D)) -
+      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 65 * Q_F (2 * C) D)) +
        (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) +
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 65 * Q_F (2 * C) (C + D))) +
        (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))))) =
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 65 * Q_F (2 * D) (C + D))))) =
       (C + D) ^ 16 * (
-        41760 * 56000 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 C D
+        41710 * 56000 * (2 * C + D) ^ 65 * (3 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 C D
         - 100000 * 99 * (
-            100 * (C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 (2 * C) D
-            + (2500 * D * (C + D) ^ 3 + T2 ^ 2) * D ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * T3 * P_F4 (2 * C) (C + D)
-            + (2500 * C * (C + D) ^ 3 + T3 ^ 2) * C ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * T2 * P_F4 (2 * D) (C + D))) := by
+            100 * (C + D) ^ 65 * (3 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 (2 * C) D
+            + (2500 * D * (C + D) ^ 3 + T2 ^ 2) * D ^ 2 * (C + D) ^ 61 * (2 * C + D) ^ 65 * (C + 3 * D) ^ 65 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * T3 * P_F4 (2 * C) (C + D)
+            + (2500 * C * (C + D) ^ 3 + T3 ^ 2) * C ^ 2 * (C + D) ^ 61 * (2 * C + D) ^ 65 * (3 * C + D) ^ 65 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * T2 * P_F4 (2 * D) (C + D))) := by
     dsimp only [M]
     generalize Q_F C D = q0 at hQ0 ⊢
     generalize Q_F (2 * C) D = qe at hQE ⊢
     generalize Q_F (2 * C) (C + D) = qo0 at hQO0 ⊢
     generalize Q_F (2 * D) (C + D) = qo1 at hQO1 ⊢
     generalize Real.sqrt (C * D) = sCD at hsCD ⊢
-    rw [show (C + D) ^ 41 = (C + D) ^ 37 * (C + D) ^ 4 by rw [← pow_add]]
-    have hA1 : 0 < (2 * C + D) ^ 41 := by positivity
-    have hA2 : 0 < (3 * C + D) ^ 41 := by positivity
-    have hA3 : 0 < (C + 3 * D) ^ 41 := by positivity
-    have hA4 : 0 < (C + D) ^ 37 := by positivity
-    generalize (2 * C + D) ^ 41 = A1 at hA1 ⊢
-    generalize (3 * C + D) ^ 41 = A2 at hA2 ⊢
-    generalize (C + 3 * D) ^ 41 = A3 at hA3 ⊢
-    generalize (C + D) ^ 37 = A4 at hA4 ⊢
+    rw [show (C + D) ^ 65 = (C + D) ^ 61 * (C + D) ^ 4 by rw [← pow_add]]
+    have hA1 : 0 < (2 * C + D) ^ 65 := by positivity
+    have hA2 : 0 < (3 * C + D) ^ 65 := by positivity
+    have hA3 : 0 < (C + 3 * D) ^ 65 := by positivity
+    have hA4 : 0 < (C + D) ^ 61 := by positivity
+    generalize (2 * C + D) ^ 65 = A1 at hA1 ⊢
+    generalize (3 * C + D) ^ 65 = A2 at hA2 ⊢
+    generalize (C + 3 * D) ^ 65 = A3 at hA3 ⊢
+    generalize (C + D) ^ 61 = A4 at hA4 ⊢
     field_simp
     ring
   rw [hclear]
   refine mul_nonneg (by positivity) ?_
-  have h := HPoly.le_of_piecesF HPoly.cF4A HPoly.cF4B 177 1352 HPoly.bpF0 1 HPoly.cF4_cert (by decide) C D hC hD
+  have h := HPoly.le_of_piecesF HPoly.cF4A HPoly.cF4B 273 2050 HPoly.bpF0 1 HPoly.cF4_cert (by decide) C D hC hD
   have h2 : 0 ≤ HPoly.fEvR HPoly.cF4A C D - HPoly.fEvR HPoly.cF4B C D := by linarith
   rw [HPoly.cF4_ident] at h2
   exact h2
@@ -1591,10 +1592,10 @@ theorem phiF4_eo0_contract {C D : ℝ} (hD : 0 < D) (hCD : D ≤ C) :
   have h3 := (phiF4_pos (show (0 : ℝ) < 2 * D by positivity) (show (0 : ℝ) < C + D by positivity)).le
   unfold rhoEO4; unfold rhoF4 at h; linarith
 
-theorem phiF4_11_le : phiF4 1 1 ≤ 85962797 / 10000000 := by
+theorem phiF4_11_le : phiF4 1 1 ≤ 98107041 / 10000000 := by
   unfold phiF4 P_F4 Q_F; norm_num
 
-theorem phiF4_21_le : phiF4 2 1 ≤ 6287637 / 2500000 := by
+theorem phiF4_21_le : phiF4 2 1 ≤ 5730983 / 2000000 := by
   refine (phiF4_le_of_sqrt (C := 2) (D := 1) (s := 14142135623 / 10000000000) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)).trans ?_
   unfold P_F4 Q_F; norm_num
@@ -2444,10 +2445,10 @@ theorem phiF4_lower2 {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   unfold phiF4
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
   have hs : 0 < Real.sqrt (C * D) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D := by positivity
+  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 65 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hpol : 0 ≤ P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 41 * Q_F C D := by
-    have h := HPoly.le_of_piecesF HPoly.l2F4A HPoly.l2F4B 44 318 HPoly.bpF0 1 HPoly.l2F4_cert (by decide) C D hC hD
+  have hpol : 0 ≤ P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 65 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.l2F4A HPoly.l2F4B 68 477 HPoly.bpF0 1 HPoly.l2F4_cert (by decide) C D hC hD
     have hid := HPoly.l2F4_ident C D
     linarith
   have hm : 0 ≤ C ^ 2 * D ^ 2 * Real.sqrt (C * D) := by positivity
@@ -6670,34 +6671,34 @@ theorem DyadicHi.leRat_sound (x : DyadicHi) (num den : Nat) (hden : 0 < den)
 def d_rhoF3 : DyadicHi := ⟨2716137318, -32⟩
 
 def d_rhoF (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 41760 100000
+  if a = 4 then DyadicHi.ofRat 41710 100000
   else if a = 5 then DyadicHi.ofRat 14331 50000
   else if a = 7 then DyadicHi.ofRat 13763 100000
   else DyadicHi.ofRat 6743 100000
 
 def d_rhoEO (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 41760 100000
+  if a = 4 then DyadicHi.ofRat 41710 100000
   else if a = 5 then DyadicHi.ofRat 25523 100000
   else if a = 7 then DyadicHi.ofRat 6487 50000
   else DyadicHi.ofRat 409 6250
 
 def d_f11 (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 85962797 10000000
+  if a = 4 then DyadicHi.ofRat 98107041 10000000
   else if a = 5 then DyadicHi.ofRat 21568541 3840000
   else if a = 7 then DyadicHi.ofRat 23104807 3840000
   else DyadicHi.ofRat 4320337 640000
 
 def d_f21 (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 6287637 2500000
+  if a = 4 then DyadicHi.ofRat 5730983 2000000
   else if a = 5 then DyadicHi.ofRat 305695253 243000000
   else if a = 7 then DyadicHi.ofRat 356527757 486000000
   else DyadicHi.ofRat 416512637 972000000
 
 /-- Upper bound for `Σ_{γ1 ∈ eo0 paths of length k0 - 1} φ(runF (2,1) γ1)`: exact sums for `a = 4, k0 ≤ 4`. -/
 def d_SA (a k0 : Nat) : DyadicHi :=
-  if a = 4 ∧ k0 = 2 then DyadicHi.ofRat 4126557 5000000
-  else if a = 4 ∧ k0 = 3 then DyadicHi.ofRat 1306771 5000000
-  else if a = 4 ∧ k0 = 4 then DyadicHi.ofRat 408923 5000000
+  if a = 4 ∧ k0 = 2 then DyadicHi.ofRat 9382141 10000000
+  else if a = 4 ∧ k0 = 3 then DyadicHi.ofRat 2961119 10000000
+  else if a = 4 ∧ k0 = 4 then DyadicHi.ofRat 922123 10000000
   else if a = 5 ∧ k0 = 2 then DyadicHi.ofRat 151363309 500000000
   else if a = 5 ∧ k0 = 3 then DyadicHi.ofRat 17777243 250000000
   else if a = 5 ∧ k0 = 4 then DyadicHi.ofRat 16618701 1000000000
@@ -6792,7 +6793,7 @@ def d_opt2Sum (k0 a2 : Nat) : DyadicHi :=
 
 
 theorem SAF4_2 : ((pathsOf eo0Kinds (2 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    4126557 / 5000000 := by
+    9382141 / 10000000 := by
   simp only [show 2 - 1 = 1 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -6802,7 +6803,7 @@ theorem SAF4_2 : ((pathsOf eo0Kinds (2 - 1)).map (fun γ1 => phiF4 (runF (2, 1) 
 
 
 theorem SAF4_3 : ((pathsOf eo0Kinds (3 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    1306771 / 5000000 := by
+    2961119 / 10000000 := by
   simp only [show 3 - 1 = 2 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -6814,7 +6815,7 @@ theorem SAF4_3 : ((pathsOf eo0Kinds (3 - 1)).map (fun γ1 => phiF4 (runF (2, 1) 
 
 
 theorem SAF4_4 : ((pathsOf eo0Kinds (4 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    408923 / 5000000 := by
+    922123 / 10000000 := by
   simp only [show 4 - 1 = 3 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -7051,10 +7052,10 @@ theorem fwd_consts_sound (a : Nat) (ha : isValidFwd a = true) :
   simp only [isValidFwd, Bool.or_eq_true, beq_iff_eq] at ha
   rcases ha with ((rfl | rfl) | rfl) | rfl
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
-    · simpa [fwdOfNat, fwdSpec4, rhoF4, d_rhoF] using DyadicHi.ofRat_sound 41760 100000 (by decide)
-    · simpa [fwdOfNat, fwdSpec4, rhoEO4, d_rhoEO] using DyadicHi.ofRat_sound 41760 100000 (by decide)
-    · exact phiF4_11_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f11] using DyadicHi.ofRat_sound 85962797 10000000 (by decide))
-    · exact phiF4_21_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f21] using DyadicHi.ofRat_sound 6287637 2500000 (by decide))
+    · simpa [fwdOfNat, fwdSpec4, rhoF4, d_rhoF] using DyadicHi.ofRat_sound 41710 100000 (by decide)
+    · simpa [fwdOfNat, fwdSpec4, rhoEO4, d_rhoEO] using DyadicHi.ofRat_sound 41710 100000 (by decide)
+    · exact phiF4_11_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f11] using DyadicHi.ofRat_sound 98107041 10000000 (by decide))
+    · exact phiF4_21_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f21] using DyadicHi.ofRat_sound 5730983 2000000 (by decide))
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
     · simpa [fwdOfNat, fwdSpec5, rhoF5, d_rhoF] using DyadicHi.ofRat_sound 14331 50000 (by decide)
     · simpa [fwdOfNat, fwdSpec5, rhoEO5, d_rhoEO] using DyadicHi.ofRat_sound 25523 100000 (by decide)
@@ -7079,17 +7080,17 @@ theorem d_SA_sound (a k0 : Nat) (ha : isValidFwd a = true) (hk0 : k0 < 4096) :
   by_cases c0 : a = 4 ∧ k0 = 2
   · rw [if_pos c0]; obtain ⟨rfl, rfl⟩ := c0
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_2 (by simpa using DyadicHi.ofRat_sound 4126557 5000000 (by decide))
+    rw [hfw]; exact le_trans SAF4_2 (by simpa using DyadicHi.ofRat_sound 9382141 10000000 (by decide))
   rw [if_neg c0]
   by_cases c1 : a = 4 ∧ k0 = 3
   · rw [if_pos c1]; obtain ⟨rfl, rfl⟩ := c1
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_3 (by simpa using DyadicHi.ofRat_sound 1306771 5000000 (by decide))
+    rw [hfw]; exact le_trans SAF4_3 (by simpa using DyadicHi.ofRat_sound 2961119 10000000 (by decide))
   rw [if_neg c1]
   by_cases c2 : a = 4 ∧ k0 = 4
   · rw [if_pos c2]; obtain ⟨rfl, rfl⟩ := c2
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_4 (by simpa using DyadicHi.ofRat_sound 408923 5000000 (by decide))
+    rw [hfw]; exact le_trans SAF4_4 (by simpa using DyadicHi.ofRat_sound 922123 10000000 (by decide))
   rw [if_neg c2]
   by_cases c3 : a = 5 ∧ k0 = 2
   · rw [if_pos c3]; obtain ⟨rfl, rfl⟩ := c3
