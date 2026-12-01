@@ -1,10 +1,11 @@
 import ShorECDLP.Submission.Entrant.MainPre
+import ShorECDLP.Submission.Entrant.SkyMath
 import ShorECDLP.Submission.Entrant.CornerWire
 
 set_option Elab.async false
 
+/-! ### Consolidated from `Schedule26.lean` -/
 section
-
 
 /-! ### Part 2b: Local-catalyst axis combinators (`CatAxis`) -/
 
@@ -31,27 +32,7 @@ local instance catAxisRes : Single.ProducerResources catAxisBody :=
 
 /-! #### `CatCoherent` combinators -/
 
-theorem relabelState_prep (e : Wire ≃ Wire) (y : Wire) (ψ : State) :
-    relabelState e (Prep y ψ) = Prep (e y) (relabelState e ψ) := by
-  have hm : (Catalyst.prepare y).map (Gate.relabel e) = Catalyst.prepare (e y) := rfl
-  rw [Prep, Prep, ← hm]
-  exact (Quantum.run_relabel e (Catalyst.prepare y) ψ).symm
 
-theorem catCoherent_relabel (e : Wire ≃ Wire) (y : Wire) (C : AdaptiveCircuit)
-    (U : State →ₗ[ℂ] State) (V : BasisState → Prop)
-    (h : CatCoherent y C U V) :
-    CatCoherent (e y) (C.relabel e)
-      ((relabelState e).comp (U.comp (relabelState e.symm)))
-      (fun s => V (relabelBasis e.symm s)) := by
-  obtain ⟨cs, hal, hmass⟩ := h
-  refine ⟨cs, ?_, hmass⟩
-  rw [AdaptiveCircuit.run_relabel, List.forall₂_map_left_iff]
-  refine hal.imp (fun b c hb s hs => ?_)
-  change relabelState e (b.kraus (relabelState e.symm (Prep (e y) (ket s)))) = _
-  have hp1 : relabelState e.symm (Prep (e y) (ket s)) = Prep y (ket (relabelBasis e.symm s)) := by
-    rw [relabelState_prep, Equiv.symm_apply_apply, relabelState_ket]
-  rw [hp1, hb (relabelBasis e.symm s) hs, map_smul, relabelState_prep]
-  simp only [LinearMap.comp_apply, relabelState_ket]
 
 theorem catBranch_on_supported {y : Wire} {U : State →ₗ[ℂ] State} {V : BasisState → Prop}
     {b : InstrumentBranch} {c : ℂ}
@@ -79,14 +60,6 @@ private theorem literals_append {n s e : Nat} (c₁ c₂ : Circuit) (p : Straigh
     simp only [AndGadget.literals, List.cons_append, List.foldr_cons]
     exact congrArg (Straight.gate (.literal g)) ih
 
-private theorem literals_append_straight {n s m e : Nat} (c : Circuit) (p : Straight n s m)
-    (q : Straight n m e) :
-    (AndGadget.literals c p).append q = AndGadget.literals c (p.append q) := by
-  induction c with
-  | nil => rfl
-  | cons g gs ih =>
-    simp only [AndGadget.literals, List.foldr_cons, Straight.append]
-    exact congrArg (Straight.gate (.literal g)) ih
 
 theorem compile_literalProgram_eq {n s : Nat} (y : Wire) (c : Circuit) :
     ConditionalCatalyst.compile y (literalProgram (n := n) (s := s) c) =
@@ -99,25 +72,6 @@ theorem compile_literalProgram_eq {n s : Nat} (y : Wire) (c : Circuit) :
       AndGadget.literals (ConditionalCatalyst.replacement y g ++ compileCircuit y gs) .done
     rw [ih, literals_append]
 
-theorem prependCompiledCircuit_catCoherent {n s e : Nat} (y : Wire) (c : Circuit)
-    (p : Straight n s e) (read : ConstantBit n → Bool) (history : Fin s → Bool)
-    (U : State →ₗ[ℂ] State) (V W : BasisState → Prop)
-    (hy : y ∉ circuitWires c)
-    (hWY : ∀ x, W x → x y = false)
-    (hVW : ∀ x, W x → SupportedOn V (Quantum.run c (ket x)))
-    (hp : CatCoherent y (p.instantiate read history) U V) :
-    CatCoherent y (((ConditionalCatalyst.compile y (literalProgram c)).append p).instantiate read history)
-      (U.comp (Quantum.run c)) W := by
-  obtain ⟨cs, hal, hmass⟩ := hp
-  refine ⟨cs, ?_, hmass⟩
-  rw [compile_literalProgram_eq, literals_append_straight]
-  change List.Forall₂ _ ((AndGadget.literals (compileCircuit y c) p).instantiate read history).run cs
-  rw [LocalFour.literals_instantiate_run, List.forall₂_map_left_iff]
-  refine hal.imp (fun b k hb x hx => ?_)
-  change b.kraus (Quantum.run (compileCircuit y c) (Prep y (ket x))) = _
-  rw [compileCircuit_prep y c hy (ket x) (supportedOn_ket _ _ (hWY x hx))]
-  rw [catBranch_on_supported hb _ (hVW x hx)]
-  simp only [LinearMap.comp_apply]
 
 /-! #### Compiled semiclassical Fourier block on `Prep y` -/
 
@@ -251,31 +205,6 @@ def selectedAxisCat {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
     (prior : List (Fin start)) (terminal : List Bool → Instrument) : Instrument :=
   (taggedAxisCat ws start history prior).flatMap (fun a => (terminal a.1).map a.2.seq)
 
-theorem axisCat_run_tagged {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start)) :
-    ((axisCat y (ws.map CatWindow.catPhys) start prior).instantiate read history).run =
-      (taggedAxisCat ws start history prior).map Prod.snd := by
-  induction ws generalizing start with
-  | nil => rfl
-  | cons w ws ih =>
-    simp only [List.map_cons, axisCat, castFinish_instantiate]
-    rw [append_run_history]
-    simp only [taggedAxisCat, List.map_flatMap, List.map_map, Function.comp_def]
-    apply List.flatMap_congr
-    intro a ha
-    rw [append_run_history]
-    simp only [castFinish_instantiate]
-    rw [compile_fourierProgram_run, bankPrior_map]
-    simp only [List.flatMap_map, List.map_flatMap, List.map_map, Function.comp_def]
-    apply List.flatMap_congr
-    intro bits hb
-    rw [ih]
-    simp only [List.map_map, Function.comp_def]
-    apply List.map_congr_left
-    intro x _
-    rcases a with ⟨ah, ak⟩; rcases x with ⟨xt, xh, xk⟩
-    simp [InstrumentBranch.seq, List.append_assoc, LinearMap.comp_assoc]
 
 theorem taggedAxisCat_transcript {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
     (ws : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
@@ -303,28 +232,7 @@ theorem taggedAxisCat_transcript {n : Nat} {y : Wire} {read : ConstantBit n → 
     · rw [htag, nextPrior_map _ _ _ _ _ _ hla hlb]
       simp only [List.reverse_append, List.append_assoc]
 
-theorem taggedAxisCat_readWord {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (tagged : List Bool × InstrumentBranch)
-    (ht : tagged ∈ taggedAxisCat ws start history List.nil) (after : List Bool) :
-    ShorECDLP.Challenge.readWord (List.ofFn history ++ tagged.2.history ++ after)
-      (Single.axisPositions (ws.map CatWindow.catPhys) start) =
-        some (fourierWordLSB tagged.1.reverse) := by
-  obtain ⟨bits, htrans, htag⟩ := taggedAxisCat_transcript ws start history List.nil tagged ht
-  rw [htag]
-  simpa only [List.map_nil, List.append_nil, List.reverse_reverse, List.length_ofFn,
-    Single.axisPositions, List.map_map, Function.comp_def] using htrans.readWord (List.ofFn history) after
 
-theorem taggedAxisCat_history_length {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start)) (tagged : List Bool × InstrumentBranch)
-    (ht : tagged ∈ taggedAxisCat ws start history prior) :
-    tagged.2.history.length = Single.axisCount (ws.map CatWindow.catPhys) := by
-  have hb : tagged.2 ∈ ((axisCat y (ws.map CatWindow.catPhys) start prior).instantiate read history).run := by
-    rw [axisCat_run_tagged]
-    exact List.mem_map.mpr ⟨tagged, ht, rfl⟩
-  have h := straight_history_length _ read history tagged.2 hb
-  omega
 
 theorem selectedAxisCat_cons_mass {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
     (w : CatWindow y read) (ws : List (CatWindow y read)) (start : Nat)
@@ -372,14 +280,6 @@ private theorem sum_forall2_normSq_mul {α : Type} (xs : List α) (cs : List ℂ
         ih (fun a ha c hp => hf a (List.mem_cons_of_mem _ ha) c hp), add_mul]
   rw [h, hmass, one_mul]
 
-private theorem forall2_mem_left {α β : Type} {P : α → β → Prop} {xs : List α} {ys : List β}
-    (h : List.Forall₂ P xs ys) {a : α} (ha : a ∈ xs) : ∃ b, P a b := by
-  induction h with
-  | nil => cases ha
-  | cons hd tl ih =>
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨_, hd⟩
-    · exact ih ha
 
 private theorem state_normSq_smul (c : ℂ) (ψ : State) :
     normSq (c • ψ) = Complex.normSq c * normSq ψ := by
@@ -489,214 +389,20 @@ theorem selectedAxisCat_mass {n : Nat} {y : Wire} {read : ConstantBit n → Bool
       exact List.map_congr_left hinner
     rw [hsum_eq, sum_map_mul_left_real]
 
-private theorem unprep_prep (y : Wire) (ψ : State) :
-    Quantum.run [.P .inverse 2 y, .H y] (Prep y ψ) = ψ := by
-  have hp : applyGate (.P .inverse 2 y) (applyGate (.P .forward 2 y) (applyGate (.H y) ψ)) =
-      applyGate (.H y) ψ := by
-    induction (applyGate (.H y) ψ) using Finsupp.induction_linear with
-    | zero => simp
-    | add a b ha hb => simp only [map_add, ha, hb]
-    | single s c =>
-      have hket : Finsupp.single s c = c • ket s := by ext u; simp [ket]
-      rw [hket, map_smul, map_smul, applyGate_P_ket, map_smul, applyGate_P_ket, smul_smul]
-      cases hs : s y
-      · simp
-      · have hprod : phaseCoeff .inverse 2 * phaseCoeff .forward 2 = 1 := by
-          simpa [PhaseDir.adjoint] using phaseCoeff_adjoint_mul .forward 2
-        simp only [↓reduceIte]
-        rw [smul_smul, mul_assoc, mul_comm (phaseCoeff .forward 2), hprod, mul_one]
-  change applyGate (.H y) (applyGate (.P .inverse 2 y) (applyGate (.P .forward 2 y) (applyGate (.H y) ψ))) = ψ
-  rw [hp]
-  exact SineCircuit.applyGate_H_twice_state y ψ
 
-def unprepInstrument (y : Wire) (I : Instrument) : Instrument :=
-  I.map (fun b => ⟨b.history, b.kraus.comp (Quantum.run [.P .inverse 2 y, .H y])⟩)
 
-theorem unprepInstrument_mass (y : Wire) (I : Instrument) (ψ : State) :
-    (unprepInstrument y I).bornMass (Prep y ψ) = I.bornMass ψ := by
-  simp only [unprepInstrument, Instrument.bornMass, List.map_map, Function.comp_def,
-    LinearMap.comp_apply, unprep_prep]
 
-theorem taggedAxisCat_ready_tail {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start)) (tagged : List Bool × InstrumentBranch)
-    (ht : tagged ∈ taggedAxisCat left start history prior) (ψ : State)
-    (hψ : Ready (left.map CatWindow.model ++ right.map CatWindow.model) ψ)
-    (hψY : SupportedOn (fun s => s y = false) ψ) :
-    ∃ φ : State, tagged.2.kraus (Prep y ψ) = Prep y φ ∧
-      Ready (right.map CatWindow.model) φ ∧ SupportedOn (fun s => s y = false) φ := by
-  induction left generalizing start tagged ψ with
-  | nil =>
-    simp only [taggedAxisCat, List.mem_singleton] at ht
-    subst tagged
-    exact ⟨ψ, rfl, hψ, hψY⟩
-  | cons w ws ih =>
-    obtain ⟨a, ha, ht⟩ := List.mem_flatMap.mp ht
-    obtain ⟨bits, hb, ht⟩ := List.mem_flatMap.mp ht
-    obtain ⟨b, hbt, rfl⟩ := List.mem_map.mp ht
-    rw [prepare_run] at ha
-    obtain ⟨a₀, ha₀, rfl⟩ := List.mem_map.mp ha
-    obtain ⟨cs, hal, _⟩ := w.catCoherent start history
-    obtain ⟨c, hc⟩ := forall2_mem_left hal ha₀
-    have hH_nw : y ∉ circuitWires (w.catPhys.wires.reverse.map Gate.H) := by
-      intro hm
-      simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-      obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-      simp only [gateWires, List.mem_singleton] at hwg
-      have hv' : y ∈ w.catPhys.wires.reverse := hwg ▸ hv
-      rw [List.mem_reverse, w.wires_eq] at hv'
-      exact w.noY hv'
-    have hstep_prep : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-        (a₀.kraus (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ))) =
-        Prep y (c • w.model.step (prior.map history) bits ψ) := by
-      rw [prep_circuit y _ hH_nw ψ, w.wires_eq, catBranch_on_supported hc _ hψ.1, map_smul]
-      have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-        (prior.map history) bits _ (w.idealY _ hψ.1)
-      rw [hfb.1, ← map_smul]
-      rfl
-    have hfbY : SupportedOn (fun s => s y = false) (c • w.model.step (prior.map history) bits ψ) :=
-      support_smul c (compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-        (prior.map history) bits _ (w.idealY _ hψ.1)).2
-    have hready : Ready (ws.map CatWindow.model ++ right.map CatWindow.model)
-        (c • w.model.step (prior.map history) bits ψ) :=
-      Ready.smul _ _ (hψ.2 (prior.map history) bits) c
-    obtain ⟨φ, hφ_eq, hφ_ready, hφ_Y⟩ := ih _ _ _ b hbt _ hready hfbY
-    refine ⟨φ, ?_, hφ_ready, hφ_Y⟩
-    change b.2.kraus (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-      (a₀.kraus (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)))) = _
-    rw [hstep_prep, hφ_eq]
 
 /-! #### Two-axis catalyst bridge -/
 
-def taggedTwoAxesCat {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool) :
-    List ((List Bool × List Bool) × InstrumentBranch) :=
-  (taggedAxisCat left start history List.nil).flatMap (fun l =>
-    (taggedAxisCat right (start + Single.axisCount (left.map CatWindow.catPhys))
-      (Single.historyAfter _ history l.2.history) List.nil).map (fun r => ((l.1, r.1), l.2.seq r.2)))
 
-def selectedTwoAxesCat {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (terminal : List Bool → List Bool → Instrument) : Instrument :=
-  (taggedTwoAxesCat left right start history).flatMap (fun a => (terminal a.1.1 a.1.2).map a.2.seq)
 
-def physicalAxesCat {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool) : Instrument :=
-  (((axisCat y (left.map CatWindow.catPhys) start List.nil).append
-    (axisCat y (right.map CatWindow.catPhys) (start + Single.axisCount (left.map CatWindow.catPhys))
-      List.nil)).instantiate read history).run
 
-theorem twoAxesCat_run_tagged {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool) :
-    physicalAxesCat left right start history =
-      (taggedTwoAxesCat left right start history).map Prod.snd := by
-  unfold physicalAxesCat
-  rw [append_run_history, axisCat_run_tagged]
-  simp only [taggedTwoAxesCat, List.flatMap_map, List.map_flatMap, List.map_map, Function.comp_def]
-  apply List.flatMap_congr; intro a _
-  rw [axisCat_run_tagged]
-  simp only [List.map_map, Function.comp_def]
 
-theorem selectedTwoAxesCat_constant {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (J : Instrument) : selectedTwoAxesCat left right start history (fun _ _ => J) =
-      (physicalAxesCat left right start history).seq J := by
-  rw [twoAxesCat_run_tagged]
-  simp only [selectedTwoAxesCat, Instrument.seq, List.flatMap_map]
 
-theorem taggedTwoAxesCat_readWords {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (tagged : (List Bool × List Bool) × InstrumentBranch)
-    (ht : tagged ∈ taggedTwoAxesCat left right start history) (after : List Bool) :
-    ShorECDLP.Challenge.readWord (List.ofFn history ++ tagged.2.history ++ after)
-      (Single.axisPositions (left.map CatWindow.catPhys) start) =
-        some (fourierWordLSB tagged.1.1.reverse) ∧
-    ShorECDLP.Challenge.readWord (List.ofFn history ++ tagged.2.history ++ after)
-      (Single.axisPositions (right.map CatWindow.catPhys)
-        (start + Single.axisCount (left.map CatWindow.catPhys))) =
-        some (fourierWordLSB tagged.1.2.reverse) := by
-  obtain ⟨l, hl, ht⟩ := List.mem_flatMap.mp ht
-  obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ht
-  have hleft := taggedAxisCat_readWord left start history l hl (r.2.history ++ after)
-  have hright := taggedAxisCat_readWord right _ _ r hr after
-  have hlen := taggedAxisCat_history_length left start history List.nil l hl
-  rw [historyAfter_list history l.2.history (by omega)] at hright
-  exact ⟨by simpa only [InstrumentBranch.seq, List.append_assoc] using hleft,
-    by simpa only [InstrumentBranch.seq, List.append_assoc] using hright⟩
 
-theorem selectedTwoAxesCat_fixed_filter {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (J : Instrument) (accept : Nat → Nat → Bool) :
-    selectedTwoAxesCat left right 0 Fin.elim0 (fun lhs rhs =>
-      if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then J else List.nil) =
-      ((physicalAxesCat left right 0 Fin.elim0).seq J).filter (fun b =>
-        pairAccept (Single.axisPositions (left.map CatWindow.catPhys) 0)
-          (Single.axisPositions (right.map CatWindow.catPhys)
-            (Single.axisCount (left.map CatWindow.catPhys))) accept b.history) := by
-  rw [← selectedTwoAxesCat_constant left right 0 Fin.elim0 J]
-  rw [selectedTwoAxesCat, selectedTwoAxesCat, List.filter_flatMap]
-  apply List.flatMap_congr; intro a ha
-  have hp (b : InstrumentBranch) :
-      pairAccept (Single.axisPositions (left.map CatWindow.catPhys) 0)
-        (Single.axisPositions (right.map CatWindow.catPhys) (Single.axisCount (left.map CatWindow.catPhys)))
-        accept (a.2.seq b).history =
-          accept (fourierWordLSB a.1.1.reverse) (fourierWordLSB a.1.2.reverse) := by
-    have h := taggedTwoAxesCat_readWords left right 0 Fin.elim0 a ha b.history
-    simp only [List.ofFn_zero, List.nil_append, Nat.zero_add] at h
-    simp only [pairAccept, InstrumentBranch.seq, h.1, h.2, Option.bind_some,
-      Option.map_some, Option.getD_some]
-  rw [List.filter_map]
-  simp only [Function.comp_def, hp]
-  split <;> simp_all
 
-theorem selectedTwoAxesCat_expand {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (terminal : List Bool → List Bool → Instrument) :
-    selectedTwoAxesCat left right start history terminal =
-      (taggedAxisCat left start history List.nil).flatMap (fun l =>
-        (selectedAxisCat right (start + Single.axisCount (left.map CatWindow.catPhys))
-          (Single.historyAfter _ history l.2.history) List.nil (terminal l.1)).map l.2.seq) := by
-  simp only [selectedTwoAxesCat, taggedTwoAxesCat, selectedAxisCat, List.flatMap_assoc,
-    List.flatMap_map, List.map_flatMap, List.map_map, Function.comp_def]
-  apply List.flatMap_congr; intro l _
-  apply List.flatMap_congr; intro r _
-  apply List.map_congr_left; intro b _
-  rcases l with ⟨lt, lh, lk⟩; rcases r with ⟨rt, rh, rk⟩; rcases b with ⟨bh, bk⟩
-  simp [InstrumentBranch.seq, LinearMap.comp_assoc, List.append_assoc]
 
-theorem selectedTwoAxesCat_mass {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (left right : List (CatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (physTerm idealTerm : List Bool → List Bool → Instrument)
-    (hterm : ∀ lhs rhs φ, SupportedOn (fun s => s y = false) φ →
-      (physTerm lhs rhs).bornMass (Prep y φ) = (idealTerm lhs rhs).bornMass φ)
-    (ψ : State) (hψ : Ready (left.map CatWindow.model ++ right.map CatWindow.model) ψ)
-    (hψY : SupportedOn (fun s => s y = false) ψ) :
-    (selectedTwoAxesCat left right start history physTerm).bornMass (Prep y ψ) =
-      (idealTwoAxes (left.map CatWindow.model) (right.map CatWindow.model) idealTerm).bornMass ψ := by
-  rw [selectedTwoAxesCat_expand, flat_mass]
-  simp only [prefixed_mass]
-  let liftL : List Bool → Instrument := fun lhs =>
-    unprepInstrument y (idealAxis (right.map CatWindow.model) List.nil (idealTerm lhs))
-  have hL_eq : ((taggedAxisCat left start history List.nil).map (fun l =>
-      (selectedAxisCat right (start + Single.axisCount (left.map CatWindow.catPhys))
-        (Single.historyAfter _ history l.2.history) List.nil (physTerm l.1)).bornMass (l.2.kraus (Prep y ψ)))).sum =
-      (selectedAxisCat left start history List.nil liftL).bornMass (Prep y ψ) := by
-    rw [show (selectedAxisCat left start history List.nil liftL).bornMass (Prep y ψ) =
-        ((taggedAxisCat left start history List.nil).map (fun l =>
-          (liftL l.1).bornMass (l.2.kraus (Prep y ψ)))).sum by
-      simp only [selectedAxisCat, flat_mass, prefixed_mass]]
-    apply congrArg List.sum
-    apply List.map_congr_left
-    intro l hl
-    obtain ⟨φ, hφ_eq, hφ_ready, hφ_Y⟩ := taggedAxisCat_ready_tail left right start history List.nil l hl ψ hψ hψY
-    rw [hφ_eq, unprepInstrument_mass]
-    simpa only [List.map_nil] using
-      selectedAxisCat_mass right _ _ List.nil (physTerm l.1) (idealTerm l.1) (hterm l.1) φ hφ_ready hφ_Y
-  rw [hL_eq]
-  have hres := selectedAxisCat_mass left start history List.nil liftL
-    (fun lhs => idealAxis (right.map CatWindow.model) List.nil (idealTerm lhs))
-    (fun tag φ _ => unprepInstrument_mass y _ φ)
-    ψ (Ready.append_left _ _ ψ hψ) hψY
-  simpa only [List.map_nil, idealTwoAxes] using hres
 
 /-! #### Static properties of `axisCat`, `trim 26`, `cost18`, and `tCount` -/
 
@@ -1225,16 +931,6 @@ theorem restrictState_preserves (P Q : BasisState → Prop) (χ : State) (hχ : 
   · simp [hp] at hs; exact hχ s hs
   · simp [hp] at hs
 
-theorem restrictState_zero_of_supportedOn (P : BasisState → Prop) (χ : State) (hχ : SupportedOn P χ) :
-    restrictState (fun s => ¬ P s) χ = 0 := by
-  classical
-  ext s
-  simp only [restrictState_apply, Finsupp.zero_apply]
-  by_cases hp : P s
-  · simp [hp]
-  · simp only [hp, not_false_eq_true, ↓reduceIte]
-    by_contra hne
-    exact hp (hχ s hne)
 
 theorem restrictState_map_add (P : BasisState → Prop) (a b : State) :
     restrictState P (a + b) = restrictState P a + restrictState P b := by
@@ -1250,10 +946,6 @@ theorem restrictState_map_smul (P : BasisState → Prop) (c : ℂ) (a : State) :
   simp only [Finsupp.smul_apply, smul_eq_mul, restrictState_apply]
   split_ifs <;> simp
 
-def restrictLin (P : BasisState → Prop) : State →ₗ[ℂ] State where
-  toFun := restrictState P
-  map_add' := restrictState_map_add P
-  map_smul' := restrictState_map_smul P
 
 theorem restrictState_ket (P : BasisState → Prop) [DecidablePred P] (s : BasisState) :
     restrictState P (ket s) = if P s then ket s else 0 := by
@@ -1359,16 +1051,6 @@ theorem normSq_list_sum_compileFourierBranch (y : Wire) (dir : PhaseDir) (ws : L
   rw [compile_fourierProgram_run, hmap] at hpres
   simpa only [Instrument.bornMass, List.map_map, Function.comp_def] using hpres
 
-theorem one_add_pow_le (δ : ℝ) (n : Nat) (hδ : 0 ≤ δ) (hsmall : (2 * (n : ℝ)) * δ ≤ 1) :
-    (1 + δ) ^ n ≤ 1 + (2 * (n : ℝ)) * δ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : (2 * (n : ℝ)) * δ ≤ 1 := by push_cast at hsmall ⊢; linarith
-    have hi := ih h1
-    rw [pow_succ]
-    push_cast at hsmall ⊢
-    nlinarith
 
 theorem normSq_add_ket (s : BasisState) (c : ℂ) (φ : State) (hφs : φ s = 0) :
     normSq (c • ket s + φ) = Complex.normSq c + normSq φ := by
@@ -1401,28 +1083,6 @@ theorem lmapDomain_eval_zero_of_not_mem {f : BasisState → BasisState} (φ : St
     rw [map_add, Finsupp.add_apply, ih hg, add_zero]
     rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Finsupp.single_eq_of_ne (Ne.symm (h t ht))]
 
-theorem lmapDomain_apply_injOn {f : BasisState → BasisState} (φ : State) (s : BasisState)
-    (hf : Set.InjOn f (insert s (φ.support : Set BasisState))) :
-    (Finsupp.lmapDomain ℂ ℂ f φ) (f s) = φ s := by
-  induction φ using Finsupp.induction with
-  | zero => simp
-  | single_add t c g htg hc ih =>
-    have ht_mem : t ∈ (Finsupp.single t c + g).support := by
-      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
-        Finsupp.notMem_support_iff.mp htg, add_zero]; exact hc
-    have hg_sub : (g.support : Set BasisState) ⊆ ((Finsupp.single t c + g).support : Set BasisState) := by
-      intro u hu
-      have hut : u ≠ t := fun e => htg (e ▸ hu)
-      change u ∈ (Finsupp.single t c + g).support
-      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hut, zero_add]
-      exact Finsupp.mem_support_iff.mp hu
-    have hih := ih (hf.mono (Set.insert_subset_insert hg_sub))
-    rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hih,
-      Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
-    by_cases hts : t = s
-    · subst hts; simp
-    · have hfts : f t ≠ f s := fun e => hts (hf (Set.mem_insert_of_mem _ ht_mem) (Set.mem_insert _ _) e)
-      rw [Finsupp.single_eq_of_ne (Ne.symm hfts), Finsupp.single_eq_of_ne (Ne.symm hts)]
 
 theorem normSq_lmapDomain_injOn {f : BasisState → BasisState} (φ : State)
     (hf : Set.InjOn f (φ.support : Set BasisState)) :
@@ -1470,15 +1130,6 @@ structure ApproxCatWindow {n : Nat} (y : Wire) (read : ConstantBit n → Bool) w
     SupportedOn (fun s => s y = false) (core_ideal ψ)
   core_wf : ∀ start, (core start).WellFormed
 
-theorem ApproxCatWindow.phys_wf {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (w : ApproxCatWindow y read) (start : Nat) : (w.catPhys.program start).WellFormed := by
-  rw [w.prog_eq start]
-  apply straight_append_wellFormed
-  · apply ConditionalCatalyst.compile_wellFormed y _ _ (literalProgram_wellFormed w.pre w.pre_wf)
-    apply LocalFour.fresh_of_not_mem_straightWires
-    intro hm
-    exact w.pre_noY (Schedule26Bridge.literalProgram_straightWires w.pre hm)
-  · exact w.core_wf start
 
 def taggedAxisApprox {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
     List (ApproxCatWindow y read) → (start : Nat) → (Fin start → Bool) → List (Fin start) →
@@ -1796,11 +1447,6 @@ def axisBad {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
         ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
           axisBad ws (bits.reverse ++ prior) baseBad (w.model.step prior bits ψ))).sum
 
-private theorem list_sum_map_add {α : Type} (xs : List α) (f g : α → ℝ) :
-    (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; ring
 
 private theorem list_sum_map_mul_left {α : Type} (xs : List α) (r : ℝ) (f : α → ℝ) :
     (xs.map (fun x => r * f x)).sum = r * (xs.map f).sum := by
@@ -1808,34 +1454,7 @@ private theorem list_sum_map_mul_left {α : Type} (xs : List α) (r : ℝ) (f : 
   | nil => simp
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, mul_add]
 
-private theorem list_sum_forall2_normSq_mul {α : Type} (xs : List α) (cs : List ℂ) (f : α → ℝ) (R : ℝ)
-    {P : α → ℂ → Prop} (hal : List.Forall₂ P xs cs)
-    (hf : ∀ a ∈ xs, ∀ c, P a c → f a = Complex.normSq c * R)
-    (hmass : (cs.map Complex.normSq).sum = 1) :
-    (xs.map f).sum = R := by
-  have h : (xs.map f).sum = (cs.map Complex.normSq).sum * R := by
-    clear hmass
-    induction hal with
-    | nil => simp
-    | cons hd tl ih =>
-      simp only [List.map_cons, List.sum_cons, hf _ List.mem_cons_self _ hd,
-        ih (fun a ha c hp => hf a (List.mem_cons_of_mem _ ha) c hp), add_mul]
-  rw [h, hmass, one_mul]
 
-private theorem list_sum_forall2_normSq_le {α : Type} (xs : List α) (cs : List ℂ) (f : α → ℝ) (R : ℝ)
-    {P : α → ℂ → Prop} (hal : List.Forall₂ P xs cs)
-    (hf : ∀ a ∈ xs, ∀ c, P a c → Complex.normSq c * R ≤ f a)
-    (hmass : (cs.map Complex.normSq).sum = 1) :
-    R ≤ (xs.map f).sum := by
-  have h : (cs.map Complex.normSq).sum * R ≤ (xs.map f).sum := by
-    clear hmass
-    induction hal with
-    | nil => simp
-    | cons hd tl ih =>
-      simp only [List.map_cons, List.sum_cons, add_mul]
-      exact add_le_add (hf _ List.mem_cons_self _ hd)
-        (ih (fun a ha c hp => hf a (List.mem_cons_of_mem _ ha) c hp))
-  rwa [hmass, one_mul] at h
 
 private theorem bornMass_smul_real (I : Instrument) (c : ℂ) (ψ : State) :
     I.bornMass (c • ψ) = Complex.normSq c * I.bornMass ψ := by
@@ -1846,368 +1465,7 @@ private theorem bornMass_smul_real (I : Instrument) (c : ℂ) (ψ : State) :
       Complex.normSq c * (normSq (b.kraus ψ) + Instrument.bornMass bs ψ)
     rw [map_smul, normSq_smul, ih]; ring
 
-/-- Main approximate-catalyst axis theorem: bounds ideal mass from above by `(A₀ * α^L) * physMass + B * axisBad`,
-    evaluated ONLY along the pure ideal trajectory. -/
-theorem selectedAxisDep_mass_lower {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (ApproxCatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (baseBad : List Bool → State → ℝ)
-    (Inv : State → Prop) (eps A₀ B : ℝ) (heps : 0 < eps) (hA₀ : 0 ≤ A₀)
-    (hB_step : A₀ * ((1 + eps) ^ 2) ^ ws.length * (2 + eps) * (1 + 1 / eps) ≤ B)
-    (hstep_inv : ∀ w ∈ ws, ∀ pr bits φ, Inv φ → Inv (w.model.step pr bits φ))
-    (hbad_iso : ∀ w ∈ ws, ∀ φ, Inv φ →
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-      normSq (w.core_ideal (restrictState (fun s => ¬ w.goodPred s) χ)) ≤
-        normSq (restrictState (fun s => ¬ w.goodPred s) χ))
-    (hphys_sub : ∀ h tag, SubUnital (physTerm h tag))
-    (hterm : ∀ h tag φ, Inv φ → SupportedOn (fun s => s y = false) φ →
-      (idealTerm tag).bornMass φ ≤ A₀ * (physTerm h tag).bornMass (Prep y φ) + B * baseBad tag φ)
-    (ψ : State) (hψ_inv : Inv ψ) (hψY : SupportedOn (fun s => s y = false) ψ) :
-    (idealAxis (ws.map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ ≤
-      (A₀ * ((1 + eps) ^ 2) ^ ws.length) *
-        (selectedAxisDep ws start history prior physTerm).bornMass (Prep y ψ) +
-      B * axisBad ws (prior.map history) baseBad ψ := by
-  induction ws generalizing start physTerm ψ with
-  | nil =>
-    simp only [List.map_nil, idealAxis, List.length_nil, pow_zero, mul_one,
-      selectedAxisDep, taggedAxisApprox, List.flatMap_cons, List.flatMap_nil, List.append_nil, axisBad]
-    rw [prefixed_mass ⟨[], LinearMap.id⟩ _ (Prep y ψ)]
-    exact hterm List.nil (prior.map history) ψ hψ_inv hψY
-  | cons w ws ih =>
-    set α₁ : ℝ := 1 + eps
-    set β₁ : ℝ := 1 + 1 / eps
-    set α : ℝ := α₁ ^ 2
-    have hα₁_pos : 0 < α₁ := by dsimp [α₁]; linarith
-    have hα₁_ge : 1 ≤ α₁ := by dsimp [α₁]; linarith
-    have hα_ge : 1 ≤ α := by dsimp [α]; nlinarith
-    have hβ₁_nonneg : 0 ≤ β₁ := by dsimp [β₁]; positivity
-    have hpow_ge : α ^ ws.length ≤ α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ]
-      exact le_mul_of_one_le_right (pow_nonneg (by linarith) _) hα_ge
-    have hB_tail : A₀ * α ^ ws.length * (2 + eps) * β₁ ≤ B := by
-      refine le_trans ?_ hB_step
-      have h1 : A₀ * α ^ ws.length ≤ A₀ * α ^ (w :: ws).length := mul_le_mul_of_nonneg_left hpow_ge hA₀
-      have h2 : 0 ≤ (2 + eps) * β₁ := by positivity
-      calc A₀ * α ^ ws.length * (2 + eps) * β₁
-          = (A₀ * α ^ ws.length) * ((2 + eps) * β₁) := by ring
-        _ ≤ (A₀ * α ^ (w :: ws).length) * ((2 + eps) * β₁) := mul_le_mul_of_nonneg_right h1 h2
-        _ = A₀ * α ^ (w :: ws).length * (2 + eps) * β₁ := by ring
-    have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-      intro hm
-      simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-      obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-      simp only [gateWires, List.mem_singleton] at hwg
-      exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-    let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-    let χ_good : State := restrictState w.goodPred χ
-    let χ_bad : State := restrictState (fun s => ¬ w.goodPred s) χ
-    have hχ_split : χ = χ_good + χ_bad := (restrictState_add_compl w.goodPred χ).symm
-    have hχY : SupportedOn (fun s => s y = false) χ :=
-      LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-    have hgoodY : SupportedOn (fun s => s y = false) χ_good :=
-      restrictState_preserves w.goodPred _ χ hχY
-    have hbadY : SupportedOn (fun s => s y = false) χ_bad :=
-      restrictState_preserves (fun s => ¬ w.goodPred s) _ χ hχY
-    have hgood_sup : SupportedOn w.goodPred χ_good := restrictState_supportedOn w.goodPred χ
-    have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-        (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-      rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-        compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-    -- Step 1: apply IH to each ideal step `φ_full bits = w.model.step (prior.map history) bits ψ`
-    --         for EVERY branch `a` of `w.core start` with scalar `c`.
-    obtain ⟨cs, hal, hmass⟩ := w.catCoherent start history
-    let tailPhys (a : InstrumentBranch) (bits : List Bool) : Instrument :=
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-    let stepPhys : Instrument :=
-      (((w.core start).instantiate read history).run).flatMap (fun a =>
-        (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-          (tailPhys a bits).map
-            (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq))
-    have hstepPhys_mass (φ : State) :
-        stepPhys.bornMass φ =
-          (((w.core start).instantiate read history).run.map (fun a =>
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              (tailPhys a bits).bornMass
-                (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                  (a.kraus φ)))).sum)).sum := by
-      simp only [stepPhys, flat_mass, prefixed_mass, List.flatMap_map, List.map_map,
-        Function.comp_def, InstrumentBranch.seq, LinearMap.comp_apply]
-    have hstepPhys_eq : (selectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ) =
-        stepPhys.bornMass (Prep y χ) := by
-      rw [selectedAxisDep_cons_mass, hstepPhys_mass, hpreH_prep]
-    have hstepPhys_sub : SubUnital stepPhys := by
-      intro φ
-      rw [hstepPhys_mass]
-      have h1 : ∀ a ∈ ((w.core start).instantiate read history).run,
-          ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤ normSq (a.kraus φ) := by
-        intro a _
-        have hle : ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              normSq (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum :=
-          list_sum_map_le _ _ _ (fun bits _ =>
-            selectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) _)
-        exact hle.trans_eq (normSq_list_sum_compileFourierBranch y .inverse w.catPhys.wires
-          (w.wires_eq ▸ w.noY) (prior.map history) _)
-      exact (list_sum_map_le _ _ _ h1).trans_eq
-        (AdaptiveCircuit.run_preservesBornMass _ ((w.core start).instantiate_wellFormed read history (w.core_wf start)) φ)
-    -- Step 2: bound `idealAxis` in terms of `stepPhys.bornMass (Prep y χ_good)` + `normSq χ_bad`
-    have hstep_full :
-        (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ ≤
-          (A₀ * α ^ ws.length * α₁) * stepPhys.bornMass (Prep y χ_good) +
-          (A₀ * α ^ ws.length * β₁) * normSq χ_bad +
-          B * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum := by
-      -- For each branch `a` with scalar `c`:
-      have hper_a : ∀ a ∈ ((w.core start).instantiate read history).run, ∀ c : ℂ,
-          (∀ s, w.goodPred s → a.kraus (Prep y (ket s)) = c • Prep y (w.core_ideal (ket s))) →
-          Complex.normSq c *
-            ((idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ -
-              (A₀ * α ^ ws.length * β₁) * normSq χ_bad -
-              B * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-                axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum) ≤
-          (A₀ * α ^ ws.length * α₁) *
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              (tailPhys a bits).bornMass
-                (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                  (a.kraus (Prep y χ_good))))).sum := by
-        intro a ha_mem c ha
-        have ha_len : a.history.length = w.catPhys.count := by
-          have h := straight_history_length _ read history a ha_mem; omega
-        have ha_good : a.kraus (Prep y χ_good) = c • Prep y (w.core_ideal χ_good) :=
-          catBranch_on_supported ha χ_good hgood_sup
-        have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-            Complex.normSq c *
-              (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-                (w.model.step (prior.map history) bits ψ) ≤
-            (A₀ * α ^ ws.length * α₁) *
-              (tailPhys a bits).bornMass
-                (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                  (a.kraus (Prep y χ_good))) +
-            Complex.normSq c *
-              ((A₀ * α ^ ws.length * β₁) *
-                normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)) +
-               B * axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ)) := by
-          intro bits hb
-          let φ_full := w.model.step (prior.map history) bits ψ
-          let φ_good := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_good)
-          let φ_bad := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)
-          have hφ_eq : φ_full = φ_good + φ_bad := by
-            change fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-                (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)) = _
-            rw [w.ideal_eq]; change fourierBranch _ _ _ _ (w.core_ideal χ) = _
-            rw [hχ_split, map_add, map_add]
-          have hφY : SupportedOn (fun s => s y = false) φ_full := by
-            have h1 := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-            change SupportedOn _ (fourierBranch _ _ _ _ (w.model.ideal _))
-            rw [w.ideal_eq]; exact h1.2
-          have hih := ih (start + w.catPhys.count + w.catPhys.wires.length)
-            (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-              (Single.historyAfter (start + w.catPhys.count) history a.history) bits)
-            (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-            (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-            hB_tail
-            (fun v hv => hstep_inv v (List.mem_cons_of_mem _ hv))
-            (fun v hv => hbad_iso v (List.mem_cons_of_mem _ hv))
-            (fun _ tag => hphys_sub _ tag)
-            (fun _ tag => hterm _ tag)
-            φ_full (hstep_inv w List.mem_cons_self _ bits ψ hψ_inv) hφY
-          have hnp : (nextPrior w.catPhys.count w.catPhys.wires.length prior).map
-              (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-                (Single.historyAfter (start + w.catPhys.count) history a.history) bits) =
-              bits.reverse ++ prior.map history :=
-            nextPrior_map _ _ _ _ _ _ ha_len (w.wires_eq ▸ (fourierOutcomes_mem _ _).mp hb)
-          rw [hnp] at hih
-          have hsplit_phys : (tailPhys a bits).bornMass (Prep y φ_full) ≤
-              α₁ * (tailPhys a bits).bornMass (Prep y φ_good) + β₁ * normSq φ_bad := by
-            rw [hφ_eq, map_add]
-            have hu := instrument_mass_upper (tailPhys a bits) (Prep y φ_good) (Prep y φ_bad) eps heps
-            have hsub : (tailPhys a bits).bornMass (Prep y φ_bad) ≤ normSq (Prep y φ_bad) :=
-              selectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) (Prep y φ_bad)
-            rw [LocalFour.normSq_prep] at hsub
-            have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-            linarith
-          have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-              (a.kraus (Prep y χ_good)) = c • Prep y φ_good := by
-            rw [ha_good, map_smul, w.wires_eq]
-            have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ_good) (w.core_idealY χ_good hgoodY)
-            rw [hfb.1]
-          rw [hcfb, bornMass_smul_real]
-          have hA_nn : 0 ≤ A₀ * α ^ ws.length := mul_nonneg hA₀ (pow_nonneg (by linarith) _)
-          have hnc_nn : 0 ≤ Complex.normSq c := Complex.normSq_nonneg c
-          have hcomb : (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full ≤
-              (A₀ * α ^ ws.length * α₁) * (tailPhys a bits).bornMass (Prep y φ_good) +
-              (A₀ * α ^ ws.length * β₁) * normSq φ_bad +
-              B * axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full := by
-            have hm := mul_le_mul_of_nonneg_left hsplit_phys hA_nn
-            linarith
-          have hm2 := mul_le_mul_of_nonneg_left hcomb hnc_nn
-          linarith
-        have hsum_bits := list_sum_map_le _ _ _ hper_bits
-        simp only [List.map_cons, idealAxis_cons_mass]
-        rw [list_sum_map_mul_left, list_sum_map_add, list_sum_map_mul_left,
-          list_sum_map_mul_left, list_sum_map_add, list_sum_map_mul_left,
-          list_sum_map_mul_left] at hsum_bits
-        have hfb_bad : ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum ≤
-            normSq χ_bad := by
-          rw [normSq_list_sum_fourierBranch]
-          exact hbad_iso w List.mem_cons_self ψ hψ_inv
-        have hA_nn : 0 ≤ A₀ * α ^ ws.length * β₁ := by positivity
-        have hnc_nn : 0 ≤ Complex.normSq c := Complex.normSq_nonneg c
-        have hmb : Complex.normSq c * (A₀ * α ^ ws.length * β₁ *
-            ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-              normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum) ≤
-            Complex.normSq c * (A₀ * α ^ ws.length * β₁ * normSq χ_bad) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfb_bad hA_nn) hnc_nn
-        rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq, mul_sub, mul_sub]
-        linarith
-      have htot := list_sum_forall2_normSq_le _ cs _ _ hal hper_a hmass
-      rw [list_sum_map_mul_left] at htot
-      rw [hstepPhys_mass]
-      linarith
-    -- Step 3: relate `stepPhys.bornMass (Prep y χ_good)` to `stepPhys.bornMass (Prep y χ)`
-    have hgood_to_full : stepPhys.bornMass (Prep y χ_good) ≤
-        α₁ * stepPhys.bornMass (Prep y χ) + β₁ * normSq χ_bad := by
-      have hgs : χ_good = χ + (-χ_bad) := by rw [hχ_split]; abel
-      rw [hgs, map_add, map_neg]
-      have hu := instrument_mass_upper stepPhys (Prep y χ) (-(Prep y χ_bad)) eps heps
-      rw [instrument_mass_neg] at hu
-      have hsub := hstepPhys_sub (Prep y χ_bad)
-      rw [LocalFour.normSq_prep] at hsub
-      have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-      linarith
-    have hA_nn : 0 ≤ A₀ * α ^ ws.length * α₁ := mul_nonneg (mul_nonneg hA₀ (pow_nonneg (by linarith) _)) hα₁_pos.le
-    have hm_g := mul_le_mul_of_nonneg_left hgood_to_full hA_nn
-    have hB_err : A₀ * α ^ ws.length * α₁ * β₁ + A₀ * α ^ ws.length * β₁ ≤ B := by
-      have heq : A₀ * α ^ ws.length * α₁ * β₁ + A₀ * α ^ ws.length * β₁ =
-          A₀ * α ^ ws.length * (2 + eps) * β₁ := by dsimp [α₁]; ring
-      rw [heq]; exact hB_tail
-    have hnb_nn : 0 ≤ normSq χ_bad := ApproximatePhase34.mass_nonneg _
-    have hm_bad := mul_le_mul_of_nonneg_right hB_err hnb_nn
-    have hpow_succ : A₀ * α ^ ws.length * α₁ * α₁ = A₀ * α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ, α]; ring
-    rw [hstepPhys_eq]
-    change _ ≤ (A₀ * α ^ (w :: ws).length) * stepPhys.bornMass (Prep y χ) +
-      B * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum)
-    have hm_g' : A₀ * α ^ ws.length * α₁ * stepPhys.bornMass (Prep y χ_good) ≤
-        (A₀ * α ^ (w :: ws).length) * stepPhys.bornMass (Prep y χ) +
-        (A₀ * α ^ ws.length * α₁ * β₁) * normSq χ_bad := by
-      have heq1 : A₀ * α ^ ws.length * α₁ * (α₁ * stepPhys.bornMass (Prep y χ) + β₁ * normSq χ_bad) =
-          (A₀ * α ^ (w :: ws).length) * stepPhys.bornMass (Prep y χ) +
-          (A₀ * α ^ ws.length * α₁ * β₁) * normSq χ_bad := by
-        rw [← hpow_succ]; ring
-      linarith
-    have hm_bad' : (A₀ * α ^ ws.length * α₁ * β₁) * normSq χ_bad +
-        (A₀ * α ^ ws.length * β₁) * normSq χ_bad ≤ B * normSq χ_bad := by linarith
-    have hmul_split : B * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum) =
-        B * normSq χ_bad + B * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum :=
-      mul_add _ _ _
-    linarith
 
-/-- Exact head step (`χ_bad = 0`, zero loss, no multiplier increase): used for `first20ApproxWin`. -/
-theorem selectedAxisDep_cons_exact {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (w : ApproxCatWindow y read) (ws : List (ApproxCatWindow y read))
-    (start : Nat) (history : Fin start → Bool) (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (tailBad : List Bool → ℝ) (A B : ℝ)
-    (ψ : State) (hψY : SupportedOn (fun s => s y = false) ψ)
-    (hgood : SupportedOn w.goodPred
-      (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)))
-    (htail : ∀ (a : InstrumentBranch) (bits : List Bool),
-      a ∈ ((w.core start).instantiate read history).run →
-      bits ∈ fourierOutcomes w.model.physical.wires.length →
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-        (w.model.step (prior.map history) bits ψ) ≤
-      A * (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-          (Prep y (w.model.step (prior.map history) bits ψ)) +
-      B * tailBad bits) :
-    (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ ≤
-      A * (selectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ) +
-      B * ((fourierOutcomes w.model.physical.wires.length).map tailBad).sum := by
-  have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-    intro hm
-    simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-    obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-    simp only [gateWires, List.mem_singleton] at hwg
-    exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-  let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-  have hχY : SupportedOn (fun s => s y = false) χ :=
-    LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-  have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-      (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-    rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-      compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-  obtain ⟨cs, hal, hmass⟩ := w.catCoherent start history
-  rw [selectedAxisDep_cons_mass, hpreH_prep]
-  simp only [List.map_cons, idealAxis_cons_mass]
-  have hper_a : ∀ a ∈ ((w.core start).instantiate read history).run, ∀ c : ℂ,
-      (∀ s, w.goodPred s → a.kraus (Prep y (ket s)) = c • Prep y (w.core_ideal (ket s))) →
-      Complex.normSq c *
-        (((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-              (w.model.step (prior.map history) bits ψ))).sum -
-         B * ((fourierOutcomes w.model.physical.wires.length).map tailBad).sum) ≤
-      A * ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-        let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-        let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-        (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-          (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-          (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-            (a.kraus (Prep y χ))))).sum := by
-    intro a ha_mem c ha
-    have ha_χ : a.kraus (Prep y χ) = c • Prep y (w.core_ideal χ) := catBranch_on_supported ha χ hgood
-    have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-        Complex.normSq c *
-          (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-            (w.model.step (prior.map history) bits ψ) ≤
-        A * (let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-             let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-             (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-               (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-               (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                 (a.kraus (Prep y χ)))) +
-        Complex.normSq c * (B * tailBad bits) := by
-      intro bits hb
-      have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-        (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-      have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits (a.kraus (Prep y χ)) =
-          c • Prep y (w.model.step (prior.map history) bits ψ) := by
-        rw [ha_χ, map_smul, w.wires_eq, hfb.1]
-        change c • Prep y (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ)) =
-          c • Prep y (fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-            (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)))
-        rw [w.ideal_eq]; rfl
-      rw [hcfb, bornMass_smul_real]
-      have ht := htail a bits ha_mem hb
-      have hm := mul_le_mul_of_nonneg_left ht (Complex.normSq_nonneg c)
-      linarith
-    have hs := list_sum_map_le _ _ _ hper_bits
-    rw [list_sum_map_mul_left, list_sum_map_add, list_sum_map_mul_left,
-      list_sum_map_mul_left, list_sum_map_mul_left] at hs
-    rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq, mul_sub]
-    linarith
-  have htot := list_sum_forall2_normSq_le _ cs _ _ hal hper_a hmass
-  rw [list_sum_map_mul_left] at htot
-  linarith
 
 private theorem list_sum_forall2_normSq_ge {α : Type} (xs : List α) (cs : List ℂ) (f : α → ℝ) (R : ℝ)
     {P : α → ℂ → Prop} (hal : List.Forall₂ P xs cs)
@@ -2224,624 +1482,8 @@ private theorem list_sum_forall2_normSq_ge {α : Type} (xs : List α) (cs : List
         (ih (fun a ha c hp => hf a (List.mem_cons_of_mem _ ha) c hp))
   rwa [hmass, one_mul] at h
 
-/-- Upper-bound mirror of `selectedAxisDep_mass_lower`: bounds physical event mass by ideal event mass + `axisBad`. -/
-theorem selectedAxisDep_mass_upper {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (ApproxCatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (baseBad : List Bool → State → ℝ)
-    (Inv : State → Prop) (eps A₀ B₀ : ℝ) (heps : 0 < eps) (hA₀ : 0 ≤ A₀) (hB₀_nn : 0 ≤ B₀)
-    (hB_step : (2 + eps) * (1 + 1 / eps) ≤ B₀)
-    (hstep_inv : ∀ w ∈ ws, ∀ pr bits φ, Inv φ → Inv (w.model.step pr bits φ))
-    (hbad_iso : ∀ w ∈ ws, ∀ φ, Inv φ →
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-      normSq (w.core_ideal (restrictState (fun s => ¬ w.goodPred s) χ)) ≤
-        normSq (restrictState (fun s => ¬ w.goodPred s) χ))
-    (hphys_sub : ∀ h tag, SubUnital (physTerm h tag))
-    (hterm : ∀ h tag φ, Inv φ → SupportedOn (fun s => s y = false) φ →
-      (physTerm h tag).bornMass (Prep y φ) ≤ A₀ * (idealTerm tag).bornMass φ + B₀ * baseBad tag φ)
-    (ψ : State) (hψ_inv : Inv ψ) (hψY : SupportedOn (fun s => s y = false) ψ) :
-    (selectedAxisDep ws start history prior physTerm).bornMass (Prep y ψ) ≤
-      (A₀ * ((1 + eps) ^ 2) ^ ws.length) *
-        (idealAxis (ws.map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-      (B₀ * ((1 + eps) ^ 2) ^ ws.length) * axisBad ws (prior.map history) baseBad ψ := by
-  induction ws generalizing start physTerm ψ with
-  | nil =>
-    simp only [List.map_nil, idealAxis, List.length_nil, pow_zero, mul_one,
-      selectedAxisDep, taggedAxisApprox, List.flatMap_cons, List.flatMap_nil, List.append_nil, axisBad]
-    rw [prefixed_mass ⟨[], LinearMap.id⟩ _ (Prep y ψ)]
-    exact hterm List.nil (prior.map history) ψ hψ_inv hψY
-  | cons w ws ih =>
-    set α₁ : ℝ := 1 + eps
-    set β₁ : ℝ := 1 + 1 / eps
-    set α : ℝ := α₁ ^ 2
-    have hα₁_pos : 0 < α₁ := by dsimp [α₁]; linarith
-    have hα₁_ge : 1 ≤ α₁ := by dsimp [α₁]; linarith
-    have hα_ge : 1 ≤ α := by dsimp [α]; nlinarith
-    have hβ₁_nonneg : 0 ≤ β₁ := by dsimp [β₁]; positivity
-    have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-      intro hm
-      simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-      obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-      simp only [gateWires, List.mem_singleton] at hwg
-      exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-    let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-    let χ_good : State := restrictState w.goodPred χ
-    let χ_bad : State := restrictState (fun s => ¬ w.goodPred s) χ
-    have hχ_split : χ = χ_good + χ_bad := (restrictState_add_compl w.goodPred χ).symm
-    have hχY : SupportedOn (fun s => s y = false) χ :=
-      LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-    have hgoodY : SupportedOn (fun s => s y = false) χ_good :=
-      restrictState_preserves w.goodPred _ χ hχY
-    have hgood_sup : SupportedOn w.goodPred χ_good := restrictState_supportedOn w.goodPred χ
-    have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-        (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-      rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-        compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-    obtain ⟨cs, hal, hmass⟩ := w.catCoherent start history
-    let tailPhys (a : InstrumentBranch) (bits : List Bool) : Instrument :=
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-    let stepPhys : Instrument :=
-      (((w.core start).instantiate read history).run).flatMap (fun a =>
-        (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-          (tailPhys a bits).map
-            (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq))
-    have hstepPhys_mass (φ : State) :
-        stepPhys.bornMass φ =
-          (((w.core start).instantiate read history).run.map (fun a =>
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              (tailPhys a bits).bornMass
-                (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                  (a.kraus φ)))).sum)).sum := by
-      simp only [stepPhys, flat_mass, prefixed_mass, List.flatMap_map, List.map_map,
-        Function.comp_def, InstrumentBranch.seq, LinearMap.comp_apply]
-    have hstepPhys_eq : (selectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ) =
-        stepPhys.bornMass (Prep y χ) := by
-      rw [selectedAxisDep_cons_mass, hstepPhys_mass, hpreH_prep]
-    have hstepPhys_sub : SubUnital stepPhys := by
-      intro φ
-      rw [hstepPhys_mass]
-      have h1 : ∀ a ∈ ((w.core start).instantiate read history).run,
-          ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤ normSq (a.kraus φ) := by
-        intro a _
-        have hle : ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              normSq (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum :=
-          list_sum_map_le _ _ _ (fun bits _ =>
-            selectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) _)
-        exact hle.trans_eq (normSq_list_sum_compileFourierBranch y .inverse w.catPhys.wires
-          (w.wires_eq ▸ w.noY) (prior.map history) _)
-      exact (list_sum_map_le _ _ _ h1).trans_eq
-        (AdaptiveCircuit.run_preservesBornMass _ ((w.core start).instantiate_wellFormed read history (w.core_wf start)) φ)
-    -- Step 1: bound `stepPhys.bornMass (Prep y χ)` in terms of `stepPhys.bornMass (Prep y χ_good)` + `normSq χ_bad`
-    have hfull_to_good : stepPhys.bornMass (Prep y χ) ≤
-        α₁ * stepPhys.bornMass (Prep y χ_good) + β₁ * normSq χ_bad := by
-      rw [hχ_split, map_add]
-      have hu := instrument_mass_upper stepPhys (Prep y χ_good) (Prep y χ_bad) eps heps
-      have hsub := hstepPhys_sub (Prep y χ_bad)
-      rw [LocalFour.normSq_prep] at hsub
-      have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-      linarith
-    -- Step 2: bound `stepPhys.bornMass (Prep y χ_good)` using `ih`
-    have hgood_bound :
-        stepPhys.bornMass (Prep y χ_good) ≤
-          (A₀ * α ^ ws.length * α₁) *
-            (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-          (B₀ * α ^ ws.length * α₁) *
-            ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-              axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-          β₁ * normSq χ_bad := by
-      have hper_a : ∀ a ∈ ((w.core start).instantiate read history).run, ∀ c : ℂ,
-          (∀ s, w.goodPred s → a.kraus (Prep y (ket s)) = c • Prep y (w.core_ideal (ket s))) →
-          ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus (Prep y χ_good))))).sum ≤
-          Complex.normSq c *
-            ((A₀ * α ^ ws.length * α₁) *
-              (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-            (B₀ * α ^ ws.length * α₁) *
-              ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-                axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-            β₁ * normSq χ_bad) := by
-        intro a ha_mem c ha
-        have ha_len : a.history.length = w.catPhys.count := by
-          have h := straight_history_length _ read history a ha_mem; omega
-        have ha_good : a.kraus (Prep y χ_good) = c • Prep y (w.core_ideal χ_good) :=
-          catBranch_on_supported ha χ_good hgood_sup
-        have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus (Prep y χ_good))) ≤
-            Complex.normSq c *
-              ((A₀ * α ^ ws.length * α₁) *
-                (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-                  (w.model.step (prior.map history) bits ψ) +
-               (B₀ * α ^ ws.length * α₁) *
-                axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ) +
-               β₁ * normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad))) := by
-          intro bits hb
-          let φ_full := w.model.step (prior.map history) bits ψ
-          let φ_good := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_good)
-          let φ_bad := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)
-          have hφ_eq : φ_full = φ_good + φ_bad := by
-            change fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-                (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)) = _
-            rw [w.ideal_eq]; change fourierBranch _ _ _ _ (w.core_ideal χ) = _
-            rw [hχ_split, map_add, map_add]
-          have hφY : SupportedOn (fun s => s y = false) φ_full := by
-            have h1 := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-            change SupportedOn _ (fourierBranch _ _ _ _ (w.model.ideal _))
-            rw [w.ideal_eq]; exact h1.2
-          have hih := ih (start + w.catPhys.count + w.catPhys.wires.length)
-            (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-              (Single.historyAfter (start + w.catPhys.count) history a.history) bits)
-            (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-            (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-            (fun v hv => hstep_inv v (List.mem_cons_of_mem _ hv))
-            (fun v hv => hbad_iso v (List.mem_cons_of_mem _ hv))
-            (fun _ tag => hphys_sub _ tag)
-            (fun _ tag => hterm _ tag)
-            φ_full (hstep_inv w List.mem_cons_self _ bits ψ hψ_inv) hφY
-          have hnp : (nextPrior w.catPhys.count w.catPhys.wires.length prior).map
-              (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-                (Single.historyAfter (start + w.catPhys.count) history a.history) bits) =
-              bits.reverse ++ prior.map history :=
-            nextPrior_map _ _ _ _ _ _ ha_len (w.wires_eq ▸ (fourierOutcomes_mem _ _).mp hb)
-          rw [hnp] at hih
-          have hsplit_good : (tailPhys a bits).bornMass (Prep y φ_good) ≤
-              α₁ * (tailPhys a bits).bornMass (Prep y φ_full) + β₁ * normSq φ_bad := by
-            have hgs : φ_good = φ_full + (-φ_bad) := by rw [hφ_eq]; abel
-            rw [hgs, map_add, map_neg]
-            have hu := instrument_mass_upper (tailPhys a bits) (Prep y φ_full) (-(Prep y φ_bad)) eps heps
-            rw [instrument_mass_neg] at hu
-            have hsub : (tailPhys a bits).bornMass (Prep y φ_bad) ≤ normSq (Prep y φ_bad) :=
-              selectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) (Prep y φ_bad)
-            rw [LocalFour.normSq_prep] at hsub
-            have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-            linarith
-          have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-              (a.kraus (Prep y χ_good)) = c • Prep y φ_good := by
-            rw [ha_good, map_smul, w.wires_eq]
-            have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ_good) (w.core_idealY χ_good hgoodY)
-            rw [hfb.1]
-          rw [hcfb, bornMass_smul_real]
-          have hcomb : (tailPhys a bits).bornMass (Prep y φ_good) ≤
-              (A₀ * α ^ ws.length * α₁) *
-                (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-              (B₀ * α ^ ws.length * α₁) *
-                axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full +
-              β₁ * normSq φ_bad := by
-            have hm := mul_le_mul_of_nonneg_left hih hα₁_pos.le
-            have heq1 : α₁ * (A₀ * α ^ ws.length *
-                (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-                B₀ * α ^ ws.length * axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full) =
-                (A₀ * α ^ ws.length * α₁) *
-                  (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-                (B₀ * α ^ ws.length * α₁) *
-                  axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full := by ring
-            linarith
-          exact mul_le_mul_of_nonneg_left hcomb (Complex.normSq_nonneg c)
-        have hsum_bits := list_sum_map_le _ _ _ hper_bits
-        simp only [List.map_cons, idealAxis_cons_mass]
-        rw [list_sum_map_mul_left, list_sum_map_add, list_sum_map_add,
-          list_sum_map_mul_left, list_sum_map_mul_left, list_sum_map_mul_left] at hsum_bits
-        have hfb_bad : ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum ≤
-            normSq χ_bad := by
-          rw [normSq_list_sum_fourierBranch]
-          exact hbad_iso w List.mem_cons_self ψ hψ_inv
-        have hmb : Complex.normSq c * (β₁ *
-            ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-              normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum) ≤
-            Complex.normSq c * (β₁ * normSq χ_bad) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfb_bad hβ₁_nonneg) (Complex.normSq_nonneg c)
-        rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq]
-        linarith
-      rw [hstepPhys_mass]
-      exact list_sum_forall2_normSq_ge _ cs _ _ hal hper_a hmass
-    -- Step 3: combine Step 1 and Step 2
-    have hpow_succ : α₁ * (A₀ * α ^ ws.length * α₁) = A₀ * α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ, α]; ring
-    have hpow_succB : α₁ * (B₀ * α ^ ws.length * α₁) = B₀ * α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ, α]; ring
-    have hpow_ge1 : (1 : ℝ) ≤ α ^ (w :: ws).length := one_le_pow₀ hα_ge
-    have hbad_coef : α₁ * β₁ + β₁ ≤ B₀ * α ^ (w :: ws).length := by
-      have h1 : α₁ * β₁ + β₁ = (2 + eps) * β₁ := by dsimp [α₁]; ring
-      have h2 : B₀ ≤ B₀ * α ^ (w :: ws).length := le_mul_of_one_le_right hB₀_nn hpow_ge1
-      linarith
-    have hnb_nn : 0 ≤ normSq χ_bad := ApproximatePhase34.mass_nonneg _
-    have hm_bad := mul_le_mul_of_nonneg_right hbad_coef hnb_nn
-    have hm_good := mul_le_mul_of_nonneg_left hgood_bound hα₁_pos.le
-    rw [hstepPhys_eq]
-    change _ ≤ (A₀ * α ^ (w :: ws).length) *
-        (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-      (B₀ * α ^ (w :: ws).length) * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum)
-    have hmul_split : (B₀ * α ^ (w :: ws).length) * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum) =
-        (B₀ * α ^ (w :: ws).length) * normSq χ_bad +
-        (B₀ * α ^ (w :: ws).length) * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-          axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum :=
-      mul_add _ _ _
-    have heq_m : α₁ * ((A₀ * α ^ ws.length * α₁) *
-        (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-        (B₀ * α ^ ws.length * α₁) *
-          ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-        β₁ * normSq χ_bad) =
-        (A₀ * α ^ (w :: ws).length) *
-          (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-        (B₀ * α ^ (w :: ws).length) *
-          ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-        (α₁ * β₁) * normSq χ_bad := by
-      rw [← hpow_succ, ← hpow_succB]; ring
-    linarith
 
-/-- Split-axis upper bound: propagates `selectedAxisDep_mass_upper` across `ws₁ ++ ws₂` with separate prefix/suffix loss parameters. -/
-theorem selectedAxisDep_mass_upper_split {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws₁ ws₂ : List (ApproxCatWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (baseBad : List Bool → State → ℝ)
-    (Inv : State → Prop) (eps A₀ B₀ : ℝ) (heps : 0 < eps) (hA₀ : 0 ≤ A₀) (hB₀_nn : 0 ≤ B₀)
-    (hB_step : (2 + eps) * (1 + 1 / eps) ≤ B₀)
-    (hstep_inv : ∀ w ∈ ws₁, ∀ pr bits φ, Inv φ → Inv (w.model.step pr bits φ))
-    (hbad_iso : ∀ w ∈ ws₁, ∀ φ, Inv φ →
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-      normSq (w.core_ideal (restrictState (fun s => ¬ w.goodPred s) χ)) ≤
-        normSq (restrictState (fun s => ¬ w.goodPred s) χ))
-    (hphys_sub : ∀ h tag, SubUnital (physTerm h tag))
-    (hterm : ∀ st hist pr (hPref : List Bool) φ, Inv φ → SupportedOn (fun s => s y = false) φ →
-      (selectedAxisDep ws₂ st hist pr (fun hRest tag => physTerm (hPref ++ hRest) tag)).bornMass (Prep y φ) ≤
-        A₀ * (idealAxis (ws₂.map ApproxCatWindow.model) (pr.map hist) idealTerm).bornMass φ +
-        B₀ * baseBad (pr.map hist) φ)
-    (ψ : State) (hψ_inv : Inv ψ) (hψY : SupportedOn (fun s => s y = false) ψ) :
-    (selectedAxisDep (ws₁ ++ ws₂) start history prior physTerm).bornMass (Prep y ψ) ≤
-      (A₀ * ((1 + eps) ^ 2) ^ ws₁.length) *
-        (idealAxis ((ws₁ ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-      (B₀ * ((1 + eps) ^ 2) ^ ws₁.length) * axisBad ws₁ (prior.map history) baseBad ψ := by
-  induction ws₁ generalizing start physTerm ψ with
-  | nil =>
-    simp only [List.nil_append, List.length_nil, pow_zero, mul_one, axisBad]
-    simpa only [List.nil_append] using hterm start history prior List.nil ψ hψ_inv hψY
-  | cons w ws ih =>
-    set α₁ : ℝ := 1 + eps
-    set β₁ : ℝ := 1 + 1 / eps
-    set α : ℝ := α₁ ^ 2
-    have hα₁_pos : 0 < α₁ := by dsimp [α₁]; linarith
-    have hα₁_ge : 1 ≤ α₁ := by dsimp [α₁]; linarith
-    have hα_ge : 1 ≤ α := by dsimp [α]; nlinarith
-    have hβ₁_nonneg : 0 ≤ β₁ := by dsimp [β₁]; positivity
-    have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-      intro hm
-      simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-      obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-      simp only [gateWires, List.mem_singleton] at hwg
-      exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-    let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-    let χ_good : State := restrictState w.goodPred χ
-    let χ_bad : State := restrictState (fun s => ¬ w.goodPred s) χ
-    have hχ_split : χ = χ_good + χ_bad := (restrictState_add_compl w.goodPred χ).symm
-    have hχY : SupportedOn (fun s => s y = false) χ :=
-      LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-    have hgoodY : SupportedOn (fun s => s y = false) χ_good :=
-      restrictState_preserves w.goodPred _ χ hχY
-    have hgood_sup : SupportedOn w.goodPred χ_good := restrictState_supportedOn w.goodPred χ
-    have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-        (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-      rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-        compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-    obtain ⟨cs, hal, hmass⟩ := w.catCoherent start history
-    let tailPhys (a : InstrumentBranch) (bits : List Bool) : Instrument :=
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      selectedAxisDep (ws ++ ws₂) _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-    let stepPhys : Instrument :=
-      (((w.core start).instantiate read history).run).flatMap (fun a =>
-        (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-          (tailPhys a bits).map
-            (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq))
-    have hstepPhys_mass (φ : State) :
-        stepPhys.bornMass φ =
-          (((w.core start).instantiate read history).run.map (fun a =>
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              (tailPhys a bits).bornMass
-                (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                  (a.kraus φ)))).sum)).sum := by
-      simp only [stepPhys, flat_mass, prefixed_mass, List.flatMap_map, List.map_map,
-        Function.comp_def, InstrumentBranch.seq, LinearMap.comp_apply]
-    have hstepPhys_eq : (selectedAxisDep ((w :: ws) ++ ws₂) start history prior physTerm).bornMass (Prep y ψ) =
-        stepPhys.bornMass (Prep y χ) := by
-      rw [List.cons_append, selectedAxisDep_cons_mass, hstepPhys_mass, hpreH_prep]
-    have hstepPhys_sub : SubUnital stepPhys := by
-      intro φ
-      rw [hstepPhys_mass]
-      have h1 : ∀ a ∈ ((w.core start).instantiate read history).run,
-          ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤ normSq (a.kraus φ) := by
-        intro a _
-        have hle : ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum ≤
-            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              normSq (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus φ)))).sum :=
-          list_sum_map_le _ _ _ (fun bits _ =>
-            selectedAxisDep_subUnital (ws ++ ws₂) _ _ _ _ (fun _ tag => hphys_sub _ tag) _)
-        exact hle.trans_eq (normSq_list_sum_compileFourierBranch y .inverse w.catPhys.wires
-          (w.wires_eq ▸ w.noY) (prior.map history) _)
-      exact (list_sum_map_le _ _ _ h1).trans_eq
-        (AdaptiveCircuit.run_preservesBornMass _ ((w.core start).instantiate_wellFormed read history (w.core_wf start)) φ)
-    have hfull_to_good : stepPhys.bornMass (Prep y χ) ≤
-        α₁ * stepPhys.bornMass (Prep y χ_good) + β₁ * normSq χ_bad := by
-      rw [hχ_split, map_add]
-      have hu := instrument_mass_upper stepPhys (Prep y χ_good) (Prep y χ_bad) eps heps
-      have hsub := hstepPhys_sub (Prep y χ_bad)
-      rw [LocalFour.normSq_prep] at hsub
-      have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-      linarith
-    have hgood_bound :
-        stepPhys.bornMass (Prep y χ_good) ≤
-          (A₀ * α ^ ws.length * α₁) *
-            (idealAxis (((w :: ws) ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-          (B₀ * α ^ ws.length * α₁) *
-            ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-              axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-          β₁ * normSq χ_bad := by
-      have hper_a : ∀ a ∈ ((w.core start).instantiate read history).run, ∀ c : ℂ,
-          (∀ s, w.goodPred s → a.kraus (Prep y (ket s)) = c • Prep y (w.core_ideal (ket s))) →
-          ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus (Prep y χ_good))))).sum ≤
-          Complex.normSq c *
-            ((A₀ * α ^ ws.length * α₁) *
-              (idealAxis (((w :: ws) ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-            (B₀ * α ^ ws.length * α₁) *
-              ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-                axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-            β₁ * normSq χ_bad) := by
-        intro a ha_mem c ha
-        have ha_len : a.history.length = w.catPhys.count := by
-          have h := straight_history_length _ read history a ha_mem; omega
-        have ha_good : a.kraus (Prep y χ_good) = c • Prep y (w.core_ideal χ_good) :=
-          catBranch_on_supported ha χ_good hgood_sup
-        have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-            (tailPhys a bits).bornMass
-              (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (a.kraus (Prep y χ_good))) ≤
-            Complex.normSq c *
-              ((A₀ * α ^ ws.length * α₁) *
-                (idealAxis ((ws ++ ws₂).map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-                  (w.model.step (prior.map history) bits ψ) +
-               (B₀ * α ^ ws.length * α₁) *
-                axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ) +
-               β₁ * normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad))) := by
-          intro bits hb
-          let φ_full := w.model.step (prior.map history) bits ψ
-          let φ_good := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_good)
-          let φ_bad := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)
-          have hφ_eq : φ_full = φ_good + φ_bad := by
-            change fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-                (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)) = _
-            rw [w.ideal_eq]; change fourierBranch _ _ _ _ (w.core_ideal χ) = _
-            rw [hχ_split, map_add, map_add]
-          have hφY : SupportedOn (fun s => s y = false) φ_full := by
-            have h1 := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-            change SupportedOn _ (fourierBranch _ _ _ _ (w.model.ideal _))
-            rw [w.ideal_eq]; exact h1.2
-          have hih := ih (start + w.catPhys.count + w.catPhys.wires.length)
-            (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-              (Single.historyAfter (start + w.catPhys.count) history a.history) bits)
-            (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-            (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-            (fun v hv => hstep_inv v (List.mem_cons_of_mem _ hv))
-            (fun v hv => hbad_iso v (List.mem_cons_of_mem _ hv))
-            (fun _ tag => hphys_sub _ tag)
-            (fun st hist pr hPref φ' hinv' hY' => by
-              have heq : (fun hRest tag => physTerm (a.history ++ bits ++ (hPref ++ hRest)) tag) =
-                  (fun hRest tag => physTerm ((a.history ++ bits ++ hPref) ++ hRest) tag) := by
-                funext hRest tag; simp only [List.append_assoc]
-              rw [heq]; exact hterm st hist pr (a.history ++ bits ++ hPref) φ' hinv' hY')
-            φ_full (hstep_inv w List.mem_cons_self _ bits ψ hψ_inv) hφY
-          have hnp : (nextPrior w.catPhys.count w.catPhys.wires.length prior).map
-              (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-                (Single.historyAfter (start + w.catPhys.count) history a.history) bits) =
-              bits.reverse ++ prior.map history :=
-            nextPrior_map _ _ _ _ _ _ ha_len (w.wires_eq ▸ (fourierOutcomes_mem _ _).mp hb)
-          rw [hnp] at hih
-          have hsplit_good : (tailPhys a bits).bornMass (Prep y φ_good) ≤
-              α₁ * (tailPhys a bits).bornMass (Prep y φ_full) + β₁ * normSq φ_bad := by
-            have hgs : φ_good = φ_full + (-φ_bad) := by rw [hφ_eq]; abel
-            rw [hgs, map_add, map_neg]
-            have hu := instrument_mass_upper (tailPhys a bits) (Prep y φ_full) (-(Prep y φ_bad)) eps heps
-            rw [instrument_mass_neg] at hu
-            have hsub : (tailPhys a bits).bornMass (Prep y φ_bad) ≤ normSq (Prep y φ_bad) :=
-              selectedAxisDep_subUnital (ws ++ ws₂) _ _ _ _ (fun _ tag => hphys_sub _ tag) (Prep y φ_bad)
-            rw [LocalFour.normSq_prep] at hsub
-            have hm := mul_le_mul_of_nonneg_left hsub hβ₁_nonneg
-            linarith
-          have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-              (a.kraus (Prep y χ_good)) = c • Prep y φ_good := by
-            rw [ha_good, map_smul, w.wires_eq]
-            have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-              (prior.map history) bits (w.core_ideal χ_good) (w.core_idealY χ_good hgoodY)
-            rw [hfb.1]
-          rw [hcfb, bornMass_smul_real]
-          have hcomb : (tailPhys a bits).bornMass (Prep y φ_good) ≤
-              (A₀ * α ^ ws.length * α₁) *
-                (idealAxis ((ws ++ ws₂).map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-              (B₀ * α ^ ws.length * α₁) *
-                axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full +
-              β₁ * normSq φ_bad := by
-            have hm := mul_le_mul_of_nonneg_left hih hα₁_pos.le
-            have heq1 : α₁ * (A₀ * α ^ ws.length *
-                (idealAxis ((ws ++ ws₂).map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-                B₀ * α ^ ws.length * axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full) =
-                (A₀ * α ^ ws.length * α₁) *
-                  (idealAxis ((ws ++ ws₂).map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass φ_full +
-                (B₀ * α ^ ws.length * α₁) *
-                  axisBad ws (bits.reverse ++ prior.map history) baseBad φ_full := by ring
-            linarith
-          exact mul_le_mul_of_nonneg_left hcomb (Complex.normSq_nonneg c)
-        have hsum_bits := list_sum_map_le _ _ _ hper_bits
-        simp only [List.cons_append, List.map_cons, idealAxis_cons_mass]
-        rw [list_sum_map_mul_left, list_sum_map_add, list_sum_map_add,
-          list_sum_map_mul_left, list_sum_map_mul_left, list_sum_map_mul_left] at hsum_bits
-        have hfb_bad : ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum ≤
-            normSq χ_bad := by
-          rw [normSq_list_sum_fourierBranch]
-          exact hbad_iso w List.mem_cons_self ψ hψ_inv
-        have hmb : Complex.normSq c * (β₁ *
-            ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-              normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum) ≤
-            Complex.normSq c * (β₁ * normSq χ_bad) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfb_bad hβ₁_nonneg) (Complex.normSq_nonneg c)
-        rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq]
-        linarith
-      rw [hstepPhys_mass]
-      exact list_sum_forall2_normSq_ge _ cs _ _ hal hper_a hmass
-    have hpow_succ : α₁ * (A₀ * α ^ ws.length * α₁) = A₀ * α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ, α]; ring
-    have hpow_succB : α₁ * (B₀ * α ^ ws.length * α₁) = B₀ * α ^ (w :: ws).length := by
-      simp only [List.length_cons, pow_succ, α]; ring
-    have hpow_ge1 : (1 : ℝ) ≤ α ^ (w :: ws).length := one_le_pow₀ hα_ge
-    have hbad_coef : α₁ * β₁ + β₁ ≤ B₀ * α ^ (w :: ws).length := by
-      have h1 : α₁ * β₁ + β₁ = (2 + eps) * β₁ := by dsimp [α₁]; ring
-      have h2 : B₀ ≤ B₀ * α ^ (w :: ws).length := le_mul_of_one_le_right hB₀_nn hpow_ge1
-      linarith
-    have hnb_nn : 0 ≤ normSq χ_bad := ApproximatePhase34.mass_nonneg _
-    have hm_bad := mul_le_mul_of_nonneg_right hbad_coef hnb_nn
-    have hm_good := mul_le_mul_of_nonneg_left hgood_bound hα₁_pos.le
-    rw [hstepPhys_eq]
-    change _ ≤ (A₀ * α ^ (w :: ws).length) *
-        (idealAxis (((w :: ws) ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-      (B₀ * α ^ (w :: ws).length) * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum)
-    have hmul_split : (B₀ * α ^ (w :: ws).length) * (normSq χ_bad + ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum) =
-        (B₀ * α ^ (w :: ws).length) * normSq χ_bad +
-        (B₀ * α ^ (w :: ws).length) * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-          axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum :=
-      mul_add _ _ _
-    have heq_m : α₁ * ((A₀ * α ^ ws.length * α₁) *
-        (idealAxis (((w :: ws) ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-        (B₀ * α ^ ws.length * α₁) *
-          ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-        β₁ * normSq χ_bad) =
-        (A₀ * α ^ (w :: ws).length) *
-          (idealAxis (((w :: ws) ++ ws₂).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-        (B₀ * α ^ (w :: ws).length) *
-          ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            axisBad ws (bits.reverse ++ prior.map history) baseBad (w.model.step (prior.map history) bits ψ))).sum +
-        (α₁ * β₁) * normSq χ_bad := by
-      rw [← hpow_succ, ← hpow_succB]; ring
-    linarith
 
-/-- Exact head step (`χ_bad = 0`, zero loss, upper-bound direction): used for `first20ApproxWin`. -/
-theorem selectedAxisDep_cons_exact_upper {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (w : ApproxCatWindow y read) (ws : List (ApproxCatWindow y read))
-    (start : Nat) (history : Fin start → Bool) (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (tailBad : List Bool → ℝ) (A B : ℝ)
-    (ψ : State) (hψY : SupportedOn (fun s => s y = false) ψ)
-    (hgood : SupportedOn w.goodPred
-      (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)))
-    (htail : ∀ (a : InstrumentBranch) (bits : List Bool),
-      a ∈ ((w.core start).instantiate read history).run →
-      bits ∈ fourierOutcomes w.model.physical.wires.length →
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-          (Prep y (w.model.step (prior.map history) bits ψ)) ≤
-      A * (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-        (w.model.step (prior.map history) bits ψ) +
-      B * tailBad bits) :
-    (selectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ) ≤
-      A * (idealAxis ((w :: ws).map ApproxCatWindow.model) (prior.map history) idealTerm).bornMass ψ +
-      B * ((fourierOutcomes w.model.physical.wires.length).map tailBad).sum := by
-  have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-    intro hm
-    simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-    obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-    simp only [gateWires, List.mem_singleton] at hwg
-    exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-  let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-  have hχY : SupportedOn (fun s => s y = false) χ :=
-    LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-  have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-      (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-    rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-      compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-  obtain ⟨cs, hal, hmass⟩ := w.catCoherent start history
-  rw [selectedAxisDep_cons_mass, hpreH_prep]
-  simp only [List.map_cons, idealAxis_cons_mass]
-  have hper_a : ∀ a ∈ ((w.core start).instantiate read history).run, ∀ c : ℂ,
-      (∀ s, w.goodPred s → a.kraus (Prep y (ket s)) = c • Prep y (w.core_ideal (ket s))) →
-      ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-        let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-        let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-        (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-          (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-          (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-            (a.kraus (Prep y χ))))).sum ≤
-      Complex.normSq c *
-        (A * ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-            (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-              (w.model.step (prior.map history) bits ψ))).sum +
-         B * ((fourierOutcomes w.model.physical.wires.length).map tailBad).sum) := by
-    intro a ha_mem c ha
-    have ha_χ : a.kraus (Prep y χ) = c • Prep y (w.core_ideal χ) := catBranch_on_supported ha χ hgood
-    have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-        (let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-         let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-         (selectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-           (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).bornMass
-           (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-             (a.kraus (Prep y χ)))) ≤
-        Complex.normSq c *
-          (A * (idealAxis (ws.map ApproxCatWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-            (w.model.step (prior.map history) bits ψ) +
-          B * tailBad bits) := by
-      intro bits hb
-      have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-        (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-      have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits (a.kraus (Prep y χ)) =
-          c • Prep y (w.model.step (prior.map history) bits ψ) := by
-        rw [ha_χ, map_smul, w.wires_eq, hfb.1]
-        change c • Prep y (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ)) =
-          c • Prep y (fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-            (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)))
-        rw [w.ideal_eq]; rfl
-      rw [hcfb, bornMass_smul_real]
-      exact mul_le_mul_of_nonneg_left (htail a bits ha_mem hb) (Complex.normSq_nonneg c)
-    have hs := list_sum_map_le _ _ _ hper_bits
-    rw [list_sum_map_mul_left, list_sum_map_add, list_sum_map_mul_left, list_sum_map_mul_left] at hs
-    rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq]
-    exact hs
-  exact list_sum_forall2_normSq_ge _ cs _ _ hal hper_a hmass
 
 /-! ### Wave 11 Minkowski `ℓ^2` `ApproxCat` propagation (`axisSqrtErr`, `selectedAxisDep_sqrt_upper`) -/
 
@@ -3255,7 +1897,9 @@ theorem selectedAxisDep_cons_exact_sqrt {n : Nat} {y : Wire} {read : ConstantBit
 end
 end ShorECDLP.Entrant.ApproxCat
 
-/-! ### Skywalk tail `BadStack` theorems (math in `SkyCert`) -/
+/-! ### Skywalk adaptive-envelope tail cardinality bounds (`env460`, `env465`, `env485`, `env500`, `env510`) -/
+
+/-! ### Skywalk adaptive-envelope tail cardinality bounds (Wave 11: `env460`, `env465`, `env485`, `env500`, `env510`) -/
 
 namespace ShorECDLP.Entrant.SkywalkTail485
 open ECDSAAdd ECDSAAdd.SkywalkNat
@@ -3268,6 +1912,8 @@ set_option maxRecDepth 16384
 set_option linter.unusedSimpArgs false
 set_option linter.unnecessarySimpa false
 set_option linter.unusedVariables false
+
+attribute [local irreducible] Nat.iterate pathsOf
 
 def BadStack (E : LocalKernel.EnvSchedule) : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ LocalKernel.GoodStack E x)
@@ -3428,43 +2074,327 @@ theorem badStack_of_dyadic (E : LocalKernel.EnvSchedule) (S : Nat) (pw : Nat →
   have hrat := mul_le_mul_of_nonneg_right (DyadicHi.leRat_sound (evalEnvTotal S pw plan) num den hden hle) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   exact htot.trans (hdy.trans hrat)
 
+/-! ### 11. Concrete Wave 11 plans and certified `BadStack` theorems (`env460`, `env465`, `env485`, `env500`, `env510`) -/
+
+def plan460 : List BadSEntry := [
+  .k0 4 4 228 508,
+  .k1Red 4 4 228 507,
+  .opt1 4 4 226 507 true,
+  .opt1 4 4 225 505 true,
+  .opt1 4 4 224 503 true,
+  .opt2 4 4 219 510,
+  .opt2 4 4 217 510,
+  .opt2 4 4 215 509,
+  .opt2 4 4 213 509,
+  .opt2 4 4 210 511,
+  .opt2 4 4 208 511,
+  .opt2 4 4 206 511,
+  .opt2 4 4 204 510,
+  .opt2 4 4 202 510,
+  .opt2 4 4 200 510,
+  .opt2 4 4 198 510,
+  .opt2 4 4 196 510,
+  .opt2 4 4 194 509,
+  .opt2 4 4 191 511,
+  .opt2 4 4 189 511,
+  .opt2 4 4 187 511,
+  .opt2 4 4 185 510,
+  .opt2 4 4 183 510,
+  .opt2 4 4 181 510,
+  .opt2 4 4 179 510,
+  .opt2 4 4 177 510,
+  .opt2 4 4 174 511,
+  .opt2 4 4 172 511,
+  .opt2 4 4 170 511,
+  .opt2 4 4 168 511,
+  .opt2 4 4 166 510
+]
+
+
+def plan485 : List BadSEntry := [
+  .k0 7 5 243 633,
+  .k1Red 7 5 242 634,
+  .opt1 7 5 241 632 true,
+  .opt1 7 5 240 629 true,
+  .opt1 7 5 239 627 true,
+  .opt2 7 5 234 635,
+  .opt2 7 5 232 635,
+  .opt2 7 5 230 635,
+  .opt2 5 5 227 637,
+  .opt2 5 5 225 637,
+  .opt2 5 5 223 637,
+  .opt2 5 5 221 637,
+  .opt2 5 5 219 637,
+  .opt2 5 5 217 637,
+  .opt2 5 5 215 636,
+  .opt2 5 5 213 636,
+  .opt2 5 5 211 636,
+  .opt2 5 4 209 512,
+  .opt2 5 4 207 511,
+  .opt2 5 4 205 511,
+  .opt2 5 4 203 511,
+  .opt2 5 4 201 511,
+  .opt2 5 4 199 511,
+  .opt2 5 4 196 512,
+  .opt2 5 4 194 512,
+  .opt2 5 4 192 512,
+  .opt2 5 4 190 512,
+  .opt2 5 4 188 511,
+  .opt2 5 4 186 511,
+  .opt2 5 4 184 511,
+  .opt2 5 4 182 511,
+  .opt2 5 4 180 511,
+  .opt2 5 4 178 510,
+  .opt2 5 4 176 510,
+  .opt2 5 4 174 510,
+  .opt2 5 4 172 510,
+  .opt2 5 4 170 509,
+  .opt2 5 4 168 509,
+  .opt2 4 4 165 511,
+  .opt2 4 4 163 511,
+  .opt2 4 4 161 510,
+  .opt2 4 4 159 510,
+  .opt2 4 4 157 510,
+  .opt2 4 4 155 510,
+  .opt2 4 4 152 511,
+  .opt2 4 4 150 511,
+  .opt2 4 4 148 511,
+  .opt2 4 4 146 511,
+  .opt2 4 4 144 510,
+  .opt2 4 4 142 510,
+  .opt2 4 4 140 510,
+  .opt2 4 4 138 510,
+  .opt2 4 4 135 511,
+  .opt2 4 4 133 511,
+  .opt2 4 4 131 511,
+  .opt2 4 4 129 511,
+  .opt2 4 4 127 510,
+  .opt2 4 4 125 510,
+  .opt2 4 4 123 510,
+  .opt2 4 4 121 510,
+  .opt2 4 4 118 511
+]
+
+def plan500 : List BadSEntry := [
+  .k0 9 7 248 886,
+  .k1Red 7 7 247 887,
+  .opt1 7 7 246 884 true,
+  .opt1 7 7 245 881 true,
+  .opt1 7 7 244 877 true,
+  .opt2 7 7 239 889,
+  .opt2 7 7 237 889,
+  .opt2 7 7 235 889,
+  .opt2 7 7 233 889,
+  .opt2 7 7 231 889,
+  .opt2 7 7 229 889,
+  .opt2 7 7 227 889,
+  .opt2 7 7 225 889,
+  .opt2 7 7 223 888,
+  .opt2 7 7 221 888,
+  .opt2 7 7 219 888,
+  .opt2 7 7 217 888,
+  .opt2 7 7 215 888,
+  .opt2 7 7 212 891,
+  .opt2 7 7 210 891,
+  .opt2 7 7 208 891,
+  .opt2 7 7 206 891,
+  .opt2 7 7 204 891,
+  .opt2 7 7 202 891,
+  .opt2 7 7 200 891,
+  .opt2 7 7 198 891,
+  .opt2 7 7 196 891,
+  .opt2 7 7 194 890,
+  .opt2 7 7 192 890,
+  .opt2 7 7 190 890,
+  .opt2 7 7 188 890,
+  .opt2 7 7 186 890,
+  .opt2 7 7 184 890,
+  .opt2 7 7 182 890,
+  .opt2 7 7 180 890,
+  .opt2 7 7 178 889,
+  .opt2 7 7 176 889,
+  .opt2 7 7 174 889,
+  .opt2 7 7 172 889,
+  .opt2 7 7 170 889,
+  .opt2 7 7 168 889,
+  .opt2 5 7 165 892,
+  .opt2 5 7 163 892,
+  .opt2 5 7 161 892,
+  .opt2 5 7 159 892,
+  .opt2 5 7 157 892,
+  .opt2 5 7 155 892,
+  .opt2 5 7 153 891,
+  .opt2 5 7 151 891,
+  .opt2 5 7 149 891,
+  .opt2 5 5 146 638,
+  .opt2 5 5 144 637,
+  .opt2 5 5 142 637,
+  .opt2 5 5 140 637,
+  .opt2 5 5 138 637,
+  .opt2 5 5 136 637,
+  .opt2 5 5 134 636,
+  .opt2 5 5 132 636,
+  .opt2 5 5 130 636,
+  .opt2 5 5 128 636,
+  .opt2 5 5 126 636,
+  .opt2 4 5 123 638,
+  .opt2 4 5 121 638,
+  .opt2 4 5 119 637,
+  .opt2 4 5 117 637,
+  .opt2 4 5 115 637,
+  .opt2 4 5 113 637,
+  .opt2 4 5 110 639,
+  .opt2 4 5 108 639,
+  .opt2 4 5 106 639,
+  .opt2 4 5 104 639,
+  .opt2 4 5 102 638,
+  .opt2 4 5 100 638,
+  .opt2 4 5 98 638,
+  .opt2 4 5 95 640,
+  .opt2 4 5 93 640
+]
+
+def plan510 : List BadSEntry := [
+  .k0 9 7 255 891,
+  .k1Red 9 7 254 893,
+  .opt1 9 7 253 890 true,
+  .opt1 9 7 252 886 true,
+  .opt1 9 7 251 883 true,
+  .opt2 9 7 246 894,
+  .opt2 9 7 244 894,
+  .opt2 9 7 242 894,
+  .opt2 9 7 240 894,
+  .opt2 9 7 238 894,
+  .opt2 9 7 236 894,
+  .opt2 9 7 234 894,
+  .opt2 9 7 232 894,
+  .opt2 9 7 230 894,
+  .opt2 9 7 228 894,
+  .opt2 9 7 226 894,
+  .opt2 9 7 224 894,
+  .opt2 9 7 222 894,
+  .opt2 9 7 220 894,
+  .opt2 9 7 218 893,
+  .opt2 9 7 216 893,
+  .opt2 9 7 214 893,
+  .opt2 9 7 212 893,
+  .opt2 9 7 210 893,
+  .opt2 9 7 208 893,
+  .opt2 9 7 206 893,
+  .opt2 9 7 204 893,
+  .opt2 9 7 202 893,
+  .opt2 9 7 200 892,
+  .opt2 9 7 198 892,
+  .opt2 9 7 196 892,
+  .opt2 9 7 194 892,
+  .opt2 9 7 192 892,
+  .opt2 9 7 190 892,
+  .opt2 9 7 188 892,
+  .opt2 9 7 186 892,
+  .opt2 9 7 183 895,
+  .opt2 9 7 181 895,
+  .opt2 9 7 179 895,
+  .opt2 9 7 178 891,
+  .opt2 9 7 175 894,
+  .opt2 9 7 173 894,
+  .opt2 9 7 171 894,
+  .opt2 9 7 169 894,
+  .opt2 9 7 167 894,
+  .opt2 9 7 165 894,
+  .opt2 9 7 163 894,
+  .opt2 9 7 161 894,
+  .opt2 9 7 159 893,
+  .opt2 9 7 157 893,
+  .opt2 9 7 155 893,
+  .opt2 9 7 153 893,
+  .opt2 9 7 151 893,
+  .opt2 9 7 149 893,
+  .opt2 9 7 147 893,
+  .opt2 9 7 145 893,
+  .opt2 9 7 143 892,
+  .opt2 9 7 141 892,
+  .opt2 9 7 139 892,
+  .opt2 9 7 137 892,
+  .opt2 9 7 135 892,
+  .opt2 9 7 133 892,
+  .opt2 9 7 131 892,
+  .opt2 9 7 129 892,
+  .opt2 9 7 127 891,
+  .opt2 9 7 125 891,
+  .opt2 9 7 123 891,
+  .opt2 9 7 121 891,
+  .opt2 9 7 119 891,
+  .opt2 9 7 117 891,
+  .opt2 9 7 115 891,
+  .opt2 9 7 113 891,
+  .opt2 9 7 111 890,
+  .opt2 9 7 109 890,
+  .opt2 9 7 107 890,
+  .opt2 9 7 105 890,
+  .opt2 9 7 103 890,
+  .opt2 9 7 101 890,
+  .opt2 9 7 99 890,
+  .opt2 9 7 97 890,
+  .opt2 9 7 95 889,
+  .opt2 9 7 93 889,
+  .opt2 9 7 91 889,
+  .opt2 9 7 89 889,
+  .opt2 9 7 87 889,
+  .opt2 9 7 85 889,
+  .opt2 9 7 83 889,
+  .opt2 7 7 80 892,
+  .opt2 7 7 78 892,
+  .opt2 7 7 76 892,
+  .opt2 7 7 74 891,
+  .opt2 7 7 72 891,
+  .opt2 7 7 70 891,
+  .opt2 7 7 68 891,
+  .opt2 7 7 66 891,
+  .opt2 7 7 64 891,
+  .opt2 7 7 62 891,
+  .opt2 7 7 60 891,
+  .opt2 7 7 58 890,
+  .opt2 7 7 56 890
+]
+
+
 theorem skywalk_badStack460_card :
-    ((BadStack LocalKernel.env460).card : ℝ) ≤ (1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env460 460 LocalKernel.env460PostW plan460 1431 (10 ^ 10)
+    ((BadStack LocalKernel.env460).card : ℝ) ≤ (1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env460 460 LocalKernel.env460PostW plan460 1351 (10 ^ 10)
     rfl rfl (by decide)
-    (fun i hi1 hi2 hdrop hramp => cert460_drops i hi2 hi1 hdrop hramp)
-    cert460_valid cert460_le
+    (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env460PostW at *; split_ifs at hdrop <;> omega)
+    (by decide +kernel) (by decide +kernel)
   push_cast at h
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack465_card :
-    ((BadStack LocalKernel.env465).card : ℝ) ≤ (1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 :=
+    ((BadStack LocalKernel.env465).card : ℝ) ≤ (1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256 :=
   skywalk_badStack460_card
 
 theorem skywalk_badStack485_card :
-    ((BadStack LocalKernel.env485).card : ℝ) ≤ (453 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env485 485 LocalKernel.env485PostW plan485 453 (10 ^ 16)
+    ((BadStack LocalKernel.env485).card : ℝ) ≤ (846 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env485 485 LocalKernel.env485PostW plan485 846 (10 ^ 16)
     rfl rfl (by decide)
-    (fun i hi1 hi2 hdrop hramp => cert485_drops i hi2 hi1 hdrop hramp)
-    cert485_valid cert485_le
+    (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env485PostW at *; split_ifs at hdrop <;> omega)
+    (by decide +kernel) (by decide +kernel)
   push_cast at h
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack500_card :
-    ((BadStack LocalKernel.env500).card : ℝ) ≤ (13610 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env500 495 LocalKernel.env500PostW plan500 13610 (10 ^ 22)
+    ((BadStack LocalKernel.env500).card : ℝ) ≤ (14261 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env500 495 LocalKernel.env500PostW plan500 14261 (10 ^ 22)
     rfl rfl (by decide)
-    (fun i hi1 hi2 hdrop hramp => cert500_drops i hi2 hi1 hdrop hramp)
-    cert500_valid cert500_le
+    (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env500PostW at *; split_ifs at hdrop <;> omega)
+    (by decide +kernel) (by decide +kernel)
   push_cast at h
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
 theorem skywalk_badStack510_card :
-    ((BadStack LocalKernel.env510).card : ℝ) ≤ (151 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256 := by
-  have h := badStack_of_dyadic LocalKernel.env510 510 LocalKernel.env510PostW plan510 151 (10 ^ 27)
+    ((BadStack LocalKernel.env510).card : ℝ) ≤ (356 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256 := by
+  have h := badStack_of_dyadic LocalKernel.env510 510 LocalKernel.env510PostW plan510 356 (10 ^ 27)
     rfl rfl (by decide)
-    (fun i hi1 hi2 hdrop hramp => cert510_drops i hi2 hi1 hdrop hramp)
-    cert510_valid cert510_le
+    (fun i hi1 hi2 hdrop hramp => by unfold LocalKernel.env510PostW at *; split_ifs at hdrop <;> omega)
+    (by decide +kernel) (by decide +kernel)
   push_cast at h
   exact h.trans_eq (congrArg (· * (2 : ℝ) ^ 256) (by norm_num))
 
@@ -3514,14 +2444,11 @@ def Digit25.width (d : Digit25) : Nat := d.k + 1
 def Digit25.bank (d : Digit25) : List Wire := GenericW.bankW d.k
 
 def Digit25.tof : Digit25 → Nat
-  | .left18 j => if j.val = 10 then 2258313 else 2320431
-  | .left19 j => if j.val = 1 then 2271619 else 2335743
-  | .right17 j => if j.val < 10 then 1896782 else 1896782
-  | .right18 _ => 1978957
+  | .left18 j => if j.val = 10 then 2256585 else 2320431
+  | .left19 j => if j.val = 1 then 2269651 else 2335191
+  | .right17 j => if j.val < 10 then 1896062 else 1896062
+  | .right18 _ => 1978237
 
-def Digit25.isRight : Digit25 → Bool
-  | .left18 _ | .left19 _ => false
-  | .right17 _ | .right18 _ => true
 
 def Digit25.exponent : Digit25 → Nat
   | .left18 j => 218 - 18 * j.val
@@ -3535,7 +2462,6 @@ def Digit25.base (Q : Point) : Digit25 → Point
   | .right17 _ => Q
   | .right18 _ => Q
 
-theorem Digit25.k_lo (d : Digit25) : 16 ≤ d.k := by cases d <;> dsimp only [Digit25.k] <;> decide
 theorem Digit25.k_hi (d : Digit25) : d.k ≤ 18 := by cases d <;> dsimp only [Digit25.k] <;> decide
 theorem Digit25.width_ge1 (d : Digit25) : 1 ≤ d.width := by cases d <;> dsimp only [Digit25.width, Digit25.k] <;> decide
 
@@ -3795,13 +2721,6 @@ theorem cFirst20_eq :
     cFirst20 = AndGadget.Lowered.finish (LocalFour.compileLower 0 1 (first20RawWin.program 0) 0 Fin.elim0) :=
   Classical.choose_spec cFirst20_exists
 
-private theorem cBody16_exists :
-    ∃ n : Nat, n = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecFull GenericW.fixupSpec16 0) := ⟨_, rfl⟩
-def cBody16 : Nat := Classical.choose cBody16_exists
-theorem cBody16_eq :
-    cBody16 = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecFull GenericW.fixupSpec16 0) :=
-  Classical.choose_spec cBody16_exists
-theorem cBody16_le : cBody16 ≤ 3850000 := cBody16_eq ▸ GenericW.compiledRec16_bound
 
 private theorem cBody17_exists :
     ∃ n : Nat, n = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecFull GenericW.fixupSpec17 0) := ⟨_, rfl⟩
@@ -3811,13 +2730,6 @@ theorem cBody17_eq :
   Classical.choose_spec cBody17_exists
 theorem cBody17_le : cBody17 ≤ 4000000 := cBody17_eq ▸ GenericW.compiledRec17_bound
 
-private theorem cBody18_exists :
-    ∃ n : Nat, n = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecFull GenericW.fixupSpec18 0) := ⟨_, rfl⟩
-def cBody18 : Nat := Classical.choose cBody18_exists
-theorem cBody18_eq :
-    cBody18 = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecFull GenericW.fixupSpec18 0) :=
-  Classical.choose_spec cBody18_exists
-theorem cBody18_le : cBody18 ≤ 4350000 := cBody18_eq ▸ GenericW.compiledRec18_bound
 
 private theorem cBody16Env460_exists :
     ∃ n : Nat, n = LocalFour.CatProg.finish (GenericW.compiledProgramFnW GenericW.arithSpecEnv460 GenericW.fixupSpec16 0) := ⟨_, rfl⟩
@@ -6223,28 +5135,6 @@ theorem maxBound_stepDistW (w : Nat) (wpre : Nat → ℂ) (delta : Nat → Point
     have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (1 : ℝ) / (2 : ℝ) ^ w)
     refine h2.trans_eq ?_; field_simp
 
-theorem maxBound_badBoundW (w : Nat) (wpre : Nat → ℂ) (delta : Nat → Point) (M : ℝ) (hM : 0 ≤ M)
-    (hw : ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ w)
-    (D : Point → ℝ) (hD : MaxBound M D) :
-    badBoundW w wpre delta D ≤ 4 * M := by
-  unfold badBoundW
-  have h1 : ((fourierOutcomes w).map (fun inp =>
-      let v := boolWordToNat inp
-      let Δ := delta v
-      Complex.normSq (wpre v) * (D 0 + D Δ + D (-Δ) + D (-(Δ + Δ))))).sum ≤
-      ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)) * (4 * M))).sum := by
-    apply list_sum_map_le; intro inp _
-    apply mul_le_mul_of_nonneg_left _ (Complex.normSq_nonneg _)
-    linarith [hD.2 0, hD.2 (delta (boolWordToNat inp)), hD.2 (-delta (boolWordToNat inp)),
-      hD.2 (-(delta (boolWordToNat inp) + delta (boolWordToNat inp)))]
-  have hmr : ∀ (xs : List (List Bool)) (f : List Bool → ℝ) (r : ℝ),
-      (xs.map (fun x => f x * r)).sum = (xs.map f).sum * r := fun xs f r => by
-    induction xs with
-    | nil => simp
-    | cons x xs ih => simp [ih, add_mul]
-  rw [hmr, hw] at h1
-  have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (1 : ℝ) / (2 : ℝ) ^ w)
-  refine h2.trans_eq ?_; field_simp
 
 private theorem maxBound_badBoundWEnv (E : LocalKernel.EnvSchedule) (w : Nat) (wpre : Nat → ℂ) (delta : Nat → Point) (M : ℝ) (hM : 0 ≤ M)
     (hw : ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ w)
@@ -6604,75 +5494,75 @@ private theorem goodX_env510 : ∀ X : ECDSAAdd.Fp, X ≠ 0 → LocalKernel.Good
 
 private theorem badMass_env460_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env460).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (1070 / 1000000 : ℝ) ^ 2 := by
+      (1040 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack460_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env460).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (4 + 4 * ((1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
+      (4 + 4 * ((1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
-      8 / (2 : ℝ) ^ 256 + 11448 / 10 ^ 10 := by
+  have h2 : (4 + 4 * ((1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
+      8 / (2 : ℝ) ^ 256 + 10808 / 10 ^ 10 := by
     have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
     field_simp [hp]; ring
-  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 11448 / 10 ^ 10 ≤ (1070 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 10808 / 10 ^ 10 ≤ (1040 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env465_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env465).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (1070 / 1000000 : ℝ) ^ 2 := by
+      (1040 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack465_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env465).card : ℝ)) * (2 / (2 : ℝ) ^ 256) ≤
-      (4 + 4 * ((1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
+      (4 + 4 * ((1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((1431 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
-      8 / (2 : ℝ) ^ 256 + 11448 / 10 ^ 10 := by
+  have h2 : (4 + 4 * ((1351 : ℝ) / 10 ^ 10 * (2 : ℝ) ^ 256)) * (2 / (2 : ℝ) ^ 256) =
+      8 / (2 : ℝ) ^ 256 + 10808 / 10 ^ 10 := by
     have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
     field_simp [hp]; ring
-  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 11448 / 10 ^ 10 ≤ (1070 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (8 : ℝ) / (2 : ℝ) ^ 256 + 10808 / 10 ^ 10 ≤ (1040 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env485_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env485).card : ℝ)) * (1 / (2 : ℝ) ^ 236) ≤
-      (436 / 1000000 : ℝ) ^ 2 := by
+      (596 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack485_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env485).card : ℝ)) * (1 / (2 : ℝ) ^ 236) ≤
-      (4 + 4 * ((453 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) :=
+      (4 + 4 * ((846 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((453 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) =
-      4 / (2 : ℝ) ^ 236 + 4 * (453 / 10 ^ 16) * (2 : ℝ) ^ 20 := by
+  have h2 : (4 + 4 * ((846 : ℝ) / 10 ^ 16 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 236) =
+      4 / (2 : ℝ) ^ 236 + 4 * (846 / 10 ^ 16) * (2 : ℝ) ^ 20 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 236 * (2 : ℝ) ^ 20 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 236 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 236 + 4 * (453 / 10 ^ 16) * (2 : ℝ) ^ 20 ≤ (436 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 236 + 4 * (846 / 10 ^ 16) * (2 : ℝ) ^ 20 ≤ (596 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env500_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env500).card : ℝ)) * (1 / (2 : ℝ) ^ 217) ≤
-      (1730 / 1000000 : ℝ) ^ 2 := by
+      (1771 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack500_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env500).card : ℝ)) * (1 / (2 : ℝ) ^ 217) ≤
-      (4 + 4 * ((13610 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) :=
+      (4 + 4 * ((14261 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((13610 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) =
-      4 / (2 : ℝ) ^ 217 + 4 * (13610 / 10 ^ 22) * (2 : ℝ) ^ 39 := by
+  have h2 : (4 + 4 * ((14261 : ℝ) / 10 ^ 22 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 217) =
+      4 / (2 : ℝ) ^ 217 + 4 * (14261 / 10 ^ 22) * (2 : ℝ) ^ 39 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 217 * (2 : ℝ) ^ 39 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 217 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 217 + 4 * (13610 / 10 ^ 22) * (2 : ℝ) ^ 39 ≤ (1730 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 217 + 4 * (14261 / 10 ^ 22) * (2 : ℝ) ^ 39 ≤ (1771 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem badMass_env510_le :
     (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env510).card : ℝ)) * (1 / (2 : ℝ) ^ 199) ≤
-      (296 / 1000000 : ℝ) ^ 2 := by
+      (454 / 1000000 : ℝ) ^ 2 := by
   have hcard := SkywalkTail485.skywalk_badStack510_card
   have h1 : (4 + 4 * ((SkywalkTail485.BadStack LocalKernel.env510).card : ℝ)) * (1 / (2 : ℝ) ^ 199) ≤
-      (4 + 4 * ((151 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) :=
+      (4 + 4 * ((356 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 4 * ((151 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) =
-      4 / (2 : ℝ) ^ 199 + 4 * (151 / 10 ^ 27) * (2 : ℝ) ^ 57 := by
+  have h2 : (4 + 4 * ((356 : ℝ) / 10 ^ 27 * (2 : ℝ) ^ 256)) * (1 / (2 : ℝ) ^ 199) =
+      4 / (2 : ℝ) ^ 199 + 4 * (356 / 10 ^ 27) * (2 : ℝ) ^ 57 := by
     have hp : (2 : ℝ) ^ 256 = (2 : ℝ) ^ 199 * (2 : ℝ) ^ 57 := by rw [← pow_add]
     have hp0 : (2 : ℝ) ^ 199 ≠ 0 := by positivity
     rw [hp]; field_simp [hp0]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 199 + 4 * (151 / 10 ^ 27) * (2 : ℝ) ^ 57 ≤ (296 / 1000000 : ℝ) ^ 2 := by norm_num
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 199 + 4 * (356 / 10 ^ 27) * (2 : ℝ) ^ 57 ≤ (454 / 1000000 : ℝ) ^ 2 := by norm_num
   linarith
 
 private theorem body_sqrt_maxBound_step (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
@@ -6789,7 +5679,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
     (hS : ∀ x ∈ S, PointSupported x.2) (hD : MaxBound (2 / (2 : ℝ) ^ 256) D)
     (hdom : ∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) :
     Real.sqrt ((S.map (fun x => (axisSqrtErr (rightApprox25 Q hQ hn) List.nil (fun _ _ => 0) x.2) ^ 2)).sum) ≤
-      2 * (10 * (1070 / 1000000 : ℝ) + 2 * (1070 / 1000000 : ℝ)) := by
+      2 * (10 * (1040 / 1000000 : ℝ) + 2 * (1040 / 1000000 : ℝ)) := by
   have hcons := list_sqrt_axisSqrtErr_cons (rightHeadApproxWin Q hQ hn)
     (rightTailDigits25.map (bodyApproxWin Q hQ hn)) (fun _ _ => 0) (S.map (fun x => (List.nil, x.2)))
   have hmap_lhs : ((S.map (fun x => ((List.nil : List Bool), x.2))).map (fun x =>
@@ -6801,7 +5691,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
         (Quantum.run (rightHeadApproxWin Q hQ hn).pre
           (Quantum.run ((rightHeadApproxWin Q hQ hn).model.physical.wires.reverse.map Gate.H) x.2))))).sum ≤
-      (1070 / 1000000 : ℝ) ^ 2 := by
+      (1040 / 1000000 : ℝ) ^ 2 := by
     rw [list_map_map_congr _ _ _ _ (fun _ => rfl)]
     have h1 : (S.map (fun x =>
         normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
@@ -6823,7 +5713,7 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       normSq (restrictState (fun s => ¬ (rightHeadApproxWin Q hQ hn).goodPred s)
         (Quantum.run (rightHeadApproxWin Q hQ hn).pre
           (Quantum.run ((rightHeadApproxWin Q hQ hn).model.physical.wires.reverse.map Gate.H) x.2))))).sum) ≤
-      1070 / 1000000 :=
+      1040 / 1000000 :=
     (Real.sqrt_le_sqrt hbad1).trans_eq (Real.sqrt_sq (by norm_num))
   let S' : List (List Bool × State) := S.flatMap (fun x =>
     (fourierOutcomes 17).map (fun bits => (bits.reverse ++ List.nil, (rightHeadModel Q hQ hn).step List.nil bits x.2)))
@@ -6885,55 +5775,55 @@ theorem rightApprox25_sqrt_maxBound (Q : Point) (hQ : order • Q = 0) (hn : Q �
       dsimp only [Digit25.goodPred, Digit25.k]; rw [if_neg hge]; rfl
     · rfl
   have htail_le : Real.sqrt ((S'.map (fun y => (axisSqrtErr (rightTailDigits25.map (bodyApproxWin Q hQ hn)) y.1 (fun _ _ => 0) y.2) ^ 2)).sum) ≤
-      2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + (2 * (1070 / 1000000 : ℝ) + 2 * (2 * (1070 / 1000000 : ℝ)))))))))) := by
+      2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + (2 * (1040 / 1000000 : ℝ) + 2 * (2 * (1040 / 1000000 : ℝ)))))))))) := by
     rw [hrt_eq, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons, List.map_cons]
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨1, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S' D' hS'_pt hD' hdom' ?_
     intro S1 D1 hS1 hD1 hdom1
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨2, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S1 D1 hS1 hD1 hdom1 ?_
     intro S2 D2 hS2 hD2 hdom2
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨3, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S2 D2 hS2 hD2 hdom2 ?_
     intro S3 D3 hS3 hD3 hdom3
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨4, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S3 D3 hS3 hD3 hdom3 ?_
     intro S4 D4 hS4 hD4 hdom4
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨5, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S4 D4 hS4 hD4 hdom4 ?_
     intro S5 D5 hS5 hD5 hdom5
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨6, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S5 D5 hS5 hD5 hdom5 ?_
     intro S6 D6 hS6 hD6 hdom6
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨7, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S6 D6 hS6 hD6 hdom6 ?_
     intro S7 D7 hS7 hD7 hdom7
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨8, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S7 D7 hS7 hD7 hdom7 ?_
     intro S8 D8 hS8 hD8 hdom8
     refine body_sqrt_maxBound_step Q hQ hn (.right17 ⟨9, by decide⟩) GenericW.arithSpecEnv460 LocalKernel.env460
       goodX_env460 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) _ _
-      (2 / (2 : ℝ) ^ 256) (1070 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
+      (2 / (2 : ℝ) ^ 256) (1040 / 1000000) _ (by positivity) (by norm_num) badMass_env460_le
       S8 D8 hS8 hD8 hdom8 ?_
     intro S9 D9 hS9 hD9 hdom9
     have h9 := bodyList_sqrt_maxBound Q hQ hn GenericW.arithSpecEnv465 LocalKernel.env465
-      goodX_env465 r465 hr465_gp (2 / (2 : ℝ) ^ 256) (1070 / 1000000) (by positivity) (by norm_num) badMass_env465_le
+      goodX_env465 r465 hr465_gp (2 / (2 : ℝ) ^ 256) (1040 / 1000000) (by positivity) (by norm_num) badMass_env465_le
       S9 D9 hS9 hD9 hdom9
     rw [hr465_len] at h9; exact h9.trans_eq (by norm_num)
   linarith
@@ -7121,7 +6011,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     Real.sqrt (((fourierOutcomes 20).map (fun bits =>
       (axisSqrtErr (leftRestApprox25 Q hQ hn) bits.reverse baseR
         ((first20Model Q hQ hn).step List.nil bits (ket zeroBasisState))) ^ 2)).sum) ≤
-      30604 / 1000000 := by
+      30602 / 1000000 := by
   dsimp only
   let baseR : List Bool → State → ℝ :=
     fun _ φ => axisSqrtErr (rightApprox25 Q hQ hn) List.nil (fun _ _ => 0) φ
@@ -7146,7 +6036,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)
     (fun bits => (axisSqrtErr (leftRestApprox25 Q hQ hn) bits.reverse baseR ((first20Model Q hQ hn).step List.nil bits (ket zeroBasisState))) ^ 2)
     (fun _ => rfl)]
-  change Real.sqrt ((S₀.map (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000
+  change Real.sqrt ((S₀.map (fun x => (axisSqrtErr (leftRestApprox25 Q hQ hn) x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000
   -- Tail: `left19 1` (`env485`, `379/10^6`) -> `rightApprox25` (`3*2048 + 9*556 = 11148 / 10^6`)
   let dLast : Digit25 := .left19 ⟨1, by decide⟩
   let tailLast : List (ApproxCatWindow 1 (readConstant coefficientAt25 Q)) := [bodyApproxWin Q hQ hn dLast]
@@ -7154,7 +6044,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ x ∈ S, PointSupported x.2) → OddSupport 237 19 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr tailLast x.1 baseR x.2) ^ 2)).sum) ≤
-        2 * (436 / 1000000 : ℝ) + 2 * (10 * (1070 / 1000000 : ℝ) + 2 * (1070 / 1000000 : ℝ)) := by
+        2 * (596 / 1000000 : ℝ) + 2 * (10 * (1040 / 1000000 : ℝ) + 2 * (1040 / 1000000 : ℝ)) := by
     intro S D hS hD hdom
     have hcons := list_sqrt_axisSqrtErr_cons (bodyApproxWin Q hQ hn dLast) List.nil baseR S
     have hM : MaxBound (1 / (2 : ℝ) ^ 236) D := by
@@ -7164,7 +6054,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
         normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
           (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
             (Quantum.run ((bodyApproxWin Q hQ hn dLast).model.physical.wires.reverse.map Gate.H) x.2))))).sum ≤
-        (436 / 1000000 : ℝ) ^ 2 := by
+        (596 / 1000000 : ℝ) ^ 2 := by
       have h1 : (S.map (fun x =>
           normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
             (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
@@ -7183,7 +6073,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
         normSq (restrictState (fun s => ¬ (bodyApproxWin Q hQ hn dLast).goodPred s)
           (Quantum.run (bodyApproxWin Q hQ hn dLast).pre
             (Quantum.run ((bodyApproxWin Q hQ hn dLast).model.physical.wires.reverse.map Gate.H) x.2))))).sum) ≤
-        436 / 1000000 :=
+        596 / 1000000 :=
       (Real.sqrt_le_sqrt hbad1).trans_eq (Real.sqrt_sq (by norm_num))
     let S' : List (List Bool × State) := S.flatMap (fun x =>
       (fourierOutcomes 19).map (fun bits => (bits.reverse ++ x.1, (bodyModel Q hQ hn dLast).step x.1 bits x.2)))
@@ -7237,22 +6127,22 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ x ∈ S, PointSupported x.2) → OddSupport 218 38 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr tail2 x.1 baseR x.2) ^ 2)).sum) ≤
-        2 * (1730 / 1000000 : ℝ) + (2 * (436 / 1000000 : ℝ) + 2 * (10 * (1070 / 1000000 : ℝ) + 2 * (1070 / 1000000 : ℝ))) := by
+        2 * (1771 / 1000000 : ℝ) + (2 * (596 / 1000000 : ℝ) + 2 * (10 * (1040 / 1000000 : ℝ) + 2 * (1040 / 1000000 : ℝ))) := by
     intro S D hS hD hdom
     exact leftEnv_sqrt_step Q hQ hn (.left19 ⟨0, by decide⟩) rfl GenericW.arithSpecEnv500 LocalKernel.env500
       goodX_env500 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_neg (by decide)]; rfl) 218 (by decide) (by decide)
-      (1730 / 1000000) (by norm_num) badMass_env500_le tailLast baseR _ S D hS hD hdom htailLast
+      (1771 / 1000000) (by norm_num) badMass_env500_le tailLast baseR _ S D hS hD hdom htailLast
   -- `left18 10` (`env510`, `208/10^6`): `OddSupport 200 56 -> OddSupport 218 38`
   let tail3 : List (ApproxCatWindow 1 (readConstant coefficientAt25 Q)) :=
     bodyApproxWin Q hQ hn (.left18 ⟨10, by decide⟩) :: tail2
   have htail3 : ∀ (S : List (List Bool × State)) (D : Point → ℝ),
       (∀ x ∈ S, PointSupported x.2) → OddSupport 200 56 D →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
-      Real.sqrt ((S.map (fun x => (axisSqrtErr tail3 x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000 := by
+      Real.sqrt ((S.map (fun x => (axisSqrtErr tail3 x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000 := by
     intro S D hS hD hdom
     have h := leftEnv_sqrt_step Q hQ hn (.left18 ⟨10, by decide⟩) rfl GenericW.arithSpecEnv510 LocalKernel.env510
       goodX_env510 (by dsimp only [Digit25.goodPred, Digit25.k]; rw [if_pos (by decide)]; rfl) 200 (by decide) (by decide)
-      (296 / 1000000) (by norm_num) badMass_env510_le tail2 baseR _ S D hS hD hdom htail2
+      (454 / 1000000) (by norm_num) badMass_env510_le tail2 baseR _ S D hS hD hdom htail2
     linarith
   -- Induction over the 10 full-512-step `left18 0..9` windows (`+ 0` error!)
   have hphase1a : ∀ (m : Nat) (hm : m ≤ 10) (S : List (List Bool × State)) (D : Point → ℝ),
@@ -7260,7 +6150,7 @@ theorem totalSqrtErr25_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) →
       Real.sqrt ((S.map (fun x => (axisSqrtErr
         ((List.ofFn (fun j : Fin m => Digit25.left18 ⟨(10 - m) + j.val, by omega⟩)).map (bodyApproxWin Q hQ hn) ++ tail3)
-        x.1 baseR x.2) ^ 2)).sum) ≤ 30604 / 1000000 := by
+        x.1 baseR x.2) ^ 2)).sum) ≤ 30602 / 1000000 := by
     intro m
     induction m with
     | zero =>
@@ -7392,7 +6282,7 @@ private theorem approx_bad_iso (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
 theorem program25Cat_event_sqrt_upper (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (accept : Nat → Nat → Bool) :
     Real.sqrt (Instrument.bornMass ((program25Cat.instantiate (readConstant coefficientAt25 Q) Fin.elim0).run.filter
       (fun b => fineEvent25Cat accept b.history)) (ket zeroBasisState)) ≤
-      Real.sqrt (windowedEventMass Q zeroBasisState 256 206 accept) + 30604 / 1000000 := by
+      Real.sqrt (windowedEventMass Q zeroBasisState 256 206 accept) + 30602 / 1000000 := by
   have hterm_sub : ∀ (lhs rhs : List Bool), SubUnital
       (if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then resetTerminal25 else List.nil) :=
     fun _ _ => subUnital_ite _ _ (fun φ => le_of_eq (resetTerminal25_mass φ))
@@ -7925,12 +6815,12 @@ theorem rightHeadCatWin_slots (start : Nat) : (rightHeadCatWin.program start).ga
   exact (Nat.add_le_add hs (bodyCatWin_slots rightHeadDigit start)).trans (by decide)
 
 theorem rightHeadCatWin_tCount (start : Nat) (read : ConstantBit 3407872 → Bool) (h : Fin start → Bool) :
-    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1896782 + 28 := by
+    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1896062 + 28 := by
   change (((ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus top10Right))).append
     ((bodyCatWin rightHeadDigit).program start)).instantiate read h).tCount ≤ _
   have h1 := CatAxis.append_tCount_le
     (ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start) (sineFromPlus top10Right)))
-    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1896782)
+    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1896062)
     (fun h' => bodyCatWin_tCount rightHeadDigit start read h')
   have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start)
       (sineFromPlus top10Right))).instantiate read h).tCount ≤ 28 := by
@@ -8059,12 +6949,12 @@ theorem full25Cat_wellFormed : fullProgram25Cat.WellFormed :=
   straight_append_wellFormed _ _ program25Cat_wellFormed readout25Cat_wellFormed
 
 theorem strong_success25Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d • G) :
-    1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((rawEntry25Cat.instantiate Q).run.filter (fun b => (verifiedCandidate rawLayout25Cat Q b.history).isSome))
       (ket zeroBasisState) := by
   have hQ : order • Q = 0 := by rw [hd, smul_comm order d, generator_nsmul_eq_zero, nsmul_zero]
   rw [rawEntry25Cat, Single.fixedEntry_instantiate]
-  have hneighbor : 1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+  have hneighbor : 1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((program25Cat.instantiate (readConstant coefficientAt25 Q) Fin.elim0).run.filter
         (fun b => fineEvent25Cat (pairRecovered256 d) b.history)) (ket zeroBasisState) := by
     have hideal_succ : (995187 / 1000000 : ℝ) ≤ windowedEventMass Q zeroBasisState 256 206 (pairRecovered256 d) := by
@@ -8157,9 +7047,9 @@ theorem strong_success25Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
       have hsq : windowedEventMass Q zeroBasisState 256 206 (fun a b => !pairRecovered256 d a b) ≤ (69376 / 1000000 : ℝ) ^ 2 :=
         hideal_fail.trans (by norm_num)
       exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by norm_num))
-    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState)) ≤ 99980 / 1000000 := by
+    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState)) ≤ 99978 / 1000000 := by
       linarith
-    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState) ≤ (99980 / 1000000 : ℝ) ^ 2 := by
+    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent25Cat (fun a c => !pairRecovered256 d a c) b.history)) (ket zeroBasisState) ≤ (99978 / 1000000 : ℝ) ^ 2 := by
       have h := pow_le_pow_left₀ (Real.sqrt_nonneg _) hphys_sqrt 2
       rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at h
     linarith
@@ -8284,14 +7174,14 @@ theorem source25Cat_within : Within (List.range 1612) rawEntry25Cat.program := b
     (within_of_instantiate fullProgram25Cat (List.range 1612) full25Cat_support)
 
 def leftTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 193625 + 28, 20) :: List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258313, 18), (4 * 2335743, 19), (4 * 2271619, 19)]
+  (4 * 193625 + 28, 20) :: List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2256585, 18), (4 * 2335191, 19), (4 * 2269651, 19)]
 
 def rightTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 1896782 + 28, 17) :: List.replicate 9 (4 * 1896782, 17) ++ List.replicate 0 (4 * 1896782, 17) ++ List.replicate 2 (4 * 1978957, 18)
+  (4 * 1896062 + 28, 17) :: List.replicate 9 (4 * 1896062, 17) ++ List.replicate 0 (4 * 1896062, 17) ++ List.replicate 2 (4 * 1978237, 18)
 
 theorem exact_trimmed_tCount25Cat :
     CatAxis.metadataTrimmedWeight leftTCountMeta25Cat 0 +
-      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 212767872 := by
+      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 212716320 := by
   decide +kernel
 
 theorem left25Cat_tCount_relation :
@@ -8299,10 +7189,10 @@ theorem left25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       leftWins25Cat leftTCountMeta25Cat := by
   refine .cons ⟨by simp [first20CatWin, First20Signed.bits_length], first20CatWin_tCount⟩ ?_
-  have hmap : List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258313, 18), (4 * 2335743, 19), (4 * 2271619, 19)] =
+  have hmap : List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2256585, 18), (4 * 2335191, 19), (4 * 2269651, 19)] =
       leftDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [leftDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2258313, 18), (4 * 2335743, 19), (4 * 2271619, 19)])
+  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 10 (4 * 2320431, 18) ++ [(4 * 2256585, 18), (4 * 2335191, 19), (4 * 2269651, 19)])
   rw [hmap]
   induction leftDigits25 with
   | nil => exact .nil
@@ -8314,10 +7204,10 @@ theorem right25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       rightWins25Cat rightTCountMeta25Cat := by
   refine .cons ⟨by simp [rightHeadCatWin, GenericW.bankW_length], rightHeadCatWin_tCount⟩ ?_
-  have hmap : List.replicate 9 (4 * 1896782, 17) ++ List.replicate 0 (4 * 1896782, 17) ++ List.replicate 2 (4 * 1978957, 18) =
+  have hmap : List.replicate 9 (4 * 1896062, 17) ++ List.replicate 0 (4 * 1896062, 17) ++ List.replicate 2 (4 * 1978237, 18) =
       rightTailDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [rightTailDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 9 (4 * 1896782, 17) ++ List.replicate 0 (4 * 1896782, 17) ++ List.replicate 2 (4 * 1978957, 18))
+  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 9 (4 * 1896062, 17) ++ List.replicate 0 (4 * 1896062, 17) ++ List.replicate 2 (4 * 1978237, 18))
   rw [hmap]
   induction rightTailDigits25 with
   | nil => exact .nil
@@ -8325,7 +7215,7 @@ theorem right25Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin_wires, Digit25.bank, Digit25.width, GenericW.bankW_length], bodyCatWin_tCount d⟩ ih
 
 theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 212767873 := by
+    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 212716321 := by
   unfold fullProgram25Cat program25Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim18_append, CatAxis.trim18_literals_false _ _ hprep_nf]
@@ -8352,7 +7242,7 @@ theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0
   have hbody_t : ((trim 26 (castFinish (show 0 + axisCount leftWins25Cat + axisCount rightWins25Cat + resetWires.length = cursor25Cat by unfold cursor25Cat; omega)
       (((CatAxis.axisCat 1 leftWins25Cat 0 List.nil).append
         (CatAxis.axisCat 1 rightWins25Cat (0 + axisCount leftWins25Cat) List.nil)).append
-          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 212767872 := by
+          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 212716320 := by
     rw [CatAxis.trim18_castFinish, castFinish_instantiate, CatAxis.trim18_append, CatAxis.trim18_append]
     have hres_t : ∀ h' : Fin (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) → Bool,
         ((trim 26 (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)).instantiate read h').tCount ≤ 0 := by
@@ -8493,7 +7383,7 @@ theorem raw_certificate25Cat : Certificate rawLimits25 rawLayout25Cat rawEntry25
       rw [Straight.measurementCount]; omega
   success := by
     intro Q d hn hd
-    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99980 / 1000000 : ℝ) ^ 2).trans (strong_success25Cat Q d hn hd)
+    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99978 / 1000000 : ℝ) ^ 2).trans (strong_success25Cat Q d hn hd)
 
 def entryTrim18 (e : StraightEntry) : StraightEntry where
   coefficients := e.coefficients
@@ -8504,7 +7394,7 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
     (hs : Within ws entry.program) (hcost : cost18 entry.program ≤ 20 / 1000000)
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+      1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
     Certificate limits layout (entryTrim18 entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
   gateBudget := (trim18_slots entry.program).trans cert.gateBudget
@@ -8542,15 +7432,15 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     rw [expectation_verified, normSq_ket] at hA hB
     rw [normSq_ket, Real.sqrt_one, mul_one] at h
     have hS := hstrong Q d hn hd
-    change 1 - (99980 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    change 1 - (99978 / 1000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
     have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
-        (99980 / 1000000 : ℝ) ^ 2 := by linarith
+        (99978 / 1000000 : ℝ) ^ 2 := by linarith
     have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
-        99980 / 1000000 :=
+        99978 / 1000000 :=
       (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
     have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) (trim 26 entry.program) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
@@ -8593,13 +7483,13 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed25Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 212767873 := by
+    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 212716321 := by
   rw [rawEntry25Cat]
-  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 212767873
+  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 212716321
     (fun r => full25Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate25Cat :
-    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1612, 212767873, 99000000⟩ := by
+    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1612, 212716321, 99000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits25 rawLayout25Cat rawEntry25Cat rawBounds25Cat
     (List.range 1612) raw_certificate25Cat source25Cat_within source25Cat_cost18 strong_success25Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
@@ -8644,7 +7534,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout25Cat
 
-def bounds : Bounds := ⟨1612, 212767873, 99000000⟩
+def bounds : Bounds := ⟨1612, 212716321, 99000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry25_certificate (entryTrim18 rawEntry25Cat) trimmed25Cat_coefficients
@@ -8661,7 +7551,7 @@ section
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1612, 212767873, 99000000⟩
+def bounds : Bounds := ⟨1612, 212716321, 99000000⟩
 def entry : StraightEntry := Schedule25Actual.entry
 def layout : DecodeLayout := Schedule25Actual.layout
 set_option maxRecDepth 30000 in

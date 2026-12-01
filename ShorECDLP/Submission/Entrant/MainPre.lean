@@ -2,8 +2,9 @@ import ShorECDLP.Submission.Entrant.First20Signed
 
 set_option Elab.async false
 
-/-! ### Consolidated from `Schedule26.lean` -/
-section
+/-! Early part of the final assembly (`Width16Schedule`, `Trim18`, `SineBoundsTight`, `Schedule26Bridge`);
+split out of `Main` so that it builds in parallel with `CornerWire`. -/
+
 /-! Certified 25-body-window `(256, 206)` sine-windowed Shor ECDLP schedule (`Schedule25`, Wave 8B):
 - First window: signed 20-bit 5-pass SelectSwap loader (`First20Signed`, `193,625` Toffolis,
   `524,288` `G`-only rows — all frozen during specialization), locally compiled onto scratch wire `0`
@@ -251,67 +252,11 @@ theorem generator_only_readConstant {n : Nat} (coeffs : Fin n → PointCoeff)
   unfold readConstant
   rw [generator_only_constantPoint (coeffs r.point) hb Q R]
 
-def specializeEntry (e : StraightEntry) (coeffs : List PointCoeff)
-    (classify : ConstantBit e.coefficients.length → Bool ⊕ ConstantBit coeffs.length)
-    (zero : ConstantBit coeffs.length) : StraightEntry where
-  coefficients := coeffs
-  finalCursor := e.finalCursor
-  program := specialize classify zero e.program
 
-theorem specializeEntry_instantiate (e : StraightEntry) (coeffs : List PointCoeff)
-    (classify : ConstantBit e.coefficients.length → Bool ⊕ ConstantBit coeffs.length)
-    (zero : ConstantBit coeffs.length) (Q : Point)
-    (hz : readConstant coeffs.get Q zero = false)
-    (agree : ∀ r, readConstant e.coefficients.get Q r =
-      (classify r).elim id (readConstant coeffs.get Q)) :
-    (specializeEntry e coeffs classify zero).instantiate Q = e.instantiate Q :=
-  specialize_instantiate classify zero _ _ hz agree e.program Fin.elim0
 
-theorem specialize_certificate (limits : Limits) (layout : DecodeLayout)
-    (e : StraightEntry) (bounds : Bounds) (coeffs : List PointCoeff)
-    (classify : ConstantBit e.coefficients.length → Bool ⊕ ConstantBit coeffs.length)
-    (zero : ConstantBit coeffs.length)
-    (hz : ∀ Q, readConstant coeffs.get Q zero = false)
-    (agree : ∀ Q r, readConstant e.coefficients.get Q r =
-      (classify r).elim id (readConstant coeffs.get Q))
-    (h : Certificate { limits with coefficientRows := e.coefficients.length } layout e bounds)
-    (ht : coeffs.length ≤ limits.coefficientRows) :
-    Certificate limits layout (specializeEntry e coeffs classify zero) bounds := by
-  have he (Q : Point) := specializeEntry_instantiate e coeffs classify zero Q (hz Q) (agree Q)
-  refine ⟨?_, h.recordBudget, ht, h.candidateBudget, ?_, ?_, ?_⟩
-  · simpa only [specializeEntry, specialize_slots] using h.gateBudget
-  · exact (specialize_wellFormed classify zero e.program).mpr h.wellFormed
-  · intro Q
-    rw [he Q]
-    exact h.resources Q
-  · intro Q d hn hd
-    rw [he Q]
-    exact h.success Q d hn hd
 
 -- Entry-level statements keep the very large program abstract during elaboration.
-theorem specializeEntry_properties (e : StraightEntry) (coeffs : List PointCoeff)
-    (classify : ConstantBit e.coefficients.length → Bool ⊕ ConstantBit coeffs.length)
-    (zero : ConstantBit coeffs.length) :
-    (specializeEntry e coeffs classify zero).program.gateSlots = e.program.gateSlots ∧
-    (specializeEntry e coeffs classify zero).program.WellFormed = e.program.WellFormed ∧
-    (specializeEntry e coeffs classify zero).finalCursor = e.finalCursor ∧
-    (specializeEntry e coeffs classify zero).coefficients.length = coeffs.length :=
-  ⟨specialize_slots classify zero e.program, specialize_wellFormed classify zero e.program, rfl, rfl⟩
 
-theorem specialize_certificate_same_limits (limits : Limits) (layout : DecodeLayout)
-    (e : StraightEntry) (bounds : Bounds) (coeffs : List PointCoeff)
-    (classify : ConstantBit e.coefficients.length → Bool ⊕ ConstantBit coeffs.length)
-    (zero : ConstantBit coeffs.length)
-    (hz : ∀ Q, readConstant coeffs.get Q zero = false)
-    (agree : ∀ Q r, readConstant e.coefficients.get Q r =
-      (classify r).elim id (readConstant coeffs.get Q))
-    (h : Certificate limits layout e bounds)
-    (ht : coeffs.length ≤ limits.coefficientRows) :
-    Certificate limits layout (specializeEntry e coeffs classify zero) bounds := by
-  apply specialize_certificate limits layout e bounds coeffs classify zero hz agree
-  · exact ⟨h.gateBudget, h.recordBudget, le_rfl, h.candidateBudget,
-      h.wellFormed, h.resources, h.success⟩
-  · exact ht
 
 end ShorECDLP.Entrant.Width16Schedule.Specialization
 
@@ -413,42 +358,11 @@ theorem fixed_specialize_certificate {n m e : Nat} (f : Fin n → PointCoeff) (f
     exact h.success Q d hn hd
 
 
-def reindexWindow {n m : Nat} (rows : Fin n → Fin m) (w : Window n) : Window m :=
-  ⟨w.wires,w.count,fun start => reindexStraight rows (w.program start)⟩
-
-/-- Lift an already proved physical model, preserving its full bank, cursor,
-    ideal map and validity predicate. No point evaluation is used in construction. -/
-def reindexModel {n m : Nat} (old : Fin n → PointCoeff) (fresh : Fin m → PointCoeff)
-    (rows : Fin n → Fin m) (hcoeff : ∀ a, old a = fresh (rows a)) (Q : Point)
-    (model : WindowModel (readConstant old Q)) : WindowModel (readConstant fresh Q) where
-  physical := reindexWindow rows model.physical
-  point := model.point
-  bias := model.bias
-  ideal := model.ideal
-  valid := model.valid
-  nodup := model.nodup
-  coherent := by
-    intro start history
-    change CoherentlyImplementsOn
-      ((reindexStraight rows (model.physical.program start)).instantiate (readConstant fresh Q) history)
-      model.ideal model.valid
-    rw [reindexStraight_instantiate]
-    rw [readConstant_reindex rows old fresh Q (fun a => (hcoeff a).symm)]
-    exact model.coherent start history
-
-theorem reindexModel_step {n m : Nat} (old : Fin n → PointCoeff) (fresh : Fin m → PointCoeff)
-    (rows : Fin n → Fin m) (hcoeff : ∀ a, old a = fresh (rows a)) (Q : Point)
-    (model : WindowModel (readConstant old Q)) (prior bits : List Bool) :
-    (reindexModel old fresh rows hcoeff Q model).step prior bits = model.step prior bits := rfl
-
-theorem reindexModel_pointRule {n m : Nat} (old : Fin n → PointCoeff) (fresh : Fin m → PointCoeff)
-    (rows : Fin n → Fin m) (hcoeff : ∀ a, old a = fresh (rows a)) (Q : Point)
-    (model : WindowModel (readConstant old Q)) (root : BasisState)
-    (h : PointRule root model) : PointRule root (reindexModel old fresh rows hcoeff Q model) := h
 
 
-theorem four_coefficients (q y : Wire) (e : StraightEntry) :
-    (ConditionalCatalyst.fourEntry q y e).coefficients = e.coefficients := rfl
+
+
+
 
 
 end
@@ -465,37 +379,8 @@ set_option linter.unnecessarySimpa false
 set_option linter.unusedSectionVars false
 attribute [local irreducible] fourierOutcomes
 
-theorem clear_relabel (e : Wire ≃ Wire) (ws : List Wire) (s : BasisState) :
-    fourierClear (ws.map e) (relabelBasis e s) = relabelBasis e (fourierClear ws s) := by
-  induction ws generalizing s with
-  | nil => rfl
-  | cons w ws ih =>
-    simp only [List.map_cons, fourierClear, ← relabelBasis_upd, ih]
 
-theorem coefficient_relabel (e : Wire ≃ Wire) (dir : PhaseDir) (ws : List Wire)
-    (prior bits : List Bool) (s : BasisState) :
-    fourierBranchCoeff dir (ws.map e) prior bits (relabelBasis e s) =
-      fourierBranchCoeff dir ws prior bits s := by
-  induction ws generalizing prior bits s with
-  | nil => cases bits <;> rfl
-  | cons w ws ih =>
-    cases bits with
-    | nil => rfl
-    | cons b bs =>
-      simp only [List.map_cons, fourierBranchCoeff, relabelBasis_at, ← relabelBasis_upd, ih]
 
-theorem fourier_relabel (e : Wire ≃ Wire) (dir : PhaseDir) (ws : List Wire)
-    (prior bits : List Bool) (ψ : State) :
-    fourierBranch dir (ws.map e) prior bits (relabelState e ψ) =
-      relabelState e (fourierBranch dir ws prior bits ψ) := by
-  induction ψ using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => simp only [map_add, ha, hb]
-  | single s c =>
-    have hs : Finsupp.single s c = c • ket s := by ext u; simp [ket]
-    rw [hs]
-    simp only [map_smul, relabelState_ket, fourierBranch_ket, coefficient_relabel,
-      clear_relabel]
 
 def relabelModel {n : Nat} {read : ConstantBit n → Bool} (e : Wire ≃ Wire)
     (m : WindowModel read) : WindowModel read where
@@ -511,66 +396,11 @@ def relabelModel {n : Nat} {read : ConstantBit n → Bool} (e : Wire ≃ Wire)
     rw [relabelStraight_instantiate]
     exact (m.coherent start history).relabel e
 
-theorem hadamards_relabel (e : Wire ≃ Wire) (ws : List Wire) (ψ : State) :
-    Quantum.run ((ws.map e).map Gate.H) (relabelState e ψ) =
-      relabelState e (Quantum.run (ws.map Gate.H) ψ) := by
-  have he : (ws.map e).map Gate.H = (ws.map Gate.H).map (Gate.relabel e) := by
-    simp only [List.map_map, Function.comp_def, Gate.relabel]
-  rw [he]
-  exact Quantum.run_relabel e _ ψ
 
-theorem relabelModel_step {n : Nat} {read : ConstantBit n → Bool}
-    (e : Wire ≃ Wire) (m : WindowModel read) (prior bits : List Bool) (ψ : State) :
-    (relabelModel e m).step prior bits (relabelState e ψ) =
-      relabelState e (m.step prior bits ψ) := by
-  simp only [WindowModel.step, relabelModel, LinearMap.comp_apply, ← List.map_reverse,
-    hadamards_relabel, relabelState_symm, fourier_relabel]
 
-theorem root_relabel (e : Wire ≃ Wire) (he : e 836 = 836) :
-    relabelBasis e initialRoot = initialRoot := by
-  have hz : relabelBasis e zeroBasisState = zeroBasisState := rfl
-  simp only [initialRoot, relabelBasis_upd, hz, he]
 
-theorem relabelModel_pointRule {n : Nat} {read : ConstantBit n → Bool}
-    (e : Wire ≃ Wire) (m : WindowModel read)
-    (pointFrame : ∀ P s, relabelBasis e (pointWrite P s) = pointWrite P (relabelBasis e s))
-    (he : e 836 = 836) (h : PointRule initialRoot m) :
-    PointRule initialRoot (relabelModel e m) := by
-  intro prior bits P
-  have hk : ket (pointWrite P initialRoot) = relabelState e (ket (pointWrite P initialRoot)) := by
-    rw [relabelState_ket, pointFrame, root_relabel e he]
-  rw [hk, relabelModel_step, h]
-  simp only [map_smul, map_list_sum, relabelState_ket, pointFrame, root_relabel e he,
-    List.map_map, Function.comp_def, relabelModel, List.length_map]
 
-theorem supported_relabel (e : Wire ≃ Wire) (V : BasisState → Prop) (ψ : State)
-    (hψ : SupportedOn V ψ) :
-    SupportedOn (fun s => V (relabelBasis e.symm s)) (relabelState e ψ) := by
-  refine Support.linear V (fun s => V (relabelBasis e.symm s)) (relabelState e) ?_ ψ hψ
-  intro s hs
-  rw [relabelState_ket]
-  exact supportedOn_ket _ _ (by simpa only [relabelBasis_symm] using hs)
 
-theorem relabelModel_prepared {n : Nat} {read : ConstantBit n → Bool}
-    (e : Wire ≃ Wire) (m : WindowModel read)
-    (pointFrame : ∀ P s, relabelBasis e.symm (pointWrite P s) = pointWrite P (relabelBasis e.symm s))
-    (he : e 836 = 836)
-    (hp : ∀ ψ, SupportedOn (pointFamily initialRoot) ψ →
-      SupportedOn m.valid (Quantum.run (m.physical.wires.reverse.map Gate.H) ψ))
-    (ψ : State) (hψ : SupportedOn (pointFamily initialRoot) ψ) :
-    SupportedOn (relabelModel e m).valid
-      (Quantum.run ((relabelModel e m).physical.wires.reverse.map Gate.H) ψ) := by
-  have hes : e.symm 836 = 836 := (Equiv.symm_apply_eq e).mpr he.symm
-  have hs : SupportedOn (pointFamily initialRoot) (relabelState e.symm ψ) := by
-    refine Support.linear (pointFamily initialRoot) (pointFamily initialRoot) (relabelState e.symm) ?_ ψ hψ
-    intro s hs
-    obtain ⟨P,rfl⟩ := hs
-    rw [relabelState_ket, pointFrame, root_relabel e.symm hes]
-    exact supportedOn_ket _ _ ⟨P,rfl⟩
-  have hc := supported_relabel e m.valid _ (hp _ hs)
-  have hh := hadamards_relabel e m.physical.wires.reverse (relabelState e.symm ψ)
-  rw [relabelState_symm_right] at hh
-  simpa only [relabelModel, ← List.map_reverse, hh] using hc
 
 
 theorem signed_magnitude (P : Point) (half v : Nat) (_hh : 0<half) (hv : v<2*half) :
@@ -585,31 +415,8 @@ theorem signed_magnitude (P : Point) (half v : Nat) (_hh : 0<half) (hv : v<2*hal
   · rw [Nat.mod_eq_of_lt (by omega)]
     simp only [natCast_zsmul]
 
-def interpretModel {n} {read : ConstantBit n→Bool} (m : WindowModel read)
-    (point : Nat→Point) (bias : Point) : WindowModel read := {m with point:=point,bias:=bias}
 
-theorem interpret_pointRule {n} {read : ConstantBit n→Bool} (m : WindowModel read)
-    (point : Nat→Point) (bias : Point) (root : BasisState)
-    (hm : PointRule root m) (hp : ∀ v, v<2^m.physical.wires.length → m.point v=point v) :
-    PointRule root (interpretModel m point bias) := by
-  intro prior output P
-  change m.step prior output (ket (pointWrite P root)) = _
-  rw [hm prior output P]
-  apply congrArg (fun ψ : State => (((((Real.sqrt 2)⁻¹:ℝ):ℂ))^m.physical.wires.length) • ψ)
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro input hi
-  rw [hp _ (by simpa only [(fourierOutcomes_mem _ _).mp hi] using boolWordToNat_lt_pow_two input)]
-  rfl
 
-theorem inverse_pointFrame (P : Point) (s : BasisState) :
-    relabelBasis TightSupport.compact17_7.symm (pointWrite P s) =
-      pointWrite P (relabelBasis TightSupport.compact17_7.symm s) := by
-  have h := congrArg (relabelBasis TightSupport.compact17_7.symm)
-    (TightSupport.compact17_7_pointWrite P (relabelBasis TightSupport.compact17_7.symm s))
-  have hr : relabelBasis TightSupport.compact17_7 (relabelBasis TightSupport.compact17_7.symm s)=s := by
-    simpa only [Equiv.symm_symm] using relabelBasis_symm TightSupport.compact17_7.symm s
-  simpa only [relabelBasis_symm,hr] using h.symm
 
 theorem reset_range : resetWires ⊆ List.range 1610 := by
   intro w hw
@@ -626,15 +433,6 @@ theorem within_reindex {n m s e} (p : Straight n s e) (f : Fin n→Fin m)
   | recordGate i v g p ih => exact ⟨hp.1,ih hp.2⟩
   | measure w p ih => exact ⟨hp.1,ih hp.2⟩
 
-theorem added_le_weight {n s e} (p : Straight n s e) : 4*added p ≤ weight4 p := by
-  induction p with
-  | done => rfl
-  | gate g p ih =>
-    cases g with
-    | literal g => cases g <;> simp only [added,weight4,weightedLiteral] <;> omega
-    | whenBit r b g => simp only [added,weight4]; omega
-  | recordGate i b g p ih => simp only [added,weight4]; omega
-  | measure w p ih => exact ih
 
 theorem primitive_t_bound (g : Gate) : tCost g ≤ 7 := by cases g <;> simp only [tCost] <;> norm_num
 
@@ -670,9 +468,6 @@ theorem straight_t_bound {n s e} (p : Straight n s e) (read : ConstantBit n→Bo
     simp only [Straight.instantiate,AdaptiveCircuit.tCount,Straight.gateSlots]
     exact max_le (ih _) (ih _)
 
-theorem tmodel_of {lim : Limits} {lay : DecodeLayout} {e : StraightEntry} {q t m : Nat}
-    (h : Certificate lim lay e ⟨q,t,m⟩) (Q : Point) : (resources (e.instantiate Q)).tModel ≤ t :=
-  (h.resources Q).2.1
 
 end
 end ShorECDLP.Entrant.Width16Actual
@@ -715,147 +510,8 @@ theorem cost18_nonneg {n s e} (p : Straight n s e) : 0 ≤ cost18 p := by
 theorem charge18_false (g : Gate) (h : largePhase 26 g = false) : charge18 g = 0 := by
   cases g <;> simp_all [largePhase, charge18]
 
-theorem dropped_affine18 {n s e} (read : ConstantBit n → Bool)
-    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
-    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
-    (g : Gate) (hg : largePhase 26 g = true) :
-    expectation read p history psi accept ≤
-      (1 + 10 * charge18 g) * expectation read p history (applyGate g psi) accept +
-        (charge18 g / 10 + (charge18 g) ^ 2) * normSq psi := by
-  cases g <;> simp only [largePhase, Bool.false_eq_true, decide_eq_true_eq] at hg
-  case P dir k t =>
-    have hd : 0 < (6283186 / 1000000 : ℝ) / 2 ^ (k + 1) := by positivity
-    have ha : (phaseAngle dir k / 2) ^ 2 ≤ ((6283186 / 1000000 : ℝ) / 2 ^ (k + 1)) ^ 2 := by
-      have hpi := Real.pi_lt_d6
-      have hb : 2 * Real.pi / (2 : ℝ) ^ k / 2 ≤ (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ (k + 1) := by
-        rw [pow_succ, div_div]
-        apply div_le_div_of_nonneg_right _ (by positivity)
-        linarith
-      have hz : 0 ≤ 2 * Real.pi / (2 : ℝ) ^ k / 2 := by positivity
-      cases dir <;> simp only [phaseAngle, neg_div, neg_sq] <;> nlinarith
-    simpa only [charge18, hg, if_true] using phase_affine read p history psi accept hp dir k t _ hd ha
 
-theorem compose_bound18 (c d E F G M : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d)
-    (hsmall : c + d ≤ 51 / 10000) (hE : 0 ≤ E) (hM : 0 ≤ M)
-    (hF : F ≤ (1 + 10 * d) * E + (d / 10 + d ^ 2) * M)
-    (hG : G ≤ (1 + (106 / 10) * c) * F + (112 / 1000) * c * M) :
-    G ≤ (1 + (106 / 10) * (c + d)) * E + (112 / 1000) * (c + d) * M := by
-  have hcoef : (1 + (106 / 10) * c) * (1 + 10 * d) ≤ 1 + (106 / 10) * (c + d) := by
-    have hcd : c * d ≤ (51 / 10000) * d := mul_le_mul_of_nonneg_right (by linarith) hd
-    nlinarith
-  have herr : (1 + (106 / 10) * c) * (d / 10 + d ^ 2) + (112 / 1000) * c ≤ (112 / 1000) * (c + d) := by
-    have hcd : c * d ≤ (51 / 10000) * d := mul_le_mul_of_nonneg_right (by linarith) hd
-    have hdd : d * d ≤ (51 / 10000) * d := mul_le_mul_of_nonneg_right (by linarith) hd
-    have hcdd : c * (d * d) ≤ (51 / 10000) * (d * d) :=
-      mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hd hd)
-    nlinarith
-  have hm := mul_le_mul_of_nonneg_left hF (show 0 ≤ 1 + (106 / 10) * c by positivity)
-  have h1 := mul_le_mul_of_nonneg_right hcoef hE
-  have h2 := mul_le_mul_of_nonneg_right herr hM
-  nlinarith
 
-theorem trim18_expectation {n s e} (read : ConstantBit n → Bool)
-    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
-    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
-    (hb : cost18 p ≤ 51 / 10000) :
-    expectation read (trim 26 p) history psi accept ≤
-      (1 + (106 / 10) * cost18 p) * expectation read p history psi accept +
-        (112 / 1000) * cost18 p * normSq psi := by
-  induction p generalizing psi with
-  | done => simp [trim, cost18, expectation]
-  | measure w p ih =>
-    have h0 := ih (Fin.lastCases false history) (xResetKraus w false psi) accept hp hb
-    have h1 := ih (Fin.lastCases true history) (xResetKraus w true psi) accept hp hb
-    have hm := normSq_xResetKraus_false_add_true w psi
-    simp only [trim, cost18, expectation]
-    apply (add_le_add h0 h1).trans_eq
-    rw [← hm]; ring
-  | recordGate i v g p ih =>
-    by_cases hg : largePhase 26 g = true
-    · have hc := charge18_nonneg g
-      have ht := cost18_nonneg p
-      have hb' : cost18 p ≤ 51 / 10000 := by
-        simpa only [cost18] using (show charge18 g + cost18 p ≤ 51 / 10000 from hb) |> fun h => by linarith
-      have hi := ih history psi accept hp.2 hb'
-      have hs := dropped_affine18 read p history psi accept hp.2 g hg
-      have hE := expectation_nonneg read p history (applyGate g psi) accept
-      have hM := mass_nonneg psi
-      have hidle := idle_affine (charge18 g) (expectation read p history psi accept) (normSq psi)
-        hc (expectation_nonneg read p history psi accept) hM
-      simp only [trim, hg, if_true, cost18, expectation]
-      by_cases hr : history i = v
-      · simp only [hr, if_true, run_singleton]
-        simpa only [add_comm] using compose_bound18 (cost18 p) (charge18 g) _ _ _ _ ht hc
-          (show cost18 p + charge18 g ≤ 51 / 10000 by simpa only [cost18, add_comm] using hb) hE hM hs hi
-      · simp only [hr, if_false, run_nil, LinearMap.id_coe, id_eq]
-        simpa only [add_comm] using compose_bound18 (cost18 p) (charge18 g) _ _ _ _ ht hc
-          (show cost18 p + charge18 g ≤ 51 / 10000 by simpa only [cost18, add_comm] using hb)
-          (expectation_nonneg read p history psi accept) hM hidle hi
-    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-      have hz := charge18_false g hgf
-      have hb' : cost18 p ≤ 51 / 10000 := by simpa only [cost18, hz, zero_add] using hb
-      have hi := ih history (Quantum.run (if history i = v then [g] else []) psi) accept hp.2 hb'
-      have hn : normSq (Quantum.run (if history i = v then [g] else []) psi) = normSq psi := by
-        apply normSq_run
-        split_ifs
-        · simpa [CircuitWellFormed] using hp.1
-        · simp [CircuitWellFormed]
-      rw [hn] at hi
-      simpa only [trim, hgf, Bool.false_eq_true, if_false, cost18, hz, zero_add, expectation] using hi
-  | gate g p ih =>
-    cases g with
-    | literal g =>
-      by_cases hg : largePhase 26 g = true
-      · have hc := charge18_nonneg g
-        have ht := cost18_nonneg p
-        have hb' : cost18 p ≤ 51 / 10000 := by
-          simpa only [cost18] using (show charge18 g + cost18 p ≤ 51 / 10000 from hb) |> fun h => by linarith
-        have hi := ih history psi accept hp.2 hb'
-        have hs := dropped_affine18 read p history psi accept hp.2 g hg
-        have hE := expectation_nonneg read p history (applyGate g psi) accept
-        have hM := mass_nonneg psi
-        simp only [trim, hg, if_true, cost18, expectation, TemplateGate.instantiate, run_singleton]
-        simpa only [add_comm] using compose_bound18 (cost18 p) (charge18 g) _ _ _ _ ht hc
-          (show cost18 p + charge18 g ≤ 51 / 10000 by simpa only [cost18, add_comm] using hb) hE hM hs hi
-      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-        have hz := charge18_false g hgf
-        have hb' : cost18 p ≤ 51 / 10000 := by simpa only [cost18, hz, zero_add] using hb
-        have hi := ih history (Quantum.run [g] psi) accept hp.2 hb'
-        have hn : normSq (Quantum.run [g] psi) = normSq psi := by
-          apply normSq_run; simpa [CircuitWellFormed] using hp.1
-        rw [hn] at hi
-        simpa only [trim, hgf, Bool.false_eq_true, if_false, cost18, hz, zero_add, expectation,
-          TemplateGate.instantiate] using hi
-    | whenBit r v g =>
-      by_cases hg : largePhase 26 g = true
-      · have hc := charge18_nonneg g
-        have ht := cost18_nonneg p
-        have hb' : cost18 p ≤ 51 / 10000 := by
-          simpa only [cost18] using (show charge18 g + cost18 p ≤ 51 / 10000 from hb) |> fun h => by linarith
-        have hi := ih history psi accept hp.2 hb'
-        have hs := dropped_affine18 read p history psi accept hp.2 g hg
-        have hE := expectation_nonneg read p history (applyGate g psi) accept
-        have hM := mass_nonneg psi
-        have hidle := idle_affine (charge18 g) (expectation read p history psi accept) (normSq psi)
-          hc (expectation_nonneg read p history psi accept) hM
-        simp only [trim, hg, if_true, cost18, expectation, TemplateGate.instantiate]
-        by_cases hr : read r = v
-        · simp only [hr, if_true, run_singleton]
-          simpa only [add_comm] using compose_bound18 (cost18 p) (charge18 g) _ _ _ _ ht hc
-            (show cost18 p + charge18 g ≤ 51 / 10000 by simpa only [cost18, add_comm] using hb) hE hM hs hi
-        · simp only [hr, if_false, run_nil, LinearMap.id_coe, id_eq]
-          simpa only [add_comm] using compose_bound18 (cost18 p) (charge18 g) _ _ _ _ ht hc
-            (show cost18 p + charge18 g ≤ 51 / 10000 by simpa only [cost18, add_comm] using hb)
-            (expectation_nonneg read p history psi accept) hM hidle hi
-      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-        have hz := charge18_false g hgf
-        have hb' : cost18 p ≤ 51 / 10000 := by simpa only [cost18, hz, zero_add] using hb
-        have hi := ih history (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) accept hp.2 hb'
-        have hn : normSq (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) = normSq psi :=
-          normSq_template read (.whenBit r v g) hp.1 psi
-        rw [hn] at hi
-        simpa only [trim, hgf, Bool.false_eq_true, if_false, cost18, hz, zero_add, expectation,
-          TemplateGate.instantiate] using hi
 
 def potential18 (k : Nat) : ℝ := (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ (max 27 k)
 def unit18 : ℝ := (6283186 / 1000000 : ℝ) / 2 ^ 27
@@ -1227,24 +883,6 @@ theorem joint_error18_256_206_tight : account18 256 0 + account18 206 0 ≤ 20 /
   have hu : (408 + 1 / 4 : ℝ) * unit18 ≤ 20 / 1000000 := by norm_num [unit18]
   linarith
 
-theorem cost18_axis_exact [body : Single.WindowBody] [ledger : Single.ProducerResources body]
-    {n} (ws : List (Window n))
-    (hz : ∀ w ∈ ws, ∀ start, cost18 (w.program start) = 0)
-    (start : Nat) (prior : List (Fin start)) :
-    cost18 (axis ws start prior) =
-      account18 ((ws.map (fun w => w.wires.length)).sum) prior.length := by
-  induction ws generalizing start with
-  | nil => simp [axis, cost18, account18]
-  | cons w ws ih =>
-    simp only [axis, cost18_cast, cost18_append, cost18_prepare]
-    rw [hz w (by simp) start, zero_add]
-    have hf := cost18_fourier_exact n .inverse w.wires (start + w.count) (bankPrior w.count prior)
-    have hi := ih (fun v hv s => hz v (List.mem_cons_of_mem w hv) s)
-      (start + w.count + w.wires.length) (nextPrior w.count w.wires.length prior)
-    rw [hf, hi]
-    simp only [bankPrior, nextPrior, List.length_append, List.length_reverse, List.length_ofFn,
-      List.length_map, List.map_cons, List.sum_cons, account18_append]
-    rw [Nat.add_comm w.wires.length prior.length]
 
 def droppedSlots18 : Nat → Nat → Nat
   | 0, _ => 0
@@ -1254,13 +892,6 @@ def metadataDropped18 : List Nat → Nat → Nat
   | [], _ => 0
   | width :: ws, prior => droppedSlots18 width prior + metadataDropped18 ws (prior + width)
 
-theorem removed18_append {n s m e} (p : Straight n s m) (q : Straight n m e) :
-    removed 26 (p.append q) = removed 26 p + removed 26 q := by
-  induction p with
-  | done => simp [Straight.append, removed]
-  | gate g p ih => cases g <;> simp [Straight.append, removed, ih, Nat.add_assoc]
-  | recordGate i v g p ih => simp_all [Straight.append, removed, Nat.add_assoc]
-  | measure w p ih => simp_all [Straight.append, removed]
 
 theorem removed18_cast {n s e f} (p : Straight n s e) (h : e = f) :
     removed 26 (castFinish h p) = removed 26 p := by subst f; rfl
@@ -1288,11 +919,6 @@ theorem removed18_feedback {n s e} (dir : PhaseDir) (w : Wire) (indices : List (
     · simp only [hk, decide_true, Bool.toNat_true]; omega
     · simp only [hk, decide_false, Bool.toNat_false]; omega
 
-theorem removed18_prepare {n s e} (ws : List Wire) (p : Straight n s e) :
-    removed 26 (prepareOuterBank ws p) = removed 26 p := by
-  induction ws with
-  | nil => rfl
-  | cons w ws ih => simpa [prepareOuterBank, removed, largePhase] using ih
 
 theorem removed_fourier18 (n : Nat) (dir : PhaseDir) (ws : List Wire)
     (start : Nat) (prior : List (Fin start)) :
@@ -1302,29 +928,7 @@ theorem removed_fourier18 (n : Nat) (dir : PhaseDir) (ws : List Wire)
   | cons w ws ih =>
     simp [fourierProgram, removed18_cast, removed18_feedback, removed, ih, droppedSlots18]; omega
 
-theorem removed18_framed {n s m k e f} (p : Straight n s m) (q : Straight n m k)
-    (r : Straight n k e) (h : e = f) :
-    removed 26 (Single.framed p q r h) = removed 26 p + removed 26 q + removed 26 r := by
-  simp [Single.framed, removed, removed18_cast, removed18_append, largePhase, Nat.add_assoc]
 
-theorem removed_axis18 [body : Single.WindowBody] [ledger : Single.ProducerResources body] {n}
-    (ws : List (Single.Window n)) (widths : List Nat)
-    (hw : List.Forall₂ (fun w c => w.wires.length = c) ws widths)
-    (start : Nat) (prior : List (Fin start)) :
-    metadataDropped18 widths prior.length ≤ removed 26 (Single.axis ws start prior) := by
-  induction ws generalizing widths start with
-  | nil => cases hw; simp [metadataDropped18, Single.axis, removed]
-  | cons w ws ih =>
-    cases hw with
-    | cons head tail =>
-      rename_i c widths
-      simp only [Single.axis, removed18_cast, removed18_append, removed18_prepare, removed_fourier18,
-        bankPrior_length]
-      have ht := ih widths tail (start + w.count + w.wires.length) (Single.nextPrior w.count w.wires.length prior)
-      rw [Single.nextPrior_length] at ht
-      simp only [metadataDropped18]
-      rw [head] at *
-      omega
 
 theorem dropped_weight18 (g : Gate) (hg : largePhase 26 g = true) :
     ConditionalCatalyst.weightedGate g = 1 ∧ ConditionalCatalyst.weightedLiteral g = 1 := by
@@ -1334,34 +938,6 @@ theorem dropped_weight18 (g : Gate) (hg : largePhase 26 g = true) :
     simp [ConditionalCatalyst.weightedGate, ConditionalCatalyst.weightedLiteral,
       ConditionalCatalyst.phaseTwoGate_P, hk, tCost]
 
-theorem weight4_trim18 {n s e} (p : Straight n s e) :
-    ConditionalCatalyst.weight4 (trim 26 p) + removed 26 p = ConditionalCatalyst.weight4 p := by
-  induction p with
-  | done => rfl
-  | gate g p ih =>
-    cases g with
-    | literal g =>
-      by_cases hg : largePhase 26 g = true
-      · have hw := (dropped_weight18 g hg).2
-        simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight4, hw]; omega
-      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-        simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
-          ConditionalCatalyst.weight4]; omega
-    | whenBit r v g =>
-      by_cases hg : largePhase 26 g = true
-      · have hw := (dropped_weight18 g hg).1
-        simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight4, hw]; omega
-      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-        simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
-          ConditionalCatalyst.weight4]; omega
-  | recordGate i v g p ih =>
-    by_cases hg : largePhase 26 g = true
-    · have hw := (dropped_weight18 g hg).1
-      simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight4, hw]; omega
-    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
-      simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
-        ConditionalCatalyst.weight4]; omega
-  | measure w p ih => exact ih
 
 theorem trim18_t {n s e} (p : Straight n s e) (read : ConstantBit n → Bool) (history : Fin s → Bool) :
     ((trim 26 p).instantiate read history).tCount ≤ (p.instantiate read history).tCount := by
@@ -1377,15 +953,6 @@ theorem trim18_t {n s e} (p : Straight n s e) (read : ConstantBit n → Bool) (h
     simp only [trim, Straight.instantiate, AdaptiveCircuit.tCount]
     exact max_le_max (ih _) (ih _)
 
-theorem trim18_added {n s e} (p : Straight n s e) : added (trim 26 p) = added p := by
-  induction p with
-  | done => rfl
-  | gate g p ih =>
-    cases g with
-    | literal g => cases g <;> simp [trim, largePhase, added, ih] <;> split_ifs <;> simp_all [added]
-    | whenBit r v g => simp only [trim]; split_ifs <;> simpa only [added] using ih
-  | recordGate i v g p ih => simp only [trim]; split_ifs <;> simpa only [added] using ih
-  | measure w p ih => exact ih
 
 theorem trim18_slots {n s e} (p : Straight n s e) : (trim 26 p).gateSlots ≤ p.gateSlots := by
   induction p with
@@ -1437,12 +1004,12 @@ set_option linter.unusedVariables false
 
 /-! ### Part 1: Elementary alternating Taylor bounds on `[0, π/2]` and closed-form 1024-bin sum -/
 
-private theorem sin_le_self_of_nonneg {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x := by
+theorem sin_le_self_of_nonneg {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x := by
   have h1 := Real.abs_sin_sub_sin_le x 0
   rw [Real.sin_zero, sub_zero, sub_zero, abs_of_nonneg hx] at h1
   exact (abs_le.mp h1).2
 
-private theorem cos_ge_one_sub_sq_div_two {x : ℝ} (hx : 0 ≤ x) : 1 - x ^ 2 / 2 ≤ Real.cos x := by
+theorem cos_ge_one_sub_sq_div_two {x : ℝ} (hx : 0 ≤ x) : 1 - x ^ 2 / 2 ≤ Real.cos x := by
   let f : ℝ → ℝ := fun t => Real.cos t - (1 - t ^ 2 / 2)
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt f (t - Real.sin t) t := by
     intro t _
@@ -1459,7 +1026,7 @@ private theorem cos_ge_one_sub_sq_div_two {x : ℝ} (hx : 0 ≤ x) : 1 - x ^ 2 /
   simp only [f, Real.cos_zero, sq, mul_zero, zero_div, sub_zero, sub_self] at h0
   linarith
 
-private theorem sin_ge_sub_cube {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Real.sin x := by
+theorem sin_ge_sub_cube {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Real.sin x := by
   let f : ℝ → ℝ := fun t => Real.sin t - (t - t ^ 3 / 6)
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt f (Real.cos t - (1 - t ^ 2 / 2)) t := by
     intro t _
@@ -1476,7 +1043,7 @@ private theorem sin_ge_sub_cube {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Rea
   simp only [f, Real.sin_zero, zero_pow (by decide : 3 ≠ 0), zero_div, sub_zero, sub_self] at h0
   linarith
 
-private theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) : Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
+theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) : Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
   let f : ℝ → ℝ := fun t => (1 - t ^ 2 / 2 + t ^ 4 / 24) - Real.cos t
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt f (Real.sin t - (t - t ^ 3 / 6)) t := by
     intro t _
@@ -1494,7 +1061,7 @@ private theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) : Real.cos x ≤ 1 - x ^
     zero_div, sub_zero, add_zero, sub_self] at h0
   linarith
 
-private theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
+theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
   let f : ℝ → ℝ := fun t => (t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt f ((1 - t ^ 2 / 2 + t ^ 4 / 24) - Real.cos t) t := by
     intro t _
@@ -1512,7 +1079,7 @@ private theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x - x ^
     zero_div, sub_zero, add_zero, sub_self] at h0
   linarith
 
-private theorem cos_ge_sextic {x : ℝ} (hx : 0 ≤ x) :
+theorem cos_ge_sextic {x : ℝ} (hx : 0 ≤ x) :
     1 - x ^ 2 / 2 + x ^ 4 / 24 - x ^ 6 / 720 ≤ Real.cos x := by
   let f : ℝ → ℝ := fun t => Real.cos t - (1 - t ^ 2 / 2 + t ^ 4 / 24 - t ^ 6 / 720)
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt f ((t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t) t := by
@@ -1532,7 +1099,7 @@ private theorem cos_ge_sextic {x : ℝ} (hx : 0 ≤ x) :
     zero_pow (by decide : 6 ≠ 0), zero_div, sub_zero, add_zero, sub_self] at h0
   linarith
 
-private theorem sin_ge_septic {x : ℝ} (hx : 0 ≤ x) :
+theorem sin_ge_septic {x : ℝ} (hx : 0 ≤ x) :
     x - x ^ 3 / 6 + x ^ 5 / 120 - x ^ 7 / 5040 ≤ Real.sin x := by
   let f : ℝ → ℝ := fun t => Real.sin t - (t - t ^ 3 / 6 + t ^ 5 / 120 - t ^ 7 / 5040)
   have hf : ∀ t ∈ Set.Icc (0 : ℝ) x,
@@ -1553,13 +1120,13 @@ private theorem sin_ge_septic {x : ℝ} (hx : 0 ≤ x) :
     zero_pow (by decide : 7 ≠ 0), zero_div, sub_zero, add_zero, sub_self] at h0
   linarith
 
-private theorem abs_cos_sub_cos_le (a b : ℝ) : |Real.cos a - Real.cos b| ≤ |a - b| := by
+theorem abs_cos_sub_cos_le (a b : ℝ) : |Real.cos a - Real.cos b| ≤ |a - b| := by
   rw [← Real.sin_pi_div_two_sub a, ← Real.sin_pi_div_two_sub b]
   have h := Real.abs_sin_sub_sin_le (Real.pi / 2 - a) (Real.pi / 2 - b)
   have heq : (Real.pi / 2 - a) - (Real.pi / 2 - b) = -(a - b) := by ring
   rwa [heq, abs_neg] at h
 
-private theorem sum_sin_arith_telescope (M : ℕ) (α β : ℝ) :
+theorem sum_sin_arith_telescope (M : ℕ) (α β : ℝ) :
     2 * Real.sin (α / 2) * ∑ u ∈ range M, Real.sin (α * (u : ℝ) + β) =
       Real.cos (β - α / 2) - Real.cos (α * (M : ℝ) + β - α / 2) := by
   rw [Finset.mul_sum]
@@ -1573,7 +1140,7 @@ private theorem sum_sin_arith_telescope (M : ℕ) (α β : ℝ) :
   have htel := Finset.sum_range_sub' (fun u : ℕ => Real.cos (α * (u : ℝ) + β - α / 2)) M
   simpa only [Nat.cast_zero, mul_zero, zero_add] using htel
 
-private theorem sum_sin_1024_le : ∑ u ∈ range 1024, Real.sin (Real.pi * (u : ℝ) / 1024) ≤ 652 := by
+theorem sum_sin_1024_le : ∑ u ∈ range 1024, Real.sin (Real.pi * (u : ℝ) / 1024) ≤ 652 := by
   have htel := sum_sin_arith_telescope 1024 (Real.pi / 1024) 0
   have harg : ∀ u ∈ range 1024, Real.sin (Real.pi / 1024 * (u : ℝ) + 0) = Real.sin (Real.pi * (u : ℝ) / 1024) :=
     fun u _ => by congr 1; ring
@@ -1602,7 +1169,7 @@ private theorem sum_sin_1024_le : ∑ u ∈ range 1024, Real.sin (Real.pi * (u :
       2 * Real.sin a * 652 := by nlinarith
   exact le_of_mul_le_mul_left hprod (by positivity)
 
-private theorem sum_sin_cos_1024_ge (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t < 1 / 2) :
+theorem sum_sin_cos_1024_ge (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t < 1 / 2) :
     (2048 / Real.pi) * Real.cos (Real.pi * t) / (1 - 4 * t ^ 2) - Real.pi / 4096 ≤
       ∑ u ∈ range 1024, Real.sin (Real.pi * (u : ℝ) / 1024) *
         Real.cos (2 * Real.pi * t * ((u : ℝ) / 1024 - 1 / 2)) := by
@@ -1733,7 +1300,7 @@ def reLoQ (t : ℚ) : ℚ :=
     (2 * sqrt2LoQ / piHiQ) * cosLoQ t / (1 - 4 * t ^ 2) -
       (15 / 10) * piHiQ / 4194304 - (15 / 10) * (2 * piHiQ * t) * (652 / 1048576)
 
-private theorem cosLoQ_le_cos (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+theorem cosLoQ_le_cos (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ((cosLoQ t : ℚ) : ℝ) ≤ Real.cos (Real.pi * (t : ℝ)) := by
   have hpi_lo : ((piLoQ : ℚ) : ℝ) ≤ Real.pi := by
     unfold piLoQ; push_cast; linarith [Real.pi_gt_d6]
@@ -1766,7 +1333,7 @@ private theorem cosLoQ_le_cos (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     have htay := sin_ge_septic hy0
     push_cast; rw [← hcos_eq]; exact htay.trans hmono
 
-private theorem cos_le_cosHiQ (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+theorem cos_le_cosHiQ (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     Real.cos (Real.pi * (t : ℝ)) ≤ ((cosHiQ t : ℚ) : ℝ) := by
   have hpi_lo : ((piLoQ : ℚ) : ℝ) ≤ Real.pi := by
     unfold piLoQ; push_cast; linarith [Real.pi_gt_d6]
@@ -1798,7 +1365,7 @@ private theorem cos_le_cosHiQ (t : ℚ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     have htay := sin_le_quintic hy0
     push_cast; rw [← hcos_eq]; exact hmono.trans htay
 
-private theorem cos_add_int_mul_pi_sq (x : ℝ) (k : ℤ) :
+theorem cos_add_int_mul_pi_sq (x : ℝ) (k : ℤ) :
     Real.cos (x + (k : ℝ) * Real.pi) ^ 2 = Real.cos x ^ 2 := by
   rw [Real.cos_add_int_mul_pi, mul_pow]
   have h1 : ((-1 : ℝ) ^ k) ^ 2 = 1 := by
@@ -1808,7 +1375,7 @@ private theorem cos_add_int_mul_pi_sq (x : ℝ) (k : ℤ) :
 
 /-! ### Part 3: Exact `d`-disjoint cosine Fourier average and `497519 / 500000` theorem -/
 
-private theorem sum_cos_int_eval (r : ℕ) (hr : 0 < r) (M : ℤ) :
+theorem sum_cos_int_eval (r : ℕ) (hr : 0 < r) (M : ℤ) :
     ∑ k ∈ range r, Real.cos (2 * Real.pi * (M : ℝ) * (k : ℝ) / r) =
       if (r : ℤ) ∣ M then (r : ℝ) else 0 := by
   have hrR : (0 : ℝ) < r := by exact_mod_cast hr
@@ -1845,7 +1412,7 @@ private theorem sum_cos_int_eval (r : ℕ) (hr : 0 < r) (M : ℤ) :
     rw [Finset.sum_congr rfl hterm]
     exact sum_cos_eq_zero r m hr hm_ndvd
 
-private theorem sum_cos_mul_cos_eq (r : ℕ) (hr : 0 < r) (A B : ℤ) :
+theorem sum_cos_mul_cos_eq (r : ℕ) (hr : 0 < r) (A B : ℤ) :
     ∑ k ∈ range r, Real.cos (2 * Real.pi * (A : ℝ) * (k : ℝ) / r) *
         Real.cos (2 * Real.pi * (B : ℝ) * (k : ℝ) / r) =
       ((if (r : ℤ) ∣ (A + B) then (r : ℝ) else 0) +
@@ -1864,7 +1431,7 @@ private theorem sum_cos_mul_cos_eq (r : ℕ) (hr : 0 < r) (A B : ℤ) :
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, Finset.sum_add_distrib,
     sum_cos_int_eval r hr (A + B), sum_cos_int_eval r hr (A - B)]
 
-private theorem cross13_tight_pointwise (p1 p3 p5 q1 q3 q5 u3L u5L l1L u3R u5R l1R : ℝ)
+theorem cross13_tight_pointwise (p1 p3 p5 q1 q3 q5 u3L u5L l1L u3R u5R l1R : ℝ)
     (hp3_le : p3 ≤ p5) (hp5_le : p5 ≤ 1) (hq3_le : q3 ≤ q5) (hq5_le : q5 ≤ 1)
     (hp3 : 1 - u3L ≤ p3) (hp5 : 1 - u5L ≤ p5) (hp1 : l1L ≤ p1)
     (hq3 : 1 - u3R ≤ q3) (hq5 : 1 - u5R ≤ q5) (hq1 : l1R ≤ q1)
@@ -1915,7 +1482,7 @@ def subOK512 (j : Fin 512) : Bool :=
 theorem all_subOK512 : ∀ j : Fin 512, subOK512 j = true := by
   decide +kernel
 
-private theorem concave_cubic_ge_lin {a0 a1 a2 a3 K clo chi c : ℝ} (ha2 : 0 ≤ a2) (ha23 : 3 * a3 ≤ a2)
+theorem concave_cubic_ge_lin {a0 a1 a2 a3 K clo chi c : ℝ} (ha2 : 0 ≤ a2) (ha23 : 3 * a3 ≤ a2)
     (hclo : 0 ≤ clo) (hchi : chi ≤ 1) (hlo : clo ≤ c) (hhi : c ≤ chi)
     (h1 : K * clo ≤ a0 + a1 * clo - a2 * clo ^ 2 + a3 * clo ^ 3)
     (h2 : K * chi ≤ a0 + a1 * chi - a2 * chi ^ 2 + a3 * chi ^ 3) :
@@ -1944,7 +1511,7 @@ private theorem concave_cubic_ge_lin {a0 a1 a2 a3 K clo chi c : ℝ} (ha2 : 0 �
     have := (mul_nonneg_iff_of_pos_left hd).mp hmain
     linarith
 
-private theorem cubic_mono {b0 b1 b2 b3 x y : ℝ} (hb3 : 0 < b3) (hdisc : b2 ^ 2 ≤ 3 * b1 * b3) (hxy : x ≤ y) :
+theorem cubic_mono {b0 b1 b2 b3 x y : ℝ} (hb3 : 0 < b3) (hdisc : b2 ^ 2 ≤ 3 * b1 * b3) (hxy : x ≤ y) :
     b0 + b1 * x - b2 * x ^ 2 + b3 * x ^ 3 ≤ b0 + b1 * y - b2 * y ^ 2 + b3 * y ^ 3 := by
   have hid : (b0 + b1 * y - b2 * y ^ 2 + b3 * y ^ 3) - (b0 + b1 * x - b2 * x ^ 2 + b3 * x ^ 3) =
       (y - x) * (b1 - b2 * (x + y) + b3 * (x ^ 2 + x * y + y ^ 2)) := by ring
@@ -1958,7 +1525,7 @@ private theorem cubic_mono {b0 b1 b2 b3 x y : ℝ} (hb3 : 0 < b3) (hdisc : b2 ^ 
   have := mul_nonneg (sub_nonneg.mpr hxy) hin
   linarith
 
-private theorem exists_sub512 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+theorem exists_sub512 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ∃ j : Fin 512, (((j.val : ℚ) / 1024 : ℚ) : ℝ) ≤ t ∧ t ≤ ((((j.val + 1 : ℕ) : ℚ) / 1024 : ℚ) : ℝ) := by
   by_cases htop : t = 1 / 2
   · refine ⟨⟨511, by decide⟩, ?_, ?_⟩ <;> (push_cast; linarith)
@@ -1974,7 +1541,7 @@ private theorem exists_sub512 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     · have h2 : 1024 * t < (n : ℝ) + 1 := Nat.lt_floor_add_one (1024 * t)
       push_cast; linarith
 
-private theorem cos_sq_bounds_sub512 (j : Fin 512) {t : ℝ}
+theorem cos_sq_bounds_sub512 (j : Fin 512) {t : ℝ}
     (ht0 : (((j.val : ℚ) / 1024 : ℚ) : ℝ) ≤ t) (ht1 : t ≤ ((((j.val + 1 : ℕ) : ℚ) / 1024 : ℚ) : ℝ)) :
     (((cosLoQ (((j.val + 1 : ℕ) : ℚ) / 1024) ^ 2 : ℚ) : ℝ)) ≤ Real.cos (Real.pi * t) ^ 2 ∧
     Real.cos (Real.pi * t) ^ 2 ≤ (((cosHiQ ((j.val : ℚ) / 1024) ^ 2 : ℚ) : ℝ)) := by
@@ -2011,7 +1578,7 @@ private theorem cos_sq_bounds_sub512 (j : Fin 512) {t : ℝ}
   · rw [Rat.cast_pow]; exact pow_le_pow_left₀ hcl_nn (hlo1.trans hanti1) 2
   · rw [Rat.cast_pow]; exact pow_le_pow_left₀ hcos_nn (hanti0.trans hhi0) 2
 
-private theorem chi_le_one512 (j : Fin 512) :
+theorem chi_le_one512 (j : Fin 512) :
     (((cosHiQ ((j.val : ℚ) / 1024) ^ 2 : ℚ) : ℝ)) ≤ 1 := by
   have hj := all_subOK512 j
   unfold subOK512 at hj
@@ -2029,7 +1596,7 @@ private theorem chi_le_one512 (j : Fin 512) :
   have h2 : 0 ≤ ((cosHiQ t0q : ℚ) : ℝ) := h0.trans (cos_le_cosHiQ t0q ht0q_nn ht0q_le)
   rw [Rat.cast_pow]; nlinarith
 
-private theorem box3_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+theorem box3_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ((508 / 10000 : ℝ) *
       ((∑ k ∈ range 15, 1 / ((2 - t + k) ^ 2 - 1 / 4) ^ 2) +
        (∑ k ∈ range 14, 1 / ((2 + t + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) *
@@ -2071,7 +1638,7 @@ private theorem box3_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     (by rw [Rat.cast_pow]; positivity) (chi_le_one512 j) hcs.1 hcs.2 h1 h2
   exact (mul_le_mul_of_nonneg_right hKle (sq_nonneg _)).trans hq
 
-private theorem box5_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+theorem box5_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ((508 / 10000 : ℝ) *
       ((∑ k ∈ range 14, 1 / ((3 - t + k) ^ 2 - 1 / 4) ^ 2) +
        (∑ k ∈ range 13, 1 / ((3 + t + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) *
@@ -2231,7 +1798,7 @@ theorem sine_neighbor_mass5_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
   · exact Complex.normSq_nonneg _
   · exact le_rfl
 
-private theorem sinePhaseAmplitude_peak_lower_c3 (m : ℕ) (hm : 10 ≤ m) (β : ℝ) (a : ℕ) (z : ℤ)
+theorem sinePhaseAmplitude_peak_lower_c3 (m : ℕ) (hm : 10 ≤ m) (β : ℝ) (a : ℕ) (z : ℤ)
     (hdist : |((2 ^ m : ℕ) : ℝ) * β - ((a : ℝ) + (z : ℝ) * ((2 ^ m : ℕ) : ℝ))| ≤ 1 / 2) :
     let c := Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2
     (496091 / 1000000 : ℝ) + (19278121 / 25000000 : ℝ) * c - (17172697 / 20000000 : ℝ) * c ^ 2 + (5024041 / 12500000 : ℝ) * c ^ 3 ≤
@@ -2585,7 +2152,7 @@ theorem sine_neighbor_mass1_c3 (m : ℕ) (hm : 10 ≤ m) (r : ℕ) (hr : 0 < r) 
     rw [hcast]; exact abs_sub_round _
   exact (sinePhaseAmplitude_peak_lower_c3 m hm ((k.val : ℝ) / r) a.val z hdist).trans hsingle
 
-private theorem sine_pair_success_256_206_aux3 (r d : ℕ) (hr : r.Prime) (hrbig : 1000000 ≤ r)
+theorem sine_pair_success_256_206_aux3 (r d : ℕ) (hr : r.Prime) (hrbig : 1000000 ≤ r)
     (hndvdd : ¬ r ∣ d)
     (hrec_pair : ∀ (k : Fin r), k.val ≠ 0 → ∀ (a : Fin (2 ^ 256)) (b : Fin (2 ^ 206)) (i j : ℤ),
       (i, j) ∈ offsets13 →
@@ -3080,7 +2647,7 @@ theorem lmapDomain_inj_normSq {f : BasisState → BasisState} (hf : Function.Inj
   intro s _
   rw [Finsupp.mapDomain_apply hf]
 
-private theorem windowed_axis_expand26 {n : Nat} {read : ConstantBit n → Bool}
+theorem windowed_axis_expand26 {n : Nat} {read : ConstantBit n → Bool}
     (root : BasisState) (f : WindowModel read) (fBits : List Bool) (rest : List (WindowModel read × List Bool))
     (hrest : ∀ w ∈ rest, PointRule root w.1) (A : Point)
     (hstep : f.step List.nil fBits (ket (pointWrite A root)) =
@@ -3329,44 +2896,12 @@ theorem windowed_idealTwoAxes_event_mass_anyBias {n : Nat} {read : ConstantBit n
       if accept (fourierWordLSB x) (fourierWordLSB y) then
         normSq (windowedPointState Q root (precision (fL :: restL)) (precision (fR :: restR)) x y) else 0)).sum)
 
-theorem windowed_physicalTwoAxes_event_mass_anyBias {n : Nat} {read : ConstantBit n → Bool}
-    (Q : Point) (root : BasisState) (ψ : State)
-    (fL : WindowModel read) (restL : List (WindowModel read))
-    (fR : WindowModel read) (restR : List (WindowModel read))
-    (hfL : WindowedFirstRule root ψ fL)
-    (hfR : WindowedPointRule root fR)
-    (hrest : ∀ w ∈ restL ++ restR, PointRule root w)
-    (hwL : ModelWeights G (fL :: restL)) (hwR : ModelWeights Q (fR :: restR))
-    (hready : Ready ((fL :: restL) ++ (fR :: restR)) ψ)
-    (start : Nat) (history : Fin start → Bool)
-    (J : Instrument) (hJ : ∀ φ, J.bornMass φ = normSq φ) (accept : Nat → Nat → Bool) :
-    (selectedTwoAxes (fL :: restL) (fR :: restR) start history (fun lhs rhs =>
-      if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then J else List.nil)).bornMass ψ =
-      windowedEventMass Q root (precision (fL :: restL)) (precision (fR :: restR)) accept := by
-  rw [selectedTwoAxes_mass (fL :: restL) (fR :: restR) start history _ ψ hready]
-  exact windowed_idealTwoAxes_event_mass_anyBias Q root ψ fL restL fR restR hfL hfR hrest hwL hwR J hJ accept
 
 /-! ### `prependCircuit` and predicate-preservation lemmas -/
 
-def prependCircuit {n s e : Nat} (c : Circuit) (p : Straight n s e) : Straight n s e :=
-  (literalProgram c).append p
 
-theorem prependCircuit_wellFormed {n s e : Nat} (c : Circuit) (p : Straight n s e)
-    (hc : CircuitWellFormed c) (hp : p.WellFormed) : (prependCircuit c p).WellFormed :=
-  straight_append_wellFormed _ _ (literalProgram_wellFormed c hc) hp
 
-theorem literalProgram_slots {n s : Nat} (c : Circuit) :
-    (literalProgram (n := n) (s := s) c).gateSlots = c.length := by
-  induction c with
-  | nil => rfl
-  | cons g gs ih =>
-    change 1 + (literalProgram (n := n) (s := s) gs).gateSlots = gs.length + 1
-    rw [ih]; omega
 
-theorem prependCircuit_slots {n s e : Nat} (c : Circuit) (p : Straight n s e) :
-    (prependCircuit c p).gateSlots = c.length + p.gateSlots := by
-  unfold prependCircuit
-  rw [Straight.gateSlots_append, literalProgram_slots]
 
 theorem literalProgram_straightWires {n s : Nat} (c : Circuit) :
     straightWires (literalProgram (n := n) (s := s) c) ⊆ circuitWires c := by
@@ -3381,70 +2916,11 @@ theorem literalProgram_straightWires {n s : Nat} (c : Circuit) :
     · exact Or.inl hw
     · exact Or.inr (ih hw)
 
-theorem prependCircuit_support {n s e : Nat} (c : Circuit) (p : Straight n s e) (ws : List Wire)
-    (hc : circuitWires c ⊆ ws) (hp : ∀ read history, (p.instantiate read history).wires ⊆ ws)
-    (read : ConstantBit n → Bool) (history : Fin s → Bool) :
-    ((prependCircuit c p).instantiate read history).wires ⊆ ws := by
-  unfold prependCircuit
-  apply outer_append_support _ _ read history ws
-  · exact (straight_instantiate_support _ read history).trans ((literalProgram_straightWires c).trans hc)
-  · intro h; exact hp read h
 
-theorem prependCircuit_weight4 {n s e : Nat} (c : Circuit) (p : Straight n s e) :
-    ConditionalCatalyst.weight4 (prependCircuit c p) =
-      ConditionalCatalyst.weight4 (literalProgram (n := n) (s := s) c) +
-        ConditionalCatalyst.weight4 p :=
-  ConditionalCatalyst.weight4_append _ _
 
-theorem prependCircuit_added {n s e : Nat} (c : Circuit) (p : Straight n s e) :
-    AndGadget.added (prependCircuit c p) =
-      AndGadget.added (literalProgram (n := n) (s := s) c) + AndGadget.added p :=
-  AndGadget.added_append _ _
 
-theorem prependCircuit_cost18 {n s e : Nat} (c : Circuit) (p : Straight n s e) :
-    Trim18.cost18 (prependCircuit c p) =
-      Trim18.cost18 (literalProgram (n := n) (s := s) c) + Trim18.cost18 p :=
-  Trim18.cost18_append _ _
 
-theorem branchCoherent_on_supported {U : State →ₗ[ℂ] State} {V : BasisState → Prop}
-    {b : InstrumentBranch} {α : ℂ} (hb : BranchCoherentOn U V b α)
-    (ψ : State) (hψ : SupportedOn V ψ) : b.kraus ψ = α • U ψ := by
-  induction ψ using Finsupp.induction with
-  | zero => simp
-  | single_add s c f hsf hc ih =>
-    have hs : V s := hψ s (by
-      simp [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.notMem_support_iff.mp hsf, hc])
-    have hf : SupportedOn V f := fun t ht => hψ t (by
-      have hts : t ≠ s := fun h => hsf (h ▸ Finsupp.mem_support_iff.mpr ht)
-      rw [Finsupp.add_apply, Finsupp.single_eq_of_ne hts, zero_add]
-      exact ht)
-    have hket : Finsupp.single s c = c • ket s := by ext u; simp [ket]
-    rw [map_add, map_add, smul_add, ih hf, hket, map_smul, map_smul, hb s hs, smul_comm]
 
-theorem prependCircuit_coherent {n s e : Nat} (c : Circuit) (p : Straight n s e)
-    (read : ConstantBit n → Bool) (history : Fin s → Bool)
-    (U : State →ₗ[ℂ] State) (V W : BasisState → Prop)
-    (hp : CoherentlyImplementsOn (p.instantiate read history) U V)
-    (hVW : ∀ x, W x → SupportedOn V (Quantum.run c (ket x))) :
-    CoherentlyImplementsOn ((prependCircuit c p).instantiate read history) (U.comp (Quantum.run c)) W := by
-  unfold prependCircuit CoherentlyImplementsOn
-  have hlit : ((literalProgram (n := n) (s := s) c).instantiate read history).run =
-      [{ history := List.nil, kraus := Quantum.run c }] := by
-    rw [ChallengeMigration.literalProgram_run]
-    change ([{ history := List.nil, kraus := LinearMap.id.comp (Quantum.run c) }] : Instrument) = _
-    simp
-  rw [Single.append_run_history, hlit]
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.map_map, Function.comp_def]
-  have hhist : Single.historyAfter s history List.nil = history := by
-    funext i; simp [Single.historyAfter, List.ofFn_getElem]
-  rw [hhist]
-  obtain ⟨coeffs, hfa, hsum⟩ := hp
-  refine ⟨coeffs, ?_, hsum⟩
-  rw [List.forall₂_map_left_iff]
-  refine hfa.imp (fun b α hb => ?_)
-  intro x hx
-  change b.kraus (Quantum.run c (ket x)) = α • U (Quantum.run c (ket x))
-  exact branchCoherent_on_supported hb (Quantum.run c (ket x)) (hVW x hx)
 
 theorem gate_preserves_pred (g : Gate) (V : BasisState → Prop)
     (hV : ∀ s w b, w ∈ gateWires g → V s → V (s[w ↦ b]))
@@ -3480,17 +2956,6 @@ theorem circuit_preserves_pred (c : Circuit) (V : BasisState → Prop)
       exact ih (fun u w b hw hu => hV u w b (by simp [circuitWires] at hw ⊢; exact Or.inr hw) hu) t ht
     · exact gate_preserves_pred g V (fun u w b hw hu => hV u w b (by simp [circuitWires, hw]) hu) s hs
 
-theorem relabelBasis_phaseWordState (e : Wire ≃ Wire) (ws : List Wire) (bs : List Bool) (s : BasisState) :
-    relabelBasis e (phaseWordState ws bs s) = phaseWordState (ws.map e) bs (relabelBasis e s) := by
-  induction ws generalizing bs s with
-  | nil => cases bs <;> rfl
-  | cons w ws ih =>
-    cases bs with
-    | nil => rfl
-    | cons b bs =>
-      simp only [phaseWordState, List.map_cons, ih, relabelBasis_upd]
 
 end
 end ShorECDLP.Entrant.Schedule26Bridge
-
-end

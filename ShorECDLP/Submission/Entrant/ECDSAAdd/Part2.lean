@@ -15,18 +15,9 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-/-- Exact canonical inverse replay on the concrete borrowed shared ports. -/
-def balancedInverseSharedCanonicalReplay (w : Nat → Wire) (b effG effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter) : Program :=
-  balancedInverseTranscriptCanonicalReplay (balancedSharedPorts w effG)
-    (balancedSharedBoundary w effG hn) b effS ls
 
 
 
-/-- The full 512-record backward multiplication, using original physical controls. -/
-def balancedInverseSharedCanonicalTapeReplay (w : Nat → Wire) (b effG effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) : Program :=
-  balancedInverseSharedCanonicalReplay w b effG effS hn (mixedTranscriptTape w)
 
 
 
@@ -39,18 +30,9 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-/-- Exact canonical forward replay on the concrete borrowed shared ports. -/
-def balancedSharedCanonicalReplay (w : Nat → Wire) (b effG effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter) : Program :=
-  balancedTranscriptCanonicalReplay (balancedSharedPorts w effG)
-    (balancedSharedBoundary w effG hn) b effS ls
 
 
 
-/-- The full 512-record forward division, using original physical controls. -/
-def balancedSharedCanonicalTapeReplay (w : Nat → Wire) (b effG effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) : Program :=
-  balancedSharedCanonicalReplay w b effG effS hn (mixedTranscriptTape w)
 
 
 
@@ -62,14 +44,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- Production emission is independent of proof arguments. The concrete
-layout certificate is supplied only when proving its semantics/resources. -/
-def balancedSharedReplayProgram (w : Nat → Wire) (b effG effS : Wire) : Program :=
-  BalancedConvert.center (balancedSharedTargetConvert w)++
-  BalancedConvert.center (balancedSharedSourceConvert w)++
-  balancedTranscriptReplay (balancedSharedPorts w effG) b effS (mixedTranscriptTape w)++
-  BalancedConvert.canonical (balancedSharedTargetConvert w)++
-  BalancedConvert.canonical (balancedSharedSourceConvert w)
 
 
 
@@ -143,15 +117,7 @@ set_option maxRecDepth 8192
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-theorem balancedSharedDivision_z (w : Nat → Wire) :
-    (skywalkSharedField w).z=wireBlock w 2056 256++[w 2312] := rfl
 
-theorem balancedSharedDivision_a (w : Nat → Wire) :
-    (skywalkSharedField w).a=wireBlock w 770 256++[w 1026] := by
-  have h := wireBlock_append w 770 256 1
-  have one : wireBlock w 1026 1=[w 1026] := by simp [wireBlock,List.range']
-  change wireBlock w 770 257=wireBlock w 770 256++[w 1026]
-  simpa only [Nat.reduceAdd,one] using h.symm
 
 private theorem index_outside (w : Nat → Wire) (hn : (skywalkSharedWires w).Nodup)
     (i offset count : Nat) (hi : i < 2314) (hb : offset + count ≤ 2314)
@@ -179,14 +145,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 8192
 namespace ECDSAAdd.Arithmetic
 
-/-- Production emission is independent of proof arguments. The concrete
-layout certificate is supplied only when proving its semantics/resources. -/
-def balancedInverseSharedReplayProgram (w : Nat → Wire) (b effG effS : Wire) : Program :=
-  BalancedConvert.center (balancedSharedTargetConvert w)++
-  BalancedConvert.center (balancedSharedSourceConvert w)++
-  balancedInverseTranscriptReplay (balancedSharedPorts w effG) b effS (mixedTranscriptTape w)++
-  BalancedConvert.canonical (balancedSharedTargetConvert w)++
-  BalancedConvert.canonical (balancedSharedSourceConvert w)
 
 
 
@@ -486,10 +444,6 @@ set_option maxRecDepth 8192
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-def balancedInverseSharedFieldMultiplication (w : Nat → Wire) (b effG effS : Wire) : Program :=
-  copyRegister none (skywalkSharedField w).z (skywalkSharedField w).a ++
-  balancedInverseSharedReplayProgram w b effG effS ++
-  halfInPlace (borrowedSkywalkUnary w) p
 
 
 
@@ -782,12 +736,6 @@ theorem cuccaroAdd_counts (a b : List Wire) (cin : Wire) (hlen : a.length=b.leng
           simp [cuccaroAdd,cuccaroMaj,cuccaroUma,toffoliCount,measurementCount,h]
           omega
 
-theorem cuccaroSub_counts (a b : List Wire) (cin : Wire) (hlen : a.length=b.length) :
-    toffoliCount (cuccaroSub a b cin)=2*(b.length-1) ∧
-      measurementCount (cuccaroSub a b cin)=0 := by
-  have h := cuccaroAdd_counts a b cin hlen
-  simp [cuccaroSub,toffoliCount_append,measurementCount_append,
-    (notRegister_counts b).1,(notRegister_counts b).2,h.1,h.2]
 
 
 
@@ -860,11 +808,7 @@ structure Widths (L : CuccaroModLayout) (n : Nat) : Prop where
   low : L.low.length=n
   work : L.work.length=n
 
-theorem z_length (L : CuccaroModLayout) (n : Nat) (hw : L.Widths n) :
-    L.z.length=n+1 := by simp [z,hw.low]
 
-theorem scratch_length (L : CuccaroModLayout) (n : Nat) (hw : L.Widths n) :
-    L.scratch.length=n+1 := by simp [scratch,hw.work]
 
 end CuccaroModLayout
 
@@ -901,42 +845,7 @@ def cuccaroModSub (L : CuccaroModLayout) (p : Nat) : Program :=
   xorConstant L.scratch p ++
   cuccaroSub L.a L.z L.cin
 
-theorem cuccaroModAdd_counts (L : CuccaroModLayout) (n p : Nat)
-    (hw : L.Widths n) :
-    toffoliCount (cuccaroModAdd L p)=10*n-2 ∧
-      measurementCount (cuccaroModAdd L p)=0 := by
-  have hz := L.z_length n hw
-  have hs := L.scratch_length n hw
-  have a1 := cuccaroAdd_counts L.a L.z L.cin (hw.a.trans hz.symm)
-  have s1 := cuccaroSub_counts L.scratch L.z L.cin (hs.trans hz.symm)
-  have a2 := cuccaroAdd_counts L.work L.low L.cin (hw.work.trans hw.low.symm)
-  have s2 := cuccaroSub_counts L.a L.scratch L.cin (hw.a.trans hs.symm)
-  have a3 := cuccaroAdd_counts L.a L.scratch L.cin (hw.a.trans hs.symm)
-  have cp := copyRegister_counts none L.low L.work (hw.low.trans hw.work.symm)
-  simp [cuccaroModAdd,toffoliCount_append,measurementCount_append,toffoliCount,measurementCount,
-    a1.1,a1.2,s1.1,s1.2,a2.1,a2.2,s2.1,s2.2,a3.1,a3.2,cp.1,cp.2,
-    (xorConstant_counts L.scratch p).1,(xorConstant_counts L.scratch p).2,
-    (maskedConstant_counts L.high L.work p).1,
-    (maskedConstant_counts L.high L.work p).2,hw.low]
-  omega
 
-theorem cuccaroModSub_counts (L : CuccaroModLayout) (n p : Nat)
-    (hw : L.Widths n) :
-    toffoliCount (cuccaroModSub L p)=12*n-2 ∧
-      measurementCount (cuccaroModSub L p)=0 := by
-  have hz := L.z_length n hw
-  have hs := L.scratch_length n hw
-  have s1 := cuccaroSub_counts L.a L.z L.cin (hw.a.trans hz.symm)
-  have a1 := cuccaroAdd_counts L.work L.low L.cin (hw.work.trans hw.low.symm)
-  have a2 := cuccaroAdd_counts L.a L.z L.cin (hw.a.trans hz.symm)
-  have s2 := cuccaroSub_counts L.scratch L.z L.cin (hs.trans hz.symm)
-  have a3 := cuccaroAdd_counts L.scratch L.z L.cin (hs.trans hz.symm)
-  simp [cuccaroModSub,toffoliCount_append,measurementCount_append,toffoliCount,measurementCount,
-    s1.1,s1.2,a1.1,a1.2,a2.1,a2.2,s2.1,s2.2,a3.1,a3.2,
-    (xorConstant_counts L.scratch p).1,(xorConstant_counts L.scratch p).2,
-    (maskedConstant_counts L.high L.work p).1,
-    (maskedConstant_counts L.high L.work p).2,hw.low]
-  omega
 
 end ECDSAAdd.Arithmetic
 end
@@ -1016,11 +925,7 @@ structure Widths (L : CuccaroNormalizeLayout) (n : Nat) : Prop where
   src : L.src.length=n
   work : L.work.length=n
 
-theorem a_length (L : CuccaroNormalizeLayout) (n : Nat) (hw : L.Widths n) :
-    L.a.length=n+1 := by simp [a,hw.src]
 
-theorem scratch_length (L : CuccaroNormalizeLayout) (n : Nat) (hw : L.Widths n) :
-    L.scratch.length=n+1 := by simp [scratch,hw.work]
 
 end CuccaroNormalizeLayout
 
@@ -1040,29 +945,6 @@ def cuccaroNormalize (L : CuccaroNormalizeLayout) (c : Nat) : Program :=
 def cuccaroNormalizeClear (L : CuccaroNormalizeLayout) (c : Nat) : Program :=
   (cuccaroNormalize L c).reverse
 
-theorem cuccaroNormalize_counts (L : CuccaroNormalizeLayout) (n c : Nat)
-    (hw : L.Widths n) :
-    (toffoliCount (cuccaroNormalize L c)=4*n-2 ∧
-      measurementCount (cuccaroNormalize L c)=0) ∧
-    (toffoliCount (cuccaroNormalizeClear L c)=4*n-2 ∧
-      measurementCount (cuccaroNormalizeClear L c)=0) := by
-  have ha := L.a_length n hw
-  have hs := L.scratch_length n hw
-  have add := cuccaroAdd_counts L.scratch L.a L.cin (hs.trans ha.symm)
-  have sub := cuccaroSub_counts L.work L.src L.cin (hw.work.trans hw.src.symm)
-  have fwd : toffoliCount (cuccaroNormalize L c)=4*n-2 ∧
-      measurementCount (cuccaroNormalize L c)=0 := by
-    simp [cuccaroNormalize,toffoliCount_append,measurementCount_append,
-      toffoliCount,measurementCount,add.1,add.2,sub.1,sub.2,
-      (xorConstant_counts L.scratch c).1,(xorConstant_counts L.scratch c).2,
-      (xorConstant_counts L.work c).1,(xorConstant_counts L.work c).2,
-      (maskedConstant_counts L.high L.work c).1,
-      (maskedConstant_counts L.high L.work c).2,ha,hw.src]
-    omega
-  constructor
-  · exact fwd
-  · rw [cuccaroNormalizeClear,toffoliCount_reverse,measurementCount_reverse]
-    exact fwd
 
 end ECDSAAdd.Arithmetic
 end
@@ -1146,15 +1028,6 @@ namespace ECDSAAdd.Arithmetic
 
 
 
-/-- 按实际三角行列出的支持；第二个目标位不在任何行中。 -/
-def triangularSquareWires : List Wire → List Wire → List Wire → List Wire → List Wire → Wire → List Wire
-  | [], _, _, _, _, _ => []
-  | c::xs, a::_b::dst, pad, mask, carry, cin =>
-    triangularSquareWires xs dst pad mask carry cin ++
-      (if xs=[] then [] else
-        c::cin::((xs++pad.take xs.length)++mask.take (2*xs.length)++dst++
-          carry.take (2*xs.length-1))) ++ [c,a]
-  | _, _, _, _, _, _ => []
 
 
 
@@ -1277,15 +1150,6 @@ namespace ECDSAAdd.Arithmetic
 
 namespace KaratsubaSquareLayout
 
-theorem sum_counts (L : KaratsubaSquareLayout) (h : L.Valid) :
-    (toffoliCount L.prepareSum=128 ∧ measurementCount L.prepareSum=128) ∧
-    (toffoliCount L.clearSum=128 ∧ measurementCount L.clearSum=128) := by
-  have cp := copyRegister_counts none L.low (L.sum.take 128) (by simp [h.low_length,h.sum_length])
-  have ap := addInPlace_counts (L.high++L.pad.take 1) L.sum (L.carry.take 128) L.cin
-    (by simp [h.high_length,h.pad_length,h.sum_length]) (by simp [h.carry_length,h.sum_length])
-  have sp := subInPlace_counts (L.high++L.pad.take 1) L.sum (L.carry.take 128) L.cin
-    (by simp [h.high_length,h.pad_length,h.sum_length]) (by simp [h.carry_length,h.sum_length])
-  simp [prepareSum,clearSum,cp.1,cp.2,ap.1,ap.2,sp.1,sp.2,h.sum_length]
 
 
 
@@ -1398,10 +1262,6 @@ def signedDiagSub (xs dst mask carry : List Wire) (cin : Wire) : Program :=
     (subInPlace (signedDiagSource xs mask) dst (carry.take (dst.length-1)) cin ++
       signedDiagUnload xs mask cin)
 
-def signedDiagAdd (xs dst mask carry : List Wire) (cin : Wire) : Program :=
-  signedDiagLoad xs mask cin ++
-    (addInPlace (signedDiagSource xs mask) dst (carry.take (dst.length-1)) cin ++
-      signedDiagUnload xs mask cin)
 
 /-- Exact square producer with signed rows and a single exact diagonal
 correction.  The one-bit case is its direct Clifford square. -/
@@ -1412,13 +1272,6 @@ def signedTriangularSquare (xs dst pad mask carry : List Wire) (cin : Wire) : Pr
   | _::_, _ => signedSquareRows xs dst pad carry ++
       (signedSquareTop xs dst ++ signedDiagSub xs dst mask carry cin)
 
-/-- Independent exact cleanup of `signedTriangularSquare`. -/
-def signedTriangularSquareClear (xs dst pad mask carry : List Wire) (cin : Wire) : Program :=
-  match xs, dst with
-  | [], _ => []
-  | [x], z::_ => [.CX x z]
-  | _::_, _ => signedDiagAdd xs dst mask carry cin ++
-      (signedSquareTop xs dst ++ signedSquareRowsClear xs dst pad carry)
 
 end ECDSAAdd.Arithmetic
 end
@@ -1515,20 +1368,6 @@ theorem signedSquareRows_counts (xs dst pad carry : List Wire)
           simp [signedSquareRowsCount]
           omega
 
-theorem signedSquareRowsCount_closed (n : Nat) :
-    2*signedSquareRowsCount n=n*(n-1) := by
-  cases n with
-  | zero => simp [signedSquareRowsCount]
-  | succ n =>
-    induction n with
-    | zero => simp [signedSquareRowsCount]
-    | succ n ih =>
-      simp only [signedSquareRowsCount] at ih ⊢
-      have h1 : n+1-1=n := by omega
-      have h2 : n+1+1-1=n+1 := by omega
-      rw [h1] at ih
-      rw [h2]
-      nlinarith
 
 @[simp] theorem signedSquareTop_toffoliCount (xs dst : List Wire) :
     toffoliCount (signedSquareTop xs dst)=0 := by
@@ -2652,8 +2491,6 @@ theorem xorWhenFalse_wires_subset (c : Wire) (ys : List Wire) :
 
 
 
-def signedDiagHigh (xs : List Wire) (base : BasisState) : Nat :=
-  2^(xs.length-1)-1-regValue xs base%2^(xs.length-1)
 
 
 
@@ -2810,14 +2647,6 @@ private def normalizedRecords : Program → List Bool → List Bool
   | .measureX _ _ _ :: p, b::bs => b::normalizedRecords p bs
   | _::p, m => normalizedRecords p m
 
-private theorem run_append_normalized (p q : Program) (m₁ m₂ : List Bool) (s : State) :
-    run (p++q) (normalizedRecords p m₁++m₂) s=run q m₂ (run p m₁ s) := by
-  induction p generalizing m₁ s with
-  | nil => rfl
-  | cons i p ih =>
-    cases i <;> simp only [normalizedRecords,List.cons_append,run]
-    all_goals try exact ih m₁ _
-    cases m₁ <;> simp [normalizedRecords,ih]
 
 
 
@@ -2837,8 +2666,6 @@ def cuccaroSignedSquareRow (c : Wire) (xs dst pad _carry : List Wire) : Program 
     cuccaroAdd (xs ++ pad.take 1) dst c ++
     xorWhenFalse c dst
 
-def cuccaroSignedSquareRowClear (c : Wire) (xs dst pad carry : List Wire) : Program :=
-  (cuccaroSignedSquareRow c xs dst pad carry).reverse
 
 /-- Low-to-high signed rows, with no retained per-bit carries. -/
 def cuccaroSignedSquareRows : List Wire → List Wire → List Wire → List Wire → Program
@@ -2849,13 +2676,6 @@ def cuccaroSignedSquareRows : List Wire → List Wire → List Wire → List Wir
         ((dst.drop 1).take ((d::tail).length+1)) pad carry ++
       cuccaroSignedSquareRows (d::tail) (dst.drop 2) pad carry
 
-def cuccaroSignedSquareRowsClear : List Wire → List Wire → List Wire → List Wire → Program
-  | [], _, _, _ => []
-  | _::[], _, _, _ => []
-  | c::d::tail, dst, pad, carry =>
-      cuccaroSignedSquareRowsClear (d::tail) (dst.drop 2) pad carry ++
-      cuccaroSignedSquareRowClear c (d::tail)
-        ((dst.drop 1).take ((d::tail).length+1)) pad carry
 
 /-- Exact affine diagonal correction without a carry bank. -/
 def cuccaroSignedDiagSub (xs dst mask _carry : List Wire) (cin : Wire) : Program :=
@@ -3108,131 +2928,11 @@ namespace ECDSAAdd.Arithmetic
 
 
 
-theorem cuccaroSignedSquareRow_counts (c : Wire) (xs dst pad carry : List Wire)
-    (hd : dst.length=xs.length+1) (hp : 1≤pad.length) :
-    toffoliCount (cuccaroSignedSquareRow c xs dst pad carry)=2*xs.length ∧
-      measurementCount (cuccaroSignedSquareRow c xs dst pad carry)=0 := by
-  have hs : (xs++pad.take 1).length=dst.length := by simp [hd,hp]
-  have h := cuccaroAdd_counts (xs++pad.take 1) dst c hs
-  simp [cuccaroSignedSquareRow,toffoliCount_append,measurementCount_append,h.1,h.2]
-  omega
 
-theorem cuccaroSignedSquareRows_counts (xs dst pad carry : List Wire)
-    (hd : dst.length=2*xs.length) (hp : xs.length≤1 ∨ 1≤pad.length) :
-    (toffoliCount (cuccaroSignedSquareRows xs dst pad carry)=
-        2*signedSquareRowsCount xs.length ∧
-      measurementCount (cuccaroSignedSquareRows xs dst pad carry)=0) ∧
-    (toffoliCount (cuccaroSignedSquareRowsClear xs dst pad carry)=
-        2*signedSquareRowsCount xs.length ∧
-      measurementCount (cuccaroSignedSquareRowsClear xs dst pad carry)=0) := by
-  induction xs generalizing dst with
-  | nil => simp [cuccaroSignedSquareRows,cuccaroSignedSquareRowsClear,
-      signedSquareRowsCount,toffoliCount,measurementCount]
-  | cons c xs ih =>
-    cases xs with
-    | nil => simp [cuccaroSignedSquareRows,cuccaroSignedSquareRowsClear,
-        signedSquareRowsCount,toffoliCount,measurementCount]
-    | cons d tail =>
-      simp only [List.length_cons] at hd hp
-      have hrow : ((dst.drop 1).take ((d::tail).length+1)).length=(d::tail).length+1 := by
-        apply List.length_take_of_le
-        simp
-        omega
-      have hnext : (dst.drop 2).length=2*(d::tail).length := by simp; omega
-      have hpad : 1≤pad.length := by rcases hp with hp|hp <;> omega
-      have hr := cuccaroSignedSquareRow_counts c (d::tail)
-        ((dst.drop 1).take ((d::tail).length+1)) pad carry hrow hpad
-      have hi := ih (dst.drop 2) hnext (Or.inr hpad)
-      have hrcT := toffoliCount_reverse (cuccaroSignedSquareRow c (d::tail)
-        ((dst.drop 1).take ((d::tail).length+1)) pad carry)
-      have hrcM := measurementCount_reverse (cuccaroSignedSquareRow c (d::tail)
-        ((dst.drop 1).take ((d::tail).length+1)) pad carry)
-      constructor
-      · constructor
-        · rw [cuccaroSignedSquareRows,toffoliCount_append,hr.1,hi.1.1]
-          simp [signedSquareRowsCount]
-          omega
-        · rw [cuccaroSignedSquareRows,measurementCount_append,hr.2,hi.1.2]
-      · constructor
-        · rw [cuccaroSignedSquareRowsClear,toffoliCount_append,hi.2.1,
-            cuccaroSignedSquareRowClear,hrcT,hr.1]
-          simp [signedSquareRowsCount]
-          omega
-        · rw [cuccaroSignedSquareRowsClear,measurementCount_append,hi.2.2,
-            cuccaroSignedSquareRowClear,hrcM,hr.2]
 
-theorem cuccaroSignedDiagSub_counts (xs dst mask carry : List Wire) (cin : Wire)
-    (hd : dst.length=2*xs.length) (hm : xs.length≤mask.length) :
-    toffoliCount (cuccaroSignedDiagSub xs dst mask carry cin)=2*(dst.length-1) ∧
-      measurementCount (cuccaroSignedDiagSub xs dst mask carry cin)=0 := by
-  have htake : (xs.take (xs.length-1)).length=(mask.take (xs.length-1)).length := by
-    simp [List.length_take]
-    omega
-  have hsrc : (signedDiagSource xs mask).length=dst.length := by
-    simp [signedDiagSource,List.length_take,Nat.min_eq_left hm]
-    omega
-  have hcopy := copyRegister_counts none (xs.take (xs.length-1))
-    (mask.take (xs.length-1)) htake
-  have ha := cuccaroSub_counts (signedDiagSource xs mask) dst cin hsrc
-  simp [cuccaroSignedDiagSub,signedDiagLoad,signedDiagUnload,
-    toffoliCount_append,measurementCount_append,hcopy.1,hcopy.2,ha.1,ha.2]
 
-theorem cuccaroSignedTriangularSquare_counts (xs dst pad mask carry : List Wire)
-    (cin : Wire) (hx : 2≤xs.length) (hd : dst.length=2*xs.length)
-    (hp : 1≤pad.length) (hm : xs.length≤mask.length) :
-    (toffoliCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=
-        2*signedSquareRowsCount xs.length+2*(dst.length-1) ∧
-      measurementCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=0) ∧
-    (toffoliCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=
-        2*signedSquareRowsCount xs.length+2*(dst.length-1) ∧
-      measurementCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=0) := by
-  have hr := cuccaroSignedSquareRows_counts xs dst pad carry hd (Or.inr hp)
-  have hg := cuccaroSignedDiagSub_counts xs dst mask carry cin hd hm
-  have hfT := toffoliCount_reverse (cuccaroSignedTriangularSquare xs dst pad mask carry cin)
-  have hfM := measurementCount_reverse (cuccaroSignedTriangularSquare xs dst pad mask carry cin)
-  cases xs with
-  | nil => simp at hx
-  | cons x tail =>
-    cases tail with
-    | nil => simp at hx
-    | cons y ys =>
-      have forward : toffoliCount
-          (cuccaroSignedTriangularSquare (x::y::ys) dst pad mask carry cin)=
-            2*signedSquareRowsCount (x::y::ys).length+2*(dst.length-1) ∧
-          measurementCount
-            (cuccaroSignedTriangularSquare (x::y::ys) dst pad mask carry cin)=0 := by
-        simp [cuccaroSignedTriangularSquare,toffoliCount_append,measurementCount_append,
-          hr.1.1,hr.1.2,hg.1,hg.2]
-      constructor
-      · exact forward
-      · rw [cuccaroSignedTriangularSquareClear,hfT,hfM]
-        exact forward
 
-theorem cuccaroSignedTriangularSquare_counts_128 (xs dst pad mask carry : List Wire)
-    (cin : Wire) (hx : xs.length=128) (hd : dst.length=256)
-    (hp : 1≤pad.length) (hm : 128≤mask.length) :
-    (toffoliCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=16766 ∧
-      measurementCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=0) ∧
-    (toffoliCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=16766 ∧
-      measurementCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=0) := by
-  have h := cuccaroSignedTriangularSquare_counts xs dst pad mask carry cin
-    (by omega) (by omega) hp (by omega)
-  have hc := signedSquareRowsCount_closed 128
-  simp only [hx,hd] at h
-  omega
 
-theorem cuccaroSignedTriangularSquare_counts_129 (xs dst pad mask carry : List Wire)
-    (cin : Wire) (hx : xs.length=129) (hd : dst.length=258)
-    (hp : 1≤pad.length) (hm : 129≤mask.length) :
-    (toffoliCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=17026 ∧
-      measurementCount (cuccaroSignedTriangularSquare xs dst pad mask carry cin)=0) ∧
-    (toffoliCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=17026 ∧
-      measurementCount (cuccaroSignedTriangularSquareClear xs dst pad mask carry cin)=0) := by
-  have h := cuccaroSignedTriangularSquare_counts xs dst pad mask carry cin
-    (by omega) (by omega) hp (by omega)
-  have hc := signedSquareRowsCount_closed 129
-  simp only [hx,hd] at h
-  omega
 
 
 end ECDSAAdd.Arithmetic
@@ -3399,12 +3099,7 @@ structure Widths (L : CuccaroNormalizedModLayout) (n : Nat) : Prop where
   out : L.out.length=n
   work : L.work.length=n
 
-theorem normalize_widths (L : CuccaroNormalizedModLayout) (n : Nat) (hw : L.Widths n) :
-    L.normalize.Widths n := ⟨hw.src,hw.work⟩
 
-theorem modular_widths (L : CuccaroNormalizedModLayout) (n : Nat) (hw : L.Widths n) :
-    L.modular.Widths n := by
-  constructor <;> simp [modular,hw.src,hw.out,hw.work]
 
 end CuccaroNormalizedModLayout
 
@@ -3416,25 +3111,7 @@ def cuccaroNormalizedModSub (L : CuccaroNormalizedModLayout) (c p : Nat) : Progr
   cuccaroNormalize L.normalize c++cuccaroModSub L.modular p++
     cuccaroNormalizeClear L.normalize c
 
-theorem cuccaroNormalizedModAdd_counts (L : CuccaroNormalizedModLayout)
-    (n c p : Nat) (hw : L.Widths n) :
-    toffoliCount (cuccaroNormalizedModAdd L c p)=18*n-6 ∧
-      measurementCount (cuccaroNormalizedModAdd L c p)=0 := by
-  have hn := cuccaroNormalize_counts L.normalize n c (L.normalize_widths n hw)
-  have hm := cuccaroModAdd_counts L.modular n p (L.modular_widths n hw)
-  simp [cuccaroNormalizedModAdd,toffoliCount_append,measurementCount_append,
-    hn.1.1,hn.1.2,hn.2.1,hn.2.2,hm.1,hm.2]
-  omega
 
-theorem cuccaroNormalizedModSub_counts (L : CuccaroNormalizedModLayout)
-    (n c p : Nat) (hw : L.Widths n) :
-    toffoliCount (cuccaroNormalizedModSub L c p)=20*n-6 ∧
-      measurementCount (cuccaroNormalizedModSub L c p)=0 := by
-  have hn := cuccaroNormalize_counts L.normalize n c (L.normalize_widths n hw)
-  have hm := cuccaroModSub_counts L.modular n p (L.modular_widths n hw)
-  simp [cuccaroNormalizedModSub,toffoliCount_append,measurementCount_append,
-    hn.1.1,hn.1.2,hn.2.1,hn.2.2,hm.1,hm.2]
-  omega
 
 end ECDSAAdd.Arithmetic
 end
@@ -3486,13 +3163,7 @@ def squareFoldClear (src dst pad carry : List Wire) (cin : Wire) : List Nat → 
   | j::js => squareFoldClear src dst pad carry cin js ++
       subInPlace (shiftedSource src pad j dst.length) dst (carry.take (dst.length-1)) cin
 
-def squareFoldWeight (js : List Nat) : Nat := (js.map (fun j => 2^j)).sum
 
-theorem shiftedSource_length (src pad : List Wire) (j width : Nat)
-    (hj : j+src.length≤width) (hp : width-src.length≤pad.length) :
-    (shiftedSource src pad j width).length=width := by
-  simp only [shiftedSource,List.length_append,List.length_take,List.length_drop]
-  omega
 
 
 
@@ -3522,16 +3193,6 @@ def p : Nat := B-c
 
 
 
-/-- 一个字内的值只需试减一次 p。 -/
-theorem normalize (w : Nat) (hw : w<B) :
-    w-(if p≤w then p else 0)=w%p := by
-  have hp : 0<p := by norm_num [p,B,c]
-  have hB : B<2*p := by norm_num [p,B,c]
-  split_ifs with h
-  · have hr : w-p<p := by omega
-    rw [Nat.mod_eq_sub_mod h,Nat.mod_eq_of_lt hr]
-  · simp only [Nat.sub_zero]
-    exact (Nat.mod_eq_of_lt (by omega)).symm
 
 
 end ECDSAAdd.Arithmetic.SquareReduction
@@ -3612,25 +3273,7 @@ theorem high_length (L : CuccaroStreamedSquareLayout) (hw : L.Widths) :
 theorem sum_length (L : CuccaroStreamedSquareLayout) (hw : L.Widths) :
     L.sum.length=129 := by simp [sum,L.high_length hw]
 
-/-- Exact producer prices before fold fusion.  The destination is cleaned by
-the inverse before the next producer is materialized. -/
-theorem square128_counts (L : CuccaroStreamedSquareLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=128) :
-    (toffoliCount (L.square128 src)=16766 ∧ measurementCount (L.square128 src)=0) ∧
-    (toffoliCount (L.square128Clear src)=16766 ∧
-      measurementCount (L.square128Clear src)=0) := by
-  simpa [square128,square128Clear] using
-    cuccaroSignedTriangularSquare_counts_128 src (L.product.take 256) L.pad
-      (L.work.take 128) [] L.cin hs (by simp [hw.product])
-      (by simp [hw.pad]) (by simp [hw.work])
 
-theorem square129_counts (L : CuccaroStreamedSquareLayout) (hw : L.Widths) :
-    (toffoliCount L.square129=17026 ∧ measurementCount L.square129=0) ∧
-    (toffoliCount L.square129Clear=17026 ∧ measurementCount L.square129Clear=0) := by
-  simpa [square129,square129Clear] using
-    cuccaroSignedTriangularSquare_counts_129 L.sum L.product L.pad
-      (L.work.take 129) [] L.cin (L.sum_length hw) hw.product
-      (by simp [hw.pad]) (by simp [hw.work])
 
 theorem sum_counts (L : CuccaroStreamedSquareLayout) (hw : L.Widths) :
     (toffoliCount L.prepareSum=256 ∧ measurementCount L.prepareSum=0) ∧
@@ -3745,119 +3388,16 @@ def program (L : CuccaroStreamedSquareWideLayout) : Program :=
 theorem foldPad_length (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
     L.foldPad.length=254 := by simp [foldPad,hw.core.pad,hw.overflowPad]
 
-theorem source_widths (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=256) : (L.source src).Widths 256 :=
-  ⟨hs,hw.core.out,hw.core.work⟩
-
-theorem shifted_length (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (j : Nat) (hs0 : 2≤src.length) (hs : src.length+j≤256) :
-    (L.shifted src j).length=256 := by
-  apply shiftedSource_length
-  · omega
-  · rw [L.foldPad_length hw]
-    omega
-
-theorem rotateFull_length (src : List Wire) (j : Nat)
-    (hs : src.length=256) (hj : j≤256) : (rotateFull src j).length=256 := by
-  simp [rotateFull,hs]
 
 
-private theorem addSource_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=256) :
-    toffoliCount (L.addSource src)=4602 ∧ measurementCount (L.addSource src)=0 := by
-  simpa [addSource] using cuccaroNormalizedModAdd_counts (L.source src) 256
-    SquareReduction.c SquareReduction.p (L.source_widths hw src hs)
 
-private theorem subSource_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=256) :
-    toffoliCount (L.subSource src)=5114 ∧ measurementCount (L.subSource src)=0 := by
-  simpa [subSource] using cuccaroNormalizedModSub_counts (L.source src) 256
-    SquareReduction.c SquareReduction.p (L.source_widths hw src hs)
 
-theorem cMinusOne_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (high : List Wire) (hlo : 2≤high.length) (hhi : high.length+32≤256) :
-    (toffoliCount (L.addCMinusOne high)=18920 ∧
-      measurementCount (L.addCMinusOne high)=0) ∧
-    (toffoliCount (L.subCMinusOne high)=19944 ∧
-      measurementCount (L.subCMinusOne high)=0) := by
-  have s4 := L.shifted_length hw high 4 hlo (by omega)
-  have s6 := L.shifted_length hw high 6 hlo (by omega)
-  have s10 := L.shifted_length hw high 10 hlo (by omega)
-  have s32 := L.shifted_length hw high 32 hlo hhi
-  have a4 := L.addSource_counts hw _ s4
-  have a6 := L.addSource_counts hw _ s6
-  have a10 := L.addSource_counts hw _ s10
-  have a32 := L.addSource_counts hw _ s32
-  have s4c := L.subSource_counts hw _ s4
-  have s6c := L.subSource_counts hw _ s6
-  have s10c := L.subSource_counts hw _ s10
-  have s32c := L.subSource_counts hw _ s32
-  simp [addCMinusOne,subCMinusOne,toffoliCount_append,measurementCount_append,
-    a4.1,a4.2,a6.1,a6.2,a10.1,a10.2,a32.1,a32.2,
-    s4c.1,s4c.2,s6c.1,s6c.2,s10c.1,s10c.2,s32c.1,s32c.2]
 
-theorem rotate128_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
-    (toffoliCount (L.addRotate128 false)=23522 ∧
-      measurementCount (L.addRotate128 false)=0) ∧
-    (toffoliCount (L.subRotate128 false)=25058 ∧
-      measurementCount (L.subRotate128 false)=0) ∧
-    (toffoliCount (L.subRotate128 true)=30172 ∧
-      measurementCount (L.subRotate128 true)=0) := by
-  have hr : L.rotated128.length=256 := by simp [rotated128,hw.core.product]
-  have hh : (L.core.product.drop 128).length=130 := by simp [hw.core.product]
-  have ho : (L.core.product.drop 256).length=2 := by simp [hw.core.product]
-  have hs : (L.shifted (L.core.product.drop 256) 128).length=256 :=
-    L.shifted_length hw _ _ (by omega) (by omega)
-  have ra := L.addSource_counts hw _ hr
-  have rs := L.subSource_counts hw _ hr
-  have cs := L.cMinusOne_counts hw (L.core.product.drop 128) (by omega) (by omega)
-  have os := L.subSource_counts hw _ hs
-  simp [addRotate128,subRotate128,toffoliCount_append,measurementCount_append,
-    ra.1,ra.2,rs.1,rs.2,cs.1.1,cs.1.2,cs.2.1,cs.2.2,os.1,os.2]
 
-theorem shiftFull_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=256) (j : Nat) (hj0 : 2≤j) (hj : j≤224) :
-    (toffoliCount (L.addShiftFull src j)=23522 ∧
-      measurementCount (L.addShiftFull src j)=0) ∧
-    (toffoliCount (L.subShiftFull src j)=25058 ∧
-      measurementCount (L.subShiftFull src j)=0) := by
-  have jn : j≠0 := by omega
-  have hr := rotateFull_length src j hs (by omega)
-  have hh : (src.drop (256-j)).length=j := by simp [hs]; omega
-  have cm := L.cMinusOne_counts hw (src.drop (256-j)) (by omega) (by omega)
-  have ra := L.addSource_counts hw _ hr
-  have rs := L.subSource_counts hw _ hr
-  simp [addShiftFull,subShiftFull,jn,toffoliCount_append,measurementCount_append,
-    ra.1,ra.2,rs.1,rs.2,cm.1.1,cm.1.2,cm.2.1,cm.2.2]
 
-theorem subTimesC_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
-    (src : List Wire) (hs : src.length=256) :
-    toffoliCount (L.subTimesC src)=103810 ∧ measurementCount (L.subTimesC src)=0 := by
-  have d := L.subSource_counts hw src hs
-  have f4 := (L.shiftFull_counts hw src hs 4 (by omega) (by omega)).2
-  have f6 := (L.shiftFull_counts hw src hs 6 (by omega) (by omega)).1
-  have f10 := (L.shiftFull_counts hw src hs 10 (by omega) (by omega)).2
-  have f32 := (L.shiftFull_counts hw src hs 32 (by omega) (by omega)).2
-  have z : L.subShiftFull src 0=L.subSource src := by simp [subShiftFull]
-  simp [subTimesC,z,d.1,d.2,
-    toffoliCount_append,measurementCount_append,
-    f4.1,f4.2,f6.1,f6.2,f10.1,f10.2,f32.1,f32.2]
 
-theorem program_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
-    toffoliCount L.program=287768 ∧ measurementCount L.program=0 := by
-  have lo := L.core.square128_counts hw.core L.core.low (L.core.low_length hw.core)
-  have hi := L.core.square128_counts hw.core L.core.high (L.core.high_length hw.core)
-  have su := L.core.square129_counts hw.core
-  have sm := L.core.sum_counts hw.core
-  have p256 : (L.core.product.take 256).length=256 := by simp [hw.core.product]
-  have ds := L.subSource_counts hw _ p256
-  have rot := L.rotate128_counts hw
-  have fc := L.subTimesC_counts hw _ p256
-  simp [program,branchA,branchB,branchC,toffoliCount_append,measurementCount_append,
-    lo.1.1,lo.1.2,lo.2.1,lo.2.2,hi.1.1,hi.1.2,hi.2.1,hi.2.2,
-    su.1.1,su.1.2,su.2.1,su.2.2,sm.1.1,sm.1.2,sm.2.1,sm.2.2,
-    ds.1,ds.2,rot.1.1,rot.1.2,rot.2.1.1,rot.2.1.2,rot.2.2.1,rot.2.2.2,
-    fc.1,fc.2]
+
+
 
 end CuccaroStreamedSquareWideLayout
 
@@ -5497,10 +5037,6 @@ theorem balancedInverseTranscriptReplay_support (L : BalancedCircuit.Layout) (b 
         List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at h ⊢
       tauto
 
-/-- Endpoint converter support is counted only at the two replay boundaries. -/
-def balancedInverseTranscriptCanonicalSupport (L : BalancedCircuit.Layout)
-    (D : BalancedTranscriptBoundary L) (b effS : Wire) (ls : List MixedTranscriptLetter) :
-    List Wire := balancedInverseTranscriptSupport L b effS ls ++ D.target.wires ++ D.source.wires
 
 end ECDSAAdd.Arithmetic
 end
@@ -5511,12 +5047,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-/-- Exact Stage 2 field division: the original doubling and XOR clear
-surround the concrete balanced replay emission. -/
-def balancedSharedFieldDivision (w : Nat → Wire) (b effG effS : Wire) : Program :=
-  dblInPlace (borrowedSkywalkUnary w) p ++
-  balancedSharedReplayProgram w b effG effS ++
-  copyRegister none (skywalkSharedField w).z (skywalkSharedField w).a
 
 
 
@@ -5710,14 +5240,7 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- 将受控来源临时复制进 y；算术与测量顺序不依赖控制值。 -/
-def maskedAdd (L : AdderLayout) (src : List Wire) (c : Wire) : Program :=
-  copyRegister (some c) src L.y ++ add L ++ sub L.swapCounter ++
-  copyRegister (some c) src L.y
 
-def maskedSub (L : AdderLayout) (src : List Wire) (c : Wire) : Program :=
-  copyRegister (some c) src L.y ++ sub L ++ add L.swapCounter ++
-  copyRegister (some c) src L.y
 
 theorem AdderLayout.interface_perm (L : AdderLayout) :
     (((L.x ++ L.y) ++ L.out) ++ (L.cin::L.carry)).Perm L.wires := by
@@ -5738,28 +5261,8 @@ theorem AdderLayout.reg_subset (L : AdderLayout) :
 
 
 
-private def MaskedValues (L : AdderLayout) (src : List Wire) (c : Wire)
-    (X : Nat) (C : Bool) (A B O : Nat) (st : BasisState) : Prop :=
-  regValue src st = X ∧ st c = C ∧ regValue L.x st = A ∧ regValue L.y st = B ∧
-  st L.cin = false ∧ regValue L.out st = O ∧ regValue L.carry st = 0
 
 
-private theorem inside (L : AdderLayout) (src : List Wire) (c : Wire)
-    (hnd : (c::(src++L.wires)).Nodup) (X : Nat) (C : Bool)
-    (A B O A' B' O' : Nat) (p : Program) (hw : wires p ⊆ L.wires.toFinset)
-    (hp : (Triple (fun st => (((Holds.holds st L.x A ∧ Holds.holds st L.y B) ∧ Holds.holds st L.cin false) ∧ Holds.holds st L.out O) ∧ Holds.holds st L.carry 0) p
-      (fun st => (((Holds.holds st L.x A' ∧ Holds.holds st L.y B') ∧ Holds.holds st L.cin false) ∧ Holds.holds st L.out O') ∧ Holds.holds st L.carry 0))) :
-    Triple (MaskedValues L src c X C A B O) p (MaskedValues L src c X C A' B' O') := by
-  intro s m hv
-  obtain ⟨hc, hr⟩ := List.nodup_cons.mp hnd
-  have hs := (List.nodup_append'.mp hr).2.2
-  obtain ⟨hphase, h⟩ := hp s m ⟨⟨⟨⟨hv.2.2.1, hv.2.2.2.1⟩, hv.2.2.2.2.1⟩,
-    hv.2.2.2.2.2.1⟩, hv.2.2.2.2.2.2⟩
-  have keep (w : Wire) (hn : w ∉ L.wires) : (run p m s).basis w = s.basis w :=
-    run_preserves_outside p m s w (fun h => hn (List.mem_toFinset.mp (hw h)))
-  exact ⟨hphase, (regValue_congr _ _ _ (fun w hm => keep w (List.disjoint_left.mp hs hm))).trans hv.1,
-    (keep c (fun hm => hc (List.mem_append_right _ hm))).trans hv.2.1,
-    h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
 
 
@@ -6186,20 +5689,6 @@ theorem literalSkywalkSeed_spec (L : LiteralSkywalkSeedLayout) (w p x : Nat)
   rw [hw.a,Nat.add_comm x p,Nat.mod_eq_of_lt hb.2.2.2] at a
   exact c.seq a
 
-/-- Exact independently measured unseed removes the literal then the copied B. -/
-theorem literalSkywalkUnseed_spec (L : LiteralSkywalkSeedLayout) (w p x : Nat)
-    (hw : L.Widths w) (hn : L.Valid) (hw2 : 2≤w)
-    (hp : p<2^(w-2)) (hx : x<2^(w-2)) :
-    Triple (LiteralSkywalkSeedValues L (p+x) x) (literalSkywalkUnseed L p)
-      (LiteralSkywalkSeedValues L 0 x) := by
-  have hb := literalSkywalkSeed_small_bounds w p x hw2 hp hx
-  have a := literalSkywalkSeed_add_stage L hn (hw.carry.trans hw.a.symm)
-    (p+x) x (2^L.a.length-p)
-  rw [hw.a,show (p+x)+(2^w-p)=x+2^w by omega,Nat.add_mod_right,
-    Nat.mod_eq_of_lt hb.2.1] at a
-  have c := literalSkywalkSeed_copy_stage L hn (hw.b.trans hw.a.symm) x x
-  simp only [Nat.xor_self] at c
-  simpa only [literalSkywalkUnseed,hw.a] using a.seq c
 
 end ECDSAAdd.Arithmetic
 end
@@ -6211,9 +5700,6 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000
 namespace ECDSAAdd.Arithmetic
 
-/-- The bank-free seed has the same positive Stein encoding. -/
-def literalSkywalkSeedRead (L : LiteralSkywalkSeedLayout) (s : BasisState) : SkywalkRails.State :=
-  ⟨signedRegValue L.a s,signedRegValue L.b s,s L.orientation⟩
 
 
 
@@ -6239,27 +5725,6 @@ theorem literalSkywalkSeed_preserves_outsideA (L : LiteralSkywalkSeedLayout) (w 
     tauto
   exact (literalSkywalkSeed_frame L w p hw s m q hu).1
 
-/-- The independently emitted unseed has the same complete outsider frame. -/
-theorem literalSkywalkUnseed_preserves_outsideA (L : LiteralSkywalkSeedLayout) (w p x : Nat)
-    (hw : L.Widths w) (hn : L.Valid) (hw2 : 2≤w)
-    (hp : p<2^(w-2)) (hx : x<2^(w-2)) (s : State) (m : List Bool)
-    (hin : LiteralSkywalkSeedValues L (p+x) x s.basis) (q : Wire) (hqa : q∉L.a) :
-    (run (literalSkywalkUnseed L p) m s).basis q=s.basis q := by
-  obtain ⟨_,hout⟩ := literalSkywalkUnseed_spec L w p x hw hn hw2 hp hx s m hin
-  by_cases he : q=L.one
-  · subst q
-    exact hout.one.trans hin.one.symm
-  by_cases he : q=L.cin
-  · subst q
-    exact hout.cin.trans hin.cin.symm
-  by_cases hqb : q∈L.b
-  · exact (regValue_eq_iff _ _ _).mp (hout.b.trans hin.b.symm) q hqb
-  by_cases hqc : q∈L.carry
-  · exact (regValue_eq_iff _ _ _).mp (hout.carry.trans hin.carry.symm) q hqc
-  have hu : q∉L.usedWires := by
-    simp only [LiteralSkywalkSeedLayout.usedWires,List.mem_cons,List.mem_append]
-    tauto
-  exact (literalSkywalkSeed_frame L w p hw s m q hu).2
 
 end ECDSAAdd.Arithmetic
 end
@@ -6427,17 +5892,6 @@ theorem tapeSupport (w : Nat → Wire) (W : Finset Wire)
   exact ⟨hW (List.mem_toFinset.mpr (index_mem w i (Or.inl (by omega)))),
     hW (List.mem_toFinset.mpr (index_mem w (1028+i) (Or.inl (by omega))))⟩
 
-/-- Actual centered replay and endpoint converters need no omitted virtual bank. -/
-theorem replayPrograms (w : Nat → Wire) (b effG effS : Wire) (W : Finset Wire)
-    (hW : (compactSharedSites w).toFinset⊆W) (hb : b∈W) (hg : effG∈W) (hs : effS∈W) :
-    wires (balancedSharedReplayProgram w b effG effS)⊆W ∧
-    wires (balancedInverseSharedReplayProgram w b effG effS)⊆W := by
-  have hc := converters w W hW
-  have hr := replay w b effG effS (mixedTranscriptTape w) W hW hb hg hs (tapeSupport w W hW)
-  simp only [balancedSharedReplayProgram,balancedInverseSharedReplayProgram,
-    wires_append,Finset.union_subset_iff]
-  exact ⟨⟨⟨⟨⟨hc.1.1,hc.1.2⟩,hr.1⟩,hc.2.1⟩,hc.2.2⟩,
-    ⟨⟨⟨⟨hc.1.1,hc.1.2⟩,hr.2⟩,hc.2.1⟩,hc.2.2⟩⟩
 
 /-- Full 257-bit copy used by the production field endpoint wrappers. -/
 theorem copy (w : Nat → Wire) (W : Finset Wire)
@@ -6801,20 +6255,7 @@ theorem adder_fields (L : RoundDataLayout) (f : RoundField) :
 /-- 算术目标只能是四份数据之一，不能与临时寄存器重叠。 -/
 def DataField (f : RoundField) : Prop := f=.u ∨ f=.v ∨ f=.r ∨ f=.s
 
-theorem adder_count (L : RoundDataLayout) (f : RoundField) (hf : DataField f) (w : Wire) :
-    (L.adder f).wires.count w ≤ L.wires.count w := by
-  rcases L with ⟨bs,cin⟩
-  induction bs with
-  | nil => simp [adder, AdderLayout.wires, wires, addWires]
-  | cons b bs ih =>
-    rcases hf with rfl | rfl | rfl | rfl <;>
-      simp [adder, AdderLayout.wires, wires, addWires, RoundBit.wires, RoundBit.get, List.count_cons] at ih ⊢ <;> omega
 
-theorem adder_nodup (L : RoundDataLayout) (hnd : L.wires.Nodup) (f : RoundField) (hf : DataField f) :
-    (L.adder f).wires.Nodup := by
-  apply List.nodup_iff_count.mpr
-  intro w
-  exact (L.adder_count f hf w).trans (List.nodup_iff_count.mp hnd w)
 
 set_option maxHeartbeats 4000000 in
 theorem source_adder_count (L : RoundDataLayout) (f g : RoundField)
@@ -7038,54 +6479,7 @@ theorem inplace (L : RoundDataLayout) (c : Wire) (hnd : (c::L.wires).Nodup)
   exact ⟨hp,RoundValues.update L hh.2 v f _ s.basis _ hv.1 he hf',
     fun w hw => (he w (fun hm => hw (L.reg_mem f hm))).trans (hv.2 w hw)⟩
 
-theorem copy (L : RoundDataLayout) (hnd : L.wires.Nodup) (v : RoundField → Nat)
-    (base : BasisState) (f g : RoundField) (hne : f≠g) :
-    Triple (RoundFrame L v base) (copyRegister none (L.reg f) (L.reg g))
-      (RoundFrame L (Function.update v g (v g ^^^ v f)) base) := by
-  have hn : (L.reg f++L.reg g).Nodup := List.nodup_append'.mpr
-    ⟨L.reg_nodup hnd f,L.reg_nodup hnd g,L.reg_disjoint hnd f g hne⟩
-  have hlen : (L.reg f).length=(L.reg g).length := by rw [L.reg_length,L.reg_length]
-  apply lift_one L hnd v base g _ _
-  · intro s m hv
-    obtain ⟨hp,_,ho⟩ := copyRegister_correct none (L.reg f) (L.reg g) hlen hn (by simp) s m
-    exact ⟨hp,by simpa only [copyValue,hv.1.1 f,hv.1.1 g] using ho⟩
-  · intro s m
-    exact (copyRegister_correct none (L.reg f) (L.reg g) hlen hn (by simp) s m).2.1
 
-theorem subtract (L : RoundDataLayout) (hnd : L.wires.Nodup) (v : RoundField → Nat)
-    (base : BasisState) (f : RoundField) (hf : RoundDataLayout.DataField f) (hcarry : v .carry=0) :
-    Triple (RoundFrame L v base) (sub (L.adder f))
-      (RoundFrame L (Function.update v .out (v .out ^^^ ((v f+2^L.width-v .y)%2^L.width))) base) := by
-  let A := L.adder f
-  obtain ⟨ax,ay,ao,ac,ai,aw⟩ := L.adder_fields f
-  change A.x=L.reg f at ax
-  change A.y=L.reg .y at ay
-  change A.out=L.reg .out at ao
-  change A.carry=L.reg .carry at ac
-  change A.cin=L.cin at ai
-  change A.width=L.width at aw
-  have hn := L.adder_nodup hnd f hf
-  have hp : Triple (RoundFrame L v base) (sub A)
-      (fun st => regValue (L.reg .out) st=v .out ^^^ ((v f+2^L.width-v .y)%2^L.width)) := by
-    intro s m hv
-    have hs := sub_spec A hn (v f) (v .y) (v .out)
-    simp only [ax,ay,ao,ac,ai,aw] at hs
-    obtain ⟨hp,h⟩ := hs s m ⟨⟨⟨⟨hv.1.1 f,hv.1.1 .y⟩,hv.1.2⟩,hv.1.1 .out⟩,
-      (hv.1.1 .carry).trans hcarry⟩
-    exact ⟨hp,h.1.2⟩
-  intro s m hv
-  obtain ⟨hphase,hout⟩ := hp s m hv
-  have hc : s.basis A.cin=false := by simpa only [ai] using hv.1.2
-  have hz : ∀ b∈A.bits, s.basis b.carry=false := by
-    intro b hb
-    have hh : regValue A.carry s.basis=0 := by simpa only [ac] using (hv.1.1 .carry).trans hcarry
-    exact (regValue_zero _ _).mp hh b.carry (List.mem_map.mpr ⟨b,hb,rfl⟩)
-  have he : ∀ w, w∉L.reg .out → (run (sub A) m s).basis w=s.basis w := by
-    have hh := (rippleSubtractor_xor_correct A.bits A.cin hn s m hc hz).2.1
-    simpa only [← ao] using hh
-  refine ⟨hphase,RoundValues.update L hnd v .out _ s.basis _ hv.1 he hout,?_⟩
-  intro w hw
-  exact (he w (fun h => hw (L.reg_mem .out h))).trans (hv.2 w hw)
 
 end RoundFrame
 end ECDSAAdd.Arithmetic
@@ -7553,13 +6947,7 @@ def counter (L : HalvingLayout) : AdderLayout := ⟨L.counterLow ++ [L.counterHi
 def carry (L : HalvingLayout) : List Wire := L.chain ++ [L.top]
 def wires (L : HalvingLayout) : List Wire :=
   L.active :: L.flag :: L.cin :: (L.data ++ L.constant ++ L.carry ++ L.counter.wires)
-/-- 轮与轮之间为零的全部工作线。 -/
-def work (L : HalvingLayout) : List Wire :=
-  L.active :: L.flag :: L.cin :: (L.constant ++ L.carry ++ L.counter.y ++ L.counter.out ++
-    L.counter.carry ++ [L.compareCin])
 
-theorem carry_length (L : HalvingLayout) : L.carry.length = L.chain.length + 1 := by
-  simp [carry]
 
 end HalvingLayout
 
@@ -7593,19 +6981,6 @@ def halveStep (L : HalvingLayout) (q i : Nat) : Program :=
   -- k 未变，再算同一个 [i<k]，将 active 清零。
   counterActiveXor L.counter L.active i
 
-/-- 一轮受控原地模加倍，以独立前向门列恢复减半前的数据。 -/
-def doubleStep (L : HalvingLayout) (q i : Nat) : Program :=
-  -- 装入本轮使能；比较加 CX 得到 flag = active ∧ [data ≥ (q+1)/2]。
-  counterActiveXor L.counter L.active i ++
-  compareLtConst (some L.active) L.data L.constant L.carry L.cin L.flag ((q+1)/2) ++
-  [.CX L.active L.flag] ++
-  -- 左移加倍；flag 记录是否需要减 q，使结果回到 [0,q)。
-  shiftLeft L.active L.data ++
-  maskedSubConst L.flag L.constant L.data L.chain L.cin q ++
-  -- q 为奇数，约减后结果的奇偶恰好等于约减标志，故可清 flag。
-  [.CCX L.active L.data.head! L.flag] ++
-  -- 同一计数比较清 active；本轮借用工作线全部恢复为零。
-  counterActiveXor L.counter L.active i
 
 /-- 轮内各步之间的状态：data 值、flag、active、计数输入 k；其余工作线为零。 -/
 structure HalvingValues (L : HalvingLayout) (K X : Nat) (F A : Bool) (st : BasisState) : Prop where
@@ -7627,18 +7002,8 @@ structure Widths (L : HalvingLayout) : Prop where
   counter : L.counter.width = 10
 
 
-/-- 由全局互异条件推出各子程序需要的互异条件与不重叠事实。 -/
-theorem counter_nodup (L : HalvingLayout) (hnd : L.wires.Nodup) : (L.active :: L.counter.wires).Nodup := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  apply List.nodup_iff_count.mpr; intro w; have := hcnt w
-  simp only [wires, carry, List.count_cons, List.count_append] at this ⊢; omega
 
 
-theorem compare_nodup (L : HalvingLayout) (hnd : L.wires.Nodup) :
-    (L.active :: L.flag :: L.cin :: (L.data ++ L.constant ++ L.carry)).Nodup := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  apply List.nodup_iff_count.mpr; intro w; have := hcnt w
-  simp only [wires, carry, List.count_cons, List.count_append] at this ⊢; omega
 
 
 end HalvingLayout
@@ -7649,26 +7014,7 @@ namespace HalvingLayout
 
 
 
-/-- 计数器线路与轮内其他线路不重叠。 -/
-theorem counter_outside (L : HalvingLayout) (hnd : L.wires.Nodup) (w : Wire) (hw : w ∈ L.counter.wires) :
-    w ∉ (L.active :: L.flag :: L.cin :: (L.data ++ L.constant ++ L.carry)).toFinset := by
-  intro hm
-  have h1 := List.nodup_iff_count.mp hnd w
-  have h2 := List.count_pos_iff.mpr hw
-  have h3 := List.count_pos_iff.mpr (List.mem_toFinset.mp hm)
-  simp only [wires, List.count_cons, List.count_append] at h1 h3; omega
 
-theorem carry_zero (L : HalvingLayout) (st : BasisState) :
-    regValue L.carry st = 0 ↔ regValue L.chain st = 0 ∧ st L.top = false := by
-  rw [carry, regValue_append]
-  simp only [regValue, List.foldr_cons, List.foldr_nil, mul_zero, add_zero]
-  have hp := Nat.two_pow_pos L.chain.length
-  constructor
-  · intro h
-    cases hb : st L.top
-    · simpa [hb] using h
-    · simp [hb] at h
-  · rintro ⟨h1, h2⟩; simp [h1, h2]
 
 end HalvingLayout
 
@@ -7679,51 +7025,9 @@ end HalvingLayout
 
 
 
-/-- 第 6 步（减半）/ 第 2 步（加倍）：flag ^= active ∧ [data < Kc]，比较器工作区回零。 -/
-theorem step_compare (L : HalvingLayout) (hnd : L.wires.Nodup) (hw : L.Widths)
-    (Kc K X : Nat) (F A : Bool) (hKc : Kc < 2^L.constant.length) :
-    Triple (HalvingValues L K X F A)
-      (compareLtConst (some L.active) L.data L.constant L.carry L.cin L.flag Kc)
-      (HalvingValues L K X (F ^^ (A && decide (X < Kc))) A) := by
-  intro s m h
-  have hcl : L.carry.length = L.constant.length := by
-    rw [L.carry_length, hw.chain, hw.constant]
-  have hcarry : regValue L.carry s.basis = 0 := (L.carry_zero s.basis).mpr ⟨h.chain, h.top⟩
-  obtain ⟨hp, hv⟩ := maskedCompareLtConst_spec L.active L.data L.constant L.carry L.cin L.flag
-    (L.compare_nodup hnd) hw.constant.symm hcl Kc hKc A X F s m
-    ⟨⟨⟨⟨⟨h.active, h.data⟩, h.constant⟩, hcarry⟩, h.cin⟩, h.flag⟩
-  simp only [Holds.holds] at hv
-  have hout (w : Wire) (hm : w ∉ (L.active :: L.flag :: L.cin :: (L.data ++ L.constant ++ L.carry)).toFinset) :
-      (run (compareLtConst (some L.active) L.data L.constant L.carry L.cin L.flag Kc) m s).basis w =
-        s.basis w := by
-    apply run_preserves_outside
-    rw [(compareLt_wires (some L.active) L.data L.constant L.carry L.cin L.flag hw.constant.symm hcl).2 Kc]
-    simpa only [Option.toList_some, List.singleton_append] using hm
-  obtain ⟨hchain, htop⟩ := (L.carry_zero _).mp hv.1.1.2
-  refine ⟨hp, ⟨hv.1.1.1.1.2, hv.2, hv.1.1.1.1.1, hv.1.2, hv.1.1.1.2, hchain, htop,
-    HalvingCounter.congr _ _ _ _ h.counter (fun w hw' => hout w (L.counter_outside hnd w hw'))⟩⟩
 
 
 
-/-- 轮边界的内部断言恰好是数据、计数寄存器的值及全部工作线清零。 -/
-theorem HalvingValues.iff (L : HalvingLayout) (K X : Nat) (s : BasisState) :
-    HalvingValues L K X false false s ↔
-      ((regValue L.data s=X ∧ regValue L.counter.x s=K) ∧ regValue L.work s=0) := by
-  have hw : regValue L.work s=0 ↔
-      s L.active=false ∧ s L.flag=false ∧ s L.cin=false ∧
-      regValue L.constant s=0 ∧ regValue L.chain s=0 ∧ s L.top=false ∧
-      regValue L.counter.y s=0 ∧ regValue L.counter.out s=0 ∧
-      regValue L.counter.carry s=0 ∧ s L.compareCin=false := by
-    simp only [HalvingLayout.work,HalvingLayout.carry,regValue_zero,List.mem_cons,List.mem_append,
-      List.not_mem_nil,or_false,or_imp,forall_and,forall_eq]
-    tauto
-  rw [hw]
-  constructor
-  · intro h
-    exact ⟨⟨h.data,h.counter.1⟩,h.active,h.flag,h.cin,h.constant,h.chain,h.top,
-      h.counter.2.1,h.counter.2.2.2.1,h.counter.2.2.2.2,h.counter.2.2.1⟩
-  · rintro ⟨⟨hd,hk⟩,ha,hf,hc,hconst,hchain,ht,hy,ho,hcarry,hcin⟩
-    exact ⟨hd,hf,ha,hc,hconst,hchain,ht,⟨hk,hy,hcin,ho,hcarry⟩⟩
 
 
 
@@ -7735,9 +7039,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic.ExternalMod
 
-def Values (L : ModLayout) (src dst : List Wire) (X O : Nat)
-    (v : ModField → Nat) (st : BasisState) : Prop :=
-  regValue src st = X ∧ regValue dst st = O ∧ ModValues L v st
 
 
 
@@ -7764,16 +7065,8 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open ExternalMod
 
-/-- 载入一组外部输入，复制模运算结果后以同一 XOR 程序清理。 -/
-def unaryModXor (L : ModLayout) (f : ModField) (operation : Program) (src dst : List Wire) : Program :=
-  copyRegister none src (L.reg f) ++ operation ++ copyRegister none L.out dst ++
-    operation ++ copyRegister none src (L.reg f)
 
-def reduceXor (L : ModLayout) (q : Nat) (src dst : List Wire) : Program :=
-  unaryModXor L .x (modAdd L q) src dst
 
-def negateXor (L : ModLayout) (q : Nat) (src dst : List Wire) : Program :=
-  unaryModXor L .y (modSub L q) src dst
 
 
 
@@ -7803,9 +7096,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- r 允许大于模数：先规范化，再取负；两次约减之间的临时值最终归零。 -/
-def negativeInit (L : ModLayout) (q : Nat) (src temp dst : List Wire) : Program :=
-  reduceXor L q src temp ++ negateXor L q temp dst ++ reduceXor L q src temp
 
 
 end ECDSAAdd.Arithmetic
@@ -8427,44 +7717,8 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-private theorem swap_counts (c : Wire) (a b : List Wire) (hlen : a.length=b.length) :
-    toffoliCount (swapRegisters c a b)=a.length ∧ measurementCount (swapRegisters c a b)=0 ∧
-    toffoliCount (exchangeRegisters a b)=0 ∧ measurementCount (exchangeRegisters a b)=0 := by
-  have ha := copyRegister_counts (some c) a b hlen
-  have hb := copyRegister_counts none b a hlen.symm
-  have hc := copyRegister_counts none a b hlen
-  simp [swapRegisters,exchangeRegisters,ha.1,ha.2,hb.1,hb.2,hc.1,hc.2]
 
-private theorem inplace_counts (L : RoundDataLayout) (f g : RoundField) (c : Wire)
-    (neg : Bool) (hw : 0<L.width) :
-    toffoliCount (inplaceArithmetic L f g c neg)=2*L.width-1 ∧
-    measurementCount (inplaceArithmetic L f g c neg)=2*L.width-1 := by
-  have hm := measuredMaskedInPlace_counts c (L.reg g) (L.reg .y) (L.reg f)
-    ((L.reg .carry).take (L.width-1)) L.cin
-    (by simp [L.reg_length]) (by simp [L.reg_length])
-    (by simp [L.reg_length]; omega)
-  simp only [L.reg_length] at hm
-  cases neg <;> simpa only [inplaceArithmetic,if_true,Bool.false_eq_true,if_false,L.reg_length] using
-    (by tauto : _)
 
-private theorem body_counts (L : RoundDataLayout) (a sw su : Wire) (hw : 0<L.width) :
-    toffoliCount (kaliskiBodyProgram L a sw su)=10*L.width-4 ∧
-    measurementCount (kaliskiBodyProgram L a sw su)=4*L.width-2 ∧
-    toffoliCount (kaliskiUnbodyProgram L a sw su)=10*L.width-4 ∧
-    measurementCount (kaliskiUnbodyProgram L a sw su)=4*L.width-2 := by
-  have huv := swap_counts sw L.u L.v (by simp [RoundDataLayout.u,RoundDataLayout.v,L.reg_length])
-  have hrs := swap_counts sw L.r L.s (by simp [RoundDataLayout.r,RoundDataLayout.s,L.reg_length])
-  have hmU := inplace_counts L .u .v su true hw
-  have hmR := inplace_counts L .r .s su false hw
-  have hmUi := inplace_counts L .u .v su false hw
-  have hmRi := inplace_counts L .r .s su true hw
-  have hsu := shift_counts a L.u
-  have hss := shift_counts a L.s
-  simp only [kaliskiBodyProgram,kaliskiUnbodyProgram,swapDataPairs,toffoliCount_append,measurementCount_append,
-    huv.1,huv.2.1,hrs.1,hrs.2.1,hmU.1,hmU.2,hmR.1,hmR.2,hmUi.1,hmUi.2,hmRi.1,hmRi.2,
-    hsu.1,hsu.2.1,hsu.2.2.1,hsu.2.2.2,hss.1,hss.2.1,hss.2.2.1,hss.2.2.2]
-  simp only [RoundDataLayout.u,RoundDataLayout.r,RoundDataLayout.s,L.reg_length]
-  omega
 
 
 
@@ -8732,10 +7986,6 @@ def kaliskiLoop (L : KaliskiRoundLayout) (i : Nat) : List RoundRecord → Progra
   | [] => []
   | r::rs => kaliskiRound (L.withRecord r) i ++ kaliskiLoop L.swapCounter (i+1) rs
 
-/-- 先恢复后面的轮，再以前向逆轮清除当前两位记录。 -/
-def kaliskiUnloop (L : KaliskiRoundLayout) (i : Nat) : List RoundRecord → Program
-  | [] => []
-  | r::rs => kaliskiUnloop L.swapCounter (i+1) rs ++ kaliskiUnround (L.withRecord r) i
 
 def loopEndLayout (L : KaliskiRoundLayout) : Nat → KaliskiRoundLayout
   | 0 => L
@@ -8751,18 +8001,6 @@ def TapeValues : List RoundRecord → List (Bool×Bool) → BasisState → Prop
   | r::rs,c::cs,st => st r.swap=c.1 ∧ st r.subtract=c.2 ∧ TapeValues rs cs st
   | _,_,_ => False
 
-theorem TapeValues.congr (rs : List RoundRecord) (cs : List (Bool×Bool)) (s t : BasisState)
-    (h : TapeValues rs cs s) (he : ∀ w, w∈rs.flatMap RoundRecord.wires → t w=s w) : TapeValues rs cs t := by
-  induction rs generalizing cs with
-  | nil => cases cs <;> exact h
-  | cons r rs ih =>
-    cases cs with
-    | nil => exact h
-    | cons c cs =>
-      refine ⟨(he _ (by simp [RoundRecord.wires])).trans h.1,
-        (he _ (by simp [RoundRecord.wires])).trans h.2.1,ih cs h.2.2 ?_⟩
-      intro w hw
-      exact he w (by simp [hw])
 
 end ECDSAAdd.Arithmetic
 end
@@ -8775,8 +8013,6 @@ namespace ECDSAAdd.Arithmetic
 def KaliskiRoundLayout.usedSharedWires (L : KaliskiRoundLayout) : List Wire :=
   [L.done,L.oddWork,L.bothWork,L.compareCin]++L.data.usedWires++L.counter.wires
 
-def KaliskiRoundLayout.usedTapeWires (L : KaliskiRoundLayout) (rs : List RoundRecord) : List Wire :=
-  rs.flatMap RoundRecord.wires++L.usedSharedWires
 
 
 
@@ -9714,19 +8950,6 @@ def InversePhase (L : InverseLoopLayout) (K A : Nat) (s : BasisState) : Prop :=
 def InverseMiddle (L : InverseLoopLayout) (z : KState) (cs : List (Bool×Bool)) (A : Nat) (s : BasisState) : Prop :=
   InverseRest L z cs s ∧ InversePhase L z.k A s
 
-theorem InverseRest.congr (L : InverseLoopLayout) (z : KState) (cs : List (Bool×Bool))
-    (s t : BasisState) (h : InverseRest L z cs s) (he : ∀ w∈L.restWires, t w=s w) :
-    InverseRest L z cs t := by
-  have hd (w : Wire) (hw : w∈L.middle.data.wires) : t w=s w := he w (by simp [InverseLoopLayout.restWires,hw])
-  have hr (f : RoundField) : regValue (L.middle.data.reg f) t=regValue (L.middle.data.reg f) s :=
-    regValue_congr _ _ _ (fun w hw => hd w (L.middle.data.reg_mem f hw))
-  refine ⟨⟨fun f => (hr f).trans (h.1.1 f), ?_⟩, ?_, ?_, ?_, ?_⟩
-  · exact (hd _ (by simp [RoundDataLayout.wires])).trans h.1.2
-  · exact (he _ (by simp [InverseLoopLayout.restWires])).trans h.2.1
-  · exact (he _ (by simp [InverseLoopLayout.restWires])).trans h.2.2.1
-  · exact (he _ (by simp [InverseLoopLayout.restWires])).trans h.2.2.2.1
-  · exact OneBitRecordsValues.congr L.records cs s t h.2.2.2.2
-      (fun w hw => he w (by simp [InverseLoopLayout.restWires,hw]))
 
 theorem InverseMiddle.iff (L : InverseLoopLayout) (z : KState) (cs : List (Bool×Bool))
     (A : Nat) (s : BasisState) :
@@ -10017,30 +9240,7 @@ theorem lookup_correct (a : Wire) (controls scratch target : List Wire) (table :
   · simpa only [hc] using ht
   · exact hz
 
-private theorem lookupWalk_counts (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat)
-    (hlen : scratch.length=controls.length) :
-    toffoliCount (lookupWalk a controls scratch target table)=2^controls.length-1 ∧
-    measurementCount (lookupWalk a controls scratch target table)=2^controls.length-1 := by
-  induction controls generalizing a scratch table with
-  | nil => simp [lookupWalk,(maskedConstant_counts a target (table 0)).1,(maskedConstant_counts a target (table 0)).2]
-  | cons b bs ih =>
-    cases scratch with
-    | nil => simp at hlen
-    | cons q qs =>
-      have h1 := ih q qs (fun d => table (1+2*d)) (by simpa using hlen)
-      have h0 := ih q qs (fun d => table (2*d)) (by simpa using hlen)
-      have hpos := Nat.two_pow_pos bs.length
-      simp [lookupWalk,toffoliCount_append,measurementCount_append,toffoliCount,measurementCount,h1,h0,Nat.pow_succ]
-      omega
 
-/-- 两半表各七个前缀AND；加载与重跑清理都是同一14/14门列。 -/
-theorem lookup_counts (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat)
-    (hc : controls.length=3) (hs : scratch.length=3) :
-    toffoliCount (lookup a controls scratch target table)=14 ∧
-    measurementCount (lookup a controls scratch target table)=14 := by
-  have h1 := lookupWalk_counts a controls scratch target (fun d => table (1+2*d)) (hs.trans hc.symm)
-  have h0 := lookupWalk_counts a controls scratch target (fun d => table (2*d)) (hs.trans hc.symm)
-  simp [lookup,toffoliCount_append,measurementCount_append,toffoliCount,measurementCount,h1,h0,hc]
 
 private theorem lookupWalk_wires_subset (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat) :
     wires (lookupWalk a controls scratch target table) ⊆ (a::controls++scratch++target).toFinset := by
@@ -10085,14 +9285,6 @@ theorem lookup_wires_subset (a : Wire) (controls scratch target : List Wire) (ta
   have h0 := @lookupWalk_wires_subset a controls scratch target (fun d => table (2*d)) w
   simp only [List.mem_toFinset,List.mem_cons,List.mem_append] at h1 h0 ⊢
   tauto
-/-- 比支持集更强的frame：所有目标外线路（包括控制与scratch）初末相同。 -/
-theorem lookup_frame (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat)
-    (hnd : (a::(controls++scratch++target)).Nodup)
-    (hc : controls.length=3) (hs : scratch.length=3)
-    (ht : ∀ j<16, table j<2^target.length)
-    (s : State) (m : List Bool) (hz : regValue scratch s.basis=0) (w : Wire) (hw : w∉target) :
-    (run (lookup a controls scratch target table) m s).basis w=s.basis w :=
-  (lookup_correct a controls scratch target table hnd hc hs ht s m ((regValue_zero _ _).mp hz)).2.1 w hw
 
 private theorem lookupWalk_core (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat)
     (hlen : scratch.length=controls.length) :
@@ -10140,13 +9332,6 @@ theorem lookup10_correct (a : Wire) (controls scratch target : List Wire) (table
   · exact hz
 
 
-theorem lookup10_counts (a : Wire) (controls scratch target : List Wire) (table : Nat → Nat)
-    (hc : controls.length=9) (hs : scratch.length=9) :
-    toffoliCount (lookup a controls scratch target table)=1022 ∧
-    measurementCount (lookup a controls scratch target table)=1022 := by
-  have h1 := lookupWalk_counts a controls scratch target (fun d => table (1+2*d)) (hs.trans hc.symm)
-  have h0 := lookupWalk_counts a controls scratch target (fun d => table (2*d)) (hs.trans hc.symm)
-  simp [lookup,toffoliCount_append,measurementCount_append,toffoliCount,measurementCount,h1,h0,hc]
 
 
 
@@ -12467,96 +11652,19 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-theorem montLookup_counts (L : MontStageLayout) (addr : List Wire) (K : Nat)
-    (hw : L.Widths) (ha : addr.length=4) :
-    toffoliCount (montLookup L addr K)=14 ∧ measurementCount (montLookup L addr K)=14 := by
-  exact lookup_counts _ _ _ _ _ (by simp [List.length_tail,ha]) hw.scratch
-
-theorem montLookupUpdate_counts (L : MontStageLayout) (addr : List Wire) (K : Nat)
-    (hw : L.Widths) (ha : addr.length=4) :
-    (toffoliCount (montLookupAdd L addr K)=288 ∧ measurementCount (montLookupAdd L addr K)=288) ∧
-    (toffoliCount (montLookupSub L addr K)=288 ∧ measurementCount (montLookupSub L addr K)=288) := by
-  have hl := montLookup_counts L addr K hw ha
-  have hadd := addInPlace_counts L.table L.acc L.carry L.cin (hw.table.trans hw.acc.symm) (by simp [hw.carry,hw.acc])
-  have hsub := subInPlace_counts L.table L.acc L.carry L.cin (hw.table.trans hw.acc.symm) (by simp [hw.carry,hw.acc])
-  simp [montLookupAdd,montLookupSub,toffoliCount_append,measurementCount_append,
-    hl.1,hl.2,hadd.1,hadd.2,hsub.1,hsub.2,hw.acc]
-
-theorem montReduce_counts (L : MontStageLayout) (p i : Nat) (hw : L.Widths) (hi : i<64) :
-    (toffoliCount (montReduce L p i)=288 ∧ measurementCount (montReduce L p i)=288) ∧
-    (toffoliCount (montRestoreReduce L p i)=288 ∧ measurementCount (montRestoreReduce L p i)=288) := by
-  have hr := L.record_length hw i hi
-  have hc := copyRegister_counts none (L.acc.take 4) (L.record i) (by simp [hw.acc,hr])
-  have hu := montLookupUpdate_counts L (L.record i) p hw hr
-  have hrot := rotateBits_counts L.acc 4
-  simp [montReduce,montRestoreReduce,toffoliCount_append,measurementCount_append,
-    hc.1,hc.2,hu.1.1,hu.1.2,hu.2.1,hu.2.2,hrot.1,hrot.2.1,hrot.2.2.1,hrot.2.2.2]
-
-
-theorem montNormalize_counts (L : MontStageLayout) (p : Nat) (hw : L.Widths) :
-    (toffoliCount (montNormalize L p)=520 ∧ measurementCount (montNormalize L p)=520) ∧
-    (toffoliCount (montDenormalize L p)=520 ∧ measurementCount (montDenormalize L p)=520) := by
-  have ha := addInPlace_counts L.table L.acc L.carry L.cin (hw.table.trans hw.acc.symm) (by simp [hw.carry,hw.acc])
-  have hs := subInPlace_counts L.table L.acc L.carry L.cin (hw.table.trans hw.acc.symm) (by simp [hw.carry,hw.acc])
-  simp [montNormalize,montDenormalize,montConstantAdd,montConstantSub,
-    maskedAddConst,maskedSubConst,toffoliCount_append,measurementCount_append,
-    (xorConstant_counts _ _).1,(xorConstant_counts _ _).2,
-    (maskedConstant_counts _ _ _).1,(maskedConstant_counts _ _ _).2,
-    ha.1,ha.2,hs.1,hs.2,hw.acc,toffoliCount,measurementCount]
-
-theorem montDigit_counts (L : MontStageLayout) (x y : List Wire) (i : Nat)
-    (hw : L.Widths) (hx : 256≤x.length) :
-    (toffoliCount (montAddDigit L x y i)=2084 ∧ measurementCount (montAddDigit L x y i)=2084) ∧
-    (toffoliCount (montSubDigit L x y i)=2084 ∧ measurementCount (montSubDigit L x y i)=2084) := by
-  have hbit (j : Nat) :
-      (toffoliCount (measuredMaskedAddInPlace (y.getD (4*i+j) L.flag) (L.source x j) L.mask L.acc L.carry L.cin)=521 ∧
-       measurementCount (measuredMaskedAddInPlace (y.getD (4*i+j) L.flag) (L.source x j) L.mask L.acc L.carry L.cin)=521) ∧
-      (toffoliCount (measuredMaskedSubInPlace (y.getD (4*i+j) L.flag) (L.source x j) L.mask L.acc L.carry L.cin)=521 ∧
-       measurementCount (measuredMaskedSubInPlace (y.getD (4*i+j) L.flag) (L.source x j) L.mask L.acc L.carry L.cin)=521) := by
-    have hlen : (L.source x j).length=L.mask.length := by
-      simp only [MontStageLayout.source,List.length_append,List.length_take,List.length_drop,hw.pad,hw.mask,Nat.min_eq_left hx]
-      omega
-    simpa only [hw.acc] using measuredMaskedInPlace_counts (y.getD (4*i+j) L.flag) (L.source x j) L.mask L.acc L.carry L.cin hlen (hw.mask.trans hw.acc.symm) (by simp [hw.carry,hw.acc])
-  simp only [montAddDigit,montSubDigit,show List.range 4=[0,1,2,3] from rfl,
-    show ([0,1,2,3] : List Nat).reverse=[3,2,1,0] from rfl,List.flatMap_cons,List.flatMap_nil,
-    toffoliCount_append,measurementCount_append,(hbit _).1.1,(hbit _).1.2,
-    (hbit _).2.1,(hbit _).2.2,toffoliCount,measurementCount]
-  norm_num
 
 
 
-theorem montWindow_counts (L : MontStageLayout) (x y : List Wire) (p i : Nat)
-    (hw : L.Widths) (hx : 256≤x.length) (hi : i<64) :
-    (toffoliCount (montWindow L x y p i)=2372 ∧ measurementCount (montWindow L x y p i)=2372) ∧
-    (toffoliCount (montRestoreWindow L x y p i)=2372 ∧ measurementCount (montRestoreWindow L x y p i)=2372) := by
-  have hd := montDigit_counts L x y i hw hx
-  have hr := montReduce_counts L p i hw hi
-  simp [montWindow,montRestoreWindow,toffoliCount_append,measurementCount_append,
-    hd.1.1,hd.1.2,hd.2.1,hd.2.2,hr.1.1,hr.1.2,hr.2.1,hr.2.2]
-
-
-theorem montRounds_counts (L : MontStageLayout) (x y : List Wire) (p k : Nat)
-    (hw : L.Widths) (hx : 256≤x.length) (hk : k≤64) :
-    (toffoliCount (montPrepareRounds L x y p k)=2372*k ∧ measurementCount (montPrepareRounds L x y p k)=2372*k) ∧
-    (toffoliCount (montRestoreRounds L x y p k)=2372*k ∧ measurementCount (montRestoreRounds L x y p k)=2372*k) := by
-  induction k with
-  | zero => simp [montPrepareRounds,montRestoreRounds,toffoliCount,measurementCount]
-  | succ k ih =>
-    have h := ih (by omega)
-    have hwin := montWindow_counts L x y p k hw hx (by omega)
-    simp [montPrepareRounds,montRestoreRounds,toffoliCount_append,measurementCount_append,
-      h.1.1,h.1.2,h.2.1,h.2.2,hwin.1.1,hwin.1.2,hwin.2.1,hwin.2.2,Nat.mul_add,Nat.add_comm]
 
 
 
-theorem montStage_counts (L : MontStageLayout) (x y : List Wire) (p : Nat) (hw : L.Widths) (hx : 256≤x.length) :
-    (toffoliCount (montPrepare L x y p)=152328 ∧ measurementCount (montPrepare L x y p)=152328) ∧
-    (toffoliCount (montRestore L x y p)=152328 ∧ measurementCount (montRestore L x y p)=152328) := by
-  have h := montRounds_counts L x y p 64 hw hx (by omega)
-  have hn := montNormalize_counts L p hw
-  simp only [montPrepare,montRestore,toffoliCount_append,measurementCount_append,
-    h.1.1,h.1.2,h.2.1,h.2.2,hn.1.1,hn.1.2,hn.2.1,hn.2.2]
-  norm_num
+
+
+
+
+
+
+
 
 
 
@@ -13406,26 +12514,8 @@ theorem restore_frame (L : InverseScaleLayout) (hw : L.Widths) (hn : L.wires.Nod
   have := (L.wires_subset hw q).2 hm
   simp only [wires,List.mem_toFinset,List.mem_append,ha,hl,hh,hk,or_false] at this
 
-theorem lookup_counts (L : InverseScaleLayout) (q : Nat) (hw : L.Widths) :
-    toffoliCount (L.lookup q)=1022 ∧ measurementCount (L.lookup q)=1022 := by
-  apply lookup10_counts
-  · simp [hw.k]
-  · simp [scratch,hw.stage.scratch,hw.extraScratch]
 
-theorem exchange_counts (L : InverseScaleLayout) (hw : L.Widths) :
-    toffoliCount L.exchange=0 ∧ measurementCount L.exchange=0 := by
-  have h : L.a.length=(L.stage.acc.take 257).length := by simp [hw.a,hw.stage.acc]
-  have h1 := copyRegister_counts none L.a (L.stage.acc.take 257) h
-  have h2 := copyRegister_counts none (L.stage.acc.take 257) L.a h.symm
-  simp [exchange,toffoliCount_append,measurementCount_append,h1,h2]
 
-theorem counts (L : InverseScaleLayout) (q : Nat) (hw : L.Widths) :
-    (toffoliCount (L.prepare q)=154372 ∧ measurementCount (L.prepare q)=154372) ∧
-    (toffoliCount (L.restore q)=154372 ∧ measurementCount (L.restore q)=154372) := by
-  have hl := L.lookup_counts q hw
-  have he := L.exchange_counts hw
-  have hm := montStage_counts L.stage L.factor (L.a.take 256) q hw.stage (by simp [hw.factor])
-  simp [prepare,restore,toffoliCount_append,measurementCount_append,hl,he,hm]
 
 end InverseScaleLayout
 end ECDSAAdd.Arithmetic
@@ -13436,29 +12526,11 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic.InverseLoopLayout
 
-/-- 两次Kaliski循环之间可借用的零工作区，不含a或记录带。 -/
-def scaleBorrow (I : InverseLoopLayout) : List Wire := I.temp++I.arithmetic.wires
 
 /-- 历史按y、zero低4位、carry排列；不使用已退出支持集的out。 -/
 def scaleLive (I : InverseLoopLayout) : List Wire :=
   I.middle.data.reg .y ++ (I.middle.data.reg .zero).take 4 ++ I.middle.data.reg .carry
 
-/-- §22的固定借用视图；getD的默认位仅使坏布局上的定义全域成立。 -/
-def scaling (I : InverseLoopLayout) : InverseScaleLayout where
-  a := I.a
-  k := I.middle.k
-  factor := I.scaleBorrow.take 257
-  stage := {
-    acc := I.scaleLive.take 261
-    history := (I.scaleLive.drop 261).take 256
-    flag := I.scaleLive.getD 517 I.first.done
-    table := (I.scaleBorrow.drop 257).take 261
-    mask := (I.scaleBorrow.drop 518).take 261
-    carry := (I.scaleBorrow.drop 779).take 260
-    cin := I.scaleBorrow.getD 1039 I.first.done
-    pad := (I.scaleBorrow.drop 1040).take 5
-    scratch := (I.scaleBorrow.drop 1045).take 3 }
-  extraScratch := (I.scaleBorrow.drop 1048).take 6
 
 
 theorem scaleLive_length (I : InverseLoopLayout) (hl : I.first.low.length=256) :
@@ -13472,16 +12544,6 @@ theorem scaleLive_length (I : InverseLoopLayout) (hl : I.first.low.length=256) :
 
 
 
-private theorem counter_count (L : AdderLayout) (w : Wire) : L.x.count w≤L.wires.count w := by
-  rcases L with ⟨bs,cin⟩
-  have h : (bs.map AddBit.x).count w≤(addWires bs).count w := by
-    induction bs with
-    | nil => simp [addWires]
-    | cons b bs ih =>
-      simp only [List.map_cons,addWires,List.count_cons] at *
-      omega
-  simp only [AdderLayout.x,AdderLayout.wires,List.count_cons]
-  omega
 
 
 
@@ -13740,9 +12802,6 @@ def idleBorrow (I : InverseLoopLayout) : List Wire :=
   I.middle.u++I.middle.v++I.middle.r++I.middle.s++I.middle.data.reg .y++
     I.middle.data.reg .carry++I.middle.data.reg .zero++I.compactBank
 
-/-- D1目标支持列表；第一阶段记录保持两位版本。 -/
-def compactCoreWires (I : InverseLoopLayout) : List Wire :=
-  I.first.usedRecordTapeWires I.records++I.compactBank
 
 private theorem data_length (I : InverseLoopLayout) (hl : I.first.low.length=256) (f : RoundField) :
     (I.middle.data.reg f).length=257 := by
@@ -13797,13 +12856,6 @@ private theorem idle_count (I : InverseLoopLayout) (w : Wire) :
     KaliskiRoundLayout.r,KaliskiRoundLayout.s,List.count_append] at *
   omega
 
-theorem idleBorrow_count (I : InverseLoopLayout) (w : Wire) :
-    I.idleBorrow.count w≤I.wires.count w := by
-  have hp := I.middle_perm.count_eq w
-  have hi := I.idle_count w
-  simp only [wires,extra,KaliskiRoundLayout.tapeWires,KaliskiRoundLayout.sharedWires,
-    List.count_append,List.count_cons,List.count_nil] at hp ⊢
-  omega
 
 theorem idleBorrow_nodup (I : InverseLoopLayout) (hn : I.wires.Nodup) : I.idleBorrow.Nodup := by
   apply List.nodup_iff_count.mpr; intro w
@@ -14897,14 +13949,6 @@ theorem LoopState.iff (L : KaliskiRoundLayout) (z : KState) (s : BasisState) :
     have hr := (roundState_iff L z z.k 0 _ (s L.swap) (s L.subtract) s).mpr ⟨⟨⟨h,rfl⟩,rfl⟩,hw⟩
     exact ⟨hr.1,hr.2.k,hr.2.next,hr.2.y,hr.2.carry,hr.2.active,hr.2.done,hr.2.odd,hr.2.both,hr.2.cin⟩
 
-theorem TapeValues.zero_iff (rs : List RoundRecord) (s : BasisState) :
-    TapeValues rs (List.replicate rs.length (false,false)) s ↔ regValue (rs.flatMap RoundRecord.wires) s=0 := by
-  induction rs with
-  | nil => simp [TapeValues,regValue]
-  | cons r rs ih =>
-    simp only [List.length_cons,List.replicate_succ,TapeValues,List.flatMap_cons,RoundRecord.wires]
-    rw [ih]
-    simp [regValue_zero,or_imp,forall_and]
 
 def InverseLoopLayout.work (L : InverseLoopLayout) : List Wire :=
   L.first.kNext++L.first.scratch++L.records.flatMap RoundRecord.wires++L.extra
@@ -14922,14 +13966,6 @@ theorem InverseInitial.iff (L : InverseLoopLayout) (q a : Nat) (ha : 0<a) (s : B
   simp only [InverseLoopLayout.work,regValue_zero,List.mem_append,or_imp,forall_and]
   tauto
 
-/-- 显式保留缩放历史与第一阶段控制/记录；中段不得修改这些值。 -/
-def InverseHistory (L : InverseLoopLayout) (q X : Nat) (s : BasisState) : Prop :=
-  let z := kaliskiStep^[512] (kaliskiInit q X)
-  let N := (-(z.r : ZMod q)).val
-  regValue L.compactScaling.k s=z.k ∧ regValue L.compactScaling.stage.acc s=N ∧
-    regValue L.compactScaling.stage.history s=montgomeryQuotient q (inverseScaleFactor q z.k) N 64 ∧
-    s L.compactScaling.stage.flag=decide (montgomeryValue q (inverseScaleFactor q z.k) N 64<q) ∧
-    CompactFrozen L z.k (kaliskiCodes 512 (kaliskiInit q X)) s
 
 
 
@@ -15464,12 +14500,6 @@ theorem poolInverse_work_perm (w : Nat → Wire) (x out : List Wire) (ho : out.l
   simp only [List.count_append] at hc
   omega
 
-/-- 保留原池编号，跳过每个八线银行中的旧out位置10+8i。 -/
-def poolInverseUsedWork (w : Nat → Wire) : List Wire :=
-  wireBlock w 0 5 ++
-    (List.range 257).flatMap (fun i => (poolRoundBit w (5+8*i)).usedWires) ++
-    wireBlock w 2061 41 ++ (w 2102 :: (List.range 512).map (fun i => w (2103+2*i))) ++
-    wireBlock w 3126 30 ++ wireBlock w 5698 1
 
 
 
@@ -15486,24 +14516,11 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- 求逆八线银行的实际七线支持；旧 out 在偏移5。 -/
-private def usedBank (w : Nat → Wire) (a : Nat) : List Wire :=
-  [w a,w (a+1),w (a+2),w (a+3),w (a+4),w (a+6),w (a+7)]
-
-
-/-- 模减使用前1827位，补回求逆前228个银行的旧out；余29个out仍不触及。 -/
-def candidatePool (w : Nat → Wire) : List Wire :=
-  wireBlock w 0 1829 ++ (List.range 29).flatMap (fun i => usedBank w (1829+8*i)) ++
-    (wireBlock w 2061 41 ++ (w 2102 :: (List.range 512).map (fun i => w (2103+2*i))) ++ wireBlock w 3126 30 ++ wireBlock w 5698 1)
 
 
 
-private theorem block_prefix (w : Nat → Wire) (a b : Nat) (h : a≤b) :
-    (wireBlock w 0 a).Sublist (wireBlock w 0 b) := by
-  have hh : wireBlock w 0 a++wireBlock w a (b-a)=wireBlock w 0 b := by
-    simpa only [Nat.zero_add,Nat.add_sub_of_le h] using wireBlock_append w 0 a (b-a)
-  rw [← hh]
-  exact List.sublist_append_left _ _
+
+
 
 
 
@@ -15784,9 +14801,6 @@ def compactSkywalkSignPoolB (w : Nat → Wire) (i : Nat) : CompactSkywalkSignRel
 def compactSkywalkSignPoolRelease (w : Nat → Wire) (i : Nat) : Program :=
   compactSkywalkSignRelease (compactSkywalkSignPoolA w i)++
     compactSkywalkSignRelease (compactSkywalkSignPoolB w i)
-def compactSkywalkSignPoolExpand (w : Nat → Wire) (i : Nat) : Program :=
-  compactSkywalkSignExpand (compactSkywalkSignPoolB w i)++
-    compactSkywalkSignExpand (compactSkywalkSignPoolA w i)
 
 private theorem blockND (w : Nat → Wire) (hn : (skywalkPoolWires w).Nodup)
     (start count : Nat) (hb : start+count ≤ 1798) : (wireBlock w start count).Nodup := by
@@ -17664,15 +16678,6 @@ theorem compactSkywalkReverse_roundtrip (w : Nat → Wire) (hn : (skywalkPoolWir
     rw [htail]
     exact restore
 
-/-- The old canonical seed-stage input gives a full512-tick measured roundtrip. -/
-theorem compactSkywalkReverse_512_roundtrip (w : Nat → Wire) (hn : (skywalkPoolWires w).Nodup)
-    (x p : Nat) (hp0 : 0 < p) (hx0 : 0 < x) (hpo : p%2 = 1)
-    (hp : p < 2^256) (hx : x < p) (hc : x.Coprime p)
-    (s : State) (m1 m2 : List Bool)
-    (hin : SkywalkIntegerStage w (SkywalkRails.encode false false (x:Int) (p:Int)) 0 s.basis) :
-    run (compactSkywalkReverse w 0 512) m2 (run (compactSkywalkForward w 0 512) m1 s) = s :=
-  compactSkywalkReverse_roundtrip w hn x p 0 512 hp0 hx0 hpo hp hx hc (by decide) s m1 m2
-    ((compactSkywalkStage_zero_iff w _ s.basis).mpr hin)
 
 theorem compactSkywalkReverse_counts (w : Nat → Wire) (hn : (skywalkPoolWires w).Nodup)
     (i n : Nat) (hsteps : i+n ≤ 512) :
@@ -17803,13 +16808,8 @@ set_option maxHeartbeats 200000
 
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
-def SkywalkArithmeticStrong (divide : Bool) (w : Nat → Wire) (x : Nat) (Y : Fp)
-    (initial out : State) : Prop :=
-  out.phase=initial.phase ∧ regValue (skywalkArithmeticNumerator w) out.basis=
-    (skywalkArithmeticResult divide x Y).val ∧
-    ∀ q,q∉skywalkArithmeticNumerator w → out.basis q=initial.basis q
 
-attribute [local irreducible] run skywalkArithmetic SkywalkArithmeticStrong
+attribute [local irreducible] run
 
 
 private theorem arith_mem (w : Nat → Wire) (start len j : Nat)
@@ -17829,26 +16829,7 @@ private theorem arith_block_away (w : Nat → Wire) (hn : (skywalkSharedWires w)
 
 
 
-private theorem arith_block_subset_shared (w : Nat → Wire) (a n : Nat)
-    (hb : a+n ≤ 2314) : wireBlock w a n ⊆ skywalkSharedWires w := by
-  intro q hq
-  obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hq
-  simp only [List.mem_range'_1] at hj
-  exact arith_mem w 0 2314 j (by omega) (by omega)
 
-private theorem arith_seed_subset_shared (w : Nat → Wire) :
-    (skywalkSharedSeed w).usedWires ⊆ skywalkSharedWires w := by
-  intro q hq
-  change q∈w 2313::(wireBlock w 0 258++wireBlock w 770 258++
-    wireBlock w 1798 258++wireBlock w 1540 257) at hq
-  rcases List.mem_cons.mp hq with rfl|hr
-  · exact arith_mem w 0 2314 2313 (by omega) (by omega)
-  · simp only [List.mem_append,or_assoc] at hr
-    rcases hr with hq|hq|hq|hq
-    · exact arith_block_subset_shared w 0 258 (by omega) hq
-    · exact arith_block_subset_shared w 770 258 (by omega) hq
-    · exact arith_block_subset_shared w 1798 258 (by omega) hq
-    · exact arith_block_subset_shared w 1540 257 (by omega) hq
 
 
 
@@ -18278,16 +17259,7 @@ theorem arith_tape_clear (w : Nat → Wire) (hn : (skywalkSharedWires w).Nodup)
     · intro he; have hh := skywalkShared_index_inj w hn j 770 (by omega) (by omega) he; omega
   exact Prod.ext (keep _ (Or.inl rfl)) (keep _ (Or.inr rfl))
 
-theorem arith_seed_components (L : SkywalkSeedLayout) :
-    L.a⊆L.usedWires ∧ L.b⊆L.usedWires ∧ L.constant⊆L.usedWires ∧ L.carry⊆L.usedWires := by
-  refine ⟨?_,?_,?_,?_⟩ <;> intro q hq <;>
-    simp only [SkywalkSeedLayout.usedWires,List.mem_cons,List.mem_append] <;> tauto
 
-theorem arith_seed_away (L : SkywalkSeedLayout) (q : Wire)
-    (hi : q≠L.cin) (ha : q∉L.a) (hb : q∉L.b) (hc : q∉L.constant) (hd : q∉L.carry) :
-    q∉L.usedWires := by
-  simp only [SkywalkSeedLayout.usedWires,List.mem_cons,List.mem_append]
-  tauto
 
 theorem arith_block_subset_shared (w : Nat → Wire) (a n : Nat)
     (hb : a+n ≤ 2314) : wireBlock w a n ⊆ skywalkSharedWires w := by
@@ -18361,19 +17333,6 @@ theorem literalSkywalkSeedSharedBridge_oldSeed_outsideA (w : Nat → Wire) (p x 
   exact old_values_outsideA _ 0 (p+x) x 0 _ _ hin h
     (fun q hq => (skywalkSeed_frame (skywalkSharedSeed w) 258 p hw s m q hq).1)
 
-/-- Actual independently measured old unseed has the same complete frame. -/
-theorem literalSkywalkSeedSharedBridge_oldUnseed_outsideA (w : Nat → Wire) (p x : Nat)
-    (hn : (skywalkSharedWires w).Nodup) (hp : p<2^256) (hx : x<2^256)
-    (s : State) (m : List Bool)
-    (hin : SkywalkSeedValues (skywalkSharedSeed w) (p+x) x 0 s.basis) :
-    ∀q,q∉(skywalkSharedSeed w).a →
-      (run (skywalkUnseed (skywalkSharedSeed w) p) m s).basis q=s.basis q := by
-  have hw := skywalkShared_seed_widths w
-  have hl := skywalkShared_seed_nodup w hn
-  have h := (skywalkUnseed_spec (skywalkSharedSeed w) 258 p x hw hl
-    (by decide) hp hx s m hin).2
-  exact old_values_outsideA _ (p+x) 0 x 0 _ _ hin h
-    (fun q hq => (skywalkSeed_frame (skywalkSharedSeed w) 258 p hw s m q hq).2)
 
 /-- Equality of the mutable word and the full outsider frame determines State. -/
 private theorem same_word_state (a : List Wire) (s t u : State) (V : Nat)
@@ -18430,29 +17389,6 @@ theorem literalSkywalkSeedSharedBridge_seed_eq (w : Nat → Wire) (p x : Nat)
       (by decide) hp hx s mNew nInput)
     (literalSkywalkSeedSharedBridge_oldSeed_outsideA w p x hn hp hx s mOld hin)
 
-/-- The independently measured bank-free unseed agrees with original cleanup
-on every canonical old seed value, including all phase and work bits. -/
-theorem literalSkywalkSeedSharedBridge_unseed_eq (w : Nat → Wire) (p x : Nat)
-    (hn : (skywalkSharedWires w).Nodup) (hp : p<2^256) (hx : x<2^256)
-    (s : State) (mNew mOld : List Bool)
-    (hin : SkywalkSeedValues (skywalkSharedSeed w) (p+x) x 0 s.basis)
-    (hOne : s.basis (w 1028)=false) :
-    run (literalSkywalkUnseed (literalSkywalkPoolSeed w) p) mNew s=
-      run (skywalkUnseed (skywalkSharedSeed w) p) mOld s := by
-  have nInput := literalSkywalkSeedSharedBridge_values w (p+x) x 0 s.basis hin hOne
-  have nv := literalSkywalkPoolSeed_valid w (skywalkShared_integer_nodup w hn)
-  have nw := literalSkywalkPoolSeed_widths w
-  have ow := skywalkShared_seed_widths w
-  have ov := skywalkShared_seed_nodup w hn
-  have n := literalSkywalkUnseed_spec (literalSkywalkPoolSeed w) 258 p x nw nv
-    (by decide) hp hx s mNew nInput
-  have o := skywalkUnseed_spec (skywalkSharedSeed w) 258 p x ow ov
-    (by decide) hp hx s mOld hin
-  exact literalSkywalkSeedSharedBridge_state_eq (skywalkSharedSeed w).a s _ _ 0
-    n.1 o.1 n.2.a o.2.a
-    (literalSkywalkUnseed_preserves_outsideA (literalSkywalkPoolSeed w) 258 p x nw nv
-      (by decide) hp hx s mNew nInput)
-    (literalSkywalkSeedSharedBridge_oldUnseed_outsideA w p x hn hp hx s mOld hin)
 
 
 
@@ -18479,28 +17415,6 @@ theorem directSkywalkLiteralSeed_seed_eq (w : Nat → Wire)
     (hx.trans arith_modulus_bound) s m m (arith_seed_input w hn x y s.basis hin)
     (arith_input_bit w hn x y s.basis hin 1028 (by omega) (by omega) (by omega))
 
-/-- The integer unloop restores the loaned One to its post-seed value;
-the old seed frame identifies that value with the original clean input. -/
-theorem directSkywalkLiteralSeed_unseed_eq (w : Nat → Wire)
-    (hn : (skywalkSharedWires w).Nodup) (x y : Nat) (hx : x<p)
-    (s s1 s6 : State) (m1 m7 : List Bool)
-    (hin : SkywalkArithmeticInput w x y s.basis)
-    (hs1 : run (skywalkSeed (skywalkSharedSeed w) p) m1 s=s1)
-    (hin6 : SkywalkSeedValues (skywalkSharedSeed w) (p+x) x 0 s6.basis)
-    (hpool : ∀q∈skywalkPoolWires w,s6.basis q=s1.basis q) :
-    run (literalSkywalkUnseed (literalSkywalkPoolSeed w) p) m7 s6=
-      run (skywalkUnseed (skywalkSharedSeed w) p) m7 s6 := by
-  have one1 := literalSkywalkSeedSharedBridge_oldSeed_outsideA w p x hn
-    arith_modulus_bound (hx.trans arith_modulus_bound) s m1
-    (arith_seed_input w hn x y s.basis hin) (w 1028)
-    (arith_block_away w hn 1028 0 258 (by omega) (by omega) (by omega))
-  rw [hs1] at one1
-  have one0 := arith_input_bit w hn x y s.basis hin 1028
-    (by omega) (by omega) (by omega)
-  have one6 := (hpool (w 1028) (arith_mem w 0 1798 1028 (by omega) (by omega))).trans
-    (one1.trans one0)
-  exact literalSkywalkSeedSharedBridge_unseed_eq w p x hn arith_modulus_bound
-    (hx.trans arith_modulus_bound) s6 m7 m7 hin6 one6
 
 end ECDSAAdd.Arithmetic
 end
@@ -18514,16 +17428,6 @@ set_option maxHeartbeats 400000
 namespace ECDSAAdd.Arithmetic
 open Secp256k1 DirectSkywalk
 
-/-- Direct caller-divisor kernel: integer forward and restoration passes
-surround a field replay selected by b. No safe-copy divisor is allocated. -/
-def directSkywalkArithmetic (divide : Bool) (w : Nat → Wire) (b effG effS : Wire) : Program :=
-  literalSkywalkSeed (literalSkywalkPoolSeed w) p ++
-  (narrowSkywalkRoutedLoop w 0 512 ++
-  (skywalkArithmeticClear w ++
-  ((if divide then balancedSharedFieldDivision w b effG effS
-      else balancedInverseSharedFieldMultiplication w b effG effS) ++
-  (skywalkArithmeticClear w ++
-  (narrowSkywalkRoutedUnloop w 0 512 ++ literalSkywalkUnseed (literalSkywalkPoolSeed w) p)))))
 
 def directSkywalkResult (divide enabled : Bool) (x : Nat) (Y : Fp) : Fp :=
   if enabled then skywalkArithmeticResult divide x Y else Y
@@ -18536,8 +17440,7 @@ def DirectSkywalkArithmeticStrong (divide : Bool) (w : Nat → Wire) (b : Wire)
 
 attribute [local irreducible] skywalkSeed skywalkUnseed literalSkywalkSeed literalSkywalkUnseed
 attribute [local irreducible] narrowSkywalkRoutedLoop narrowSkywalkRoutedUnloop run
-attribute [local irreducible] balancedSharedFieldDivision balancedInverseSharedFieldMultiplication
-attribute [local irreducible] skywalkFieldDivisionRetained skywalkFieldMultiplicationRetained
+attribute [local irreducible] skywalkFieldDivisionRetained
 attribute [local irreducible] SkywalkTrace.next Nat.iterate
 
 
@@ -19159,12 +18062,6 @@ theorem chain_counts (bits : List MappedBit) (xs ys cs ds : List Wire)
   have facts := chain_facts bits xs ys cs ds cinC cinB target hb hx hc hd
   exact ⟨facts.1,facts.2.1⟩
 
-theorem chain_support (bits : List MappedBit) (xs ys cs ds : List Wire)
-    (cinC cinB target : Wire) (hb : bits.length=ys.length) (hx : xs.length=ys.length)
-    (hc : cs.length=ys.length) (hd : ds.length=ys.length) :
-    wires (chain bits xs ys cs ds cinC cinB target)⊆
-      wires (BalancedCleanupOffset.chain bits xs ys cs ds cinC cinB target) :=
-  (chain_facts bits xs ys cs ds cinC cinB target hb hx hc hd).2.2
 
 end ECDSAAdd.Arithmetic.TerminalParityMeasure
 end
@@ -19566,12 +18463,6 @@ set_option linter.unusedVariables false
 namespace ECDSAAdd.Arithmetic.TerminalParityOffset
 open BalancedCleanupOffset BalancedField
 
-private theorem offset_head_TerminalParityOffsetResources (L : Layout) :
-    offsetBits L=({wire:=none,flip:=false} : MappedBit)::(offsetBits L).tail := by
-  have zero : offset.testBit 0=false := by decide
-  have range : List.range 256=0::(List.range 255).map Nat.succ := List.range_succ_eq_map
-  simp only [offsetBits,range,List.map_cons]
-  simp only [show ¬((0 : Nat)=1) from by decide,if_false,zero,List.tail_cons]
 
 private theorem tails_TerminalParityOffsetResources (L : Layout) (hw : L.Widths) :
     (offsetBits L).tail.length=255 ∧ L.y.tail.length=255 ∧ L.r.tail.length=255 ∧
@@ -19581,30 +18472,6 @@ private theorem tails_TerminalParityOffsetResources (L : Layout) (hw : L.Widths)
   simp only [List.length_tail,offsetBits_length,width.2.1,width.2.2.1,hw.2,cy]
   decide
 
-private theorem heads_TerminalParityOffsetResources (L : Layout) (hw : L.Widths) :
-    ∃ a xs y ys c cs d ds, L.y=a::xs ∧ L.r=y::ys ∧ L.offsetCarry=c::cs ∧ L.carry=d::ds ∧
-      xs.length=255 ∧ ys.length=255 ∧ cs.length=255 ∧ ds.length=255 := by
-  have width := BalancedCleanup.widths L.toCircuit.toLayout hw.1
-  have ylen : L.y.length=256 := width.2.2.1
-  have rlen : L.r.length=256 := width.2.1
-  have clen : L.offsetCarry.length=256 := hw.2
-  have dlen : L.carry.length=256 := hw.1.2.2
-  cases ey : L.y with
-  | nil => simp [ey] at ylen
-  | cons a xs =>
-    cases er : L.r with
-    | nil => simp [er] at rlen
-    | cons y ys =>
-      cases ec : L.offsetCarry with
-      | nil => simp [ec] at clen
-      | cons c cs =>
-        cases ed : L.carry with
-        | nil => simp [ed] at dlen
-        | cons d ds =>
-          refine ⟨a,xs,y,ys,c,cs,d,ds,rfl,rfl,rfl,rfl,?_,?_,?_,?_⟩
-          all_goals
-            simp only [ey,er,ec,ed,List.length_cons] at ylen rlen clen dlen
-            omega
 
 theorem counts (L : Layout) (hw : L.Widths) :
     toffoliCount (program L)=509 ∧ measurementCount (program L)=510 := by
@@ -19617,48 +18484,6 @@ theorem counts (L : Layout) (hw : L.Widths) :
     (BalancedCleanupOffsetSlim.front_counts L).2,h.1,h.2,t.2.2.1]
   norm_num
 
-/-- Every actual gate, including measured correction support, stays inside
-the original finite layout. This is no claim of a smaller physical allocation. -/
-theorem support (L : Layout) (hw : L.Widths) : wires (program L)⊆L.wires.toFinset := by
-  let W := L.wires.toFinset
-  have member (q : Wire) : q∈W ↔
-      q∈[L.sourceGuard,L.cout,L.minus,L.plus,L.parity,L.sign,L.lower,L.one,L.rmsb,L.ymsb,L.r0] ∨
-      q∈L.rtail ∨ q∈L.ylow ∨ q∈L.carry ∨ q∈L.offsetCarry := by
-    simp [W,Layout.wires,BalancedCircuit.Layout.wires,BalancedCleanup.Layout.wires,or_assoc]
-  have data (q : Wire) (h : q∈L.y++L.r++L.offsetCarry++L.carry) : q∈W := by
-    simp only [BalancedCleanup.Layout.y,BalancedCleanup.Layout.r,BalancedCleanup.Layout.low,
-      List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at h
-    rw [member]
-    simp only [List.mem_cons,List.not_mem_nil,or_false]
-    tauto
-  obtain ⟨a,xs,y,ys,c,cs,d,ds,ey,er,ec,ed,lx,ly,lc,ld⟩ := heads_TerminalParityOffsetResources L hw
-  have t := tails_TerminalParityOffsetResources L hw
-  have aW : a∈W := data a (by simp [ey])
-  have yW : y∈W := data y (by simp [er])
-  have dW : d∈W := data d (by simp [ed])
-  have oneW : L.one∈W := by simp [member]
-  have coutW : L.cout∈W := by simp [member]
-  have parityW : L.parity∈W := by simp [member]
-  have pool := chain_pool_support (offsetBits L).tail xs ys cs ds L.one d L.parity W
-    (fun q hq => by
-      have mem : q∈mappedWires (offsetBits L) := by rw [offset_head_TerminalParityOffsetResources]; exact mapped_tail_member _ _ _ hq
-      rw [offsetSources L q mem]
-      simp [member])
-    (fun q hq => data q (by simp [ey,hq])) (fun q hq => data q (by simp [er,hq]))
-    (fun q hq => data q (by simp [ec,hq])) (fun q hq => data q (by simp [ed,hq])) oneW dW parityW
-  have tail := (TerminalParityMeasure.chain_support (offsetBits L).tail xs ys cs ds
-    L.one d L.parity (by omega) (by omega) (by omega) (by omega)).trans pool
-  have small : wires [.X y]⊆W ∧ wires (majority a y L.cout d)⊆W ∧
-      wires (eraseCarry a y L.cout d)⊆W := by
-    simp [majority,eraseCarry,wires,Instr.wires,correctionWires,Finset.subset_iff,aW,yW,dW,coutW]
-  have co : wires (core L)⊆W := by
-    simp only [core,ey,er,ec,ed,List.tail_cons,List.headD_cons,
-      TerminalParityZeroHead.program,wires_append,Finset.union_subset_iff]
-    exact ⟨⟨small.1,small.2.1⟩,tail,small.2.2,small.1⟩
-  have old := BalancedCleanupOffsetSlim.support L hw
-  rw [BalancedCleanupOffsetSlim.program_sandwich] at old
-  simp only [program,wires_append,Finset.union_subset_iff] at old ⊢
-  exact ⟨⟨old.1.1,co⟩,old.2⟩
 
 end ECDSAAdd.Arithmetic.TerminalParityOffset
 end
@@ -20619,10 +19444,6 @@ def replay (w : Nat → Wire) (b sign effS : Wire) : List MixedTranscriptLetter 
   | [] => []
   | l::ls => replay w b sign effS ls++cell w b l.1.1 l.1.2 sign effS l.2.1 l.2.2
 
-def canonicalReplay (w : Nat → Wire) (b sign effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter) : Program :=
-  balancedTranscriptCenterPair (balancedSharedBoundary w sign hn)++replay w b sign effS ls++
-    balancedTranscriptCanonicalPair (balancedSharedBoundary w sign hn)
 
 theorem replay_frame (w : Nat → Wire) (b sign effS : Wire)
     (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter)
@@ -20665,9 +19486,6 @@ theorem replay_counts (w : Nat → Wire) (b sign effS : Wire)
     constructor <;> simp only [Nat.add_mul,Nat.one_mul]
 
 
-def canonicalTapeReplay (w : Nat → Wire) (b sign effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) : Program :=
-  canonicalReplay w b sign effS hn (mixedTranscriptTape w)
 
 
 
@@ -21078,10 +19896,6 @@ def replay (w : Nat → Wire) (b sign effS : Wire) : List MixedTranscriptLetter 
   | [] => []
   | l::ls => cell w b l.1.1 l.1.2 sign effS l.2.1 l.2.2++replay w b sign effS ls
 
-def canonicalReplay (w : Nat → Wire) (b sign effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter) : Program :=
-  balancedTranscriptCenterPair (balancedSharedBoundary w sign hn)++replay w b sign effS ls++
-    balancedTranscriptCanonicalPair (balancedSharedBoundary w sign hn)
 
 theorem replay_frame (w : Nat → Wire) (b sign effS : Wire)
     (hn : (skywalkSharedWires w).Nodup) (ls : List MixedTranscriptLetter)
@@ -21121,10 +19935,6 @@ theorem replay_counts (w : Nat → Wire) (b sign effS : Wire)
     omega
 
 
-/-- All 512 rounds use the recorded trace or the exact inactive unit trace. -/
-def canonicalTapeReplay (w : Nat → Wire) (b sign effS : Wire)
-    (hn : (skywalkSharedWires w).Nodup) : Program :=
-  canonicalReplay w b sign effS hn (mixedTranscriptTape w)
 
 
 
@@ -21201,7 +20011,7 @@ def offsetBorrowedDirectArithmetic (divide : Bool) (w : Nat → Wire) (b effG ef
 attribute [local irreducible] skywalkSeed skywalkUnseed literalSkywalkSeed literalSkywalkUnseed
 attribute [local irreducible] narrowSkywalkRoutedLoop narrowSkywalkRoutedUnloop run
 attribute [local irreducible] offsetBorrowedSharedFieldDivision offsetBorrowedInverseSharedFieldMultiplication
-attribute [local irreducible] skywalkFieldDivisionRetained skywalkFieldMultiplicationRetained
+attribute [local irreducible] skywalkFieldDivisionRetained
 attribute [local irreducible] SkywalkTrace.next Nat.iterate
 
 
@@ -21863,16 +20673,7 @@ def ReplayState (L : ReplayLayout) (ref : BasisState) (C : Bool) (X Y : Nat) (s 
   regValue L.payload.work s=0 ∧
   ∀ q, q∉L.payload.z → q∉L.payload.a → q≠L.active → s q=ref q
 
-def replayNatLoop (p K i : Nat) (ref : BasisState) : List RoundRecord → Nat×Nat → Nat×Nat
-  | [],v => v
-  | r::rs,v => replayNatLoop p K (i+1) ref rs
-      (replayNatStep p (decide (i<K)) (ref r.swap) (ref r.subtract) v.1 v.2)
 
-def replayNatUnloop (p K i : Nat) (ref : BasisState) : List RoundRecord → Nat×Nat → Nat×Nat
-  | [],v => v
-  | r::rs,v =>
-    let u := replayNatUnloop p K (i+1) ref rs v
-    replayNatUnstep p (decide (i<K)) (ref r.swap) (ref r.subtract) u.1 u.2
 
 end ECDSAAdd.Arithmetic
 end
@@ -22002,9 +20803,6 @@ def valueUnstep (i : Nat) (code : Bool × Bool) (z : ValueState) : ValueState :=
 /-- Per-round width envelope of the value walk: full width w early on, then 512−i from the product bound, at least 2 bits. -/
 def valueWidth (w i : Nat) : Nat := min w (max 2 (512-i))
 
-/-- Value-walk envelope invariant: u, v coprime and u·v·2^i<2^N. Every active round at least halves the product. -/
-def ValueEnv (N i : Nat) (z : ValueState) : Prop :=
-  Nat.Coprime z.u z.v ∧ z.u*z.v*2^i < 2^N
 
 
 
@@ -22021,35 +20819,15 @@ noncomputable section
 namespace ECDSAAdd
 open Secp256k1
 
-/-- 按记录交换两份域载荷；不根据载荷重新判断分支。 -/
-def valueReplaySwap (b : Bool) (v : Fp × Fp) : Fp × Fp :=
-  if b then (v.2,v.1) else v
-
-/-- 正回放：交换、条件减、活动时模减半、交换还原。 -/
-def valueReplayStep (active : Bool) (code : Bool × Bool) (v : Fp × Fp) : Fp × Fp :=
-  let t := valueReplaySwap code.1 v
-  let x := t.1 - if code.2 then t.2 else 0
-  valueReplaySwap code.1 (if active then x/2 else x,t.2)
-
-/-- 逆回放是独立的前向算术式：模加倍在条件加之前。 -/
-def valueReplayUnstep (active : Bool) (code : Bool × Bool) (v : Fp × Fp) : Fp × Fp :=
-  let t := valueReplaySwap code.1 v
-  let x := (if active then 2*t.1 else t.1) + if code.2 then t.2 else 0
-  valueReplaySwap code.1 (x,t.2)
 
 
 
 
 
 
-/-- 所有记录按时间顺序保存；恢复方向使用相反的函数复合次序。 -/
-def valueReplay : List (Bool × (Bool × Bool)) → Fp × Fp → Fp × Fp
-  | [], x => x
-  | c::cs, x => valueReplay cs (valueReplayStep c.1 c.2 x)
 
-def valueReplayInverse : List (Bool × (Bool × Bool)) → Fp × Fp → Fp × Fp
-  | [], x => x
-  | c::cs, x => valueReplayUnstep c.1 c.2 (valueReplayInverse cs x)
+
+
 
 
 
@@ -22086,10 +20864,6 @@ open Secp256k1
 
 
 
-/-- 物理记录带加上独立 i<K 活动判定，形成数学回放的控制序列。 -/
-def replayControls (K i : Nat) (ref : BasisState) : List RoundRecord → List (Bool×(Bool×Bool))
-  | [] => []
-  | r::rs => (decide (i<K),(ref r.swap,ref r.subtract))::replayControls K (i+1) ref rs
 
 
 
@@ -22149,70 +20923,9 @@ def valueUnbodyProgram (L : RoundDataLayout) (active swap subtract : Wire) : Pro
   swapRegisters swap L.u L.v ++ shiftLeft active L.u ++
   inplaceArithmetic L .u .v subtract false ++ swapRegisters swap L.u L.v
 
-private def bodyValues (z : KState) (A S T : Bool) : KState :=
-  let u := if S then z.v else z.u
-  let v := if S then z.u else z.v
-  let r := u - if T then v else 0
-  let q := if A then r/2 else r
-  { z with u := if S then v else q, v := if S then q else v }
 
-private theorem controls_nodup (L : RoundDataLayout) (a s t : Wire)
-    (hn : ([a,s,t]++L.wires).Nodup) (c : Wire) (hc : c∈[a,s,t]) :
-    (c::L.wires).Nodup := by
-  have h := List.nodup_append'.mp hn
-  exact List.nodup_cons.mpr ⟨List.disjoint_left.mp h.2.2 hc,h.2.1⟩
 
-private theorem swap_frame (L : RoundDataLayout) (c : Wire) (hn : (c::L.wires).Nodup)
-    (z : KState) (base : BasisState) :
-    Triple (RoundFrame L (roundDataValues z) base) (swapRegisters c L.u L.v)
-      (RoundFrame L (roundDataValues { z with
-        u := if base c then z.v else z.u, v := if base c then z.u else z.v }) base) := by
-  have h := RoundFrame.swap L c hn (roundDataValues z) base .u .v (by decide)
-  have he : Function.update (Function.update (roundDataValues z) .u
-      (if base c then z.v else z.u)) .v (if base c then z.u else z.v) =
-      roundDataValues {z with u := if base c then z.v else z.u, v := if base c then z.u else z.v} := by
-    funext f; cases f <;> simp [roundDataValues]
-  simpa only [RoundDataLayout.u,RoundDataLayout.v,roundDataValues,he] using h
 
-private theorem body_frame (L : RoundDataLayout) (a s t : Wire)
-    (hn : ([a,s,t]++L.wires).Nodup) (hw : 0<L.width) (z : KState) (base : BasisState)
-    (hu : (if base s then z.v else z.u)<2^L.width)
-    (hsub : (if base t then (if base s then z.u else z.v) else 0)≤
-      (if base s then z.v else z.u))
-    (heven : base a=true → ((if base s then z.v else z.u)-
-      (if base t then (if base s then z.u else z.v) else 0))%2=0) :
-    Triple (RoundFrame L (roundDataValues z) base) (valueBodyProgram L a s t)
-      (RoundFrame L (roundDataValues (bodyValues z (base a) (base s) (base t))) base) := by
-  have ha := controls_nodup L a s t hn a (by simp)
-  have hs := controls_nodup L a s t hn s (by simp)
-  have ht := controls_nodup L a s t hn t (by simp)
-  let z1 : KState := {z with u := if base s then z.v else z.u, v := if base s then z.u else z.v}
-  let U := z1.u - if base t then z1.v else 0
-  let z2 : KState := {z1 with u := U}
-  let z3 : KState := {z2 with u := if base a then U/2 else U}
-  have h1 := swap_frame L s hs z base
-  have h2 := RoundFrame.inplace L t ht hw (roundDataValues z1) base .u .v
-    (by simp [RoundDataLayout.DataField]) (by simp [RoundDataLayout.DataField]) (by decide) rfl rfl true
-  have hm : (z1.u+2^L.width-(if base t then z1.v else 0))%2^L.width=U := by
-    rw [show z1.u+2^L.width-(if base t then z1.v else 0)=U+2^L.width by dsimp [U,z1]; omega,
-      Nat.add_mod_right,Nat.mod_eq_of_lt (show U<2^L.width by dsimp [U,z1]; omega)]
-  change Triple _ _ (RoundFrame L (Function.update (roundDataValues z1) .u
-    ((z1.u+2^L.width-(if base t then z1.v else 0))%2^L.width)) base) at h2
-  rw [hm] at h2
-  have he2 : Function.update (roundDataValues z1) .u U=roundDataValues z2 := by
-    funext f; cases f <;> simp [roundDataValues,z2]
-  rw [he2] at h2
-  have h3 := RoundFrame.shift_right L a ha (roundDataValues z2) base .u heven
-  have he3 : Function.update (roundDataValues z2) .u (if base a then U/2 else U)=roundDataValues z3 := by
-    funext f; cases f <;> simp [roundDataValues,z3]
-  change Triple _ _ (RoundFrame L (Function.update (roundDataValues z2) .u
-    (if base a then U/2 else U)) base) at h3
-  rw [he3] at h3
-  have h4 := swap_frame L s hs z3 base
-  have h := ((h1.seq h2).seq h3).seq h4
-  have hout : {z3 with u := if base s then z3.v else z3.u, v := if base s then z3.u else z3.v}=bodyValues z (base a) (base s) (base t) := by
-    cases hS : base s <;> simp [z3,z2,z1,U,bodyValues,hS]
-  simpa only [valueBodyProgram,hout] using h
 
 
 /-- 幽灵系数只用于复用原布局的断言，不参与程序；其值逐线保持。 -/
@@ -22278,18 +20991,11 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-def RoundBit.valueUsedWires (b : RoundBit) : List Wire := [b.u,b.v,b.y,b.carry,b.zero]
-def RoundDataLayout.valueUsedWires (L : RoundDataLayout) : List Wire :=
-  L.cin :: L.bits.flatMap RoundBit.valueUsedWires
-def KaliskiRoundLayout.valueUsedWires (L : KaliskiRoundLayout) : List Wire :=
-  [L.done,L.swap,L.subtract,L.oddWork,L.bothWork,L.compareCin] ++ L.data.valueUsedWires ++ L.counter.wires
 
 
 
 
 
-private def bodyWires_ValueWires (L : RoundDataLayout) (a sw su : Wire) : Finset Wire :=
-  ([a,sw,su,L.cin]++L.u++L.v++L.reg .y++(L.reg .carry).take (L.width-1)).toFinset
 
 
 
@@ -22334,8 +21040,6 @@ namespace RoundDataLayout
 end RoundDataLayout
 
 
-/-- State seen by the narrow view: r/s reduced to their low m bits, other fields unchanged. -/
-def narrowK (m : Nat) (z : KState) : KState := {z with r:=z.r%2^m, s:=z.s%2^m}
 
 
 
@@ -22364,23 +21068,12 @@ def valueUnloop (L : KaliskiRoundLayout) (i : Nat) : List RoundRecord → Progra
   | r::rs => valueUnloop L.swapCounter (i+1) rs ++
       valueUnround ((L.withRecord r).narrow (valueWidth L.data.width i)) i
 
-/-- Sum of the data widths of n consecutive rounds starting at round i; resources are summed per round. -/
-def valueWidthSum (w i : Nat) : Nat → Nat
-  | 0 => 0
-  | n+1 => valueWidth w i+valueWidthSum w (i+1) n
 
 
 
 
-def valueCodes : Nat → KState → List (Bool×Bool)
-  | 0,_ => []
-  | n+1,z => kaliskiCode z::valueCodes n (valueKStep z)
 
-def KaliskiRoundLayout.valueSharedWires (L : KaliskiRoundLayout) : List Wire :=
-  [L.done,L.oddWork,L.bothWork,L.compareCin]++L.data.valueUsedWires++L.counter.wires
 
-def KaliskiRoundLayout.valueTapeWires (L : KaliskiRoundLayout) (rs : List RoundRecord) : List Wire :=
-  rs.flatMap RoundRecord.wires++L.valueSharedWires
 
 
 
@@ -22434,42 +21127,9 @@ structure ValueLoopState (L : KaliskiRoundLayout) (z : ValueState) (st : BasisSt
   both : st L.bothWork=false
   cin : st L.compareCin=false
 
-private def zeroGhost (L : KaliskiRoundLayout) (s : State) : State :=
-  ⟨s.phase,fun w => if w∈L.data.reg .out then false else s.basis w⟩
 
 
-private theorem value_reg_mem (L : RoundDataLayout) (f : RoundField)
-    (hf : f ≠ .r ∧ f ≠ .s ∧ f ≠ .out) {w : Wire} (hw : w∈L.reg f) : w∈L.valueUsedWires := by
-  obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hw
-  apply List.mem_cons_of_mem
-  apply List.mem_flatMap.mpr
-  refine ⟨b,hb,?_⟩
-  cases f <;> simp_all [RoundBit.valueUsedWires,RoundBit.get]
 
-theorem ValueLoopState.congr (L : KaliskiRoundLayout) (z : ValueState) (s t : BasisState)
-    (h : ValueLoopState L z s) (he : ∀ w∈L.valueSharedWires, t w=s w) : ValueLoopState L z t := by
-  have hd (f : RoundField) (hf : f ≠ .r ∧ f ≠ .s ∧ f ≠ .out) :
-      regValue (L.data.reg f) t=regValue (L.data.reg f) s := by
-    apply regValue_congr
-    intro w hw
-    exact he w (List.mem_append_left _ (List.mem_append_right _ (value_reg_mem L.data f hf hw)))
-  have hc (xs : List Wire) (hs : xs ⊆ L.counter.wires) : regValue xs t=regValue xs s := by
-    apply regValue_congr
-    intro w hw
-    exact he w (List.mem_append_right _ (hs hw))
-  have hb (w : Wire) (hw : w∈[L.done,L.oddWork,L.bothWork,L.compareCin]) : t w=s w :=
-    he w (List.mem_append_left _ (List.mem_append_left _ hw))
-  refine ⟨(hd .u (by decide)).trans h.u,(hd .v (by decide)).trans h.v,
-    (hd .y (by decide)).trans h.mask,(hd .carry (by decide)).trans h.carry,
-    (hd .zero (by decide)).trans h.zero,?_,
-    (hc _ L.counter.reg_subset.1).trans h.k,
-    (hc _ L.counter.reg_subset.2.2.1).trans h.next,
-    (hc _ L.counter.reg_subset.2.1).trans h.counterY,
-    (hc _ L.counter.reg_subset.2.2.2).trans h.counterCarry,?_,
-    (hb _ (by simp)).trans h.done,(hb _ (by simp)).trans h.odd,
-    (hb _ (by simp)).trans h.both,(hb _ (by simp)).trans h.cin⟩
-  · exact (he _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))).trans h.dataCin
-  · exact (he _ (List.mem_append_right _ List.mem_cons_self)).trans h.active
 
 
 
@@ -22498,7 +21158,6 @@ def control (L : DialogLayout) : Wire := L.first.high.r
 def x (L : DialogLayout) : List Wire := L.first.low.map (·.r)
 def y (L : DialogLayout) : List Wire := L.first.s
 def z (L : DialogLayout) : List Wire := L.first.data.reg .out
-def work (L : DialogLayout) : List Wire := L.first.valueTapeWires L.records ++ L.z
 def wires (L : DialogLayout) : List Wire := L.first.tapeWires L.records
 
 structure Widths (L : DialogLayout) : Prop where
@@ -22546,12 +21205,6 @@ private theorem data_count (L : RoundDataLayout) (w : Wire) :
 
 namespace DialogLayout
 
-/-- 将旧视图按物理字段展开，供所有借用互异与包含关系核对。 -/
-def registerWires (L : DialogLayout) : List Wire :=
-  L.records.flatMap RoundRecord.wires ++ [L.first.done,L.first.oddWork,L.first.bothWork,L.first.compareCin] ++
-  [L.first.cin] ++ L.first.u ++ L.first.v ++ L.first.r ++ L.y ++
-  L.first.data.reg .y ++ L.z ++ L.first.data.reg .carry ++ L.first.data.reg .zero ++
-  [L.first.active] ++ L.first.k ++ L.first.counter.y ++ L.first.kNext ++ L.first.counter.carry
 
 
 
@@ -22568,55 +21221,6 @@ namespace ECDSAAdd.Arithmetic
 def safeDivisor (g : Wire) (src : List Wire) (head : Wire) (tail : List Wire) : Program :=
   [.X head,.CX g head]++copyRegister (some g) src (head::tail)
 
-theorem safeDivisor_correct (g : Wire) (src : List Wire) (head : Wire) (tail : List Wire)
-    (hlen : src.length=(head::tail).length) (hnd : (g::src++(head::tail)).Nodup)
-    (s : State) (m : List Bool) :
-    (run (safeDivisor g src head tail) m s).phase=s.phase ∧
-    (∀ w∉head::tail,(run (safeDivisor g src head tail) m s).basis w=s.basis w) ∧
-    regValue (head::tail) (run (safeDivisor g src head tail) m s).basis=
-      regValue (head::tail) s.basis ^^^
-        (if s.basis g then regValue src s.basis else 1) := by
-  have hg : g∉head::tail := by
-    intro h; exact (List.nodup_cons.mp hnd).1 (List.mem_append_right _ h)
-  have hgh : g≠head := fun h => hg (by simp [h])
-  have hs : (src++(head::tail)).Nodup := (List.nodup_cons.mp hnd).2
-  have hhead : head∉tail := (List.nodup_cons.mp (List.nodup_append'.mp hs).2.1).1
-  have hhsrc : head∉src := by
-    intro h
-    exact List.disjoint_left.mp (List.nodup_append'.mp hs).2.2 h (by simp)
-  let u : State := ⟨s.phase,writeBit s.basis head (s.basis head ^^ !s.basis g)⟩
-  have hu : run [.X head,.CX g head] m s=u := by
-    simp only [run]
-    apply congrArg (State.mk s.phase)
-    funext w
-    by_cases h : w=head
-    · subst w; cases s.basis head <;> cases hb : s.basis g <;> simp [writeBit,hgh,hb]
-    · simp [writeBit,h]
-  have hue (w : Wire) (hw : w≠head) : u.basis w=s.basis w := by simp [u,writeBit,hw]
-  have huc : u.basis g=s.basis g := hue _ hgh
-  have hus : regValue src u.basis=regValue src s.basis :=
-    regValue_congr _ _ _ (fun w hw => hue w (fun h => hhsrc (h ▸ hw)))
-  have hut : regValue tail u.basis=regValue tail s.basis :=
-    regValue_congr _ _ _ (fun w hw => hue w (fun h => hhead (h ▸ hw)))
-  have hud : regValue (head::tail) u.basis=
-      regValue (head::tail) s.basis ^^^ (if s.basis g then 0 else 1) := by
-    have hh := xor_value_step (s.basis head) (!s.basis g) (regValue tail s.basis) 0
-    change (if u.basis head then 1 else 0)+2*regValue tail u.basis=_
-    rw [hut]
-    cases h : s.basis g <;>
-      simpa only [u,writeBit,Function.update_self,h,regValue,List.foldr_cons,
-        Bool.toNat,Bool.cond_eq_ite,Bool.not_false,Bool.not_true,
-        Nat.xor_zero,Nat.mul_zero,Nat.add_zero,Bool.false_eq_true,
-        if_false,if_true] using hh
-  obtain ⟨hp,he,hv⟩ := copyRegister_correct (some g) src (head::tail) hlen hs
-    (by simpa using hg) u m
-  rw [safeDivisor,run_append,run_take,hu]
-  simp only [measurementCount,List.drop_zero]
-  refine ⟨hp,?_,?_⟩
-  · intro w hw
-    exact (he w hw).trans (hue w (fun h => hw (by simp [h])))
-  · rw [hv,hud,copyValue,huc,hus]
-    cases s.basis g <;> simp
 
 
 end ECDSAAdd.Arithmetic
@@ -22659,7 +21263,6 @@ namespace ECDSAAdd.Arithmetic
 
 namespace DialogLayout
 
-def external (L : DialogLayout) : List Wire := L.control::L.x++L.y++L.z
 
 
 
@@ -22675,7 +21278,6 @@ namespace ECDSAAdd.Arithmetic
 
 namespace DialogLayout
 
-def vLow (L : DialogLayout) : List Wire := L.first.low.map (·.v)
 
 end DialogLayout
 
@@ -22698,22 +21300,12 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 namespace DialogLayout
 
-/-- 安全分母装卸期间保持为零的位；不含u/v和两个载荷。 -/
-def rest (L : DialogLayout) : List Wire :=
-  L.records.flatMap RoundRecord.wires ++
-  [L.first.done,L.first.oddWork,L.first.bothWork,L.first.compareCin,L.first.cin] ++
-  L.first.data.reg .y ++ L.first.data.reg .carry ++ L.first.data.reg .zero ++
-  [L.first.active] ++ L.first.k ++ L.first.counter.y ++ L.first.kNext ++ L.first.counter.carry
 
 
 end DialogLayout
 
 
 
-/-- 装卸边界直接列出全部可见寄存器；rest是逐位零断言。 -/
-def DialogValues (L : DialogLayout) (B : Bool) (X Y Z U V : Nat) (s : BasisState) : Prop :=
-  s L.control=B ∧ regValue L.x s=X ∧ regValue L.y s=Y ∧ regValue L.z s=Z ∧
-  regValue L.first.u s=U ∧ regValue L.first.v s=V ∧ regValue L.rest s=0
 
 
 end ECDSAAdd.Arithmetic
@@ -22725,13 +21317,7 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-def DialogExternal (L : DialogLayout) (B : Bool) (X Y Z : Nat) (s : BasisState) : Prop :=
-  s L.control=B ∧ regValue L.x s=X ∧ regValue L.y s=Y ∧ regValue L.z s=Z
 
-def DialogPrepared (L : DialogLayout) (S : Nat) (B : Bool) (X Y Z : Nat) (s : BasisState) : Prop :=
-  (ValueLoopState L.first (valueStep^[512] (valueInit p S)) s ∧
-    TapeValues L.records ((valueTrace 512 (valueInit p S)).map Prod.snd) s) ∧
-  DialogExternal L B X Y Z s
 
 
 end ECDSAAdd.Arithmetic
@@ -22827,9 +21413,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- secp256k1 的模数作为编译期常量；257 位布局保留候选差的符号信息。 -/
-def fieldAdd (L : ModLayout) : Program := modAdd L p
-def fieldSub (L : ModLayout) : Program := modSub L p
 
 
 
@@ -22898,15 +21481,6 @@ theorem add_work_subset (M : MontLayout) (hw : M.Widths) : M.addView.work⊆M.sh
   simp only [shared,MontStageLayout.work,List.mem_append,List.mem_cons,List.not_mem_nil] at hh ⊢
   tauto
 
-theorem add_nodup (M : MontLayout) (hw : M.Widths) (hnd : M.wires.Nodup) : M.addView.wires.Nodup := by
-  apply List.nodup_iff_count.mpr; intro w
-  have h := List.nodup_iff_count.mp hnd w
-  have hz := (List.take_sublist 257 M.z).count_le w
-  have hs := (M.add_work_sublist hw).count_le w
-  change (M.addView.a++M.addView.z++M.addView.work).count w≤1
-  rw [(M.add_ports hw).1,(M.add_ports hw).2]
-  simp only [wires,work,activeA,activeZ,shared,MontStageLayout.work,product,List.count_append] at h hs hz ⊢
-  omega
 
 theorem out_disjoint (M : MontLayout) (hnd : M.wires.Nodup) :
     (M.x++M.y++M.work).Disjoint M.out := by
@@ -23462,9 +22036,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- 无效的普通加法分支以 1 作除数，使求逆模块在所有分支上满足定义域。 -/
-def pointSafeDivisor (generic : Bool) (x cx : Fp) : Fp :=
-  if generic then x-cx else 1
 
 /-- 与电路中依次保留的候选寄存器一一对应。 -/
 structure PointCandidateValues where
@@ -23480,18 +22051,6 @@ structure PointCandidateValues where
   product : Fp
   y : Fp
 
-def pointCandidateValues (generic : Bool) (x y cx cy : Fp) : PointCandidateValues :=
-  let dx := x-cx
-  let dy := y-cy
-  let divisor := pointSafeDivisor generic x cx
-  let inverse := divisor⁻¹
-  let slope := dy*inverse
-  let square := slope*slope
-  let offset := square-x
-  let candidateX := offset-cx
-  let delta := x-candidateX
-  let product := delta*slope
-  ⟨dx,dy,divisor,inverse,slope,square,offset,candidateX,delta,product,product-y⟩
 
 
 
@@ -23628,10 +22187,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-/-- 两个相等标志之后，用负控制生成普通加法与倍点标志。 -/
-def pointBranchFlags (finite equalX equalNegY generic double : Wire) : Program :=
-  [.X equalX, .CCX finite equalX generic, .X equalX,
-   .X equalNegY, .CCX equalX equalNegY double, .X equalNegY]
 
 
 
@@ -23705,52 +22260,12 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-private theorem indexedWord_eq (r : List Wire) (n : Nat) (h : r.length=n) :
-    List.ofFn (fun i : Fin n => r.getD i 0)=r := by
-  apply List.ext_getElem
-  · simp [h]
-  · intro i hi hj
-    simp [List.getD,List.getElem?_eq_getElem hj]
 
-private theorem block_ofFn (w : Nat → Wire) (start n : Nat) :
-    List.ofFn (fun i : Fin n => w (start+i))=wireBlock w start n := by
-  apply List.ext_getElem
-  · simp [wireBlock]
-  · intro i hi hj
-    simp [wireBlock]
 
-/-- 模减法直接连接调用方寄存器，五个工作字及两根进位共用池的前 1287 位。 -/
-def poolSub (w : Nat → Wire) (x y out : List Wire) : ModLayout :=
-  modPorts (n:=256) (fun i => x.getD i 0) (fun i => y.getD i 0) (fun i => out.getD i 0)
-    (fun j i => w (257*j+i)) (w 1285) (w 1286)
 
-theorem poolSub_inputs (w : Nat → Wire) (x y out : List Wire)
-    (hx : x.length=257) (hy : y.length=257) (ho : out.length=257) :
-    (poolSub w x y out).x=x ∧ (poolSub w x y out).y=y ∧ (poolSub w x y out).out=out := by
-  have h := modPorts_inputs (n:=256) (fun i => x.getD i 0) (fun i => y.getD i 0)
-    (fun i => out.getD i 0) (fun j i => w (257*j+i)) (w 1285) (w 1286)
-  simpa only [indexedWord_eq x 257 hx,indexedWord_eq y 257 hy,indexedWord_eq out 257 ho] using h
 
-theorem poolSub_work (w : Nat → Wire) (x y out : List Wire) :
-    (poolSub w x y out).work=wireBlock w 0 1287 := by
-  rw [poolSub,modPorts_work]
-  simp only [Fin.val_zero,Fin.val_one, Nat.mul_zero,Nat.mul_one]
-  rw [block_ofFn,block_ofFn,block_ofFn,block_ofFn,block_ofFn]
-  change (wireBlock w 0 257++wireBlock w 257 257++wireBlock w 514 257++
-    wireBlock w 771 257++wireBlock w 1028 257++wireBlock w 1285 2)=_
-  rw [wireBlock_append w 0 257 257,wireBlock_append w 0 514 257,
-    wireBlock_append w 0 771 257,wireBlock_append w 0 1028 257,wireBlock_append w 0 1285 2]
 
-theorem poolSub_width (w : Nat → Wire) (x y out : List Wire) :
-    (poolSub w x y out).width=256 := modPorts_width _ _ _ _ _ _
 
-theorem poolSub_nodup (w : Nat → Wire) (x y out : List Wire)
-    (hx : x.length=257) (hy : y.length=257) (ho : out.length=257)
-    (h : (x++y++out++wireBlock w 0 1287).Nodup) : (poolSub w x y out).wires.Nodup := by
-  apply (ModLayout.interface_perm _).nodup_iff.mp
-  rw [(poolSub_inputs w x y out hx hy ho).1,(poolSub_inputs w x y out hx hy ho).2.1,
-    (poolSub_inputs w x y out hx hy ho).2.2,poolSub_work]
-  exact h
 
 end ECDSAAdd.Arithmetic
 end
@@ -23769,44 +22284,9 @@ def extendedY (L : PointAddLayout) : List Wire := L.input.y++[L.inputYHigh]
 
 end PointAddLayout
 
-/-- 常量工作字装载后立即卸载；输入输出直接连接模减法接口。 -/
-def pointSubConstant (L : PointAddLayout) (x out : List Wire) (k : Nat) : Program :=
-  xorConstant L.constant k++fieldSub (poolSub L.poolWire x L.constant out)++
-    xorConstant L.constant k
 
-/-- 平方使用独立乘数副本，避免重复控制线；复制前后不计 Toffoli。 -/
-def pointSquare (L : PointAddLayout) : Program :=
-  copyRegister none L.slope L.constant++
-    fieldMul (poolMul L.poolWire L.slope (L.constant.take 256) L.square)++
-    copyRegister none L.slope L.constant
 
-/-- 普通候选在每一条分支上计算。分支标志预先确定，安全除数保证求逆定义域。 -/
-def pointCandidateCompute (L : PointAddLayout) (cx cy : Fp) : Program :=
-  pointSubConstant L L.extendedX L.dx cx.val++
-  pointSubConstant L L.extendedY L.dy cy.val++
-  safeDivisor L.generic (L.dx.take 256) L.divisor.head! L.divisor.tail++
-  fieldInverse (poolInverse L.poolWire L.divisor L.inverse)++
-  fieldMul (poolMul L.poolWire L.dy L.inverse L.slope)++
-  pointSquare L++
-  fieldSub (poolSub L.poolWire L.square L.extendedX L.offset)++
-  pointSubConstant L L.offset L.candidateX cx.val++
-  fieldSub (poolSub L.poolWire L.extendedX L.candidateX L.delta)++
-  fieldMul (poolMul L.poolWire L.delta (L.slope.take 256) L.product)++
-  fieldSub (poolSub L.poolWire L.product L.extendedY L.candidateY)
 
-/-- 按依赖的逆序重新执行前向 XOR 模块；没有反转测量程序或依赖测量结果选路。 -/
-def pointCandidateClear (L : PointAddLayout) (cx cy : Fp) : Program :=
-  fieldSub (poolSub L.poolWire L.product L.extendedY L.candidateY)++
-  fieldMul (poolMul L.poolWire L.delta (L.slope.take 256) L.product)++
-  fieldSub (poolSub L.poolWire L.extendedX L.candidateX L.delta)++
-  pointSubConstant L L.offset L.candidateX cx.val++
-  fieldSub (poolSub L.poolWire L.square L.extendedX L.offset)++
-  pointSquare L++
-  fieldMul (poolMul L.poolWire L.dy L.inverse L.slope)++
-  fieldInverse (poolInverse L.poolWire L.divisor L.inverse)++
-  safeDivisor L.generic (L.dx.take 256) L.divisor.head! L.divisor.tail++
-  pointSubConstant L L.extendedY L.dy cy.val++
-  pointSubConstant L L.extendedX L.dx cx.val
 
 end ECDSAAdd.Arithmetic
 end
@@ -23827,12 +22307,6 @@ theorem pool_prefix (L : PointAddLayout) (h : L.Widths) (n : Nat) (hn : n≤5699
 
 
 
-theorem poolSub_nodup (L : PointAddLayout) (h : L.Widths) (x y out : List Wire)
-    (hx : x.length=257) (hy : y.length=257) (ho : out.length=257)
-    (hnd : (x++y++out++L.pool).Nodup) : (Arithmetic.poolSub L.poolWire x y out).wires.Nodup := by
-  apply Arithmetic.poolSub_nodup _ _ _ _ hx hy ho
-  rw [pool_prefix L h 1287 (by omega)]
-  exact hnd.sublist ((List.take_sublist 1287 L.pool).append_left _)
 
 theorem poolMul_nodup (L : PointAddLayout) (h : L.Widths) (x y out : List Wire)
     (hnd : (x++y++out++L.pool).Nodup) :
@@ -23868,10 +22342,6 @@ namespace ECDSAAdd.Arithmetic
 
 
 
-def PointAddLayout.candidateUsed (L : PointAddLayout) : List Wire :=
-  L.extendedX++L.extendedY++L.dx.take 256++L.dy.take 256++L.slope++L.square++L.offset++
-    L.candidateX++L.delta.take 256++L.product++L.candidateY.take 256++L.constant++
-    L.divisor++L.inverse++[L.generic]++candidatePool L.poolWire
 
 
 end ECDSAAdd.Arithmetic
@@ -23882,14 +22352,6 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-theorem fieldSub_correct (L : ModLayout) (hnd : L.wires.Nodup) (hw : L.width=256)
-    (s : State) (m : List Bool) (hx : regValue L.x s.basis<p)
-    (hy : regValue L.y s.basis<p) (hz : regValue L.work s.basis=0) :
-    (run (fieldSub L) m s).phase=s.phase ∧
-    (∀ w∉L.out,(run (fieldSub L) m s).basis w=s.basis w) ∧
-    regValue L.out (run (fieldSub L) m s).basis=regValue L.out s.basis ^^^
-      ((regValue L.x s.basis+p-regValue L.y s.basis)%p) :=
-  modSub_correct L hnd p (by norm_num [p]) (by rw [hw]; norm_num [p]) s m hx hy hz
 
 /-- 将模乘的接口规格提升为逐线保持，以便复用共享工作区。 -/
 theorem fieldMul_correct (L : MontLayout) (hnd : L.wires.Nodup) (hw : L.Widths)
@@ -24021,45 +22483,8 @@ private theorem pool_zero (L : PointAddLayout) (h : L.Widths) (st : BasisState)
   intro w hw
   exact (regValue_zero _ _).mp hz w ((List.take_sublist n L.pool).subset hw)
 
-theorem CandidateValues.sub (L : PointAddLayout) (h : L.Widths) (hnd : L.wires.Nodup)
-    (v : CandidateField → Nat) (G : Bool) (a b o : CandidateField)
-    (ha : (L.reg a).length=257) (hb : (L.reg b).length=257) (ho : (L.reg o).length=257)
-    (hn : (L.reg a++L.reg b++L.reg o++L.pool).Nodup) (hA : v a<p) (hB : v b<p) :
-    Triple (CandidateValues L v G) (fieldSub (poolSub L.poolWire (L.reg a) (L.reg b) (L.reg o)))
-      (CandidateValues L (Function.update v o (v o ^^^ ((v a+p-v b)%p))) G) := by
-  intro s m hv
-  have hi := poolSub_inputs L.poolWire (L.reg a) (L.reg b) (L.reg o) ha hb ho
-  have hw : regValue (poolSub L.poolWire (L.reg a) (L.reg b) (L.reg o)).work s.basis=0 := by
-    rw [poolSub_work]
-    exact pool_zero L h s.basis hv.2.1 1287 (by omega)
-  obtain ⟨hp,he,hr⟩ := fieldSub_correct _ (L.poolSub_nodup h _ _ _ ha hb ho hn) (poolSub_width _ _ _ _) s m
-    (by rw [hi.1,hv.1 a]; exact hA) (by rw [hi.2.1,hv.1 b]; exact hB) hw
-  generalize hrun : run (fieldSub (poolSub L.poolWire (L.reg a) (L.reg b) (L.reg o))) m s=t at hp he hr ⊢
-  rw [hi.2.2] at he hr
-  refine ⟨hp,CandidateValues.update L hnd v G o _ s.basis t.basis hv he ?_⟩
-  simpa only [hi.1,hi.2.1,hv.1 a,hv.1 b,hv.1 o] using hr
 
-theorem CandidateValues.constant (L : PointAddLayout) (hnd : L.wires.Nodup)
-    (v : CandidateField → Nat) (G : Bool) (o : CandidateField) (k : Nat)
-    (hk : k<2^(L.reg o).length) :
-    Triple (CandidateValues L v G) (xorConstant (L.reg o) k)
-      (CandidateValues L (Function.update v o (v o ^^^ k)) G) := by
-  intro s m hv
-  have hn := (List.nodup_append'.mp (L.reg_pool_nodup hnd o)).1
-  obtain ⟨hp,he,hr⟩ := xorConstant_correct (L.reg o) hn k hk s m
-  exact ⟨hp,CandidateValues.update L hnd v G o _ s.basis _ hv he (by simpa only [hv.1 o] using hr)⟩
 
-theorem CandidateValues.copy (L : PointAddLayout) (hnd : L.wires.Nodup)
-    (v : CandidateField → Nat) (G : Bool) (a o : CandidateField) (hao : a≠o)
-    (hlen : (L.reg a).length=(L.reg o).length) :
-    Triple (CandidateValues L v G) (copyRegister none (L.reg a) (L.reg o))
-      (CandidateValues L (Function.update v o (v o ^^^ v a)) G) := by
-  intro s m hv
-  have hn : (L.reg a++L.reg o).Nodup := List.nodup_append'.mpr
-    ⟨(List.nodup_append'.mp (L.reg_pool_nodup hnd a)).1,
-     (List.nodup_append'.mp (L.reg_pool_nodup hnd o)).1,L.reg_disjoint hnd a o hao⟩
-  obtain ⟨hp,he,hr⟩ := copyRegister_correct none (L.reg a) (L.reg o) hlen hn (by simp) s m
-  exact ⟨hp,CandidateValues.update L hnd v G o _ s.basis _ hv he (by simpa only [copyValue,hv.1 a,hv.1 o] using hr)⟩
 
 theorem CandidateValues.inverse (L : PointAddLayout) (h : L.Widths) (hnd : L.wires.Nodup)
     (v : CandidateField → Nat) (G : Bool) (a o : CandidateField)
@@ -24109,35 +22534,6 @@ theorem CandidateValues.mul (L : PointAddLayout) (h : L.Widths) (hnd : L.wires.N
   refine ⟨hp,CandidateValues.update L hnd v G o _ s.basis t.basis hv he ?_⟩
   simpa only [hi.1,hi.2.1,hv.1 a,hvb,hv.1 o] using hr
 
-theorem CandidateValues.safe (L : PointAddLayout) (h : L.Widths) (hnd : L.wires.Nodup)
-    (v : CandidateField → Nat) (G : Bool) (hX : v .dx<2^256) :
-    Triple (CandidateValues L v G)
-      (safeDivisor L.generic (L.dx.take 256) L.divisor.head! L.divisor.tail)
-      (CandidateValues L (Function.update v .divisor (v .divisor ^^^ (if G then v .dx else 1))) G) := by
-  intro s m hv
-  have hdx := h.words L.dx (by simp [PointAddLayout.words])
-  have hd : L.divisor.head!::L.divisor.tail=L.divisor :=
-    List.cons_head!_tail (by intro he; have hh := h.divisor; rw [he] at hh; simp at hh)
-  have hn : (L.generic::L.dx.take 256++L.divisor).Nodup := by
-    apply List.nodup_iff_count.mpr
-    intro w
-    have hh := List.nodup_iff_count.mp hnd w
-    have ht := (List.take_sublist 256 L.dx).count_le w
-    simp only [PointAddLayout.wires,PointAddLayout.work,PointAddLayout.words,
-      PointAddLayout.flags,PointAddLayout.pointWires,List.flatten_cons,List.flatten_nil,
-      List.append_nil,List.count_append,List.count_cons,List.count_nil] at hh ⊢
-    omega
-  have hvx : regValue (L.dx.take 256) s.basis=v .dx := by
-    have hl := regValue_low_iff (L.dx.take 256) (L.dx.drop 256) s.basis (v .dx)
-      (by simpa [hdx] using hX)
-    rw [List.take_append_drop] at hl
-    exact (hl.mp (hv.1 .dx)).1
-  obtain ⟨hp,he,hr⟩ := safeDivisor_correct L.generic (L.dx.take 256) L.divisor.head! L.divisor.tail
-    (by rw [hd]; simp [hdx,h.divisor]) (by rw [hd]; exact hn) s m
-  generalize hrun : run (safeDivisor L.generic (L.dx.take 256) L.divisor.head! L.divisor.tail) m s=t at hp he hr ⊢
-  rw [hd] at he hr
-  refine ⟨hp,CandidateValues.update L hnd v G .divisor _ s.basis t.basis hv he ?_⟩
-  simpa only [hv.2.2,hvx,show regValue L.divisor s.basis=v .divisor from hv.1 .divisor] using hr
 
 end ECDSAAdd.Arithmetic
 end
@@ -24148,33 +22544,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 
 
-theorem CandidateValues.square (L : PointAddLayout) (h : L.Widths) (hnd : L.wires.Nodup)
-    (v : CandidateField → Nat) (G : Bool)
-    (hn : (L.slope++L.constant.take 256++L.square++L.pool).Nodup)
-    (hS : v .slope<p) (hK : v .constant=0) :
-    Triple (CandidateValues L v G) (pointSquare L)
-      (CandidateValues L (Function.update v .square (v .square ^^^ ((v .slope*v .slope)%p))) G) := by
-  have hs : (L.reg .slope).length=257 := h.words L.slope (by simp [PointAddLayout.words])
-  have hk : (L.reg .constant).length=257 := h.words L.constant (by simp [PointAddLayout.words])
-  have ho : (L.reg .square).length=257 := h.words L.square (by simp [PointAddLayout.words])
-  let v1 := Function.update v CandidateField.constant (v .constant ^^^ v .slope)
-  let v2 := Function.update v1 CandidateField.square (v1 .square ^^^ ((v1 .slope*v1 .constant)%p))
-  have h1 := CandidateValues.copy L hnd v G .slope .constant (by decide) (hs.trans hk.symm)
-  have h2 := CandidateValues.mul L h hnd v1 G .slope .constant .square hs (by omega) ho hn
-    (by simpa [v1] using hS)
-    (by simpa [v1,hK] using hS.trans (show p<2^256 by norm_num [p]))
-  have h3 := CandidateValues.copy L hnd v2 G .slope .constant (by decide) (hs.trans hk.symm)
-  have hf : Function.update v2 CandidateField.constant (v2 .constant ^^^ v2 .slope)=
-      Function.update v .square (v .square ^^^ ((v .slope*v .slope)%p)) := by
-    funext f
-    cases f <;> simp [v2,v1,hK]
-  have hall := (h1.seq h2).seq h3
-  change Triple (CandidateValues L v G)
-    (copyRegister none (L.reg .slope) (L.reg .constant)++
-      fieldMul (poolMul L.poolWire (L.reg .slope) ((L.reg .constant).take 256) (L.reg .square))++
-      copyRegister none (L.reg .slope) (L.reg .constant)) _
-  rw [← hf]
-  exact hall
 
 end ECDSAAdd.Arithmetic
 end
@@ -24184,27 +22553,7 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-def candidateInitial (X Y : Nat) : CandidateField → Nat
-  | .inputX => X | .inputY => Y | _ => 0
 
-/-- 候选计算的逐寄存器后置值；每个模运算对应一个实际算术调用。 -/
-def candidateResult (G : Bool) (X Y cx cy : Nat) : CandidateField → Nat :=
-  let dx := (X+p-cx)%p
-  let dy := (Y+p-cy)%p
-  let divisor := if G then dx else 1
-  let inverse := ((divisor : Fp)⁻¹).val
-  let slope := (dy*inverse)%p
-  let square := (slope*slope)%p
-  let offset := (square+p-X)%p
-  let x := (offset+p-cx)%p
-  let delta := (X+p-x)%p
-  let product := (delta*slope)%p
-  let y := (product+p-Y)%p
-  fun f => match f with
-    | .inputX => X | .inputY => Y | .dx => dx | .dy => dy
-    | .slope => slope | .square => square | .offset => offset | .x => x
-    | .delta => delta | .product => product | .y => y | .constant => 0
-    | .divisor => divisor | .inverse => inverse
 
 
 
@@ -24239,10 +22588,6 @@ def pointFinite (R : Point) : Bool := (coordinates R).isSome
 def pointX (R : Point) : Nat := ((coordinates R).getD (0,0)).1.val
 def pointY (R : Point) : Nat := ((coordinates R).getD (0,0)).2.val
 
-def pointGeneric (R : Point) (cx : Fp) : Bool :=
-  pointFinite R && !decide (pointX R=cx.val)
-def pointDouble (R : Point) (cx cy : Fp) : Bool :=
-  pointFinite R && decide (pointX R=cx.val) && !decide (pointY R=(-cy).val)
 
 theorem point_holds (r : PointReg) (R : Point) (s : BasisState) :
     Holds.holds s r R ↔ s r.finite=pointFinite R ∧
@@ -24297,19 +22642,9 @@ theorem zeroPorts_perm (xs ws : List Wire) (h : xs.length=ws.length) :
       simp only [zeroPorts,List.flatMap_cons,ZeroBit.wires,List.count_append,List.count_cons,List.count_nil] at ht ⊢
       omega
 
-def PointAddLayout.zeroX (L : PointAddLayout) := zeroPorts L.input.x (L.pool.take 256)
-def PointAddLayout.zeroY (L : PointAddLayout) := zeroPorts L.input.y (L.pool.take 256)
 
 
-def pointFlagsCompute (L : PointAddLayout) (cx cy : Fp) : Program :=
-  equalConstant L.input.finite L.equalX L.zeroX cx.val++
-  equalConstant L.input.finite L.equalNegY L.zeroY (-cy).val++
-  pointBranchFlags L.input.finite L.equalX L.equalNegY L.generic L.double
 
-def pointFlagsClear (L : PointAddLayout) (cx cy : Fp) : Program :=
-  pointBranchFlags L.input.finite L.equalX L.equalNegY L.generic L.double++
-  equalConstant L.input.finite L.equalNegY L.zeroY (-cy).val++
-  equalConstant L.input.finite L.equalX L.zeroX cx.val
 
 end ECDSAAdd.Arithmetic
 end
@@ -24339,8 +22674,6 @@ theorem equalPorts_correct (c t : Wire) (src work : List Wire) (k : Nat)
 
 
 
-def pointFlagState (L : PointAddLayout) (s : BasisState) (ex ey g d : Bool) : BasisState :=
-  writeBit (writeBit (writeBit (writeBit s L.equalX ex) L.equalNegY ey) L.generic g) L.double d
 
 
 
@@ -24366,31 +22699,10 @@ def maskedPointConstant (c : Wire) (r : PointReg) (C : Point) : Program :=
   maskedConstant c [r.finite] (pointFinite C).toNat++
     maskedConstant c r.x (pointX C)++maskedConstant c r.y (pointY C)
 
-/-- 普通结果按低 256 位复制，有限位直接异或分支标志。 -/
-def pointGenericOutput (L : PointAddLayout) : Program :=
-  [.CX L.generic L.output.finite]++
-    copyRegister (some L.generic) (L.candidateX.take 256) L.output.x++
-    copyRegister (some L.generic) (L.candidateY.take 256) L.output.y
 
-def negativePointConstant (c : Wire) (r : PointReg) (C : Point) : Program :=
-  [.X c]++maskedPointConstant c r C++[.X c]
 
-/-- 三个互斥的输出贡献；互逆点不写入任何位。 -/
-def pointOutput (L : PointAddLayout) (C : Point) : Program :=
-  pointGenericOutput L++maskedPointConstant L.double L.output (C+C)++
-    negativePointConstant L.input.finite L.output C
 
-/-- C=O 的构造期分支仅复制输入。 -/
-def pointCopy (a b : PointReg) : Program :=
-  [.CX a.finite b.finite]++copyRegister none a.x b.x++copyRegister none a.y b.y
 
-/-- 完整点加的具体门列。有限常量总是执行安全候选计算，然后选择结果并清理。 -/
-def pointAddOut (L : PointAddLayout) (C : Point) : Program :=
-  match C with
-  | .zero => pointCopy L.input L.output
-  | @WeierstrassCurve.Affine.Point.some _ _ _ cx cy _ =>
-    pointFlagsCompute L cx cy++pointCandidateCompute L cx cy++pointOutput L C++
-      pointCandidateClear L cx cy++pointFlagsClear L cx cy
 
 end ECDSAAdd.Arithmetic
 end
@@ -24447,11 +22759,6 @@ theorem PointEffect.of_y (r : PointReg) (hn : (PointAddLayout.pointWires r).Nodu
   · rw [Nat.xor_zero]; apply regValue_congr; intro w hw
     exact he w (List.disjoint_left.mp (List.nodup_append'.mp hh.2).2.2 hw)
 
-/-- 外部坐标或标志可跨输出操作使用，输出本身允许为任意位串。 -/
-theorem PointEffect.reg {r : PointReg} {F : Bool} {X Y : Nat} {s t : State}
-    (h : PointEffect r F X Y s t) (a : List Wire)
-    (hd : a.Disjoint (PointAddLayout.pointWires r)) : regValue a t.basis=regValue a s.basis :=
-  regValue_congr _ _ _ (fun w hw => h.outside w (List.disjoint_left.mp hd hw))
 
 end ECDSAAdd.Arithmetic
 end
@@ -24511,26 +22818,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 
 
-theorem PointAddLayout.output_interfaces (L : PointAddLayout) (hn : L.wires.Nodup) :
-    (L.generic::L.candidateX.take 256++L.candidateY.take 256++
-      PointAddLayout.pointWires L.output).Nodup ∧
-    (PointAddLayout.pointWires L.input++PointAddLayout.pointWires L.output).Nodup ∧
-    (L.input.finite::L.double::PointAddLayout.pointWires L.output).Nodup := by
-  constructor
-  · apply List.nodup_iff_count.mpr; intro w
-    have hh := List.nodup_iff_count.mp hn w
-    have hx := (List.take_sublist 256 L.candidateX).count_le w
-    have hy := (List.take_sublist 256 L.candidateY).count_le w
-    simp only [PointAddLayout.wires,PointAddLayout.work,PointAddLayout.words,PointAddLayout.flags,
-      List.flatten_cons,List.flatten_nil,List.append_nil,List.count_append,List.count_cons,List.count_nil] at hh ⊢
-    omega
-  constructor
-  · exact (List.nodup_append'.mp hn).1
-  · apply List.nodup_iff_count.mpr; intro w
-    have hh := List.nodup_iff_count.mp hn w
-    simp only [PointAddLayout.wires,PointAddLayout.pointWires,PointAddLayout.work,PointAddLayout.flags,
-      List.count_append,List.count_cons,List.count_nil] at hh ⊢
-    omega
 
 
 
@@ -24566,23 +22853,9 @@ structure PointBoundary (L : PointAddLayout) (F EX EY D OF : Bool) (OX OY : Nat)
   outX : regValue L.output.x s=OX
   outY : regValue L.output.y s=OY
 
-def PointAddLayout.boundaryWires (L : PointAddLayout) : List Wire :=
-  [L.input.finite,L.equalX,L.equalNegY,L.double]++PointAddLayout.pointWires L.output
 
 
 
-theorem PointBoundary.congr {L : PointAddLayout} {F EX EY D OF : Bool} {OX OY : Nat}
-    {s t : BasisState} (h : PointBoundary L F EX EY D OF OX OY s)
-    (he : ∀ w∈L.boundaryWires,t w=s w) : PointBoundary L F EX EY D OF OX OY t := by
-  have hf := he L.input.finite (by simp [PointAddLayout.boundaryWires])
-  have hx := he L.equalX (by simp [PointAddLayout.boundaryWires])
-  have hy := he L.equalNegY (by simp [PointAddLayout.boundaryWires])
-  have hd := he L.double (by simp [PointAddLayout.boundaryWires])
-  have ho := he L.output.finite (by simp [PointAddLayout.boundaryWires,PointAddLayout.pointWires])
-  refine ⟨hf.trans h.finite,hx.trans h.equalX,hy.trans h.equalNegY,hd.trans h.double,
-    ho.trans h.outFinite,?_,?_⟩
-  · exact (regValue_congr _ _ _ (fun w hw => he w (by simp [PointAddLayout.boundaryWires,PointAddLayout.pointWires,hw]))).trans h.outX
-  · exact (regValue_congr _ _ _ (fun w hw => he w (by simp [PointAddLayout.boundaryWires,PointAddLayout.pointWires,hw]))).trans h.outY
 
 
 
@@ -24639,8 +22912,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-/-- 有限常量分支实际触及的线路；dx/dy/delta/yg 的填充最高位不列入。 -/
-def PointAddLayout.usedWires (L : PointAddLayout) : List Wire := L.candidateUsed++L.boundaryWires
 
 
 
@@ -24664,57 +22935,10 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic
 
-theorem PointAddLayout.reg_external_nodup (L : PointAddLayout) (hn : L.wires.Nodup)
-    (f : CandidateField) : (L.reg f++L.flags++PointAddLayout.pointWires L.output).Nodup := by
-  apply List.nodup_iff_count.mpr; intro w
-  have hh := List.nodup_iff_count.mp hn w
-  cases f <;>
-    simp only [PointAddLayout.reg,PointAddLayout.extendedX,PointAddLayout.extendedY,
-      PointAddLayout.wires,PointAddLayout.pointWires,PointAddLayout.work,PointAddLayout.words,
-      PointAddLayout.flags,List.flatten_cons,List.flatten_nil,List.append_nil,
-      List.count_append,List.count_cons,List.count_nil] at hh ⊢ <;> omega
-
-theorem PointAddLayout.pool_external_nodup (L : PointAddLayout) (hn : L.wires.Nodup) :
-    (L.pool++L.flags++PointAddLayout.pointWires L.output).Nodup := by
-  apply List.nodup_iff_count.mpr; intro w
-  have hh := List.nodup_iff_count.mp hn w
-  simp only [PointAddLayout.wires,PointAddLayout.pointWires,PointAddLayout.work,
-    List.count_append,List.count_cons] at hh ⊢
-  omega
 
 
-theorem CandidateValues.pointOutput {L : PointAddLayout} (hn : L.wires.Nodup)
-    {v : CandidateField → Nat} {G F : Bool} {X Y : Nat} {s t : State}
-    (hv : CandidateValues L v G s.basis) (he : PointEffect L.output F X Y s t) :
-    CandidateValues L v G t.basis := by
-  constructor
-  · intro f
-    have hd := (List.nodup_append'.mp (L.reg_external_nodup hn f)).2.2
-    exact (he.reg _ (List.disjoint_left.mpr (fun w hw => List.disjoint_left.mp hd
-      (List.mem_append_left _ hw)))).trans (hv.1 f)
-  constructor
-  · have hd := (List.nodup_append'.mp (L.pool_external_nodup hn)).2.2
-    exact (he.reg _ (List.disjoint_left.mpr (fun w hw => List.disjoint_left.mp hd
-      (List.mem_append_left _ hw)))).trans hv.2.1
-  · have hd := (List.nodup_append'.mp (L.pool_external_nodup hn)).2.2
-    exact (he.outside _ (List.disjoint_left.mp hd (List.mem_append_right _ (by simp [PointAddLayout.flags])))).trans hv.2.2
 
-theorem PointBoundary.pointOutput {L : PointAddLayout} (hn : L.wires.Nodup)
-    {F EX EY D OF A : Bool} {OX OY X Y : Nat} {s t : State}
-    (hb : PointBoundary L F EX EY D OF OX OY s.basis) (he : PointEffect L.output A X Y s t) :
-    PointBoundary L F EX EY D (OF^^A) (OX^^^X) (OY^^^Y) t.basis := by
-  have hfd := (L.output_interfaces hn).2.2
-  have hf : L.input.finite∉PointAddLayout.pointWires L.output :=
-    fun hm => (List.nodup_cons.mp hfd).1 (List.mem_cons_of_mem _ hm)
-  have hd : L.double∉PointAddLayout.pointWires L.output := (List.nodup_cons.mp (List.nodup_cons.mp hfd).2).1
-  have hh := (List.nodup_append'.mp (L.pool_external_nodup hn)).2.2
-  have hx : L.equalX∉PointAddLayout.pointWires L.output :=
-    List.disjoint_left.mp hh (List.mem_append_right _ (by simp [PointAddLayout.flags]))
-  have hy : L.equalNegY∉PointAddLayout.pointWires L.output :=
-    List.disjoint_left.mp hh (List.mem_append_right _ (by simp [PointAddLayout.flags]))
-  exact ⟨(he.outside _ hf).trans hb.finite,(he.outside _ hx).trans hb.equalX,
-    (he.outside _ hy).trans hb.equalNegY,(he.outside _ hd).trans hb.double,
-    by rw [he.finite,hb.outFinite],by rw [he.x,hb.outX],by rw [he.y,hb.outY]⟩
+
 
 end ECDSAAdd.Arithmetic
 end
@@ -24725,13 +22949,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-/-- 输出前后相同的分类与候选寄存器状态。 -/
-def PointStage (L : PointAddLayout) (R : Point) (cx cy : Fp) (OF : Bool) (OX OY : Nat)
-    (v : CandidateField → Nat) (s : BasisState) : Prop :=
-  CandidateValues L v (pointGeneric R cx) s ∧
-  PointBoundary L (pointFinite R)
-    (pointFinite R && decide (pointX R=cx.val))
-    (pointFinite R && decide (pointY R=(-cy).val)) (pointDouble R cx cy) OF OX OY s
 
 
 
@@ -24744,9 +22961,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic
 open Secp256k1
 
-def PointReady (L : PointAddLayout) (R : Point) (OF : Bool) (OX OY : Nat) (s : BasisState) : Prop :=
-  Holds.holds s L.input R ∧ s L.output.finite=OF ∧ regValue L.output.x s=OX ∧
-    regValue L.output.y s=OY ∧ regValue L.work s=0
 
 
 
@@ -24781,7 +22995,6 @@ def work (L : ControlledPointLayout) := PointAddLayout.pointWires L.temporary++L
 def wires (L : ControlledPointLayout) := L.core.wires++L.extras
 def Widths (L : ControlledPointLayout) := L.core.Widths
 
-def selected (L : ControlledPointLayout) : PointAddLayout := { L.core with generic:=L.genericSelect }
 
 theorem core_nodup (L : ControlledPointLayout) (hn : L.wires.Nodup) : L.core.wires.Nodup :=
   (List.nodup_append'.mp hn).1
@@ -24884,11 +23097,6 @@ noncomputable section
 namespace ECDSAAdd.Arithmetic.DivideLayout
 
 
-theorem inner_nodup (L : DivideLayout) (hnd : L.wires.Nodup) : L.inner.wires.Nodup := by
-  apply List.nodup_iff_count.mpr; intro q
-  have h := List.nodup_iff_count.mp hnd q
-  simp only [wires,work,List.count_cons,List.count_append] at h
-  omega
 
 
 
@@ -24915,8 +23123,6 @@ namespace ECDSAAdd.Arithmetic
 
 namespace DivideLayout
 
-def usedWires (L : DivideLayout) : List Wire :=
-  L.control :: L.denominator ++ L.numerator ++ L.acc ++ L.inner.compactCoreWires
 
 
 
@@ -24981,19 +23187,6 @@ open Secp256k1
 /-- 与finite::x++y一致的小端完整点编码，O编码为零。 -/
 def pointCode (R : Point) : Nat := (pointFinite R).toNat+2*(pointX R+2^256*pointY R)
 
-theorem pointCode_lt (R : Point) : pointCode R<2^513 := by
-  have bound (k x y f : Nat) (hk : 0<k) (hx : x<k) (hy : y<k) (hf : f≤1) :
-      f+2*(x+k*y)<2*k*k := by nlinarith
-  have hp : p<2^256 := by norm_num [p]
-  have hf : (pointFinite R).toNat≤1 := by cases pointFinite R <;> decide
-  have hb := bound (2^256) (pointX R) (pointY R) (pointFinite R).toNat
-    (Nat.two_pow_pos _) ((point_coordinates_lt R).1.trans hp) ((point_coordinates_lt R).2.trans hp) hf
-  have power (n : Nat) : 2*2^n*2^n=2^(n+n+1) := by
-    rw [Nat.pow_succ,Nat.pow_add]
-    ac_rfl
-  have he := power 256
-  simp only [Nat.reduceAdd] at he
-  exact lt_of_lt_of_eq hb he
 
 theorem pointCode_injective : Function.Injective pointCode := by
   intro R C h
@@ -25024,15 +23217,6 @@ theorem pointCode_injective : Function.Injective pointCode := by
       have heY : y=v := ZMod.val_injective p hyy
       subst u; subst v; rfl
 
-/-- 合法点在513位完整寄存器中的读取值。 -/
-theorem pointCode_register (r : PointReg) (R : Point) (s : BasisState)
-    (hx : r.x.length=256) (h : Holds.holds s r R) :
-    regValue (PointAddLayout.pointWires r) s=pointCode R := by
-  have hv := (point_holds r R s).mp h
-  change (if s r.finite then 1 else 0)+2*regValue (r.x++r.y) s=_
-  rw [regValue_append,hx,hv.1,hv.2.1,hv.2.2]
-  dsimp only [pointCode]
-  cases pointFinite R <;> rfl
 
 /-- 规范编码上的可判定相等；在合法点上恰好是点相等。 -/
 def pointEqual (R C : Point) : Bool := decide (pointCode R=pointCode C)
@@ -25040,18 +23224,6 @@ def pointEqual (R C : Point) : Bool := decide (pointCode R=pointCode C)
 theorem pointEqual_true_iff (R C : Point) : pointEqual R C=true ↔ R=C := by
   simp only [pointEqual,decide_eq_true_eq,pointCode_injective.eq_iff]
 
-/-- 全点相等检测可以区分O与所有有限点，不需坐标非零假设。 -/
-theorem equalPoint_correct (c t : Wire) (r : PointReg) (work : List Wire) (R C : Point)
-    (hx : r.x.length=256) (hy : r.y.length=256) (hw : work.length=513)
-    (hn : (c::t::PointAddLayout.pointWires r++work).Nodup)
-    (s : State) (m : List Bool) (hp : Holds.holds s.basis r R) (hz : regValue work s.basis=0) :
-    run (equalConstant c t (zeroPorts (PointAddLayout.pointWires r) work) (pointCode C)) m s=
-      ⟨s.phase,writeBit s.basis t (s.basis t ^^ (s.basis c && pointEqual R C))⟩ := by
-  have hl : (PointAddLayout.pointWires r).length=513 := by simp [PointAddLayout.pointWires,hx,hy]
-  have hc := equalPorts_correct c t (PointAddLayout.pointWires r) work (pointCode C)
-    (hl.trans hw.symm) hn (by rw [hl]; exact pointCode_lt C) s m hz
-  rw [pointCode_register r R s.basis hx hp] at hc
-  exact hc
 
 end ECDSAAdd.Arithmetic
 end
@@ -25077,14 +23249,7 @@ def inPlaceBorrow (L : ControlledPointLayout) : List Wire :=
   D.reg .u++D.reg .v++D.reg .r++D.reg .s++D.reg .y++D.reg .carry++D.reg .zero++
     L.inPlaceInverse.compactBank
 
-theorem inPlaceBorrow_eq (L : ControlledPointLayout) : L.inPlaceBorrow=L.inPlaceInverse.idleBorrow := by
-  simp only [inPlaceBorrow,InverseLoopLayout.idleBorrow,KaliskiRoundLayout.u,
-    KaliskiRoundLayout.v,KaliskiRoundLayout.r,KaliskiRoundLayout.s,
-    InverseLoopLayout.middle,loopEnd_data,RoundDataLayout.u,RoundDataLayout.v,
-    RoundDataLayout.r,RoundDataLayout.s]
 
-def inPlaceOuterCoreWires (L : ControlledPointLayout) : List Wire :=
-  L.inPlaceInverse.compactCoreWires
 
 def inPlaceBit (L : ControlledPointLayout) (i : Nat) : Wire :=
   L.inPlaceBorrow.getD i L.control
@@ -25112,8 +23277,6 @@ def inPlaceNegate (L : ControlledPointLayout) : ModInPlaceLayout :=
   let U := L.inPlaceUnary ((L.inPlaceBorrow.drop 1).take 256) (L.inPlaceBit 257) 258
   ⟨{ U.core with a:=L.point.x++[L.inPlaceBit 0] },U.mask,U.flag⟩
 
-def inPlacePointZero (L : ControlledPointLayout) : List ZeroBit :=
-  zeroPorts (PointAddLayout.pointWires L.point) (L.inPlaceBorrow.take 513)
 
 def inPlaceXZero (L : ControlledPointLayout) : List ZeroBit :=
   zeroPorts L.point.x (L.inPlaceBorrow.take 256)
@@ -25167,10 +23330,6 @@ theorem inPlace_interfaces_nodup (L : ControlledPointLayout) (hw : L.Widths) (hn
 
 
 
-theorem inPlaceBorrow_count (L : ControlledPointLayout) (q : Wire) :
-    L.inPlaceBorrow.count q≤L.inPlaceInverse.wires.count q := by
-  rw [L.inPlaceBorrow_eq]
-  exact L.inPlaceInverse.idleBorrow_count q
 
 
 
@@ -25430,9 +23589,6 @@ def dialogStreamedSquareWide (L : ControlledPointLayout) : CuccaroStreamedSquare
 def dialogPointZero (L : ControlledPointLayout) : List ZeroBit :=
   zeroPorts (PointAddLayout.pointWires L.point) (L.dialogPool.take 513)
 
-/-- Physical sites sufficient for the exact Skywalk arithmetic and existing square. -/
-def skywalkPointUsedWires (L : ControlledPointLayout) : List Wire :=
-  PointAddLayout.pointWires L.point++[L.control]++L.inPlaceFlags++L.dialogPool.take 1805
 
 theorem dialogPool_length (L : ControlledPointLayout) (hw : L.Widths) : L.dialogPool.length=2613 := by
   simp [dialogPool,hw.pool]
@@ -25689,21 +23845,6 @@ theorem skywalkPointWire_shared (pool : Nat → Wire) (x y : List Wire)
   simpa only [skywalkSharedWires,point_prefix,skywalkPointWire_x pool x y hx,
     point_middle,skywalkPointWire_y pool x y hy,point_suffix] using hblocks
 
-theorem skywalkPointWire_nodup (pool : Nat → Wire) (x y : List Wire)
-    (hx : x.length=256) (hy : y.length=256)
-    (hn : (wireBlock pool 0 1802++x++y).Nodup) :
-    (skywalkSharedWires (skywalkPointWire pool x y)).Nodup := by
-  rw [skywalkPointWire_shared pool x y hx hy]
-  apply List.nodup_iff_count.mpr
-  intro q
-  have hh := List.nodup_iff_count.mp hn q
-  have hp : wireBlock pool 0 1802=wireBlock pool 0 770++
-      wireBlock pool 770 1030++wireBlock pool 1800 2 := by
-    symm
-    rw [wireBlock_append,wireBlock_append]
-  rw [hp] at hh
-  simp only [List.count_append] at hh ⊢
-  omega
 
 
 
@@ -25716,13 +23857,7 @@ noncomputable section
 
 namespace ECDSAAdd.Arithmetic.ControlledPointLayout
 
-/-- A clean temporary divisor makes the inactive branch use one without
-changing the caller's X word. Its 256 sites follow the shared workspace. -/
-def skywalkSafeX (L : ControlledPointLayout) : List Wire :=
-  wireBlock L.core.poolWire 1802 256
 
-def skywalkSharedMap (L : ControlledPointLayout) : Nat → Wire :=
-  skywalkPointWire L.core.poolWire L.skywalkSafeX L.point.y
 
 
 
@@ -25761,18 +23896,6 @@ theorem skywalkDirectDeclaredSites_nodup (L : ControlledPointLayout) (hn : L.wir
   simp only [skywalkDirectDeclaredSites,dialogUsedWires,List.count_append,List.count_cons,List.count_nil] at hh ⊢
   omega
 
-theorem skywalkDirectMap_nodup (L : ControlledPointLayout) (hw : L.Widths) (hn : L.wires.Nodup) :
-    (skywalkSharedWires L.skywalkDirectMap).Nodup := by
-  apply skywalkPointWire_nodup L.core.poolWire L.point.x L.point.y hw.inputX hw.inputY
-  rw [L.core.pool_prefix hw 1802 (by omega)]
-  apply List.nodup_iff_count.mpr
-  intro q
-  have hh := List.nodup_iff_count.mp (L.dialogUsed_nodup hn) q
-  have hp : (L.core.pool.take 1802).count q≤L.dialogPool.count q := by
-    have h := (List.take_sublist 1802 L.dialogPool).count_le q
-    simpa only [dialogPool,List.take_take,Nat.min_eq_left (show 1802≤2613 by omega)] using h
-  simp only [dialogUsedWires,PointAddLayout.pointWires,List.count_append,List.count_cons,List.count_nil] at hh ⊢
-  omega
 
 theorem skywalkDirectMap_coordinates (L : ControlledPointLayout) (hw : L.Widths) :
     wireBlock L.skywalkDirectMap 770 256=L.point.x ∧
@@ -25797,14 +23920,8 @@ open Secp256k1 ControlledPointLayout DirectSkywalk
 def directSkywalkCarry (L : ControlledPointLayout) := wireBlock L.core.poolWire 0 255
 def directSkywalkCin (L : ControlledPointLayout) := L.core.poolWire 1801
 
-/-- Actual caller-X repair, mixed transcript arithmetic, and exact repair
-uncomputation. The existing integer borrow scratch is reused for comparison. -/
-def pointDirectSkywalkArithmetic (L : ControlledPointLayout) (multiply : Bool) : Program :=
-  directZeroControlled L.point.x (directSkywalkCarry L) (directSkywalkCin L)
-    L.skywalkDirectZero (directSkywalkArithmetic (!multiply) L.skywalkDirectMap
-      L.core.generic L.skywalkDirectSelectorG L.skywalkDirectSelectorS)
 
-attribute [local irreducible] run directSkywalkArithmetic pointDirectSkywalkArithmetic
+attribute [local irreducible] run
 
 
 
@@ -25820,8 +23937,8 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 600000
 
 namespace ECDSAAdd.Arithmetic.DirectSupport
-attribute [local irreducible] wireBlock swapRegisters fusedSharedRetainedCell fusedSharedInverseCell
-attribute [local irreducible] mixedTranscriptFieldCell mixedTranscriptInverseFieldCell
+attribute [local irreducible] wireBlock swapRegisters fusedSharedRetainedCell
+attribute [local irreducible] mixedTranscriptFieldCell
 attribute [local irreducible] FusedHalfPorts.compactForwardProgram FusedHalfPorts.compactInverseProgram
 
 
@@ -25841,26 +23958,7 @@ theorem selectWindow (b source flag : Wire) (constant : Bool) (body : Program) (
 
 
 
-private theorem zip_record (rs : List (Wire×Wire)) (cs : List (Bool×Bool))
-    (l : MixedTranscriptLetter) (hl : l∈rs.zip cs) : l.1∈rs := by
-  induction rs generalizing cs with
-  | nil => simp at hl
-  | cons r rs ih =>
-    cases cs with
-    | nil => simp at hl
-    | cons c cs =>
-      simp only [List.zip_cons_cons,List.mem_cons] at hl
-      rcases hl with rfl|hl
-      · simp
-      · exact List.mem_cons_of_mem r (ih cs hl)
 
-theorem tapeSupport (w : Nat → Wire) (W : Finset Wire)
-    (hW : (skywalkSharedWires w).toFinset⊆W) :
-    ∀ l∈mixedTranscriptTape w,l.1.1∈W ∧ l.1.2∈W := by
-  intro l hl
-  have recorded := zip_record (skywalkSharedTape w) mixedTranscriptUnitTrace l hl
-  have hh := retained_tape_subset_shared w l.1 recorded
-  exact ⟨hW (List.mem_toFinset.mpr hh.1),hW (List.mem_toFinset.mpr hh.2)⟩
 
 end ECDSAAdd.Arithmetic.DirectSupport
 end
@@ -26122,26 +24220,6 @@ namespace ECDSAAdd.Arithmetic
 open Secp256k1 BorrowedSkywalkCompactSupport
 attribute [local irreducible] compactSkywalkForward compactSkywalkReverse
 
-/-- Support follows the actual compact forward/reverse instructions. It does
-not claim a reduced whole-stage peak: raw transcript storage is unchanged. -/
-theorem compactOffsetCallerArithmetic_support (divide : Bool) (w : Nat → Wire)
-    (hn : (skywalkSharedWires w).Nodup) (b sign eff : Wire) (W : Finset Wire)
-    (hW : (compactSharedSites w).toFinset⊆W) (hb : b∈W) (hs : sign∈W) (he : eff∈W) :
-    wires (compactOffsetCallerArithmetic divide w b sign eff)⊆W := by
-  have np := skywalkShared_integer_nodup w hn
-  have ints := integerSegments w np p W hW
-  have pool : (skywalkPoolWires w).toFinset⊆W :=
-    blockSites w 0 1798 W hW (by intro i _ hi; exact Or.inl (by omega))
-  have fw := (compactSkywalkForward_support w np 0 512 (by decide)).trans pool
-  have rv := (compactSkywalkReverse_support w np 0 512 (by decide)).trans pool
-  have fields := OffsetBorrowedSupport.endpoints w b sign eff W hW hb hs he
-  have field : wires (if divide then offsetBorrowedSharedFieldDivision w b sign eff
-      else offsetBorrowedInverseSharedFieldMultiplication w b sign eff)⊆W := by
-    cases divide
-    · exact fields.2
-    · exact fields.1
-  simp only [compactOffsetCallerArithmetic,wires_append,Finset.union_subset_iff]
-  exact ⟨ints.1,fw,ints.2.2.2.2,field,ints.2.2.2.2,rv,ints.2.1⟩
 end ECDSAAdd.Arithmetic
 end
 
@@ -26152,71 +24230,14 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000
 namespace ECDSAAdd.Arithmetic.ControlledPointLayout
 
-/-- Actual compact scratch: integer pool, one canonical guard, zero-repair
-carry-in, two selectors and original-zero flag. The bank gap is omitted. -/
-def compactPointPool (L : ControlledPointLayout) : List Wire :=
-  wireBlock L.core.poolWire 0 1542 ++ wireBlock L.core.poolWire 1800 5
-
-def compactPointSites (L : ControlledPointLayout) : List Wire :=
-  PointAddLayout.pointWires L.point ++ [L.control] ++ L.inPlaceFlags ++ L.compactPointPool
 
 
 
 
 
-private theorem compact_prefix (pool : Nat → Wire) (x y : List Wire) :
-    wireBlock (skywalkPointWire pool x y) 0 770=wireBlock pool 0 770 := by
-  simp only [wireBlock,List.range'_eq_map_range,List.map_map]
-  apply List.map_congr_left
-  intro i hi
-  have hb := List.mem_range.mp hi
-  simp only [Function.comp_def,Nat.zero_add]
-  change skywalkPointWire pool x y i=pool i
-  simp [skywalkPointWire,show ¬(770 ≤ i ∧ i < 1026) by omega,
-    show ¬(2056 ≤ i ∧ i < 2312) by omega,show ¬1026 ≤ i by omega,show ¬2312 ≤ i by omega]
 
-private theorem compact_middle (pool : Nat → Wire) (x y : List Wire) :
-    wireBlock (skywalkPointWire pool x y) 1026 772=wireBlock pool 770 772 := by
-  simp only [wireBlock,List.range'_eq_map_range,List.map_map]
-  apply List.map_congr_left
-  intro i hi
-  have hb := List.mem_range.mp hi
-  have hid : 1026+i-256=770+i := by omega
-  simp [skywalkPointWire,show ¬(2056 ≤ 1026+i ∧ 1026+i < 2312) by omega,
-    show 1026 ≤ 1026+i by omega,show ¬2312 ≤ 1026+i by omega,hid]
 
-theorem compactSharedMap_support (L : ControlledPointLayout) (hw : L.Widths) :
-    (compactSharedSites L.skywalkDirectMap).toFinset ⊆
-      (L.core.generic::L.point.x++L.point.y++L.compactPointPool).toFinset := by
-  have hxlen : L.point.x.length=256 := hw.inputX
-  have hylen : L.point.y.length=256 := hw.inputY
-  have hp : wireBlock L.skywalkDirectMap 0 1798 =
-      wireBlock L.core.poolWire 0 770 ++ L.point.x ++ wireBlock L.core.poolWire 770 772 := by
-    rw [←wireBlock_append L.skywalkDirectMap 0 770 1028,
-      ←wireBlock_append L.skywalkDirectMap 770 256 772]
-    simp only [Nat.reduceAdd,skywalkDirectMap]
-    rw [compact_prefix,compact_middle,
-      skywalkPointWire_x L.core.poolWire L.point.x L.point.y hxlen]
-    simp only [List.append_assoc]
-  have hy : wireBlock L.skywalkDirectMap 2056 257=L.point.y++[L.core.poolWire 1800] := by
-    rw [←wireBlock_append L.skywalkDirectMap 2056 256 1]
-    simp only [Nat.reduceAdd,skywalkDirectMap]
-    rw [skywalkPointWire_y L.core.poolWire L.point.x L.point.y hylen]
-    congr 1
-  have whole : wireBlock L.core.poolWire 0 1542=
-      wireBlock L.core.poolWire 0 770++wireBlock L.core.poolWire 770 772 :=
-    (wireBlock_append L.core.poolWire 0 770 772).symm
-  have guard : L.core.poolWire 1800∈wireBlock L.core.poolWire 1800 5 := by
-    apply List.mem_map.mpr
-    exact ⟨1800,by simp [List.mem_range'_1],rfl⟩
-  intro q hq
-  have hg : q=L.core.poolWire 1800 → q∈wireBlock L.core.poolWire 1800 5 := by
-    intro e
-    simpa only [e] using guard
-  simp only [compactSharedSites,hp,hy,List.mem_toFinset,List.mem_append,List.mem_cons,
-    List.not_mem_nil,or_false,or_assoc] at hq
-  simp only [compactPointPool,whole,List.mem_toFinset,List.mem_cons,List.mem_append,or_assoc]
-  tauto
+
 
 end ECDSAAdd.Arithmetic.ControlledPointLayout
 end
@@ -27141,16 +25162,7 @@ theorem decode_encode (w : Fin 6 → Wire) (hn : Function.Injective w)
   rw [decode_records]
   exact h
 
-def window (w : Fin 6 → Wire) (body : Program) : Program :=
-  decode w ++ body ++ encode w
 
-theorem window_counts (w : Fin 6 → Wire) (body : Program) :
-    toffoliCount (window w body)=toffoliCount body+7 ∧
-    measurementCount (window w body)=measurementCount body+1 := by
-  have hc := placement_counts w
-  simp only [window,toffoliCount_append,measurementCount_append,hc.1,hc.2.1,
-    hc.2.2.1,hc.2.2.2]
-  constructor <;> omega
 
 /-- A decoded field window executes the original body on the original caller
 state, then re-encodes its output. No arithmetic oracle is introduced. -/
@@ -27267,17 +25279,7 @@ def compressedPackAfter (w : Nat → Wire) (i : Nat) : Program :=
 def compressedDecodeBefore (w : Nat → Wire) (i : Nat) : Program :=
   if compressedPackDue i then compressedHistoryDecode w (i-3) else []
 
-/-- Executable candidate. Complete compressed-state correctness and physical
-scratch reuse are proved separately before selecting this in the point circuit. -/
-def compressedSkywalkLoop (w : Nat → Wire) (i : Nat) : Nat → Program
-  | 0 => []
-  | n+1 => narrowSkywalkScheduledTick w i ++ compressedPackAfter w i ++
-      compressedSkywalkLoop w (i+1) n
 
-def compressedSkywalkUnloop (w : Nat → Wire) (i : Nat) : Nat → Program
-  | 0 => []
-  | n+1 => compressedSkywalkUnloop w (i+1) n ++
-      compressedDecodeBefore w i ++ narrowSkywalkScheduledUntick w i
 
 def compressedPackCount (i : Nat) : Nat → Nat
   | 0 => 0
@@ -27863,7 +25865,7 @@ def compressedDecodeRange (w : Nat → Wire) (i : Nat) : Nat → Program
   | n+1 => compressedDecodeRange w (i+1) n ++ compressedDecodeBefore w i
 
 attribute [local irreducible] run narrowSkywalkRoutedUnloop narrowSkywalkScheduledUntick
-attribute [local irreducible] compressedSkywalkUnloop compressedHistoryDecode
+attribute [local irreducible] compressedHistoryDecode
 attribute [local irreducible] compressedDecodeRange compressedDecodePrefix
 
 theorem compressedDecodeRange_measurements (w : Nat → Wire) (i n : Nat) :
@@ -28602,11 +26604,7 @@ theorem PairClean.corePad (L : CuccaroStreamedSquareWideLayout)
   intro q hq
   exact (regValue_zero _ _).mp h.pad q (by simp [foldPad,hq])
 
-def branchAValue (A O : Nat) : Nat :=
-  addRotateProductValue (A^2) (subModValue (A^2) O) false
 
-def branchBValue (B O : Nat) : Nat :=
-  subTimesProductValue (B^2) (addRotateProductValue (B^2) O false)
 
 
 
@@ -29869,10 +27867,6 @@ theorem shiftedFull_cast (P j : Nat) (hj : j≤256) (hb : P<2^256) :
   linear_combination castIdent
 
 
-def streamedSquareValue (A B O : Nat) : Nat :=
-  branchCMiddleValue (A+B)
-    (subTimesProductValue (B^2)
-      (addRotateProductValue (B^2) (branchAValue A O) false))
 
 
 

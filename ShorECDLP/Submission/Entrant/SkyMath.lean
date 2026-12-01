@@ -1,1078 +1,9 @@
-import ShorECDLP.Submission.Entrant.ECDSAAdd.Part4
+import ShorECDLP.Submission.Entrant.ECDSAAdd.Part1
 
 set_option Elab.async false
 
-/-! Pure-math Skywalk tail certificates, split out of `Main` so they compile in parallel with the
-`StackBase … WideBank8` chain. -/
-
-namespace ShorECDLP.Entrant.LocalKernel
-set_option maxRecDepth 16384
-
-/-- Post-drop width schedule for `env460` (balanced comparison tree, `O(log n)` kernel lookup). -/
-def env460PostW (i : Nat) : Nat :=
-  if 460 ≤ i then 2 else
-  (if i < 227 then (if i < 112 then (if i < 56 then 258
-        else (if i < 83 then (if i < 68 then (if i < 62 then (if i < 59 then (if i < 58 then 257
-                  else 256)
-                else (if i < 61 then 255
-                  else 254))
-              else (if i < 65 then (if i < 64 then 253
-                  else 252)
-                else (if i < 67 then 251
-                  else 250)))
-            else (if i < 74 then (if i < 71 then (if i < 70 then 249
-                  else 248)
-                else (if i < 73 then 247
-                  else 246))
-              else (if i < 77 then (if i < 76 then 245
-                  else 244)
-                else (if i < 80 then (if i < 79 then 243
-                    else 242)
-                  else (if i < 82 then 241
-                    else 240)))))
-          else (if i < 97 then (if i < 89 then (if i < 86 then (if i < 85 then 239
-                  else 238)
-                else (if i < 88 then 237
-                  else 236))
-              else (if i < 92 then (if i < 91 then 235
-                  else 234)
-                else (if i < 94 then 233
-                  else (if i < 95 then 232
-                    else 231))))
-            else (if i < 103 then (if i < 100 then (if i < 98 then 230
-                  else 229)
-                else (if i < 101 then 228
-                  else 227))
-              else (if i < 106 then (if i < 105 then 226
-                  else 225)
-                else (if i < 109 then (if i < 108 then 224
-                    else 223)
-                  else (if i < 111 then 222
-                    else 221)))))))
-      else (if i < 168 then (if i < 139 then (if i < 124 then (if i < 118 then (if i < 115 then (if i < 114 then 220
-                  else 219)
-                else (if i < 117 then 218
-                  else 217))
-              else (if i < 121 then (if i < 120 then 216
-                  else 215)
-                else (if i < 123 then 214
-                  else 213)))
-            else (if i < 130 then (if i < 127 then (if i < 126 then 212
-                  else 211)
-                else (if i < 129 then 210
-                  else 209))
-              else (if i < 133 then (if i < 132 then 208
-                  else 207)
-                else (if i < 136 then (if i < 135 then 206
-                    else 205)
-                  else (if i < 138 then 204
-                    else 203)))))
-          else (if i < 153 then (if i < 145 then (if i < 142 then (if i < 141 then 202
-                  else 201)
-                else (if i < 144 then 200
-                  else 199))
-              else (if i < 148 then (if i < 147 then 198
-                  else 197)
-                else (if i < 150 then 196
-                  else (if i < 151 then 195
-                    else 194))))
-            else (if i < 160 then (if i < 156 then (if i < 154 then 193
-                  else 192)
-                else (if i < 157 then 191
-                  else (if i < 159 then 190
-                    else 189)))
-              else (if i < 163 then (if i < 162 then 188
-                  else 187)
-                else (if i < 165 then 186
-                  else (if i < 167 then 185
-                    else 184))))))
-        else (if i < 197 then (if i < 182 then (if i < 174 then (if i < 171 then (if i < 170 then 183
-                  else 182)
-                else (if i < 173 then 181
-                  else 180))
-              else (if i < 177 then (if i < 176 then 179
-                  else 178)
-                else (if i < 179 then 177
-                  else (if i < 180 then 176
-                    else 175))))
-            else (if i < 189 then (if i < 185 then (if i < 183 then 174
-                  else 173)
-                else (if i < 186 then 172
-                  else (if i < 188 then 171
-                    else 170)))
-              else (if i < 192 then (if i < 191 then 169
-                  else 168)
-                else (if i < 194 then 167
-                  else (if i < 195 then 166
-                    else 165)))))
-          else (if i < 212 then (if i < 204 then (if i < 200 then (if i < 198 then 164
-                  else 163)
-                else (if i < 201 then 162
-                  else (if i < 203 then 161
-                    else 160)))
-              else (if i < 207 then (if i < 206 then 159
-                  else 158)
-                else (if i < 209 then 157
-                  else (if i < 210 then 156
-                    else 155))))
-            else (if i < 218 then (if i < 215 then (if i < 213 then 154
-                  else 153)
-                else (if i < 217 then 152
-                  else 151))
-              else (if i < 222 then (if i < 220 then 150
-                  else 149)
-                else (if i < 224 then 148
-                  else 147)))))))
-    else (if i < 343 then (if i < 316 then 146
-        else (if i < 329 then (if i < 322 then (if i < 319 then (if i < 317 then 145
-                else (if i < 318 then 144
-                  else 143))
-              else (if i < 320 then 142
-                else (if i < 321 then 141
-                  else 140)))
-            else (if i < 325 then (if i < 323 then 139
-                else (if i < 324 then 138
-                  else 137))
-              else (if i < 327 then (if i < 326 then 136
-                  else 135)
-                else (if i < 328 then 134
-                  else 133))))
-          else (if i < 336 then (if i < 332 then (if i < 330 then 132
-                else (if i < 331 then 131
-                  else 130))
-              else (if i < 334 then (if i < 333 then 129
-                  else 128)
-                else (if i < 335 then 127
-                  else 126)))
-            else (if i < 339 then (if i < 337 then 125
-                else (if i < 338 then 124
-                  else 123))
-              else (if i < 341 then (if i < 340 then 122
-                  else 121)
-                else (if i < 342 then 120
-                  else 119))))))
-      else (if i < 401 then (if i < 372 then (if i < 357 then (if i < 350 then (if i < 346 then (if i < 344 then 118
-                  else (if i < 345 then 117
-                    else 116))
-                else (if i < 348 then (if i < 347 then 115
-                    else 114)
-                  else (if i < 349 then 113
-                    else 112)))
-              else (if i < 353 then (if i < 351 then 111
-                  else (if i < 352 then 110
-                    else 109))
-                else (if i < 355 then (if i < 354 then 108
-                    else 107)
-                  else (if i < 356 then 106
-                    else 105))))
-            else (if i < 364 then (if i < 360 then (if i < 358 then 104
-                  else (if i < 359 then 103
-                    else 102))
-                else (if i < 362 then (if i < 361 then 101
-                    else 100)
-                  else (if i < 363 then 99
-                    else 98)))
-              else (if i < 368 then (if i < 366 then (if i < 365 then 97
-                    else 96)
-                  else (if i < 367 then 95
-                    else 94))
-                else (if i < 370 then (if i < 369 then 93
-                    else 92)
-                  else (if i < 371 then 91
-                    else 90)))))
-          else (if i < 386 then (if i < 379 then (if i < 375 then (if i < 373 then 89
-                  else (if i < 374 then 88
-                    else 87))
-                else (if i < 377 then (if i < 376 then 86
-                    else 85)
-                  else (if i < 378 then 84
-                    else 83)))
-              else (if i < 382 then (if i < 380 then 82
-                  else (if i < 381 then 81
-                    else 80))
-                else (if i < 384 then (if i < 383 then 79
-                    else 78)
-                  else (if i < 385 then 77
-                    else 76))))
-            else (if i < 393 then (if i < 389 then (if i < 387 then 75
-                  else (if i < 388 then 74
-                    else 73))
-                else (if i < 391 then (if i < 390 then 72
-                    else 71)
-                  else (if i < 392 then 70
-                    else 69)))
-              else (if i < 397 then (if i < 395 then (if i < 394 then 68
-                    else 67)
-                  else (if i < 396 then 66
-                    else 65))
-                else (if i < 399 then (if i < 398 then 64
-                    else 63)
-                  else (if i < 400 then 62
-                    else 61))))))
-        else (if i < 430 then (if i < 415 then (if i < 408 then (if i < 404 then (if i < 402 then 60
-                  else (if i < 403 then 59
-                    else 58))
-                else (if i < 406 then (if i < 405 then 57
-                    else 56)
-                  else (if i < 407 then 55
-                    else 54)))
-              else (if i < 411 then (if i < 409 then 53
-                  else (if i < 410 then 52
-                    else 51))
-                else (if i < 413 then (if i < 412 then 50
-                    else 49)
-                  else (if i < 414 then 48
-                    else 47))))
-            else (if i < 422 then (if i < 418 then (if i < 416 then 46
-                  else (if i < 417 then 45
-                    else 44))
-                else (if i < 420 then (if i < 419 then 43
-                    else 42)
-                  else (if i < 421 then 41
-                    else 40)))
-              else (if i < 426 then (if i < 424 then (if i < 423 then 39
-                    else 38)
-                  else (if i < 425 then 37
-                    else 36))
-                else (if i < 428 then (if i < 427 then 35
-                    else 34)
-                  else (if i < 429 then 33
-                    else 32)))))
-          else (if i < 445 then (if i < 437 then (if i < 433 then (if i < 431 then 31
-                  else (if i < 432 then 30
-                    else 29))
-                else (if i < 435 then (if i < 434 then 28
-                    else 27)
-                  else (if i < 436 then 26
-                    else 25)))
-              else (if i < 441 then (if i < 439 then (if i < 438 then 24
-                    else 23)
-                  else (if i < 440 then 22
-                    else 21))
-                else (if i < 443 then (if i < 442 then 20
-                    else 19)
-                  else (if i < 444 then 18
-                    else 17))))
-            else (if i < 452 then (if i < 448 then (if i < 446 then 16
-                  else (if i < 447 then 15
-                    else 14))
-                else (if i < 450 then (if i < 449 then 13
-                    else 12)
-                  else (if i < 451 then 11
-                    else 10)))
-              else (if i < 456 then (if i < 454 then (if i < 453 then 9
-                    else 8)
-                  else (if i < 455 then 7
-                    else 6))
-                else (if i < 458 then (if i < 457 then 5
-                    else 4)
-                  else (if i < 459 then 3
-                    else 2)))))))))
-
-theorem env460PostW_inner : ∀ i < 459, 3 ≤ env460PostW i := by decide +kernel
-theorem env460PostW_bounds : ∀ i < 460, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 460 - i + 1 := by decide +kernel
-theorem env460PostW_step : ∀ i < 460, 1 ≤ i → env460PostW i ≤ env460PostW (i - 1) ∧ env460PostW (i - 1) ≤ env460PostW i + 1 := by decide +kernel
-
-/-- Post-drop width schedule for `env485` (balanced comparison tree, `O(log n)` kernel lookup). -/
-def env485PostW (i : Nat) : Nat :=
-  if 485 ≤ i then 2 else
-  (if i < 241 then (if i < 120 then (if i < 87 then 258
-        else (if i < 102 then (if i < 93 then (if i < 90 then (if i < 89 then 257
-                else 256)
-              else (if i < 92 then 255
-                else 254))
-            else (if i < 96 then (if i < 95 then 253
-                else 252)
-              else (if i < 99 then (if i < 98 then 251
-                  else 250)
-                else (if i < 101 then 249
-                  else 248))))
-          else (if i < 111 then (if i < 105 then (if i < 104 then 247
-                else 246)
-              else (if i < 108 then (if i < 107 then 245
-                  else 244)
-                else (if i < 110 then 243
-                  else 242)))
-            else (if i < 114 then (if i < 113 then 241
-                else 240)
-              else (if i < 117 then (if i < 116 then 239
-                  else 238)
-                else (if i < 119 then 237
-                  else 236))))))
-      else (if i < 179 then (if i < 149 then (if i < 134 then (if i < 126 then (if i < 123 then (if i < 122 then 235
-                  else 234)
-                else (if i < 125 then 233
-                  else 232))
-              else (if i < 129 then (if i < 128 then 231
-                  else 230)
-                else (if i < 131 then 229
-                  else (if i < 132 then 228
-                    else 227))))
-            else (if i < 141 then (if i < 137 then (if i < 135 then 226
-                  else 225)
-                else (if i < 138 then 224
-                  else (if i < 140 then 223
-                    else 222)))
-              else (if i < 144 then (if i < 143 then 221
-                  else 220)
-                else (if i < 146 then 219
-                  else (if i < 148 then 218
-                    else 217)))))
-          else (if i < 164 then (if i < 155 then (if i < 152 then (if i < 151 then 216
-                  else 215)
-                else (if i < 154 then 214
-                  else 213))
-              else (if i < 158 then (if i < 157 then 212
-                  else 211)
-                else (if i < 161 then (if i < 160 then 210
-                    else 209)
-                  else (if i < 163 then 208
-                    else 207))))
-            else (if i < 170 then (if i < 167 then (if i < 166 then 206
-                  else 205)
-                else (if i < 169 then 204
-                  else 203))
-              else (if i < 173 then (if i < 172 then 202
-                  else 201)
-                else (if i < 176 then (if i < 175 then 200
-                    else 199)
-                  else (if i < 178 then 198
-                    else 197))))))
-        else (if i < 210 then (if i < 194 then (if i < 185 then (if i < 182 then (if i < 181 then 196
-                  else 195)
-                else (if i < 184 then 194
-                  else 193))
-              else (if i < 188 then (if i < 187 then 192
-                  else 191)
-                else (if i < 191 then (if i < 190 then 190
-                    else 189)
-                  else (if i < 193 then 188
-                    else 187))))
-            else (if i < 202 then (if i < 197 then (if i < 196 then 186
-                  else 185)
-                else (if i < 199 then 184
-                  else (if i < 200 then 183
-                    else 182)))
-              else (if i < 205 then (if i < 203 then 181
-                  else 180)
-                else (if i < 207 then 179
-                  else (if i < 208 then 178
-                    else 177)))))
-          else (if i < 225 then (if i < 217 then (if i < 213 then (if i < 211 then 176
-                  else 175)
-                else (if i < 214 then 174
-                  else (if i < 216 then 173
-                    else 172)))
-              else (if i < 220 then (if i < 219 then 171
-                  else 170)
-                else (if i < 222 then 169
-                  else (if i < 223 then 168
-                    else 167))))
-            else (if i < 232 then (if i < 228 then (if i < 226 then 166
-                  else 165)
-                else (if i < 229 then 164
-                  else (if i < 231 then 163
-                    else 162)))
-              else (if i < 236 then (if i < 234 then 161
-                  else 160)
-                else (if i < 238 then 159
-                  else 158)))))))
-    else (if i < 363 then (if i < 330 then 157
-        else (if i < 346 then (if i < 338 then (if i < 334 then (if i < 332 then (if i < 331 then 156
-                  else 155)
-                else (if i < 333 then 154
-                  else 153))
-              else (if i < 336 then (if i < 335 then 152
-                  else 151)
-                else (if i < 337 then 150
-                  else 149)))
-            else (if i < 342 then (if i < 340 then (if i < 339 then 148
-                  else 147)
-                else (if i < 341 then 146
-                  else 145))
-              else (if i < 344 then (if i < 343 then 144
-                  else 143)
-                else (if i < 345 then 142
-                  else 141))))
-          else (if i < 354 then (if i < 350 then (if i < 348 then (if i < 347 then 140
-                  else 139)
-                else (if i < 349 then 138
-                  else 137))
-              else (if i < 352 then (if i < 351 then 136
-                  else 135)
-                else (if i < 353 then 134
-                  else 133)))
-            else (if i < 358 then (if i < 356 then (if i < 355 then 132
-                  else 131)
-                else (if i < 357 then 130
-                  else 129))
-              else (if i < 360 then (if i < 359 then 128
-                  else 127)
-                else (if i < 361 then 126
-                  else (if i < 362 then 125
-                    else 124)))))))
-      else (if i < 424 then (if i < 393 then (if i < 378 then (if i < 370 then (if i < 366 then (if i < 364 then 123
-                  else (if i < 365 then 122
-                    else 121))
-                else (if i < 368 then (if i < 367 then 120
-                    else 119)
-                  else (if i < 369 then 118
-                    else 117)))
-              else (if i < 374 then (if i < 372 then (if i < 371 then 116
-                    else 115)
-                  else (if i < 373 then 114
-                    else 113))
-                else (if i < 376 then (if i < 375 then 112
-                    else 111)
-                  else (if i < 377 then 110
-                    else 109))))
-            else (if i < 385 then (if i < 381 then (if i < 379 then 108
-                  else (if i < 380 then 107
-                    else 106))
-                else (if i < 383 then (if i < 382 then 105
-                    else 104)
-                  else (if i < 384 then 103
-                    else 102)))
-              else (if i < 389 then (if i < 387 then (if i < 386 then 101
-                    else 100)
-                  else (if i < 388 then 99
-                    else 98))
-                else (if i < 391 then (if i < 390 then 97
-                    else 96)
-                  else (if i < 392 then 95
-                    else 94)))))
-          else (if i < 408 then (if i < 400 then (if i < 396 then (if i < 394 then 93
-                  else (if i < 395 then 92
-                    else 91))
-                else (if i < 398 then (if i < 397 then 90
-                    else 89)
-                  else (if i < 399 then 88
-                    else 87)))
-              else (if i < 404 then (if i < 402 then (if i < 401 then 86
-                    else 85)
-                  else (if i < 403 then 84
-                    else 83))
-                else (if i < 406 then (if i < 405 then 82
-                    else 81)
-                  else (if i < 407 then 80
-                    else 79))))
-            else (if i < 416 then (if i < 412 then (if i < 410 then (if i < 409 then 78
-                    else 77)
-                  else (if i < 411 then 76
-                    else 75))
-                else (if i < 414 then (if i < 413 then 74
-                    else 73)
-                  else (if i < 415 then 72
-                    else 71)))
-              else (if i < 420 then (if i < 418 then (if i < 417 then 70
-                    else 69)
-                  else (if i < 419 then 68
-                    else 67))
-                else (if i < 422 then (if i < 421 then 66
-                    else 65)
-                  else (if i < 423 then 64
-                    else 63))))))
-        else (if i < 454 then (if i < 439 then (if i < 431 then (if i < 427 then (if i < 425 then 62
-                  else (if i < 426 then 61
-                    else 60))
-                else (if i < 429 then (if i < 428 then 59
-                    else 58)
-                  else (if i < 430 then 57
-                    else 56)))
-              else (if i < 435 then (if i < 433 then (if i < 432 then 55
-                    else 54)
-                  else (if i < 434 then 53
-                    else 52))
-                else (if i < 437 then (if i < 436 then 51
-                    else 50)
-                  else (if i < 438 then 49
-                    else 48))))
-            else (if i < 446 then (if i < 442 then (if i < 440 then 47
-                  else (if i < 441 then 46
-                    else 45))
-                else (if i < 444 then (if i < 443 then 44
-                    else 43)
-                  else (if i < 445 then 42
-                    else 41)))
-              else (if i < 450 then (if i < 448 then (if i < 447 then 40
-                    else 39)
-                  else (if i < 449 then 38
-                    else 37))
-                else (if i < 452 then (if i < 451 then 36
-                    else 35)
-                  else (if i < 453 then 34
-                    else 33)))))
-          else (if i < 469 then (if i < 461 then (if i < 457 then (if i < 455 then 32
-                  else (if i < 456 then 31
-                    else 30))
-                else (if i < 459 then (if i < 458 then 29
-                    else 28)
-                  else (if i < 460 then 27
-                    else 26)))
-              else (if i < 465 then (if i < 463 then (if i < 462 then 25
-                    else 24)
-                  else (if i < 464 then 23
-                    else 22))
-                else (if i < 467 then (if i < 466 then 21
-                    else 20)
-                  else (if i < 468 then 19
-                    else 18))))
-            else (if i < 477 then (if i < 473 then (if i < 471 then (if i < 470 then 17
-                    else 16)
-                  else (if i < 472 then 15
-                    else 14))
-                else (if i < 475 then (if i < 474 then 13
-                    else 12)
-                  else (if i < 476 then 11
-                    else 10)))
-              else (if i < 481 then (if i < 479 then (if i < 478 then 9
-                    else 8)
-                  else (if i < 480 then 7
-                    else 6))
-                else (if i < 483 then (if i < 482 then 5
-                    else 4)
-                  else (if i < 484 then 3
-                    else 2)))))))))
-
-theorem env485PostW_inner : ∀ i < 484, 3 ≤ env485PostW i := by decide +kernel
-theorem env485PostW_bounds : ∀ i < 485, 2 ≤ env485PostW i ∧ env485PostW i ≤ 258 ∧ env485PostW i ≤ 485 - i + 1 := by decide +kernel
-theorem env485PostW_step : ∀ i < 485, 1 ≤ i → env485PostW i ≤ env485PostW (i - 1) ∧ env485PostW (i - 1) ≤ env485PostW i + 1 := by decide +kernel
-
-/-- Post-drop width schedule for `env500` (balanced comparison tree, `O(log n)` kernel lookup). -/
-def env500PostW (i : Nat) : Nat :=
-  if 495 ≤ i then 2 else
-  (if i < 247 then (if i < 122 then (if i < 113 then 258
-        else (if i < 116 then (if i < 115 then 257
-            else 256)
-          else (if i < 119 then (if i < 118 then 255
-              else 254)
-            else (if i < 121 then 253
-              else 252))))
-      else (if i < 184 then (if i < 152 then (if i < 137 then (if i < 128 then (if i < 125 then (if i < 124 then 251
-                  else 250)
-                else (if i < 127 then 249
-                  else 248))
-              else (if i < 131 then (if i < 130 then 247
-                  else 246)
-                else (if i < 134 then (if i < 133 then 245
-                    else 244)
-                  else (if i < 136 then 243
-                    else 242))))
-            else (if i < 143 then (if i < 140 then (if i < 139 then 241
-                  else 240)
-                else (if i < 142 then 239
-                  else 238))
-              else (if i < 146 then (if i < 145 then 237
-                  else 236)
-                else (if i < 149 then (if i < 148 then 235
-                    else 234)
-                  else (if i < 151 then 233
-                    else 232)))))
-          else (if i < 168 then (if i < 160 then (if i < 155 then (if i < 154 then 231
-                  else 230)
-                else (if i < 157 then 229
-                  else (if i < 158 then 228
-                    else 227)))
-              else (if i < 163 then (if i < 162 then 226
-                  else 225)
-                else (if i < 165 then 224
-                  else (if i < 166 then 223
-                    else 222))))
-            else (if i < 175 then (if i < 171 then (if i < 169 then 221
-                  else 220)
-                else (if i < 172 then 219
-                  else (if i < 174 then 218
-                    else 217)))
-              else (if i < 178 then (if i < 177 then 216
-                  else 215)
-                else (if i < 181 then (if i < 180 then 214
-                    else 213)
-                  else (if i < 183 then 212
-                    else 211))))))
-        else (if i < 214 then (if i < 199 then (if i < 190 then (if i < 187 then (if i < 186 then 210
-                  else 209)
-                else (if i < 189 then 208
-                  else 207))
-              else (if i < 193 then (if i < 192 then 206
-                  else 205)
-                else (if i < 196 then (if i < 195 then 204
-                    else 203)
-                  else (if i < 198 then 202
-                    else 201))))
-            else (if i < 205 then (if i < 202 then (if i < 201 then 200
-                  else 199)
-                else (if i < 204 then 198
-                  else 197))
-              else (if i < 208 then (if i < 207 then 196
-                  else 195)
-                else (if i < 211 then (if i < 210 then 194
-                    else 193)
-                  else (if i < 213 then 192
-                    else 191)))))
-          else (if i < 230 then (if i < 222 then (if i < 217 then (if i < 216 then 190
-                  else 189)
-                else (if i < 219 then 188
-                  else (if i < 221 then 187
-                    else 186)))
-              else (if i < 225 then (if i < 224 then 185
-                  else 184)
-                else (if i < 227 then 183
-                  else (if i < 228 then 182
-                    else 181))))
-            else (if i < 237 then (if i < 233 then (if i < 231 then 180
-                  else 179)
-                else (if i < 234 then 178
-                  else (if i < 236 then 177
-                    else 176)))
-              else (if i < 242 then (if i < 239 then 175
-                  else (if i < 240 then 174
-                    else 173))
-                else (if i < 243 then 172
-                  else (if i < 245 then 171
-                    else 170))))))))
-    else (if i < 371 then (if i < 332 then (if i < 255 then (if i < 250 then (if i < 249 then 169
-              else 168)
-            else (if i < 252 then 167
-              else 166))
-          else 165)
-        else (if i < 351 then (if i < 341 then (if i < 336 then (if i < 334 then (if i < 333 then 164
-                  else 163)
-                else (if i < 335 then 162
-                  else 161))
-              else (if i < 338 then (if i < 337 then 160
-                  else 159)
-                else (if i < 339 then 158
-                  else (if i < 340 then 157
-                    else 156))))
-            else (if i < 346 then (if i < 343 then (if i < 342 then 155
-                  else 154)
-                else (if i < 344 then 153
-                  else (if i < 345 then 152
-                    else 151)))
-              else (if i < 348 then (if i < 347 then 150
-                  else 149)
-                else (if i < 349 then 148
-                  else (if i < 350 then 147
-                    else 146)))))
-          else (if i < 361 then (if i < 356 then (if i < 353 then (if i < 352 then 145
-                  else 144)
-                else (if i < 354 then 143
-                  else (if i < 355 then 142
-                    else 141)))
-              else (if i < 358 then (if i < 357 then 140
-                  else 139)
-                else (if i < 359 then 138
-                  else (if i < 360 then 137
-                    else 136))))
-            else (if i < 366 then (if i < 363 then (if i < 362 then 135
-                  else 134)
-                else (if i < 364 then 133
-                  else (if i < 365 then 132
-                    else 131)))
-              else (if i < 368 then (if i < 367 then 130
-                  else 129)
-                else (if i < 369 then 128
-                  else (if i < 370 then 127
-                    else 126)))))))
-      else (if i < 433 then (if i < 402 then (if i < 386 then (if i < 378 then (if i < 374 then (if i < 372 then 125
-                  else (if i < 373 then 124
-                    else 123))
-                else (if i < 376 then (if i < 375 then 122
-                    else 121)
-                  else (if i < 377 then 120
-                    else 119)))
-              else (if i < 382 then (if i < 380 then (if i < 379 then 118
-                    else 117)
-                  else (if i < 381 then 116
-                    else 115))
-                else (if i < 384 then (if i < 383 then 114
-                    else 113)
-                  else (if i < 385 then 112
-                    else 111))))
-            else (if i < 394 then (if i < 390 then (if i < 388 then (if i < 387 then 110
-                    else 109)
-                  else (if i < 389 then 108
-                    else 107))
-                else (if i < 392 then (if i < 391 then 106
-                    else 105)
-                  else (if i < 393 then 104
-                    else 103)))
-              else (if i < 398 then (if i < 396 then (if i < 395 then 102
-                    else 101)
-                  else (if i < 397 then 100
-                    else 99))
-                else (if i < 400 then (if i < 399 then 98
-                    else 97)
-                  else (if i < 401 then 96
-                    else 95)))))
-          else (if i < 417 then (if i < 409 then (if i < 405 then (if i < 403 then 94
-                  else (if i < 404 then 93
-                    else 92))
-                else (if i < 407 then (if i < 406 then 91
-                    else 90)
-                  else (if i < 408 then 89
-                    else 88)))
-              else (if i < 413 then (if i < 411 then (if i < 410 then 87
-                    else 86)
-                  else (if i < 412 then 85
-                    else 84))
-                else (if i < 415 then (if i < 414 then 83
-                    else 82)
-                  else (if i < 416 then 81
-                    else 80))))
-            else (if i < 425 then (if i < 421 then (if i < 419 then (if i < 418 then 79
-                    else 78)
-                  else (if i < 420 then 77
-                    else 76))
-                else (if i < 423 then (if i < 422 then 75
-                    else 74)
-                  else (if i < 424 then 73
-                    else 72)))
-              else (if i < 429 then (if i < 427 then (if i < 426 then 71
-                    else 70)
-                  else (if i < 428 then 69
-                    else 68))
-                else (if i < 431 then (if i < 430 then 67
-                    else 66)
-                  else (if i < 432 then 65
-                    else 64))))))
-        else (if i < 464 then (if i < 448 then (if i < 440 then (if i < 436 then (if i < 434 then 63
-                  else (if i < 435 then 62
-                    else 61))
-                else (if i < 438 then (if i < 437 then 60
-                    else 59)
-                  else (if i < 439 then 58
-                    else 57)))
-              else (if i < 444 then (if i < 442 then (if i < 441 then 56
-                    else 55)
-                  else (if i < 443 then 54
-                    else 53))
-                else (if i < 446 then (if i < 445 then 52
-                    else 51)
-                  else (if i < 447 then 50
-                    else 49))))
-            else (if i < 456 then (if i < 452 then (if i < 450 then (if i < 449 then 48
-                    else 47)
-                  else (if i < 451 then 46
-                    else 45))
-                else (if i < 454 then (if i < 453 then 44
-                    else 43)
-                  else (if i < 455 then 42
-                    else 41)))
-              else (if i < 460 then (if i < 458 then (if i < 457 then 40
-                    else 39)
-                  else (if i < 459 then 38
-                    else 37))
-                else (if i < 462 then (if i < 461 then 36
-                    else 35)
-                  else (if i < 463 then 34
-                    else 33)))))
-          else (if i < 479 then (if i < 471 then (if i < 467 then (if i < 465 then 32
-                  else (if i < 466 then 31
-                    else 30))
-                else (if i < 469 then (if i < 468 then 29
-                    else 28)
-                  else (if i < 470 then 27
-                    else 26)))
-              else (if i < 475 then (if i < 473 then (if i < 472 then 25
-                    else 24)
-                  else (if i < 474 then 23
-                    else 22))
-                else (if i < 477 then (if i < 476 then 21
-                    else 20)
-                  else (if i < 478 then 19
-                    else 18))))
-            else (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 17
-                    else 16)
-                  else (if i < 482 then 15
-                    else 14))
-                else (if i < 485 then (if i < 484 then 13
-                    else 12)
-                  else (if i < 486 then 11
-                    else 10)))
-              else (if i < 491 then (if i < 489 then (if i < 488 then 9
-                    else 8)
-                  else (if i < 490 then 7
-                    else 6))
-                else (if i < 493 then (if i < 492 then 5
-                    else 4)
-                  else (if i < 494 then 3
-                    else 2)))))))))
-
-theorem env500PostW_inner : ∀ i < 494, 3 ≤ env500PostW i := by decide +kernel
-theorem env500PostW_bounds : ∀ i < 495, 2 ≤ env500PostW i ∧ env500PostW i ≤ 258 ∧ env500PostW i ≤ 495 - i + 1 := by decide +kernel
-theorem env500PostW_step : ∀ i < 495, 1 ≤ i → env500PostW i ≤ env500PostW (i - 1) ∧ env500PostW (i - 1) ≤ env500PostW i + 1 := by decide +kernel
-
-/-- Post-drop width schedule for `env510` (balanced comparison tree, `O(log n)` kernel lookup). -/
-def env510PostW (i : Nat) : Nat :=
-  if 510 ≤ i then 2 else
-  (if i < 254 then (if i < 143 then 258
-      else (if i < 198 then (if i < 169 then (if i < 156 then (if i < 148 then (if i < 145 then 257
-                else (if i < 147 then 256
-                  else 255))
-              else (if i < 151 then (if i < 150 then 254
-                  else 253)
-                else (if i < 153 then 252
-                  else (if i < 154 then 251
-                    else 250))))
-            else (if i < 162 then (if i < 159 then (if i < 157 then 249
-                  else 248)
-                else (if i < 160 then 247
-                  else 246))
-              else (if i < 165 then (if i < 163 then 245
-                  else 244)
-                else (if i < 166 then 243
-                  else (if i < 168 then 242
-                    else 241)))))
-          else (if i < 183 then (if i < 175 then (if i < 172 then (if i < 171 then 240
-                  else 239)
-                else (if i < 174 then 238
-                  else 237))
-              else (if i < 178 then (if i < 177 then 236
-                  else 235)
-                else (if i < 180 then 234
-                  else (if i < 181 then 233
-                    else 232))))
-            else (if i < 189 then (if i < 186 then (if i < 185 then 231
-                  else 230)
-                else (if i < 188 then 229
-                  else 228))
-              else (if i < 192 then (if i < 191 then 227
-                  else 226)
-                else (if i < 195 then (if i < 194 then 225
-                    else 224)
-                  else (if i < 197 then 223
-                    else 222))))))
-        else (if i < 225 then (if i < 210 then (if i < 204 then (if i < 201 then (if i < 200 then 221
-                  else 220)
-                else (if i < 203 then 219
-                  else 218))
-              else (if i < 207 then (if i < 206 then 217
-                  else 216)
-                else (if i < 209 then 215
-                  else 214)))
-            else (if i < 216 then (if i < 213 then (if i < 212 then 213
-                  else 212)
-                else (if i < 215 then 211
-                  else 210))
-              else (if i < 219 then (if i < 218 then 209
-                  else 208)
-                else (if i < 222 then (if i < 221 then 207
-                    else 206)
-                  else (if i < 224 then 205
-                    else 204)))))
-          else (if i < 239 then (if i < 231 then (if i < 228 then (if i < 227 then 203
-                  else 202)
-                else (if i < 230 then 201
-                  else 200))
-              else (if i < 234 then (if i < 233 then 199
-                  else 198)
-                else (if i < 236 then 197
-                  else (if i < 237 then 196
-                    else 195))))
-            else (if i < 245 then (if i < 242 then (if i < 240 then 194
-                  else 193)
-                else (if i < 244 then 192
-                  else 191))
-              else (if i < 248 then (if i < 247 then 190
-                  else 189)
-                else (if i < 251 then (if i < 250 then 188
-                    else 187)
-                  else (if i < 253 then 186
-                    else 185))))))))
-    else (if i < 382 then (if i < 336 then (if i < 269 then (if i < 260 then (if i < 257 then (if i < 256 then 184
-                else 183)
-              else (if i < 259 then 182
-                else 181))
-            else (if i < 264 then (if i < 262 then 180
-                else 179)
-              else (if i < 266 then 178
-                else 177)))
-          else 176)
-        else (if i < 359 then (if i < 347 then (if i < 341 then (if i < 338 then (if i < 337 then 175
-                  else 174)
-                else (if i < 339 then 173
-                  else (if i < 340 then 172
-                    else 171)))
-              else (if i < 344 then (if i < 342 then 170
-                  else (if i < 343 then 169
-                    else 168))
-                else (if i < 345 then 167
-                  else (if i < 346 then 166
-                    else 165))))
-            else (if i < 353 then (if i < 350 then (if i < 348 then 164
-                  else (if i < 349 then 163
-                    else 162))
-                else (if i < 351 then 161
-                  else (if i < 352 then 160
-                    else 159)))
-              else (if i < 356 then (if i < 354 then 158
-                  else (if i < 355 then 157
-                    else 156))
-                else (if i < 357 then 155
-                  else (if i < 358 then 154
-                    else 153)))))
-          else (if i < 370 then (if i < 364 then (if i < 361 then (if i < 360 then 152
-                  else 151)
-                else (if i < 362 then 150
-                  else (if i < 363 then 149
-                    else 148)))
-              else (if i < 367 then (if i < 365 then 147
-                  else (if i < 366 then 146
-                    else 145))
-                else (if i < 368 then 144
-                  else (if i < 369 then 143
-                    else 142))))
-            else (if i < 376 then (if i < 373 then (if i < 371 then 141
-                  else (if i < 372 then 140
-                    else 139))
-                else (if i < 374 then 138
-                  else (if i < 375 then 137
-                    else 136)))
-              else (if i < 379 then (if i < 377 then 135
-                  else (if i < 378 then 134
-                    else 133))
-                else (if i < 380 then 132
-                  else (if i < 381 then 131
-                    else 130)))))))
-      else (if i < 446 then (if i < 414 then (if i < 398 then (if i < 390 then (if i < 386 then (if i < 384 then (if i < 383 then 129
-                    else 128)
-                  else (if i < 385 then 127
-                    else 126))
-                else (if i < 388 then (if i < 387 then 125
-                    else 124)
-                  else (if i < 389 then 123
-                    else 122)))
-              else (if i < 394 then (if i < 392 then (if i < 391 then 121
-                    else 120)
-                  else (if i < 393 then 119
-                    else 118))
-                else (if i < 396 then (if i < 395 then 117
-                    else 116)
-                  else (if i < 397 then 115
-                    else 114))))
-            else (if i < 406 then (if i < 402 then (if i < 400 then (if i < 399 then 113
-                    else 112)
-                  else (if i < 401 then 111
-                    else 110))
-                else (if i < 404 then (if i < 403 then 109
-                    else 108)
-                  else (if i < 405 then 107
-                    else 106)))
-              else (if i < 410 then (if i < 408 then (if i < 407 then 105
-                    else 104)
-                  else (if i < 409 then 103
-                    else 102))
-                else (if i < 412 then (if i < 411 then 101
-                    else 100)
-                  else (if i < 413 then 99
-                    else 98)))))
-          else (if i < 430 then (if i < 422 then (if i < 418 then (if i < 416 then (if i < 415 then 97
-                    else 96)
-                  else (if i < 417 then 95
-                    else 94))
-                else (if i < 420 then (if i < 419 then 93
-                    else 92)
-                  else (if i < 421 then 91
-                    else 90)))
-              else (if i < 426 then (if i < 424 then (if i < 423 then 89
-                    else 88)
-                  else (if i < 425 then 87
-                    else 86))
-                else (if i < 428 then (if i < 427 then 85
-                    else 84)
-                  else (if i < 429 then 83
-                    else 82))))
-            else (if i < 438 then (if i < 434 then (if i < 432 then (if i < 431 then 81
-                    else 80)
-                  else (if i < 433 then 79
-                    else 78))
-                else (if i < 436 then (if i < 435 then 77
-                    else 76)
-                  else (if i < 437 then 75
-                    else 74)))
-              else (if i < 442 then (if i < 440 then (if i < 439 then 73
-                    else 72)
-                  else (if i < 441 then 71
-                    else 70))
-                else (if i < 444 then (if i < 443 then 69
-                    else 68)
-                  else (if i < 445 then 67
-                    else 66))))))
-        else (if i < 478 then (if i < 462 then (if i < 454 then (if i < 450 then (if i < 448 then (if i < 447 then 65
-                    else 64)
-                  else (if i < 449 then 63
-                    else 62))
-                else (if i < 452 then (if i < 451 then 61
-                    else 60)
-                  else (if i < 453 then 59
-                    else 58)))
-              else (if i < 458 then (if i < 456 then (if i < 455 then 57
-                    else 56)
-                  else (if i < 457 then 55
-                    else 54))
-                else (if i < 460 then (if i < 459 then 53
-                    else 52)
-                  else (if i < 461 then 51
-                    else 50))))
-            else (if i < 470 then (if i < 466 then (if i < 464 then (if i < 463 then 49
-                    else 48)
-                  else (if i < 465 then 47
-                    else 46))
-                else (if i < 468 then (if i < 467 then 45
-                    else 44)
-                  else (if i < 469 then 43
-                    else 42)))
-              else (if i < 474 then (if i < 472 then (if i < 471 then 41
-                    else 40)
-                  else (if i < 473 then 39
-                    else 38))
-                else (if i < 476 then (if i < 475 then 37
-                    else 36)
-                  else (if i < 477 then 35
-                    else 34)))))
-          else (if i < 494 then (if i < 486 then (if i < 482 then (if i < 480 then (if i < 479 then 33
-                    else 32)
-                  else (if i < 481 then 31
-                    else 30))
-                else (if i < 484 then (if i < 483 then 29
-                    else 28)
-                  else (if i < 485 then 27
-                    else 26)))
-              else (if i < 490 then (if i < 488 then (if i < 487 then 25
-                    else 24)
-                  else (if i < 489 then 23
-                    else 22))
-                else (if i < 492 then (if i < 491 then 21
-                    else 20)
-                  else (if i < 493 then 19
-                    else 18))))
-            else (if i < 502 then (if i < 498 then (if i < 496 then (if i < 495 then 17
-                    else 16)
-                  else (if i < 497 then 15
-                    else 14))
-                else (if i < 500 then (if i < 499 then 13
-                    else 12)
-                  else (if i < 501 then 11
-                    else 10)))
-              else (if i < 506 then (if i < 504 then (if i < 503 then 9
-                    else 8)
-                  else (if i < 505 then 7
-                    else 6))
-                else (if i < 508 then (if i < 507 then 5
-                    else 4)
-                  else (if i < 509 then 3
-                    else 2)))))))))
-
-theorem env510PostW_inner : ∀ i < 509, 3 ≤ env510PostW i := by decide +kernel
-theorem env510PostW_bounds : ∀ i < 510, 2 ≤ env510PostW i ∧ env510PostW i ≤ 258 ∧ env510PostW i ≤ 510 - i + 1 := by decide +kernel
-theorem env510PostW_step : ∀ i < 510, 1 ≤ i → env510PostW i ≤ env510PostW (i - 1) ∧ env510PostW (i - 1) ≤ env510PostW i + 1 := by decide +kernel
-
-end ShorECDLP.Entrant.LocalKernel
-
-/-! ### Skywalk adaptive-envelope tail cardinality bounds (`env460`, `env465`, `env485`, `env500`, `env510`) -/
-
-/-! ### Skywalk adaptive-envelope tail cardinality bounds (Wave 11: `env460`, `env465`, `env485`, `env500`, `env510`) -/
+/-! ### Skywalk tail: pure-math part (potentials, certificates, path sums, dyadic evaluator).
+Split out of `Main` so that it builds in parallel with the circuit modules (it only needs `SkywalkNat`). -/
 
 namespace ShorECDLP.Entrant.SkywalkTail485
 open ECDSAAdd ECDSAAdd.SkywalkNat
@@ -1125,11 +56,8 @@ theorem runF_cons (p : Nat × Nat) (k : StepKind) (γ : List StepKind) :
 theorem runF_append (p : Nat × Nat) (γ₁ γ₂ : List StepKind) :
     runF p (γ₁ ++ γ₂) = runF (runF p γ₁) γ₂ := List.foldl_append
 
-theorem runB_nil (p : Nat × Nat) : runB p List.nil = p := rfl
 theorem runB_cons (p : Nat × Nat) (k : StepKind) (γ : List StepKind) :
     runB p (k :: γ) = stepB k (runB p γ) := rfl
-theorem runB_append (p : Nat × Nat) (γ₁ γ₂ : List StepKind) :
-    runB p (γ₁ ++ γ₂) = runB (runB p γ₂) γ₁ := List.foldr_append
 
 theorem runBL_reverse (p : Nat × Nat) (γ : List StepKind) : runBL p γ.reverse = runB p γ := by
   induction γ generalizing p with
@@ -1372,49 +300,6 @@ theorem linear_diophantine_card (C D N : Nat) (hC : 0 < C) (hD : 0 < D) (hc : C.
     simpa only [Finset.card_range] using hc_le
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]; exact Nat.zero_le _
 
-theorem linear_diophantine_bounded_card (C D N B : Nat) (hC : 0 < C) (hD : 0 < D) (hc : C.Coprime D) :
-    ((Finset.Ioo 0 N).filter (fun u => u < B ∧ ∃ v > 0, C * u + D * v = N)).card ≤ B / D + 1 := by
-  set S := (Finset.Ioo 0 N).filter (fun u => u < B ∧ ∃ v > 0, C * u + D * v = N)
-  by_cases hne : S.Nonempty
-  · let u0 := S.min' hne
-    have hu0_mem : u0 ∈ S := Finset.min'_mem S hne
-    obtain ⟨_, v0, _, heq0⟩ := (Finset.mem_filter.mp hu0_mem).2
-    have hinj : Set.InjOn (fun u => (u - u0) / D) (S : Set Nat) := by
-      intro u₁ hu₁ u₂ hu₂ heq
-      have hu₁' : u₁ ∈ S := Finset.mem_coe.mp hu₁
-      have hu₂' : u₂ ∈ S := Finset.mem_coe.mp hu₂
-      have hle₁ : u0 ≤ u₁ := Finset.min'_le S u₁ hu₁'
-      have hle₂ : u0 ≤ u₂ := Finset.min'_le S u₂ hu₂'
-      obtain ⟨_, v₁, _, heq₁⟩ := (Finset.mem_filter.mp hu₁').2
-      obtain ⟨_, v₂, _, heq₂⟩ := (Finset.mem_filter.mp hu₂').2
-      have hdvd₁ : D ∣ (u₁ - u0) := by
-        have hm : (u₁ - u0) * C = (v0 - v₁) * D := by
-          have : C * u0 ≤ C * u₁ := Nat.mul_le_mul_left C hle₁
-          have : D * v₁ ≤ D * v0 := by omega
-          have : v₁ ≤ v0 := Nat.le_of_mul_le_mul_left this hD
-          zify [hle₁, this] at heq0 heq₁ ⊢; linarith
-        exact hc.symm.dvd_of_dvd_mul_right ⟨v0 - v₁, by linarith⟩
-      have hdvd₂ : D ∣ (u₂ - u0) := by
-        have hm : (u₂ - u0) * C = (v0 - v₂) * D := by
-          have : C * u0 ≤ C * u₂ := Nat.mul_le_mul_left C hle₂
-          have : D * v₂ ≤ D * v0 := by omega
-          have : v₂ ≤ v0 := Nat.le_of_mul_le_mul_left this hD
-          zify [hle₂, this] at heq0 heq₂ ⊢; linarith
-        exact hc.symm.dvd_of_dvd_mul_right ⟨v0 - v₂, by linarith⟩
-      have h1 : D * ((u₁ - u0) / D) = u₁ - u0 := Nat.mul_div_cancel' hdvd₁
-      have h2 : D * ((u₂ - u0) / D) = u₂ - u0 := Nat.mul_div_cancel' hdvd₂
-      dsimp only at heq; rw [heq] at h1; omega
-    have hmap : Set.MapsTo (fun u => (u - u0) / D) (S : Set Nat) (Finset.range (B / D + 1) : Set Nat) := by
-      intro u hu
-      have hu' : u ∈ S := Finset.mem_coe.mp hu
-      rw [Finset.mem_coe, Finset.mem_range]
-      have huB : u < B := (Finset.mem_filter.mp hu').2.1
-      have hmul : (u - u0) / D * D < B :=
-        (Nat.div_mul_le_self (u - u0) D).trans_lt ((Nat.sub_le u u0).trans_lt huB)
-      exact Nat.lt_succ_of_le ((Nat.le_div_iff_mul_le hD).mpr hmul.le)
-    have hc_le := Finset.card_le_card_of_injOn (fun u => (u - u0) / D) hmap hinj
-    simpa only [Finset.card_range] using hc_le
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]; exact Nat.zero_le _
 
 /-! ### 3. Path-list enumeration, exact `EO0` odd-number bijection, and martingales -/
 
@@ -1611,20 +496,6 @@ theorem sum_pathsAll_B (Ψ : ℝ → ℝ → ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ)
       _ ≤ (ρ * Ψ u v) * ρ ^ n := hmul
       _ = Ψ u v * ρ ^ (n + 1) := by rw [pow_succ']; ring
 
-theorem sum_pathsAll_invProd (n C D : Nat) (hC : 0 < C) (hD : 0 < D) :
-    ((pathsOf allKinds n).map (fun γ => 1 / (((runF (C, D) γ).1 : ℝ) * ((runF (C, D) γ).2 : ℝ)))).sum =
-      1 / ((C : ℝ) * (D : ℝ)) := by
-  induction n generalizing C D with
-  | zero => simp [pathsOf, runF]
-  | succ n ih =>
-    rw [pathsOf_allKinds_succ]
-    simp only [runF_cons, stepF]
-    rw [ih (2 * C) D (by omega) hD, ih (2 * C) (C + D) (by omega) (by omega), ih (2 * D) (C + D) (by omega) (by omega)]
-    have hCR : (0 : ℝ) < C := by exact_mod_cast hC
-    have hDR : (0 : ℝ) < D := by exact_mod_cast hD
-    push_cast
-    field_simp [hCR.ne', hDR.ne', (show (0 : ℝ) < C + D by positivity).ne']
-    ring
 
 theorem sum_pathsAll_invDSq (n C D : Nat) (hC : 0 < C) (hD : 0 < D) :
     ((pathsOf allKinds n).map (fun γ => 1 / ((runF (C, D) γ).2 : ℝ) ^ 2)).sum ≤
@@ -1708,6 +579,561 @@ theorem sum_pathsAll_invCSq (n C D : Nat) (hC : 0 < C) (hD : 0 < D) :
     exact (div_le_div_of_nonneg_right this (by positivity)).trans_eq (by ring)
   linarith
 
+
+namespace HPoly
+
+def evalH : List Int → ℝ → ℝ → ℝ
+  | [], _, _ => 0
+  | c :: r, X, Y => (c : ℝ) * Y ^ r.length + X * evalH r X Y
+
+def smulH (c : Int) (p : List Int) : List Int := p.map (c * ·)
+
+def addH : List Int → List Int → List Int
+  | a :: p, b :: q => (a + b) :: addH p q
+  | p, [] => p
+  | [], q => q
+
+def zerosH (n : Nat) : List Int := List.replicate n 0
+
+def mulH : List Int → List Int → List Int
+  | [], q => zerosH (q.length - 1)
+  | c :: r, q => addH (smulH c q ++ zerosH r.length) (0 :: mulH r q)
+
+/-- `(b Y + a X) · s` -/
+def mulLin (b a : Int) (s : List Int) : List Int := addH (smulH b s ++ [0]) (0 :: smulH a s)
+
+/-- `(p(aX+bY, cX+dY), (cX+dY)^len p)` -/
+def substAux (a b c d : Int) : List Int → List Int × List Int
+  | [] => ([], [1])
+  | c0 :: r =>
+    let sp := substAux a b c d r
+    (addH (smulH c0 sp.2) (mulLin b a sp.1), mulLin d c sp.2)
+
+def substH (a b c d : Int) (p : List Int) : List Int := (substAux a b c d p).1
+
+def powH (p : List Int) : Nat → List Int
+  | 0 => [1]
+  | k + 1 => mulH p (powH p k)
+
+/-! ### lengths -/
+
+theorem smulH_length (c : Int) (p : List Int) : (smulH c p).length = p.length := by simp [smulH]
+
+theorem addH_length : ∀ (p q : List Int), p.length = q.length → (addH p q).length = p.length
+  | [], [], _ => rfl
+  | a :: p, b :: q, h => by simp [addH, addH_length p q (by simpa using h)]
+  | [], _ :: _, h => by simp at h
+  | _ :: _, [], h => by simp at h
+
+theorem mulH_length : ∀ (p q : List Int), q ≠ [] → (mulH p q).length = p.length + q.length - 1
+  | [], q, _ => by simp [mulH, zerosH]
+  | c :: r, q, hq => by
+    have ih := mulH_length r q hq
+    have hq1 : 1 ≤ q.length := List.length_pos_iff.mpr hq
+    rw [mulH, addH_length _ _ (by simp [smulH_length, zerosH, ih]; omega)]
+    simp [smulH_length, zerosH]; omega
+
+theorem mulLin_length (b a : Int) (s : List Int) : (mulLin b a s).length = s.length + 1 := by
+  unfold mulLin; rw [addH_length _ _ (by simp [smulH_length])]; simp [smulH_length]
+
+theorem substAux_length (a b c d : Int) : ∀ p : List Int,
+    (substAux a b c d p).1.length = p.length ∧ (substAux a b c d p).2.length = p.length + 1
+  | [] => by simp [substAux]
+  | c0 :: r => by
+    obtain ⟨h1, h2⟩ := substAux_length a b c d r
+    simp only [substAux, List.length_cons]
+    refine ⟨?_, by rw [mulLin_length, h2]⟩
+    rw [addH_length _ _ (by rw [smulH_length, mulLin_length, h1, h2]), smulH_length, h2]
+
+/-! ### evaluation -/
+
+theorem evalH_smulH (c : Int) (p : List Int) (X Y : ℝ) : evalH (smulH c p) X Y = c * evalH p X Y := by
+  induction p with
+  | nil => simp [smulH, evalH]
+  | cons a r ih =>
+    simp only [smulH, List.map_cons, evalH, List.length_map] at ih ⊢
+    rw [ih]; push_cast; ring
+
+theorem evalH_addH : ∀ (p q : List Int), p.length = q.length → ∀ X Y : ℝ,
+    evalH (addH p q) X Y = evalH p X Y + evalH q X Y
+  | [], [], _, X, Y => by simp [addH, evalH]
+  | a :: p, b :: q, h, X, Y => by
+    have hl : p.length = q.length := by simpa using h
+    simp only [addH, evalH, addH_length p q hl, evalH_addH p q hl X Y]
+    rw [hl]; push_cast; ring
+  | [], _ :: _, h, _, _ => by simp at h
+  | _ :: _, [], h, _, _ => by simp at h
+
+theorem evalH_zeros (n : Nat) (X Y : ℝ) : evalH (zerosH n) X Y = 0 := by
+  induction n with
+  | zero => simp [zerosH, evalH]
+  | succ n ih => simp only [zerosH, List.replicate_succ, evalH] at ih ⊢; rw [ih]; simp
+
+theorem evalH_append_zeros (p : List Int) (n : Nat) (X Y : ℝ) :
+    evalH (p ++ zerosH n) X Y = Y ^ n * evalH p X Y := by
+  induction p with
+  | nil => simp [evalH_zeros, evalH]
+  | cons a r ih =>
+    simp only [List.cons_append, evalH, List.length_append, ih]
+    simp [zerosH]; ring
+
+theorem evalH_mulH : ∀ (p q : List Int), q ≠ [] → ∀ X Y : ℝ,
+    evalH (mulH p q) X Y = evalH p X Y * evalH q X Y
+  | [], q, _, X, Y => by simp [mulH, evalH_zeros, evalH]
+  | c :: r, q, hq, X, Y => by
+    have ih := evalH_mulH r q hq X Y
+    have hq1 : 1 ≤ q.length := List.length_pos_iff.mpr hq
+    rw [mulH, evalH_addH _ _ (by simp [smulH_length, zerosH, mulH_length r q hq]; omega)]
+    rw [evalH_append_zeros, evalH_smulH]
+    simp only [evalH, ih]; push_cast; ring
+
+theorem evalH_mulLin (b a : Int) (s : List Int) (X Y : ℝ) :
+    evalH (mulLin b a s) X Y = (b * Y + a * X) * evalH s X Y := by
+  unfold mulLin
+  rw [evalH_addH _ _ (by simp [smulH_length])]
+  have h1 : smulH b s ++ [0] = smulH b s ++ zerosH 1 := rfl
+  rw [h1, evalH_append_zeros, evalH_smulH]
+  simp only [evalH, evalH_smulH]; push_cast; ring
+
+theorem evalH_substAux (a b c d : Int) (X Y : ℝ) : ∀ p : List Int,
+    evalH (substAux a b c d p).1 X Y = evalH p (a * X + b * Y) (c * X + d * Y) ∧
+    evalH (substAux a b c d p).2 X Y = (c * X + d * Y) ^ p.length
+  | [] => by simp [substAux, evalH]
+  | c0 :: r => by
+    obtain ⟨h1, h2⟩ := evalH_substAux a b c d X Y r
+    obtain ⟨l1, l2⟩ := substAux_length a b c d r
+    simp only [substAux]
+    refine ⟨?_, ?_⟩
+    · rw [evalH_addH _ _ (by rw [smulH_length, mulLin_length, l1, l2]), evalH_smulH, evalH_mulLin, h1, h2]
+      simp only [evalH]; ring
+    · rw [evalH_mulLin, h2]; simp only [List.length_cons]; ring
+
+theorem evalH_substH (a b c d : Int) (p : List Int) (X Y : ℝ) :
+    evalH (substH a b c d p) X Y = evalH p (a * X + b * Y) (c * X + d * Y) :=
+  (evalH_substAux a b c d X Y p).1
+
+
+/-! ### cone pieces -/
+
+def allNonneg (p : List Int) : Bool := p.all (fun c => decide (0 ≤ c))
+
+/-- consecutive breakpoints `(p₁,q₁) < (p₂,q₂)` (ratio `X/Y = p/q`), each piece certified. -/
+def checkPieces (E : List Int) : List (Nat × Nat) → Bool
+  | (p1, q1) :: (p2, q2) :: rest =>
+    decide (p1 * q2 < p2 * q1) && allNonneg (substH p2 p1 q2 q1 E) && checkPieces E ((p2, q2) :: rest)
+  | _ => true
+
+def lastIsInf : List (Nat × Nat) → Bool
+  | [] => false
+  | [(p, q)] => decide (0 < p) && decide (q = 0)
+  | _ :: r => lastIsInf r
+
+
+
+
+
+def pairsOf : List (Nat × Nat) → List ((Nat × Nat) × (Nat × Nat))
+  | a :: b :: r => (a, b) :: pairsOf (b :: r)
+  | _ => []
+
+
+
+
+end HPoly
+
+
+namespace HPoly
+
+theorem powH_ne (p : List Int) (hp : p ≠ []) : ∀ k, powH p k ≠ []
+  | 0 => by simp [powH]
+  | k + 1 => by
+    have ih := powH_ne p hp k
+    rw [powH, ← List.length_pos_iff, mulH_length _ _ ih]
+    have := List.length_pos_iff.mpr hp; have := List.length_pos_iff.mpr ih; omega
+
+theorem powH_length (p : List Int) (hp : p ≠ []) : ∀ k, (powH p k).length = k * (p.length - 1) + 1
+  | 0 => by simp [powH]
+  | k + 1 => by
+    rw [powH, mulH_length _ _ (powH_ne p hp k), powH_length p hp k]
+    have := List.length_pos_iff.mpr hp
+    rw [Nat.succ_mul]; omega
+
+theorem evalH_powH (p : List Int) (hp : p ≠ []) (X Y : ℝ) : ∀ k, evalH (powH p k) X Y = (evalH p X Y) ^ k
+  | 0 => by simp [powH, evalH]
+  | k + 1 => by rw [powH, evalH_mulH _ _ (powH_ne p hp k), evalH_powH p hp X Y k, pow_succ']
+
+theorem substH_length (a b c d : Int) (p : List Int) : (substH a b c d p).length = p.length :=
+  (substAux_length a b c d p).1
+
+
+end HPoly
+
+
+namespace HPoly
+
+/-! ### Packed (Kronecker) piece check -/
+
+def evalN : List Nat → Nat → Nat → Nat
+  | [], _, _ => 0
+  | c :: r, X, Y => c * Y ^ r.length + X * evalN r X Y
+
+def digitsN (B : Nat) : Nat → Nat → List Nat
+  | 0, _ => []
+  | k + 1, n => (n % 2 ^ B) :: digitsN B k (n / 2 ^ B)
+
+def geList : List Nat → List Nat → Bool
+  | a :: p, b :: q => decide (b ≤ a) && geList p q
+  | [], [] => true
+  | _, _ => false
+
+theorem evalN_cast : ∀ (p : List Nat) (X Y : Nat), ((evalN p X Y : Nat) : ℝ) = evalH (p.map Int.ofNat) X Y
+  | [], _, _ => by simp [evalN, evalH]
+  | c :: r, X, Y => by
+    have ih := evalN_cast r X Y
+    simp only [evalN, evalH, List.map_cons, List.length_map, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, ih]
+    simp
+
+
+theorem digitsN_eval (B : Nat) : ∀ g : List Nat, (∀ x ∈ g, x < 2 ^ B) → digitsN B g.length (evalN g (2 ^ B) 1) = g
+  | [], _ => by simp [digitsN]
+  | c :: r, h => by
+    have hc : c < 2 ^ B := h c (by simp)
+    have ih := digitsN_eval B r (fun x hx => h x (by simp [hx]))
+    have hpos : 0 < 2 ^ B := Nat.two_pow_pos B
+    simp only [List.length_cons, digitsN, evalN, one_pow, mul_one]
+    have h1 : (c + 2 ^ B * evalN r (2 ^ B) 1) % 2 ^ B = c := by
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hc]
+    have h2 : (c + 2 ^ B * evalN r (2 ^ B) 1) / 2 ^ B = evalN r (2 ^ B) 1 := by
+      rw [Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hc, zero_add]
+    rw [h1, h2, ih]
+
+theorem le_evalN_one : ∀ (g : List Nat), ∀ x ∈ g, x ≤ evalN g 1 1
+  | [], x, hx => by simp at hx
+  | c :: r, x, hx => by
+    simp only [evalN, one_pow, mul_one, one_mul]
+    rcases List.mem_cons.mp hx with rfl | hx
+    · omega
+    · have := le_evalN_one r x hx; omega
+
+theorem geList_sound : ∀ (p q : List Nat), geList p q = true → p.length = q.length ∧ ∀ i, q.getD i 0 ≤ p.getD i 0
+  | a :: p, b :: q, h => by
+    simp only [geList, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨h1, h2⟩ := geList_sound p q h.2
+    refine ⟨by simp [h1], fun i => ?_⟩
+    cases i with
+    | zero => simpa using h.1
+    | succ i => simpa using h2 i
+  | [], [], _ => ⟨rfl, fun _ => by simp⟩
+  | [], _ :: _, h => by simp [geList] at h
+  | _ :: _, [], h => by simp [geList] at h
+
+/-- `evalH` of Int lists is monotone in coefficients on the closed quadrant. -/
+theorem evalH_mono : ∀ (p q : List Int), p.length = q.length → (∀ i, q.getD i 0 ≤ p.getD i 0) →
+    ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → evalH q X Y ≤ evalH p X Y
+  | [], [], _, _, _, _, _, _ => le_rfl
+  | a :: p, b :: q, hl, h, X, Y, hX, hY => by
+    have hl' : p.length = q.length := by simpa using hl
+    have ih := evalH_mono p q hl' (fun i => by simpa using h (i + 1)) X Y hX hY
+    have h0 : (b : ℝ) ≤ a := by exact_mod_cast (by simpa using h 0)
+    simp only [evalH, hl']
+    have := mul_le_mul_of_nonneg_right h0 (pow_nonneg hY q.length)
+    have := mul_le_mul_of_nonneg_left ih hX
+    linarith
+  | [], _ :: _, hl, _, _, _, _, _ => by simp at hl
+  | _ :: _, [], hl, _, _, _, _, _ => by simp at hl
+
+
+theorem smulH_nonneg (c : Int) (hc : 0 ≤ c) (p : List Int) (hp : ∀ x ∈ p, 0 ≤ x) : ∀ x ∈ smulH c p, 0 ≤ x := by
+  intro x hx; simp only [smulH, List.mem_map] at hx; obtain ⟨y, hy, rfl⟩ := hx; exact mul_nonneg hc (hp y hy)
+
+theorem addH_nonneg : ∀ (p q : List Int), (∀ x ∈ p, 0 ≤ x) → (∀ x ∈ q, 0 ≤ x) → ∀ x ∈ addH p q, 0 ≤ x
+  | a :: p, b :: q, hp, hq => by
+    intro x hx
+    simp only [addH, List.mem_cons] at hx
+    rcases hx with rfl | hx
+    · exact add_nonneg (hp a (by simp)) (hq b (by simp))
+    · exact addH_nonneg p q (fun y hy => hp y (by simp [hy])) (fun y hy => hq y (by simp [hy])) x hx
+  | [], [], _, _ => by intro x hx; simp [addH] at hx
+  | [], b :: q, _, hq => by intro x hx; simp only [addH] at hx; exact hq x hx
+  | _ :: _, [], hp, _ => by intro x hx; simp only [addH] at hx; exact hp x hx
+
+theorem mulLin_nonneg (b a : Int) (hb : 0 ≤ b) (ha : 0 ≤ a) (s : List Int) (hs : ∀ x ∈ s, 0 ≤ x) :
+    ∀ x ∈ mulLin b a s, 0 ≤ x := by
+  unfold mulLin
+  apply addH_nonneg
+  · intro x hx; rw [List.mem_append] at hx
+    rcases hx with hx | hx
+    · exact smulH_nonneg b hb s hs x hx
+    · simp at hx; omega
+  · intro x hx; rw [List.mem_cons] at hx
+    rcases hx with rfl | hx
+    · exact le_rfl
+    · exact smulH_nonneg a ha s hs x hx
+
+theorem substAux_nonneg (a b c d : Int) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :
+    ∀ p : List Int, (∀ x ∈ p, 0 ≤ x) → (∀ x ∈ (substAux a b c d p).1, 0 ≤ x) ∧ (∀ x ∈ (substAux a b c d p).2, 0 ≤ x)
+  | [], _ => by simp [substAux]
+  | c0 :: r, hp => by
+    obtain ⟨h1, h2⟩ := substAux_nonneg a b c d ha hb hc hd r (fun x hx => hp x (by simp [hx]))
+    simp only [substAux]
+    exact ⟨addH_nonneg _ _ (smulH_nonneg c0 (hp c0 (by simp)) _ h2) (mulLin_nonneg b a hb ha _ h1),
+      mulLin_nonneg d c hd hc _ h2⟩
+
+theorem evalH_toNat : ∀ (G : List Int), (∀ x ∈ G, 0 ≤ x) → ∀ X Y : Nat,
+    ((evalN (G.map Int.toNat) X Y : Nat) : ℝ) = evalH G X Y
+  | [], _, _, _ => by simp [evalN, evalH]
+  | g :: r, h, X, Y => by
+    have ih := evalH_toNat r (fun x hx => h x (by simp [hx])) X Y
+    have hg : ((g.toNat : Nat) : ℝ) = (g : ℝ) := by
+      have := Int.toNat_of_nonneg (h g (by simp)); exact_mod_cast this
+    simp only [List.map_cons, evalN, evalH, List.length_map, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, ih, hg]
+
+theorem getD_nonneg : ∀ (G : List Int), (∀ x ∈ G, 0 ≤ x) → ∀ i, 0 ≤ G.getD i 0
+  | [], _, _ => by simp
+  | g :: r, h, 0 => by simpa using h g (by simp)
+  | g :: r, h, i + 1 => by simpa using getD_nonneg r (fun x hx => h x (by simp [hx])) i
+
+theorem getD_toNat : ∀ (G : List Int), (∀ x ∈ G, 0 ≤ x) → ∀ i, (((G.map Int.toNat).getD i 0 : Nat) : Int) = G.getD i 0
+  | [], _, _ => by simp
+  | g :: r, h, 0 => by simpa using Int.toNat_of_nonneg (h g (by simp))
+  | g :: r, h, i + 1 => by simpa using getD_toNat r (fun x hx => h x (by simp [hx])) i
+
+
+
+
+
+
+
+
+
+
+
+theorem ne_nil_iff' (p : List Int) : p ≠ [] ↔ 0 < p.length := by
+  rw [List.length_pos_iff]
+
+
+/-! ### Factored packed check: sums of products of substituted powers of small base polynomials -/
+
+structure Fac where
+  p : List Nat
+  a : Nat
+  b : Nat
+  c : Nat
+  d : Nat
+  k : Nat
+
+def Fac.evN (f : Fac) (X Y : Nat) : Nat := evalN f.p (f.a * X + f.b * Y) (f.c * X + f.d * Y) ^ f.k
+def Fac.evR (f : Fac) (x y : ℝ) : ℝ := evalH (f.p.map Int.ofNat) (f.a * x + f.b * y) (f.c * x + f.d * y) ^ f.k
+def Fac.spec (f : Fac) : List Int := powH (substH f.a f.b f.c f.d (f.p.map Int.ofNat)) f.k
+def Fac.deg (f : Fac) : Nat := f.k * (f.p.length - 1)
+
+def prodEvN (fs : List Fac) (X Y : Nat) : Nat := (fs.map (fun f => f.evN X Y)).prod
+def prodEvR (fs : List Fac) (x y : ℝ) : ℝ := (fs.map (fun f => f.evR x y)).prod
+def prodSpec : List Fac → List Int
+  | [] => [1]
+  | f :: fs => mulH f.spec (prodSpec fs)
+def prodDeg (fs : List Fac) : Nat := (fs.map Fac.deg).sum
+
+/-- a factored polynomial: list of (scalar, factors), all terms of degree `N` -/
+abbrev FPoly := List (Nat × List Fac)
+
+def fEvN (F : FPoly) (X Y : Nat) : Nat := (F.map (fun t => t.1 * prodEvN t.2 X Y)).sum
+def fEvR (F : FPoly) (x y : ℝ) : ℝ := (F.map (fun t => (t.1 : ℝ) * prodEvR t.2 x y)).sum
+def fSpec (N : Nat) : FPoly → List Int
+  | [] => zerosH (N + 1)
+  | t :: ts => addH (smulH t.1 (prodSpec t.2)) (fSpec N ts)
+def fDegOK (N : Nat) (F : FPoly) : Bool :=
+  F.all (fun t => decide (prodDeg t.2 = N) && t.2.all (fun f => decide (f.p ≠ [])))
+
+
+theorem Fac.spec_length (f : Fac) (h : f.p ≠ []) : f.spec.length = f.deg + 1 := by
+  unfold Fac.spec Fac.deg
+  rw [powH_length _ (by rw [ne_nil_iff', substH_length]; simp; exact List.length_pos_iff.mpr h), substH_length]
+  simp
+
+theorem Fac.spec_eval (f : Fac) (h : f.p ≠ []) (x y : ℝ) : evalH f.spec x y = f.evR x y := by
+  unfold Fac.spec Fac.evR
+  rw [evalH_powH _ (by rw [ne_nil_iff', substH_length]; simp; exact List.length_pos_iff.mpr h), evalH_substH]
+  push_cast; ring_nf
+
+theorem prodSpec_facts : ∀ (fs : List Fac), (∀ f ∈ fs, f.p ≠ []) →
+    prodSpec fs ≠ [] ∧ (prodSpec fs).length = prodDeg fs + 1 ∧ ∀ x y : ℝ, evalH (prodSpec fs) x y = prodEvR fs x y
+  | [], _ => by simp [prodSpec, prodDeg, prodEvR, evalH]
+  | f :: fs, h => by
+    obtain ⟨h1, h2, h3⟩ := prodSpec_facts fs (fun g hg => h g (by simp [hg]))
+    have hf : f.p ≠ [] := h f (by simp)
+    refine ⟨?_, ?_, fun x y => ?_⟩
+    · rw [prodSpec, ne_nil_iff', mulH_length _ _ h1, Fac.spec_length f hf, h2]; omega
+    · rw [prodSpec, mulH_length _ _ h1, Fac.spec_length f hf, h2]; simp [prodDeg]; omega
+    · rw [prodSpec, evalH_mulH _ _ h1, Fac.spec_eval f hf, h3]; simp [prodEvR]
+
+theorem fSpec_facts (N : Nat) : ∀ (F : FPoly), fDegOK N F = true →
+    (fSpec N F).length = N + 1 ∧ ∀ x y : ℝ, evalH (fSpec N F) x y = fEvR F x y
+  | [], _ => ⟨by simp [fSpec, zerosH], fun x y => by simp only [fSpec, fEvR, List.map_nil, List.sum_nil]; exact evalH_zeros _ x y⟩
+  | t :: ts, h => by
+    simp only [fDegOK, List.all_cons, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+    obtain ⟨⟨hdeg, hne⟩, hrest⟩ := h
+    have hne' : ∀ f ∈ t.2, f.p ≠ [] := fun f hf => by simpa using hne f hf
+    obtain ⟨p1, p2, p3⟩ := prodSpec_facts t.2 hne'
+    obtain ⟨r1, r2⟩ := fSpec_facts N ts (by simpa [fDegOK, List.all_eq_true] using hrest)
+    have hl : (smulH t.1 (prodSpec t.2)).length = (fSpec N ts).length := by rw [smulH_length, p2, hdeg, r1]
+    refine ⟨by rw [fSpec, addH_length _ _ hl, smulH_length, p2, hdeg], fun x y => ?_⟩
+    rw [fSpec, evalH_addH _ _ hl, evalH_smulH, p3, r2]; simp [fEvR]
+
+
+theorem zerosH_nonneg (n : Nat) : ∀ x ∈ zerosH n, 0 ≤ x := by
+  intro x hx; simp [zerosH, List.mem_replicate] at hx; omega
+
+theorem mulH_nonneg : ∀ (p q : List Int), (∀ x ∈ p, 0 ≤ x) → (∀ x ∈ q, 0 ≤ x) → ∀ x ∈ mulH p q, 0 ≤ x
+  | [], q, _, _ => by rw [mulH]; exact zerosH_nonneg _
+  | c :: r, q, hp, hq => by
+    rw [mulH]
+    apply addH_nonneg
+    · intro x hx; rw [List.mem_append] at hx
+      rcases hx with hx | hx
+      · exact smulH_nonneg c (hp c (by simp)) q hq x hx
+      · exact zerosH_nonneg _ x hx
+    · intro x hx; rw [List.mem_cons] at hx
+      rcases hx with rfl | hx
+      · exact le_rfl
+      · exact mulH_nonneg r q (fun y hy => hp y (by simp [hy])) hq x hx
+
+theorem powH_nonneg (p : List Int) (hp : ∀ x ∈ p, 0 ≤ x) : ∀ k, ∀ x ∈ powH p k, 0 ≤ x
+  | 0 => by simp [powH]
+  | k + 1 => by rw [powH]; exact mulH_nonneg _ _ hp (powH_nonneg p hp k)
+
+theorem Fac.spec_nonneg (f : Fac) : ∀ x ∈ f.spec, 0 ≤ x := by
+  unfold Fac.spec
+  apply powH_nonneg
+  exact (substAux_nonneg f.a f.b f.c f.d (Int.natCast_nonneg _) (Int.natCast_nonneg _) (Int.natCast_nonneg _)
+    (Int.natCast_nonneg _) _ (fun x hx => by
+      simp only [List.mem_map] at hx; obtain ⟨y, _, rfl⟩ := hx; exact Int.natCast_nonneg y)).1
+
+theorem prodSpec_nonneg : ∀ (fs : List Fac), ∀ x ∈ prodSpec fs, 0 ≤ x
+  | [] => by simp [prodSpec]
+  | f :: fs => by rw [prodSpec]; exact mulH_nonneg _ _ f.spec_nonneg (prodSpec_nonneg fs)
+
+theorem fSpec_nonneg (N : Nat) : ∀ (F : FPoly), ∀ x ∈ fSpec N F, 0 ≤ x
+  | [] => by rw [fSpec]; exact zerosH_nonneg _
+  | t :: ts => by
+    rw [fSpec]
+    exact addH_nonneg _ _ (smulH_nonneg _ (Int.natCast_nonneg _) _ (prodSpec_nonneg _)) (fSpec_nonneg N ts)
+
+theorem Fac.evN_cast (f : Fac) (X Y : Nat) : ((f.evN X Y : Nat) : ℝ) = f.evR X Y := by
+  unfold Fac.evN Fac.evR
+  push_cast [evalN_cast]
+  rfl
+
+theorem fEvN_cast (F : FPoly) (X Y : Nat) : ((fEvN F X Y : Nat) : ℝ) = fEvR F X Y := by
+  unfold fEvN fEvR prodEvN prodEvR
+  push_cast [List.map_map]
+  congr 1; apply List.map_congr_left; intro t _
+  simp only [Function.comp_def, Nat.cast_mul, Nat.cast_list_prod, List.map_map, Fac.evN_cast]
+
+/-- substituted spec of a factored polynomial, with Nat evaluation identity -/
+theorem fSpec_subst_facts (N : Nat) (F : FPoly) (hF : fDegOK N F = true) (a b c d : Nat) :
+    let G := substH a b c d (fSpec N F)
+    (∀ x ∈ G, 0 ≤ x) ∧ G.length = N + 1 ∧
+    (∀ X Y : Nat, evalN (G.map Int.toNat) X Y = fEvN F (a * X + b * Y) (c * X + d * Y)) := by
+  intro G
+  obtain ⟨hl, hev⟩ := fSpec_facts N F hF
+  have hnn : ∀ x ∈ G, 0 ≤ x := (substAux_nonneg a b c d (Int.natCast_nonneg a) (Int.natCast_nonneg b)
+    (Int.natCast_nonneg c) (Int.natCast_nonneg d) _ (fSpec_nonneg N F)).1
+  refine ⟨hnn, by simp [G, substH_length, hl], fun X Y => ?_⟩
+  have h1 := evalH_toNat G hnn X Y
+  have h3 := evalH_substH (a : Int) b c d (fSpec N F) (X : ℝ) Y
+  have h4 := fEvN_cast F (a * X + b * Y) (c * X + d * Y)
+  have : ((evalN (G.map Int.toNat) X Y : Nat) : ℝ) = ((fEvN F (a * X + b * Y) (c * X + d * Y) : Nat) : ℝ) := by
+    rw [h1, h4]; simp only [G] at h3 ⊢; rw [h3, hev]; push_cast; ring_nf
+  exact_mod_cast this
+
+def pieceOKF (A Bf : FPoly) (N B : Nat) (pq : (Nat × Nat) × (Nat × Nat)) : Bool :=
+  decide (pq.1.1 * pq.2.2 < pq.2.1 * pq.1.2) && fDegOK N A && fDegOK N Bf &&
+  decide (fEvN A (pq.2.1 + pq.1.1) (pq.2.2 + pq.1.2) < 2 ^ B) &&
+  decide (fEvN Bf (pq.2.1 + pq.1.1) (pq.2.2 + pq.1.2) < 2 ^ B) &&
+  geList (digitsN B (N + 1) (fEvN A (pq.2.1 * 2 ^ B + pq.1.1) (pq.2.2 * 2 ^ B + pq.1.2)))
+         (digitsN B (N + 1) (fEvN Bf (pq.2.1 * 2 ^ B + pq.1.1) (pq.2.2 * 2 ^ B + pq.1.2)))
+
+theorem pieceOKF_sound (A Bf : FPoly) (N B p1 q1 p2 q2 : Nat)
+    (h : pieceOKF A Bf N B ((p1, q1), (p2, q2)) = true) (S T : ℝ) (hS : 0 ≤ S) (hT : 0 ≤ T) :
+    fEvR Bf (p2 * S + p1 * T) (q2 * S + q1 * T) ≤ fEvR A (p2 * S + p1 * T) (q2 * S + q1 * T) := by
+  simp only [pieceOKF, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨_hdet, hA⟩, hB⟩, hbP⟩, hbN⟩, hge⟩ := h
+  obtain ⟨nP, lP, eP⟩ := fSpec_subst_facts N A hA p2 p1 q2 q1
+  obtain ⟨nN, lN, eN⟩ := fSpec_subst_facts N Bf hB p2 p1 q2 q1
+  set GP := substH p2 p1 q2 q1 (fSpec N A)
+  set GN := substH p2 p1 q2 q1 (fSpec N Bf)
+  have hsmall : ∀ (G : List Int) (F : FPoly), (∀ x ∈ G, 0 ≤ x) → G.length = N + 1 →
+      (∀ X Y : Nat, evalN (G.map Int.toNat) X Y = fEvN F (p2 * X + p1 * Y) (q2 * X + q1 * Y)) →
+      fEvN F (p2 + p1) (q2 + q1) < 2 ^ B →
+      digitsN B (N + 1) (fEvN F (p2 * 2 ^ B + p1) (q2 * 2 ^ B + q1)) = G.map Int.toNat := by
+    intro G F _ hl hev hb
+    have h1 := hev (2 ^ B) 1; simp only [mul_one] at h1
+    have h2 := hev 1 1; simp only [mul_one] at h2
+    rw [← h1, ← hl, ← List.length_map (f := Int.toNat)]
+    apply digitsN_eval
+    intro x hx
+    exact lt_of_le_of_lt (le_evalN_one _ x hx) (h2 ▸ hb)
+  have dP := hsmall GP A nP lP eP hbP
+  have dN := hsmall GN Bf nN lN eN hbN
+  rw [dP, dN] at hge
+  obtain ⟨hl2, hcmp⟩ := geList_sound _ _ hge
+  have hmono := evalH_mono GP GN (by simpa using hl2) (fun i => by
+      have this : (((GN.map Int.toNat).getD i 0 : Nat) : Int) ≤ (((GP.map Int.toNat).getD i 0 : Nat) : Int) := by
+        exact_mod_cast hcmp i
+      rw [getD_toNat GP nP i, getD_toNat GN nN i] at this
+      exact this) S T hS hT
+  have e1 := evalH_substH (p2 : Int) p1 q2 q1 (fSpec N A) S T
+  have e2 := evalH_substH (p2 : Int) p1 q2 q1 (fSpec N Bf) S T
+  rw [(fSpec_facts N A hA).2] at e1
+  rw [(fSpec_facts N Bf hB).2] at e2
+  push_cast at e1 e2
+  rw [← e1, ← e2]; exact hmono
+
+def checkPiecesF (A Bf : FPoly) (N B : Nat) (bp : List (Nat × Nat)) : Bool := (pairsOf bp).all (pieceOKF A Bf N B)
+
+theorem checkPiecesF_sound (A Bf : FPoly) (N B : Nat) : ∀ (bp : List (Nat × Nat)) (p1 q1 : Nat),
+    checkPiecesF A Bf N B ((p1, q1) :: bp) = true → lastIsInf ((p1, q1) :: bp) = true →
+    ∀ X Y : ℝ, 0 < X → 0 < Y → (p1 : ℝ) * Y ≤ q1 * X → fEvR Bf X Y ≤ fEvR A X Y
+  | [], p1, q1, _, hl, X, Y, hX, hY, hlo => by
+    simp only [lastIsInf, Bool.and_eq_true, decide_eq_true_eq] at hl
+    obtain ⟨hp, hq⟩ := hl
+    subst hq
+    have : (0 : ℝ) < p1 * Y := mul_pos (by exact_mod_cast hp) hY
+    simp at hlo; linarith
+  | (p2, q2) :: rest, p1, q1, hc, hl, X, Y, hX, hY, hlo => by
+    simp only [checkPiecesF, pairsOf, List.all_cons, Bool.and_eq_true] at hc
+    obtain ⟨hpc, hrest⟩ := hc
+    have hl' : lastIsInf ((p2, q2) :: rest) = true := by simpa [lastIsInf] using hl
+    have hdet : p1 * q2 < p2 * q1 := by
+      simp only [pieceOKF, Bool.and_eq_true, decide_eq_true_eq] at hpc; exact hpc.1.1.1.1.1
+    by_cases hin : (q2 : ℝ) * X ≤ p2 * Y
+    · have hdetR : (0 : ℝ) < (p2 : ℝ) * q1 - p1 * q2 := by
+        have : ((p1 * q2 : Nat) : ℝ) < ((p2 * q1 : Nat) : ℝ) := by exact_mod_cast hdet
+        push_cast at this; linarith
+      set dt := (p2 : ℝ) * q1 - p1 * q2
+      set S := ((q1 : ℝ) * X - p1 * Y) / dt
+      set T := ((p2 : ℝ) * Y - q2 * X) / dt
+      have hS : 0 ≤ S := div_nonneg (by linarith) hdetR.le
+      have hT : 0 ≤ T := div_nonneg (by linarith) hdetR.le
+      have hXe : X = (p2 : ℝ) * S + p1 * T := by simp only [S, T]; field_simp; ring
+      have hYe : Y = (q2 : ℝ) * S + q1 * T := by simp only [S, T]; field_simp; ring
+      rw [hXe, hYe]
+      exact pieceOKF_sound A Bf N B p1 q1 p2 q2 hpc S T hS hT
+    · exact checkPiecesF_sound A Bf N B rest p2 q2 (by simpa [checkPiecesF] using hrest) hl' X Y hX hY
+        (by push_neg at hin; linarith)
+
+theorem le_of_piecesF (A Bf : FPoly) (N B : Nat) (bp : List (Nat × Nat)) (q0 : Nat)
+    (hc : checkPiecesF A Bf N B ((0, q0) :: bp) = true) (hli : lastIsInf ((0, q0) :: bp) = true)
+    (X Y : ℝ) (hX : 0 < X) (hY : 0 < Y) : fEvR Bf X Y ≤ fEvR A X Y :=
+  checkPiecesF_sound A Bf N B bp 0 q0 hc hli X Y hX hY (by simp; positivity)
+
+
+
+end HPoly
+
+
+
 /-! ### 4. Wave 11 manifest-positive `Q_F`/`Q_B` degree-8 potentials (`phiF3,4,5,7,9`, `psiB6,7,9`) -/
 
 def Q_F (C D : ℝ) : ℝ := D ^ 2 + 10 * C * D + C ^ 2
@@ -1728,6 +1154,80 @@ def phiF3 (C D : ℝ) : ℝ :=
 def rhoF3 : ℝ := 6324 / 10000
 def rhoEO3 : ℝ := 51017 / 100000
 
+namespace HPoly
+def pF3n : List Nat := [10000002, 709936284, 11608659585, 102878767730, 904482393138, 2147444992895, 19674354990079, 11941535164034, 146273280515835, 38656657933421, 448047439935473, 76693192378314, 637911272541317, 148365676901394, 342583527958646, 197785957965933, 46526401430382, 74020233927274, 3452680345269, 7133020457109, 524666877280, 193270682832, 13387324720, 1101739109, 18882180]
+def bpF30 : List (Nat × Nat) := [(1, 64), (1, 32), (1, 16), (1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 1), (1, 0)]
+
+theorem evalH_pF3n (X Y : ℝ) : evalH (pF3n.map Int.ofNat) X Y = P_F3 X Y := by
+  simp only [pF3n, List.map_cons, List.map_nil, evalH, List.length_cons, List.length_nil]; unfold P_F3; push_cast; ring
+theorem evalH_qFn3 (X Y : ℝ) : evalH [1, 10, 1] X Y = Q_F X Y := by simp [evalH]; unfold Q_F; ring
+theorem evalH_g21 (X Y : ℝ) : evalH [1, 2] X Y = 2 * X + Y := by simp [evalH]; ring
+theorem evalH_g31 (X Y : ℝ) : evalH [1, 3] X Y = 3 * X + Y := by simp [evalH]; ring
+theorem evalH_g13 (X Y : ℝ) : evalH [3, 1] X Y = X + 3 * Y := by simp [evalH]; ring
+theorem evalH_g11 (X Y : ℝ) : evalH [1, 1] X Y = X + Y := by simp [evalH]; ring
+theorem evalH_gdd (X Y : ℝ) : evalH [1, 0, 0] X Y = Y ^ 2 := by simp [evalH]
+theorem evalH_gcc (X Y : ℝ) : evalH [0, 0, 1] X Y = X ^ 2 := by simp [evalH]; ring
+
+def cF3A : FPoly := [(25296, [⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 1, 0, 0, 1, 1⟩])]
+def cF3B : FPoly := [(10000, [⟨[1, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 0, 1, 1⟩]), (10000, [⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 19⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 1, 1, 1⟩]), (10000, [⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 19⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨pF3n, 0, 2, 1, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem cF3_ident (C D : ℝ) : fEvR cF3A C D - fEvR cF3B C D =
+    6324 * 4 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
+        - 10000 * ((C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
+                + (C + D) ^ 19 * D ^ 2 * (2 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
+                + (C + D) ^ 19 * C ^ 2 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D)) := by
+  simp only [cF3A, cF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF3n, evalH_qFn3, evalH_g21, evalH_g31, evalH_g13, evalH_g11, evalH_gdd, evalH_gcc]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (2 * C + D) ^ 21 = g0
+  generalize (3 * C + D) ^ 21 = g1
+  generalize (C + 3 * D) ^ 21 = g2
+  generalize (C + D) ^ 21 = g3
+  generalize (C + D) ^ 19 = g4
+  ring
+
+set_option maxRecDepth 100000 in
+theorem cF3_cert : checkPiecesF cF3A cF3B 93 718 ((0, 1) :: bpF30) = true := by
+  decide +kernel
+
+def eF3A : FPoly := [(2, [⟨pF3n, 1, 0, 0, 1, 1⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩])]
+def eF3B : FPoly := [(1, [⟨pF3n, 2, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem eF3_ident (C D : ℝ) : fEvR eF3A C D - fEvR eF3B C D =
+    2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D := by
+  simp only [eF3A, eF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF3n, evalH_qFn3, evalH_g21, evalH_g11]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (2 * C + D) ^ 21 = g0
+  generalize (C + D) ^ 21 = g1
+  ring
+
+set_option maxRecDepth 100000 in
+theorem eF3_cert : checkPiecesF eF3A eF3B 47 361 ((0, 1) :: bpF30) = true := by
+  decide +kernel
+
+def loF3A : FPoly := [(1, [⟨pF3n, 1, 0, 0, 1, 1⟩])]
+def loF3B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 22⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem loF3_ident (C D : ℝ) : fEvR loF3A C D - fEvR loF3B C D =
+    P_F3 C D - 10000000 * (C + D) ^ 22 * Q_F C D := by
+  simp only [loF3A, loF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF3n, evalH_qFn3, evalH_g11]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (C + D) ^ 22 = g0
+  ring
+
+set_option maxRecDepth 100000 in
+theorem loF3_cert : checkPiecesF loF3A loF3B 24 185 ((0, 1) :: bpF30) = true := by
+  decide +kernel
+end HPoly
+
 theorem phiF3_pos {C D : ℝ} (hC : 0 < C) (hD : 0 < D) : 0 < phiF3 C D := by
   unfold phiF3 P_F3 Q_F; positivity
 
@@ -1737,24 +1237,15 @@ theorem phiF3_lower {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
   have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hid : P_F3 C D * (C ^ 2 * D ^ 2) - (C + D) * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D) =
-      (C ^ 2 * D ^ 2) * (
-      2 * D ^ 24 + 389936284 * C * D ^ 23 + 7088659585 * C ^ 2 * D ^ 22 +
-      64158767730 * C ^ 3 * D ^ 21 + 675022393138 * C ^ 4 * D ^ 20 +
-      1137204992895 * C ^ 5 * D ^ 19 + 16221674990079 * C ^ 6 * D ^ 18 +
-      2511455164034 * C ^ 7 * D ^ 17 + 125275050515835 * C ^ 8 * D ^ 16 +
-      17933421 * C ^ 9 * D ^ 15 + 388641279935473 * C ^ 10 * D ^ 14 +
-      72378314 * C ^ 11 * D ^ 13 + 554435152541317 * C ^ 12 * D ^ 12 +
-      71672556901394 * C ^ 13 * D ^ 11 + 283177367958646 * C ^ 14 * D ^ 10 +
-      159129317965933 * C ^ 15 * D ^ 9 + 25528171430382 * C ^ 16 * D ^ 8 +
-      64590153927274 * C ^ 17 * D ^ 7 + 345269 * C ^ 18 * D ^ 6 +
-      6122780457109 * C ^ 19 * D ^ 5 + 295206877280 * C ^ 20 * D ^ 4 +
-      154550682832 * C ^ 21 * D ^ 3 + 8867324720 * C ^ 22 * D ^ 2 + 781739109 * C ^ 23 * D +
-      8882180 * C ^ 24) := by
-    unfold P_F3 Q_F; ring
-  have hnn : 0 ≤ P_F3 C D * (C ^ 2 * D ^ 2) - (C + D) * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D) := by
-    rw [hid]; positivity
-  linarith
+  have hpol : 0 ≤ P_F3 C D - 10000000 * (C + D) ^ 22 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.loF3A HPoly.loF3B 24 185 HPoly.bpF30 1 HPoly.loF3_cert (by decide) C D hC hD
+    have hid := HPoly.loF3_ident C D
+    linarith
+  have hm : 0 ≤ C ^ 2 * D ^ 2 := by positivity
+  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D) =
+      (10000000 * (C + D) ^ 22 * Q_F C D) * (C ^ 2 * D ^ 2) := by ring
+  rw [hid]
+  nlinarith [mul_nonneg hpol hm]
 
 theorem phiF3_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     phiF3 (2 * C) D + phiF3 (2 * C) (C + D) + phiF3 (2 * D) (C + D) ≤ rhoF3 * phiF3 C D := by
@@ -1766,7 +1257,7 @@ theorem phiF3_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have h31 : 2 * C + (C + D) = 3 * C + D := by ring
   have h13 : 2 * D + (C + D) = C + 3 * D := by ring
   rw [h31, h13]
-  set M := 10000 * 10000000 * 4 * C ^ 2 * D ^ 2 * (C + D) ^ 45 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 *
+  set M := 10000 * 10000000 * 4 * C ^ 2 * D ^ 2 * (C + D) ^ 26 * (C + D) ^ 19 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 *
       Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D)
   have hM : 0 < M := by dsimp [M]; positivity
   suffices hsub : 0 ≤ M * ((6324 / 10000 : ℝ) * (P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D)) -
@@ -1789,132 +1280,23 @@ theorem phiF3_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     generalize Q_F (2 * C) D = qe at hQE ⊢
     generalize Q_F (2 * C) (C + D) = qo0 at hQO0 ⊢
     generalize Q_F (2 * D) (C + D) = qo1 at hQO1 ⊢
+    rw [show (C + D) ^ 21 = (C + D) ^ 19 * (C + D) ^ 2 by rw [← pow_add]]
+    have hA1 : 0 < (2 * C + D) ^ 21 := by positivity
+    have hA2 : 0 < (3 * C + D) ^ 21 := by positivity
+    have hA3 : 0 < (C + 3 * D) ^ 21 := by positivity
+    have hA4 : 0 < (C + D) ^ 19 := by positivity
+    generalize (2 * C + D) ^ 21 = A1 at hA1 ⊢
+    generalize (3 * C + D) ^ 21 = A2 at hA2 ⊢
+    generalize (C + 3 * D) ^ 21 = A3 at hA3 ⊢
+    generalize (C + D) ^ 19 = A4 at hA4 ⊢
     field_simp
     ring
   rw [hclear]
-  have hid : (C + D) ^ 24 * (
-        6324 * 4 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
-        - 10000 * ((C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
-                + (C + D) ^ 19 * D ^ 2 * (2 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
-                + (C + D) ^ 19 * C ^ 2 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D))) =
-      13849510410673528154400 * D ^ 117 + 1395041039074175841883872 * C * D ^ 116 +
-      54462872645149281388780016 * C ^ 2 * D ^ 115 +
-      972594037187889461802568864 * C ^ 3 * D ^ 114 +
-      5423801052480477501935419664 * C ^ 4 * D ^ 113 +
-      10006918556981262338189680 * C ^ 5 * D ^ 112 +
-      4732496430697166946888963414464 * C ^ 6 * D ^ 111 +
-      214153603493541393130109716167152 * C ^ 7 * D ^ 110 +
-      4774179978515189975748362649192688 * C ^ 8 * D ^ 109 +
-      68498195157902205011223789239171072 * C ^ 9 * D ^ 108 +
-      677062458729032054578621172612298512 * C ^ 10 * D ^ 107 +
-      4500779531220829660865140518642699904 * C ^ 11 * D ^ 106 +
-      16622805237404272920469306876895908544 * C ^ 12 * D ^ 105 +
-      159235425971213519476009344501542224 * C ^ 13 * D ^ 104 +
-      1753393392617396518797841067927198128 * C ^ 14 * D ^ 103 +
-      9100798585462754263307763865713665790816 * C ^ 15 * D ^ 102 +
-      171727289894068610530916974938830185575776 * C ^ 16 * D ^ 101 +
-      1926584554877625635597822727506610332285808 * C ^ 17 * D ^ 100 +
-      16163590944109356805176789277132386110737056 * C ^ 18 * D ^ 99 +
-      109946052962480539172884924647979809298585440 * C ^ 19 * D ^ 98 +
-      627741901913902318197716705665074104164319632 * C ^ 20 * D ^ 97 +
-      3032495634439974069445172330701263842511998048 * C ^ 21 * D ^ 96 +
-      12150265504108425351528039021099396342701698640 * C ^ 22 * D ^ 95 +
-      37708898839623379667931867584012898141437722656 * C ^ 23 * D ^ 94 +
-      73095562769914880265792849943867375607313419376 * C ^ 24 * D ^ 93 +
-      6162326365220218821518372334183362738437967360 * C ^ 25 * D ^ 92 +
-      31572196075975687231873972137571352035558037792 * C ^ 26 * D ^ 91 +
-      8799856378972612853658035345695457922678098652432 * C ^ 27 * D ^ 90 +
-      109306667349864231711538814179839267895047165240320 * C ^ 28 * D ^ 89 +
-      836562959764946627364445807390889191683749379043088 * C ^ 29 * D ^ 88 +
-      4884048021237397257342178096231847591143001798593408 * C ^ 30 * D ^ 87 +
-      23380642158858211518987131743663613071831368587471680 * C ^ 31 * D ^ 86 +
-      94673472368030723260054685715623728646839774024608832 * C ^ 32 * D ^ 85 +
-      328414848809766504672088557535175919795467840616584320 * C ^ 33 * D ^ 84 +
-      976768643669067490827264465392389383856126007683249568 * C ^ 34 * D ^ 83 +
-      2463114723635476049459504235291921038180161038419418816 * C ^ 35 * D ^ 82 +
-      5112133358896310798485708531855262899969050455988407584 * C ^ 36 * D ^ 81 +
-      8133927650533338889455526300094790370201620453491658016 * C ^ 37 * D ^ 80 +
-      8031104462569924110178293482881572530278821334012344000 * C ^ 38 * D ^ 79 +
-      459403261697880642294299459254247121337543225809262112 * C ^ 39 * D ^ 78 +
-      1139934735178891644059904756210442291904940365807817440 * C ^ 40 * D ^ 77 +
-      124278594871645380315275297835981502583009697108373107584 * C ^ 41 * D ^ 76 +
-      783760419381263610982471516523167514916913042073812146272 * C ^ 42 * D ^ 75 +
-      3078353571756771333852690083154161890933251474907461033920 * C ^ 43 * D ^ 74 +
-      9317676474692941959880622666660324900949212232593196695680 * C ^ 44 * D ^ 73 +
-      23373855985355146400674431439417800661112692825817318637856 * C ^ 45 * D ^ 72 +
-      50154047352726736955902127896347554339574323347943525511584 * C ^ 46 * D ^ 71 +
-      93296387191744370654805442299088942441698265543186654495168 * C ^ 47 * D ^ 70 +
-      150785319734812934237749652105129428543699463147951575020224 * C ^ 48 * D ^ 69 +
-      210038614615461079879844719908598938776907034521543863134496 * C ^ 49 * D ^ 68 +
-      246689674232843895288882859526188108696508035344834746678528 * C ^ 50 * D ^ 67 +
-      232724407286038393393888865919404121098602028458818154419264 * C ^ 51 * D ^ 66 +
-      156760241253614685533301837444599696881680798557096191300768 * C ^ 52 * D ^ 65 +
-      50547626167238798491343851635147164540580729406082998429696 * C ^ 53 * D ^ 64 +
-      4627227573065385177935614494199601837907339860454839277408 * C ^ 54 * D ^ 63 +
-      151557665906269315315288323363722785920159654188136204375424 * C ^ 55 * D ^ 62 +
-      606813791873705157345439886907868771206364244567755688935264 * C ^ 56 * D ^ 61 +
-      1385640274373647020703718403790581282878549614922587944185984 * C ^ 57 * D ^ 60 +
-      2343312468914316441423287845653603773620447635838274043631232 * C ^ 58 * D ^ 59 +
-      3191206254105878571054620785353347142044110892872732589866848 * C ^ 59 * D ^ 58 +
-      3606388267601478925170295591492275383737695791125763153078528 * C ^ 60 * D ^ 57 +
-      3391442296741227241751710206804691207542928432841142115696672 * C ^ 61 * D ^ 56 +
-      2594777140053161479696648090497022189726588296691722066940480 * C ^ 62 * D ^ 55 +
-      1510191215338845766259365255386002615804191321758606333807744 * C ^ 63 * D ^ 54 +
-      542586272308655524002780933174615523410599393256328876722592 * C ^ 64 * D ^ 53 +
-      11942465106760130831089383427711283207213816220726812483104 * C ^ 65 * D ^ 52 +
-      8979850588956996874247347468569033468840947526343935526640 * C ^ 66 * D ^ 51 +
-      381885750718638341789744049221296182199236198215610737692320 * C ^ 67 * D ^ 50 +
-      848695723036821420213661792611166711298371878956402875104208 * C ^ 68 * D ^ 49 +
-      1155668315333333766724911123614738581723414142723228325093360 * C ^ 69 * D ^ 48 +
-      1187461132863024794531314256460260491313754286573042771998464 * C ^ 70 * D ^ 47 +
-      981224227743150537067902663569466594845964551594260058579056 * C ^ 71 * D ^ 46 +
-      662502073443837599519092598576569644669526721456871231894064 * C ^ 72 * D ^ 45 +
-      359569463929984475624841905244327792208345212959744763605120 * C ^ 73 * D ^ 44 +
-      147123020229762147599242411528671139319764114735799306841616 * C ^ 74 * D ^ 43 +
-      36797318984102624613062578448475059470938120588882112083264 * C ^ 75 * D ^ 42 +
-      380305833430892934871737696845614339573156060388633140928 * C ^ 76 * D ^ 41 +
-      204702848664034962304279956892052821254987315903979407760 * C ^ 77 * D ^ 40 +
-      8759214345365453884337089786065464715320731398637478947888 * C ^ 78 * D ^ 39 +
-      13579149821321607613861061726517930032513862908040290826208 * C ^ 79 * D ^ 38 +
-      12908545011982754456244685309817825149072062623407801922016 * C ^ 80 * D ^ 37 +
-      9324526087349256494298613010073124307278647678368182688752 * C ^ 81 * D ^ 36 +
-      5492533508539795897572290178669204765985506889129726955488 * C ^ 82 * D ^ 35 +
-      2712329796311457537955171816285366835690826936798322480736 * C ^ 83 * D ^ 34 +
-      1130871904445314100850378477947716493737506685516325523408 * C ^ 84 * D ^ 33 +
-      394615024281087274787447803219422698320934592133523754272 * C ^ 85 * D ^ 32 +
-      111897130791318352963042874496173378359015435186610496208 * C ^ 86 * D ^ 31 +
-      23973794713086817990206377580512215626917284589478515168 * C ^ 87 * D ^ 30 +
-      3115534746472453705765278122488673660443500048191911472 * C ^ 88 * D ^ 29 +
-      4585153182620208294460098010769992063166338344516992 * C ^ 89 * D ^ 28 +
-      1576187592286324938919882667899755378529495015613152 * C ^ 90 * D ^ 27 +
-      102236454397320562147128693498641686908227382930896912 * C ^ 91 * D ^ 26 +
-      79828114063952438906449014358802336601195951155753216 * C ^ 92 * D ^ 25 +
-      37278091482711896419188140499419890246152682052509904 * C ^ 93 * D ^ 24 +
-      12867890745909318237350588381335718341976824393784000 * C ^ 94 * D ^ 23 +
-      3494839366094785278598041576799937718279047717839680 * C ^ 95 * D ^ 22 +
-      757117784140160945197890766939004341469155619403520 * C ^ 96 * D ^ 21 +
-      128344347136443648094371036511961998476144727318016 * C ^ 97 * D ^ 20 +
-      15901134805296783867774526376675347361213187359232 * C ^ 98 * D ^ 19 +
-      1156565207511810572488275173978016608060292873216 * C ^ 99 * D ^ 18 +
-      318938364718292490927978037292642266239737856 * C ^ 100 * D ^ 17 +
-      39611372317036130849600527358862769603600384 * C ^ 101 * D ^ 16 +
-      5450098222349790132253938901116968109114482688 * C ^ 102 * D ^ 15 +
-      2060211891477387298446375493039647851519295488 * C ^ 103 * D ^ 14 +
-      440041617091069337130578704874904404106543104 * C ^ 104 * D ^ 13 +
-      64642176635956007137230522723569795217817600 * C ^ 105 * D ^ 12 +
-      6746217319264979488466608807042512498458624 * C ^ 106 * D ^ 11 +
-      475107054449374603171796938140884317241344 * C ^ 107 * D ^ 10 +
-      18167421973743486594156543958148824170496 * C ^ 108 * D ^ 9 +
-      206128188247028910818782239251234816 * C ^ 109 * D ^ 8 +
-      8280576727775488740913975612407808 * C ^ 110 * D ^ 7 +
-      6964804967415556613825722426637418496 * C ^ 111 * D ^ 6 +
-      845819049607844864898757056171868160 * C ^ 112 * D ^ 5 +
-      43856607226279589044811615011078144 * C ^ 113 * D ^ 4 +
-      909330591865566361459062267183104 * C ^ 114 * D ^ 3 +
-      400729892858819415346511872 * C ^ 115 * D ^ 2 +
-      2786498158670742017802240 * C ^ 116 * D + 11582709938119507968000 * C ^ 117 := by
-    unfold P_F3 Q_F; ring
-  rw [hid]; positivity
+  refine mul_nonneg (by positivity) ?_
+  have h := HPoly.le_of_piecesF HPoly.cF3A HPoly.cF3B 93 718 HPoly.bpF30 1 HPoly.cF3_cert (by decide) C D hC hD
+  have h2 : 0 ≤ HPoly.fEvR HPoly.cF3A C D - HPoly.fEvR HPoly.cF3B C D := by linarith
+  rw [HPoly.cF3_ident] at h2
+  exact h2
 
 theorem phiF3_11_le : phiF3 1 1 ≤ 440592962540047 / 50331648000000 := by
   unfold phiF3 P_F3 Q_F; norm_num
@@ -1942,25 +1324,115 @@ theorem sqrt_div_le_amgm {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
   nlinarith
 
 def P_F4 (C D : ℝ) : ℝ :=
-  10000020 * D ^ 48 + 1223591101 * C * D ^ 47 + 23505948562 * C ^ 2 * D ^ 46 + 786164744899 * C ^ 3 * D ^ 45 +
-  4337059626195 * C ^ 4 * D ^ 44 + 112780527507555 * C ^ 5 * D ^ 43 + 484283345248635 * C ^ 6 * D ^ 42 + 3344851522602918 * C ^ 7 * D ^ 41 +
-  38649774446962168 * C ^ 8 * D ^ 40 + 37645766891383192 * C ^ 9 * D ^ 39 + 542958778383558208 * C ^ 10 * D ^ 38 + 2796112402604715008 * C ^ 11 * D ^ 37 +
-  1763951528256000512 * C ^ 12 * D ^ 36 + 16189508143727820800 * C ^ 13 * D ^ 35 + 85298532280323244032 * C ^ 14 * D ^ 34 + 30122864559448625152 * C ^ 15 * D ^ 33 +
-  109003425112792547328 * C ^ 16 * D ^ 32 + 1083527116071935541248 * C ^ 17 * D ^ 31 + 213074398307784294400 * C ^ 18 * D ^ 30 + 340935408740653662208 * C ^ 19 * D ^ 29 +
-  4191122257938346934272 * C ^ 20 * D ^ 28 + 2492752471115202822144 * C ^ 21 * D ^ 27 + 829340357915958312960 * C ^ 22 * D ^ 26 + 3957738640277779251200 * C ^ 23 * D ^ 25 +
-  8736464955530536812544 * C ^ 24 * D ^ 24 + 940808566087128842240 * C ^ 25 * D ^ 23 + 829340357915958312960 * C ^ 26 * D ^ 22 + 6875774358747301806080 * C ^ 27 * D ^ 21 +
-  1735080973400483561472 * C ^ 28 * D ^ 20 + 340935408740653662208 * C ^ 29 * D ^ 19 + 1128705709131658035200 * C ^ 30 * D ^ 18 + 1128739740753216012288 * C ^ 31 * D ^ 17 +
-  63487716955169947648 * C ^ 32 * D ^ 16 + 32773721202021400576 * C ^ 33 * D ^ 15 + 164005601779825311744 * C ^ 34 * D ^ 14 + 5042141989623810048 * C ^ 35 * D ^ 13 +
-  1763951528256000512 * C ^ 36 * D ^ 12 + 6119360669662539776 * C ^ 37 * D ^ 11 + 441211546790368960 * C ^ 38 * D ^ 10 + 37645766891383192 * C ^ 39 * D ^ 9 +
-  80900759837460544 * C ^ 40 * D ^ 8 + 3775295125952847 * C ^ 41 * D ^ 7 + 670023812589514 * C ^ 42 * D ^ 6 + 252323760722657 * C ^ 43 * D ^ 5 +
-  3160206320400 * C ^ 44 * D ^ 4 + 1697356876546 * C ^ 45 * D ^ 3 + 43121179769 * C ^ 46 * D ^ 2 + 2491012967 * C ^ 47 * D +
-  27524549 * C ^ 48
+  10000002 * D ^ 44 + 1225021162 * C * D ^ 43 + 22823812651 * C ^ 2 * D ^ 42 + 467016338906 * C ^ 3 * D ^ 41 +
+  8849415648673 * C ^ 4 * D ^ 40 + 770126966480235 * C ^ 6 * D ^ 38 + 2259529946528840 * C ^ 7 * D ^ 37 +
+  106326475046828368 * C ^ 9 * D ^ 35 + 229354462674671488 * C ^ 10 * D ^ 34 +
+  2394705167307814400 * C ^ 12 * D ^ 32 + 10844365874114646016 * C ^ 13 * D ^ 31 +
+  152140872622746894336 * C ^ 16 * D ^ 28 + 298392404729731678208 * C ^ 19 * D ^ 25 +
+  455169967770085294080 * C ^ 20 * D ^ 24 + 669908394651099332608 * C ^ 23 * D ^ 21 +
+  314888599483673673728 * C ^ 24 * D ^ 20 + 324430469079026630656 * C ^ 27 * D ^ 17 +
+  25811638525032366080 * C ^ 30 * D ^ 14 + 12760238342408781824 * C ^ 31 * D ^ 13 +
+  621713567127078528 * C ^ 33 * D ^ 11 + 679080655294057984 * C ^ 34 * D ^ 10 +
+  22878871065835420 * C ^ 36 * D ^ 8 + 6004514119804930 * C ^ 37 * D ^ 7 + 203703316256421 * C ^ 39 * D ^ 5 +
+  1504679821361 * C ^ 41 * D ^ 3 + 34694733221 * C ^ 42 * D ^ 2 + 2427650978 * C ^ 43 * D + 27677648 * C ^ 44
 
 def phiF4 (C D : ℝ) : ℝ :=
-  P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D)
+  P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)
 
-def rhoF4 : ℝ := 4178 / 10000
-def rhoEO4 : ℝ := 4178 / 10000
+def rhoF4 : ℝ := 41760 / 100000
+def rhoEO4 : ℝ := 41760 / 100000
+
+namespace HPoly
+def pF4n : List Nat := [10000002, 1225021162, 22823812651, 467016338906, 8849415648673, 0, 770126966480235, 2259529946528840, 0, 106326475046828368, 229354462674671488, 0, 2394705167307814400, 10844365874114646016, 0, 0, 152140872622746894336, 0, 0, 298392404729731678208, 455169967770085294080, 0, 0, 669908394651099332608, 314888599483673673728, 0, 0, 324430469079026630656, 0, 0, 25811638525032366080, 12760238342408781824, 0, 621713567127078528, 679080655294057984, 0, 22878871065835420, 6004514119804930, 0, 203703316256421, 0, 1504679821361, 34694733221, 2427650978, 27677648]
+def bpF0 : List (Nat × Nat) := [(1, 64), (1, 32), (1, 16), (1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 1), (1, 0)]
+
+theorem evalH_pF4n (X Y : ℝ) : evalH (pF4n.map Int.ofNat) X Y = P_F4 X Y := by
+  simp only [pF4n, List.map_cons, List.map_nil, evalH, List.length_cons, List.length_nil]; unfold P_F4; push_cast; ring
+theorem evalH_qFn (X Y : ℝ) : evalH [1, 10, 1] X Y = Q_F X Y := by simp [evalH]; unfold Q_F; ring
+theorem evalH_f21 (X Y : ℝ) : evalH [1, 2] X Y = 2 * X + Y := by simp [evalH]; ring
+theorem evalH_f31 (X Y : ℝ) : evalH [1, 3] X Y = 3 * X + Y := by simp [evalH]; ring
+theorem evalH_f13 (X Y : ℝ) : evalH [3, 1] X Y = X + 3 * Y := by simp [evalH]; ring
+theorem evalH_f11 (X Y : ℝ) : evalH [1, 1] X Y = X + Y := by simp [evalH]; ring
+theorem evalH_f1027 (X Y : ℝ) : evalH [10, 27] X Y = 27 * X + 10 * Y := by simp [evalH]; ring
+theorem evalH_t2n (X Y : ℝ) : evalH [50, 80, 11] X Y = 50 * Y ^ 2 + 80 * X * Y + 11 * X ^ 2 := by simp [evalH]; ring
+theorem evalH_t3n (X Y : ℝ) : evalH [11, 80, 50] X Y = 50 * X ^ 2 + 80 * X * Y + 11 * Y ^ 2 := by simp [evalH]; ring
+theorem evalH_w2n (X Y : ℝ) : evalH [5000, 15500, 15000, 4260, 121] X Y = 2500 * Y * (X + Y) ^ 3 + (50 * Y ^ 2 + 80 * X * Y + 11 * X ^ 2) ^ 2 := by
+  simp [evalH]; ring
+theorem evalH_w3n (X Y : ℝ) : evalH [121, 4260, 15000, 15500, 5000] X Y = 2500 * X * (X + Y) ^ 3 + (50 * X ^ 2 + 80 * X * Y + 11 * Y ^ 2) ^ 2 := by
+  simp [evalH]; ring
+theorem evalH_dd (X Y : ℝ) : evalH [1, 0, 0] X Y = Y ^ 2 := by simp [evalH]
+theorem evalH_cc (X Y : ℝ) : evalH [0, 0, 1] X Y = X ^ 2 := by simp [evalH]; ring
+
+def cF4A : FPoly := [(2338560000, [⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 1, 0, 0, 1, 1⟩])]
+def cF4B : FPoly := [(990000000, [⟨[1, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 0, 1, 1⟩]), (9900000, [⟨[5000, 15500, 15000, 4260, 121], 1, 0, 0, 1, 1⟩, ⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[3, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨[11, 80, 50], 1, 0, 0, 1, 1⟩, ⟨pF4n, 2, 0, 1, 1, 1⟩]), (9900000, [⟨[121, 4260, 15000, 15500, 5000], 1, 0, 0, 1, 1⟩, ⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 2], 1, 0, 0, 1, 41⟩, ⟨[1, 3], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[50, 80, 11], 1, 0, 0, 1, 1⟩, ⟨pF4n, 0, 2, 1, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem cF4_ident (C D : ℝ) : fEvR cF4A C D - fEvR cF4B C D =
+    41760 * 56000 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 C D
+        - 100000 * 99 * (
+            100 * (C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) D
+            + (2500 * D * (C + D) ^ 3 + (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) ^ 2) * D ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) * P_F4 (2 * C) (C + D)
+            + (2500 * C * (C + D) ^ 3 + (50 * C ^ 2 + 80 * C * D + 11 * D ^ 2) ^ 2) * C ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * (50 * D ^ 2 + 80 * C * D + 11 * C ^ 2) * P_F4 (2 * D) (C + D)) := by
+  simp only [cF4A, cF4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF4n, evalH_qFn, evalH_f21, evalH_f31, evalH_f13, evalH_f11, evalH_t2n, evalH_t3n, evalH_w2n, evalH_w3n, evalH_dd, evalH_cc]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (2 * C + D) ^ 41 = g0
+  generalize (3 * C + D) ^ 41 = g1
+  generalize (C + 3 * D) ^ 41 = g2
+  generalize (C + D) ^ 41 = g3
+  generalize (C + D) ^ 37 = g4
+  ring
+
+set_option maxRecDepth 100000 in
+theorem cF4_cert : checkPiecesF cF4A cF4B 177 1352 ((0, 1) :: bpF0) = true := by
+  decide +kernel
+
+def loF4A : FPoly := [(1, [⟨pF4n, 1, 0, 0, 1, 1⟩])]
+def loF4B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 42⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem loF4_ident (C D : ℝ) : fEvR loF4A C D - fEvR loF4B C D =
+    P_F4 C D - 10000000 * (C + D) ^ 42 * Q_F C D := by
+  simp only [loF4A, loF4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF4n, evalH_qFn, evalH_f11]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (C + D) ^ 42 = g0
+  ring
+
+set_option maxRecDepth 100000 in
+theorem loF4_cert : checkPiecesF loF4A loF4B 44 318 ((0, 1) :: bpF0) = true := by
+  decide +kernel
+
+def l2F4A : FPoly := [(1, [⟨pF4n, 1, 0, 0, 1, 1⟩])]
+def l2F4B : FPoly := [(1000000, [⟨[10, 27], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 41⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem l2F4_ident (C D : ℝ) : fEvR l2F4A C D - fEvR l2F4B C D =
+    P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 41 * Q_F C D := by
+  simp only [l2F4A, l2F4B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pF4n, evalH_qFn, evalH_f11, evalH_f1027]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (C + D) ^ 41 = g0
+  ring
+
+set_option maxRecDepth 100000 in
+theorem l2F4_cert : checkPiecesF l2F4A l2F4B 44 318 ((0, 1) :: bpF0) = true := by
+  decide +kernel
+end HPoly
+
+theorem phiF4_le_of_sqrt {C D s : ℝ} (hC : 0 < C) (hD : 0 < D) (hs : 0 < s) (hss : s ^ 2 ≤ C * D) :
+    phiF4 C D ≤ P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * s * (C + D) ^ 41 * Q_F C D) := by
+  have hsq : s ≤ Real.sqrt (C * D) := by
+    rw [show s = Real.sqrt (s ^ 2) from (Real.sqrt_sq hs.le).symm]; exact Real.sqrt_le_sqrt hss
+  have hQ : 0 < Q_F C D := by unfold Q_F; positivity
+  have hP : 0 ≤ P_F4 C D := by unfold P_F4; positivity
+  unfold phiF4
+  apply div_le_div_of_nonneg_left hP (by positivity)
+  gcongr
+
 
 theorem phiF4_pos {C D : ℝ} (hC : 0 < C) (hD : 0 < D) : 0 < phiF4 C D := by
   unfold phiF4 P_F4 Q_F; positivity
@@ -1970,43 +1442,18 @@ theorem phiF4_lower {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   unfold phiF4
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
   have hs : 0 < Real.sqrt (C * D) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D := by positivity
+  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hid : P_F4 C D * (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) -
-      (C + D) * (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D) =
-      (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) * (
-      20 * D ^ 48 + 663591101 * C * D ^ 47 +
-      8545948562 * C ^ 2 * D ^ 46 + 530404744899 * C ^ 3 * D ^ 45 +
-      1176859626195 * C ^ 4 * D ^ 44 + 82602687507555 * C ^ 5 * D ^ 43 +
-      251907905248635 * C ^ 6 * D ^ 42 + 1859215282602918 * C ^ 7 * D ^ 41 +
-      30594310106962168 * C ^ 8 * D ^ 40 + 75291383192 * C ^ 9 * D ^ 39 +
-      389414313023558208 * C ^ 10 * D ^ 38 + 2244052365244715008 * C ^ 11 * D ^ 37 +
-      3527896000512 * C ^ 12 * D ^ 36 + 11147376238367820800 * C ^ 13 * D ^ 35 +
-      72334027584723244032 * C ^ 14 * D ^ 34 + 60245608625152 * C ^ 15 * D ^ 33 +
-      45515835132802547328 * C ^ 16 * D ^ 32 + 961763393342495541248 * C ^ 17 * D ^ 31 +
-      426147944294400 * C ^ 18 * D ^ 30 + 681869453662208 * C ^ 19 * D ^ 29 +
-      3691425729682586934272 * C ^ 20 * D ^ 28 + 1820951437878242822144 * C ^ 21 * D ^ 27 +
-      1658677398312960 * C ^ 22 * D ^ 26 + 3016931955804019251200 * C ^ 23 * D ^ 25 +
-      7755314460491536812544 * C ^ 24 * D ^ 24 + 1881613368842240 * C ^ 25 * D ^ 23 +
-      1658677398312960 * C ^ 26 * D ^ 22 + 6203973325510341806080 * C ^ 27 * D ^ 21 +
-      1235384445144723561472 * C ^ 28 * D ^ 20 + 681869453662208 * C ^ 29 * D ^ 19 +
-      915631736971818035200 * C ^ 30 * D ^ 18 + 1006976018023776012288 * C ^ 31 * D ^ 17 +
-      126975179947648 * C ^ 32 * D ^ 16 + 2650916888181400576 * C ^ 33 * D ^ 15 +
-      151041097084225311744 * C ^ 34 * D ^ 14 + 10084263810048 * C ^ 35 * D ^ 13 +
-      3527896000512 * C ^ 36 * D ^ 12 + 5567300632302539776 * C ^ 37 * D ^ 11 +
-      287667081430368960 * C ^ 38 * D ^ 10 + 75291383192 * C ^ 39 * D ^ 9 +
-      72845295497460544 * C ^ 40 * D ^ 8 + 2289658885952847 * C ^ 41 * D ^ 7 +
-      437648372589514 * C ^ 42 * D ^ 6 + 222145920722657 * C ^ 43 * D ^ 5 +
-      6320400 * C ^ 44 * D ^ 4 + 1441596876546 * C ^ 45 * D ^ 3 +
-      28161179769 * C ^ 46 * D ^ 2 + 1931012967 * C ^ 47 * D +
-      17524549 * C ^ 48) := by
-    unfold P_F4 Q_F; ring
-  have hnn : 0 ≤ P_F4 C D * (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) -
-      (C + D) * (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D) := by
-    rw [hid]; positivity
-  linarith
+  have hpol : 0 ≤ P_F4 C D - 10000000 * (C + D) ^ 42 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.loF4A HPoly.loF4B 44 318 HPoly.bpF0 1 HPoly.loF4_cert (by decide) C D hC hD
+    have hid := HPoly.loF4_ident C D
+    linarith
+  have hm : 0 ≤ C ^ 2 * D ^ 2 * Real.sqrt (C * D) := by positivity
+  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D) =
+      (10000000 * (C + D) ^ 42 * Q_F C D) * (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) := by ring
+  rw [hid]
+  nlinarith [mul_nonneg hpol hm]
 
-set_option maxRecDepth 20000 in
 theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     phiF4 (2 * C) D + phiF4 (2 * C) (C + D) + phiF4 (2 * D) (C + D) ≤ rhoF4 * phiF4 C D := by
   unfold phiF4 rhoF4
@@ -2027,20 +1474,22 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have h13 : 2 * D + (C + D) = C + 3 * D := by ring
   rw [h31, h13]
   -- Eliminate all square roots via `1/√2 ≤ 99/140` and `sqrt_div_le_amgm`!
-  have hE_le : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * Real.sqrt (2 * C * D) * (2 * C + D) ^ 45 * Q_F (2 * C) D) ≤
-      (99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 45 * Q_F (2 * C) D)) := by
+  have hE_le : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * Real.sqrt (2 * C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D) ≤
+      (99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) := by
     have hsr : Real.sqrt (2 * C * D) = Real.sqrt 2 * Real.sqrt (C * D) := by
       rw [mul_assoc, Real.sqrt_mul (by norm_num)]
     rw [hsr]
-    have hlhs : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D)) * (2 * C + D) ^ 45 * Q_F (2 * C) D) =
-        (1 / Real.sqrt 2 / 4) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 45 * Q_F (2 * C) D)) := by
-      field_simp [hs2.ne', hsCD.ne', hC.ne', hD.ne', hQE.ne']; ring
+    have hlhs : P_F4 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D)) * (2 * C + D) ^ 41 * Q_F (2 * C) D) =
+        (1 / Real.sqrt 2 / 4) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) := by
+      have hA : 0 < (2 * C + D) ^ 41 := by positivity
+      generalize (2 * C + D) ^ 41 = A at hA ⊢
+      field_simp [hs2.ne', hsCD.ne', hC.ne', hD.ne', hQE.ne', hA.ne']; ring
     rw [hlhs]
     have h1 : 1 / Real.sqrt 2 / 4 ≤ 99 / 560 := by linarith [inv_sqrt_two_le]
     exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  have hO0_le : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * C * (C + D)) * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D)) ≤
+  have hO0_le : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * C * (C + D)) * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D)) ≤
       (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D))) := by
+        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) := by
     have hsr : Real.sqrt (2 * C * (C + D)) = Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D)) := by
       rw [Real.sqrt_div hD.le, Real.sqrt_mul hC.le, mul_assoc, Real.sqrt_mul (by norm_num), Real.sqrt_mul hC.le]
       have hsC : Real.sqrt C ≠ 0 := (Real.sqrt_pos.mpr hC).ne'
@@ -2050,17 +1499,21 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     rw [hsr]
     have h1 : (1 / Real.sqrt 2 / 4) * Real.sqrt (D / (C + D)) ≤ (99 / 560 : ℝ) * ((2500 * D * (C + D) ^ 3 + T2 ^ 2) / (100 * (C + D) ^ 2 * T2)) := by
       exact mul_le_mul (by linarith [inv_sqrt_two_le]) (sqrt_div_le_amgm hD (by positivity) hT2) (Real.sqrt_nonneg _) (by norm_num)
-    have hlhs : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D))) * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D)) =
+    have hlhs : P_F4 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (D / (C + D))) * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D)) =
         ((1 / Real.sqrt 2 / 4) * Real.sqrt (D / (C + D))) *
-          (D ^ 2 * P_F4 (2 * C) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D))) := by
+          (D ^ 2 * P_F4 (2 * C) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) := by
       have hsR : Real.sqrt (D / (C + D)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO0.ne']; ring
+      have hA : 0 < (3 * C + D) ^ 41 := by positivity
+      generalize (3 * C + D) ^ 41 = A at hA ⊢
+      field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO0.ne', hA.ne']; ring
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
-    field_simp [hC.ne', hD.ne', hsCD.ne', hT2.ne', hQO0.ne']; ring
-  have hO1_le : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * D * (C + D)) * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D)) ≤
+    have hA : 0 < (3 * C + D) ^ 41 := by positivity
+    generalize (3 * C + D) ^ 41 = A at hA ⊢
+    field_simp [hC.ne', hD.ne', hsCD.ne', hT2.ne', hQO0.ne', hA.ne']; ring
+  have hO1_le : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * Real.sqrt (2 * D * (C + D)) * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D)) ≤
       (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D))) := by
+        (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))) := by
     have hsr : Real.sqrt (2 * D * (C + D)) = Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D)) := by
       rw [Real.sqrt_div hC.le, Real.sqrt_mul hC.le, mul_assoc, Real.sqrt_mul (by norm_num), Real.sqrt_mul hD.le]
       have hsC : Real.sqrt C ≠ 0 := (Real.sqrt_pos.mpr hC).ne'
@@ -2070,266 +1523,66 @@ theorem phiF4_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     rw [hsr]
     have h1 : (1 / Real.sqrt 2 / 4) * Real.sqrt (C / (C + D)) ≤ (99 / 560 : ℝ) * ((2500 * C * (C + D) ^ 3 + T3 ^ 2) / (100 * (C + D) ^ 2 * T3)) := by
       exact mul_le_mul (by linarith [inv_sqrt_two_le]) (sqrt_div_le_amgm hC (by positivity) hT3) (Real.sqrt_nonneg _) (by norm_num)
-    have hlhs : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D))) * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D)) =
+    have hlhs : P_F4 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (Real.sqrt 2 * Real.sqrt (C * D) / Real.sqrt (C / (C + D))) * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D)) =
         ((1 / Real.sqrt 2 / 4) * Real.sqrt (C / (C + D))) *
-          (C ^ 2 * P_F4 (2 * D) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D))) := by
+          (C ^ 2 * P_F4 (2 * D) (C + D) / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 2 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))) := by
       have hsR : Real.sqrt (C / (C + D)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO1.ne']; ring
+      have hA : 0 < (C + 3 * D) ^ 41 := by positivity
+      generalize (C + 3 * D) ^ 41 = A at hA ⊢
+      field_simp [hs2.ne', hsCD.ne', hsR, hC.ne', hD.ne', hQO1.ne', hA.ne']; ring
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
-    field_simp [hC.ne', hD.ne', hsCD.ne', hT3.ne', hQO1.ne']; ring
+    have hA : 0 < (C + 3 * D) ^ 41 := by positivity
+    generalize (C + 3 * D) ^ 41 = A at hA ⊢
+    field_simp [hC.ne', hD.ne', hsCD.ne', hT3.ne', hQO1.ne', hA.ne']; ring
   refine (add_le_add (add_le_add hE_le hO0_le) hO1_le).trans ?_
-  set M := 10000 * 56000 * 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 61 *
-      (2 * C + D) ^ 45 * (3 * C + D) ^ 45 * (C + 3 * D) ^ 45 *
+  set M := 100000 * 56000 * 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 20 * (C + D) ^ 37 *
+      (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 *
       Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3
   have hM : 0 < M := by dsimp [M]; positivity
-  suffices hsub : 0 ≤ M * ((4178 / 10000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D)) -
-      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 45 * Q_F (2 * C) D)) +
+  suffices hsub : 0 ≤ M * ((41760 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)) -
+      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) +
        (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D))) +
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) +
        (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D))))) by
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))))) by
     have hnn := nonneg_of_mul_nonneg_right hsub hM
     linarith
-  have hclear : M * ((4178 / 10000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D)) -
-      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 45 * Q_F (2 * C) D)) +
+  have hclear : M * ((41760 / 100000 : ℝ) * (P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D)) -
+      ((99 / 560 : ℝ) * (P_F4 (2 * C) D / (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (2 * C + D) ^ 41 * Q_F (2 * C) D)) +
        (99 / 56000 : ℝ) * (D ^ 2 * (2500 * D * (C + D) ^ 3 + T2 ^ 2) * P_F4 (2 * C) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 45 * Q_F (2 * C) (C + D))) +
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T2 * (3 * C + D) ^ 41 * Q_F (2 * C) (C + D))) +
        (99 / 56000 : ℝ) * (C ^ 2 * (2500 * C * (C + D) ^ 3 + T3 ^ 2) * P_F4 (2 * D) (C + D) /
-         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 45 * Q_F (2 * D) (C + D))))) =
+         (10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 4 * T3 * (C + 3 * D) ^ 41 * Q_F (2 * D) (C + D))))) =
       (C + D) ^ 16 * (
-        4178 * 56000 * (2 * C + D) ^ 45 * (3 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 C D
-        - 10000 * 99 * (
-            100 * (C + D) ^ 45 * (3 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 (2 * C) D
-            + (2500 * D * (C + D) ^ 3 + T2 ^ 2) * D ^ 2 * (C + D) ^ 41 * (2 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * T3 * P_F4 (2 * C) (C + D)
-            + (2500 * C * (C + D) ^ 3 + T3 ^ 2) * C ^ 2 * (C + D) ^ 41 * (2 * C + D) ^ 45 * (3 * C + D) ^ 45 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * T2 * P_F4 (2 * D) (C + D))) := by
+        41760 * 56000 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 C D
+        - 100000 * 99 * (
+            100 * (C + D) ^ 41 * (3 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 (2 * C) D
+            + (2500 * D * (C + D) ^ 3 + T2 ^ 2) * D ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (C + 3 * D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * T3 * P_F4 (2 * C) (C + D)
+            + (2500 * C * (C + D) ^ 3 + T3 ^ 2) * C ^ 2 * (C + D) ^ 37 * (2 * C + D) ^ 41 * (3 * C + D) ^ 41 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * T2 * P_F4 (2 * D) (C + D))) := by
     dsimp only [M]
     generalize Q_F C D = q0 at hQ0 ⊢
     generalize Q_F (2 * C) D = qe at hQE ⊢
     generalize Q_F (2 * C) (C + D) = qo0 at hQO0 ⊢
     generalize Q_F (2 * D) (C + D) = qo1 at hQO1 ⊢
     generalize Real.sqrt (C * D) = sCD at hsCD ⊢
+    rw [show (C + D) ^ 41 = (C + D) ^ 37 * (C + D) ^ 4 by rw [← pow_add]]
+    have hA1 : 0 < (2 * C + D) ^ 41 := by positivity
+    have hA2 : 0 < (3 * C + D) ^ 41 := by positivity
+    have hA3 : 0 < (C + 3 * D) ^ 41 := by positivity
+    have hA4 : 0 < (C + D) ^ 37 := by positivity
+    generalize (2 * C + D) ^ 41 = A1 at hA1 ⊢
+    generalize (3 * C + D) ^ 41 = A2 at hA2 ⊢
+    generalize (C + 3 * D) ^ 41 = A3 at hA3 ⊢
+    generalize (C + D) ^ 37 = A4 at hA4 ⊢
     field_simp
     ring
   rw [hclear]
-  have hid : (C + D) ^ 16 * (
-        4178 * 56000 * (2 * C + D) ^ 45 * (3 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 C D
-        - 10000 * 99 * (
-            100 * (C + D) ^ 45 * (3 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * T2 * T3 * P_F4 (2 * C) D
-            + (2500 * D * (C + D) ^ 3 + T2 ^ 2) * D ^ 2 * (C + D) ^ 41 * (2 * C + D) ^ 45 * (C + 3 * D) ^ 45 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * T3 * P_F4 (2 * C) (C + D)
-            + (2500 * C * (C + D) ^ 3 + T3 ^ 2) * C ^ 2 * (C + D) ^ 41 * (2 * C + D) ^ 45 * (3 * C + D) ^ 45 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * T2 * P_F4 (2 * D) (C + D))) =
-      14610878143215646175615100817641600000000 * D ^ 209 +
-      926868815571892533564863350209111048000000 * C * D ^ 208 +
-      10078340265931961086898906721115557232200000 * C ^ 2 * D ^ 207 +
-      234557708880599504911104973974936984600000 * C ^ 3 * D ^ 206 +
-      38187228975667150818541398075793287766223388000 * C ^ 4 * D ^ 205 +
-      1582206870311664964936618946550351462862135344000 * C ^ 5 * D ^ 204 +
-      66064765703776184654750424120816538126813068000 * C ^ 6 * D ^ 203 +
-      2817539741675547231794564234182454968195414752000 * C ^ 7 * D ^ 202 +
-      124501223962803105119087357967742868446625743505472000 * C ^ 8 * D ^ 201 +
-      8621974227856717915643253409244279453213031795014304000 * C ^ 9 * D ^ 200 +
-      307292938611565853564362255554518585537124409708260000000 * C ^ 10 * D ^ 199 +
-      6938462558705109794865887584420714549818034349781249384000 * C ^ 11 * D ^ 198 +
-      100685401612459728339862609576173028237611520790105435172000 * C ^ 12 * D ^ 197 +
-      787272184560204419831964132394409530001429907814223880672000 * C ^ 13 * D ^ 196 +
-      57368111075586000075192746473476714120583948435662529860000 * C ^ 14 * D ^ 195 +
-      1243650201599340637411487705480189141545332948306335980848000 * C ^ 15 * D ^ 194 +
-      3406722513437815870333311042891388815908041232067091746838872000 * C ^ 16 * D ^ 193 +
-      116999663086730521156464653603771269112003836040891444819556096000 * C ^ 17 * D ^ 192 +
-      2215705510640706880440207384534100371688722314028181446969933384000 * C ^ 18 * D ^ 191 +
-      27709951069867552611686999963751357340916926205280832392633547608000 * C ^ 19 * D ^ 190 +
-      223698119537081334684846012806799842895053423242605039222622712196000 * C ^ 20 * D ^ 189 +
-      879339870969475048326072104307981411016018775308880797715030872608000 * C ^ 21 * D ^ 188 +
-      303732732026692451749837192893525904262345120722466370297274099764000 * C ^ 22 * D ^ 187 +
-      128954604464358257421491363794942701900419406027256785465212869815600000 * C ^ 23 * D ^ 186 +
-      5207492661469709102080278924882064351200373027227535053524897332210704000 * C ^ 24 * D ^ 185 +
-      105640055518719237604970613613281655393196745049892702130892726123904496000 * C ^ 25 * D ^ 184 +
-      1495419398934387690682303304882862770577440848148651083174534024194492048000 * C ^ 26 * D ^ 183 +
-      16294804430189820924335441700691543126317795307884587977859096170991640168000 * C ^ 27 * D ^ 182 +
-      140974749787007674915576411635841917091263728462285372855985334200831867708000 * C ^ 28 * D ^ 181 +
-      960883285573146691339978984084040590969204329460859025094870411051118615088000 * C ^ 29 * D ^ 180 +
-      4869131629947525247979603942523534058620497994979127763527889131194823225244000 * C ^ 30 * D ^ 179 +
-      14996832894955626376197333997176856416215343182432303888617717588531417654656000 * C ^ 31 * D ^ 178 +
-      3273265471282243592162723265851607826988528577519345666369644358230815357272000 * C ^ 32 * D ^ 177 +
-      26147606663621555037246916769706888845895609500308810217160515176172078637264000 * C ^ 33 * D ^ 176 +
-      6393083016797092954899937682392079622006529194981534913023101855429961438641952000 * C ^ 34 * D ^ 175 +
-      118217417673667598322664667246529949942428236650934186687996489319683414521361424000 * C ^ 35 * D ^ 174 +
-      1354477380617546702455891958224062931718457454804274342679122060839311200791494384000 * C ^ 36 * D ^ 173 +
-      11868957354471469308623847741199828926998387587964272944517671629027326793000719872000 * C ^ 37 * D ^ 172 +
-      85488673138900873857732787118857817811915580555214339829913607013447567023257125024000 * C ^ 38 * D ^ 171 +
-      521881881616743672610180178920583506332413463211215733995622882381699599367868960592000 * C ^ 39 * D ^ 170 +
-      2731960941015149702716265325201211059292567289852795767739906630752844535081846772320000 * C ^ 40 * D ^ 169 +
-      12252326456851694376953742546133620613062186375308947139237319249466683658419556156464000 * C ^ 41 * D ^ 168 +
-      46443988669380606609282537197735912149223489703866599278924140760685502050352504633760000 * C ^ 42 * D ^ 167 +
-      144102265794639890152963931884159548185737484905828303358555050769310724449251338402272000 * C ^ 43 * D ^ 166 +
-      341734908388052024596523755112522665211953987879037235505442988635698944790753418594160000 * C ^ 44 * D ^ 165 +
-      531919411693677752509717492003588835204531507829501191363505214083709184242594424566800000 * C ^ 45 * D ^ 164 +
-      507789659538143600231294021292050015030635723212931876460804107944865163081302898269360000 * C ^ 46 * D ^ 163 +
-      3777096414617547959608637307503472953558834035279472831522458884963355152756088457481776000 * C ^ 47 * D ^ 162 +
-      41162951104199933720733350718912726762867724682637172053768955883247094999498800841563504000 * C ^ 48 * D ^ 161 +
-      248382354282244711331087922841008319139276390189891930365588428570799835013563529339058080000 * C ^ 49 * D ^ 160 +
-      962211137713490944751539370811106083226819547259311411968539003000477553528348615064198304000 * C ^ 50 * D ^ 159 +
-      2415095843598971778277248184250827123713346145302180936083760236534039965971986036806344368000 * C ^ 51 * D ^ 158 +
-      4705812210748265909449998336911482112768601603906306588943235206492162383250058895567488112000 * C ^ 52 * D ^ 157 +
-      33607533300911381168779821223196359143856769063737958793730293398049683077383616396193410912000 * C ^ 53 * D ^ 156 +
-      405138651778177527014478512392050477859552619263953010215134917593025587530885041652358789824000 * C ^ 54 * D ^ 155 +
-      3408534720468688552231296568717440995765294456542270362966613273247952316838908755059227708688000 * C ^ 55 * D ^ 154 +
-      21418247642502906849192174412323680378634549971455437360252621770289462064055130042350267429280000 * C ^ 56 * D ^ 153 +
-      108270735747079843197213192568845925364575260076028270427178692096535106228273361021943468351312000 * C ^ 57 * D ^ 152 +
-      457304643615109638932376821222996553331644116315667902318138441898657847371973373549868233535168000 * C ^ 58 * D ^ 151 +
-      1638722780206359344149778999083619028689095467665014011667828525450303518641906149919955391758720000 * C ^ 59 * D ^ 150 +
-      4973389668687963855853214650919642849824136836561954934493613455352303478526894010995382772373616000 * C ^ 60 * D ^ 149 +
-      12513486982223009483425224501765135599658625520980686736908019063530222849124002723118921388228464000 * C ^ 61 * D ^ 148 +
-      24670920008887379049767920851926287612791135990692904476222873624171619032267641319511235902912080000 * C ^ 62 * D ^ 147 +
-      32884829079653309552980462192581131159112495813497221948436961045778297704615161089101312182576624000 * C ^ 63 * D ^ 146 +
-      18839631289428789573139519136245897488487772816906503835809171782825588938403347886298261524177072000 * C ^ 64 * D ^ 145 +
-      57357021247966470888979269977973582790928878522381429577873278415563376775911655269969726988275904000 * C ^ 65 * D ^ 144 +
-      939215462167749859272550687898484393981584098547628332218308297350920052606628185920747917412045328000 * C ^ 66 * D ^ 143 +
-      6612791712365870228353770330941279852497882139721759476611063799568006362299908183804366965076832896000 * C ^ 67 * D ^ 142 +
-      31551497920674009306040943588228534606334201286377167448269765634583146845647709568813992449055814920000 * C ^ 68 * D ^ 141 +
-      118388639791422227768322459387431150155401998454430599011149480528374308154663077245875665379215318048000 * C ^ 69 * D ^ 140 +
-      369926181046628335182102227931597268068955024574984264848952062890682698212026965705559006894396921240000 * C ^ 70 * D ^ 139 +
-      983485561928331514341404230237429852276766895107892077809439350706343363209317611786598474735920008784000 * C ^ 71 * D ^ 138 +
-      2225247795387477284202620233706835519140651979268626362495180607364665236870410612400947858671769145312000 * C ^ 72 * D ^ 137 +
-      4194292627851406177109612671776256274013395155574524356169107574791668889494275441022995851512975324400000 * C ^ 73 * D ^ 136 +
-      6205809111636563395251732340498359307253276095964982890789286392355558425474408687189586614633958722976000 * C ^ 74 * D ^ 135 +
-      6108009551252849005274973091844717160898980787553008077824595778212793745982402400548632690248184177072000 * C ^ 75 * D ^ 134 +
-      1965854330557379534481377512795055392855200902620400154486683621122148033307344181516029552668997605336000 * C ^ 76 * D ^ 133 +
-      4364151769031168174578093842737370590426082413792672929159238634688366913519432394704497874161657414992000 * C ^ 77 * D ^ 132 +
-      79468359396273640222928611863486221815452370661285134549567035145918766410356573587366954212859842185112000 * C ^ 78 * D ^ 131 +
-      460641854626007912706574524548593656766268511057521397786686078800174140663403959355403213498899381779920000 * C ^ 79 * D ^ 130 +
-      1780305801151794089756140674761031990918970701441611755562563231067401603238984334904343585488704946302368000 * C ^ 80 * D ^ 129 +
-      5456013906056530708394811646254040705245417751784608229011675179800766552713529866050721093120391159306976000 * C ^ 81 * D ^ 128 +
-      14165793852771090249794318299480161030443247002867358394730115166915148583607517373306231750398182436425648000 * C ^ 82 * D ^ 127 +
-      32116124295256270451404140227672557261965459257517835101168475111582849322432282409829985008672319152195104000 * C ^ 83 * D ^ 126 +
-      64453653132420825562361056298747504244249877240995481913870129716215880848696526294536606779277102401830680000 * C ^ 84 * D ^ 125 +
-      114891238007061887222103180249894234879003310405836026381303692617785356250290701654427749126955136972758368000 * C ^ 85 * D ^ 124 +
-      180896134660979933944624623444140252921936555022379558595621204426321887704701410658733416418402158557659592000 * C ^ 86 * D ^ 123 +
-      247366494345504790879586146570776669240381645162888783965282594735288537099159132860338076009316301548142384000 * C ^ 87 * D ^ 122 +
-      283202757108031987429666858766997002518570483082853502512949475423185836662710420054548792245185462772209984000 * C ^ 88 * D ^ 121 +
-      250137027835620368165161396522637473689416795828368145246229651697319671116019833892819426726863390309980336000 * C ^ 89 * D ^ 120 +
-      137049517716795730523488784762617564427323719018354897324258132718678237887262437830614236912279184202210208000 * C ^ 90 * D ^ 119 +
-      30610284457440000801172274706928291938512666261968168737750987731069309985579606360724805295513280086509008000 * C ^ 91 * D ^ 118 +
-      218231590982903023896153217379787396879152153507395722762118244112025357841835967417162103203197759228657096000 * C ^ 92 * D ^ 117 +
-      1289301399715372661817886774230609682417544787727659501199155861924645263466745110693747704969740692849698384000 * C ^ 93 * D ^ 116 +
-      4162860479895351615825465831371063184313482488796248107033487525783103208182763734664598651296953158134547240000 * C ^ 94 * D ^ 115 +
-      9946211423821159652436085590209162575255494257097318980242158203551837866341468202611887381097771103845052080000 * C ^ 95 * D ^ 114 +
-      19551900007513957847012881749419789883215102852037107905602651643171637620358128238941201576701259153755360224000 * C ^ 96 * D ^ 113 +
-      33095990478864573475508681512542499628148936263982221235973874795489270247058708494239321362185564174858195488000 * C ^ 97 * D ^ 112 +
-      49260830904029395533598517647248295809686029203190133335136461760715068011238760330777982261972135769936323456000 * C ^ 98 * D ^ 111 +
-      64967458563536971572110850024486743479280649205580945437243080692513704387418440756083979105586754226292505712000 * C ^ 99 * D ^ 110 +
-      75754425517757808965257527512610916540788293287043532797241328632516529351565889939769844306191730899641403952000 * C ^ 100 * D ^ 109 +
-      77090663052492477614743232070904531300511711467203887923110940841717919660193088630861356400208947751053810176000 * C ^ 101 * D ^ 108 +
-      66434606679497053052145861322945405642689942948551958435951836127442579793420492893264789405143888985397150912000 * C ^ 102 * D ^ 107 +
-      45320350275007658126614156679508744221559711574413067377795888260022974280110750904790944314076983708597020400000 * C ^ 103 * D ^ 106 +
-      20384085264351946894560511222456604785873126321696904172900864208798638005762837545445793369612273508064694304000 * C ^ 104 * D ^ 105 +
-      2350583883987314826756550691702788945573627768904205641282667890319874402945178690861101547843577667803737616000 * C ^ 105 * D ^ 104 +
-      2720204107015001284326721434978553887670078425494664934256919129445680592101399878276959724706659881928717664000 * C ^ 106 * D ^ 103 +
-      29034650419741749163826876694818980013616580586911638059188714241287281400481976246265442278556807348697269088000 * C ^ 107 * D ^ 102 +
-      80621726016671483147801034605354024104401214219322846658289700460559806336447054519655496084316069296015498352000 * C ^ 108 * D ^ 101 +
-      146990887459002790284054294764099254157613210000837867876012075934540958616575074669869633176913255203298154160000 * C ^ 109 * D ^ 100 +
-      210213956918738965243982301821580506979404099979183503412984986466854779374529604793665641384072621003900598448000 * C ^ 110 * D ^ 99 +
-      250897135135789209698925530390716026910082418366066922652504956272464860343190986199977655559892459327094774800000 * C ^ 111 * D ^ 98 +
-      255522665974050766942835960740298310985618936744492712227026382404441141823978693694363100002324707567180269584000 * C ^ 112 * D ^ 97 +
-      221999835303300085495916687780587645403031873522194429830317525374169482204270369126283588734780920416588530016000 * C ^ 113 * D ^ 96 +
-      160834469846577651121097288790222982337294070246956531130908778731068735205807590831604055067776343378833887648000 * C ^ 114 * D ^ 95 +
-      91237461172337429371491884547756188031500528058067527141075425677605757081099578373966430893095463097695319376000 * C ^ 115 * D ^ 94 +
-      33819589760837565003372649343077028686634023364140910987431824646891407098300808317957406950942135715364175728000 * C ^ 116 * D ^ 93 +
-      3066466430007939830462673155211366863613912343098433713779990571927143120240057070357219890214388677631888544000 * C ^ 117 * D ^ 92 +
-      2765021170958012804910206884214204587829016355970355406262169262926141871133371565784530208027217286334854496000 * C ^ 118 * D ^ 91 +
-      26025124436438788481355590995374044529497136985191529569565431435815107815570214340391450544274050011055640240000 * C ^ 119 * D ^ 90 +
-      59362082005275500548948203386484181526378377117298883570792654946764154935236154895944335809272072489553577056000 * C ^ 120 * D ^ 89 +
-      88609045394027037573694841246646466916640736862854676559535988534725860309181097019599170483990300128270695920000 * C ^ 121 * D ^ 88 +
-      103981412404419029973709965778438153827829606808498842486278378716734076614272710940820917931030050884840137792000 * C ^ 122 * D ^ 87 +
-      102452080009297430828990030394297143540961057384320474200401495660572639526444251462220281605694580815280133696000 * C ^ 123 * D ^ 86 +
-      87100073446850699739757221711142633388391882993898337051508637580674640847124609685491521055756585632377728816000 * C ^ 124 * D ^ 85 +
-      64428223391605899379925858009022017674931424795134613758043751121634928593645774852650396072996082470036464464000 * C ^ 125 * D ^ 84 +
-      41226344923884544949801280881723869037033646296716271772555449495427862526655022886172121400789810726190365520000 * C ^ 126 * D ^ 83 +
-      22302415886557859865817932692494571955435023115511645292844012013151059944600326096074053903494375784424493520000 * C ^ 127 * D ^ 82 +
-      9655900925510235767555444910468869640850466306874273455857872650128656206132190904555540569453186495608097232000 * C ^ 128 * D ^ 81 +
-      2906479558281170270259365306520866094287244308563966572337418985105557056218557955079816343018011692756510208000 * C ^ 129 * D ^ 80 +
-      361583935921698702918930183172671376928969002197181709261361364548906816382470208928744657140906132593374440000 * C ^ 130 * D ^ 79 +
-      85652615443170724124102866310624339882874989549160865175932098686924723215493073520316554452721137826440168000 * C ^ 131 * D ^ 78 +
-      584600010614535733187623290046624702811007596514696069957372526011847009096628814287608228143182915126785340000 * C ^ 132 * D ^ 77 +
-      1028312916865614452931248026804117891802726574596552955435743173685168970360234949242165735077327801307615920000 * C ^ 133 * D ^ 76 +
-      1144815532922532262059675112804589374264618334786768974134179604845748131680478224417276779058422946997800828000 * C ^ 134 * D ^ 75 +
-      983337977338940741330449354331437859919358665404010318095835900091042186248772931357062237597729324962588816000 * C ^ 135 * D ^ 74 +
-      698093030965002747412345023614145752115690758588814003970726460741626779160911267952569879721798784186887520000 * C ^ 136 * D ^ 73 +
-      419967302230123656987075512236594931117493018802323403688132816578814424698480161927251040479104639142393392000 * C ^ 137 * D ^ 72 +
-      214288002535315935531765353233500274546732721491511934895608671812215304685189482532684786584429130765141184000 * C ^ 138 * D ^ 71 +
-      90646225561800628779982425410700951431931097131780315112392880633588547392993660991601505020641106870935464000 * C ^ 139 * D ^ 70 +
-      29771382193550250621118552350204160194943820246527373080914195228466625171179050014310640173861883075457060000 * C ^ 140 * D ^ 69 +
-      6225860725563423142245124173994023058899290443399710793924087719809187397494146262307188119378523045615120000 * C ^ 141 * D ^ 68 +
-      169095624505941997260695433593364261286321918337849070339387481310695771978727675250255404018887143035332000 * C ^ 142 * D ^ 67 +
-      82264843265161688305204587923029963919298585674973744227683924488240517963073124090751689315277303553728000 * C ^ 143 * D ^ 66 +
-      921103242014667470101918467123158076165865679710278287225183355359359109971973375150275650685727510214536000 * C ^ 144 * D ^ 65 +
-      1252010525933868136407347745308552333600848523255235666999771344691069532182080062180361364042953057700128000 * C ^ 145 * D ^ 64 +
-      1085254388340846105440954373485486469912254557643813549685293610847197791560955750922092960214775899273160000 * C ^ 146 * D ^ 63 +
-      735265887956950533775739736786913917315441454082160265634537369382804496321952423363578297443346173768328000 * C ^ 147 * D ^ 62 +
-      417782858754557340070996657142164211872771040656816225609476699744553007662880785913328297226894434712452000 * C ^ 148 * D ^ 61 +
-      205179357989330970899688603484677145425982903211061265790930277055478790758933643905192662524207350509696000 * C ^ 149 * D ^ 60 +
-      88124324239128046606361459296508466654277032844974342434985748874790683349612628340736628169971542887908000 * C ^ 150 * D ^ 59 +
-      33091143612091869707775181253972725733030827075679554018600485033763919177442801170637645172542838610912000 * C ^ 151 * D ^ 58 +
-      10730151992150715222766737395960904007930132387441708937029148652257177570820852855066828059726641278128000 * C ^ 152 * D ^ 57 +
-      2912802428832499918728228847850621650321154986308231054988786109733066532836719462461367008817059050528000 * C ^ 153 * D ^ 56 +
-      615691923056473327405973446659831901300187958667320022963030776782034766319222119536885674711333134032000 * C ^ 154 * D ^ 55 +
-      81878923211766043439932267217681250144222975295121749148279501028844143999248864463790874986225932296000 * C ^ 155 * D ^ 54 +
-      610193531896696878793023393840189912227246090579298865289214665885954579604509325431707697434109788000 * C ^ 156 * D ^ 53 +
-      205502713402225303808844360488594124035428333878440170487215455789940364487209223810588464257750208000 * C ^ 157 * D ^ 52 +
-      3318089071351243790566710850555807761279995929617863406917213403772791107465327128499098849800308636000 * C ^ 158 * D ^ 51 +
-      2935243941375527483668481326616934209917829234523219376940024336645173683213192784040937927624593424000 * C ^ 159 * D ^ 50 +
-      1622058620477975446805722796578453440706594432677775404603352367128865538905247048691216418976020552000 * C ^ 160 * D ^ 49 +
-      690614476731618064300644592695374742892976036677698841594496300988238402281220976704577582018954000000 * C ^ 161 * D ^ 48 +
-      242338862846126243383171444315763196723155942996035046465149134516130355292843499909316920019559456000 * C ^ 162 * D ^ 47 +
-      71739152622364172767053712325942553711428489760971431185902558915944927090876346005707455735846144000 * C ^ 163 * D ^ 46 +
-      17905522679941780579880198066414193349512038118171280236916037370137331969960097652224919465620096000 * C ^ 164 * D ^ 45 +
-      3676659034387662639221254547802347502284633081554766740762037429582869955548639576736731673191680000 * C ^ 165 * D ^ 44 +
-      579607648452453158113635137517233312564713399879460258568188923793072041056366095817995181614592000 * C ^ 166 * D ^ 43 +
-      56582487118106926970488729266354297955368780151368434783602657646064989726943831878069766042624000 * C ^ 167 * D ^ 42 +
-      140816215604699810695762910524099298449116643558789223552246140082903548924793498539931873280000 * C ^ 168 * D ^ 41 +
-      32187451539740667634297212563019859671877780654841924380600417705508493545357575190257090560000 * C ^ 169 * D ^ 40 +
-      884459983891487782006890960181741613844917473560792691021786501892302996133524613227769413632000 * C ^ 170 * D ^ 39 +
-      567811641677284114973489333737761601386737590047939405178018035315618709208847621143049437184000 * C ^ 171 * D ^ 38 +
-      225581035079826403663116758394362943684911504022835980496991233527079563959905606175459180544000 * C ^ 172 * D ^ 37 +
-      68829213456835741518542424480720735208056262065818569921626058264833885311297309675705204736000 * C ^ 173 * D ^ 36 +
-      17309769431245274664427873327504278478711303954445731500467030938131178499315577145811533824000 * C ^ 174 * D ^ 35 +
-      3688490854144015233390391509333083396590156362368170291456324090433494758018704254393909248000 * C ^ 175 * D ^ 34 +
-      670638154561738425437268441857822100591409369586191975414104190896182968678135445690253312000 * C ^ 176 * D ^ 33 +
-      103128088097318608116858661072214900928253687939470887570097111110577604595206033549295616000 * C ^ 177 * D ^ 32 +
-      13022704737923470859885259268091627638992765541310703439832147501410756900440175697461248000 * C ^ 178 * D ^ 31 +
-      1255539277771890037396873791978124011342312487714669908214311475931872914824221987700736000 * C ^ 179 * D ^ 30 +
-      74157383231538254010598935994837829364642083902521742407717973011957557696899974168576000 * C ^ 180 * D ^ 29 +
-      30369650041264210463448557389513985386231751309249834155582349107288314848747716608000 * C ^ 181 * D ^ 28 +
-      4187044869349470530894403549115487922210873371949972981121192062161317340972580864000 * C ^ 182 * D ^ 27 +
-      244547207145414904480904685045944394012681993295964812984700833637265101830320291840000 * C ^ 183 * D ^ 26 +
-      91122820547990232719918440035406383594480418492805305686032939655665973389017743360000 * C ^ 184 * D ^ 25 +
-      20565166418032847873867767797408706549170568127692215710793367868387158670192934912000 * C ^ 185 * D ^ 24 +
-      3485281154094090891348204404255993244108134992853495883895663814630950383252406272000 * C ^ 186 * D ^ 23 +
-      474055541446199719820196028005377038883531096746932012926077702333521492537507840000 * C ^ 187 * D ^ 22 +
-      52860675438329079174288422371306651997238344958682165942760562537968951082614784000 * C ^ 188 * D ^ 21 +
-      4816520542679143124309545971251832379106910861737759386962553042865508675747840000 * C ^ 189 * D ^ 20 +
-      348778971715111564279849340315917153928780653542385324122586886986220219400192000 * C ^ 190 * D ^ 19 +
-      18653161989168547830721131343054674874729635925512545876298518445151607586816000 * C ^ 191 * D ^ 18 +
-      589805338712376711809768590417702033105346564761858181395015691998284742656000 * C ^ 192 * D ^ 17 +
-      37326728812920124997909592810959895823482079893410437862706664603385856000 * C ^ 193 * D ^ 16 +
-      2463497764904625939769687224278370274824553783652530340628882077515776000 * C ^ 194 * D ^ 15 +
-      236139142327699297292047612033873568967923364265798418049458697758834688000 * C ^ 195 * D ^ 14 +
-      39692235500416336107990454137401654619827538198276205809286437327077376000 * C ^ 196 * D ^ 13 +
-      3807477185148327710959066210287672959345796482719638945197472104841216000 * C ^ 197 * D ^ 12 +
-      255118779982961713441052734521775037608982950449606499550458942586880000 * C ^ 198 * D ^ 11 +
-      12423657071834686766514791295645632872349546437264767761149826433024000 * C ^ 199 * D ^ 10 +
-      421003726388244940910519470621476034544298469215916677200640737280000 * C ^ 200 * D ^ 9 +
-      8041260834013780740652965082676282033377739023749730366509809664000 * C ^ 201 * D ^ 8 +
-      51237279513895436811565479871273463299362175807077186797568000 * C ^ 202 * D ^ 7 +
-      1338645977894652987370267996785220315100860061020198010880000 * C ^ 203 * D ^ 6 +
-      482755309992215981069564528868110761355891098819863389405184000 * C ^ 204 * D ^ 5 +
-      33429510249378978642016429975508248690751893352827368505344000 * C ^ 205 * D ^ 4 +
-      1002826371651522996601389333936011032242446232475618246656000 * C ^ 206 * D ^ 3 +
-      12135933893220225133480237622490245316801828338773524480000 * C ^ 207 * D ^ 2 +
-      958151374612723708504354989445682090218409164800000 * C ^ 208 * D +
-      5708045792591751811057460605191116826869760000000 * C ^ 209 := by
-    dsimp only [T2, T3]; unfold P_F4 Q_F; ring
-  rw [hid]; positivity
+  refine mul_nonneg (by positivity) ?_
+  have h := HPoly.le_of_piecesF HPoly.cF4A HPoly.cF4B 177 1352 HPoly.bpF0 1 HPoly.cF4_cert (by decide) C D hC hD
+  have h2 : 0 ≤ HPoly.fEvR HPoly.cF4A C D - HPoly.fEvR HPoly.cF4B C D := by linarith
+  rw [HPoly.cF4_ident] at h2
+  exact h2
 
 theorem phiF4_eo0_contract {C D : ℝ} (hD : 0 < D) (hCD : D ≤ C) :
     phiF4 (2 * C) D + phiF4 (2 * C) (C + D) ≤ rhoEO4 * phiF4 C D := by
@@ -2338,18 +1591,13 @@ theorem phiF4_eo0_contract {C D : ℝ} (hD : 0 < D) (hCD : D ≤ C) :
   have h3 := (phiF4_pos (show (0 : ℝ) < 2 * D by positivity) (show (0 : ℝ) < C + D by positivity)).le
   unfold rhoEO4; unfold rhoF4 at h; linarith
 
-theorem phiF4_11_le : phiF4 1 1 ≤ 83711161 / 10000000 := by
+theorem phiF4_11_le : phiF4 1 1 ≤ 85962797 / 10000000 := by
   unfold phiF4 P_F4 Q_F; norm_num
 
-theorem phiF4_21_le : phiF4 2 1 ≤ 382969 / 156250 := by
-  unfold phiF4 P_F4 Q_F
-  have h1 : P_F4 2 1 / (10000000 * (2 : ℝ) ^ 2 * 1 ^ 2 * Real.sqrt (2 * 1) * (2 + 1) ^ 45 * Q_F 2 1) =
-      (P_F4 2 1 / (10000000 * 4 * 2954312706550833698643 * Q_F 2 1)) * (1 / Real.sqrt 2) := by
-    rw [mul_one]; unfold P_F4 Q_F; field_simp [(Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne']; ring
-  unfold P_F4 Q_F at h1
-  rw [h1]
-  have h2 := mul_le_mul_of_nonneg_left inv_sqrt_two_le (by positivity : (0 : ℝ) ≤ (10000020 * 1 ^ 48 + 1223591101 * 2 * 1 ^ 47 + 23505948562 * 2 ^ 2 * 1 ^ 46 + 786164744899 * 2 ^ 3 * 1 ^ 45 + 4337059626195 * 2 ^ 4 * 1 ^ 44 + 112780527507555 * 2 ^ 5 * 1 ^ 43 + 484283345248635 * 2 ^ 6 * 1 ^ 42 + 3344851522602918 * 2 ^ 7 * 1 ^ 41 + 38649774446962168 * 2 ^ 8 * 1 ^ 40 + 37645766891383192 * 2 ^ 9 * 1 ^ 39 + 542958778383558208 * 2 ^ 10 * 1 ^ 38 + 2796112402604715008 * 2 ^ 11 * 1 ^ 37 + 1763951528256000512 * 2 ^ 12 * 1 ^ 36 + 16189508143727820800 * 2 ^ 13 * 1 ^ 35 + 85298532280323244032 * 2 ^ 14 * 1 ^ 34 + 30122864559448625152 * 2 ^ 15 * 1 ^ 33 + 109003425112792547328 * 2 ^ 16 * 1 ^ 32 + 1083527116071935541248 * 2 ^ 17 * 1 ^ 31 + 213074398307784294400 * 2 ^ 18 * 1 ^ 30 + 340935408740653662208 * 2 ^ 19 * 1 ^ 29 + 4191122257938346934272 * 2 ^ 20 * 1 ^ 28 + 2492752471115202822144 * 2 ^ 21 * 1 ^ 27 + 829340357915958312960 * 2 ^ 22 * 1 ^ 26 + 3957738640277779251200 * 2 ^ 23 * 1 ^ 25 + 8736464955530536812544 * 2 ^ 24 * 1 ^ 24 + 940808566087128842240 * 2 ^ 25 * 1 ^ 23 + 829340357915958312960 * 2 ^ 26 * 1 ^ 22 + 6875774358747301806080 * 2 ^ 27 * 1 ^ 21 + 1735080973400483561472 * 2 ^ 28 * 1 ^ 20 + 340935408740653662208 * 2 ^ 29 * 1 ^ 19 + 1128705709131658035200 * 2 ^ 30 * 1 ^ 18 + 1128739740753216012288 * 2 ^ 31 * 1 ^ 17 + 63487716955169947648 * 2 ^ 32 * 1 ^ 16 + 32773721202021400576 * 2 ^ 33 * 1 ^ 15 + 164005601779825311744 * 2 ^ 34 * 1 ^ 14 + 5042141989623810048 * 2 ^ 35 * 1 ^ 13 + 1763951528256000512 * 2 ^ 36 * 1 ^ 12 + 6119360669662539776 * 2 ^ 37 * 1 ^ 11 + 441211546790368960 * 2 ^ 38 * 1 ^ 10 + 37645766891383192 * 2 ^ 39 * 1 ^ 9 + 80900759837460544 * 2 ^ 40 * 1 ^ 8 + 3775295125952847 * 2 ^ 41 * 1 ^ 7 + 670023812589514 * 2 ^ 42 * 1 ^ 6 + 252323760722657 * 2 ^ 43 * 1 ^ 5 + 3160206320400 * 2 ^ 44 * 1 ^ 4 + 1697356876546 * 2 ^ 45 * 1 ^ 3 + 43121179769 * 2 ^ 46 * 1 ^ 2 + 2491012967 * 2 ^ 47 * 1 + 27524549 * 2 ^ 48) / (10000000 * 4 * 2954312706550833698643 * (1 ^ 2 + 10 * 2 * 1 + 2 ^ 2)))
-  exact h2.trans (by norm_num)
+theorem phiF4_21_le : phiF4 2 1 ≤ 6287637 / 2500000 := by
+  refine (phiF4_le_of_sqrt (C := 2) (D := 1) (s := 14142135623 / 10000000000) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)).trans ?_
+  unfold P_F4 Q_F; norm_num
 
 def P_F5 (C D : ℝ) : ℝ :=
   10010 * D ^ 8 + 259360 * C * D ^ 7 + 1408260 * C ^ 2 * D ^ 6 + 4135432 * C ^ 3 * D ^ 5 +
@@ -2804,55 +2052,81 @@ theorem phiF9_21_le : phiF9 2 1 ≤ 416512637 / 972000000 := by
   unfold phiF9 P_F9 Q_F; norm_num
 
 def P_B6 (u v : ℝ) : ℝ :=
-  10000002 * v ^ 32 + 759662952 * u * v ^ 31 + 15965361267 * u ^ 2 * v ^ 30 + 247339115043 * u ^ 3 * v ^ 29 +
-  1951191022394 * u ^ 4 * v ^ 28 + 16542102918224 * u ^ 5 * v ^ 27 + 64933483024702 * u ^ 6 * v ^ 26 + 420160100167426 * u ^ 7 * v ^ 25 +
-  805812429851440 * u ^ 8 * v ^ 24 + 5133445238470064 * u ^ 9 * v ^ 23 + 4232815904878340 * u ^ 10 * v ^ 22 + 32212222149449120 * u ^ 11 * v ^ 21 +
-  12391293789129256 * u ^ 12 * v ^ 20 + 102734526172217792 * u ^ 13 * v ^ 19 + 35053662184448804 * u ^ 14 * v ^ 18 + 168159778018366848 * u ^ 15 * v ^ 17 +
-  76469189214732368 * u ^ 16 * v ^ 16 + 152719380399547904 * u ^ 17 * v ^ 15 + 85355696379957824 * u ^ 18 * v ^ 14 + 85387057337588656 * u ^ 19 * v ^ 13 +
-  47732214912733464 * u ^ 20 * v ^ 12 + 30064625923413632 * u ^ 21 * v ^ 11 + 14176504403571988 * u ^ 22 * v ^ 10 + 6243925796546189 * u ^ 23 * v ^ 9 +
-  2247898411562818 * u ^ 24 * v ^ 8 + 698326152236405 * u ^ 25 * v ^ 7 + 178200880576173 * u ^ 26 * v ^ 6 + 37158849052301 * u ^ 27 * v ^ 5 +
-  6096633720104 * u ^ 28 * v ^ 4 + 756007327761 * u ^ 29 * v ^ 3 + 65750659541 * u ^ 30 * v ^ 2 + 3543091728 * u ^ 31 * v +
-  85119342 * u ^ 32
+  10000001 * v ^ 48 + 1425461567 * u * v ^ 47 + 15694674922 * u ^ 2 * v ^ 46 + 1149671498324 * u ^ 3 * v ^ 45 +
+  8488275201610 * u ^ 4 * v ^ 44 + 2416074633779738 * u ^ 6 * v ^ 42 + 528635168153682112 * u ^ 9 * v ^ 39 +
+  22977622026362785792 * u ^ 12 * v ^ 36 + 30997934771052482560 * u ^ 13 * v ^ 35 +
+  1501461687634985222144 * u ^ 16 * v ^ 32 + 14283810420623669198848 * u ^ 20 * v ^ 28 +
+  124774608863698976768 * u ^ 21 * v ^ 27 + 26924918088593242587136 * u ^ 24 * v ^ 24 +
+  4835159386961858265088 * u ^ 25 * v ^ 23 + 12910185260155272167424 * u ^ 28 * v ^ 20 +
+  2904728214902133489664 * u ^ 29 * v ^ 19 + 2017958541021862690816 * u ^ 32 * v ^ 16 +
+  89603456741817630720 * u ^ 35 * v ^ 13 + 26148846356233334784 * u ^ 36 * v ^ 12 +
+  1788682947448635648 * u ^ 38 * v ^ 10 + 659317338214989184 * u ^ 39 * v ^ 9 +
+  25565615129751452 * u ^ 41 * v ^ 7 + 1549586822505077 * u ^ 42 * v ^ 6 + 341574128320880 * u ^ 43 * v ^ 5 +
+  31247842486243 * u ^ 44 * v ^ 4 + 2574950179008 * u ^ 45 * v ^ 3 + 147087748027 * u ^ 46 * v ^ 2 +
+  5532885878 * u ^ 47 * v + 88974201 * u ^ 48
 
 def psiB6 (u v : ℝ) : ℝ :=
-  P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v)
+  P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 47 * Q_B u v)
 
-def rhoB6 : ℝ := 19755 / 100000
+def rhoB6 : ℝ := 19665 / 100000
 
 theorem psiB6_pos {u v : ℝ} (hu : 0 < u) (hv : 0 < v) : 0 < psiB6 u v := by
   unfold psiB6 P_B6 Q_B; positivity
 
-theorem psiB6_lower {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
-    1 / (u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v)) ≤ psiB6 u v := by
-  unfold psiB6
-  have hQ : 0 < Q_B u v := by unfold Q_B; positivity
-  have hs : 0 < Real.sqrt (u * v) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v := by positivity
-  rw [div_le_div_iff₀ (by positivity) hden]
-  have hid : P_B6 u v * (u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v)) -
-      1 * (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v) =
-      (u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v)) * (
-      2 * v ^ 32 + 259662952 * u * v ^ 31 + 5595361267 * u ^ 2 * v ^ 30 +
-      119139115043 * u ^ 3 * v ^ 29 + 856441022394 * u ^ 4 * v ^ 28 +
-      9554842918224 * u ^ 5 * v ^ 27 + 29946433024702 * u ^ 6 * v ^ 26 +
-      278196980167426 * u ^ 7 * v ^ 25 + 328247679851440 * u ^ 8 * v ^ 24 +
-      3779072738470064 * u ^ 9 * v ^ 23 + 953877254878340 * u ^ 10 * v ^ 22 +
-      25370803149449120 * u ^ 11 * v ^ 21 + 1239129256 * u ^ 12 * v ^ 20 +
-      83145736672217792 * u ^ 13 * v ^ 19 + 7917600934448804 * u ^ 14 * v ^ 18 +
-      135128870818366848 * u ^ 15 * v ^ 17 + 41083004964732368 * u ^ 16 * v ^ 16 +
-      119334896499547904 * u ^ 17 * v ^ 15 + 57630340629957824 * u ^ 18 * v ^ 14 +
-      65146942337588656 * u ^ 19 * v ^ 13 + 34776440262733464 * u ^ 20 * v ^ 12 +
-      22820005423413632 * u ^ 21 * v ^ 11 + 10655644853571988 * u ^ 22 * v ^ 10 +
-      4766839796546189 * u ^ 23 * v ^ 9 + 1717742161562818 * u ^ 24 * v ^ 8 +
-      537430092236405 * u ^ 25 * v ^ 7 + 137550130576173 * u ^ 26 * v ^ 6 +
-      28787129052301 * u ^ 27 * v ^ 5 + 4732183720104 * u ^ 28 * v ^ 4 +
-      587507327761 * u ^ 29 * v ^ 3 + 51040659541 * u ^ 30 * v ^ 2 + 2743091728 * u ^ 31 * v +
-      65119342 * u ^ 32) := by
-    unfold P_B6 Q_B; ring
-  have hnn : 0 ≤ P_B6 u v * (u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v)) -
-      1 * (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v) := by
-    rw [hid]; positivity
-  linarith
+namespace HPoly
+def pB6n : List Nat := [10000001, 1425461567, 15694674922, 1149671498324, 8488275201610, 0, 2416074633779738, 0, 0, 528635168153682112, 0, 0, 22977622026362785792, 30997934771052482560, 0, 0, 1501461687634985222144, 0, 0, 0, 14283810420623669198848, 124774608863698976768, 0, 0, 26924918088593242587136, 4835159386961858265088, 0, 0, 12910185260155272167424, 2904728214902133489664, 0, 0, 2017958541021862690816, 0, 0, 89603456741817630720, 26148846356233334784, 0, 1788682947448635648, 659317338214989184, 0, 25565615129751452, 1549586822505077, 341574128320880, 31247842486243, 2574950179008, 147087748027, 5532885878, 88974201]
+def bpB0 : List (Nat × Nat) := [(1, 64), (1, 32), (1, 16), (1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 1), (1, 0)]
+
+theorem evalH_pB6n (X Y : ℝ) : evalH (pB6n.map Int.ofNat) X Y = P_B6 X Y := by
+  simp only [pB6n, List.map_cons, List.map_nil, evalH, List.length_cons, List.length_nil]; unfold P_B6; push_cast; ring
+theorem evalH_qBn (X Y : ℝ) : evalH [1, 20, 2] X Y = Q_B X Y := by simp [evalH]; unfold Q_B; ring
+theorem evalH_b21 (X Y : ℝ) : evalH [1, 2] X Y = 2 * X + Y := by simp [evalH]; ring
+theorem evalH_b11 (X Y : ℝ) : evalH [1, 1] X Y = X + Y := by simp [evalH]; ring
+theorem evalH_b41 (X Y : ℝ) : evalH [1, 4] X Y = 4 * X + Y := by simp [evalH]; ring
+theorem evalH_tBn (X Y : ℝ) : evalH [9, 118, 141] X Y = 9 * Y ^ 2 + 118 * X * Y + 141 * X ^ 2 := by simp [evalH]; ring
+theorem evalH_wBn (X Y : ℝ) : evalH [81, 4624, 31462, 63276, 39881] X Y = 2500 * X * (2 * X + Y) ^ 3 + (9 * Y ^ 2 + 118 * X * Y + 141 * X ^ 2) ^ 2 := by
+  simp [evalH]; ring
+theorem evalH_uu (X Y : ℝ) : evalH [0, 0, 1] X Y = X ^ 2 := by simp [evalH]; ring
+
+def cB6A : FPoly := [(7749287583821070336000, [⟨[1, 2], 1, 0, 0, 1, 47⟩, ⟨[1, 20, 2], 2, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 2, 1, 0, 1, 1⟩, ⟨[1, 20, 2], 0, 1, 2, 1, 1⟩, ⟨[9, 118, 141], 1, 0, 0, 1, 1⟩, ⟨pB6n, 1, 0, 0, 1, 1⟩])]
+def cB6B : FPoly := [(6966505673588736000000, [⟨[1, 1], 1, 0, 0, 1, 47⟩, ⟨[1, 20, 2], 1, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 2, 1, 0, 1, 1⟩, ⟨[1, 20, 2], 0, 1, 2, 1, 1⟩, ⟨[9, 118, 141], 1, 0, 0, 1, 1⟩, ⟨pB6n, 2, 0, 0, 1, 1⟩]), (2800000, [⟨[81, 4624, 31462, 63276, 39881], 1, 0, 0, 1, 1⟩, ⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 2], 1, 0, 0, 1, 43⟩, ⟨[1, 20, 2], 1, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 2, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 0, 1, 2, 1, 1⟩, ⟨pB6n, 2, 1, 0, 1, 1⟩]), (2800000, [⟨[81, 4624, 31462, 63276, 39881], 1, 0, 0, 1, 1⟩, ⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 2], 1, 0, 0, 1, 43⟩, ⟨[1, 20, 2], 1, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 2, 0, 0, 1, 1⟩, ⟨[1, 20, 2], 2, 1, 0, 1, 1⟩, ⟨pB6n, 0, 1, 2, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem cB6_ident (u v : ℝ) : fEvR cB6A u v - fEvR cB6B u v =
+    ((19665 : ℝ) * 2800 * 140737488355328 * (2 * u + v) ^ 47 * Q_B (2 * u) v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * (9 * v ^ 2 + 118 * u * v + 141 * u ^ 2) * P_B6 u v
+        - 100000 * (495 * 140737488355328 * (u + v) ^ 47 * Q_B u v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * (9 * v ^ 2 + 118 * u * v + 141 * u ^ 2) * P_B6 (2 * u) v
+                + 28 * (2500 * u * (2 * u + v) ^ 3 + (9 * v ^ 2 + 118 * u * v + 141 * u ^ 2) ^ 2) * u ^ 2 * (2 * u + v) ^ 43 * Q_B u v * Q_B (2 * u) v *
+                  (Q_B v (2 * u + v) * P_B6 (2 * u + v) v + Q_B (2 * u + v) v * P_B6 v (2 * u + v)))) := by
+  simp only [cB6A, cB6B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pB6n, evalH_qBn, evalH_b21, evalH_b11, evalH_tBn, evalH_wBn, evalH_uu]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (2 * u + v) ^ 47 = g0
+  generalize (2 * u + v) ^ 43 = g1
+  generalize (u + v) ^ 47 = g2
+  ring
+
+set_option maxRecDepth 100000 in
+theorem cB6_cert : checkPiecesF cB6A cB6B 103 844 ((0, 1) :: bpB0) = true := by
+  decide +kernel
+
+def lB6A : FPoly := [(1, [⟨pB6n, 1, 0, 0, 1, 1⟩])]
+def lB6B : FPoly := [(10000000, [⟨[1, 4], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 45⟩, ⟨[1, 20, 2], 1, 0, 0, 1, 1⟩])]
+
+set_option maxRecDepth 100000 in
+theorem lB6_ident (u v : ℝ) : fEvR lB6A u v - fEvR lB6B u v =
+    P_B6 u v - 10000000 * (4 * u + v) * (u + v) ^ 45 * Q_B u v := by
+  simp only [lB6A, lB6B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
+  simp only [evalH_pB6n, evalH_qBn, evalH_b41, evalH_b11]
+  simp only [zero_mul, add_zero, zero_add, one_mul]
+  generalize (u + v) ^ 45 = g0
+  ring
+
+set_option maxRecDepth 100000 in
+theorem lB6_cert : checkPiecesF lB6A lB6B 48 346 ((0, 1) :: bpB0) = true := by
+  decide +kernel
+end HPoly
 
 theorem psiB6_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     psiB6 (2 * u) v + psiB6 (2 * u + v) v + psiB6 v (2 * u + v) ≤ rhoB6 * psiB6 u v := by
@@ -2871,14 +2145,16 @@ theorem psiB6_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   have h2uv1 : 2 * u + v + v = 2 * (u + v) := by ring
   have h2uv2 : v + (2 * u + v) = 2 * (u + v) := by ring
   rw [h2uv1, h2uv2]
-  have hE_le : P_B6 (2 * u) v / (10000000 * (2 * u) ^ 2 * v ^ 2 * Real.sqrt (2 * u * v) * (2 * u + v) ^ 31 * Q_B (2 * u) v) ≤
-      (495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 31 * Q_B (2 * u) v)) := by
+  have hE_le : P_B6 (2 * u) v / (10000000 * (2 * u) ^ 2 * v ^ 2 * Real.sqrt (2 * u * v) * (2 * u + v) ^ 47 * Q_B (2 * u) v) ≤
+      (495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 47 * Q_B (2 * u) v)) := by
     have hsr : Real.sqrt (2 * u * v) = Real.sqrt 2 * Real.sqrt (u * v) := by
       rw [mul_assoc, Real.sqrt_mul (by norm_num)]
     rw [hsr]
-    have hlhs : P_B6 (2 * u) v / (10000000 * (2 * u) ^ 2 * v ^ 2 * (Real.sqrt 2 * Real.sqrt (u * v)) * (2 * u + v) ^ 31 * Q_B (2 * u) v) =
-        (1 / Real.sqrt 2 / 4) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 31 * Q_B (2 * u) v)) := by
-      field_simp [hs2.ne', hsuv.ne', hu.ne', hv.ne', hQE.ne']; ring
+    have hlhs : P_B6 (2 * u) v / (10000000 * (2 * u) ^ 2 * v ^ 2 * (Real.sqrt 2 * Real.sqrt (u * v)) * (2 * u + v) ^ 47 * Q_B (2 * u) v) =
+        (1 / Real.sqrt 2 / 4) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 47 * Q_B (2 * u) v)) := by
+      have hA : 0 < (2 * u + v) ^ 47 := by positivity
+      generalize (2 * u + v) ^ 47 = A at hA ⊢
+      field_simp [hs2.ne', hsuv.ne', hu.ne', hv.ne', hQE.ne', hA.ne']; ring
     rw [hlhs]
     exact mul_le_mul_of_nonneg_right (by linarith [inv_sqrt_two_le]) (by positivity)
   have hsrO : Real.sqrt ((2 * u + v) * v) = Real.sqrt (u * v) / Real.sqrt (u / (2 * u + v)) := by
@@ -2888,50 +2164,58 @@ theorem psiB6_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     have hsS : Real.sqrt (2 * u + v) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
     field_simp [hsu, hsv, hsS]
   have ham := sqrt_div_le_amgm hu (by positivity : 0 < 2 * u + v) hTB
-  have hO0_le : P_B6 (2 * u + v) v / (10000000 * (2 * u + v) ^ 2 * v ^ 2 * Real.sqrt ((2 * u + v) * v) * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v) ≤
+  have hO0_le : P_B6 (2 * u + v) v / (10000000 * (2 * u + v) ^ 2 * v ^ 2 * Real.sqrt ((2 * u + v) * v) * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v) ≤
       (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 (2 * u + v) v /
-        (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v)) := by
+        (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v)) := by
     rw [hsrO]
-    have hlhs : P_B6 (2 * u + v) v / (10000000 * (2 * u + v) ^ 2 * v ^ 2 * (Real.sqrt (u * v) / Real.sqrt (u / (2 * u + v))) * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v) =
-        Real.sqrt (u / (2 * u + v)) * (u ^ 2 * P_B6 (2 * u + v) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 2 * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v)) := by
+    have hlhs : P_B6 (2 * u + v) v / (10000000 * (2 * u + v) ^ 2 * v ^ 2 * (Real.sqrt (u * v) / Real.sqrt (u / (2 * u + v))) * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v) =
+        Real.sqrt (u / (2 * u + v)) * (u ^ 2 * P_B6 (2 * u + v) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 2 * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v)) := by
       have hsR : Real.sqrt (u / (2 * u + v)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      field_simp [hsuv.ne', hsR, hu.ne', hv.ne', hQO0.ne']
+      have hA : 0 < (2 * (u + v)) ^ 47 := by positivity
+      generalize (2 * (u + v)) ^ 47 = A at hA ⊢
+      field_simp [hsuv.ne', hsR, hu.ne', hv.ne', hQO0.ne', hA.ne']
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right ham (by positivity)).trans_eq ?_
-    field_simp [hu.ne', hv.ne', hsuv.ne', hTB.ne', hQO0.ne']; ring
-  have hO1_le : P_B6 v (2 * u + v) / (10000000 * v ^ 2 * (2 * u + v) ^ 2 * Real.sqrt (v * (2 * u + v)) * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v)) ≤
+    have hA : 0 < (2 * (u + v)) ^ 47 := by positivity
+    generalize (2 * (u + v)) ^ 47 = A at hA ⊢
+    field_simp [hu.ne', hv.ne', hsuv.ne', hTB.ne', hQO0.ne', hA.ne']; ring
+  have hO1_le : P_B6 v (2 * u + v) / (10000000 * v ^ 2 * (2 * u + v) ^ 2 * Real.sqrt (v * (2 * u + v)) * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v)) ≤
       (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 v (2 * u + v) /
-        (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v))) := by
+        (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v))) := by
     rw [mul_comm v (2 * u + v), hsrO]
-    have hlhs : P_B6 v (2 * u + v) / (10000000 * v ^ 2 * (2 * u + v) ^ 2 * (Real.sqrt (u * v) / Real.sqrt (u / (2 * u + v))) * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v)) =
-        Real.sqrt (u / (2 * u + v)) * (u ^ 2 * P_B6 v (2 * u + v) / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 2 * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v))) := by
+    have hlhs : P_B6 v (2 * u + v) / (10000000 * v ^ 2 * (2 * u + v) ^ 2 * (Real.sqrt (u * v) / Real.sqrt (u / (2 * u + v))) * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v)) =
+        Real.sqrt (u / (2 * u + v)) * (u ^ 2 * P_B6 v (2 * u + v) / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 2 * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v))) := by
       have hsR : Real.sqrt (u / (2 * u + v)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-      field_simp [hsuv.ne', hsR, hu.ne', hv.ne', hQO1.ne']
+      have hA : 0 < (2 * (u + v)) ^ 47 := by positivity
+      generalize (2 * (u + v)) ^ 47 = A at hA ⊢
+      field_simp [hsuv.ne', hsR, hu.ne', hv.ne', hQO1.ne', hA.ne']
     rw [hlhs]
     refine (mul_le_mul_of_nonneg_right ham (by positivity)).trans_eq ?_
-    field_simp [hu.ne', hv.ne', hsuv.ne', hTB.ne', hQO1.ne']; ring
+    have hA : 0 < (2 * (u + v)) ^ 47 := by positivity
+    generalize (2 * (u + v)) ^ 47 = A at hA ⊢
+    field_simp [hu.ne', hv.ne', hsuv.ne', hTB.ne', hQO1.ne', hA.ne']; ring
   refine (add_le_add (add_le_add hE_le hO0_le) hO1_le).trans ?_
-  set M := 100000 * 2800 * 10000000 * 2147483648 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 55 * (2 * u + v) ^ 31 *
+  set M := 100000 * 2800 * 10000000 * 140737488355328 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 24 * (u + v) ^ 47 * (2 * u + v) ^ 47 *
       Q_B u v * Q_B (2 * u) v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB
   have hM : 0 < M := by dsimp [M]; positivity
-  suffices hsub : 0 ≤ M * ((19755 / 100000 : ℝ) * (P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v)) -
-      ((495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 31 * Q_B (2 * u) v)) +
+  suffices hsub : 0 ≤ M * ((19665 / 100000 : ℝ) * (P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 47 * Q_B u v)) -
+      ((495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 47 * Q_B (2 * u) v)) +
        (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 (2 * u + v) v /
-         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v)) +
+         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v)) +
        (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 v (2 * u + v) /
-         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v))))) by
+         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v))))) by
     have hnn := nonneg_of_mul_nonneg_right hsub hM
     linarith
-  have hclear : M * ((19755 / 100000 : ℝ) * (P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v)) -
-      ((495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 31 * Q_B (2 * u) v)) +
+  have hclear : M * ((19665 / 100000 : ℝ) * (P_B6 u v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 47 * Q_B u v)) -
+      ((495 / 2800 : ℝ) * (P_B6 (2 * u) v / (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 47 * Q_B (2 * u) v)) +
        (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 (2 * u + v) v /
-         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B (2 * u + v) v)) +
+         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B (2 * u + v) v)) +
        (28 / 2800 : ℝ) * (u ^ 2 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * P_B6 v (2 * u + v) /
-         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 31 * Q_B v (2 * u + v))))) =
+         (10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (2 * u + v) ^ 4 * TB * (2 * (u + v)) ^ 47 * Q_B v (2 * u + v))))) =
       (u + v) ^ 24 * (
-        19755 * 2800 * 2147483648 * (2 * u + v) ^ 31 * Q_B (2 * u) v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 u v
-        - 100000 * (495 * 2147483648 * (u + v) ^ 31 * Q_B u v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 (2 * u) v
-                + 28 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * u ^ 2 * (2 * u + v) ^ 27 * Q_B u v * Q_B (2 * u) v *
+        19665 * 2800 * 140737488355328 * (2 * u + v) ^ 47 * Q_B (2 * u) v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 u v
+        - 100000 * (495 * 140737488355328 * (u + v) ^ 47 * Q_B u v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 (2 * u) v
+                + 28 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * u ^ 2 * (2 * u + v) ^ 43 * Q_B u v * Q_B (2 * u) v *
                   (Q_B v (2 * u + v) * P_B6 (2 * u + v) v + Q_B (2 * u + v) v * P_B6 v (2 * u + v)))) := by
     dsimp only [M]
     generalize Q_B u v = q0 at hQ0 ⊢
@@ -2939,113 +2223,22 @@ theorem psiB6_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     generalize Q_B (2 * u + v) v = qo0 at hQO0 ⊢
     generalize Q_B v (2 * u + v) = qo1 at hQO1 ⊢
     generalize Real.sqrt (u * v) = suv at hsuv ⊢
+    rw [show (2 * (u + v)) ^ 47 = 2 ^ 47 * (u + v) ^ 47 by rw [mul_pow]]
+    rw [show (2 * u + v) ^ 47 = (2 * u + v) ^ 43 * (2 * u + v) ^ 4 by rw [← pow_add]]
+    have hA1 : 0 < (2 * u + v) ^ 43 := by positivity
+    have hA2 : 0 < (u + v) ^ 47 := by positivity
+    generalize (2 * u + v) ^ 43 = A1 at hA1 ⊢
+    generalize (u + v) ^ 47 = A2 at hA2 ⊢
     field_simp
     ring
   rw [hclear]
-  have hid : (u + v) ^ 24 * (
-        19755 * 2800 * 2147483648 * (2 * u + v) ^ 31 * Q_B (2 * u) v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 u v
-        - 100000 * (495 * 2147483648 * (u + v) ^ 31 * Q_B u v * Q_B (2 * u + v) v * Q_B v (2 * u + v) * TB * P_B6 (2 * u) v
-                + 28 * (2500 * u * (2 * u + v) ^ 3 + TB ^ 2) * u ^ 2 * (2 * u + v) ^ 27 * Q_B u v * Q_B (2 * u) v *
-                  (Q_B v (2 * u + v) * P_B6 (2 * u + v) v + Q_B (2 * u + v) v * P_B6 v (2 * u + v)))) =
-      594433342228806588432384000 * v ^ 95 + 3873436813814963814531072000 * u * v ^ 94 +
-      329651988164031744714240000 * u ^ 2 * v ^ 93 +
-      4098095510953478715949049856000 * u ^ 3 * v ^ 92 +
-      804780816356841132393725760000 * u ^ 4 * v ^ 91 +
-      30782803724309377029517642880000 * u ^ 5 * v ^ 90 +
-      10775161992469081756616299994112000 * u ^ 6 * v ^ 89 +
-      15036375459776377203564359337728000 * u ^ 7 * v ^ 88 +
-      259774539792967614824140932638912000 * u ^ 8 * v ^ 87 +
-      21865483280676184663960261668227968000 * u ^ 9 * v ^ 86 +
-      206362382304856824892805358225756032000 * u ^ 10 * v ^ 85 +
-      737919100782490896309079060223277824000 * u ^ 11 * v ^ 84 +
-      8683780133933376052441860653049744704000 * u ^ 12 * v ^ 83 +
-      154890648977148332997089745517989551232000 * u ^ 13 * v ^ 82 +
-      1350377203863663990782388166335112953600000 * u ^ 14 * v ^ 81 +
-      7338489123369441145553460932672553245440000 * u ^ 15 * v ^ 80 +
-      42829584270842626745362444715830078974656000 * u ^ 16 * v ^ 79 +
-      380069583888459582247783726949642453515136000 * u ^ 17 * v ^ 78 +
-      3201685468877511276734601765841486735185024000 * u ^ 18 * v ^ 77 +
-      20468171250217100375915202744713353249859328000 * u ^ 19 * v ^ 76 +
-      103067708754700673148170856695850449612793280000 * u ^ 20 * v ^ 75 +
-      459508662544317659854802907383186343723021696000 * u ^ 21 * v ^ 74 +
-      2068879137419131905715203325813589751388220928000 * u ^ 22 * v ^ 73 +
-      9763754612502301510425760160833697691341530368000 * u ^ 23 * v ^ 72 +
-      44964504598583054333917719964921612772017982528000 * u ^ 24 * v ^ 71 +
-      188657732668748609511623261411433579813133848192000 * u ^ 25 * v ^ 70 +
-      708879119459537416604136411034715988506152097920000 * u ^ 26 * v ^ 69 +
-      2431934509180192065379613290710029107172601467136000 * u ^ 27 * v ^ 68 +
-      7876412919896949253831484153405933126713884165056000 * u ^ 28 * v ^ 67 +
-      24741291316514686507926708590153718260416814466432000 * u ^ 29 * v ^ 66 +
-      75899017447771515930537037926964672810350356051712000 * u ^ 30 * v ^ 65 +
-      224983787556306615784855709702253966164605006240000000 * u ^ 31 * v ^ 64 +
-      634797343790007914879383833255513575653925843435584000 * u ^ 32 * v ^ 63 +
-      1688043211419095121245061142716743349165648150620800000 * u ^ 33 * v ^ 62 +
-      4217322929135165240275203424224765359724021326368128000 * u ^ 34 * v ^ 61 +
-      9912973789234812659905859230390099399678178130470144000 * u ^ 35 * v ^ 60 +
-      22001186650376250687280882828766108534785751910869504000 * u ^ 36 * v ^ 59 +
-      46321689316783141371515209797797290842165049494690816000 * u ^ 37 * v ^ 58 +
-      93018322799037357740670406905732512336752459462873088000 * u ^ 38 * v ^ 57 +
-      179172875435024540259287434694478002627859310873927680000 * u ^ 39 * v ^ 56 +
-      332601032244742334573820288102465933852193036075728896000 * u ^ 40 * v ^ 55 +
-      596109562260649268965763960269410548553061964146442240000 * u ^ 41 * v ^ 54 +
-      1029488635441524614605266716826539247158358890064969728000 * u ^ 42 * v ^ 53 +
-      1704595644500727928983850660998202456543548922240958464000 * u ^ 43 * v ^ 52 +
-      2690012141797604935958981893388392455112588213231157248000 * u ^ 44 * v ^ 51 +
-      4027766061558678694803927662753652734323805399354441728000 * u ^ 45 * v ^ 50 +
-      5711992065284912057054591438022791115531683439932604416000 * u ^ 46 * v ^ 49 +
-      7679949824739924046835312803115938849170392715719868416000 * u ^ 47 * v ^ 48 +
-      9815874906639865534618726651194366562378859883058429952000 * u ^ 48 * v ^ 47 +
-      11957397206780432978635005205864996068341084829207494656000 * u ^ 49 * v ^ 46 +
-      13898488627559411902115981431760942066765370658668937216000 * u ^ 50 * v ^ 45 +
-      15401925688091239245900149931774827525359347917545013248000 * u ^ 51 * v ^ 44 +
-      16243305180829955160211347157054191728381664720223993856000 * u ^ 52 * v ^ 43 +
-      16284983829975847455282342614273425577824207960505581568000 * u ^ 53 * v ^ 42 +
-      15537813866349046778821399959750243554571189201680728064000 * u ^ 54 * v ^ 41 +
-      14159028923240467389387181057529495748125982031429500928000 * u ^ 55 * v ^ 40 +
-      12379519625005719853475098917656879011816974371692478464000 * u ^ 56 * v ^ 39 +
-      10413582040270957302527457574982962051592640439766745088000 * u ^ 57 * v ^ 38 +
-      8415101445976323591601530341595233996860924473884278784000 * u ^ 58 * v ^ 37 +
-      6493632068731454023377475913477453018781251923240550400000 * u ^ 59 * v ^ 36 +
-      4747896261307773727263061017393035151818144377487753216000 * u ^ 60 * v ^ 35 +
-      3270680054956758089848584879589286528771940012718555136000 * u ^ 61 * v ^ 34 +
-      2122286990186908661530611313939005730981160296569110528000 * u ^ 62 * v ^ 33 +
-      1305644531505320535564613371681637626052282452082163712000 * u ^ 63 * v ^ 32 +
-      770087001257899420547392971985735604813578966545727488000 * u ^ 64 * v ^ 31 +
-      439746011604180067880389744269610036480098489430179840000 * u ^ 65 * v ^ 30 +
-      243448506567097838521349456410150781837232842175676416000 * u ^ 66 * v ^ 29 +
-      129461442025020063736672106548106860738086826078633984000 * u ^ 67 * v ^ 28 +
-      65165368700788338132777840451301553884160749996081152000 * u ^ 68 * v ^ 27 +
-      30675301172559137194848216400091224796086207449661440000 * u ^ 69 * v ^ 26 +
-      13451000523117407237548873150506120909435878749765632000 * u ^ 70 * v ^ 25 +
-      5522958489499683117660891279831156718534780369502208000 * u ^ 71 * v ^ 24 +
-      2145551299258028924126356293470734841239438528348160000 * u ^ 72 * v ^ 23 +
-      794596397246444266350457197125587722026689811709952000 * u ^ 73 * v ^ 22 +
-      279872010534704788280484828830982506454412091719680000 * u ^ 74 * v ^ 21 +
-      92606507569772138821951546526208193019275248664576000 * u ^ 75 * v ^ 20 +
-      28368858212572804723720176608187049324564302528512000 * u ^ 76 * v ^ 19 +
-      7979378821067892029528428408109223327501834518528000 * u ^ 77 * v ^ 18 +
-      2065613249777556532967337933507877369153962639360000 * u ^ 78 * v ^ 17 +
-      497253055348560934397421756194251797520030105600000 * u ^ 79 * v ^ 16 +
-      112241104202539644743180031526878991473577033728000 * u ^ 80 * v ^ 15 +
-      23625032685069480487673166149788472800385695744000 * u ^ 81 * v ^ 14 +
-      4542160724156321368365353090203702743451828224000 * u ^ 82 * v ^ 13 +
-      780110892117615546816046877351256116978253824000 * u ^ 83 * v ^ 12 +
-      119143784378715075370837873991270866482102272000 * u ^ 84 * v ^ 11 +
-      16539098854940417857498449238983419816312832000 * u ^ 85 * v ^ 10 +
-      2132446929983092093552987312420546714533888000 * u ^ 86 * v ^ 9 +
-      247160818055449958808345291503079411154944000 * u ^ 87 * v ^ 8 +
-      23716672623505149653359651804036179427328000 * u ^ 88 * v ^ 7 +
-      1802591122593710812819033411026960777216000 * u ^ 89 * v ^ 6 +
-      116906024174193234526417014912561709056000 * u ^ 90 * v ^ 5 +
-      6850659775262187173734704537634078720000 * u ^ 91 * v ^ 4 +
-      294847660454262061276088159461965824000 * u ^ 92 * v ^ 3 +
-      8382074606694355167062526923898880000 * u ^ 93 * v ^ 2 +
-      179599354580746695835037259005952000 * u ^ 94 * v +
-      816265099535052098060358254592000 * u ^ 95 := by
-    dsimp only [TB]; unfold P_B6 Q_B; ring
-  rw [hid]; positivity
+  refine mul_nonneg (by positivity) ?_
+  have h := HPoly.le_of_piecesF HPoly.cB6A HPoly.cB6B 103 844 HPoly.bpB0 1 HPoly.cB6_cert (by decide) u v hu hv
+  have h2 : 0 ≤ HPoly.fEvR HPoly.cB6A u v - HPoly.fEvR HPoly.cB6B u v := by linarith
+  rw [HPoly.cB6_ident] at h2
+  exact h2
 
-theorem psiB6_11_le : psiB6 1 1 ≤ 53909031719970117 / 30870077440000000 := by
+theorem psiB6_11_le : psiB6 1 1 ≤ 10144655067 / 5000000000 := by
   unfold psiB6 P_B6 Q_B; norm_num
 
 def P_B7 (u v : ℝ) : ℝ :=
@@ -3061,21 +2254,6 @@ def rhoB7 : ℝ := 13797 / 100000
 theorem psiB7_pos {u v : ℝ} (hu : 0 < u) (hv : 0 < v) : 0 < psiB7 u v := by
   unfold psiB7 P_B7 Q_B; positivity
 
-theorem psiB7_lower {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
-    1 / (u ^ 3 * v ^ 3 * (u + v)) ≤ psiB7 u v := by
-  unfold psiB7
-  have hQ : 0 < Q_B u v := by unfold Q_B; positivity
-  have hden : 0 < 10000 * u ^ 3 * v ^ 3 * (u + v) ^ 7 * Q_B u v := by positivity
-  rw [div_le_div_iff₀ (by positivity) hden]
-  have hid : P_B7 u v * (u ^ 3 * v ^ 3 * (u + v)) - 1 * (10000 * u ^ 3 * v ^ 3 * (u + v) ^ 7 * Q_B u v) =
-      (u ^ 3 * v ^ 3 * (u + v)) * (
-      10 * v ^ 8 + 110608 * u * v ^ 7 + 1249064 * u ^ 2 * v ^ 6 + 4789192 * u ^ 3 * v ^ 5 +
-      9342870 * u ^ 4 * v ^ 4 + 9384272 * u ^ 5 * v ^ 3 + 5055580 * u ^ 6 * v ^ 2 +
-      1211992 * u ^ 7 * v + 76585 * u ^ 8) := by
-    unfold P_B7 Q_B; ring
-  have hnn : 0 ≤ P_B7 u v * (u ^ 3 * v ^ 3 * (u + v)) - 1 * (10000 * u ^ 3 * v ^ 3 * (u + v) ^ 7 * Q_B u v) := by
-    rw [hid]; positivity
-  linarith
 
 theorem psiB7_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     psiB7 (2 * u) v + psiB7 (2 * u + v) v + psiB7 v (2 * u + v) ≤ rhoB7 * psiB7 u v := by
@@ -3149,21 +2327,6 @@ def rhoB9 : ℝ := 1351 / 20000
 theorem psiB9_pos {u v : ℝ} (hu : 0 < u) (hv : 0 < v) : 0 < psiB9 u v := by
   unfold psiB9 P_B9 Q_B; positivity
 
-theorem psiB9_lower {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
-    1 / (u ^ 4 * v ^ 4 * (u + v)) ≤ psiB9 u v := by
-  unfold psiB9
-  have hQ : 0 < Q_B u v := by unfold Q_B; positivity
-  have hden : 0 < 10000 * u ^ 4 * v ^ 4 * (u + v) ^ 7 * Q_B u v := by positivity
-  rw [div_le_div_iff₀ (by positivity) hden]
-  have hid : P_B9 u v * (u ^ 4 * v ^ 4 * (u + v)) - 1 * (10000 * u ^ 4 * v ^ 4 * (u + v) ^ 7 * Q_B u v) =
-      (u ^ 4 * v ^ 4 * (u + v)) * (
-      10 * v ^ 8 + 84224 * u * v ^ 7 + 982840 * u ^ 2 * v ^ 6 + 3859872 * u ^ 3 * v ^ 5 +
-      8237150 * u ^ 4 * v ^ 4 + 9331352 * u ^ 5 * v ^ 3 + 5686448 * u ^ 6 * v ^ 2 +
-      1546472 * u ^ 7 * v + 104257 * u ^ 8) := by
-    unfold P_B9 Q_B; ring
-  have hnn : 0 ≤ P_B9 u v * (u ^ 4 * v ^ 4 * (u + v)) - 1 * (10000 * u ^ 4 * v ^ 4 * (u + v) ^ 7 * Q_B u v) := by
-    rw [hid]; positivity
-  linarith
 
 theorem psiB9_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     psiB9 (2 * u) v + psiB9 (2 * u + v) v + psiB9 v (2 * u + v) ≤ rhoB9 * psiB9 u v := by
@@ -3276,95 +2439,17 @@ theorem inv_prod_le_odd_aux {C D M Mh Phi : ℝ} (k : Nat)
   have h1 : 1 / (C * D) ≤ (Mh / 2) * ((C + D) / (C ^ k * D ^ k)) := le_of_sq_le_sq hsq_le (by positivity)
   exact h1.trans (mul_le_mul_of_nonneg_left hfl (by positivity))
 
-theorem coupling_lower_4 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu : 0 < u) (hv : 0 < v) :
-    (14101 / 1000 : ℝ) ≤ phiF4 C D * ((u * v) * psiB6 u v) * (C * u + D * v) ^ 4 := by
-  have hf := phiF4_lower hC hD
-  have hb : 1 / (u * v * Real.sqrt (u * v) * (u + v)) ≤ (u * v) * psiB6 u v := by
-    have h1 := mul_le_mul_of_nonneg_left (psiB6_lower hu hv) (by positivity : (0 : ℝ) ≤ u * v)
-    refine le_trans (le_of_eq ?_) h1
-    have hs : Real.sqrt (u * v) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-    field_simp [hu.ne', hv.ne', hs, (show (0 : ℝ) < u + v by positivity).ne']
-  have hfb := mul_le_mul hf hb (by positivity) (phiF4_pos hC hD).le
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hfb (by positivity : 0 ≤ (C * u + D * v) ^ 4))
-  have hpoly8 (X Y : ℝ) (hX : 0 < X) (hY : 0 < Y) : 16777216 * X ^ 3 * Y ^ 5 ≤ 84375 * (X + Y) ^ 8 := by
-    have h : 84375 * (X + Y) ^ 8 - 16777216 * X ^ 3 * Y ^ 5 =
-        (5 * X - 3 * Y) ^ 2 * (
-          9375 * Y ^ 6 + 106250 * X * Y ^ 5 + 590625 * X ^ 2 * Y ^ 4 + 334476 * X ^ 3 * Y ^ 3 +
-          130545 * X ^ 4 * Y ^ 2 + 31050 * X ^ 5 * Y + 3375 * X ^ 6) := by ring
-    have hnn : 0 ≤ 84375 * (X + Y) ^ 8 - 16777216 * X ^ 3 * Y ^ 5 := by rw [h]; positivity
-    linarith
-  have hpoly4 (X Y : ℝ) (hX : 0 < X) (hY : 0 < Y) :
-      (14101 / 1000 : ℝ) * X * Y ^ 2 * Real.sqrt (X * Y) ≤ (X + Y) ^ 4 := by
-    have hsq : ((14101 / 1000 : ℝ) * X * Y ^ 2 * Real.sqrt (X * Y)) ^ 2 ≤ ((X + Y) ^ 4) ^ 2 := by
-      rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← pow_mul]
-      have h8 := hpoly8 X Y hX hY
-      have hc : (14101 / 1000 : ℝ) ^ 2 * 84375 ≤ 16777216 := by norm_num
-      have hxy : 0 ≤ X ^ 3 * Y ^ 5 := by positivity
-      have h1 : (14101 / 1000 : ℝ) ^ 2 * (84375 * (X ^ 3 * Y ^ 5)) ≤ 16777216 * X ^ 3 * Y ^ 5 := by nlinarith
-      have hl : (14101 / 1000 : ℝ) ^ 2 * X ^ 2 * (Y ^ 2) ^ 2 * (X * Y) = (14101 / 1000 : ℝ) ^ 2 * (X ^ 3 * Y ^ 5) := by ring
-      nlinarith
-    exact le_of_sq_le_sq hsq (by positivity)
-  have h1 := mul_le_mul_of_nonneg_left (hpoly4 (C * u) (D * v) (by positivity) (by positivity)) hC.le
-  have h2 := mul_le_mul_of_nonneg_left (hpoly4 (D * v) (C * u) (by positivity) (by positivity)) hD.le
-  have hsqrt_eq : Real.sqrt (C * u * (D * v)) = Real.sqrt (C * D) * Real.sqrt (u * v) := by
-    rw [show C * u * (D * v) = (C * D) * (u * v) by ring, Real.sqrt_mul (by positivity)]
-  have hsqrt_eq2 : Real.sqrt (D * v * (C * u)) = Real.sqrt (C * D) * Real.sqrt (u * v) := by
-    rw [mul_comm (D * v) (C * u), hsqrt_eq]
-  rw [hsqrt_eq] at h1; rw [hsqrt_eq2] at h2
-  have hcomb : (14101 / 1000 : ℝ) * (C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (u * v * Real.sqrt (u * v) * (u + v))) ≤
-      (C + D) * (C * u + D * v) ^ 4 := by
-    have hsum : C * ((14101 / 1000 : ℝ) * (C * u) * (D * v) ^ 2 * (Real.sqrt (C * D) * Real.sqrt (u * v))) +
-        D * ((14101 / 1000 : ℝ) * (D * v) * (C * u) ^ 2 * (Real.sqrt (C * D) * Real.sqrt (u * v))) =
-        (14101 / 1000 : ℝ) * (C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (u * v * Real.sqrt (u * v) * (u + v))) := by ring
-    have hrhs : C * (C * u + D * v) ^ 4 + D * (D * v + C * u) ^ 4 = (C + D) * (C * u + D * v) ^ 4 := by ring
-    linarith
-  have hden : 0 < C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (u * v * Real.sqrt (u * v) * (u + v)) := by positivity
-  have hlhs : (C + D) / (C ^ 2 * D ^ 2 * Real.sqrt (C * D)) * (1 / (u * v * Real.sqrt (u * v) * (u + v))) * (C * u + D * v) ^ 4 =
-      (C + D) * (C * u + D * v) ^ 4 / (C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (u * v * Real.sqrt (u * v) * (u + v))) := by
-    field_simp [hC.ne', hD.ne', hu.ne', hv.ne', (Real.sqrt_pos.mpr (by positivity : 0 < C * D)).ne',
-      (Real.sqrt_pos.mpr (by positivity : 0 < u * v)).ne', (show (0 : ℝ) < u + v by positivity).ne']
-  rw [hlhs, le_div_iff₀ hden]; exact hcomb
-
 theorem phiF4_lower2 {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     (27 * C + 10 * D) / (10 * (C ^ 2 * D ^ 2 * Real.sqrt (C * D))) ≤ phiF4 C D := by
   unfold phiF4
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
   have hs : 0 < Real.sqrt (C * D) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 45 * Q_F C D := by positivity
+  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ 41 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hpol : 0 ≤ P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 45 * Q_F C D := by
-    have hid : (C + D) ^ 5 * (P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 45 * Q_F C D) =
-      20 * D ^ 53 + 646591201 * C * D ^ 52 +
-      10843904267 * C ^ 2 * D ^ 51 + 550428398919 * C ^ 3 * D ^ 50 +
-      3378678747420 * C ^ 4 * D ^ 49 + 86611885528665 * C ^ 5 * D ^ 48 +
-      606534259831261 * C ^ 6 * D ^ 47 + 3324964649856650 * C ^ 7 * D ^ 46 +
-      38806434430414532 * C ^ 8 * D ^ 45 + 148119621051873532 * C ^ 9 * D ^ 44 +
-      579732307389875758 * C ^ 10 * D ^ 43 + 3896936373724222873 * C ^ 11 * D ^ 42 +
-      12845346781686403310 * C ^ 12 * D ^ 41 + 28924096953504433648 * C ^ 13 * D ^ 40 +
-      125152956285578677464 * C ^ 14 * D ^ 39 + 406420213583310191680 * C ^ 15 * D ^ 38 +
-      678843751432241038976 * C ^ 16 * D ^ 37 + 1486133203277287074240 * C ^ 17 * D ^ 36 +
-      4594097060132177766400 * C ^ 18 * D ^ 35 + 8080462213830472389760 * C ^ 19 * D ^ 34 +
-      9783240172438174963584 * C ^ 20 * D ^ 33 + 18855306993994942313152 * C ^ 21 * D ^ 32 +
-      37307354785616035401728 * C ^ 22 * D ^ 31 + 44385106461973000985600 * C ^ 23 * D ^ 30 +
-      41437864050085632753152 * C ^ 24 * D ^ 29 + 59799666095691729591552 * C ^ 25 * D ^ 28 +
-      84894447138137053548544 * C ^ 26 * D ^ 27 + 73219348941991844487680 * C ^ 27 * D ^ 26 +
-      49399802911037823457792 * C ^ 28 * D ^ 25 + 54029569465761553683712 * C ^ 29 * D ^ 24 +
-      57240452542605300428800 * C ^ 30 * D ^ 23 + 35203244960932225768448 * C ^ 31 * D ^ 22 +
-      16898666254685536596608 * C ^ 32 * D ^ 21 + 14186999981896518486208 * C ^ 33 * D ^ 20 +
-      11058810100837535752192 * C ^ 34 * D ^ 19 + 4667560548885251947648 * C ^ 35 * D ^ 18 +
-      1501200045898617924480 * C ^ 36 * D ^ 17 + 1046945972620485710784 * C ^ 37 * D ^ 16 +
-      582250215509609132736 * C ^ 38 * D ^ 15 + 129819066202172992856 * C ^ 39 * D ^ 14 +
-      31316967470227276472 * C ^ 40 * D ^ 13 + 22491135999409476479 * C ^ 41 * D ^ 12 +
-      5322082468745175685 * C ^ 42 * D ^ 11 + 431747994565089057 * C ^ 43 * D ^ 10 +
-      257050576774043207 * C ^ 44 * D ^ 9 + 64515547538825035 * C ^ 45 * D ^ 8 +
-      2271123444893486 * C ^ 46 * D ^ 7 + 928690545084071 * C ^ 47 * D ^ 6 +
-      161350085477191 * C ^ 48 * D ^ 5 + 241075253235 * C ^ 49 * D ^ 4 +
-      1059588150551 * C ^ 50 * D ^ 3 + 8649490094 * C ^ 51 * D ^ 2 +
-      998635712 * C ^ 52 * D + 524549 * C ^ 53 := by
-      unfold P_F4 Q_F; ring
-    have h3 : 0 ≤ (C + D) ^ 5 * (P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 45 * Q_F C D) := by
-      rw [hid]; positivity
-    exact (mul_nonneg_iff_of_pos_left (by positivity)).mp h3
+  have hpol : 0 ≤ P_F4 C D - 1000000 * (27 * C + 10 * D) * (C + D) ^ 41 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.l2F4A HPoly.l2F4B 44 318 HPoly.bpF0 1 HPoly.l2F4_cert (by decide) C D hC hD
+    have hid := HPoly.l2F4_ident C D
+    linarith
   have hm : 0 ≤ C ^ 2 * D ^ 2 * Real.sqrt (C * D) := by positivity
   nlinarith [mul_nonneg hpol hm]
 
@@ -3373,30 +2458,12 @@ theorem psiB6_lower2 {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   unfold psiB6
   have hQ : 0 < Q_B u v := by unfold Q_B; positivity
   have hs : 0 < Real.sqrt (u * v) := Real.sqrt_pos.mpr (by positivity)
-  have hden : 0 < 10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 31 * Q_B u v := by positivity
+  have hden : 0 < 10000000 * u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 47 * Q_B u v := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hpol : 0 ≤ P_B6 u v - 10000000 * (4 * u + v) * (u + v) ^ 29 * Q_B u v := by
-    have hid : (u + v) * (P_B6 u v - 10000000 * (4 * u + v) * (u + v) ^ 29 * Q_B u v) =
-      2 * v ^ 33 + 229662954 * u * v ^ 32 + 4355024219 * u ^ 2 * v ^ 31 +
-      93624476310 * u ^ 3 * v ^ 30 + 590980137437 * u ^ 4 * v ^ 29 +
-      7127033940618 * u ^ 5 * v ^ 28 + 18539495942926 * u ^ 6 * v ^ 27 +
-      203182263192128 * u ^ 7 * v ^ 26 + 180555300018866 * u ^ 8 * v ^ 25 +
-      2674626168321504 * u ^ 9 * v ^ 24 + 669832493348404 * u ^ 10 * v ^ 23 +
-      16487864454327460 * u ^ 11 * v ^ 22 + 4846547388578376 * u ^ 12 * v ^ 21 +
-      45971860261347048 * u ^ 13 * v ^ 20 + 32296969106666596 * u ^ 14 * v ^ 19 +
-      61638288002815652 * u ^ 15 * v ^ 18 + 77119154183099216 * u ^ 16 * v ^ 17 +
-      54259348714280272 * u ^ 17 * v ^ 16 + 76811785429505728 * u ^ 18 * v ^ 15 +
-      39601215717546480 * u ^ 19 * v ^ 14 + 39203037600322120 * u ^ 20 * v ^ 13 +
-      18729121736147096 * u ^ 21 * v ^ 12 + 11741788776985620 * u ^ 22 * v ^ 11 +
-      4859906000118177 * u ^ 23 * v ^ 10 + 2053323958109007 * u ^ 24 * v ^ 9 +
-      664703503799223 * u ^ 25 * v ^ 8 + 192292042812578 * u ^ 26 * v ^ 7 +
-      44385009628474 * u ^ 27 * v ^ 6 + 8404152772405 * u ^ 28 * v ^ 5 +
-      1226341047865 * u ^ 29 * v ^ 4 + 133047987302 * u ^ 30 * v ^ 3 +
-      9653751269 * u ^ 31 * v ^ 2 + 408211070 * u ^ 32 * v + 5119342 * u ^ 33 := by
-      unfold P_B6 Q_B; ring
-    have h3 : 0 ≤ (u + v) * (P_B6 u v - 10000000 * (4 * u + v) * (u + v) ^ 29 * Q_B u v) := by
-      rw [hid]; positivity
-    exact (mul_nonneg_iff_of_pos_left (by positivity)).mp h3
+  have hpol : 0 ≤ P_B6 u v - 10000000 * (4 * u + v) * (u + v) ^ 45 * Q_B u v := by
+    have h := HPoly.le_of_piecesF HPoly.lB6A HPoly.lB6B 48 346 HPoly.bpB0 1 HPoly.lB6_cert (by decide) u v hu hv
+    have hid := HPoly.lB6_ident u v
+    linarith
   have hm : 0 ≤ u ^ 2 * v ^ 2 * Real.sqrt (u * v) * (u + v) ^ 2 := by positivity
   nlinarith [mul_nonneg hpol hm]
 
@@ -3466,62 +2533,7 @@ theorem coupling_lower_4b {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu : 0 < u)
   rw [hSdef]
   nlinarith
 
-theorem coupling_lower_5 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu : 0 < u) (hv : 0 < v) :
-    (3125 / 108 : ℝ) ≤ phiF5 C D * ((u * v) * psiB7 u v) * (C * u + D * v) ^ 5 := by
-  have hf := phiF5_lower hC hD
-  have hb : 1 / (u ^ 2 * v ^ 2 * (u + v)) ≤ (u * v) * psiB7 u v := by
-    have h1 := mul_le_mul_of_nonneg_left (psiB7_lower hu hv) (by positivity : (0 : ℝ) ≤ u * v)
-    refine le_trans (le_of_eq ?_) h1
-    field_simp [hu.ne', hv.ne', (show (0 : ℝ) < u + v by positivity).ne']
-  have hfb := mul_le_mul hf hb (by positivity) (phiF5_pos hC hD).le
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hfb (by positivity : 0 ≤ (C * u + D * v) ^ 5))
-  have hpoly (X Y : ℝ) (hX : 0 < X) (hY : 0 < Y) : 3125 * X ^ 2 * Y ^ 3 ≤ 108 * (X + Y) ^ 5 := by
-    have h : 108 * (X + Y) ^ 5 - 3125 * X ^ 2 * Y ^ 3 =
-        (3 * X - 2 * Y) ^ 2 * (27 * Y ^ 3 + 216 * X * Y ^ 2 + 76 * X ^ 2 * Y + 12 * X ^ 3) := by ring
-    have hnn : 0 ≤ 108 * (X + Y) ^ 5 - 3125 * X ^ 2 * Y ^ 3 := by rw [h]; positivity
-    linarith
-  have h1 := mul_le_mul_of_nonneg_left (hpoly (C * u) (D * v) (by positivity) (by positivity)) hC.le
-  have h2 := mul_le_mul_of_nonneg_left (hpoly (D * v) (C * u) (by positivity) (by positivity)) hD.le
-  have hcomb : 3125 * (C ^ 3 * D ^ 3 * (u ^ 2 * v ^ 2 * (u + v))) ≤ 108 * (C + D) * (C * u + D * v) ^ 5 := by
-    have hsum : C * (3125 * (C * u) ^ 2 * (D * v) ^ 3) + D * (3125 * (D * v) ^ 2 * (C * u) ^ 3) =
-        3125 * (C ^ 3 * D ^ 3 * (u ^ 2 * v ^ 2 * (u + v))) := by ring
-    have hrhs : C * (108 * (C * u + D * v) ^ 5) + D * (108 * (D * v + C * u) ^ 5) =
-        108 * (C + D) * (C * u + D * v) ^ 5 := by ring
-    linarith
-  have hden : 0 < C ^ 3 * D ^ 3 * (u ^ 2 * v ^ 2 * (u + v)) := by positivity
-  have hlhs : (C + D) / (C ^ 3 * D ^ 3) * (1 / (u ^ 2 * v ^ 2 * (u + v))) * (C * u + D * v) ^ 5 =
-      (C + D) * (C * u + D * v) ^ 5 / (C ^ 3 * D ^ 3 * (u ^ 2 * v ^ 2 * (u + v))) := by
-    field_simp [hC.ne', hD.ne', hu.ne', hv.ne', (show (0 : ℝ) < u + v by positivity).ne']
-  rw [hlhs, div_le_div_iff₀ (by norm_num) hden]; linarith
 
-theorem coupling_lower_7 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu : 0 < u) (hv : 0 < v) :
-    (823543 / 6912 : ℝ) ≤ phiF7 C D * ((u * v) * psiB9 u v) * (C * u + D * v) ^ 7 := by
-  have hf := phiF7_lower hC hD
-  have hb : 1 / (u ^ 3 * v ^ 3 * (u + v)) ≤ (u * v) * psiB9 u v := by
-    have h1 := mul_le_mul_of_nonneg_left (psiB9_lower hu hv) (by positivity : (0 : ℝ) ≤ u * v)
-    refine le_trans (le_of_eq ?_) h1
-    field_simp [hu.ne', hv.ne', (show (0 : ℝ) < u + v by positivity).ne']
-  have hfb := mul_le_mul hf hb (by positivity) (phiF7_pos hC hD).le
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hfb (by positivity : 0 ≤ (C * u + D * v) ^ 7))
-  have hpoly (X Y : ℝ) (hX : 0 < X) (hY : 0 < Y) : 823543 * X ^ 3 * Y ^ 4 ≤ 6912 * (X + Y) ^ 7 := by
-    have h : 6912 * (X + Y) ^ 7 - 823543 * X ^ 3 * Y ^ 4 =
-        (4 * X - 3 * Y) ^ 2 * (768 * Y ^ 5 + 7424 * X * Y ^ 4 + 34560 * X ^ 2 * Y ^ 3 + 14337 * X ^ 3 * Y ^ 2 + 3672 * X ^ 4 * Y +
-432 * X ^ 5) := by ring
-    have hnn : 0 ≤ 6912 * (X + Y) ^ 7 - 823543 * X ^ 3 * Y ^ 4 := by rw [h]; positivity
-    linarith
-  have h1 := mul_le_mul_of_nonneg_left (hpoly (C * u) (D * v) (by positivity) (by positivity)) hC.le
-  have h2 := mul_le_mul_of_nonneg_left (hpoly (D * v) (C * u) (by positivity) (by positivity)) hD.le
-  have hcomb : 823543 * (C ^ 4 * D ^ 4 * (u ^ 3 * v ^ 3 * (u + v))) ≤ 6912 * (C + D) * (C * u + D * v) ^ 7 := by
-    have hsum : C * (823543 * (C * u) ^ 3 * (D * v) ^ 4) + D * (823543 * (D * v) ^ 3 * (C * u) ^ 4) =
-        823543 * (C ^ 4 * D ^ 4 * (u ^ 3 * v ^ 3 * (u + v))) := by ring
-    have hrhs : C * (6912 * (C * u + D * v) ^ 7) + D * (6912 * (D * v + C * u) ^ 7) =
-        6912 * (C + D) * (C * u + D * v) ^ 7 := by ring
-    linarith
-  have hden : 0 < C ^ 4 * D ^ 4 * (u ^ 3 * v ^ 3 * (u + v)) := by positivity
-  have hlhs : (C + D) / (C ^ 4 * D ^ 4) * (1 / (u ^ 3 * v ^ 3 * (u + v))) * (C * u + D * v) ^ 7 =
-      (C + D) * (C * u + D * v) ^ 7 / (C ^ 4 * D ^ 4 * (u ^ 3 * v ^ 3 * (u + v))) := by
-    field_simp [hC.ne', hD.ne', hu.ne', hv.ne', (show (0 : ℝ) < u + v by positivity).ne']
-  rw [hlhs, div_le_div_iff₀ (by norm_num) hden]; linarith
 
 theorem phiF5_lower2 {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     (34 * C + 10 * D) / (10 * (C ^ 3 * D ^ 3)) ≤ phiF5 C D := by
@@ -5989,32 +5001,9 @@ theorem badDrop_alive (i d : Nat) (hd : d ≤ 255) {x : Nat} (hx : x ∈ BadDrop
 
 theorem phiF3_E_half {C D : ℝ} (hC : 0 < C) (hD : 0 < D) : phiF3 (2 * C) D ≤ (1 / 2) * phiF3 C D := by
   have key : 0 ≤ 2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D := by
-    have hid : 2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D =
-      10000002 * D ^ 47 + 930000186 * C * D ^ 46 + 50268736332 * C ^ 2 * D ^ 45 +
-      1693676550534 * C ^ 3 * D ^ 44 + 34472574872554 * C ^ 4 * D ^ 43 + 546416526669888 * C ^ 5 * D ^ 42 +
-      6970424082731736 * C ^ 6 * D ^ 41 + 70448854246181562 * C ^ 7 * D ^ 40 +
-      595752116881198702 * C ^ 8 * D ^ 39 + 4297337059968153294 * C ^ 9 * D ^ 38 +
-      26645587430959778106 * C ^ 10 * D ^ 37 + 143656565282391934116 * C ^ 11 * D ^ 36 +
-      680766666587146410662 * C ^ 12 * D ^ 35 + 2858145884816175170340 * C ^ 13 * D ^ 34 +
-      10692225168776206859000 * C ^ 14 * D ^ 33 + 35797516772833605114294 * C ^ 15 * D ^ 32 +
-      107678349713774211156966 * C ^ 16 * D ^ 31 + 292136050731735000684462 * C ^ 17 * D ^ 30 +
-      717415758100513712232852 * C ^ 18 * D ^ 29 + 1598783134204872231655908 * C ^ 19 * D ^ 28 +
-      3237721967214312211368610 * C ^ 20 * D ^ 27 + 5963275002989640645739770 * C ^ 21 * D ^ 26 +
-      9999354689424111494343486 * C ^ 22 * D ^ 25 + 15285512697963019043447580 * C ^ 23 * D ^ 24 +
-      21324257280436787400770160 * C ^ 24 * D ^ 23 + 27152531367771195061638468 * C ^ 25 * D ^ 22 +
-      31526748965858828189937408 * C ^ 26 * D ^ 21 + 33331327751597866036084512 * C ^ 27 * D ^ 20 +
-      32051100708023119792165536 * C ^ 28 * D ^ 19 + 28018384192520819168566464 * C ^ 29 * D ^ 18 +
-      22254295714105859949583104 * C ^ 30 * D ^ 17 + 16025911163592445925008128 * C ^ 31 * D ^ 16 +
-      10414475267900528545083904 * C ^ 32 * D ^ 15 + 6072212400039845542652928 * C ^ 33 * D ^ 14 +
-      3166006250470042557571072 * C ^ 34 * D ^ 13 + 1476676158904296633741312 * C ^ 35 * D ^ 12 +
-      614180266466360424022016 * C ^ 36 * D ^ 11 + 223935729166925372325888 * C ^ 37 * D ^ 10 +
-      69996588383793417388032 * C ^ 38 * D ^ 9 + 18863506910814371315712 * C ^ 39 * D ^ 8 +
-      4490274920440933384192 * C ^ 40 * D ^ 7 + 881214261370811056128 * C ^ 41 * D ^ 6 +
-      126394197865879044096 * C ^ 42 * D ^ 5 + 16236275237910478848 * C ^ 43 * D ^ 4 +
-      1675850437992906752 * C ^ 44 * D ^ 3 + 68424956148449280 * C ^ 45 * D ^ 2 +
-      4331806111301632 * C ^ 46 * D := by
-      unfold P_F3 Q_F; ring
-    rw [hid]; positivity
+    have h := HPoly.le_of_piecesF HPoly.eF3A HPoly.eF3B 47 361 HPoly.bpF30 1 HPoly.eF3_cert (by decide) C D hC hD
+    have hid := HPoly.eF3_ident C D
+    linarith
   have hQ1 : 0 < Q_F C D := by unfold Q_F; positivity
   have hQ2 : 0 < Q_F (2 * C) D := by unfold Q_F; positivity
   unfold phiF3
@@ -7488,7 +6477,6 @@ def DyadicHi.norm (m : Nat) (e : Int) : DyadicHi :=
     let p := 2 ^ s
     ⟨(m + p - 1) / p, e + (s : Int)⟩
 
-def DyadicHi.ofNat (n : Nat) : DyadicHi := DyadicHi.norm n 0
 
 def DyadicHi.shift (x : DyadicHi) (k : Int) : DyadicHi :=
   if x.m = 0 then ⟨0, 0⟩ else ⟨x.m, x.e + k⟩
@@ -7530,15 +6518,6 @@ def DyadicHi.leRat (x : DyadicHi) (num den : Nat) : Bool :=
   if x.e ≥ 0 then x.m * 2 ^ x.e.toNat * den ≤ num
   else x.m * den ≤ num * 2 ^ (-x.e).toNat
 
-def DyadicHi.leOracle (x y : DyadicHi) : Bool :=
-  if x.m = 0 then true
-  else if y.m = 0 then false
-  else if x.e ≥ y.e then
-    let d := (x.e - y.e).toNat
-    if d > 40 then false else x.m * 2 ^ d ≤ y.m
-  else
-    let d := (y.e - x.e).toNat
-    if d > 40 then true else x.m ≤ y.m * 2 ^ d
 
 -- Soundness proofs for `DyadicHi` (each 3-8 lines!)
 theorem DyadicHi.toReal_nonneg (x : DyadicHi) : 0 ≤ x.toReal := by
@@ -7567,8 +6546,6 @@ theorem DyadicHi.norm_sound (m : Nat) (e : Int) : (m : ℝ) * (2 : ℝ) ^ e ≤ 
       have hmul := mul_le_mul_of_nonneg_right h1R (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ e)
       linarith
 
-theorem DyadicHi.ofNat_sound (n : Nat) : (n : ℝ) ≤ (DyadicHi.ofNat n).toReal := by
-  simpa using DyadicHi.norm_sound n 0
 
 theorem DyadicHi.shift_sound (x : DyadicHi) (k : Int) : x.toReal * (2 : ℝ) ^ k ≤ (x.shift k).toReal := by
   unfold DyadicHi.shift DyadicHi.toReal
@@ -7691,38 +6668,36 @@ theorem DyadicHi.leRat_sound (x : DyadicHi) (num den : Nat) (hden : 0 < den)
 
 -- Precomputed computable `DyadicHi` constants matching all 8 potentials!
 def d_rhoF3 : DyadicHi := ⟨2716137318, -32⟩
-def d_f11_3 : DyadicHi := ⟨3772286973, -29⟩
-def d_f21_3 : DyadicHi := ⟨2905930447, -30⟩
 
 def d_rhoF (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 4178 10000
+  if a = 4 then DyadicHi.ofRat 41760 100000
   else if a = 5 then DyadicHi.ofRat 14331 50000
   else if a = 7 then DyadicHi.ofRat 13763 100000
   else DyadicHi.ofRat 6743 100000
 
 def d_rhoEO (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 4178 10000
+  if a = 4 then DyadicHi.ofRat 41760 100000
   else if a = 5 then DyadicHi.ofRat 25523 100000
   else if a = 7 then DyadicHi.ofRat 6487 50000
   else DyadicHi.ofRat 409 6250
 
 def d_f11 (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 83711161 10000000
+  if a = 4 then DyadicHi.ofRat 85962797 10000000
   else if a = 5 then DyadicHi.ofRat 21568541 3840000
   else if a = 7 then DyadicHi.ofRat 23104807 3840000
   else DyadicHi.ofRat 4320337 640000
 
 def d_f21 (a : Nat) : DyadicHi :=
-  if a = 4 then DyadicHi.ofRat 382969 156250
+  if a = 4 then DyadicHi.ofRat 6287637 2500000
   else if a = 5 then DyadicHi.ofRat 305695253 243000000
   else if a = 7 then DyadicHi.ofRat 356527757 486000000
   else DyadicHi.ofRat 416512637 972000000
 
 /-- Upper bound for `Σ_{γ1 ∈ eo0 paths of length k0 - 1} φ(runF (2,1) γ1)`: exact sums for `a = 4, k0 ≤ 4`. -/
 def d_SA (a k0 : Nat) : DyadicHi :=
-  if a = 4 ∧ k0 = 2 then DyadicHi.ofRat 503093 625000
-  else if a = 4 ∧ k0 = 3 then DyadicHi.ofRat 2552543 10000000
-  else if a = 4 ∧ k0 = 4 then DyadicHi.ofRat 160073 2000000
+  if a = 4 ∧ k0 = 2 then DyadicHi.ofRat 4126557 5000000
+  else if a = 4 ∧ k0 = 3 then DyadicHi.ofRat 1306771 5000000
+  else if a = 4 ∧ k0 = 4 then DyadicHi.ofRat 408923 5000000
   else if a = 5 ∧ k0 = 2 then DyadicHi.ofRat 151363309 500000000
   else if a = 5 ∧ k0 = 3 then DyadicHi.ofRat 17777243 250000000
   else if a = 5 ∧ k0 = 4 then DyadicHi.ofRat 16618701 1000000000
@@ -7735,7 +6710,7 @@ def d_SA (a k0 : Nat) : DyadicHi :=
   else (d_f21 a).mul ((d_rhoEO a).pow (k0 - 1))
 
 def d_rhoB (a2 : Nat) : DyadicHi :=
-  if a2 = 4 then DyadicHi.ofRat 19755 100000
+  if a2 = 4 then DyadicHi.ofRat 19665 100000
   else if a2 = 5 then DyadicHi.ofRat 13797 100000
   else DyadicHi.ofRat 1351 20000
 
@@ -7745,12 +6720,12 @@ def d_S2fac (a2 : Nat) : DyadicHi :=
   else DyadicHi.ofRat 76800 30471091
 
 def d_S3o1 (a2 : Nat) : DyadicHi :=
-  if a2 = 4 then DyadicHi.ofRat 1945543603 250000000
+  if a2 = 4 then DyadicHi.ofRat 225236569 25000000
   else if a2 = 5 then DyadicHi.ofRat 1699786401 273238528
   else DyadicHi.ofRat 38612275 7554304
 
 def d_S3o2 (a2 : Nat) : DyadicHi :=
-  if a2 = 4 then DyadicHi.ofRat 4669304647 500000000
+  if a2 = 4 then DyadicHi.ofRat 675709707 62500000
   else if a2 = 5 then DyadicHi.ofRat 5099359203 683096320
   else DyadicHi.ofRat 23167365 3777152
 
@@ -7816,19 +6791,8 @@ def d_opt2Sum (k0 a2 : Nat) : DyadicHi :=
   else d_opt2Sum2 k0 a2
 
 
-theorem phiF4_le_of_sqrt {C D s : ℝ} (hC : 0 < C) (hD : 0 < D) (hs : 0 < s) (hss : s ^ 2 ≤ C * D) :
-    phiF4 C D ≤ P_F4 C D / (10000000 * C ^ 2 * D ^ 2 * s * (C + D) ^ 45 * Q_F C D) := by
-  have hsq : s ≤ Real.sqrt (C * D) := by
-    rw [show s = Real.sqrt (s ^ 2) from (Real.sqrt_sq hs.le).symm]; exact Real.sqrt_le_sqrt hss
-  have hQ : 0 < Q_F C D := by unfold Q_F; positivity
-  have hP : 0 ≤ P_F4 C D := by unfold P_F4; positivity
-  unfold phiF4
-  apply div_le_div_of_nonneg_left hP (by positivity)
-  gcongr
-
-
 theorem SAF4_2 : ((pathsOf eo0Kinds (2 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    503093 / 625000 := by
+    4126557 / 5000000 := by
   simp only [show 2 - 1 = 1 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -7838,7 +6802,7 @@ theorem SAF4_2 : ((pathsOf eo0Kinds (2 - 1)).map (fun γ1 => phiF4 (runF (2, 1) 
 
 
 theorem SAF4_3 : ((pathsOf eo0Kinds (3 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    2552543 / 10000000 := by
+    1306771 / 5000000 := by
   simp only [show 3 - 1 = 2 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -7850,7 +6814,7 @@ theorem SAF4_3 : ((pathsOf eo0Kinds (3 - 1)).map (fun γ1 => phiF4 (runF (2, 1) 
 
 
 theorem SAF4_4 : ((pathsOf eo0Kinds (4 - 1)).map (fun γ1 => phiF4 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    160073 / 2000000 := by
+    408923 / 5000000 := by
   simp only [show 4 - 1 = 3 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   norm_num
@@ -8087,10 +7051,10 @@ theorem fwd_consts_sound (a : Nat) (ha : isValidFwd a = true) :
   simp only [isValidFwd, Bool.or_eq_true, beq_iff_eq] at ha
   rcases ha with ((rfl | rfl) | rfl) | rfl
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
-    · simpa [fwdOfNat, fwdSpec4, rhoF4, d_rhoF] using DyadicHi.ofRat_sound 4178 10000 (by decide)
-    · simpa [fwdOfNat, fwdSpec4, rhoEO4, d_rhoEO] using DyadicHi.ofRat_sound 4178 10000 (by decide)
-    · exact phiF4_11_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f11] using DyadicHi.ofRat_sound 83711161 10000000 (by decide))
-    · exact phiF4_21_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f21] using DyadicHi.ofRat_sound 382969 156250 (by decide))
+    · simpa [fwdOfNat, fwdSpec4, rhoF4, d_rhoF] using DyadicHi.ofRat_sound 41760 100000 (by decide)
+    · simpa [fwdOfNat, fwdSpec4, rhoEO4, d_rhoEO] using DyadicHi.ofRat_sound 41760 100000 (by decide)
+    · exact phiF4_11_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f11] using DyadicHi.ofRat_sound 85962797 10000000 (by decide))
+    · exact phiF4_21_le.trans (by simpa [fwdOfNat, fwdSpec4, d_f21] using DyadicHi.ofRat_sound 6287637 2500000 (by decide))
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
     · simpa [fwdOfNat, fwdSpec5, rhoF5, d_rhoF] using DyadicHi.ofRat_sound 14331 50000 (by decide)
     · simpa [fwdOfNat, fwdSpec5, rhoEO5, d_rhoEO] using DyadicHi.ofRat_sound 25523 100000 (by decide)
@@ -8115,17 +7079,17 @@ theorem d_SA_sound (a k0 : Nat) (ha : isValidFwd a = true) (hk0 : k0 < 4096) :
   by_cases c0 : a = 4 ∧ k0 = 2
   · rw [if_pos c0]; obtain ⟨rfl, rfl⟩ := c0
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_2 (by simpa using DyadicHi.ofRat_sound 503093 625000 (by decide))
+    rw [hfw]; exact le_trans SAF4_2 (by simpa using DyadicHi.ofRat_sound 4126557 5000000 (by decide))
   rw [if_neg c0]
   by_cases c1 : a = 4 ∧ k0 = 3
   · rw [if_pos c1]; obtain ⟨rfl, rfl⟩ := c1
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_3 (by simpa using DyadicHi.ofRat_sound 2552543 10000000 (by decide))
+    rw [hfw]; exact le_trans SAF4_3 (by simpa using DyadicHi.ofRat_sound 1306771 5000000 (by decide))
   rw [if_neg c1]
   by_cases c2 : a = 4 ∧ k0 = 4
   · rw [if_pos c2]; obtain ⟨rfl, rfl⟩ := c2
     have hfw : (fwdOfNat 4).phi = phiF4 := by simp [fwdOfNat, fwdSpec4]
-    rw [hfw]; exact le_trans SAF4_4 (by simpa using DyadicHi.ofRat_sound 160073 2000000 (by decide))
+    rw [hfw]; exact le_trans SAF4_4 (by simpa using DyadicHi.ofRat_sound 408923 5000000 (by decide))
   rw [if_neg c2]
   by_cases c3 : a = 5 ∧ k0 = 2
   · rw [if_pos c3]; obtain ⟨rfl, rfl⟩ := c3
@@ -8189,14 +7153,14 @@ theorem back_consts_sound (a2 : Nat) (ha2 : isValidBack a2 = true) :
   simp only [isValidBack, Bool.or_eq_true, beq_iff_eq] at ha2
   rcases ha2 with (rfl | rfl) | rfl
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
-    · simpa [backOfNat, backSpec4, rhoB6, d_rhoB] using DyadicHi.ofRat_sound 19755 100000 (by decide)
+    · simpa [backOfNat, backSpec4, rhoB6, d_rhoB] using DyadicHi.ofRat_sound 19665 100000 (by decide)
     · exact (by unfold backOfNat backSpec4; norm_num : _ ≤ (200000 : ℝ) / (4187997 : ℝ)).trans (by simpa [d_S2fac] using DyadicHi.ofRat_sound 200000 4187997 (by decide))
-    · have h1 : (5 / 2 : ℝ) * psiB6 1 1 / (1 - rhoB6 / (45 / 100)) ≤ (1945543603 : ℝ) / (250000000 : ℝ) := by
+    · have h1 : (5 / 2 : ℝ) * psiB6 1 1 / (1 - rhoB6 / (45 / 100)) ≤ (225236569 : ℝ) / (25000000 : ℝ) := by
         have hp := psiB6_11_le; unfold rhoB6; norm_num at *; linarith
-      exact h1.trans (by simpa [d_S3o1] using DyadicHi.ofRat_sound 1945543603 250000000 (by decide))
-    · have h1 : (3 : ℝ) * psiB6 1 1 / (1 - rhoB6 / (45 / 100)) ≤ (4669304647 : ℝ) / (500000000 : ℝ) := by
+      exact h1.trans (by simpa [d_S3o1] using DyadicHi.ofRat_sound 225236569 25000000 (by decide))
+    · have h1 : (3 : ℝ) * psiB6 1 1 / (1 - rhoB6 / (45 / 100)) ≤ (675709707 : ℝ) / (62500000 : ℝ) := by
         have hp := psiB6_11_le; unfold rhoB6; norm_num at *; linarith
-      exact h1.trans (by simpa [d_S3o2] using DyadicHi.ofRat_sound 4669304647 500000000 (by decide))
+      exact h1.trans (by simpa [d_S3o2] using DyadicHi.ofRat_sound 675709707 62500000 (by decide))
   · refine ⟨rfl, ?_, ?_, ?_, ?_⟩
     · simpa [backOfNat, backSpec5, rhoB7, d_rhoB] using DyadicHi.ofRat_sound 13797 100000 (by decide)
     · exact (by unfold backOfNat backSpec5; norm_num : _ ≤ (48 : ℝ) / (2975 : ℝ)).trans (by simpa [d_S2fac] using DyadicHi.ofRat_sound 48 2975 (by decide))
@@ -8276,14 +7240,6 @@ def d_dropBase : DyadicHi := ⟨1908630687, -26⟩
 def dropT (i d : Nat) : Nat :=
   if i + d ≤ 255 then min 20 (255 - (i + d)) else min 20 ((262 - d - (2 * i) / 3 - 9) / 2)
 
-/-- Per-step overrides of the threshold `t` (any `t` is sound, see `evalBadDropStepT_sound`). -/
-def dropTTab : List (Nat × Nat × Nat × Nat) := [(56, 0, 0, 31), (58, 1, 2, 31), (59, 2, 1, 30), (61, 3, 2, 30), (62, 4, 1, 30), (64, 5, 2, 31), (65, 6, 1, 30), (67, 7, 2, 30), (68, 8, 1, 30), (70, 9, 2, 30), (71, 10, 1, 30), (73, 11, 2, 30), (74, 12, 1, 30), (76, 13, 2, 30), (77, 14, 1, 31), (79, 15, 2, 30), (80, 16, 1, 31), (82, 17, 2, 31), (83, 18, 1, 31), (85, 19, 2, 30), (86, 20, 1, 30), (87, 0, 0, 31), (88, 21, 2, 30), (89, 1, 2, 31), (89, 22, 1, 30), (90, 2, 1, 30), (91, 23, 2, 30), (92, 3, 2, 31), (92, 24, 1, 30), (93, 4, 1, 30), (94, 25, 2, 30), (95, 5, 2, 30), (95, 26, 1, 31), (96, 6, 1, 30), (97, 27, 2, 30), (98, 7, 2, 31), (98, 28, 1, 31), (99, 8, 1, 30), (100, 29, 2, 30), (101, 9, 2, 30), (101, 30, 1, 31), (102, 10, 1, 30), (103, 31, 2, 30), (104, 11, 2, 30), (105, 12, 1, 30), (105, 32, 2, 31), (106, 33, 1, 30), (107, 13, 2, 30), (108, 14, 1, 32), (108, 34, 2, 30), (109, 35, 1, 30), (110, 15, 2, 30), (111, 16, 1, 30), (111, 36, 2, 30), (112, 37, 1, 31), (113, 0, 0, 32), (113, 17, 2, 31), (114, 18, 1, 32), (114, 38, 2, 31), (115, 1, 2, 32), (115, 39, 1, 31), (116, 2, 1, 31), (116, 19, 2, 31), (117, 20, 1, 32), (117, 40, 2, 31), (118, 3, 2, 32), (118, 41, 1, 30), (119, 4, 1, 31), (119, 21, 2, 30), (120, 22, 1, 32), (120, 42, 2, 31), (121, 5, 2, 32), (121, 43, 1, 30), (122, 6, 1, 30), (122, 23, 2, 30), (123, 24, 1, 31), (123, 44, 2, 30), (124, 7, 2, 31), (124, 45, 1, 30), (125, 8, 1, 30), (125, 25, 2, 30), (126, 26, 1, 30), (126, 46, 2, 30), (127, 9, 2, 30), (127, 47, 1, 30), (128, 10, 1, 30), (128, 27, 2, 30), (129, 28, 1, 31), (129, 48, 2, 30), (130, 11, 2, 31), (130, 49, 1, 30), (131, 12, 1, 30), (131, 29, 2, 30), (132, 30, 1, 31), (132, 50, 2, 30), (133, 13, 2, 31), (133, 51, 1, 30), (134, 14, 1, 31), (134, 31, 2, 30), (135, 32, 1, 31), (135, 52, 2, 31), (136, 15, 2, 31), (136, 53, 1, 31), (137, 16, 1, 30), (137, 33, 2, 31), (138, 34, 1, 31), (138, 54, 2, 30), (139, 17, 2, 31), (139, 55, 1, 30), (140, 18, 1, 31), (140, 35, 2, 30), (141, 36, 1, 31), (141, 56, 2, 31), (142, 19, 2, 31), (142, 57, 1, 30), (143, 0, 0, 30), (143, 20, 1, 30), (143, 37, 2, 30), (144, 38, 1, 30), (144, 58, 2, 30), (145, 1, 2, 30), (145, 21, 2, 30), (145, 59, 1, 31), (146, 22, 1, 30), (146, 39, 2, 31), (147, 2, 2, 30), (147, 60, 2, 30), (148, 3, 1, 31), (148, 23, 2, 30), (148, 40, 2, 30), (148, 61, 1, 31), (149, 24, 1, 30), (149, 41, 1, 30), (150, 4, 2, 30), (150, 62, 2, 30), (151, 5, 1, 30), (151, 25, 2, 31), (151, 42, 2, 31), (151, 63, 1, 30), (152, 26, 1, 30), (152, 43, 1, 30), (153, 6, 2, 30), (153, 64, 2, 30), (154, 7, 1, 30), (154, 27, 2, 30), (154, 44, 2, 30), (154, 65, 1, 30), (155, 28, 1, 30), (155, 45, 1, 30), (156, 8, 2, 30), (156, 66, 2, 30), (157, 9, 1, 30), (157, 29, 2, 30), (157, 46, 2, 30), (157, 67, 1, 30), (158, 30, 1, 30), (158, 47, 1, 30), (159, 10, 2, 30), (159, 68, 2, 30), (160, 11, 1, 31), (160, 31, 2, 30), (160, 48, 2, 30), (160, 69, 1, 31), (161, 49, 1, 30), (162, 12, 2, 30), (162, 32, 2, 30), (162, 70, 2, 30), (163, 13, 1, 31), (163, 33, 1, 31), (163, 50, 2, 31), (163, 71, 1, 31), (164, 51, 1, 30), (165, 14, 2, 30), (165, 34, 2, 30), (165, 72, 2, 30), (166, 15, 1, 31), (166, 35, 1, 31), (166, 52, 2, 30), (167, 53, 1, 30), (167, 73, 2, 31), (168, 16, 2, 30), (168, 36, 2, 30), (168, 74, 1, 30), (169, 17, 1, 30), (169, 37, 1, 30), (169, 54, 2, 30), (170, 55, 1, 30), (170, 75, 2, 30), (171, 18, 2, 32), (171, 38, 2, 32), (171, 76, 1, 30), (172, 19, 1, 30), (172, 39, 1, 30), (172, 56, 2, 30), (173, 57, 1, 32), (173, 77, 2, 30), (174, 20, 2, 32), (174, 40, 2, 32), (174, 78, 1, 31), (175, 21, 1, 31), (175, 41, 1, 31), (175, 58, 2, 30), (176, 59, 1, 32), (176, 79, 2, 29), (177, 22, 2, 32), (177, 42, 2, 32), (177, 80, 1, 28), (178, 23, 1, 30), (178, 43, 1, 30), (178, 60, 2, 31), (179, 61, 1, 32), (179, 81, 2, 27), (180, 24, 2, 32), (180, 44, 2, 30), (180, 82, 1, 27), (181, 25, 1, 30), (181, 45, 1, 31), (181, 62, 2, 30), (182, 63, 1, 31), (182, 83, 2, 25), (183, 26, 2, 31), (183, 46, 2, 31), (183, 84, 1, 25), (184, 47, 1, 30), (184, 64, 2, 30), (185, 27, 2, 30), (185, 65, 1, 30), (185, 85, 2, 23), (186, 28, 1, 30), (186, 48, 2, 30), (186, 86, 1, 23), (187, 49, 1, 30), (187, 66, 2, 30), (188, 29, 2, 30), (188, 67, 1, 31), (188, 87, 2, 21), (189, 30, 1, 30), (189, 50, 2, 31), (189, 88, 1, 21), (190, 51, 1, 30), (190, 68, 2, 30), (191, 31, 2, 30), (191, 69, 1, 30), (191, 89, 2, 19), (192, 32, 1, 30), (192, 52, 2, 30), (192, 90, 1, 19), (193, 53, 1, 30), (193, 70, 2, 28), (194, 33, 2, 30), (194, 71, 1, 27), (194, 91, 2, 17), (195, 34, 1, 31), (195, 54, 2, 30), (195, 92, 1, 17), (196, 55, 1, 31), (196, 72, 2, 26), (197, 35, 2, 31), (197, 73, 1, 25), (197, 93, 2, 15), (198, 36, 1, 31), (198, 56, 2, 31), (198, 94, 1, 15), (199, 57, 1, 30), (199, 74, 2, 24), (200, 37, 2, 30), (200, 75, 1, 23), (200, 95, 2, 13), (201, 38, 1, 31), (201, 58, 2, 30), (201, 96, 1, 13), (202, 59, 1, 30), (202, 76, 2, 22), (203, 39, 2, 30), (203, 77, 1, 21), (203, 97, 2, 11), (204, 40, 1, 31), (204, 60, 2, 29), (204, 98, 1, 11), (205, 61, 1, 28), (205, 78, 2, 20), (206, 41, 2, 30), (206, 99, 2, 9), (207, 42, 1, 30), (207, 62, 2, 27), (207, 79, 2, 19), (207, 100, 1, 9), (208, 63, 1, 27), (208, 80, 1, 18), (209, 43, 2, 30), (209, 101, 2, 7), (210, 44, 1, 31), (210, 64, 2, 25), (210, 81, 2, 17), (210, 102, 1, 7), (211, 65, 1, 25), (211, 82, 1, 16), (212, 45, 2, 31), (212, 103, 2, 5), (213, 46, 1, 31), (213, 66, 2, 23), (213, 83, 2, 15), (213, 104, 1, 5), (214, 67, 1, 23), (214, 84, 1, 14), (215, 47, 2, 31), (215, 105, 2, 3), (216, 48, 1, 31), (216, 68, 2, 22), (216, 85, 2, 13), (217, 69, 1, 21), (217, 86, 1, 12), (217, 106, 2, 2), (218, 49, 2, 29), (218, 107, 1, 1), (219, 50, 1, 29), (219, 70, 2, 20), (219, 87, 2, 11), (220, 88, 1, 10), (221, 51, 2, 28), (221, 71, 2, 18), (222, 52, 1, 27), (222, 72, 1, 18), (222, 89, 2, 9), (223, 90, 1, 8), (224, 53, 2, 26), (224, 73, 2, 16), (225, 54, 1, 26), (225, 74, 1, 16), (225, 91, 2, 7), (226, 92, 1, 6), (227, 55, 2, 24), (227, 75, 2, 14), (228, 56, 1, 24), (228, 76, 1, 14), (228, 93, 2, 5), (229, 94, 1, 4), (230, 57, 2, 22), (230, 77, 2, 12), (231, 58, 1, 22), (231, 78, 1, 12), (231, 95, 2, 3), (232, 96, 1, 2), (233, 59, 2, 20), (233, 79, 2, 10), (234, 60, 1, 20), (234, 80, 1, 10), (234, 97, 2, 1), (236, 61, 2, 18), (236, 81, 2, 8), (237, 62, 1, 18), (237, 82, 1, 8), (239, 63, 2, 16), (239, 83, 2, 6), (240, 64, 1, 16), (240, 84, 1, 6), (242, 65, 2, 14), (242, 85, 2, 4), (243, 86, 1, 4), (244, 66, 2, 13), (245, 67, 1, 12), (245, 87, 2, 2), (247, 68, 2, 11), (247, 88, 2, 1), (248, 69, 1, 10), (250, 70, 2, 9), (251, 71, 1, 8), (253, 72, 2, 7), (254, 73, 1, 6), (256, 74, 2, 5), (257, 75, 1, 4), (259, 76, 2, 3), (260, 77, 1, 2), (262, 78, 2, 1)]
-
-def dropTg (i d g : Nat) : Nat :=
-  match dropTTab.find? (fun x => x.1 == i && x.2.1 == d && x.2.2.1 == g) with
-  | some x => x.2.2.2
-  | none => dropT i d
-
 def evalBadDropStepT (i d t g : Nat) : DyadicHi :=
   let c : DyadicHi := d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩
   let d1 := (c.mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))
@@ -8320,7 +7276,7 @@ theorem dropGap_spec (S : Nat) (pw : Nat → Nat) (i d : Nat) :
   · exact Or.inl rfl
 
 def evalBadDropStep (S : Nat) (pw : Nat → Nat) (i d : Nat) : DyadicHi :=
-  evalBadDropStepT i d (dropTg i d (dropGap S pw i d)) (dropGap S pw i d)
+  evalBadDropStepT i d (dropT i d) (dropGap S pw i d)
 
 def evalBadDropRange (S : Nat) (pw : Nat → Nat) : Nat → DyadicHi
   | 0 => DyadicHi.zero
@@ -8555,17 +7511,6 @@ theorem sum_lin_geom_le {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hr0 : 0 ≤
     positivity
   linarith
 
-theorem H_odd_ge4 (k0 : Nat) (hk : 4 ≤ k0) :
-    H_odd k0 ≤ H_odd 4 + (5 / 12 : ℝ) * ((k0 - 4 : Nat) : ℝ) := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-  clear hk
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h1 := H_odd_step (k0 := 4 + j) (by omega)
-    rw [show 4 + j - 4 = j by omega] at ih
-    rw [show 4 + (j + 1) - 4 = j + 1 by omega, show 4 + (j + 1) = 4 + j + 1 by omega]
-    push_cast; linarith
 
 
 theorem sum_Icc_split_first (f : ℕ → ℝ) (a K : ℕ) :
@@ -8648,57 +7593,6 @@ theorem sum_H_odd_drop_tail4_le (kmax : Nat) :
   linarith
 
 
-theorem sum_H_odd_drop_le (kmax : Nat) :
-    ∑ k0 ∈ Finset.Icc 2 kmax, H_odd k0 / (4 * rhoF3 ^ 2) ^ k0 ≤ 2037 / 1000 := by
-  set r : ℝ := 1 / (4 * rhoF3 ^ 2)
-  have hr0 : 0 ≤ r := by dsimp [r]; unfold rhoF3; positivity
-  have hr1 : r < 1 := by dsimp [r]; unfold rhoF3; norm_num
-  have hH2 : H_odd 2 = 4 / 3 := by unfold H_odd; norm_num [Finset.sum_range_succ]
-  have hH3 : H_odd 3 = 176 / 105 := by unfold H_odd; norm_num [Finset.sum_range_succ]
-  have hH4 : H_odd 4 = 91072 / 45045 := by unfold H_odd; norm_num [Finset.sum_range_succ]
-  have hpad : ∑ k0 ∈ Finset.Icc 2 kmax, H_odd k0 / (4 * rhoF3 ^ 2) ^ k0 ≤
-      ∑ k0 ∈ Finset.Icc 2 (max kmax 4), H_odd k0 / (4 * rhoF3 ^ 2) ^ k0 := by
-    apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (le_max_left _ _))
-    intro k _ _; exact div_nonneg (H_odd_nonneg k) (by unfold rhoF3; positivity)
-  obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le (le_max_right kmax 4)
-  rw [hn] at hpad
-  have hsplit : Finset.Icc 2 (4 + n) = insert 2 (insert 3 (Finset.Icc 4 (4 + n))) := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-  rw [hsplit, Finset.sum_insert (by simp), Finset.sum_insert (by simp)] at hpad
-  have htail : ∑ k0 ∈ Finset.Icc 4 (4 + n), H_odd k0 / (4 * rhoF3 ^ 2) ^ k0 ≤
-      r ^ 4 * (H_odd 4 / (1 - r) + (5 / 12 : ℝ) * r / (1 - r) ^ 2) := by
-    have hbij : ∑ k0 ∈ Finset.Icc 4 (4 + n), H_odd k0 / (4 * rhoF3 ^ 2) ^ k0 =
-        ∑ j ∈ Finset.range (n + 1), H_odd (4 + j) * r ^ (4 + j) := by
-      refine Finset.sum_bij (fun k _ => k - 4) ?_ ?_ ?_ ?_
-      · intro k hk; dsimp only; rw [Finset.mem_Icc] at hk; rw [Finset.mem_range]; omega
-      · intro a ha b hb hab; dsimp only at hab; rw [Finset.mem_Icc] at ha hb; omega
-      · intro j hj; rw [Finset.mem_range] at hj
-        exact ⟨4 + j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by dsimp only; omega⟩
-      · intro k hk; dsimp only; rw [Finset.mem_Icc] at hk
-        rw [show 4 + (k - 4) = k by omega]; dsimp [r]; rw [one_div_pow, mul_one_div]
-    rw [hbij]
-    have hle : ∑ j ∈ Finset.range (n + 1), H_odd (4 + j) * r ^ (4 + j) ≤
-        r ^ 4 * ∑ j ∈ Finset.range (n + 1), (H_odd 4 + (5 / 12 : ℝ) * (j : ℝ)) * r ^ j := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_le_sum; intro j _
-      have hH := H_odd_ge4 (4 + j) (by omega)
-      rw [show 4 + j - 4 = j by omega] at hH
-      have hpow : r ^ (4 + j) = r ^ 4 * r ^ j := pow_add r 4 j
-      rw [hpow, show r ^ 4 * ((H_odd 4 + (5 / 12 : ℝ) * (j : ℝ)) * r ^ j) =
-          (H_odd 4 + (5 / 12 : ℝ) * (j : ℝ)) * (r ^ 4 * r ^ j) by ring]
-      exact mul_le_mul_of_nonneg_right hH (mul_nonneg (pow_nonneg hr0 4) (pow_nonneg hr0 j))
-    exact hle.trans (mul_le_mul_of_nonneg_left
-      (sum_lin_geom_le (H_odd_nonneg 4) (by norm_num) hr0 hr1 (n + 1)) (pow_nonneg hr0 4))
-  have h2_eq : H_odd 2 / (4 * rhoF3 ^ 2) ^ 2 = (4 / 3 : ℝ) * r ^ 2 := by
-    rw [hH2]; dsimp [r]; rw [one_div_pow, mul_one_div]
-  have h3_eq : H_odd 3 / (4 * rhoF3 ^ 2) ^ 3 = (176 / 105 : ℝ) * r ^ 3 := by
-    rw [hH3]; dsimp [r]; rw [one_div_pow, mul_one_div]
-  have hnum : (4 / 3 : ℝ) * r ^ 2 + (176 / 105 : ℝ) * r ^ 3 +
-      r ^ 4 * ((91072 / 45045 : ℝ) / (1 - r) + (5 / 12 : ℝ) * r / (1 - r) ^ 2) ≤ 2037 / 1000 := by
-    dsimp [r]; unfold rhoF3; norm_num
-  rw [h2_eq, h3_eq] at hpad
-  rw [hH4] at htail
-  linarith
 
 theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255)
     (hg : 2 * min d (i / 2) + g ≤ i) (hg2 : g + 2 ≤ i) :
@@ -8827,326 +7721,8 @@ theorem evalBadDropStep_sound (S : Nat) (pw : Nat → Nat) (i d : Nat) (hi2 : 2 
     rcases hspec with h0 | h
     · rw [h0]; omega
     · exact ⟨h.2.2.2.1, h.2.1⟩
-  exact evalBadDropStepT_sound i d (dropTg i d (dropGap S pw i d)) (dropGap S pw i d) hi2 hi_lt hd hg.1 hg.2
+  exact evalBadDropStepT_sound i d (dropT i d) (dropGap S pw i d) hi2 hi_lt hd hg.1 hg.2
 
-/-! ### 11. Concrete Wave 11 plans and certified `BadStack` theorems (`env460`, `env465`, `env485`, `env500`, `env510`) -/
-
-def plan460 : List BadSEntry := [
-  .k0 4 4 228 508,
-  .k1Red 4 4 227 508,
-  .opt1 4 4 226 506 true,
-  .opt1 4 4 225 504 true,
-  .opt1 4 4 223 504 true,
-  .opt2 4 4 219 509,
-  .opt2 4 4 217 509,
-  .opt2 4 4 214 511,
-  .opt2 4 4 212 510,
-  .opt2 4 4 210 510,
-  .opt2 4 4 208 510,
-  .opt2 4 4 206 510,
-  .opt2 4 4 204 510,
-  .opt2 4 4 202 510,
-  .opt2 4 4 200 509,
-  .opt2 4 4 197 511,
-  .opt2 4 4 195 511,
-  .opt2 4 4 193 511,
-  .opt2 4 4 191 510,
-  .opt2 4 4 189 510,
-  .opt2 4 4 187 510,
-  .opt2 4 4 185 510,
-  .opt2 4 4 183 510,
-  .opt2 4 4 180 511,
-  .opt2 4 4 178 511,
-  .opt2 4 4 176 511,
-  .opt2 4 4 174 511,
-  .opt2 4 4 172 510,
-  .opt2 4 4 170 510,
-  .opt2 4 4 168 510,
-  .opt2 4 4 166 510,
-  .opt2 4 4 163 511,
-  .opt2 4 4 161 511
-]
-
-
-def plan485 : List BadSEntry := [
-  .k0 7 5 243 633,
-  .k1Red 7 5 242 634,
-  .opt1 7 5 241 632 true,
-  .opt1 7 5 240 629 true,
-  .opt1 7 5 239 627 true,
-  .opt2 7 5 234 635,
-  .opt2 7 5 232 635,
-  .opt2 7 5 230 635,
-  .opt2 5 5 227 637,
-  .opt2 5 5 225 637,
-  .opt2 5 5 223 637,
-  .opt2 5 5 221 637,
-  .opt2 5 5 219 637,
-  .opt2 5 5 217 637,
-  .opt2 5 5 215 636,
-  .opt2 5 5 213 636,
-  .opt2 5 5 211 636,
-  .opt2 5 5 209 636,
-  .opt2 5 5 207 636,
-  .opt2 5 5 205 636,
-  .opt2 5 5 202 638,
-  .opt2 5 5 200 638,
-  .opt2 5 5 198 638,
-  .opt2 5 5 196 637,
-  .opt2 5 5 194 637,
-  .opt2 5 5 192 637,
-  .opt2 5 5 190 637,
-  .opt2 5 5 188 637,
-  .opt2 5 5 186 637,
-  .opt2 5 5 184 636,
-  .opt2 5 5 182 636,
-  .opt2 5 5 180 636,
-  .opt2 5 5 178 636,
-  .opt2 5 5 176 636,
-  .opt2 5 5 173 638,
-  .opt2 5 4 171 511,
-  .opt2 5 4 169 511,
-  .opt2 5 4 167 510,
-  .opt2 4 4 165 510,
-  .opt2 4 4 163 510,
-  .opt2 4 4 161 510,
-  .opt2 4 4 159 510,
-  .opt2 4 4 156 511,
-  .opt2 4 4 154 511,
-  .opt2 4 4 152 511,
-  .opt2 4 4 150 510,
-  .opt2 4 4 148 510,
-  .opt2 4 4 146 510,
-  .opt2 4 4 144 510,
-  .opt2 4 4 142 510,
-  .opt2 4 4 139 511,
-  .opt2 4 4 137 511,
-  .opt2 4 4 135 511,
-  .opt2 4 4 133 510,
-  .opt2 4 4 131 510,
-  .opt2 4 4 129 510,
-  .opt2 4 4 127 510,
-  .opt2 4 4 124 511,
-  .opt2 4 4 122 511,
-  .opt2 4 4 120 511,
-  .opt2 4 4 118 511
-]
-
-def plan500 : List BadSEntry := [
-  .k0 9 7 248 886,
-  .k1Red 7 7 247 887,
-  .opt1 7 7 246 884 true,
-  .opt1 7 7 245 881 true,
-  .opt1 7 7 244 877 true,
-  .opt2 7 7 239 889,
-  .opt2 7 7 237 889,
-  .opt2 7 7 235 889,
-  .opt2 7 7 233 889,
-  .opt2 7 7 231 889,
-  .opt2 7 7 229 889,
-  .opt2 7 7 227 889,
-  .opt2 7 7 225 889,
-  .opt2 7 7 223 888,
-  .opt2 7 7 221 888,
-  .opt2 7 7 219 888,
-  .opt2 7 7 217 888,
-  .opt2 7 7 215 888,
-  .opt2 7 7 212 891,
-  .opt2 7 7 210 891,
-  .opt2 7 7 208 891,
-  .opt2 7 7 206 891,
-  .opt2 7 7 204 891,
-  .opt2 7 7 202 891,
-  .opt2 7 7 200 891,
-  .opt2 7 7 198 891,
-  .opt2 7 7 196 891,
-  .opt2 7 7 194 890,
-  .opt2 7 7 192 890,
-  .opt2 7 7 190 890,
-  .opt2 7 7 188 890,
-  .opt2 7 7 186 890,
-  .opt2 7 7 184 890,
-  .opt2 7 7 182 890,
-  .opt2 7 7 180 890,
-  .opt2 7 7 178 889,
-  .opt2 7 7 176 889,
-  .opt2 7 7 174 889,
-  .opt2 7 7 172 889,
-  .opt2 7 7 170 889,
-  .opt2 7 7 168 889,
-  .opt2 5 7 165 892,
-  .opt2 5 7 163 892,
-  .opt2 5 7 161 892,
-  .opt2 5 7 159 892,
-  .opt2 5 7 157 892,
-  .opt2 5 7 155 892,
-  .opt2 5 7 153 891,
-  .opt2 5 7 151 891,
-  .opt2 5 7 149 891,
-  .opt2 5 5 146 638,
-  .opt2 5 5 144 637,
-  .opt2 5 5 142 637,
-  .opt2 5 5 140 637,
-  .opt2 5 5 138 637,
-  .opt2 5 5 136 637,
-  .opt2 5 5 134 636,
-  .opt2 5 5 132 636,
-  .opt2 5 5 130 636,
-  .opt2 5 5 128 636,
-  .opt2 5 5 126 636,
-  .opt2 5 5 123 638,
-  .opt2 4 5 121 638,
-  .opt2 4 5 119 637,
-  .opt2 4 5 117 637,
-  .opt2 4 5 115 637,
-  .opt2 4 5 113 637,
-  .opt2 4 5 110 639,
-  .opt2 4 5 108 639,
-  .opt2 4 5 106 639,
-  .opt2 4 5 104 639,
-  .opt2 4 5 102 638,
-  .opt2 4 5 100 638,
-  .opt2 4 5 98 638,
-  .opt2 4 5 95 640,
-  .opt2 4 5 93 640
-]
-
-def plan510 : List BadSEntry := [
-  .k0 9 7 255 891,
-  .k1Red 9 7 254 893,
-  .opt1 9 7 253 890 true,
-  .opt1 9 7 252 886 true,
-  .opt1 9 7 251 883 true,
-  .opt2 9 7 246 894,
-  .opt2 9 7 244 894,
-  .opt2 9 7 242 894,
-  .opt2 9 7 240 894,
-  .opt2 9 7 238 894,
-  .opt2 9 7 236 894,
-  .opt2 9 7 234 894,
-  .opt2 9 7 232 894,
-  .opt2 9 7 230 894,
-  .opt2 9 7 228 894,
-  .opt2 9 7 226 894,
-  .opt2 9 7 224 894,
-  .opt2 9 7 222 894,
-  .opt2 9 7 220 894,
-  .opt2 9 7 218 893,
-  .opt2 9 7 216 893,
-  .opt2 9 7 214 893,
-  .opt2 9 7 212 893,
-  .opt2 9 7 210 893,
-  .opt2 9 7 208 893,
-  .opt2 9 7 206 893,
-  .opt2 9 7 204 893,
-  .opt2 9 7 202 893,
-  .opt2 9 7 200 892,
-  .opt2 9 7 198 892,
-  .opt2 9 7 196 892,
-  .opt2 9 7 194 892,
-  .opt2 9 7 192 892,
-  .opt2 9 7 190 892,
-  .opt2 9 7 188 892,
-  .opt2 9 7 186 892,
-  .opt2 9 7 183 895,
-  .opt2 9 7 181 895,
-  .opt2 9 7 179 895,
-  .opt2 9 7 178 891,
-  .opt2 9 7 175 894,
-  .opt2 9 7 173 894,
-  .opt2 9 7 171 894,
-  .opt2 9 7 169 894,
-  .opt2 9 7 167 894,
-  .opt2 9 7 165 894,
-  .opt2 9 7 163 894,
-  .opt2 9 7 161 894,
-  .opt2 9 7 159 893,
-  .opt2 9 7 157 893,
-  .opt2 9 7 155 893,
-  .opt2 9 7 153 893,
-  .opt2 9 7 151 893,
-  .opt2 9 7 149 893,
-  .opt2 9 7 147 893,
-  .opt2 9 7 145 893,
-  .opt2 9 7 143 892,
-  .opt2 9 7 141 892,
-  .opt2 9 7 139 892,
-  .opt2 9 7 137 892,
-  .opt2 9 7 135 892,
-  .opt2 9 7 133 892,
-  .opt2 9 7 131 892,
-  .opt2 9 7 129 892,
-  .opt2 9 7 127 891,
-  .opt2 9 7 125 891,
-  .opt2 9 7 123 891,
-  .opt2 9 7 121 891,
-  .opt2 9 7 119 891,
-  .opt2 9 7 117 891,
-  .opt2 9 7 115 891,
-  .opt2 9 7 113 891,
-  .opt2 9 7 111 890,
-  .opt2 9 7 109 890,
-  .opt2 9 7 107 890,
-  .opt2 9 7 105 890,
-  .opt2 9 7 103 890,
-  .opt2 9 7 101 890,
-  .opt2 9 7 99 890,
-  .opt2 9 7 97 890,
-  .opt2 9 7 95 889,
-  .opt2 9 7 93 889,
-  .opt2 9 7 91 889,
-  .opt2 9 7 89 889,
-  .opt2 9 7 87 889,
-  .opt2 9 7 85 889,
-  .opt2 9 7 83 889,
-  .opt2 7 7 80 892,
-  .opt2 7 7 78 892,
-  .opt2 7 7 76 892,
-  .opt2 7 7 74 891,
-  .opt2 7 7 72 891,
-  .opt2 7 7 70 891,
-  .opt2 7 7 68 891,
-  .opt2 7 7 66 891,
-  .opt2 7 7 64 891,
-  .opt2 7 7 62 891,
-  .opt2 7 7 60 891,
-  .opt2 7 7 58 890,
-  .opt2 7 7 56 890
-]
-
-
-
-theorem cert460_drops : ∀ i < 460, 1 ≤ i → LocalKernel.env460PostW i < (if i = 0 then 258 else LocalKernel.env460PostW (i - 1)) → LocalKernel.env460PostW i < 460 - i + 1 → 2 ≤ i ∧ 2 ≤ LocalKernel.env460PostW i ∧ LocalKernel.env460PostW i ≤ 257 := by
-  decide +kernel
-
-theorem cert460_valid : validPlanAux 460 0 plan460 = true := by decide +kernel
-
-theorem cert460_le : (evalEnvTotal 460 LocalKernel.env460PostW plan460).leRat 1431 (10 ^ 10) = true := by
-  decide +kernel
-
-theorem cert485_drops : ∀ i < 485, 1 ≤ i → LocalKernel.env485PostW i < (if i = 0 then 258 else LocalKernel.env485PostW (i - 1)) → LocalKernel.env485PostW i < 485 - i + 1 → 2 ≤ i ∧ 2 ≤ LocalKernel.env485PostW i ∧ LocalKernel.env485PostW i ≤ 257 := by
-  decide +kernel
-
-theorem cert485_valid : validPlanAux 485 0 plan485 = true := by decide +kernel
-
-theorem cert485_le : (evalEnvTotal 485 LocalKernel.env485PostW plan485).leRat 453 (10 ^ 16) = true := by
-  decide +kernel
-
-theorem cert500_drops : ∀ i < 495, 1 ≤ i → LocalKernel.env500PostW i < (if i = 0 then 258 else LocalKernel.env500PostW (i - 1)) → LocalKernel.env500PostW i < 495 - i + 1 → 2 ≤ i ∧ 2 ≤ LocalKernel.env500PostW i ∧ LocalKernel.env500PostW i ≤ 257 := by
-  decide +kernel
-
-theorem cert500_valid : validPlanAux 495 0 plan500 = true := by decide +kernel
-
-theorem cert500_le : (evalEnvTotal 495 LocalKernel.env500PostW plan500).leRat 13610 (10 ^ 22) = true := by
-  decide +kernel
-
-theorem cert510_drops : ∀ i < 510, 1 ≤ i → LocalKernel.env510PostW i < (if i = 0 then 258 else LocalKernel.env510PostW (i - 1)) → LocalKernel.env510PostW i < 510 - i + 1 → 2 ≤ i ∧ 2 ≤ LocalKernel.env510PostW i ∧ LocalKernel.env510PostW i ≤ 257 := by
-  decide +kernel
-
-theorem cert510_valid : validPlanAux 510 0 plan510 = true := by decide +kernel
-
-theorem cert510_le : (evalEnvTotal 510 LocalKernel.env510PostW plan510).leRat 151 (10 ^ 27) = true := by
-  decide +kernel
 
 end
 end ShorECDLP.Entrant.SkywalkTail485

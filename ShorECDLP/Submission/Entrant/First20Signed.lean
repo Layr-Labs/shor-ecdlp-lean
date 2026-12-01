@@ -494,49 +494,7 @@ theorem trimN_expectation {n s e} (read : ConstantBit n → Bool)
           exact hi
 
 
-theorem affine_loss {n s e} (read : ConstantBit n → Bool)
-    (p : Straight n s e) (history : Fin s → Bool) (psi phi : State)
-    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
-    (delta : ℝ) (hd : 0 < delta)
-    (he : normSq (phi-psi) ≤ delta^2*normSq psi) :
-    expectation read p history phi accept ≤
-      (1+10*delta)*expectation read p history psi accept +
-        (delta/10+delta^2)*normSq psi := by
-  have h := expectation_upper read p history psi (phi-psi) accept (10*delta)
-  have hs : psi+(phi-psi)=phi := by abel
-  rw [hs] at h
-  have hu := expectation_le_mass read p history (phi-psi) accept hp
-  have hm := mul_le_mul_of_nonneg_left (hu.trans he) (show 0 ≤ 1+10*delta by positivity)
-  have hh : 10*delta * expectation read p history phi accept ≤
-      10*delta*((1+10*delta)*expectation read p history psi accept +
-        (delta/10+delta^2)*normSq psi) := by nlinarith
-  exact (mul_le_mul_iff_right₀ (show 0<10*delta by positivity)).mp hh
 
-theorem phase_affine {n s e} (read : ConstantBit n → Bool)
-    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
-    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
-    (dir : PhaseDir) (k : Nat) (t : Wire) (delta : ℝ) (hd : 0 < delta)
-    (ha : (phaseAngle dir k/2)^2 ≤ delta^2) :
-    expectation read p history psi accept ≤
-      (1+10*delta)*expectation read p history (applyGate (.P dir k t) psi) accept +
-        (delta/10+delta^2)*normSq psi := by
-  have hw : Complex.normSq (Complex.exp (Complex.I * ((-(phaseAngle dir k/2) : ℝ) : ℂ))) = 1 := by
-    rw [Complex.normSq_eq_norm_sq, Complex.norm_exp]
-    simp
-  let phi := Complex.exp (Complex.I * ((-(phaseAngle dir k/2) : ℝ) : ℂ)) • applyGate (.P dir k t) psi
-  have hphi : expectation read p history phi accept =
-      expectation read p history (applyGate (.P dir k t) psi) accept := by
-    simp only [phi, AndGadget.expectation_smul, hw, one_mul]
-  have hn : normSq phi = normSq psi := by
-    simp only [phi, centered_smul_mass, hw, one_mul]
-    exact applyGate_preservesNormSq _ (by trivial) psi
-  have hdiff : normSq (psi-phi) ≤ delta^2 * normSq phi := by
-    rw [hn]
-    have hneg : psi-phi = -(phi-psi) := by abel
-    rw [hneg, normSq_neg]
-    exact (phase_centered_mass dir k t psi).trans
-      (mul_le_mul_of_nonneg_right ha (mass_nonneg psi))
-  simpa only [hphi,hn] using affine_loss read p history phi psi accept hp delta hd hdiff
 
 theorem expectation_nonneg {n s e} (read : ConstantBit n → Bool)
     (p : Straight n s e) (history : Fin s → Bool) (psi : State)
@@ -547,9 +505,6 @@ theorem expectation_nonneg {n s e} (read : ConstantBit n → Bool)
   | recordGate i v g p ih => exact ih history _ accept
   | measure w p ih => exact add_nonneg (ih _ _ accept) (ih _ _ accept)
 
-theorem idle_affine (d E M : ℝ) (hd : 0≤d) (hE : 0≤E) (hM : 0≤M) :
-    E ≤ (1+10*d)*E+(d/10+d^2)*M := by
-  nlinarith [mul_nonneg hd hE,mul_nonneg (show 0≤d/10+d^2 by positivity) hM]
 
 #print axioms trimN_expectation
 end
@@ -3934,8 +3889,6 @@ def swapCircuit : Circuit := swapWords 855 pointLogicalWires garb
 
 theorem swap_hp : Classical.HPFree swapCircuit := swapWords_hp _ _ _
 
-theorem swap_wf : CircuitWellFormed swapCircuit :=
-  swapWords_wf _ _ _ n855_point n855_garb point_garb_nodup
 
 theorem swap_facts (s : BasisState) :
     (∀ w, w ∉ pointLogicalWires → w ∉ garb → Classical.run swapCircuit s w = s w) ∧
@@ -4052,8 +4005,6 @@ theorem clear_nodes : (tableAddressTree high 0 1).internalNodes = 511 := by
   change _ + 1 = 512 at h
   (try dsimp only [Wire] at *); omega
 
-theorem clear_leaves : (tableAddressTree high 0 1).leaves = 512 := by
-  rw [MeasuredClear.addressTree_leaves] <;> rfl
 
 theorem clear_measurements : MeasuredClear.recordMeasurements
     (MeasuredClear.recordUnaryOps (tableAddressTree high 0 1) 836 clearPaths) = 511 := by
@@ -4288,142 +4239,22 @@ theorem program_coherent (coeffs : Fin 262144 → PointCoeff) (Q : Point) (start
 
 /-! ### Resources -/
 
-theorem selOps_physical : ∀ op ∈ selOps, op.Physical := by
-  rw [selOps]
-  apply unaryLookupOps_physical _ _ _ _ sel_layout
-  intro l c hc g hg
-  simp only [selLeaf, lookupLeafGates, List.mem_map] at hg
-  obtain ⟨⟨ref, target⟩, hm, rfl⟩ := hg
-  change c ≠ target
-  have ht : target ∈ pointLogicalWires ∨ target ∈ garb := by
-    rcases List.mem_append.mp hm with h | h
-    · exact Or.inl (List.of_mem_zip h).2
-    · exact Or.inr (List.of_mem_zip h).2
-  have hc' : c = 836 ∨ (519 ≤ c ∧ c < 536) := by
-    simp only [selPaths, List.mem_cons, List.mem_range'_1] at hc
-    (try dsimp only [Wire] at *); omega
-  intro he
-  subst he
-  rcases ht with h | h
-  · have := mem_point h; (try dsimp only [Wire] at *); omega
-  · have := mem_garb h; (try dsimp only [Wire] at *); omega
 
-theorem sel_wellFormed (start : Nat) : (selProgram start).WellFormed := by
-  rw [selProgram, castFinish_wellFormed]
-  exact lookupProgram_wellFormed _ selOps_physical _
 
-theorem swap_wellFormed (start : Nat) : (swapProgram start).WellFormed := by
-  rw [swapProgram]
-  exact literalProgram_wellFormed _ swap_wf
 
-theorem clear_wellFormed (start : Nat) : (clearProgram start).WellFormed := by
-  rw [clearProgram, castFinish_wellFormed]
-  generalize htree : tableAddressTree high 0 1 = tree
-  exact MeasuredClear.measuredClear_wellFormed9 clearData low hot tree 836 scratch clearPaths
-    (by rw [← htree]; exact clear_layout) hot_injective low_ne_hot
-    (by rw [← htree]; exact scratch_not_tree) scratch_not_hot start
 
-theorem program_wellFormed (start : Nat) : (program start).WellFormed := by
-  have h := straight_append_wellFormed _ _
-    (straight_append_wellFormed _ _ (sel_wellFormed start) (swap_wellFormed (start + 131071)))
-    (clear_wellFormed (start + 131071))
-  rw [program, castFinish_wellFormed]
-  exact h
 
-theorem selLeaf_length (l : Nat) (q : Wire) : (selLeaf l q).length ≤ 1026 := by
-  rw [selLeaf, lookupLeafGates, List.length_map, List.length_append, List.length_zip, List.length_zip,
-    pointRefs_length, pointRefs_length, point_length, garb_length] <;> decide +kernel
 
-theorem sel_slots (start : Nat) : (selProgram start).gateSlots ≤ 1026 * (131071 + 1) + 10 * 131071 := by
-  rw [selProgram, castFinish_gateSlots, lookupProgram_slots]
-  have h := unaryLookupOps_slots_le selLeaf 1026 selLeaf_length (tableAddressTree selBits 0 1) 836 selPaths
-  rw [sel_nodes] at h
-  rw [selOps]
-  exact h
 
-theorem swap_slots (start : Nat) : (swapProgram start).gateSlots = 3 * 513 := by
-  rw [swapProgram, literalProgram_slots, swapCircuit, swapWords_length, point_length, garb_length,
-    Nat.min_self]
 
-theorem clear_slots (start : Nat) :
-    (clearProgram start).gateSlots = 2048 * 513 * 512 + 10 * 511 + 4594 := by
-  rw [clearProgram, castFinish_gateSlots, MeasuredClear.measuredClear_slots9 _ _ _ _ _ _ _ clear_layout,
-    clearData_length, clear_leaves, clear_nodes]
 
-theorem program_slots (start : Nat) : (program start).gateSlots ≤ 1000000000 := by
-  rw [program, castFinish_gateSlots, Straight.gateSlots_append, Straight.gateSlots_append, swap_slots,
-    clear_slots]
-  exact Nat.le_trans (Nat.add_le_add_right (Nat.add_le_add_right (sel_slots start) _) _) (by decide +kernel)
 
-/-- Every wire the first window touches. -/
-def support : List Wire := 836 :: SelectSchedule18.bits ++ selPaths ++ pointLogicalWires ++ garb
 
-theorem mem_support {w : Nat} (h : w = 836 ∨ (855 ≤ w ∧ w < 872) ∨ w = 537 ∨ (519 ≤ w ∧ w < 536) ∨
-    (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ w = 838 ∨ (872 ≤ w ∧ w < 1385)) : w ∈ support := by
-  simp only [support, SelectSchedule18.bits, selPaths, pointLogicalWires, pointCorrectionX,
-    pointCorrectionYInf, garb, List.mem_cons, List.mem_append, List.mem_range'_1, List.mem_singleton, List.not_mem_nil, or_false]
-  (try dsimp only [Wire] at *); omega
 
-theorem support_range : support ⊆ List.range 1616 := by
-  intro w hw
-  rw [List.mem_range]
-  simp only [support, SelectSchedule18.bits, selPaths, pointLogicalWires, pointCorrectionX,
-    pointCorrectionYInf, garb, List.mem_cons, List.mem_append, List.mem_range'_1,
-    List.mem_singleton, List.not_mem_nil, or_false] at hw
-  (try dsimp only [Wire] at *); omega
 
-theorem sel_support (start : Nat) : straightWires (selProgram start) ⊆ support := by
-  have hl : ∀ op ∈ selOps, lookupOpWires op ⊆ support := by
-    rw [selOps]
-    apply unaryLookupOps_support
-    · exact mem_support (Or.inl rfl)
-    · intro w hw
-      simp only [selPaths, List.mem_range'_1] at hw
-      exact mem_support (by (try dsimp only [Wire] at *); omega)
-    · intro w hw
-      have hb := (tableAddressTree_mem_index selBits 0 1 w).mp hw
-      simp only [selBits, List.mem_append, List.mem_range'_1, List.mem_singleton, List.not_mem_nil, or_false] at hb
-      exact mem_support (by (try dsimp only [Wire] at *); omega)
-    · intro label q hq
-      apply lookupLeafGates_support _ _ _ hq
-      intro port hp
-      rcases List.mem_append.mp hp with h | h
-      · have := mem_point (List.of_mem_zip h).2
-        exact mem_support (by (try dsimp only [Wire] at *); omega)
-      · have := mem_garb (List.of_mem_zip h).2
-        exact mem_support (by (try dsimp only [Wire] at *); omega)
-  rw [selProgram, straightWires_castFinish, lookupProgram_support]
-  intro w hw
-  obtain ⟨op, hop, hw⟩ := List.mem_flatMap.mp hw
-  exact hl op hop hw
 
-theorem swap_support (start : Nat) : straightWires (swapProgram start) ⊆ support := by
-  rw [swapProgram, literalProgram_support]
-  intro w hw
-  rcases swap_wires w hw with h | h | h
-  · exact mem_support (by (try dsimp only [Wire] at *); omega)
-  · have := mem_point h
-    exact mem_support (by (try dsimp only [Wire] at *); omega)
-  · have := mem_garb h
-    exact mem_support (by (try dsimp only [Wire] at *); omega)
 
-theorem clear_support (start : Nat) : straightWires (clearProgram start) ⊆ support := by
-  rw [clearProgram, straightWires_castFinish, WEX.support_agrees]
-  have hsc : scratch ∈ clearData.map MeasuredClear.ClearPort.target := by
-    rw [clearData_targets]
-    simp [scratch, garb]
-  apply List.Subset.trans (MeasuredClear.measuredClear_static9 _ _ _ _ _ _ _ hsc start)
-  intro w hw
-  rw [MeasuredClear.clearSupport9, clearData_targets, high_index, MeasuredClear.hotBank9, hot_eq,
-    low_eq] at hw
-  simp only [high, clearPaths, garb, List.mem_cons, List.mem_append, List.mem_range'_1,
-    List.mem_singleton, List.not_mem_nil, or_false] at hw
-  exact mem_support (by (try dsimp only [Wire] at *); omega)
 
-theorem program_support (start : Nat) : straightWires (program start) ⊆ support := by
-  rw [program, straightWires_castFinish, straightWires_append, straightWires_append]
-  exact List.append_subset.mpr ⟨List.append_subset.mpr ⟨sel_support start, swap_support _⟩,
-    clear_support _⟩
 
 theorem sel_residue (start : Nat) : residue (selProgram start) = 0 := by
   rw [selProgram, residue_cast, residue_lookup, selOps]
@@ -4468,13 +4299,7 @@ theorem clear_added (start : Nat) : added (clearProgram start) = 1013 := by
 theorem program_added (start : Nat) : added (program start) = 132597 := by
   rw [program, added_cast, added_append, added_append, sel_added, swap_added, clear_added] <;> rfl
 
-theorem program_credit (coeffs : Fin 262144 → PointCoeff) (Q : Point) (start : Nat)
-    (history : Fin start → Bool) : added (program start) = 132597 := program_added start
 
-theorem program_tCount (coeffs : Fin 262144 → PointCoeff) (Q : Point) (start : Nat)
-    (history : Fin start → Bool) :
-    ((program start).instantiate (readConstant coeffs Q) history).tCount = 928179 := by
-  rw [exact_t _ (program_residue start), program_added] <;> rfl
 
 /-! ### The window -/
 
@@ -4506,37 +4331,10 @@ theorem window_law_generic {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin
     readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
   exact hvalid
 
-theorem window_wellFormed {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).WellFormed := by
-  unfold windowGeneric
-  exact (reindexStraight_wellFormed rows (program start)).mpr (program_wellFormed start)
 
-theorem window_slots {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).gateSlots ≤ 1000000000 := by
-  unfold windowGeneric
-  rw [reindexStraight_gateSlots]
-  exact program_slots start
 
-theorem window_support {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    straightWires ((windowGeneric rows).program start) ⊆ support := by
-  unfold windowGeneric
-  rw [straightWires_reindex]
-  exact program_support start
 
-theorem window_t {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (Q : Point) (start : Nat) (history : Fin start → Bool) :
-    (((windowGeneric rows).program start).instantiate (readConstant coeffs Q) history).tCount = 928179 := by
-  unfold windowGeneric
-  rw [reindexStraight_instantiate,
-    readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
-  exact program_tCount (fun a => coeffs (rows a)) Q start history
 
-theorem window_credit {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (Q : Point) (start : Nat) (history : Fin start → Bool) :
-    added ((windowGeneric rows).program start) = 132597 := by
-  unfold windowGeneric
-  rw [added_reindex]
-  exact program_added start
 
 end
 end ShorECDLP.Entrant.First18
@@ -4561,80 +4359,12 @@ namespace ShorECDLP.Entrant.SelectSchedule18
 open Quantum Secp256k1 Challenge Paper2607_13816 Paper2607_13816.ChallengeMigration
 set_option maxRecDepth 10000
 set_option maxHeartbeats 2000000
-theorem input_of_strong (s : BasisState) (hs : FirstWindowInput s) : Input s := by
-  refine ⟨hs.1,?_⟩
-  intro v hv ha
-  apply hs.2 v hv
-  intro hh
-  apply ha
-  simp only [streamAddress] at hh
-  change v ∈ List.range' 855 17 ++ [537]
-  apply List.mem_append_left
-  have hb : 855 ≤ v ∧ v < 871 := by simpa only [List.mem_range'_1] using hh
-  simp only [List.mem_range'_1]
-  dsimp only [Wire] at *
-  omega
-
-theorem input_update (s : BasisState) (hs : Input s) (w : Wire) (hw : w∈bits) (b : Bool) :
-    Input (s[w↦b]) := by
-  have ne : (836:Wire)≠w := by
-    simp only [bits,List.mem_append,List.mem_range'_1,List.mem_cons,List.not_mem_nil,or_false] at hw
-    dsimp only [Wire] at *
-    omega
-  refine ⟨by simpa only [upd,if_neg ne] using hs.1,?_⟩
-  intro v hv ha
-  have nvw : v≠w := by intro e; exact ha (e ▸ hw)
-  simpa only [upd,if_neg nvw] using hs.2 v hv ha
 
 
-private theorem support_add {V : BasisState → Prop} {ψ φ : State}
-    (hψ : SupportedOn V ψ) (hφ : SupportedOn V φ) : SupportedOn V (ψ+φ) := by
-  intro s hs
-  by_cases h : ψ s=0
-  · exact hφ s (by simpa [h] using hs)
-  · exact hψ s h
-private theorem support_smul {V : BasisState → Prop} {ψ : State} (c : ℂ)
-    (hψ : SupportedOn V ψ) : SupportedOn V (c • ψ) := by
-  intro s hs
-  apply hψ s
-  intro h
-  exact hs (by simp [h])
 
-private theorem support_linear_FirstValidity (V W : BasisState → Prop) (L : State →ₗ[ℂ] State)
-    (hL : ∀ s, V s → SupportedOn W (L (ket s))) (ψ : State)
-    (hψ : SupportedOn V ψ) : SupportedOn W (L ψ) := by
-  classical
-  induction ψ using Finsupp.induction with
-  | zero => simp
-  | single_add s c ψ hs hc ih =>
-    have hz : ψ s=0 := by simpa using hs
-    have hvs : V s := hψ s (by simp [hz,hc])
-    have hvψ : SupportedOn V ψ := by
-      intro u hu
-      apply hψ u
-      by_cases he : u=s
-      · subst u; exact (hu hz).elim
-      · simpa [he] using hu
-    have he : Finsupp.single s c=c • ket s := by ext u; simp [ket]
-    rw [map_add,he,map_smul]
-    exact support_add (support_smul c (hL s hvs)) (ih hvψ)
 
-theorem input_H (w : Wire) (hw : w∈bits) (ψ : State) (hψ : SupportedOn Input ψ) :
-    SupportedOn Input (applyGate (.H w) ψ) := by
-  apply support_linear_FirstValidity Input Input (applyGate (.H w)) ?_ ψ hψ
-  intro s hs
-  rw [applyGate_ket]
-  exact support_add
-    (support_smul _ (supportedOn_ket _ _ (input_update s hs w hw false)))
-    (support_smul _ (supportedOn_ket _ _ (input_update s hs w hw true)))
 
-theorem input_prepare (ws : List Wire) (hws : ∀ w∈ws,w∈bits) (ψ : State) (hψ : SupportedOn Input ψ) :
-    SupportedOn Input (Quantum.run (ws.map Gate.H) ψ) := by
-  induction ws generalizing ψ with
-  | nil => exact hψ
-  | cons w ws ih =>
-    exact ih (fun v hv=>hws v (List.mem_cons_of_mem w hv)) _
-      (input_H w (hws w (by simp)) ψ hψ)
+
 end ShorECDLP.Entrant.SelectSchedule18
 end
 
@@ -4699,19 +4429,7 @@ theorem lookup_prefix_residue {n} (root bit path : Wire) (ops : List (LookupOp n
       residue (lookupProgram n (ordinaryOp (computeZeroAnd root bit path)::ops) start) := by
   simp [lookupProgram,ordinaryOp,seededZeroAnd,computeZeroAnd,gateProgram,residue_append,residue,primitivePhaseCost]
 
-theorem lookup_prefix_slots {n} (root bit path : Wire) (ops : List (LookupOp n)) (start : Nat) :
-    (lookupProgram n (ordinaryOp (seededZeroAnd root bit path)::ops) start).gateSlots =
-      (lookupProgram n (ordinaryOp (computeZeroAnd root bit path)::ops) start).gateSlots := by
-  simp [lookupProgram,ordinaryOp,seededZeroAnd,computeZeroAnd,gateProgram,Straight.gateSlots_append,Straight.gateSlots]
 
-theorem lookup_prefix_support {n} (root bit path : Wire) (ops : List (LookupOp n)) (start : Nat) :
-    straightWires (lookupProgram n (ordinaryOp (seededZeroAnd root bit path)::ops) start) ⊆
-      straightWires (lookupProgram n (ordinaryOp (computeZeroAnd root bit path)::ops) start) := by
-  intro w hw
-  simp only [lookupProgram,ordinaryOp,seededZeroAnd,computeZeroAnd,straightWires_append,
-    gateProgram_support,List.flatMap_map,templateGateWires,gateWires,List.flatMap_cons,
-    List.flatMap_nil,List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hw ⊢
-  tauto
 
 theorem first18_seeded_measurements : lookupMeasurements first18_seededOps = 131071 := by
   have h := First18.selOps_measurements
@@ -4790,50 +4508,15 @@ theorem first18_seededProgram_added (start : Nat) : added (first18_seededProgram
   rw [weight4_zero _ (first18_seededProgram_residue start),weight4_zero _ (First18.program_residue start),First18.program_added] at h
   omega
 
-theorem first18_seededSel_slots (start : Nat) : (first18_seededSel start).gateSlots = (First18.selProgram start).gateSlots := by
-  have h := lookup_prefix_slots 836 856 519 First18.selOps.tail start
-  simp only [first18_seededSel,First18.selProgram,castFinish_gateSlots,first18_seededOps]
-  conv_rhs => rw [first18_head]
-  exact h
 
-theorem first18_seededProgram_slots (start : Nat) : (first18_seededProgram start).gateSlots ≤ 1000000000 := by
-  have h := First18.program_slots start
-  simpa only [first18_seededProgram,First18.program,castFinish_gateSlots,Straight.gateSlots_append,
-    first18_seededSel_slots] using h
 
-theorem first18_seededSel_support (start : Nat) : straightWires (first18_seededSel start) ⊆ First18.support := by
-  have h := lookup_prefix_support 836 856 519 First18.selOps.tail start
-  have he : straightWires (first18_seededSel start) ⊆ straightWires (First18.selProgram start) := by
-    simp only [first18_seededSel,First18.selProgram,straightWires_castFinish,first18_seededOps]
-    conv_rhs => rw [first18_head]
-    exact h
-  exact he.trans (First18.sel_support start)
 
-theorem first18_seededProgram_support (start : Nat) : straightWires (first18_seededProgram start) ⊆ First18.support := by
-  rw [first18_seededProgram,straightWires_castFinish,straightWires_append,straightWires_append]
-  exact List.append_subset.mpr ⟨List.append_subset.mpr ⟨first18_seededSel_support start,First18.swap_support _⟩,First18.clear_support _⟩
 
-theorem first18_seededOps_physical : ∀ op ∈ first18_seededOps, op.Physical := by
-  intro op ho
-  simp only [first18_seededOps,List.mem_cons] at ho
-  rcases ho with rfl | ho
-  · simp [ordinaryOp,seededZeroAnd,LookupOp.Physical,TemplateGate.WellFormed,Gate.WellFormed]
-  · exact First18.selOps_physical op (List.mem_of_mem_tail ho)
 
-theorem first18_seededProgram_wellFormed (start : Nat) : (first18_seededProgram start).WellFormed := by
-  have hs : (first18_seededSel start).WellFormed := by
-    rw [first18_seededSel,castFinish_wellFormed]
-    exact lookupProgram_wellFormed _ first18_seededOps_physical _
-  rw [first18_seededProgram,castFinish_wellFormed]
-  exact straight_append_wellFormed _ _
-    (straight_append_wellFormed _ _ hs (First18.swap_wellFormed _)) (First18.clear_wellFormed _)
 
 def windowGeneric {n : Nat} (rows : Fin 262144 → Fin n) : Single.Window n :=
   ⟨SelectSchedule18.bits.reverse,132606,fun start => reindexStraight rows (first18_seededProgram start)⟩
 
-theorem program_tCount (coeffs : Fin 262144 → PointCoeff) (Q : Secp256k1.Point) (start : Nat) (history : Fin start → Bool) :
-    ((first18_seededProgram start).instantiate (readConstant coeffs Q) history).tCount = 928172 := by
-  rw [exact_t _ (first18_seededProgram_residue start),first18_seededProgram_added]
 
 theorem window_law_generic {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
     (init : Point → Nat → Point)
@@ -4860,37 +4543,10 @@ theorem window_law_generic {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin
     readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
   exact hvalid
 
-theorem window_wellFormed {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).WellFormed := by
-  unfold windowGeneric
-  exact (reindexStraight_wellFormed rows (first18_seededProgram start)).mpr (first18_seededProgram_wellFormed start)
 
-theorem window_slots {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).gateSlots ≤ 1000000000 := by
-  unfold windowGeneric
-  rw [reindexStraight_gateSlots]
-  exact first18_seededProgram_slots start
 
-theorem window_support {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    straightWires ((windowGeneric rows).program start) ⊆ First18.support := by
-  unfold windowGeneric
-  rw [straightWires_reindex]
-  exact first18_seededProgram_support start
 
-theorem window_t {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (Q : Point) (start : Nat) (history : Fin start → Bool) :
-    (((windowGeneric rows).program start).instantiate (readConstant coeffs Q) history).tCount = 928172 := by
-  unfold windowGeneric
-  rw [reindexStraight_instantiate,
-    readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
-  exact program_tCount (fun a => coeffs (rows a)) Q start history
 
-theorem window_credit {n : Nat} (_coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (_Q : Point) (start : Nat) (_history : Fin start → Bool) :
-    added ((windowGeneric rows).program start) = 132596 := by
-  unfold windowGeneric
-  rw [added_reindex]
-  exact first18_seededProgram_added start
 
 #print axioms first18_seededProgram_added
 #print axioms window_law_generic
@@ -5212,12 +4868,6 @@ def literalHits {n s e} (root : Wire) : Straight n s e → Nat
   | .recordGate _ _ _ p => literalHits root p
   | .measure _ p => literalHits root p
 
-def conditionalHits {n s e} (root : Wire) : Straight n s e → Nat
-  | .done => 0
-  | .gate (.literal _) p => conditionalHits root p
-  | .gate (.whenBit _ _ g) p => hit root g+conditionalHits root p
-  | .recordGate _ _ g p => hit root g+conditionalHits root p
-  | .measure _ p => conditionalHits root p
 
 
 
@@ -5943,10 +5593,6 @@ theorem first18_rootProgram_coherent (coeffs : Fin 262144 → PointCoeff) (Q : P
   apply seedProgram_coherent 836 _ _ _ _ _ (first18_program_safe start) (fun _ hs => hs.1)
   exact KnownRoot.first18_seededProgram_coherent coeffs Q start history
 
-theorem first18_rootProgram_residue (start : Nat) : residue (first18_rootProgram start)=0 := by
-  have h := seedProgram_residue_le 836 (KnownRoot.first18_seededProgram start)
-  rw [KnownRoot.first18_seededProgram_residue] at h
-  exact Nat.eq_zero_of_le_zero h
 
 theorem first18_rootProgram_added (start : Nat) : added (first18_rootProgram start)=132595 := by
   have h := seedProgram_added 836 (KnownRoot.first18_seededProgram start)
@@ -5954,23 +5600,12 @@ theorem first18_rootProgram_added (start : Nat) : added (first18_rootProgram sta
   change added (seedProgram 836 (KnownRoot.first18_seededProgram start))=132595
   omega
 
-theorem first18_rootProgram_slots (start : Nat) : (first18_rootProgram start).gateSlots≤1000000000 := by
-  rw [first18_rootProgram,seedProgram_slots]
-  exact KnownRoot.first18_seededProgram_slots start
 
-theorem first18_rootProgram_support (start : Nat) :
-    straightWires (first18_rootProgram start)⊆First18.support :=
-  (seedProgram_wires 836 _).trans (KnownRoot.first18_seededProgram_support start)
 
-theorem first18_rootProgram_wellFormed (start : Nat) : (first18_rootProgram start).WellFormed :=
-  seedProgram_wellFormed 836 _ (KnownRoot.first18_seededProgram_wellFormed start)
 
 def windowGeneric {n : Nat} (rows : Fin 262144 → Fin n) : Single.Window n :=
   ⟨SelectSchedule18.bits.reverse,132606,fun start => reindexStraight rows (first18_rootProgram start)⟩
 
-theorem program_tCount (coeffs : Fin 262144 → PointCoeff) (Q : Secp256k1.Point) (start : Nat) (history : Fin start → Bool) :
-    ((first18_rootProgram start).instantiate (readConstant coeffs Q) history).tCount = 928165 := by
-  rw [exact_t _ (first18_rootProgram_residue start),first18_rootProgram_added]
 
 theorem window_law_generic {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
     (init : Point → Nat → Point)
@@ -5997,37 +5632,10 @@ theorem window_law_generic {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin
     readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
   exact hvalid
 
-theorem window_wellFormed {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).WellFormed := by
-  unfold windowGeneric
-  exact (reindexStraight_wellFormed rows (first18_rootProgram start)).mpr (first18_rootProgram_wellFormed start)
 
-theorem window_slots {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    ((windowGeneric rows).program start).gateSlots ≤ 1000000000 := by
-  unfold windowGeneric
-  rw [reindexStraight_gateSlots]
-  exact first18_rootProgram_slots start
 
-theorem window_support {n : Nat} (rows : Fin 262144 → Fin n) (start : Nat) :
-    straightWires ((windowGeneric rows).program start) ⊆ First18.support := by
-  unfold windowGeneric
-  rw [straightWires_reindex]
-  exact first18_rootProgram_support start
 
-theorem window_t {n : Nat} (coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (Q : Point) (start : Nat) (history : Fin start → Bool) :
-    (((windowGeneric rows).program start).instantiate (readConstant coeffs Q) history).tCount = 928165 := by
-  unfold windowGeneric
-  rw [reindexStraight_instantiate,
-    readConstant_reindex rows (fun a => coeffs (rows a)) coeffs Q (fun _ => rfl)]
-  exact program_tCount (fun a => coeffs (rows a)) Q start history
 
-theorem window_credit {n : Nat} (_coeffs : Fin n → PointCoeff) (rows : Fin 262144 → Fin n)
-    (_Q : Point) (start : Nat) (_history : Fin start → Bool) :
-    added ((windowGeneric rows).program start) = 132595 := by
-  unfold windowGeneric
-  rw [added_reindex]
-  exact first18_rootProgram_added start
 
 
 #print axioms first18_rootProgram_coherent
@@ -9520,12 +9128,6 @@ theorem window_support {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
   rw [straightWires_reindex]
   exact program_support start
 
-theorem window_credit {n : Nat} (_coeffs : Fin n → PointCoeff) (rows : Fin 524288 → Fin n)
-    (_Q : Point) (start : Nat) (_history : Fin start → Bool) :
-    added ((windowGeneric rows).program start) ≤ 193625 := by
-  unfold windowGeneric
-  rw [added_reindex]
-  exact program_added start
 
 theorem window_support_drop01 {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
     straightWires ((windowGeneric rows).program start) ⊆ List.range' 2 1608 := by
