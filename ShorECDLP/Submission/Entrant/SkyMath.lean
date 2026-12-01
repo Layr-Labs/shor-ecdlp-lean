@@ -1140,22 +1140,25 @@ def Q_F (C D : ℝ) : ℝ := D ^ 2 + 10 * C * D + C ^ 2
 def Q_B (u v : ℝ) : ℝ := v ^ 2 + 20 * u * v + 2 * u ^ 2
 
 def P_F3 (C D : ℝ) : ℝ :=
-  10000002 * D ^ 24 + 709936284 * C * D ^ 23 + 11608659585 * C ^ 2 * D ^ 22 + 102878767730 * C ^ 3 * D ^ 21 +
-  904482393138 * C ^ 4 * D ^ 20 + 2147444992895 * C ^ 5 * D ^ 19 + 19674354990079 * C ^ 6 * D ^ 18 + 11941535164034 * C ^ 7 * D ^ 17 +
-  146273280515835 * C ^ 8 * D ^ 16 + 38656657933421 * C ^ 9 * D ^ 15 + 448047439935473 * C ^ 10 * D ^ 14 + 76693192378314 * C ^ 11 * D ^ 13 +
-  637911272541317 * C ^ 12 * D ^ 12 + 148365676901394 * C ^ 13 * D ^ 11 + 342583527958646 * C ^ 14 * D ^ 10 + 197785957965933 * C ^ 15 * D ^ 9 +
-  46526401430382 * C ^ 16 * D ^ 8 + 74020233927274 * C ^ 17 * D ^ 7 + 3452680345269 * C ^ 18 * D ^ 6 + 7133020457109 * C ^ 19 * D ^ 5 +
-  524666877280 * C ^ 20 * D ^ 4 + 193270682832 * C ^ 21 * D ^ 3 + 13387324720 * C ^ 22 * D ^ 2 + 1101739109 * C ^ 23 * D +
-  18882180 * C ^ 24
+  10000002 * D ^ 40 + 669060864 * C * D ^ 39 + 36050276791 * C ^ 2 * D ^ 38 + 9645564768106 * C ^ 4 * D ^ 36 +
+  242268836695702 * C ^ 6 * D ^ 34 + 2639128527992072 * C ^ 7 * D ^ 33 + 14629348729400892 * C ^ 9 * D ^ 31 +
+  200922661975736096 * C ^ 10 * D ^ 30 + 3787354168653507584 * C ^ 13 * D ^ 27 +
+  1157029747467366656 * C ^ 14 * D ^ 26 + 11250060116747266048 * C ^ 16 * D ^ 24 +
+  23581247900465102848 * C ^ 17 * D ^ 23 + 54360762386328584192 * C ^ 20 * D ^ 20 +
+  6895698203015706624 * C ^ 21 * D ^ 19 + 16709910144851879936 * C ^ 23 * D ^ 17 +
+  17669572998936387584 * C ^ 24 * D ^ 16 + 4705938115610520576 * C ^ 27 * D ^ 13 +
+  222603572705149440 * C ^ 30 * D ^ 10 + 24608653506395632 * C ^ 31 * D ^ 9 +
+  2849110378128261 * C ^ 33 * D ^ 7 + 409316981237401 * C ^ 34 * D ^ 6 + 11204676638650 * C ^ 36 * D ^ 4 +
+  231048904316 * C ^ 37 * D ^ 3 + 40925615887 * C ^ 38 * D ^ 2 + 1257676897 * C ^ 39 * D + 18882180 * C ^ 40
 
 def phiF3 (C D : ℝ) : ℝ :=
-  P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D)
+  P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D)
 
 def rhoF3 : ℝ := 6324 / 10000
 def rhoEO3 : ℝ := 51017 / 100000
 
 namespace HPoly
-def pF3n : List Nat := [10000002, 709936284, 11608659585, 102878767730, 904482393138, 2147444992895, 19674354990079, 11941535164034, 146273280515835, 38656657933421, 448047439935473, 76693192378314, 637911272541317, 148365676901394, 342583527958646, 197785957965933, 46526401430382, 74020233927274, 3452680345269, 7133020457109, 524666877280, 193270682832, 13387324720, 1101739109, 18882180]
+def pF3n : List Nat := [10000002, 669060864, 36050276791, 0, 9645564768106, 0, 242268836695702, 2639128527992072, 0, 14629348729400892, 200922661975736096, 0, 0, 3787354168653507584, 1157029747467366656, 0, 11250060116747266048, 23581247900465102848, 0, 0, 54360762386328584192, 6895698203015706624, 0, 16709910144851879936, 17669572998936387584, 0, 0, 4705938115610520576, 0, 0, 222603572705149440, 24608653506395632, 0, 2849110378128261, 409316981237401, 0, 11204676638650, 231048904316, 40925615887, 1257676897, 18882180]
 def bpF30 : List (Nat × Nat) := [(1, 64), (1, 32), (1, 16), (1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (32, 1), (64, 1), (1, 0)]
 
 theorem evalH_pF3n (X Y : ℝ) : evalH (pF3n.map Int.ofNat) X Y = P_F3 X Y := by
@@ -1168,63 +1171,63 @@ theorem evalH_g11 (X Y : ℝ) : evalH [1, 1] X Y = X + Y := by simp [evalH]; rin
 theorem evalH_gdd (X Y : ℝ) : evalH [1, 0, 0] X Y = Y ^ 2 := by simp [evalH]
 theorem evalH_gcc (X Y : ℝ) : evalH [0, 0, 1] X Y = X ^ 2 := by simp [evalH]; ring
 
-def cF3A : FPoly := [(25296, [⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 1, 0, 0, 1, 1⟩])]
-def cF3B : FPoly := [(10000, [⟨[1, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 0, 1, 1⟩]), (10000, [⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 19⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[3, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 1, 1, 1⟩]), (10000, [⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 19⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 3], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨pF3n, 0, 2, 1, 1, 1⟩])]
+def cF3A : FPoly := [(25296, [⟨[1, 2], 1, 0, 0, 1, 37⟩, ⟨[1, 3], 1, 0, 0, 1, 37⟩, ⟨[3, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 1, 0, 0, 1, 1⟩])]
+def cF3B : FPoly := [(10000, [⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 3], 1, 0, 0, 1, 37⟩, ⟨[3, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 0, 1, 1⟩]), (10000, [⟨[1, 0, 0], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 35⟩, ⟨[1, 2], 1, 0, 0, 1, 37⟩, ⟨[3, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 0, 2, 1, 1, 1⟩, ⟨pF3n, 2, 0, 1, 1, 1⟩]), (10000, [⟨[0, 0, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 35⟩, ⟨[1, 2], 1, 0, 0, 1, 37⟩, ⟨[1, 3], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩, ⟨[1, 10, 1], 2, 0, 1, 1, 1⟩, ⟨pF3n, 0, 2, 1, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem cF3_ident (C D : ℝ) : fEvR cF3A C D - fEvR cF3B C D =
-    6324 * 4 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
-        - 10000 * ((C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
-                + (C + D) ^ 19 * D ^ 2 * (2 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
-                + (C + D) ^ 19 * C ^ 2 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D)) := by
+    6324 * 4 * (2 * C + D) ^ 37 * (3 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
+        - 10000 * ((C + D) ^ 37 * (3 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
+                + (C + D) ^ 35 * D ^ 2 * (2 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
+                + (C + D) ^ 35 * C ^ 2 * (2 * C + D) ^ 37 * (3 * C + D) ^ 37 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D)) := by
   simp only [cF3A, cF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF3n, evalH_qFn3, evalH_g21, evalH_g31, evalH_g13, evalH_g11, evalH_gdd, evalH_gcc]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (2 * C + D) ^ 21 = g0
-  generalize (3 * C + D) ^ 21 = g1
-  generalize (C + 3 * D) ^ 21 = g2
-  generalize (C + D) ^ 21 = g3
-  generalize (C + D) ^ 19 = g4
+  generalize (2 * C + D) ^ 37 = g0
+  generalize (3 * C + D) ^ 37 = g1
+  generalize (C + 3 * D) ^ 37 = g2
+  generalize (C + D) ^ 37 = g3
+  generalize (C + D) ^ 35 = g4
   ring
 
 set_option maxRecDepth 100000 in
-theorem cF3_cert : checkPiecesF cF3A cF3B 93 718 ((0, 1) :: bpF30) = true := by
+theorem cF3_cert : checkPiecesF cF3A cF3B 157 1183 ((0, 1) :: bpF30) = true := by
   decide +kernel
 
-def eF3A : FPoly := [(2, [⟨pF3n, 1, 0, 0, 1, 1⟩, ⟨[1, 2], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩])]
-def eF3B : FPoly := [(1, [⟨pF3n, 2, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 21⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+def eF3A : FPoly := [(2, [⟨pF3n, 1, 0, 0, 1, 1⟩, ⟨[1, 2], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 2, 0, 0, 1, 1⟩])]
+def eF3B : FPoly := [(1, [⟨pF3n, 2, 0, 0, 1, 1⟩, ⟨[1, 1], 1, 0, 0, 1, 37⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem eF3_ident (C D : ℝ) : fEvR eF3A C D - fEvR eF3B C D =
-    2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D := by
+    2 * P_F3 C D * (2 * C + D) ^ 37 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 37 * Q_F C D := by
   simp only [eF3A, eF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF3n, evalH_qFn3, evalH_g21, evalH_g11]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (2 * C + D) ^ 21 = g0
-  generalize (C + D) ^ 21 = g1
+  generalize (2 * C + D) ^ 37 = g0
+  generalize (C + D) ^ 37 = g1
   ring
 
 set_option maxRecDepth 100000 in
-theorem eF3_cert : checkPiecesF eF3A eF3B 47 361 ((0, 1) :: bpF30) = true := by
+theorem eF3_cert : checkPiecesF eF3A eF3B 79 588 ((0, 1) :: bpF30) = true := by
   decide +kernel
 
 def loF3A : FPoly := [(1, [⟨pF3n, 1, 0, 0, 1, 1⟩])]
-def loF3B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 22⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
+def loF3B : FPoly := [(10000000, [⟨[1, 1], 1, 0, 0, 1, 38⟩, ⟨[1, 10, 1], 1, 0, 0, 1, 1⟩])]
 
 set_option maxRecDepth 100000 in
 theorem loF3_ident (C D : ℝ) : fEvR loF3A C D - fEvR loF3B C D =
-    P_F3 C D - 10000000 * (C + D) ^ 22 * Q_F C D := by
+    P_F3 C D - 10000000 * (C + D) ^ 38 * Q_F C D := by
   simp only [loF3A, loF3B, fEvR, prodEvR, Fac.evR, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     List.sum_cons, List.sum_nil, Int.ofNat_eq_natCast, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero]
   simp only [evalH_pF3n, evalH_qFn3, evalH_g11]
   simp only [zero_mul, add_zero, zero_add, one_mul]
-  generalize (C + D) ^ 22 = g0
+  generalize (C + D) ^ 38 = g0
   ring
 
 set_option maxRecDepth 100000 in
-theorem loF3_cert : checkPiecesF loF3A loF3B 24 185 ((0, 1) :: bpF30) = true := by
+theorem loF3_cert : checkPiecesF loF3A loF3B 40 291 ((0, 1) :: bpF30) = true := by
   decide +kernel
 end HPoly
 
@@ -1235,15 +1238,15 @@ theorem phiF3_lower {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     (C + D) / (C ^ 2 * D ^ 2) ≤ phiF3 C D := by
   unfold phiF3
   have hQ : 0 < Q_F C D := by unfold Q_F; positivity
-  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D := by positivity
+  have hden : 0 < 10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D := by positivity
   rw [div_le_div_iff₀ (by positivity) hden]
-  have hpol : 0 ≤ P_F3 C D - 10000000 * (C + D) ^ 22 * Q_F C D := by
-    have h := HPoly.le_of_piecesF HPoly.loF3A HPoly.loF3B 24 185 HPoly.bpF30 1 HPoly.loF3_cert (by decide) C D hC hD
+  have hpol : 0 ≤ P_F3 C D - 10000000 * (C + D) ^ 38 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.loF3A HPoly.loF3B 40 291 HPoly.bpF30 1 HPoly.loF3_cert (by decide) C D hC hD
     have hid := HPoly.loF3_ident C D
     linarith
   have hm : 0 ≤ C ^ 2 * D ^ 2 := by positivity
-  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D) =
-      (10000000 * (C + D) ^ 22 * Q_F C D) * (C ^ 2 * D ^ 2) := by ring
+  have hid : (C + D) * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D) =
+      (10000000 * (C + D) ^ 38 * Q_F C D) * (C ^ 2 * D ^ 2) := by ring
   rw [hid]
   nlinarith [mul_nonneg hpol hm]
 
@@ -1257,51 +1260,51 @@ theorem phiF3_contract {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have h31 : 2 * C + (C + D) = 3 * C + D := by ring
   have h13 : 2 * D + (C + D) = C + 3 * D := by ring
   rw [h31, h13]
-  set M := 10000 * 10000000 * 4 * C ^ 2 * D ^ 2 * (C + D) ^ 26 * (C + D) ^ 19 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 *
+  set M := 10000 * 10000000 * 4 * C ^ 2 * D ^ 2 * (C + D) ^ 26 * (C + D) ^ 35 * (2 * C + D) ^ 37 * (3 * C + D) ^ 37 * (C + 3 * D) ^ 37 *
       Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D)
   have hM : 0 < M := by dsimp [M]; positivity
-  suffices hsub : 0 ≤ M * ((6324 / 10000 : ℝ) * (P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D)) -
-      (P_F3 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 21 * Q_F (2 * C) D) +
-       P_F3 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (3 * C + D) ^ 21 * Q_F (2 * C) (C + D)) +
-       P_F3 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (C + 3 * D) ^ 21 * Q_F (2 * D) (C + D)))) by
+  suffices hsub : 0 ≤ M * ((6324 / 10000 : ℝ) * (P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D)) -
+      (P_F3 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 37 * Q_F (2 * C) D) +
+       P_F3 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (3 * C + D) ^ 37 * Q_F (2 * C) (C + D)) +
+       P_F3 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (C + 3 * D) ^ 37 * Q_F (2 * D) (C + D)))) by
     have hnn := nonneg_of_mul_nonneg_right hsub hM
     linarith
-  have hclear : M * ((6324 / 10000 : ℝ) * (P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D)) -
-      (P_F3 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 21 * Q_F (2 * C) D) +
-       P_F3 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (3 * C + D) ^ 21 * Q_F (2 * C) (C + D)) +
-       P_F3 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (C + 3 * D) ^ 21 * Q_F (2 * D) (C + D)))) =
+  have hclear : M * ((6324 / 10000 : ℝ) * (P_F3 C D / (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D)) -
+      (P_F3 (2 * C) D / (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 37 * Q_F (2 * C) D) +
+       P_F3 (2 * C) (C + D) / (10000000 * (2 * C) ^ 2 * (C + D) ^ 2 * (3 * C + D) ^ 37 * Q_F (2 * C) (C + D)) +
+       P_F3 (2 * D) (C + D) / (10000000 * (2 * D) ^ 2 * (C + D) ^ 2 * (C + 3 * D) ^ 37 * Q_F (2 * D) (C + D)))) =
       (C + D) ^ 24 * (
-        6324 * 4 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
-        - 10000 * ((C + D) ^ 21 * (3 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
-                + (C + D) ^ 19 * D ^ 2 * (2 * C + D) ^ 21 * (C + 3 * D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
-                + (C + D) ^ 19 * C ^ 2 * (2 * C + D) ^ 21 * (3 * C + D) ^ 21 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D))) := by
+        6324 * 4 * (2 * C + D) ^ 37 * (3 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F (2 * C) D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 C D
+        - 10000 * ((C + D) ^ 37 * (3 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F C D * Q_F (2 * C) (C + D) * Q_F (2 * D) (C + D) * P_F3 (2 * C) D
+                + (C + D) ^ 35 * D ^ 2 * (2 * C + D) ^ 37 * (C + 3 * D) ^ 37 * Q_F C D * Q_F (2 * C) D * Q_F (2 * D) (C + D) * P_F3 (2 * C) (C + D)
+                + (C + D) ^ 35 * C ^ 2 * (2 * C + D) ^ 37 * (3 * C + D) ^ 37 * Q_F C D * Q_F (2 * C) D * Q_F (2 * C) (C + D) * P_F3 (2 * D) (C + D))) := by
     dsimp only [M]
     generalize Q_F C D = q0 at hQ0 ⊢
     generalize Q_F (2 * C) D = qe at hQE ⊢
     generalize Q_F (2 * C) (C + D) = qo0 at hQO0 ⊢
     generalize Q_F (2 * D) (C + D) = qo1 at hQO1 ⊢
-    rw [show (C + D) ^ 21 = (C + D) ^ 19 * (C + D) ^ 2 by rw [← pow_add]]
-    have hA1 : 0 < (2 * C + D) ^ 21 := by positivity
-    have hA2 : 0 < (3 * C + D) ^ 21 := by positivity
-    have hA3 : 0 < (C + 3 * D) ^ 21 := by positivity
-    have hA4 : 0 < (C + D) ^ 19 := by positivity
-    generalize (2 * C + D) ^ 21 = A1 at hA1 ⊢
-    generalize (3 * C + D) ^ 21 = A2 at hA2 ⊢
-    generalize (C + 3 * D) ^ 21 = A3 at hA3 ⊢
-    generalize (C + D) ^ 19 = A4 at hA4 ⊢
+    rw [show (C + D) ^ 37 = (C + D) ^ 35 * (C + D) ^ 2 by rw [← pow_add]]
+    have hA1 : 0 < (2 * C + D) ^ 37 := by positivity
+    have hA2 : 0 < (3 * C + D) ^ 37 := by positivity
+    have hA3 : 0 < (C + 3 * D) ^ 37 := by positivity
+    have hA4 : 0 < (C + D) ^ 35 := by positivity
+    generalize (2 * C + D) ^ 37 = A1 at hA1 ⊢
+    generalize (3 * C + D) ^ 37 = A2 at hA2 ⊢
+    generalize (C + 3 * D) ^ 37 = A3 at hA3 ⊢
+    generalize (C + D) ^ 35 = A4 at hA4 ⊢
     field_simp
     ring
   rw [hclear]
   refine mul_nonneg (by positivity) ?_
-  have h := HPoly.le_of_piecesF HPoly.cF3A HPoly.cF3B 93 718 HPoly.bpF30 1 HPoly.cF3_cert (by decide) C D hC hD
+  have h := HPoly.le_of_piecesF HPoly.cF3A HPoly.cF3B 157 1183 HPoly.bpF30 1 HPoly.cF3_cert (by decide) C D hC hD
   have h2 : 0 ≤ HPoly.fEvR HPoly.cF3A C D - HPoly.fEvR HPoly.cF3B C D := by linarith
   rw [HPoly.cF3_ident] at h2
   exact h2
 
-theorem phiF3_11_le : phiF3 1 1 ≤ 440592962540047 / 50331648000000 := by
+theorem phiF3_11_le : phiF3 1 1 ≤ 8524178399 / 1000000000 := by
   unfold phiF3 P_F3 Q_F; norm_num
 
-theorem phiF3_21_le : phiF3 2 1 ≤ 17507692197417606407 / 5230176601500000000 := by
+theorem phiF3_21_le : phiF3 2 1 ≤ 32596441907 / 10000000000 := by
   unfold phiF3 P_F3 Q_F; norm_num
 
 theorem inv_sqrt_two_le : 1 / Real.sqrt 2 ≤ (99 / 140 : ℝ) := by
@@ -5005,17 +5008,17 @@ theorem badDrop_alive (i d : Nat) (hd : d ≤ 255) {x : Nat} (hx : x ∈ BadDrop
 /-! ### 8a. E-step halving of `phiF3` and E-suffix restricted path sums -/
 
 theorem phiF3_E_half {C D : ℝ} (hC : 0 < C) (hD : 0 < D) : phiF3 (2 * C) D ≤ (1 / 2) * phiF3 C D := by
-  have key : 0 ≤ 2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D := by
-    have h := HPoly.le_of_piecesF HPoly.eF3A HPoly.eF3B 47 361 HPoly.bpF30 1 HPoly.eF3_cert (by decide) C D hC hD
+  have key : 0 ≤ 2 * P_F3 C D * (2 * C + D) ^ 37 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 37 * Q_F C D := by
+    have h := HPoly.le_of_piecesF HPoly.eF3A HPoly.eF3B 79 588 HPoly.bpF30 1 HPoly.eF3_cert (by decide) C D hC hD
     have hid := HPoly.eF3_ident C D
     linarith
   have hQ1 : 0 < Q_F C D := by unfold Q_F; positivity
   have hQ2 : 0 < Q_F (2 * C) D := by unfold Q_F; positivity
   unfold phiF3
   rw [one_div_mul_eq_div, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
-  have hrw : P_F3 C D * (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 21 * Q_F (2 * C) D) -
-      P_F3 (2 * C) D * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 21 * Q_F C D * 2) =
-      (20000000 * C ^ 2 * D ^ 2) * (2 * P_F3 C D * (2 * C + D) ^ 21 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 21 * Q_F C D) := by ring
+  have hrw : P_F3 C D * (10000000 * (2 * C) ^ 2 * D ^ 2 * (2 * C + D) ^ 37 * Q_F (2 * C) D) -
+      P_F3 (2 * C) D * (10000000 * C ^ 2 * D ^ 2 * (C + D) ^ 37 * Q_F C D * 2) =
+      (20000000 * C ^ 2 * D ^ 2) * (2 * P_F3 C D * (2 * C + D) ^ 37 * Q_F (2 * C) D - P_F3 (2 * C) D * (C + D) ^ 37 * Q_F C D) := by ring
   have := mul_nonneg (show (0 : ℝ) ≤ 20000000 * C ^ 2 * D ^ 2 by positivity) key
   linarith
 
@@ -6179,13 +6182,13 @@ theorem sum_two_pow_Icc4_le (K : ℕ) : ∑ k ∈ Finset.Icc 4 K, (2 : ℝ) / (2
     linarith [show (1 / 8 : ℝ) * (1 / (1 - 1 / 2 : ℝ)) = 1 / 4 by norm_num]
 
 theorem SA2_le : ((pathsOf eo0Kinds (2 - 1)).map (fun γ1 => phiF3 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    1536573 / 1000000 := by
+    1496272 / 1000000 := by
   simp only [show 2 - 1 = 1 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   unfold phiF3 P_F3 Q_F; norm_num
 
 theorem SA3_le : ((pathsOf eo0Kinds (3 - 1)).map (fun γ1 => phiF3 (runF (2, 1) γ1).1 (runF (2, 1) γ1).2)).sum ≤
-    672653 / 1000000 := by
+    655026 / 1000000 := by
   simp only [show 3 - 1 = 2 from rfl, pathsOf, eo0Kinds, List.flatMap, List.map, List.flatten, List.sum_cons,
     List.sum_nil, runF, List.foldl, stepF, List.cons_append, List.nil_append, List.append_nil]
   unfold phiF3 P_F3 Q_F; norm_num
@@ -6219,7 +6222,7 @@ theorem SB3_le (y x : ℝ) (hy0 : 0 ≤ y) (hyx : y ≤ x) (g : ℕ) :
 
 theorem badDrop_k0_two_bound (i d t g : Nat) (h : 4 + g ≤ i) (hd : d ≤ 255) :
     ((BadDrop_k0 i d g 2).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1536573 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g) +
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1496272 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) *
         ((1 / 4 : ℝ) ^ g * (1 / 8 + 5 / 9 + ((i - g : Nat) : ℝ) / 12) + (10 / 9 + ((i - g : Nat) : ℝ) / 6)))) := by
   have hb := badDrop_k0_opt1_bound i d t g 2 le_rfl (by omega) hd
@@ -6238,7 +6241,7 @@ theorem badDrop_k0_two_bound (i d t g : Nat) (h : 4 + g ≤ i) (hd : d ≤ 255) 
 
 theorem badDrop_k0_three_bound (i d t g : Nat) (h : 6 + g ≤ i) (hd : d ≤ 255) :
     ((BadDrop_k0 i d g 3).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (672653 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g) +
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (655026 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) *
         ((1 / 4 : ℝ) ^ g * (1 / 16 + 6458 / 11025 + ((i - g : Nat) : ℝ) * (11 / 210)) +
           (12916 / 11025 + ((i - g : Nat) : ℝ) * (11 / 105))))) := by
@@ -6262,8 +6265,8 @@ theorem badDrop_step_bound_w11 (i d t g : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255)
     ((BadDropE i d g).card : ℝ) ≤ (2 : ℝ) ^ 256 * (
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-      (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1536573 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
-      (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (672653 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
+      (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1496272 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
+      (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (655026 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
       (∑ k0 ∈ Finset.Icc 4 (min d (i / 2)),
         if pick k0 then
           (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g
@@ -6367,13 +6370,13 @@ theorem badDrop_step_bound_w11 (i d t g : Nat) (hi2 : 2 ≤ i) (hd : d ≤ 255)
     exact_mod_cast hnat
   rw [sum_Icc2_split (fun k0 => ((BadDrop_k0 i d g k0).card : ℝ)) kmax] at hcard_split
   have hk2 : (if 2 ≤ kmax then ((BadDrop_k0 i d g 2).card : ℝ) else 0) ≤
-      (2 : ℝ) ^ 256 * (if 2 ≤ kmax then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1536573 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
+      (2 : ℝ) ^ 256 * (if 2 ≤ kmax then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1496272 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
       (if 2 ≤ kmax then (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * ((1 / 4 : ℝ) ^ g * (1 / 8 + 5 / 9 + ((i - g : Nat) : ℝ) / 12) + (10 / 9 + ((i - g : Nat) : ℝ) / 6)))) else 0) := by
     by_cases hk : 2 ≤ kmax
     · rw [if_pos hk, if_pos hk, if_pos hk]; exact badDrop_k0_two_bound i d t g (by omega) hd
     · rw [if_neg hk, if_neg hk, if_neg hk]; simp
   have hk3 : (if 3 ≤ kmax then ((BadDrop_k0 i d g 3).card : ℝ) else 0) ≤
-      (2 : ℝ) ^ 256 * (if 3 ≤ kmax then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (672653 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
+      (2 : ℝ) ^ 256 * (if 3 ≤ kmax then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (655026 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
       (if 3 ≤ kmax then (if i + d + t ≤ 255 then 0 else (2 : ℝ) ^ t * ((2 : ℝ) ^ (2 * d) * ((1 / 4 : ℝ) ^ g * (1 / 16 + 6458 / 11025 + ((i - g : Nat) : ℝ) * (11 / 210)) + (12916 / 11025 + ((i - g : Nat) : ℝ) * (11 / 105))))) else 0) := by
     by_cases hk : 3 ≤ kmax
     · rw [if_pos hk, if_pos hk, if_pos hk]; exact badDrop_k0_three_bound i d t g (by omega) hd
@@ -7239,7 +7242,7 @@ def evalPlanAux (S : Nat) : Nat → List BadSEntry → DyadicHi
   | k0, [] => DyadicHi.one.shift (-(k0 : Int))
   | k0, e :: es => (evalEntry S k0 e).add (evalPlanAux S (k0 + 1) es)
 
-def d_dropBase : DyadicHi := ⟨1908630687, -26⟩
+def d_dropBase : DyadicHi := ⟨1858575298, -26⟩
 
 /-- Threshold exponent `t` for the `2^t * C * D ≤ p` split of a `BadDrop` step. -/
 def dropT (i d : Nat) : Nat :=
@@ -7629,15 +7632,15 @@ theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096
       positivity
     exact (mul_le_mul_of_nonneg_left (sum_H_odd_drop_tail4_le (min d (i / 2))) hnn).trans_eq (by ring)
   have hρpos : (0 : ℝ) < rhoF3 := by unfold rhoF3; norm_num
-  have hopt2 : (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1536573 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) ≤
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g := by
+  have hopt2 : (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1496272 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) ≤
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g := by
     split_ifs with hk
     · have hp : rhoF3 ^ (i - 2 - g) = rhoF3 ^ (i - 4 - g) * rhoF3 ^ 2 := by
         rw [← pow_add, show i - 4 - g + 2 = i - 2 - g by omega]
       rw [hp]; apply le_of_eq; field_simp
     · positivity
-  have hopt3 : (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (672653 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) ≤
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g := by
+  have hopt3 : (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (655026 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) ≤
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g := by
     split_ifs with hk
     · have hp : rhoF3 ^ (i - 2 - g) = rhoF3 ^ (i - 6 - g) * rhoF3 ^ 4 := by
         rw [← pow_add, show i - 6 - g + 4 = i - 2 - g by omega]
@@ -7646,15 +7649,15 @@ theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096
   have hd1_comb :
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+      (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
       (4 * (1 + 1 / (2 : ℝ) ^ t)) * (1066067 / 1000000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g ≤
       (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))).toReal := by
     have hr1 : rhoF3 ^ (i - 1 - g) = rhoF3 * rhoF3 ^ (i - 2 - g) := by
       rw [← pow_succ', show i - 2 - g + 1 = i - 1 - g by omega]
     have hr2 : rhoF3 ^ (i - g) = rhoF3 ^ 2 * rhoF3 ^ (i - 2 - g) := by
       rw [← pow_add, show 2 + (i - 2 - g) = i - g by omega]
-    have hbase : phiF3 2 1 * (1 + rhoF3) + (1536573 / 1000000 : ℝ) / rhoF3 ^ 2 + (672653 / 1000000 : ℝ) / rhoF3 ^ 4 +
+    have hbase : phiF3 2 1 * (1 + rhoF3) + (1496272 / 1000000 : ℝ) / rhoF3 ^ 2 + (655026 / 1000000 : ℝ) / rhoF3 ^ 4 +
         4 * (1066067 / 1000000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2 ≤ d_dropBase.toReal := by
       have hf1 := phiF3_11_le
       have hf2 := phiF3_21_le
@@ -7662,14 +7665,14 @@ theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096
     have hX : (1 + 1 / (2 : ℝ) ^ t) = (⟨2 ^ t + 1, -(t : Int)⟩ : DyadicHi).toReal := by
       unfold DyadicHi.toReal; push_cast; rw [zpow_neg, zpow_natCast]; field_simp
     have hXnn : (0 : ℝ) ≤ (1 + 1 / (2 : ℝ) ^ t) := by positivity
-    have hc_le : (1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) +
-        (1 + 1 / (2 : ℝ) ^ t) * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) +
+    have hc_le : (1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) +
+        (1 + 1 / (2 : ℝ) ^ t) * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) +
         (4 * (1 + 1 / (2 : ℝ) ^ t)) * (1066067 / 1000000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2 ≤
         (d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).toReal := by
-      calc (1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) +
-            (1 + 1 / (2 : ℝ) ^ t) * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) +
+      calc (1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) +
+            (1 + 1 / (2 : ℝ) ^ t) * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) +
             (4 * (1 + 1 / (2 : ℝ) ^ t)) * (1066067 / 1000000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2
-          = (phiF3 2 1 * (1 + rhoF3) + (1536573 / 1000000 : ℝ) / rhoF3 ^ 2 + (672653 / 1000000 : ℝ) / rhoF3 ^ 4 +
+          = (phiF3 2 1 * (1 + rhoF3) + (1496272 / 1000000 : ℝ) / rhoF3 ^ 2 + (655026 / 1000000 : ℝ) / rhoF3 ^ 4 +
               4 * (1066067 / 1000000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2) * (1 + 1 / (2 : ℝ) ^ t) := by ring
         _ ≤ d_dropBase.toReal * (1 + 1 / (2 : ℝ) ^ t) := mul_le_mul_of_nonneg_right hbase hXnn
         _ = d_dropBase.toReal * (⟨2 ^ t + 1, -(t : Int)⟩ : DyadicHi).toReal := by rw [← hX]
@@ -7678,11 +7681,11 @@ theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096
     have hmul := (mul_le_mul hc_le hp (pow_nonneg hrF3_nn _) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
     have hrew : (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
         (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
+        (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
         (4 * (1 + 1 / (2 : ℝ) ^ t)) * (1066067 / 1000000 : ℝ) * (2 : ℝ) ^ d * phiF3 1 1 * rhoF3 ^ (i - g) / (2 : ℝ) ^ g =
-        (((1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1536573 / 1000000 : ℝ) / rhoF3 ^ 2) +
-          (1 + 1 / (2 : ℝ) ^ t) * ((672653 / 1000000 : ℝ) / rhoF3 ^ 4) +
+        (((1 + 1 / (2 : ℝ) ^ t) * phiF3 2 1 * (1 + rhoF3) + (1 + 1 / (2 : ℝ) ^ t) * ((1496272 / 1000000 : ℝ) / rhoF3 ^ 2) +
+          (1 + 1 / (2 : ℝ) ^ t) * ((655026 / 1000000 : ℝ) / rhoF3 ^ 4) +
           (4 * (1 + 1 / (2 : ℝ) ^ t)) * (1066067 / 1000000 : ℝ) * phiF3 1 1 * rhoF3 ^ 2) *
           rhoF3 ^ (i - 2 - g)) * (2 : ℝ) ^ ((d : Int) - (g : Int)) := by
       rw [hr1, hr2, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast]; ring
@@ -7708,8 +7711,8 @@ theorem evalBadDropStepT_sound (i d t g : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096
   have hd1_le :
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 1 - g) / (2 : ℝ) ^ g +
       (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * phiF3 2 1 * rhoF3 ^ (i - 2 - g) / (2 : ℝ) ^ g +
-      (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1536573 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
-      (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (672653 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
+      (if 2 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (1496272 / 1000000 : ℝ) * rhoF3 ^ (i - 4 - g) / (2 : ℝ) ^ g else 0) +
+      (if 3 ≤ min d (i / 2) then (1 + 1 / (2 : ℝ) ^ t) * (2 : ℝ) ^ d * (655026 / 1000000 : ℝ) * rhoF3 ^ (i - 6 - g) / (2 : ℝ) ^ g else 0) +
       (∑ k0 ∈ Finset.Icc 4 (min d (i / 2)),
         (4 * (1 + 1 / (2 : ℝ) ^ t)) * H_odd k0 * (2 : ℝ) ^ d / (4 : ℝ) ^ k0 * phiF3 1 1 * rhoF3 ^ (i - 2 * k0 - g) / (2 : ℝ) ^ g) ≤
       (((d_dropBase.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_rhoF3.pow (i - 2 - g))).shift ((d : Int) - (g : Int))).toReal := by
