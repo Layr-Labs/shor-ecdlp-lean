@@ -1,4 +1,5 @@
 import ShorECDLP.Submission.Entrant.First20Signed
+import ShorECDLP.Submission.Entrant.MainPreCore
 
 set_option Elab.async false
 
@@ -1449,28 +1450,35 @@ theorem cross13_tight_pointwise (p1 p3 p5 q1 q3 q5 u3L u5L l1L u3R u5R l1R : ℝ
       (mul_le_mul_of_nonneg_right (by linarith) hl1L.1)
   nlinarith
 
-def U3c0Q : ℚ := 125707 / 1000000000
-def U3c1Q : ℚ := 6485541 / 500000000
-def U3c2Q : ℚ := 5537 / 1000000
-def U3c3Q : ℚ := 1794409 / 1000000000
+def U3c0Q : ℚ := 62783 / 500000000
+def U3c1Q : ℚ := 12946223 / 1000000000
+def U3c2Q : ℚ := 221083 / 40000000
+def U3c3Q : ℚ := 179119 / 100000000
 
-def U5c0Q : ℚ := 2889 / 500000000
-def U5c1Q : ℚ := 2424337 / 1000000000
-def U5c2Q : ℚ := 59053 / 125000000
-def U5c3Q : ℚ := 76419 / 500000000
+def U5c0Q : ℚ := 5831 / 1000000000
+def U5c1Q : ℚ := 2418097 / 1000000000
+def U5c2Q : ℚ := 471593 / 1000000000
+def U5c3Q : ℚ := 152569 / 1000000000
 
 def L1c0Q : ℚ := 496091 / 1000000
 def L1c1Q : ℚ := 19278121 / 25000000
 def L1c2Q : ℚ := 17172697 / 20000000
 def L1c3Q : ℚ := 5024041 / 12500000
 
+/-- `1 / (R² - 1/4)²` over `ℚ` (first-window correction terms). -/
+def fQ (R : ℚ) : ℚ := 1 / (R ^ 2 - 1 / 4) ^ 2
+
 def subOK512 (j : Fin 512) : Bool :=
   let t0 : ℚ := (j.val : ℚ) / 1024
   let t1 : ℚ := ((j.val + 1 : ℕ) : ℚ) / 1024
   let clo : ℚ := (cosLoQ t1) ^ 2
   let chi : ℚ := (cosHiQ t0) ^ 2
-  let k3 : ℚ := (50761 / 1000000) * (smallSumQ 15 (2 - t1) + smallSumQ 14 (2 + t0)) + 124 / 10000000
-  let k5 : ℚ := (50761 / 1000000) * (smallSumQ 14 (3 - t1) + smallSumQ 13 (3 + t0)) + 124 / 10000000
+  let k3 : ℚ := (50761 / 1000000) * (smallSumQ 15 (2 - t1) + smallSumQ 14 (2 + t0)) -
+    (92 / 1000000) * (fQ (2 - t0) + fQ (2 + t1)) - (88 / 1000000) * (fQ (2 - t0 + 1) + fQ (2 + t1 + 1)) -
+    (84 / 1000000) * (fQ (2 - t0 + 2) + fQ (2 + t1 + 2)) + 102 / 10000000
+  let k5 : ℚ := (50761 / 1000000) * (smallSumQ 14 (3 - t1) + smallSumQ 13 (3 + t0)) -
+    (92 / 1000000) * (fQ (3 - t0) + fQ (3 + t1)) - (88 / 1000000) * (fQ (3 - t0 + 1) + fQ (3 + t1 + 1)) -
+    (84 / 1000000) * (fQ (3 - t0 + 2) + fQ (3 + t1 + 2)) + 102 / 10000000
   let rlo : ℚ := reLoQ t1
   decide (0 ≤ cosLoQ t1 ∧ cosHiQ t0 ≤ 1 ∧ 0 ≤ rlo ∧
     k3 * clo ≤ U3c0Q + U3c1Q * clo - U3c2Q * clo ^ 2 + U3c3Q * clo ^ 3 ∧
@@ -1599,9 +1607,13 @@ theorem chi_le_one512 (j : Fin 512) :
 theorem box3_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ((50761 / 1000000 : ℝ) *
       ((∑ k ∈ range 15, 1 / ((2 - t + k) ^ 2 - 1 / 4) ^ 2) +
-       (∑ k ∈ range 14, 1 / ((2 + t + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000) *
+       (∑ k ∈ range 14, 1 / ((2 + t + k) ^ 2 - 1 / 4) ^ 2)) -
+      (92 / 1000000 : ℝ) * (1 / ((2 - t) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t) ^ 2 - 1 / 4) ^ 2) -
+      (88 / 1000000 : ℝ) * (1 / ((2 - t + 1) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t + 1) ^ 2 - 1 / 4) ^ 2) -
+      (84 / 1000000 : ℝ) * (1 / ((2 - t + 2) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t + 2) ^ 2 - 1 / 4) ^ 2) +
+      102 / 10000000) *
       Real.cos (Real.pi * t) ^ 2 ≤
-    (125707 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 - (5537 / 1000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 2 + (1794409 / 1000000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 3 := by
+    (62783 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 - (221083 / 40000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 2 + (179119 / 100000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 3 := by
   obtain ⟨j, hjt0, hjt1⟩ := exists_sub512 t ht0 ht1
   have hcs := cos_sq_bounds_sub512 j hjt0 hjt1
   have hj := all_subOK512 j
@@ -1621,29 +1633,46 @@ theorem box3_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
   have hA := smallSum_antitone 15 ((2 - t1q : ℚ) : ℝ) (2 - t) (by push_cast; linarith) (by push_cast; linarith)
   have hB := smallSum_antitone 14 ((2 + t0q : ℚ) : ℝ) (2 + t) (by push_cast; linarith) (by push_cast; linarith)
   rw [smallSum_cast] at hA hB
-  set K3q : ℚ := (50761 / 1000000) * (smallSumQ 15 (2 - t1q) + smallSumQ 14 (2 + t0q)) + 124 / 10000000
+  set K3q : ℚ := (50761 / 1000000) * (smallSumQ 15 (2 - t1q) + smallSumQ 14 (2 + t0q)) -
+    (92 / 1000000) * (fQ (2 - t0q) + fQ (2 + t1q)) - (88 / 1000000) * (fQ (2 - t0q + 1) + fQ (2 + t1q + 1)) -
+    (84 / 1000000) * (fQ (2 - t0q + 2) + fQ (2 + t1q + 2)) + 102 / 10000000
   have hKle : (50761 / 1000000 : ℝ) *
       ((∑ k ∈ range 15, 1 / ((2 - t + k) ^ 2 - 1 / 4) ^ 2) +
-       (∑ k ∈ range 14, 1 / ((2 + t + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000 ≤ (K3q : ℝ) := by
-    dsimp only [K3q]; push_cast; linarith
+       (∑ k ∈ range 14, 1 / ((2 + t + k) ^ 2 - 1 / 4) ^ 2)) -
+      (92 / 1000000 : ℝ) * (1 / ((2 - t) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t) ^ 2 - 1 / 4) ^ 2) -
+      (88 / 1000000 : ℝ) * (1 / ((2 - t + 1) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t + 1) ^ 2 - 1 / 4) ^ 2) -
+      (84 / 1000000 : ℝ) * (1 / ((2 - t + 2) ^ 2 - 1 / 4) ^ 2 + 1 / ((2 + t + 2) ^ 2 - 1 / 4) ^ 2) +
+      102 / 10000000 ≤ (K3q : ℝ) := by
+    have hf1 := inv_sq_quarter_anti (R := 2 - t) (x := ((2 - t0q : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf2 := inv_sq_quarter_anti (R := 2 + t) (x := ((2 + t1q : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf3 := inv_sq_quarter_anti (R := 2 - t + 1) (x := ((2 - t0q + 1 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf4 := inv_sq_quarter_anti (R := 2 + t + 1) (x := ((2 + t1q + 1 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf5 := inv_sq_quarter_anti (R := 2 - t + 2) (x := ((2 - t0q + 2 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf6 := inv_sq_quarter_anti (R := 2 + t + 2) (x := ((2 + t1q + 2 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    push_cast at hf1 hf2 hf3 hf4 hf5 hf6
+    dsimp only [K3q, fQ]; push_cast; linarith
   have h1 : (K3q : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ≤
-      (125707 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) - (5537 / 1000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 2 + (1794409 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 3 := by
+      (62783 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) - (221083 / 40000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 2 + (179119 / 100000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 3 := by
     have h := Rat.cast_le (K := ℝ).mpr hj.2.2.2.1
     dsimp only [U3c0Q, U3c1Q, U3c2Q, U3c3Q] at h; push_cast at h ⊢; exact h
   have h2 : (K3q : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ≤
-      (125707 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) - (5537 / 1000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 2 + (1794409 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 3 := by
+      (62783 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) - (221083 / 40000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 2 + (179119 / 100000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 3 := by
     have h := Rat.cast_le (K := ℝ).mpr hj.2.2.2.2.1
     dsimp only [U3c0Q, U3c1Q, U3c2Q, U3c3Q] at h; push_cast at h ⊢; exact h
-  have hq := concave_cubic_ge_lin (by norm_num : (0 : ℝ) ≤ 5537 / 1000000) (by norm_num : 3 * (1794409 / 1000000000 : ℝ) ≤ 5537 / 1000000)
+  have hq := concave_cubic_ge_lin (by norm_num : (0 : ℝ) ≤ 221083 / 40000000) (by norm_num : 3 * (179119 / 100000000 : ℝ) ≤ 221083 / 40000000)
     (by rw [Rat.cast_pow]; positivity) (chi_le_one512 j) hcs.1 hcs.2 h1 h2
   exact (mul_le_mul_of_nonneg_right hKle (sq_nonneg _)).trans hq
 
 theorem box5_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ((50761 / 1000000 : ℝ) *
       ((∑ k ∈ range 14, 1 / ((3 - t + k) ^ 2 - 1 / 4) ^ 2) +
-       (∑ k ∈ range 13, 1 / ((3 + t + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000) *
+       (∑ k ∈ range 13, 1 / ((3 + t + k) ^ 2 - 1 / 4) ^ 2)) -
+      (92 / 1000000 : ℝ) * (1 / ((3 - t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t) ^ 2 - 1 / 4) ^ 2) -
+      (88 / 1000000 : ℝ) * (1 / ((3 - t + 1) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t + 1) ^ 2 - 1 / 4) ^ 2) -
+      (84 / 1000000 : ℝ) * (1 / ((3 - t + 2) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t + 2) ^ 2 - 1 / 4) ^ 2) +
+      102 / 10000000) *
       Real.cos (Real.pi * t) ^ 2 ≤
-    (2889 / 500000000 : ℝ) + (2424337 / 1000000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 - (59053 / 125000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 2 + (76419 / 500000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 3 := by
+    (5831 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 - (471593 / 1000000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 2 + (152569 / 1000000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 3 := by
   obtain ⟨j, hjt0, hjt1⟩ := exists_sub512 t ht0 ht1
   have hcs := cos_sq_bounds_sub512 j hjt0 hjt1
   have hj := all_subOK512 j
@@ -1663,26 +1692,39 @@ theorem box5_tight_c3 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
   have hA := smallSum_antitone 14 ((3 - t1q : ℚ) : ℝ) (3 - t) (by push_cast; linarith) (by push_cast; linarith)
   have hB := smallSum_antitone 13 ((3 + t0q : ℚ) : ℝ) (3 + t) (by push_cast; linarith) (by push_cast; linarith)
   rw [smallSum_cast] at hA hB
-  set K5q : ℚ := (50761 / 1000000) * (smallSumQ 14 (3 - t1q) + smallSumQ 13 (3 + t0q)) + 124 / 10000000
+  set K5q : ℚ := (50761 / 1000000) * (smallSumQ 14 (3 - t1q) + smallSumQ 13 (3 + t0q)) -
+    (92 / 1000000) * (fQ (3 - t0q) + fQ (3 + t1q)) - (88 / 1000000) * (fQ (3 - t0q + 1) + fQ (3 + t1q + 1)) -
+    (84 / 1000000) * (fQ (3 - t0q + 2) + fQ (3 + t1q + 2)) + 102 / 10000000
   have hKle : (50761 / 1000000 : ℝ) *
       ((∑ k ∈ range 14, 1 / ((3 - t + k) ^ 2 - 1 / 4) ^ 2) +
-       (∑ k ∈ range 13, 1 / ((3 + t + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000 ≤ (K5q : ℝ) := by
-    dsimp only [K5q]; push_cast; linarith
+       (∑ k ∈ range 13, 1 / ((3 + t + k) ^ 2 - 1 / 4) ^ 2)) -
+      (92 / 1000000 : ℝ) * (1 / ((3 - t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t) ^ 2 - 1 / 4) ^ 2) -
+      (88 / 1000000 : ℝ) * (1 / ((3 - t + 1) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t + 1) ^ 2 - 1 / 4) ^ 2) -
+      (84 / 1000000 : ℝ) * (1 / ((3 - t + 2) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 + t + 2) ^ 2 - 1 / 4) ^ 2) +
+      102 / 10000000 ≤ (K5q : ℝ) := by
+    have hf1 := inv_sq_quarter_anti (R := 3 - t) (x := ((3 - t0q : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf2 := inv_sq_quarter_anti (R := 3 + t) (x := ((3 + t1q : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf3 := inv_sq_quarter_anti (R := 3 - t + 1) (x := ((3 - t0q + 1 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf4 := inv_sq_quarter_anti (R := 3 + t + 1) (x := ((3 + t1q + 1 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf5 := inv_sq_quarter_anti (R := 3 - t + 2) (x := ((3 - t0q + 2 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    have hf6 := inv_sq_quarter_anti (R := 3 + t + 2) (x := ((3 + t1q + 2 : ℚ) : ℝ)) (by linarith) (by push_cast; linarith)
+    push_cast at hf1 hf2 hf3 hf4 hf5 hf6
+    dsimp only [K5q, fQ]; push_cast; linarith
   have h1 : (K5q : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ≤
-      (2889 / 500000000 : ℝ) + (2424337 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) - (59053 / 125000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 2 + (76419 / 500000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 3 := by
+      (5831 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) - (471593 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 2 + (152569 / 1000000000 : ℝ) * (((cosLoQ t1q ^ 2 : ℚ) : ℝ)) ^ 3 := by
     have h := Rat.cast_le (K := ℝ).mpr hj.2.2.2.2.2.1
     dsimp only [U5c0Q, U5c1Q, U5c2Q, U5c3Q] at h; push_cast at h ⊢; exact h
   have h2 : (K5q : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ≤
-      (2889 / 500000000 : ℝ) + (2424337 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) - (59053 / 125000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 2 + (76419 / 500000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 3 := by
+      (5831 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) - (471593 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 2 + (152569 / 1000000000 : ℝ) * (((cosHiQ t0q ^ 2 : ℚ) : ℝ)) ^ 3 := by
     have h := Rat.cast_le (K := ℝ).mpr hj.2.2.2.2.2.2.1
     dsimp only [U5c0Q, U5c1Q, U5c2Q, U5c3Q] at h; push_cast at h ⊢; exact h
-  have hq := concave_cubic_ge_lin (by norm_num : (0 : ℝ) ≤ 59053 / 125000000) (by norm_num : 3 * (76419 / 500000000 : ℝ) ≤ 59053 / 125000000)
+  have hq := concave_cubic_ge_lin (by norm_num : (0 : ℝ) ≤ 471593 / 1000000000) (by norm_num : 3 * (152569 / 1000000000 : ℝ) ≤ 471593 / 1000000000)
     (by rw [Rat.cast_pow]; positivity) (chi_le_one512 j) hcs.1 hcs.2 h1 h2
   exact (mul_le_mul_of_nonneg_right hKle (sq_nonneg _)).trans hq
 
 theorem sine_neighbor_mass3_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r) (k : Fin r) :
     let c := Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2
-    1 - ((130507 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * c - (5537 / 1000000 : ℝ) * c ^ 2 + (1794409 / 1000000000 : ℝ) * c ^ 3) ≤
+    1 - ((64233 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * c - (221083 / 40000000 : ℝ) * c ^ 2 + (179119 / 100000000 : ℝ) * c ^ 3) ≤
       sineNeighborMass m r 1 k := by
   classical
   dsimp only
@@ -1693,7 +1735,7 @@ theorem sine_neighbor_mass3_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
   have hcos_eq : Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 = Real.cos (Real.pi * |σ|) ^ 2 := by
     rw [mul_assoc]; exact cos_sq_eq_abs_round x
   have hstep :
-      1 - ((130507 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 - (5537 / 1000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 2 + (1794409 / 1000000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 3) ≤
+      1 - ((64233 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 - (221083 / 40000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 2 + (179119 / 100000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 3) ≤
       ∑ b ∈ range (2 ^ m),
         if phiR (2 ^ m) x b < 2 - σ ∨ phiL (2 ^ m) x b < 2 + σ
         then Complex.normSq (sinePhaseAmplitude m β b) else 0 := by
@@ -1701,6 +1743,7 @@ theorem sine_neighbor_mass3_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
     · have hcirc := sine_circular_mass_two_tight m hm β (2 - σ) (2 + σ) 15 14
         (by linarith) (by linarith) (by push_cast; linarith) (by push_cast; linarith)
         (by push_cast; linarith) (by push_cast; linarith)
+        (by linarith) (by linarith)
       have hbox := box3_tight_c3 σ hs hσ.2
       rw [hcos_eq, abs_of_nonneg hs] at hcirc ⊢
       change _ ≤ ∑ b ∈ range (2 ^ m),
@@ -1710,6 +1753,7 @@ theorem sine_neighbor_mass3_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
     · have hcirc := sine_circular_mass_two_tight m hm β (2 - σ) (2 + σ) 14 15
         (by linarith) (by linarith) (by push_cast; linarith) (by push_cast; linarith)
         (by push_cast; linarith) (by push_cast; linarith)
+        (by linarith) (by linarith)
       have hbox := box3_tight_c3 (-σ) (by linarith) (by linarith)
       rw [hcos_eq, abs_of_neg (lt_of_not_ge hs)] at hcirc ⊢
       have he1 : 2 - -σ = 2 + σ := by ring
@@ -1741,7 +1785,7 @@ theorem sine_neighbor_mass3_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
 
 theorem sine_neighbor_mass5_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r) (k : Fin r) :
     let c := Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2
-    1 - ((10578 / 1000000000 : ℝ) + (2424337 / 1000000000 : ℝ) * c - (59053 / 125000000 : ℝ) * c ^ 2 + (76419 / 500000000 : ℝ) * c ^ 3) ≤
+    1 - ((8731 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * c - (471593 / 1000000000 : ℝ) * c ^ 2 + (152569 / 1000000000 : ℝ) * c ^ 3) ≤
       sineNeighborMass m r 2 k := by
   classical
   dsimp only
@@ -1752,7 +1796,7 @@ theorem sine_neighbor_mass5_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
   have hcos_eq : Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 = Real.cos (Real.pi * |σ|) ^ 2 := by
     rw [mul_assoc]; exact cos_sq_eq_abs_round x
   have hstep :
-      1 - ((10578 / 1000000000 : ℝ) + (2424337 / 1000000000 : ℝ) * Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 - (59053 / 125000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 2 + (76419 / 500000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 3) ≤
+      1 - ((8731 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 - (471593 / 1000000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 2 + (152569 / 1000000000 : ℝ) * (Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2) ^ 3) ≤
       ∑ b ∈ range (2 ^ m),
         if phiR (2 ^ m) x b < 3 - σ ∨ phiL (2 ^ m) x b < 3 + σ
         then Complex.normSq (sinePhaseAmplitude m β b) else 0 := by
@@ -1760,6 +1804,7 @@ theorem sine_neighbor_mass5_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
     · have hcirc := sine_circular_mass_two_tight m hm β (3 - σ) (3 + σ) 14 13
         (by linarith) (by linarith) (by push_cast; linarith) (by push_cast; linarith)
         (by push_cast; linarith) (by push_cast; linarith)
+        (by linarith) (by linarith)
       have hbox := box5_tight_c3 σ hs hσ.2
       rw [hcos_eq, abs_of_nonneg hs] at hcirc ⊢
       change _ ≤ ∑ b ∈ range (2 ^ m),
@@ -1769,6 +1814,7 @@ theorem sine_neighbor_mass5_c3 (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r)
     · have hcirc := sine_circular_mass_two_tight m hm β (3 - σ) (3 + σ) 13 14
         (by linarith) (by linarith) (by push_cast; linarith) (by push_cast; linarith)
         (by push_cast; linarith) (by push_cast; linarith)
+        (by linarith) (by linarith)
       have hbox := box5_tight_c3 (-σ) (by linarith) (by linarith)
       rw [hcos_eq, abs_of_neg (lt_of_not_ge hs)] at hcirc ⊢
       have he1 : 3 - -σ = 3 + σ := by ring
@@ -2109,11 +2155,11 @@ theorem sinePhaseAmplitude_peak_cell (m : ℕ) (hm : 10 ≤ m) (β : ℝ) (a : �
   rw [hcos_eq]; exact hcs.2
 
 
-/-! ### Degree-7 lower bound for the peak-bin mass (512-cell certificate + Bernstein monotonicity).
+/-! ### Degree-10 lower bound for the peak-bin mass (512-cell certificate + Bernstein monotonicity).
 The names `L6*` are kept from the earlier degree-6 version. -/
-def L6Q (c : ℚ) : ℚ := (496082717 / 1000000000 : ℚ) + (1651798007 / 1000000000 : ℚ) * c + (-966197383 / 100000000 : ℚ) * c ^ 2 + (36665472369 / 1000000000 : ℚ) * c ^ 3 + (-78498236259 / 1000000000 : ℚ) * c ^ 4 + (585922273 / 6250000 : ℚ) * c ^ 5 + (-29143069923 / 500000000 : ℚ) * c ^ 6 + (14695914019 / 1000000000 : ℚ) * c ^ 7
-def L6R (c : ℝ) : ℝ := (496082717 / 1000000000 : ℝ) + (1651798007 / 1000000000 : ℝ) * c + (-966197383 / 100000000 : ℝ) * c ^ 2 + (36665472369 / 1000000000 : ℝ) * c ^ 3 + (-78498236259 / 1000000000 : ℝ) * c ^ 4 + (585922273 / 6250000 : ℝ) * c ^ 5 + (-29143069923 / 500000000 : ℝ) * c ^ 6 + (14695914019 / 1000000000 : ℝ) * c ^ 7
-def L6D (c : ℝ) : ℝ := (1651798007 / 1000000000 : ℝ) + (-966197383 / 50000000 : ℝ) * c + (109996417107 / 1000000000 : ℝ) * c ^ 2 + (-78498236259 / 250000000 : ℝ) * c ^ 3 + (585922273 / 1250000 : ℝ) * c ^ 4 + (-87429209769 / 250000000 : ℝ) * c ^ 5 + (102871398133 / 1000000000 : ℝ) * c ^ 6
+def L6Q (c : ℚ) : ℚ := (9921541 / 20000000 : ℚ) + (2253885671 / 1000000000 : ℚ) * c + (-25204234669 / 1000000000 : ℚ) * c ^ 2 + (192205332907 / 1000000000 : ℚ) * c ^ 3 + (-178167877949 / 200000000 : ℚ) * c ^ 4 + (2595035268157 / 1000000000 : ℚ) * c ^ 5 + (-2428273476951 / 500000000 : ℚ) * c ^ 6 + (2914696500503 / 500000000 : ℚ) * c ^ 7 + (-271039008237 / 62500000 : ℚ) * c ^ 8 + (113751278939 / 62500000 : ℚ) * c ^ 9 + (-329379207081 / 1000000000 : ℚ) * c ^ 10
+def L6R (c : ℝ) : ℝ := (9921541 / 20000000 : ℝ) + (2253885671 / 1000000000 : ℝ) * c + (-25204234669 / 1000000000 : ℝ) * c ^ 2 + (192205332907 / 1000000000 : ℝ) * c ^ 3 + (-178167877949 / 200000000 : ℝ) * c ^ 4 + (2595035268157 / 1000000000 : ℝ) * c ^ 5 + (-2428273476951 / 500000000 : ℝ) * c ^ 6 + (2914696500503 / 500000000 : ℝ) * c ^ 7 + (-271039008237 / 62500000 : ℝ) * c ^ 8 + (113751278939 / 62500000 : ℝ) * c ^ 9 + (-329379207081 / 1000000000 : ℝ) * c ^ 10
+def L6D (c : ℝ) : ℝ := (2253885671 / 1000000000 : ℝ) + (-25204234669 / 500000000 : ℝ) * c + (576615998721 / 1000000000 : ℝ) * c ^ 2 + (-178167877949 / 50000000 : ℝ) * c ^ 3 + (2595035268157 / 200000000 : ℝ) * c ^ 4 + (-7284820430853 / 250000000 : ℝ) * c ^ 5 + (20402875503521 / 500000000 : ℝ) * c ^ 6 + (-271039008237 / 7812500 : ℝ) * c ^ 7 + (1023761510451 / 62500000 : ℝ) * c ^ 8 + (-329379207081 / 100000000 : ℝ) * c ^ 9
 theorem L6Q_cast (c : ℚ) : ((L6Q c : ℚ) : ℝ) = L6R (c : ℝ) := by
   unfold L6Q L6R; push_cast; ring
 
@@ -2126,39 +2172,61 @@ theorem all_subL6 : ∀ j : Fin 512, subL6 j = true := by
   decide +kernel
 
 theorem L6R_hasDerivAt (x : ℝ) : HasDerivAt L6R (L6D x) x := by
-  have h := (((((((hasDerivAt_const x (496082717 / 1000000000 : ℝ)).add ((hasDerivAt_id x).const_mul (1651798007 / 1000000000 : ℝ))).add ((hasDerivAt_pow 2 x).const_mul (-966197383 / 100000000 : ℝ))).add ((hasDerivAt_pow 3 x).const_mul (36665472369 / 1000000000 : ℝ))).add ((hasDerivAt_pow 4 x).const_mul (-78498236259 / 1000000000 : ℝ))).add ((hasDerivAt_pow 5 x).const_mul (585922273 / 6250000 : ℝ))).add ((hasDerivAt_pow 6 x).const_mul (-29143069923 / 500000000 : ℝ))).add ((hasDerivAt_pow 7 x).const_mul (14695914019 / 1000000000 : ℝ))
-  have hf : L6R = fun y => (496082717 / 1000000000 : ℝ) + (1651798007 / 1000000000 : ℝ) * id y + (-966197383 / 100000000 : ℝ) * y ^ 2 + (36665472369 / 1000000000 : ℝ) * y ^ 3 + (-78498236259 / 1000000000 : ℝ) * y ^ 4 + (585922273 / 6250000 : ℝ) * y ^ 5 + (-29143069923 / 500000000 : ℝ) * y ^ 6 + (14695914019 / 1000000000 : ℝ) * y ^ 7 := by
+  have h := ((((((((((hasDerivAt_const x (9921541 / 20000000 : ℝ)).add ((hasDerivAt_id x).const_mul (2253885671 / 1000000000 : ℝ))).add ((hasDerivAt_pow 2 x).const_mul (-25204234669 / 1000000000 : ℝ))).add ((hasDerivAt_pow 3 x).const_mul (192205332907 / 1000000000 : ℝ))).add ((hasDerivAt_pow 4 x).const_mul (-178167877949 / 200000000 : ℝ))).add ((hasDerivAt_pow 5 x).const_mul (2595035268157 / 1000000000 : ℝ))).add ((hasDerivAt_pow 6 x).const_mul (-2428273476951 / 500000000 : ℝ))).add ((hasDerivAt_pow 7 x).const_mul (2914696500503 / 500000000 : ℝ))).add ((hasDerivAt_pow 8 x).const_mul (-271039008237 / 62500000 : ℝ))).add ((hasDerivAt_pow 9 x).const_mul (113751278939 / 62500000 : ℝ))).add ((hasDerivAt_pow 10 x).const_mul (-329379207081 / 1000000000 : ℝ))
+  have hf : L6R = fun y => (9921541 / 20000000 : ℝ) + (2253885671 / 1000000000 : ℝ) * id y + (-25204234669 / 1000000000 : ℝ) * y ^ 2 + (192205332907 / 1000000000 : ℝ) * y ^ 3 + (-178167877949 / 200000000 : ℝ) * y ^ 4 + (2595035268157 / 1000000000 : ℝ) * y ^ 5 + (-2428273476951 / 500000000 : ℝ) * y ^ 6 + (2914696500503 / 500000000 : ℝ) * y ^ 7 + (-271039008237 / 62500000 : ℝ) * y ^ 8 + (113751278939 / 62500000 : ℝ) * y ^ 9 + (-329379207081 / 1000000000 : ℝ) * y ^ 10 := by
     funext y; unfold L6R; simp only [id]
   rw [hf]
   convert h using 1
   unfold L6D; simp only [id, Nat.cast_ofNat]; ring
 
 theorem L6D_nonneg (c : ℝ) (h0 : 0 ≤ c) (h1 : c ≤ 1) : 0 ≤ L6D c := by
-  by_cases hc : c ≤ 1 / 2
-  · have hu : 0 ≤ 2 * c := by linarith
-    have hv : 0 ≤ 1 - 2 * c := by linarith
-    have he : L6D c = (1651798007 / 1000000000 : ℝ) * (2 * c) ^ 0 * (1 - 2 * c) ^ 6 + (62203553 / 250000000 : ℝ) * (2 * c) ^ 1 * (1 - 2 * c) ^ 5 + (15864820927 / 4000000000 : ℝ) * (2 * c) ^ 2 * (1 - 2 * c) ^ 4 + (2865408327 / 400000000 : ℝ) * (2 * c) ^ 3 * (1 - 2 * c) ^ 3 + (4700616727 / 1000000000 : ℝ) * (2 * c) ^ 4 * (1 - 2 * c) ^ 2 + (2421692303 / 1600000000 : ℝ) * (2 * c) ^ 5 * (1 - 2 * c) ^ 1 + (13736854333 / 64000000000 : ℝ) * (2 * c) ^ 6 * (1 - 2 * c) ^ 0 := by unfold L6D; ring
+  by_cases hc0 : c ≤ 1 / 3
+  · have hu : 0 ≤ (3 * c) := by linarith
+    have hv : 0 ≤ (1 - 3 * c) := by linarith
+    have he : L6D c = (2253885671 / 1000000000 : ℝ) * (3 * c) ^ 0 * (1 - 3 * c) ^ 9 + (10446443779 / 3000000000 : ℝ) * (3 * c) ^ 1 * (1 - 3 * c) ^ 8 + (10785743557 / 1000000000 : ℝ) * (3 * c) ^ 2 * (1 - 3 * c) ^ 7 + (954456842813 / 27000000000 : ℝ) * (3 * c) ^ 3 * (1 - 3 * c) ^ 6 + (575089444573 / 10125000000 : ℝ) * (3 * c) ^ 4 * (1 - 3 * c) ^ 5 + (2088443674271 / 40500000000 : ℝ) * (3 * c) ^ 5 * (1 - 3 * c) ^ 4 + (4290801543887 / 145800000000 : ℝ) * (3 * c) ^ 6 * (1 - 3 * c) ^ 3 + (7947474263741 / 729000000000 : ℝ) * (3 * c) ^ 7 * (1 - 3 * c) ^ 2 + (597064105571 / 243000000000 : ℝ) * (3 * c) ^ 8 * (1 - 3 * c) ^ 1 + (1685308129471 / 6561000000000 : ℝ) * (3 * c) ^ 9 * (1 - 3 * c) ^ 0 := by unfold L6D; ring
     rw [he]
-    have t0 : 0 ≤ (1651798007 / 1000000000 : ℝ) * (2 * c) ^ 0 * (1 - 2 * c) ^ 6 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 0)) (pow_nonneg hv 6)
-    have t1 : 0 ≤ (62203553 / 250000000 : ℝ) * (2 * c) ^ 1 * (1 - 2 * c) ^ 5 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 1)) (pow_nonneg hv 5)
-    have t2 : 0 ≤ (15864820927 / 4000000000 : ℝ) * (2 * c) ^ 2 * (1 - 2 * c) ^ 4 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 2)) (pow_nonneg hv 4)
-    have t3 : 0 ≤ (2865408327 / 400000000 : ℝ) * (2 * c) ^ 3 * (1 - 2 * c) ^ 3 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 3)) (pow_nonneg hv 3)
-    have t4 : 0 ≤ (4700616727 / 1000000000 : ℝ) * (2 * c) ^ 4 * (1 - 2 * c) ^ 2 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 4)) (pow_nonneg hv 2)
-    have t5 : 0 ≤ (2421692303 / 1600000000 : ℝ) * (2 * c) ^ 5 * (1 - 2 * c) ^ 1 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 5)) (pow_nonneg hv 1)
-    have t6 : 0 ≤ (13736854333 / 64000000000 : ℝ) * (2 * c) ^ 6 * (1 - 2 * c) ^ 0 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 6)) (pow_nonneg hv 0)
+    have t0 : 0 ≤ (2253885671 / 1000000000 : ℝ) * (3 * c) ^ 0 * (1 - 3 * c) ^ 9 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 0)) (pow_nonneg hv 9)
+    have t1 : 0 ≤ (10446443779 / 3000000000 : ℝ) * (3 * c) ^ 1 * (1 - 3 * c) ^ 8 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 1)) (pow_nonneg hv 8)
+    have t2 : 0 ≤ (10785743557 / 1000000000 : ℝ) * (3 * c) ^ 2 * (1 - 3 * c) ^ 7 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 2)) (pow_nonneg hv 7)
+    have t3 : 0 ≤ (954456842813 / 27000000000 : ℝ) * (3 * c) ^ 3 * (1 - 3 * c) ^ 6 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 3)) (pow_nonneg hv 6)
+    have t4 : 0 ≤ (575089444573 / 10125000000 : ℝ) * (3 * c) ^ 4 * (1 - 3 * c) ^ 5 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 4)) (pow_nonneg hv 5)
+    have t5 : 0 ≤ (2088443674271 / 40500000000 : ℝ) * (3 * c) ^ 5 * (1 - 3 * c) ^ 4 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 5)) (pow_nonneg hv 4)
+    have t6 : 0 ≤ (4290801543887 / 145800000000 : ℝ) * (3 * c) ^ 6 * (1 - 3 * c) ^ 3 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 6)) (pow_nonneg hv 3)
+    have t7 : 0 ≤ (7947474263741 / 729000000000 : ℝ) * (3 * c) ^ 7 * (1 - 3 * c) ^ 2 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 7)) (pow_nonneg hv 2)
+    have t8 : 0 ≤ (597064105571 / 243000000000 : ℝ) * (3 * c) ^ 8 * (1 - 3 * c) ^ 1 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 8)) (pow_nonneg hv 1)
+    have t9 : 0 ≤ (1685308129471 / 6561000000000 : ℝ) * (3 * c) ^ 9 * (1 - 3 * c) ^ 0 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 9)) (pow_nonneg hv 0)
     linarith
-  · have hu : 0 ≤ 2 * c - 1 := by linarith
-    have hv : 0 ≤ 2 - 2 * c := by linarith
-    have he : L6D c = (13736854333 / 64000000000 : ℝ) * (2 * c - 1) ^ 0 * (2 - 2 * c) ^ 6 + (16993639969 / 16000000000 : ℝ) * (2 * c - 1) ^ 1 * (2 - 2 * c) ^ 5 + (39093452327 / 16000000000 : ℝ) * (2 * c - 1) ^ 2 * (2 - 2 * c) ^ 4 + (530155157 / 125000000 : ℝ) * (2 * c - 1) ^ 3 * (2 - 2 * c) ^ 3 + (8456940747 / 2000000000 : ℝ) * (2 * c - 1) ^ 4 * (2 - 2 * c) ^ 2 + (99720009 / 500000000 : ℝ) * (2 * c - 1) ^ 5 * (2 - 2 * c) ^ 1 + (1789599 / 8000000 : ℝ) * (2 * c - 1) ^ 6 * (2 - 2 * c) ^ 0 := by unfold L6D; ring
-    rw [he]
-    have t0 : 0 ≤ (13736854333 / 64000000000 : ℝ) * (2 * c - 1) ^ 0 * (2 - 2 * c) ^ 6 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 0)) (pow_nonneg hv 6)
-    have t1 : 0 ≤ (16993639969 / 16000000000 : ℝ) * (2 * c - 1) ^ 1 * (2 - 2 * c) ^ 5 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 1)) (pow_nonneg hv 5)
-    have t2 : 0 ≤ (39093452327 / 16000000000 : ℝ) * (2 * c - 1) ^ 2 * (2 - 2 * c) ^ 4 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 2)) (pow_nonneg hv 4)
-    have t3 : 0 ≤ (530155157 / 125000000 : ℝ) * (2 * c - 1) ^ 3 * (2 - 2 * c) ^ 3 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 3)) (pow_nonneg hv 3)
-    have t4 : 0 ≤ (8456940747 / 2000000000 : ℝ) * (2 * c - 1) ^ 4 * (2 - 2 * c) ^ 2 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 4)) (pow_nonneg hv 2)
-    have t5 : 0 ≤ (99720009 / 500000000 : ℝ) * (2 * c - 1) ^ 5 * (2 - 2 * c) ^ 1 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 5)) (pow_nonneg hv 1)
-    have t6 : 0 ≤ (1789599 / 8000000 : ℝ) * (2 * c - 1) ^ 6 * (2 - 2 * c) ^ 0 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 6)) (pow_nonneg hv 0)
-    linarith
+  · by_cases hc1 : c ≤ 2 / 3
+    · have hu : 0 ≤ (3 * c - 1) := by linarith
+      have hv : 0 ≤ (2 - 3 * c) := by linarith
+      have he : L6D c = (1685308129471 / 6561000000000 : ℝ) * (3 * c - 1) ^ 0 * (2 - 3 * c) ^ 9 + (1579423942229 / 729000000000 : ℝ) * (3 * c - 1) ^ 1 * (2 - 3 * c) ^ 8 + (2084442422623 / 243000000000 : ℝ) * (3 * c - 1) ^ 2 * (2 - 3 * c) ^ 7 + (45100298504753 / 2187000000000 : ℝ) * (3 * c - 1) ^ 3 * (2 - 3 * c) ^ 6 + (11393297385991 / 364500000000 : ℝ) * (3 * c - 1) ^ 4 * (2 - 3 * c) ^ 5 + (893683305223 / 30375000000 : ℝ) * (3 * c - 1) ^ 5 * (2 - 3 * c) ^ 4 + (39050111590093 / 2187000000000 : ℝ) * (3 * c - 1) ^ 6 * (2 - 3 * c) ^ 3 + (5165515519757 / 729000000000 : ℝ) * (3 * c - 1) ^ 7 * (2 - 3 * c) ^ 2 + (137891356273 / 81000000000 : ℝ) * (3 * c - 1) ^ 8 * (2 - 3 * c) ^ 1 + (1225265825951 / 6561000000000 : ℝ) * (3 * c - 1) ^ 9 * (2 - 3 * c) ^ 0 := by unfold L6D; ring
+      rw [he]
+      have t0 : 0 ≤ (1685308129471 / 6561000000000 : ℝ) * (3 * c - 1) ^ 0 * (2 - 3 * c) ^ 9 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 0)) (pow_nonneg hv 9)
+      have t1 : 0 ≤ (1579423942229 / 729000000000 : ℝ) * (3 * c - 1) ^ 1 * (2 - 3 * c) ^ 8 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 1)) (pow_nonneg hv 8)
+      have t2 : 0 ≤ (2084442422623 / 243000000000 : ℝ) * (3 * c - 1) ^ 2 * (2 - 3 * c) ^ 7 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 2)) (pow_nonneg hv 7)
+      have t3 : 0 ≤ (45100298504753 / 2187000000000 : ℝ) * (3 * c - 1) ^ 3 * (2 - 3 * c) ^ 6 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 3)) (pow_nonneg hv 6)
+      have t4 : 0 ≤ (11393297385991 / 364500000000 : ℝ) * (3 * c - 1) ^ 4 * (2 - 3 * c) ^ 5 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 4)) (pow_nonneg hv 5)
+      have t5 : 0 ≤ (893683305223 / 30375000000 : ℝ) * (3 * c - 1) ^ 5 * (2 - 3 * c) ^ 4 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 5)) (pow_nonneg hv 4)
+      have t6 : 0 ≤ (39050111590093 / 2187000000000 : ℝ) * (3 * c - 1) ^ 6 * (2 - 3 * c) ^ 3 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 6)) (pow_nonneg hv 3)
+      have t7 : 0 ≤ (5165515519757 / 729000000000 : ℝ) * (3 * c - 1) ^ 7 * (2 - 3 * c) ^ 2 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 7)) (pow_nonneg hv 2)
+      have t8 : 0 ≤ (137891356273 / 81000000000 : ℝ) * (3 * c - 1) ^ 8 * (2 - 3 * c) ^ 1 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 8)) (pow_nonneg hv 1)
+      have t9 : 0 ≤ (1225265825951 / 6561000000000 : ℝ) * (3 * c - 1) ^ 9 * (2 - 3 * c) ^ 0 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 9)) (pow_nonneg hv 0)
+      linarith
+    · have hu : 0 ≤ (3 * c - 2) := by linarith
+      have hv : 0 ≤ (3 - 3 * c) := by linarith
+      have he : L6D c = (1225265825951 / 6561000000000 : ℝ) * (3 * c - 2) ^ 0 * (3 - 3 * c) ^ 9 + (241901889089 / 145800000000 : ℝ) * (3 * c - 2) ^ 1 * (3 - 3 * c) ^ 8 + (4913413431661 / 729000000000 : ℝ) * (3 * c - 2) ^ 2 * (3 - 3 * c) ^ 7 + (11792541294391 / 729000000000 : ℝ) * (3 * c - 2) ^ 3 * (3 - 3 * c) ^ 6 + (244900738123 / 10125000000 : ℝ) * (3 * c - 2) ^ 4 * (3 - 3 * c) ^ 5 + (889651722547 / 40500000000 : ℝ) * (3 * c - 2) ^ 5 * (3 - 3 * c) ^ 4 + (21414930031 / 1800000000 : ℝ) * (3 * c - 2) ^ 6 * (3 - 3 * c) ^ 3 + (4914612109 / 1000000000 : ℝ) * (3 * c - 2) ^ 7 * (3 - 3 * c) ^ 2 + (2021049837 / 1000000000 : ℝ) * (3 * c - 2) ^ 8 * (3 - 3 * c) ^ 1 + (148522559 / 1000000000 : ℝ) * (3 * c - 2) ^ 9 * (3 - 3 * c) ^ 0 := by unfold L6D; ring
+      rw [he]
+      have t0 : 0 ≤ (1225265825951 / 6561000000000 : ℝ) * (3 * c - 2) ^ 0 * (3 - 3 * c) ^ 9 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 0)) (pow_nonneg hv 9)
+      have t1 : 0 ≤ (241901889089 / 145800000000 : ℝ) * (3 * c - 2) ^ 1 * (3 - 3 * c) ^ 8 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 1)) (pow_nonneg hv 8)
+      have t2 : 0 ≤ (4913413431661 / 729000000000 : ℝ) * (3 * c - 2) ^ 2 * (3 - 3 * c) ^ 7 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 2)) (pow_nonneg hv 7)
+      have t3 : 0 ≤ (11792541294391 / 729000000000 : ℝ) * (3 * c - 2) ^ 3 * (3 - 3 * c) ^ 6 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 3)) (pow_nonneg hv 6)
+      have t4 : 0 ≤ (244900738123 / 10125000000 : ℝ) * (3 * c - 2) ^ 4 * (3 - 3 * c) ^ 5 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 4)) (pow_nonneg hv 5)
+      have t5 : 0 ≤ (889651722547 / 40500000000 : ℝ) * (3 * c - 2) ^ 5 * (3 - 3 * c) ^ 4 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 5)) (pow_nonneg hv 4)
+      have t6 : 0 ≤ (21414930031 / 1800000000 : ℝ) * (3 * c - 2) ^ 6 * (3 - 3 * c) ^ 3 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 6)) (pow_nonneg hv 3)
+      have t7 : 0 ≤ (4914612109 / 1000000000 : ℝ) * (3 * c - 2) ^ 7 * (3 - 3 * c) ^ 2 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 7)) (pow_nonneg hv 2)
+      have t8 : 0 ≤ (2021049837 / 1000000000 : ℝ) * (3 * c - 2) ^ 8 * (3 - 3 * c) ^ 1 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 8)) (pow_nonneg hv 1)
+      have t9 : 0 ≤ (148522559 / 1000000000 : ℝ) * (3 * c - 2) ^ 9 * (3 - 3 * c) ^ 0 := mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hu 9)) (pow_nonneg hv 0)
+      linarith
 
 theorem L6R_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) : L6R x ≤ L6R y := by
   rcases eq_or_lt_of_le hxy with h | h
@@ -2176,8 +2244,8 @@ theorem L6R_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) : L6R
 theorem L6R_range (c : ℝ) (h0 : 0 ≤ c) (h1 : c ≤ 1) : 0 ≤ L6R c ∧ L6R c ≤ 1 := by
   have hm0 := L6R_mono (le_refl 0) h0 h1
   have hm1 := L6R_mono h0 h1 (le_refl 1)
-  have e0 : L6R 0 = (496082717 / 1000000000 : ℝ) := by unfold L6R; norm_num
-  have e1 : L6R 1 = (810480857 / 1000000000 : ℝ) := by unfold L6R; norm_num
+  have e0 : L6R 0 = (9921541 / 20000000 : ℝ) := by unfold L6R; norm_num
+  have e1 : L6R 1 = (405055313 / 500000000 : ℝ) := by unfold L6R; norm_num
   constructor
   · rw [e0] at hm0; linarith
   · rw [e1] at hm1; norm_num at hm1; linarith
@@ -2756,7 +2824,7 @@ noncomputable def pairRecovered14 (d a b : ℕ) : Bool :=
   decide (∃ p ∈ offsets14, (d : ZMod order) ∈
     fixedCandidates params256 (neighborWord 256 a p.1) (neighborWord 206 b p.2))
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 40000000 in
 theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 1000000000000 ≤ r)
     (hndvdd : ¬ r ∣ d)
     (hrec_pair : ∀ (k : Fin r), k.val ≠ 0 → ∀ (a : Fin (2 ^ 256)) (b : Fin (2 ^ 206)) (i j : ℤ),
@@ -2764,7 +2832,7 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
       neighborWord 256 a.val i = (reducedPeak r 256 k).val →
       neighborWord 206 b.val j = (reducedPeak r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩).val →
       pairRecovered14 d a.val b.val = true) :
-    (995511 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
+    (995537 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
       if pairRecovered14 d a.val b.val then sinePairMass r 256 206 d (a, b) else 0 := by
   classical
   have hrR : (0 : ℝ) < r := by exact_mod_cast hr.pos
@@ -2788,8 +2856,8 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     if good k a b then A k a * B k b else 0
   let cL : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2
   let cR : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r)) ^ 2
-  let U3 : ℝ → ℝ := fun c => (130507 / 1000000000 : ℝ) + (6485541 / 500000000 : ℝ) * c - (5537 / 1000000 : ℝ) * c ^ 2 + (1794409 / 1000000000 : ℝ) * c ^ 3
-  let U5 : ℝ → ℝ := fun c => (10578 / 1000000000 : ℝ) + (2424337 / 1000000000 : ℝ) * c - (59053 / 125000000 : ℝ) * c ^ 2 + (76419 / 500000000 : ℝ) * c ^ 3
+  let U3 : ℝ → ℝ := fun c => (64233 / 500000000 : ℝ) + (12946223 / 1000000000 : ℝ) * c - (221083 / 40000000 : ℝ) * c ^ 2 + (179119 / 100000000 : ℝ) * c ^ 3
+  let U5 : ℝ → ℝ := fun c => (8731 / 1000000000 : ℝ) + (2418097 / 1000000000 : ℝ) * c - (471593 / 1000000000 : ℝ) * c ^ 2 + (152569 / 1000000000 : ℝ) * c ^ 3
   let L1 : ℝ → ℝ := L6R
   let P2 : ℝ → ℝ := fun c => (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * c - (130639 / 625000000 : ℝ) * c ^ 2 + (785659 / 10000000000 : ℝ) * c ^ 3
   let Old : Fin r → ℝ := fun k => 1 - (U3 (cL k) - (U3 (cL k) - U5 (cL k)) * L1 (cR k)) -
@@ -2867,16 +2935,16 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
           · exact mul_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
           · exact le_rfl))
       have hU3L : 0 ≤ U3 (cL k) := by
-        have hm := cubic_mono (b0 := (130507 / 1000000000 : ℝ)) (b1 := (6485541 / 500000000 : ℝ)) (b2 := (5537 / 1000000 : ℝ)) (b3 := (1794409 / 1000000000 : ℝ)) (by norm_num) (by norm_num) hcL0
+        have hm := cubic_mono (b0 := (64233 / 500000000 : ℝ)) (b1 := (12946223 / 1000000000 : ℝ)) (b2 := (221083 / 40000000 : ℝ)) (b3 := (179119 / 100000000 : ℝ)) (by norm_num) (by norm_num) hcL0
         dsimp only [U3]; nlinarith [hm]
       have hU5L : 0 ≤ U5 (cL k) := by
-        have hm := cubic_mono (b0 := (10578 / 1000000000 : ℝ)) (b1 := (2424337 / 1000000000 : ℝ)) (b2 := (59053 / 125000000 : ℝ)) (b3 := (76419 / 500000000 : ℝ)) (by norm_num) (by norm_num) hcL0
+        have hm := cubic_mono (b0 := (8731 / 1000000000 : ℝ)) (b1 := (2418097 / 1000000000 : ℝ)) (b2 := (471593 / 1000000000 : ℝ)) (b3 := (152569 / 1000000000 : ℝ)) (by norm_num) (by norm_num) hcL0
         dsimp only [U5]; nlinarith [hm]
       have hU3R : 0 ≤ U3 (cR k) := by
-        have hm := cubic_mono (b0 := (130507 / 1000000000 : ℝ)) (b1 := (6485541 / 500000000 : ℝ)) (b2 := (5537 / 1000000 : ℝ)) (b3 := (1794409 / 1000000000 : ℝ)) (by norm_num) (by norm_num) hcR0
+        have hm := cubic_mono (b0 := (64233 / 500000000 : ℝ)) (b1 := (12946223 / 1000000000 : ℝ)) (b2 := (221083 / 40000000 : ℝ)) (b3 := (179119 / 100000000 : ℝ)) (by norm_num) (by norm_num) hcR0
         dsimp only [U3]; nlinarith [hm]
       have hU5R : 0 ≤ U5 (cR k) := by
-        have hm := cubic_mono (b0 := (10578 / 1000000000 : ℝ)) (b1 := (2424337 / 1000000000 : ℝ)) (b2 := (59053 / 125000000 : ℝ)) (b3 := (76419 / 500000000 : ℝ)) (by norm_num) (by norm_num) hcR0
+        have hm := cubic_mono (b0 := (8731 / 1000000000 : ℝ)) (b1 := (2418097 / 1000000000 : ℝ)) (b2 := (471593 / 1000000000 : ℝ)) (b3 := (152569 / 1000000000 : ℝ)) (by norm_num) (by norm_num) hcR0
         dsimp only [U5]; nlinarith [hm]
       have ha1 := mul_nonneg hU3L (sub_nonneg.mpr hL1R.2)
       have ha2 := mul_nonneg hU5L hL1R.1
@@ -2983,7 +3051,10 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
         Real.cos (2 * Real.pi * ((((4 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 8 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 - 8 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 + 1 ∧
         Real.cos (2 * Real.pi * ((((5 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 16 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 - 20 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 + 5 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ∧
         Real.cos (2 * Real.pi * ((((6 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 32 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 - 48 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 + 18 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 - 1 ∧
-        Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 64 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 7 - 112 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 + 56 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 - 7 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) := by
+        Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 64 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 7 - 112 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 + 56 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 - 7 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ∧
+        Real.cos (2 * Real.pi * ((((8 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 128 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 8 - 256 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 + 160 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 - 32 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 + 1 ∧
+        Real.cos (2 * Real.pi * ((((9 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 256 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 9 - 576 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 7 + 432 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 - 120 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 + 9 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ∧
+        Real.cos (2 * Real.pi * ((((10 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 512 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 10 - 1280 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 8 + 1120 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 - 400 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 + 50 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 - 1 := by
     intro A k
     have h0 : Real.cos (2 * Real.pi * ((((0 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 1 := by simp
     have r2 : Real.cos (2 * Real.pi * ((((2 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((0 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 0 k
@@ -2992,6 +3063,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have r5 : Real.cos (2 * Real.pi * ((((5 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((4 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((3 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 3 k
     have r6 : Real.cos (2 * Real.pi * ((((6 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((5 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((4 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 4 k
     have r7 : Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((6 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((5 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 5 k
+    have r8 : Real.cos (2 * Real.pi * ((((8 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((6 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 6 k
+    have r9 : Real.cos (2 * Real.pi * ((((9 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((8 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 7 k
+    have r10 : Real.cos (2 * Real.pi * ((((10 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * ((((9 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) - Real.cos (2 * Real.pi * ((((8 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) := hrecE A 8 k
     rw [h0] at r2
     have t2 : Real.cos (2 * Real.pi * ((((2 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 - 1 := by linear_combination r2
     have t3 : Real.cos (2 * Real.pi * ((((3 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 4 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 - 3 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) := by linear_combination r3 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t2
@@ -2999,7 +3073,10 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have t5 : Real.cos (2 * Real.pi * ((((5 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 16 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 - 20 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 + 5 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) := by linear_combination r5 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t4 - t3
     have t6 : Real.cos (2 * Real.pi * ((((6 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 32 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 - 48 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 + 18 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 - 1 := by linear_combination r6 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t5 - t4
     have t7 : Real.cos (2 * Real.pi * ((((7 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 64 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 7 - 112 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 + 56 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 - 7 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) := by linear_combination r7 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t6 - t5
-    exact ⟨t2, t3, t4, t5, t6, t7⟩
+    have t8 : Real.cos (2 * Real.pi * ((((8 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 128 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 8 - 256 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 + 160 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 - 32 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 + 1 := by linear_combination r8 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t7 - t6
+    have t9 : Real.cos (2 * Real.pi * ((((9 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 256 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 9 - 576 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 7 + 432 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 5 - 120 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 3 + 9 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) := by linear_combination r9 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t8 - t7
+    have t10 : Real.cos (2 * Real.pi * ((((10 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r) = 512 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 10 - 1280 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 8 + 1120 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 6 - 400 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 4 + 50 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) ^ 2 - 1 := by linear_combination r10 + 2 * (Real.cos (2 * Real.pi * ((((1 : ℕ) : ℤ) * A : ℤ) : ℝ) * (k : ℝ) / r)) * t9 - t8
+    exact ⟨t2, t3, t4, t5, t6, t7, t8, t9, t10⟩
   have hcL1 : ∀ k : Fin r, cL k = (1 + eL 1 k.val) / 2 := by
     intro k
     have hX : 2 * Real.pi * ((((1 : ℕ) : ℤ) * AL : ℤ) : ℝ) * ((k.val : ℕ) : ℝ) / r = 2 * (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) := by
@@ -3077,11 +3154,11 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     intro X Y h
     by_contra hn; push_neg at hn
     apply h; rw [sum_cos_mul_cos_eq r hr.pos X Y, if_neg hn.1, if_neg hn.2]; norm_num
-  have hpair : ∀ (i j i' j' : ℕ), 0 < i → i ≤ 7 → 0 < j → j ≤ 7 → 0 < i' → i' ≤ 7 → 0 < j' → j' ≤ 7 →
+  have hpair : ∀ (i j i' j' : ℕ), 0 < i → i ≤ 10 → 0 < j → j ≤ 10 → 0 < i' → i' ≤ 10 → 0 < j' → j' ≤ 10 →
       i * j' ≠ i' * j → S i j ≠ 0 → S i' j' ≠ 0 → False := by
     intro i j i' j' hi hi6 hj hj6 hi' hi'6 hj' hj'6 hne h1 h2
-    have b1 : (i : ℤ) * j' ≤ 49 := by exact_mod_cast Nat.mul_le_mul hi6 hj'6
-    have b2 : (i' : ℤ) * j ≤ 49 := by exact_mod_cast Nat.mul_le_mul hi'6 hj6
+    have b1 : (i : ℤ) * j' ≤ 100 := by exact_mod_cast Nat.mul_le_mul hi6 hj'6
+    have b2 : (i' : ℤ) * j ≤ 100 := by exact_mod_cast Nat.mul_le_mul hi'6 hj6
     have b3 : (0 : ℤ) < (i : ℤ) * j' := by exact_mod_cast Nat.mul_pos hi hj'
     have b4 : (0 : ℤ) < (i' : ℤ) * j := by exact_mod_cast Nat.mul_pos hi' hj
     have hne' : (i : ℤ) * j' ≠ (i' : ℤ) * j := by exact_mod_cast hne
@@ -3112,15 +3189,15 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
       ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b := by
     rw [hsplitsum] at hsum; linarith
   have hlhs_eval : ∑ k : Fin r, (Old k + L1 (cL k) * P2 (cR k) - (if k.val = 0 then (2 : ℝ) else 0)) =
-      (r : ℝ) * (326234556455545490382857 / 327680000000000000000000 : ℝ) + (21094346740991767741 / 20971520000000000000000 : ℝ) * S 1 1 + (-38428328749110745099 / 262144000000000000000000 : ℝ) * S 1 2 + (1163687372570488107 / 20971520000000000000000 : ℝ) * S 1 3 + (-1755430038206454719 / 65536000000000000000000 : ℝ) * S 1 4 + (4443482039183996269 / 262144000000000000000000 : ℝ) * S 1 5 + (-1539133318112081371 / 131072000000000000000000 : ℝ) * S 1 6 + (1650913542267293111 / 262144000000000000000000 : ℝ) * S 1 7 + (-8096339777300489421 / 52428800000000000000000 : ℝ) * S 2 1 + (12420847728976665603 / 655360000000000000000000 : ℝ) * S 2 2 + (-7862741777762840307 / 1310720000000000000000000 : ℝ) * S 2 3 + (81326057753419389 / 32768000000000000000000 : ℝ) * S 2 4 + (-205858888750802439 / 131072000000000000000000 : ℝ) * S 2 5 + (71305402320040401 / 65536000000000000000000 : ℝ) * S 2 6 + (-76483988061130341 / 131072000000000000000000 : ℝ) * S 2 7 + (1250966956422235367 / 20971520000000000000000 : ℝ) * S 3 1 + (-319016396507379853 / 52428800000000000000000 : ℝ) * S 3 2 + (755151740881926921 / 524288000000000000000000 : ℝ) * S 3 3 + (-25651659660597121 / 65536000000000000000000 : ℝ) * S 3 4 + (64931490572863571 / 262144000000000000000000 : ℝ) * S 3 5 + (-22490969841689189 / 131072000000000000000000 : ℝ) * S 3 6 + (24124386272083849 / 262144000000000000000000 : ℝ) * S 3 7 + (-767788972914145797 / 26214400000000000000000 : ℝ) * S 4 1 + (841754658809367911 / 327680000000000000000000 : ℝ) * S 4 2 + (-268793529664172819 / 655360000000000000000000 : ℝ) * S 4 3 + (1943487599490588447 / 104857600000000000000000 : ℝ) * S 5 1 + (-2130715338356869861 / 1310720000000000000000000 : ℝ) * S 5 2 + (680391240503059369 / 2621440000000000000000000 : ℝ) * S 5 3 + (-673185238813962873 / 52428800000000000000000 : ℝ) * S 6 1 + (738037183397675299 / 655360000000000000000000 : ℝ) * S 6 2 + (-235673919321654271 / 1310720000000000000000000 : ℝ) * S 6 3 + (722075608483112493 / 104857600000000000000000 : ℝ) * S 7 1 + (-791637453643443359 / 1310720000000000000000000 : ℝ) * S 7 2 + (252789839833092011 / 2621440000000000000000000 : ℝ) * S 7 3 - 2 := by
+      (r : ℝ) * (41759023525791120728620969 / 41943040000000000000000000 : ℝ) + (4167080265760971198289 / 4194304000000000000000000 : ℝ) * S 1 1 + (-6002043107258488779107 / 41943040000000000000000000 : ℝ) * S 1 2 + (1102373461711102223717 / 20971520000000000000000000 : ℝ) * S 1 3 + (-54479122445019260879 / 2097152000000000000000000 : ℝ) * S 1 4 + (18165050157207118981 / 1048576000000000000000000 : ℝ) * S 1 5 + (-39332357113026345283 / 3355443200000000000000000 : ℝ) * S 1 6 + (7096330756107321181 / 838860800000000000000000 : ℝ) * S 1 7 + (-51953087914880552373 / 8388608000000000000000000 : ℝ) * S 1 8 + (19414453601642975161 / 4194304000000000000000000 : ℝ) * S 1 9 + (-36937117546999604139 / 16777216000000000000000000 : ℝ) * S 1 10 + (-2528194683557361820663 / 16777216000000000000000000 : ℝ) * S 2 1 + (154359595576849624807 / 8388608000000000000000000 : ℝ) * S 2 2 + (-95485672422745540233 / 16777216000000000000000000 : ℝ) * S 2 3 + (2523813602987504641 / 1048576000000000000000000 : ℝ) * S 2 4 + (-841518707133672299 / 524288000000000000000000 : ℝ) * S 2 5 + (1822120721926087757 / 1677721600000000000000000 : ℝ) * S 2 6 + (-328746413117006099 / 419430400000000000000000 : ℝ) * S 2 7 + (2406791888564439867 / 4194304000000000000000000 : ℝ) * S 2 8 + (-899398887047894519 / 2097152000000000000000000 : ℝ) * S 2 9 + (1711158248085710181 / 8388608000000000000000000 : ℝ) * S 2 10 + (59216573504793543939 / 1048576000000000000000000 : ℝ) * S 3 1 + (-48405075001373680581 / 8388608000000000000000000 : ℝ) * S 3 2 + (2842800201431083433 / 2097152000000000000000000 : ℝ) * S 3 3 + (-796052659985048961 / 2097152000000000000000000 : ℝ) * S 3 4 + (265428954201676779 / 1048576000000000000000000 : ℝ) * S 3 5 + (-574727089903208397 / 3355443200000000000000000 : ℝ) * S 3 6 + (103692069934386579 / 838860800000000000000000 : ℝ) * S 3 7 + (-759142070814667707 / 8388608000000000000000000 : ℝ) * S 3 8 + (283685322709473399 / 4194304000000000000000000 : ℝ) * S 3 9 + (-539727685686275301 / 16777216000000000000000000 : ℝ) * S 3 10 + (-23831618006244265767 / 838860800000000000000000 : ℝ) * S 4 1 + (26123990013166849221 / 10485760000000000000000000 : ℝ) * S 4 2 + (-8342204813904376129 / 20971520000000000000000000 : ℝ) * S 4 3 + (7946209795279208013 / 419430400000000000000000 : ℝ) * S 5 1 + (-8710558606638104919 / 5242880000000000000000000 : ℝ) * S 5 2 + (2781553043905938731 / 10485760000000000000000000 : ℝ) * S 5 3 + (-17205741721497308859 / 1342177280000000000000000 : ℝ) * S 6 1 + (18860768277829572417 / 16777216000000000000000000 : ℝ) * S 6 2 + (-6022831575189819533 / 33554432000000000000000000 : ℝ) * S 6 3 + (3104254184640848613 / 335544320000000000000000 : ℝ) * S 7 1 + (-3402853524114082719 / 4194304000000000000000000 : ℝ) * S 7 2 + (1086637264658590931 / 8388608000000000000000000 : ℝ) * S 7 3 + (-22726616910574962429 / 3355443200000000000000000 : ℝ) * S 8 1 + (24912698460061236327 / 41943040000000000000000000 : ℝ) * S 8 2 + (-7955401641025104123 / 83886080000000000000000000 : ℝ) * S 8 3 + (8492755045774581153 / 1677721600000000000000000 : ℝ) * S 9 1 + (-9309676243633790739 / 20971520000000000000000000 : ℝ) * S 9 2 + (2972869991773449911 / 41943040000000000000000000 : ℝ) * S 9 3 + (-16157956224794427747 / 6710886400000000000000000 : ℝ) * S 10 1 + (17712195912972299961 / 83886080000000000000000000 : ℝ) * S 10 2 + (-5656056595318804389 / 167772160000000000000000000 : ℝ) * S 10 3 - 2 := by
     have hz : (∑ k : Fin r, if k.val = 0 then (2 : ℝ) else 0) = 2 := by
       rw [Fin.sum_univ_eq_sum_range (fun k => if k = 0 then (2 : ℝ) else 0)]; simp [hr.pos]
     rw [Finset.sum_sub_distrib, hz]
     apply congrArg (· - 2)
-    have hrew : ∀ k : Fin r, Old k + L1 (cL k) * P2 (cR k) = (326234556455545490382857 / 327680000000000000000000 : ℝ) + (-401219075376049472827 / 262144000000000000000000 : ℝ) * eL 1 k.val + (3787094075955217063 / 655360000000000000000000 : ℝ) * eL 2 k.val + (10248256670234242023 / 262144000000000000000000 : ℝ) * eL 3 k.val + (-10872963499104592799 / 327680000000000000000000 : ℝ) * eL 4 k.val + (27522497034594030349 / 1310720000000000000000000 : ℝ) * eL 5 k.val + (-9533242580938572091 / 655360000000000000000000 : ℝ) * eL 6 k.val + (10225598454262420631 / 1310720000000000000000000 : ℝ) * eL 7 k.val + (-4423667003337456693 / 3276800000000000000000 : ℝ) * eR 1 k.val + (1256139938308019371 / 163840000000000000000000 : ℝ) * eR 2 k.val + (5916193698863023463 / 163840000000000000000000 : ℝ) * eR 3 k.val + (-1001851626362775373 / 32768000000000000000000 : ℝ) * eR 4 k.val + (2535965325179599223 / 131072000000000000000000 : ℝ) * eR 5 k.val + (-878407674688754657 / 65536000000000000000000 : ℝ) * eR 6 k.val + (942202412688973237 / 131072000000000000000000 : ℝ) * eR 7 k.val + (21094346740991767741 / 20971520000000000000000 : ℝ) * (eL 1 k.val * eR 1 k.val) + (-38428328749110745099 / 262144000000000000000000 : ℝ) * (eL 1 k.val * eR 2 k.val) + (1163687372570488107 / 20971520000000000000000 : ℝ) * (eL 1 k.val * eR 3 k.val) + (-1755430038206454719 / 65536000000000000000000 : ℝ) * (eL 1 k.val * eR 4 k.val) + (4443482039183996269 / 262144000000000000000000 : ℝ) * (eL 1 k.val * eR 5 k.val) + (-1539133318112081371 / 131072000000000000000000 : ℝ) * (eL 1 k.val * eR 6 k.val) + (1650913542267293111 / 262144000000000000000000 : ℝ) * (eL 1 k.val * eR 7 k.val) + (-8096339777300489421 / 52428800000000000000000 : ℝ) * (eL 2 k.val * eR 1 k.val) + (12420847728976665603 / 655360000000000000000000 : ℝ) * (eL 2 k.val * eR 2 k.val) + (-7862741777762840307 / 1310720000000000000000000 : ℝ) * (eL 2 k.val * eR 3 k.val) + (81326057753419389 / 32768000000000000000000 : ℝ) * (eL 2 k.val * eR 4 k.val) + (-205858888750802439 / 131072000000000000000000 : ℝ) * (eL 2 k.val * eR 5 k.val) + (71305402320040401 / 65536000000000000000000 : ℝ) * (eL 2 k.val * eR 6 k.val) + (-76483988061130341 / 131072000000000000000000 : ℝ) * (eL 2 k.val * eR 7 k.val) + (1250966956422235367 / 20971520000000000000000 : ℝ) * (eL 3 k.val * eR 1 k.val) + (-319016396507379853 / 52428800000000000000000 : ℝ) * (eL 3 k.val * eR 2 k.val) + (755151740881926921 / 524288000000000000000000 : ℝ) * (eL 3 k.val * eR 3 k.val) + (-25651659660597121 / 65536000000000000000000 : ℝ) * (eL 3 k.val * eR 4 k.val) + (64931490572863571 / 262144000000000000000000 : ℝ) * (eL 3 k.val * eR 5 k.val) + (-22490969841689189 / 131072000000000000000000 : ℝ) * (eL 3 k.val * eR 6 k.val) + (24124386272083849 / 262144000000000000000000 : ℝ) * (eL 3 k.val * eR 7 k.val) + (-767788972914145797 / 26214400000000000000000 : ℝ) * (eL 4 k.val * eR 1 k.val) + (841754658809367911 / 327680000000000000000000 : ℝ) * (eL 4 k.val * eR 2 k.val) + (-268793529664172819 / 655360000000000000000000 : ℝ) * (eL 4 k.val * eR 3 k.val) + (1943487599490588447 / 104857600000000000000000 : ℝ) * (eL 5 k.val * eR 1 k.val) + (-2130715338356869861 / 1310720000000000000000000 : ℝ) * (eL 5 k.val * eR 2 k.val) + (680391240503059369 / 2621440000000000000000000 : ℝ) * (eL 5 k.val * eR 3 k.val) + (-673185238813962873 / 52428800000000000000000 : ℝ) * (eL 6 k.val * eR 1 k.val) + (738037183397675299 / 655360000000000000000000 : ℝ) * (eL 6 k.val * eR 2 k.val) + (-235673919321654271 / 1310720000000000000000000 : ℝ) * (eL 6 k.val * eR 3 k.val) + (722075608483112493 / 104857600000000000000000 : ℝ) * (eL 7 k.val * eR 1 k.val) + (-791637453643443359 / 1310720000000000000000000 : ℝ) * (eL 7 k.val * eR 2 k.val) + (252789839833092011 / 2621440000000000000000000 : ℝ) * (eL 7 k.val * eR 3 k.val) := by
+    have hrew : ∀ k : Fin r, Old k + L1 (cL k) * P2 (cR k) = (41759023525791120728620969 / 41943040000000000000000000 : ℝ) + (-64124880475524789263767 / 41943040000000000000000000 : ℝ) * eL 1 k.val + (587879415815537057 / 67108864000000000000000 : ℝ) * eL 2 k.val + (59879009562658177931 / 1677721600000000000000000 : ℝ) * eL 3 k.val + (-337484852107518946589 / 10485760000000000000000000 : ℝ) * eL 4 k.val + (112528047272009264671 / 5242880000000000000000000 : ℝ) * eL 5 k.val + (-243654341839410368953 / 16777216000000000000000000 : ℝ) * eL 6 k.val + (43960035115247544871 / 4194304000000000000000000 : ℝ) * eL 7 k.val + (-321836685405078100143 / 41943040000000000000000000 : ℝ) * eL 8 k.val + (120267796330808749051 / 20971520000000000000000000 : ℝ) * eL 9 k.val + (-228816417981176187249 / 83886080000000000000000000 : ℝ) * eL 10 k.val + (-22606133390546657695987 / 16777216000000000000000000 : ℝ) * eR 1 k.val + (434805027278140364499 / 41943040000000000000000000 : ℝ) * eR 2 k.val + (2766334590551429656799 / 83886080000000000000000000 : ℝ) * eR 3 k.val + (-31092089730756885721 / 1048576000000000000000000 : ℝ) * eR 4 k.val + (10367079058983978419 / 524288000000000000000000 : ℝ) * eR 5 k.val + (-22447593165887982917 / 1677721600000000000000000 : ℝ) * eR 6 k.val + (4049987274495656219 / 419430400000000000000000 : ℝ) * eR 7 k.val + (-29650442201406061827 / 4194304000000000000000000 : ℝ) * eR 8 k.val + (11080133202679494239 / 2097152000000000000000000 : ℝ) * eR 9 k.val + (-21080592374186146461 / 8388608000000000000000000 : ℝ) * eR 10 k.val + (4167080265760971198289 / 4194304000000000000000000 : ℝ) * (eL 1 k.val * eR 1 k.val) + (-6002043107258488779107 / 41943040000000000000000000 : ℝ) * (eL 1 k.val * eR 2 k.val) + (1102373461711102223717 / 20971520000000000000000000 : ℝ) * (eL 1 k.val * eR 3 k.val) + (-54479122445019260879 / 2097152000000000000000000 : ℝ) * (eL 1 k.val * eR 4 k.val) + (18165050157207118981 / 1048576000000000000000000 : ℝ) * (eL 1 k.val * eR 5 k.val) + (-39332357113026345283 / 3355443200000000000000000 : ℝ) * (eL 1 k.val * eR 6 k.val) + (7096330756107321181 / 838860800000000000000000 : ℝ) * (eL 1 k.val * eR 7 k.val) + (-51953087914880552373 / 8388608000000000000000000 : ℝ) * (eL 1 k.val * eR 8 k.val) + (19414453601642975161 / 4194304000000000000000000 : ℝ) * (eL 1 k.val * eR 9 k.val) + (-36937117546999604139 / 16777216000000000000000000 : ℝ) * (eL 1 k.val * eR 10 k.val) + (-2528194683557361820663 / 16777216000000000000000000 : ℝ) * (eL 2 k.val * eR 1 k.val) + (154359595576849624807 / 8388608000000000000000000 : ℝ) * (eL 2 k.val * eR 2 k.val) + (-95485672422745540233 / 16777216000000000000000000 : ℝ) * (eL 2 k.val * eR 3 k.val) + (2523813602987504641 / 1048576000000000000000000 : ℝ) * (eL 2 k.val * eR 4 k.val) + (-841518707133672299 / 524288000000000000000000 : ℝ) * (eL 2 k.val * eR 5 k.val) + (1822120721926087757 / 1677721600000000000000000 : ℝ) * (eL 2 k.val * eR 6 k.val) + (-328746413117006099 / 419430400000000000000000 : ℝ) * (eL 2 k.val * eR 7 k.val) + (2406791888564439867 / 4194304000000000000000000 : ℝ) * (eL 2 k.val * eR 8 k.val) + (-899398887047894519 / 2097152000000000000000000 : ℝ) * (eL 2 k.val * eR 9 k.val) + (1711158248085710181 / 8388608000000000000000000 : ℝ) * (eL 2 k.val * eR 10 k.val) + (59216573504793543939 / 1048576000000000000000000 : ℝ) * (eL 3 k.val * eR 1 k.val) + (-48405075001373680581 / 8388608000000000000000000 : ℝ) * (eL 3 k.val * eR 2 k.val) + (2842800201431083433 / 2097152000000000000000000 : ℝ) * (eL 3 k.val * eR 3 k.val) + (-796052659985048961 / 2097152000000000000000000 : ℝ) * (eL 3 k.val * eR 4 k.val) + (265428954201676779 / 1048576000000000000000000 : ℝ) * (eL 3 k.val * eR 5 k.val) + (-574727089903208397 / 3355443200000000000000000 : ℝ) * (eL 3 k.val * eR 6 k.val) + (103692069934386579 / 838860800000000000000000 : ℝ) * (eL 3 k.val * eR 7 k.val) + (-759142070814667707 / 8388608000000000000000000 : ℝ) * (eL 3 k.val * eR 8 k.val) + (283685322709473399 / 4194304000000000000000000 : ℝ) * (eL 3 k.val * eR 9 k.val) + (-539727685686275301 / 16777216000000000000000000 : ℝ) * (eL 3 k.val * eR 10 k.val) + (-23831618006244265767 / 838860800000000000000000 : ℝ) * (eL 4 k.val * eR 1 k.val) + (26123990013166849221 / 10485760000000000000000000 : ℝ) * (eL 4 k.val * eR 2 k.val) + (-8342204813904376129 / 20971520000000000000000000 : ℝ) * (eL 4 k.val * eR 3 k.val) + (7946209795279208013 / 419430400000000000000000 : ℝ) * (eL 5 k.val * eR 1 k.val) + (-8710558606638104919 / 5242880000000000000000000 : ℝ) * (eL 5 k.val * eR 2 k.val) + (2781553043905938731 / 10485760000000000000000000 : ℝ) * (eL 5 k.val * eR 3 k.val) + (-17205741721497308859 / 1342177280000000000000000 : ℝ) * (eL 6 k.val * eR 1 k.val) + (18860768277829572417 / 16777216000000000000000000 : ℝ) * (eL 6 k.val * eR 2 k.val) + (-6022831575189819533 / 33554432000000000000000000 : ℝ) * (eL 6 k.val * eR 3 k.val) + (3104254184640848613 / 335544320000000000000000 : ℝ) * (eL 7 k.val * eR 1 k.val) + (-3402853524114082719 / 4194304000000000000000000 : ℝ) * (eL 7 k.val * eR 2 k.val) + (1086637264658590931 / 8388608000000000000000000 : ℝ) * (eL 7 k.val * eR 3 k.val) + (-22726616910574962429 / 3355443200000000000000000 : ℝ) * (eL 8 k.val * eR 1 k.val) + (24912698460061236327 / 41943040000000000000000000 : ℝ) * (eL 8 k.val * eR 2 k.val) + (-7955401641025104123 / 83886080000000000000000000 : ℝ) * (eL 8 k.val * eR 3 k.val) + (8492755045774581153 / 1677721600000000000000000 : ℝ) * (eL 9 k.val * eR 1 k.val) + (-9309676243633790739 / 20971520000000000000000000 : ℝ) * (eL 9 k.val * eR 2 k.val) + (2972869991773449911 / 41943040000000000000000000 : ℝ) * (eL 9 k.val * eR 3 k.val) + (-16157956224794427747 / 6710886400000000000000000 : ℝ) * (eL 10 k.val * eR 1 k.val) + (17712195912972299961 / 83886080000000000000000000 : ℝ) * (eL 10 k.val * eR 2 k.val) + (-5656056595318804389 / 167772160000000000000000000 : ℝ) * (eL 10 k.val * eR 3 k.val) := by
       intro k
-      obtain ⟨l2, l3, l4, l5, l6, l7⟩ := hcheb AL k.val
-      obtain ⟨q2, q3, q4, q5, q6, q7⟩ := hcheb AR k.val
+      obtain ⟨l2, l3, l4, l5, l6, l7, l8, l9, l10⟩ := hcheb AL k.val
+      obtain ⟨q2, q3, q4, q5, q6, q7, q8, q9, q10⟩ := hcheb AR k.val
       have l2' : eL 2 k.val = 2 * eL 1 k.val ^ 2 - 1 := l2
       have q2' : eR 2 k.val = 2 * eR 1 k.val ^ 2 - 1 := q2
       have l3' : eL 3 k.val = 4 * eL 1 k.val ^ 3 - 3 * eL 1 k.val := l3
@@ -3133,8 +3210,14 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
       have q6' : eR 6 k.val = 32 * eR 1 k.val ^ 6 - 48 * eR 1 k.val ^ 4 + 18 * eR 1 k.val ^ 2 - 1 := q6
       have l7' : eL 7 k.val = 64 * eL 1 k.val ^ 7 - 112 * eL 1 k.val ^ 5 + 56 * eL 1 k.val ^ 3 - 7 * eL 1 k.val := l7
       have q7' : eR 7 k.val = 64 * eR 1 k.val ^ 7 - 112 * eR 1 k.val ^ 5 + 56 * eR 1 k.val ^ 3 - 7 * eR 1 k.val := q7
+      have l8' : eL 8 k.val = 128 * eL 1 k.val ^ 8 - 256 * eL 1 k.val ^ 6 + 160 * eL 1 k.val ^ 4 - 32 * eL 1 k.val ^ 2 + 1 := l8
+      have q8' : eR 8 k.val = 128 * eR 1 k.val ^ 8 - 256 * eR 1 k.val ^ 6 + 160 * eR 1 k.val ^ 4 - 32 * eR 1 k.val ^ 2 + 1 := q8
+      have l9' : eL 9 k.val = 256 * eL 1 k.val ^ 9 - 576 * eL 1 k.val ^ 7 + 432 * eL 1 k.val ^ 5 - 120 * eL 1 k.val ^ 3 + 9 * eL 1 k.val := l9
+      have q9' : eR 9 k.val = 256 * eR 1 k.val ^ 9 - 576 * eR 1 k.val ^ 7 + 432 * eR 1 k.val ^ 5 - 120 * eR 1 k.val ^ 3 + 9 * eR 1 k.val := q9
+      have l10' : eL 10 k.val = 512 * eL 1 k.val ^ 10 - 1280 * eL 1 k.val ^ 8 + 1120 * eL 1 k.val ^ 6 - 400 * eL 1 k.val ^ 4 + 50 * eL 1 k.val ^ 2 - 1 := l10
+      have q10' : eR 10 k.val = 512 * eR 1 k.val ^ 10 - 1280 * eR 1 k.val ^ 8 + 1120 * eR 1 k.val ^ 6 - 400 * eR 1 k.val ^ 4 + 50 * eR 1 k.val ^ 2 - 1 := q10
       dsimp only [Old, U3, U5, L1, P2]
-      rw [hcL1 k, hcR1 k, l2', l3', l4', l5', l6', l7', q2', q3', q4', q5', q6', q7']
+      rw [hcL1 k, hcR1 k, l2', l3', l4', l5', l6', l7', l8', l9', l10', q2', q3', q4', q5', q6', q7', q8', q9', q10']
       unfold L6R
       ring
     simp_rw [hrew, Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -3145,6 +3228,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have z5_0 : ∑ k : Fin r, eL 5 k.val = 0 := h0L 5 (by norm_num) (by norm_num)
     have z6_0 : ∑ k : Fin r, eL 6 k.val = 0 := h0L 6 (by norm_num) (by norm_num)
     have z7_0 : ∑ k : Fin r, eL 7 k.val = 0 := h0L 7 (by norm_num) (by norm_num)
+    have z8_0 : ∑ k : Fin r, eL 8 k.val = 0 := h0L 8 (by norm_num) (by norm_num)
+    have z9_0 : ∑ k : Fin r, eL 9 k.val = 0 := h0L 9 (by norm_num) (by norm_num)
+    have z10_0 : ∑ k : Fin r, eL 10 k.val = 0 := h0L 10 (by norm_num) (by norm_num)
     have z0_1 : ∑ k : Fin r, eR 1 k.val = 0 := h0R 1 (by norm_num) (by norm_num)
     have z0_2 : ∑ k : Fin r, eR 2 k.val = 0 := h0R 2 (by norm_num) (by norm_num)
     have z0_3 : ∑ k : Fin r, eR 3 k.val = 0 := h0R 3 (by norm_num) (by norm_num)
@@ -3152,6 +3238,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have z0_5 : ∑ k : Fin r, eR 5 k.val = 0 := h0R 5 (by norm_num) (by norm_num)
     have z0_6 : ∑ k : Fin r, eR 6 k.val = 0 := h0R 6 (by norm_num) (by norm_num)
     have z0_7 : ∑ k : Fin r, eR 7 k.val = 0 := h0R 7 (by norm_num) (by norm_num)
+    have z0_8 : ∑ k : Fin r, eR 8 k.val = 0 := h0R 8 (by norm_num) (by norm_num)
+    have z0_9 : ∑ k : Fin r, eR 9 k.val = 0 := h0R 9 (by norm_num) (by norm_num)
+    have z0_10 : ∑ k : Fin r, eR 10 k.val = 0 := h0R 10 (by norm_num) (by norm_num)
     have s1_1 := hSr 1 1
     have s1_2 := hSr 1 2
     have s1_3 := hSr 1 3
@@ -3159,6 +3248,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have s1_5 := hSr 1 5
     have s1_6 := hSr 1 6
     have s1_7 := hSr 1 7
+    have s1_8 := hSr 1 8
+    have s1_9 := hSr 1 9
+    have s1_10 := hSr 1 10
     have s2_1 := hSr 2 1
     have s2_2 := hSr 2 2
     have s2_3 := hSr 2 3
@@ -3166,6 +3258,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have s2_5 := hSr 2 5
     have s2_6 := hSr 2 6
     have s2_7 := hSr 2 7
+    have s2_8 := hSr 2 8
+    have s2_9 := hSr 2 9
+    have s2_10 := hSr 2 10
     have s3_1 := hSr 3 1
     have s3_2 := hSr 3 2
     have s3_3 := hSr 3 3
@@ -3173,6 +3268,9 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have s3_5 := hSr 3 5
     have s3_6 := hSr 3 6
     have s3_7 := hSr 3 7
+    have s3_8 := hSr 3 8
+    have s3_9 := hSr 3 9
+    have s3_10 := hSr 3 10
     have s4_1 := hSr 4 1
     have s4_2 := hSr 4 2
     have s4_3 := hSr 4 3
@@ -3185,324 +3283,31 @@ theorem sine_pair_success_256_206_aux5 (r d : ℕ) (hr : r.Prime) (hrbig : 10000
     have s7_1 := hSr 7 1
     have s7_2 := hSr 7 2
     have s7_3 := hSr 7 3
+    have s8_1 := hSr 8 1
+    have s8_2 := hSr 8 2
+    have s8_3 := hSr 8 3
+    have s9_1 := hSr 9 1
+    have s9_2 := hSr 9 2
+    have s9_3 := hSr 9 3
+    have s10_1 := hSr 10 1
+    have s10_2 := hSr 10 2
+    have s10_3 := hSr 10 3
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Finset.sum_add_distrib, z1_0, z2_0, z3_0, z4_0, z5_0, z6_0, z7_0, z0_1, z0_2, z0_3, z0_4, z0_5, z0_6, z0_7, s1_1, s1_2, s1_3, s1_4, s1_5, s1_6, s1_7, s2_1, s2_2, s2_3, s2_4, s2_5, s2_6, s2_7, s3_1, s3_2, s3_3, s3_4, s3_5, s3_6, s3_7, s4_1, s4_2, s4_3, s5_1, s5_2, s5_3, s6_1, s6_2, s6_3, s7_1, s7_2, s7_3]
+      Finset.sum_add_distrib, z1_0, z2_0, z3_0, z4_0, z5_0, z6_0, z7_0, z8_0, z9_0, z10_0, z0_1, z0_2, z0_3, z0_4, z0_5, z0_6, z0_7, z0_8, z0_9, z0_10, s1_1, s1_2, s1_3, s1_4, s1_5, s1_6, s1_7, s1_8, s1_9, s1_10, s2_1, s2_2, s2_3, s2_4, s2_5, s2_6, s2_7, s2_8, s2_9, s2_10, s3_1, s3_2, s3_3, s3_4, s3_5, s3_6, s3_7, s3_8, s3_9, s3_10, s4_1, s4_2, s4_3, s5_1, s5_2, s5_3, s6_1, s6_2, s6_3, s7_1, s7_2, s7_3, s8_1, s8_2, s8_3, s9_1, s9_2, s9_3, s10_1, s10_2, s10_3]
     ring
   have hr2R : (0 : ℝ) ≤ (r : ℝ) / 2 := by positivity
-  have hcore : (r : ℝ) / 2 * (-50661042087958472449 / 327680000000000000000000 : ℝ) ≤ (21094346740991767741 / 20971520000000000000000 : ℝ) * S 1 1 + (-38428328749110745099 / 262144000000000000000000 : ℝ) * S 1 2 + (1163687372570488107 / 20971520000000000000000 : ℝ) * S 1 3 + (-1755430038206454719 / 65536000000000000000000 : ℝ) * S 1 4 + (4443482039183996269 / 262144000000000000000000 : ℝ) * S 1 5 + (-1539133318112081371 / 131072000000000000000000 : ℝ) * S 1 6 + (1650913542267293111 / 262144000000000000000000 : ℝ) * S 1 7 + (-8096339777300489421 / 52428800000000000000000 : ℝ) * S 2 1 + (12420847728976665603 / 655360000000000000000000 : ℝ) * S 2 2 + (-7862741777762840307 / 1310720000000000000000000 : ℝ) * S 2 3 + (81326057753419389 / 32768000000000000000000 : ℝ) * S 2 4 + (-205858888750802439 / 131072000000000000000000 : ℝ) * S 2 5 + (71305402320040401 / 65536000000000000000000 : ℝ) * S 2 6 + (-76483988061130341 / 131072000000000000000000 : ℝ) * S 2 7 + (1250966956422235367 / 20971520000000000000000 : ℝ) * S 3 1 + (-319016396507379853 / 52428800000000000000000 : ℝ) * S 3 2 + (755151740881926921 / 524288000000000000000000 : ℝ) * S 3 3 + (-25651659660597121 / 65536000000000000000000 : ℝ) * S 3 4 + (64931490572863571 / 262144000000000000000000 : ℝ) * S 3 5 + (-22490969841689189 / 131072000000000000000000 : ℝ) * S 3 6 + (24124386272083849 / 262144000000000000000000 : ℝ) * S 3 7 + (-767788972914145797 / 26214400000000000000000 : ℝ) * S 4 1 + (841754658809367911 / 327680000000000000000000 : ℝ) * S 4 2 + (-268793529664172819 / 655360000000000000000000 : ℝ) * S 4 3 + (1943487599490588447 / 104857600000000000000000 : ℝ) * S 5 1 + (-2130715338356869861 / 1310720000000000000000000 : ℝ) * S 5 2 + (680391240503059369 / 2621440000000000000000000 : ℝ) * S 5 3 + (-673185238813962873 / 52428800000000000000000 : ℝ) * S 6 1 + (738037183397675299 / 655360000000000000000000 : ℝ) * S 6 2 + (-235673919321654271 / 1310720000000000000000000 : ℝ) * S 6 3 + (722075608483112493 / 104857600000000000000000 : ℝ) * S 7 1 + (-791637453643443359 / 1310720000000000000000000 : ℝ) * S 7 2 + (252789839833092011 / 2621440000000000000000000 : ℝ) * S 7 3 := by
-    have b1_1 := hSb 1 1 (by norm_num) (by norm_num)
-    have b1_2 := hSb 1 2 (by norm_num) (by norm_num)
-    have b1_3 := hSb 1 3 (by norm_num) (by norm_num)
-    have b1_4 := hSb 1 4 (by norm_num) (by norm_num)
-    have b1_5 := hSb 1 5 (by norm_num) (by norm_num)
-    have b1_6 := hSb 1 6 (by norm_num) (by norm_num)
-    have b1_7 := hSb 1 7 (by norm_num) (by norm_num)
-    have b2_1 := hSb 2 1 (by norm_num) (by norm_num)
-    have b2_2 := hSb 2 2 (by norm_num) (by norm_num)
-    have b2_3 := hSb 2 3 (by norm_num) (by norm_num)
-    have b2_4 := hSb 2 4 (by norm_num) (by norm_num)
-    have b2_5 := hSb 2 5 (by norm_num) (by norm_num)
-    have b2_6 := hSb 2 6 (by norm_num) (by norm_num)
-    have b2_7 := hSb 2 7 (by norm_num) (by norm_num)
-    have b3_1 := hSb 3 1 (by norm_num) (by norm_num)
-    have b3_2 := hSb 3 2 (by norm_num) (by norm_num)
-    have b3_3 := hSb 3 3 (by norm_num) (by norm_num)
-    have b3_4 := hSb 3 4 (by norm_num) (by norm_num)
-    have b3_5 := hSb 3 5 (by norm_num) (by norm_num)
-    have b3_6 := hSb 3 6 (by norm_num) (by norm_num)
-    have b3_7 := hSb 3 7 (by norm_num) (by norm_num)
-    have b4_1 := hSb 4 1 (by norm_num) (by norm_num)
-    have b4_2 := hSb 4 2 (by norm_num) (by norm_num)
-    have b4_3 := hSb 4 3 (by norm_num) (by norm_num)
-    have b5_1 := hSb 5 1 (by norm_num) (by norm_num)
-    have b5_2 := hSb 5 2 (by norm_num) (by norm_num)
-    have b5_3 := hSb 5 3 (by norm_num) (by norm_num)
-    have b6_1 := hSb 6 1 (by norm_num) (by norm_num)
-    have b6_2 := hSb 6 2 (by norm_num) (by norm_num)
-    have b6_3 := hSb 6 3 (by norm_num) (by norm_num)
-    have b7_1 := hSb 7 1 (by norm_num) (by norm_num)
-    have b7_2 := hSb 7 2 (by norm_num) (by norm_num)
-    have b7_3 := hSb 7 3 (by norm_num) (by norm_num)
-    rcases ne_or_eq (S 1 2) 0 with n1_2 | n1_2
-    · have y1_4 : S 1 4 = 0 := by
-        by_contra hq; exact hpair 1 2 1 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y1_6 : S 1 6 = 0 := by
-        by_contra hq; exact hpair 1 2 1 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y2_1 : S 2 1 = 0 := by
-        by_contra hq; exact hpair 1 2 2 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y2_3 : S 2 3 = 0 := by
-        by_contra hq; exact hpair 1 2 2 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y2_5 : S 2 5 = 0 := by
-        by_contra hq; exact hpair 1 2 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 1 2 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 1 2 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 1 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 1 2 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 1 2 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 1 2 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 1 2 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 1 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 1 2 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_2 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y1_4, y1_6, y2_1, y2_3, y2_5, y2_7, y3_2, y3_4, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2]
-    rcases ne_or_eq (S 1 4) 0 with n1_4 | n1_4
-    · have y1_6 : S 1 6 = 0 := by
-        by_contra hq; exact hpair 1 4 1 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y2_1 : S 2 1 = 0 := by
-        by_contra hq; exact hpair 1 4 2 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y2_3 : S 2 3 = 0 := by
-        by_contra hq; exact hpair 1 4 2 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y2_5 : S 2 5 = 0 := by
-        by_contra hq; exact hpair 1 4 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 1 4 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 1 4 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 1 4 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 1 4 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 1 4 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 1 4 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 1 4 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 1 4 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 1 4 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 1 4 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_4 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y1_6, y2_1, y2_3, y2_5, y2_7, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2]
-    rcases ne_or_eq (S 1 6) 0 with n1_6 | n1_6
-    · have y2_1 : S 2 1 = 0 := by
-        by_contra hq; exact hpair 1 6 2 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y2_3 : S 2 3 = 0 := by
-        by_contra hq; exact hpair 1 6 2 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y2_5 : S 2 5 = 0 := by
-        by_contra hq; exact hpair 1 6 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 1 6 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 1 6 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 1 6 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 1 6 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 1 6 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 1 6 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 1 6 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 1 6 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 1 6 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 1 6 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n1_6 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y2_1, y2_3, y2_5, y2_7, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4]
-    rcases ne_or_eq (S 2 1) 0 with n2_1 | n2_1
-    · have y2_3 : S 2 3 = 0 := by
-        by_contra hq; exact hpair 2 1 2 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y2_5 : S 2 5 = 0 := by
-        by_contra hq; exact hpair 2 1 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 2 1 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 2 1 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 2 1 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 2 1 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 2 1 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 2 1 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 2 1 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 2 1 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 2 1 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_1 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y2_3, y2_5, y2_7, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y7_2, n1_2, n1_4, n1_6]
-    rcases ne_or_eq (S 2 3) 0 with n2_3 | n2_3
-    · have y2_5 : S 2 5 = 0 := by
-        by_contra hq; exact hpair 2 3 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 2 3 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 2 3 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 2 3 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 2 3 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 2 3 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 2 3 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 2 3 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 2 3 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 2 3 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 2 3 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_3 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y2_5, y2_7, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1]
-    rcases ne_or_eq (S 2 5) 0 with n2_5 | n2_5
-    · have y2_7 : S 2 7 = 0 := by
-        by_contra hq; exact hpair 2 5 2 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 2 5 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 2 5 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 2 5 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 2 5 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 2 5 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 2 5 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 2 5 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 2 5 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 2 5 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_5 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y2_7, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3]
-    rcases ne_or_eq (S 2 7) 0 with n2_7 | n2_7
-    · have y3_2 : S 3 2 = 0 := by
-        by_contra hq; exact hpair 2 7 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 2 7 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 2 7 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 2 7 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 2 7 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 2 7 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 2 7 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 2 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 2 7 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n2_7 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y3_2, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5]
-    rcases ne_or_eq (S 3 2) 0 with n3_2 | n3_2
-    · have y3_4 : S 3 4 = 0 := by
-        by_contra hq; exact hpair 3 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 3 2 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 3 2 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 3 2 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 3 2 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 3 2 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 3 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 3 2 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_2 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y3_4, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7]
-    rcases ne_or_eq (S 3 4) 0 with n3_4 | n3_4
-    · have y3_6 : S 3 6 = 0 := by
-        by_contra hq; exact hpair 3 4 3 6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 3 4 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 3 4 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 3 4 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 3 4 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 3 4 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 3 4 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_4 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y3_6, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2]
-    rcases ne_or_eq (S 3 6) 0 with n3_6 | n3_6
-    · have y4_1 : S 4 1 = 0 := by
-        by_contra hq; exact hpair 3 6 4 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 3 6 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 3 6 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 3 6 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 3 6 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 3 6 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n3_6 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y4_1, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4]
-    rcases ne_or_eq (S 4 1) 0 with n4_1 | n4_1
-    · have y4_3 : S 4 3 = 0 := by
-        by_contra hq; exact hpair 4 1 4 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_1 hq
-      have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 4 1 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_1 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 4 1 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_1 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 4 1 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_1 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 4 1 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_1 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y4_3, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6]
-    rcases ne_or_eq (S 4 3) 0 with n4_3 | n4_3
-    · have y5_2 : S 5 2 = 0 := by
-        by_contra hq; exact hpair 4 3 5 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_3 hq
-      have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 4 3 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_3 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 4 3 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_3 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 4 3 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n4_3 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y5_2, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1]
-    rcases ne_or_eq (S 5 2) 0 with n5_2 | n5_2
-    · have y6_1 : S 6 1 = 0 := by
-        by_contra hq; exact hpair 5 2 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n5_2 hq
-      have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 5 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n5_2 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 5 2 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n5_2 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y6_1, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1, n4_3]
-    rcases ne_or_eq (S 6 1) 0 with n6_1 | n6_1
-    · have y6_3 : S 6 3 = 0 := by
-        by_contra hq; exact hpair 6 1 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n6_1 hq
-      have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 6 1 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n6_1 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y6_3, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1, n4_3, n5_2]
-    rcases ne_or_eq (S 6 3) 0 with n6_3 | n6_3
-    · have y7_2 : S 7 2 = 0 := by
-        by_contra hq; exact hpair 6 3 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n6_3 hq
-      linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, y7_2, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1, n4_3, n5_2, n6_1]
-    rcases ne_or_eq (S 7 2) 0 with n7_2 | n7_2
-    · linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1, n4_3, n5_2, n6_1, n6_3]
-    have hMV : (-50661042087958472449 / 327680000000000000000000 : ℝ) ≤ 0 := by norm_num
-    linarith [b1_1.1, b1_2.1, b1_3.1, b1_4.1, b1_5.1, b1_6.1, b1_7.1, b2_1.1, b2_2.1, b2_3.1, b2_4.1, b2_5.1, b2_6.1, b2_7.1, b3_1.1, b3_2.1, b3_3.1, b3_4.1, b3_5.1, b3_6.1, b3_7.1, b4_1.1, b4_2.1, b4_3.1, b5_1.1, b5_2.1, b5_3.1, b6_1.1, b6_2.1, b6_3.1, b7_1.1, b7_2.1, b7_3.1, b1_1.2, b1_2.2, b1_3.2, b1_4.2, b1_5.2, b1_6.2, b1_7.2, b2_1.2, b2_2.2, b2_3.2, b2_4.2, b2_5.2, b2_6.2, b2_7.2, b3_1.2, b3_2.2, b3_3.2, b3_4.2, b3_5.2, b3_6.2, b3_7.2, b4_1.2, b4_2.2, b4_3.2, b5_1.2, b5_2.2, b5_3.2, b6_1.2, b6_2.2, b6_3.2, b7_1.2, b7_2.2, b7_3.2, hr2R, n1_2, n1_4, n1_6, n2_1, n2_3, n2_5, n2_7, n3_2, n3_4, n3_6, n4_1, n4_3, n5_2, n6_1, n6_3, n7_2, mul_nonneg hr2R (neg_nonneg.mpr hMV)]
+  have hcore : (r : ℝ) / 2 * (-5062412198689913460859 / 33554432000000000000000000 : ℝ) ≤ (4167080265760971198289 / 4194304000000000000000000 : ℝ) * S 1 1 + (-6002043107258488779107 / 41943040000000000000000000 : ℝ) * S 1 2 + (1102373461711102223717 / 20971520000000000000000000 : ℝ) * S 1 3 + (-54479122445019260879 / 2097152000000000000000000 : ℝ) * S 1 4 + (18165050157207118981 / 1048576000000000000000000 : ℝ) * S 1 5 + (-39332357113026345283 / 3355443200000000000000000 : ℝ) * S 1 6 + (7096330756107321181 / 838860800000000000000000 : ℝ) * S 1 7 + (-51953087914880552373 / 8388608000000000000000000 : ℝ) * S 1 8 + (19414453601642975161 / 4194304000000000000000000 : ℝ) * S 1 9 + (-36937117546999604139 / 16777216000000000000000000 : ℝ) * S 1 10 + (-2528194683557361820663 / 16777216000000000000000000 : ℝ) * S 2 1 + (154359595576849624807 / 8388608000000000000000000 : ℝ) * S 2 2 + (-95485672422745540233 / 16777216000000000000000000 : ℝ) * S 2 3 + (2523813602987504641 / 1048576000000000000000000 : ℝ) * S 2 4 + (-841518707133672299 / 524288000000000000000000 : ℝ) * S 2 5 + (1822120721926087757 / 1677721600000000000000000 : ℝ) * S 2 6 + (-328746413117006099 / 419430400000000000000000 : ℝ) * S 2 7 + (2406791888564439867 / 4194304000000000000000000 : ℝ) * S 2 8 + (-899398887047894519 / 2097152000000000000000000 : ℝ) * S 2 9 + (1711158248085710181 / 8388608000000000000000000 : ℝ) * S 2 10 + (59216573504793543939 / 1048576000000000000000000 : ℝ) * S 3 1 + (-48405075001373680581 / 8388608000000000000000000 : ℝ) * S 3 2 + (2842800201431083433 / 2097152000000000000000000 : ℝ) * S 3 3 + (-796052659985048961 / 2097152000000000000000000 : ℝ) * S 3 4 + (265428954201676779 / 1048576000000000000000000 : ℝ) * S 3 5 + (-574727089903208397 / 3355443200000000000000000 : ℝ) * S 3 6 + (103692069934386579 / 838860800000000000000000 : ℝ) * S 3 7 + (-759142070814667707 / 8388608000000000000000000 : ℝ) * S 3 8 + (283685322709473399 / 4194304000000000000000000 : ℝ) * S 3 9 + (-539727685686275301 / 16777216000000000000000000 : ℝ) * S 3 10 + (-23831618006244265767 / 838860800000000000000000 : ℝ) * S 4 1 + (26123990013166849221 / 10485760000000000000000000 : ℝ) * S 4 2 + (-8342204813904376129 / 20971520000000000000000000 : ℝ) * S 4 3 + (7946209795279208013 / 419430400000000000000000 : ℝ) * S 5 1 + (-8710558606638104919 / 5242880000000000000000000 : ℝ) * S 5 2 + (2781553043905938731 / 10485760000000000000000000 : ℝ) * S 5 3 + (-17205741721497308859 / 1342177280000000000000000 : ℝ) * S 6 1 + (18860768277829572417 / 16777216000000000000000000 : ℝ) * S 6 2 + (-6022831575189819533 / 33554432000000000000000000 : ℝ) * S 6 3 + (3104254184640848613 / 335544320000000000000000 : ℝ) * S 7 1 + (-3402853524114082719 / 4194304000000000000000000 : ℝ) * S 7 2 + (1086637264658590931 / 8388608000000000000000000 : ℝ) * S 7 3 + (-22726616910574962429 / 3355443200000000000000000 : ℝ) * S 8 1 + (24912698460061236327 / 41943040000000000000000000 : ℝ) * S 8 2 + (-7955401641025104123 / 83886080000000000000000000 : ℝ) * S 8 3 + (8492755045774581153 / 1677721600000000000000000 : ℝ) * S 9 1 + (-9309676243633790739 / 20971520000000000000000000 : ℝ) * S 9 2 + (2972869991773449911 / 41943040000000000000000000 : ℝ) * S 9 3 + (-16157956224794427747 / 6710886400000000000000000 : ℝ) * S 10 1 + (17712195912972299961 / 83886080000000000000000000 : ℝ) * S 10 2 + (-5656056595318804389 / 167772160000000000000000000 : ℝ) * S 10 3 :=
+    aux5_core r S hSb hpair
   rw [hlhs_eval] at hsum2
   have hlower := mul_le_mul_of_nonneg_left hsum2 hrinv
   rw [step2] at hlower
   have hrbigR : (1000000000000 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hrbig
   have hinv : (r : ℝ)⁻¹ ≤ (1 : ℝ) / 1000000000000 := by
     rw [one_div]; exact inv_anti₀ (by norm_num) hrbigR
-  have hcore2 : (r : ℝ) * (130483690373800604458653 / 131072000000000000000000 : ℝ) - 2 ≤ (r : ℝ) * (326234556455545490382857 / 327680000000000000000000 : ℝ) + (21094346740991767741 / 20971520000000000000000 : ℝ) * S 1 1 + (-38428328749110745099 / 262144000000000000000000 : ℝ) * S 1 2 + (1163687372570488107 / 20971520000000000000000 : ℝ) * S 1 3 + (-1755430038206454719 / 65536000000000000000000 : ℝ) * S 1 4 + (4443482039183996269 / 262144000000000000000000 : ℝ) * S 1 5 + (-1539133318112081371 / 131072000000000000000000 : ℝ) * S 1 6 + (1650913542267293111 / 262144000000000000000000 : ℝ) * S 1 7 + (-8096339777300489421 / 52428800000000000000000 : ℝ) * S 2 1 + (12420847728976665603 / 655360000000000000000000 : ℝ) * S 2 2 + (-7862741777762840307 / 1310720000000000000000000 : ℝ) * S 2 3 + (81326057753419389 / 32768000000000000000000 : ℝ) * S 2 4 + (-205858888750802439 / 131072000000000000000000 : ℝ) * S 2 5 + (71305402320040401 / 65536000000000000000000 : ℝ) * S 2 6 + (-76483988061130341 / 131072000000000000000000 : ℝ) * S 2 7 + (1250966956422235367 / 20971520000000000000000 : ℝ) * S 3 1 + (-319016396507379853 / 52428800000000000000000 : ℝ) * S 3 2 + (755151740881926921 / 524288000000000000000000 : ℝ) * S 3 3 + (-25651659660597121 / 65536000000000000000000 : ℝ) * S 3 4 + (64931490572863571 / 262144000000000000000000 : ℝ) * S 3 5 + (-22490969841689189 / 131072000000000000000000 : ℝ) * S 3 6 + (24124386272083849 / 262144000000000000000000 : ℝ) * S 3 7 + (-767788972914145797 / 26214400000000000000000 : ℝ) * S 4 1 + (841754658809367911 / 327680000000000000000000 : ℝ) * S 4 2 + (-268793529664172819 / 655360000000000000000000 : ℝ) * S 4 3 + (1943487599490588447 / 104857600000000000000000 : ℝ) * S 5 1 + (-2130715338356869861 / 1310720000000000000000000 : ℝ) * S 5 2 + (680391240503059369 / 2621440000000000000000000 : ℝ) * S 5 3 + (-673185238813962873 / 52428800000000000000000 : ℝ) * S 6 1 + (738037183397675299 / 655360000000000000000000 : ℝ) * S 6 2 + (-235673919321654271 / 1310720000000000000000000 : ℝ) * S 6 3 + (722075608483112493 / 104857600000000000000000 : ℝ) * S 7 1 + (-791637453643443359 / 1310720000000000000000000 : ℝ) * S 7 2 + (252789839833092011 / 2621440000000000000000000 : ℝ) * S 7 3 - 2 := by
+  have hcore2 : (r : ℝ) * (334046876145335516261663457 / 335544320000000000000000000 : ℝ) - 2 ≤ (r : ℝ) * (41759023525791120728620969 / 41943040000000000000000000 : ℝ) + (4167080265760971198289 / 4194304000000000000000000 : ℝ) * S 1 1 + (-6002043107258488779107 / 41943040000000000000000000 : ℝ) * S 1 2 + (1102373461711102223717 / 20971520000000000000000000 : ℝ) * S 1 3 + (-54479122445019260879 / 2097152000000000000000000 : ℝ) * S 1 4 + (18165050157207118981 / 1048576000000000000000000 : ℝ) * S 1 5 + (-39332357113026345283 / 3355443200000000000000000 : ℝ) * S 1 6 + (7096330756107321181 / 838860800000000000000000 : ℝ) * S 1 7 + (-51953087914880552373 / 8388608000000000000000000 : ℝ) * S 1 8 + (19414453601642975161 / 4194304000000000000000000 : ℝ) * S 1 9 + (-36937117546999604139 / 16777216000000000000000000 : ℝ) * S 1 10 + (-2528194683557361820663 / 16777216000000000000000000 : ℝ) * S 2 1 + (154359595576849624807 / 8388608000000000000000000 : ℝ) * S 2 2 + (-95485672422745540233 / 16777216000000000000000000 : ℝ) * S 2 3 + (2523813602987504641 / 1048576000000000000000000 : ℝ) * S 2 4 + (-841518707133672299 / 524288000000000000000000 : ℝ) * S 2 5 + (1822120721926087757 / 1677721600000000000000000 : ℝ) * S 2 6 + (-328746413117006099 / 419430400000000000000000 : ℝ) * S 2 7 + (2406791888564439867 / 4194304000000000000000000 : ℝ) * S 2 8 + (-899398887047894519 / 2097152000000000000000000 : ℝ) * S 2 9 + (1711158248085710181 / 8388608000000000000000000 : ℝ) * S 2 10 + (59216573504793543939 / 1048576000000000000000000 : ℝ) * S 3 1 + (-48405075001373680581 / 8388608000000000000000000 : ℝ) * S 3 2 + (2842800201431083433 / 2097152000000000000000000 : ℝ) * S 3 3 + (-796052659985048961 / 2097152000000000000000000 : ℝ) * S 3 4 + (265428954201676779 / 1048576000000000000000000 : ℝ) * S 3 5 + (-574727089903208397 / 3355443200000000000000000 : ℝ) * S 3 6 + (103692069934386579 / 838860800000000000000000 : ℝ) * S 3 7 + (-759142070814667707 / 8388608000000000000000000 : ℝ) * S 3 8 + (283685322709473399 / 4194304000000000000000000 : ℝ) * S 3 9 + (-539727685686275301 / 16777216000000000000000000 : ℝ) * S 3 10 + (-23831618006244265767 / 838860800000000000000000 : ℝ) * S 4 1 + (26123990013166849221 / 10485760000000000000000000 : ℝ) * S 4 2 + (-8342204813904376129 / 20971520000000000000000000 : ℝ) * S 4 3 + (7946209795279208013 / 419430400000000000000000 : ℝ) * S 5 1 + (-8710558606638104919 / 5242880000000000000000000 : ℝ) * S 5 2 + (2781553043905938731 / 10485760000000000000000000 : ℝ) * S 5 3 + (-17205741721497308859 / 1342177280000000000000000 : ℝ) * S 6 1 + (18860768277829572417 / 16777216000000000000000000 : ℝ) * S 6 2 + (-6022831575189819533 / 33554432000000000000000000 : ℝ) * S 6 3 + (3104254184640848613 / 335544320000000000000000 : ℝ) * S 7 1 + (-3402853524114082719 / 4194304000000000000000000 : ℝ) * S 7 2 + (1086637264658590931 / 8388608000000000000000000 : ℝ) * S 7 3 + (-22726616910574962429 / 3355443200000000000000000 : ℝ) * S 8 1 + (24912698460061236327 / 41943040000000000000000000 : ℝ) * S 8 2 + (-7955401641025104123 / 83886080000000000000000000 : ℝ) * S 8 3 + (8492755045774581153 / 1677721600000000000000000 : ℝ) * S 9 1 + (-9309676243633790739 / 20971520000000000000000000 : ℝ) * S 9 2 + (2972869991773449911 / 41943040000000000000000000 : ℝ) * S 9 3 + (-16157956224794427747 / 6710886400000000000000000 : ℝ) * S 10 1 + (17712195912972299961 / 83886080000000000000000000 : ℝ) * S 10 2 + (-5656056595318804389 / 167772160000000000000000000 : ℝ) * S 10 3 - 2 := by
     linarith [hcore]
-  have hnum : (995511 / 1000000 : ℝ) ≤ (r : ℝ)⁻¹ * ((r : ℝ) * (130483690373800604458653 / 131072000000000000000000 : ℝ) - 2) := by
-    have hsimp : (r : ℝ)⁻¹ * ((r : ℝ) * (130483690373800604458653 / 131072000000000000000000 : ℝ) - 2) = (130483690373800604458653 / 131072000000000000000000 : ℝ) - 2 * (r : ℝ)⁻¹ := by
+  have hnum : (995537 / 1000000 : ℝ) ≤ (r : ℝ)⁻¹ * ((r : ℝ) * (334046876145335516261663457 / 335544320000000000000000000 : ℝ) - 2) := by
+    have hsimp : (r : ℝ)⁻¹ * ((r : ℝ) * (334046876145335516261663457 / 335544320000000000000000000 : ℝ) - 2) = (334046876145335516261663457 / 335544320000000000000000000 : ℝ) - 2 * (r : ℝ)⁻¹ := by
       field_simp [hrR.ne']
     rw [hsimp]; norm_num at hinv ⊢; linarith
   exact hnum.trans ((mul_le_mul_of_nonneg_left hcore2 hrinv).trans (hlower.trans step1))
@@ -3539,10 +3344,10 @@ theorem pairRecovered14_of_pair (d : ℕ) (k : Fin order) (hk : k.val ≠ 0)
 theorem decoder_budget14 : 14 * (2 * (order / 2 ^ 206 + 2)) ≤ 56 * (2 ^ 49 + 2) := by
   norm_num [order]
 
-/-- 14-trial ideal recovery lower bound (`≥ 995511 / 1000000`): the 13 trials of `offsets13`
+/-- 14-trial ideal recovery lower bound (`≥ 995537 / 1000000`): the 13 trials of `offsets13`
     plus the far right-neighbour trial `(0, 3)`. -/
 theorem sine_pair_success_256_206_tight14 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
-    (995511 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
+    (995537 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
       if pairRecovered14 d a.val b.val then sinePairMass order 256 206 d (a, b) else 0 :=
   sine_pair_success_256_206_aux5 order d order_prime (by norm_num [order])
     (order_not_dvd_of_ne_zero Q d hn hd)

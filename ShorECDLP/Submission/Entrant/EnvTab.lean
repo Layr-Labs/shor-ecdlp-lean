@@ -12,7 +12,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 257)
                 else (if i < 38 then 256
                   else 255))
-              else (if i < 43 then (if i < 42 then 254
+              else (if i < 43 then (if i < 41 then 254
                   else 253)
                 else (if i < 45 then 252
                   else 251)))
@@ -20,7 +20,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 249)
                 else (if i < 51 then 248
                   else 247))
-              else (if i < 56 then (if i < 54 then 246
+              else (if i < 55 then (if i < 54 then 246
                   else 245)
                 else (if i < 57 then 244
                   else 243))))
@@ -72,7 +72,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 197)
                 else (if i < 132 then 196
                   else 195))))))
-      else (if i < 183 then (if i < 158 then (if i < 146 then (if i < 140 then (if i < 137 then (if i < 135 then 194
+      else (if i < 183 then (if i < 158 then (if i < 146 then (if i < 140 then (if i < 136 then (if i < 135 then 194
                   else 193)
                 else (if i < 138 then 192
                   else 191))
@@ -106,7 +106,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 163)))))
         else (if i < 208 then (if i < 195 then (if i < 189 then (if i < 186 then (if i < 184 then 162
                   else 161)
-                else (if i < 188 then 160
+                else (if i < 187 then 160
                   else 159))
               else (if i < 192 then (if i < 191 then 158
                   else 157)
