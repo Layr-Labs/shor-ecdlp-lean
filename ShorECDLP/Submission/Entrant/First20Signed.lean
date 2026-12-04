@@ -1816,7 +1816,7 @@ Structure:
 2. Factorization `sinePhaseAmplitude M β a = N⁻¹ * W(ω^B) * G(B, ω)` →
    - Far tail (`512 < phiR ∧ 512 < phiL`): `≤ 12 / 1000000` via 1024-point Parseval on first differences.
    - Closed form & small/medium pointwise bounds on `3/2 ≤ φ ≤ 512`:
-     `small (≤ 17): ≤ (508/10000) * cos²(πNβ) / (φ² - 1/4)²`
+     `small (≤ 17): ≤ (50761/1000000) * cos²(πNβ) / (φ² - 1/4)²`
      `medium (16..512): ≤ (31/100) * cos²(πNβ) / (φ - 1/2)⁴`, summing over both sides to `≤ (68/1000000) * cos²(πNβ)`.
 3. Elementary box bounds in `|σ| ∈ [0, 1/2]` using rational `smallSumQ` and `cos x ≤ min(1 - x²/2 + x⁴/24, π/2 - x)`:
    - Left axis (`258` bits, `4 * order < 2^258`): `miss_L ≤ (586/100000) * cos²(πNβ) + 12/1000000`.
@@ -2939,7 +2939,7 @@ theorem sinePhaseAmplitude_small_bound (M : ℕ) (hM : 204 ≤ M) (β : ℝ) (a 
     (hlo : 3 / 2 ≤ φ) (hhi : φ ≤ 17)
     (hφ : φ = phiR (2 ^ M) ((2 ^ M : ℕ) * β) a ∨ φ = phiL (2 ^ M) ((2 ^ M : ℕ) * β) a) :
     Complex.normSq (sinePhaseAmplitude M β a) ≤
-      (508 / 10000 : ℝ) * Real.cos (Real.pi * ((2 ^ M : ℕ) : ℝ) * β) ^ 2 / (φ ^ 2 - 1 / 4) ^ 2 := by
+      (50761 / 1000000 : ℝ) * Real.cos (Real.pi * ((2 ^ M : ℕ) : ℝ) * β) ^ 2 / (φ ^ 2 - 1 / 4) ^ 2 := by
   set N := (2 ^ M : ℕ)
   have hNbig : (2 ^ 204 : ℝ) ≤ (N : ℝ) := by
     have : 2 ^ 204 ≤ 2 ^ M := Nat.pow_le_pow_right (by decide) hM
@@ -3049,7 +3049,7 @@ theorem sinePhaseAmplitude_small_bound (M : ℕ) (hM : 204 ≤ M) (β : ℝ) (a 
     field_simp [hφ_pos.ne', h1, h2]
   rw [hsimp]
   have hconst : (3141593 / 1000000 : ℝ) ^ 4 /
-      (2 * (3141591 / 1000000 : ℝ) ^ 2 * (314005 / 100000 : ℝ) ^ 4) ≤ 508 / 10000 := by norm_num
+      (2 * (3141591 / 1000000 : ℝ) ^ 2 * (314005 / 100000 : ℝ) ^ 4) ≤ 50761 / 1000000 := by norm_num
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hconst (sq_nonneg _)) (sq_nonneg _)
 
 /-- Medium-low range pointwise bound (`16 ≤ φ ≤ 64`, `M ≥ 204`), sharper than Jordan. -/
@@ -3379,7 +3379,7 @@ theorem sine_circular_mass_two (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
     (hR1_hi : R1 + K1 ≤ 17) (hR2_hi : R2 + K2 ≤ 17)
     (hM1 : 16 ≤ R1 + K1) (hM2 : 16 ≤ R2 + K2) :
     1 - Real.cos (Real.pi * ((2 ^ M : ℕ) : ℝ) * β) ^ 2 *
-        ((508 / 10000 : ℝ) *
+        ((50761 / 1000000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
            (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 68 / 1000000) -
         12 / 1000000 ≤
@@ -3398,19 +3398,19 @@ theorem sine_circular_mass_two (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
   let LSs := (range N).filter (fun a => R2 ≤ phiL N c a ∧ phiL N c a < R2 + K2)
   let LSm := (range N).filter (fun a => R2 + K2 ≤ phiL N c a ∧ phiL N c a ≤ 512)
   have hRSs : ∑ a ∈ RSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-      (508 / 10000 : ℝ) * cs * ∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2 := by
+      (50761 / 1000000 : ℝ) * cs * ∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2 := by
     have hpt : ∀ a ∈ RSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-        ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) := by
+        ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) := by
       intro a ha
       have hd := (Finset.mem_filter.mp ha).2
       have h := sinePhaseAmplitude_small_bound M hM β a (phiR N c a) (by linarith [hd.1])
         (by linarith [hd.2]) (Or.inl rfl)
-      linarith [show ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) =
-        (508 / 10000 : ℝ) * cs / (phiR N c a ^ 2 - 1 / 4) ^ 2 by ring]
+      linarith [show ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) =
+        (50761 / 1000000 : ℝ) * cs / (phiR N c a ^ 2 - 1 / 4) ^ 2 by ring]
     calc
-      _ ≤ ∑ a ∈ RSs, ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) :=
+      _ ≤ ∑ a ∈ RSs, ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) :=
         Finset.sum_le_sum hpt
-      _ = ((508 / 10000 : ℝ) * cs) * ∑ a ∈ RSs, 1 / (phiR N c a ^ 2 - 1 / 4) ^ 2 := by
+      _ = ((50761 / 1000000 : ℝ) * cs) * ∑ a ∈ RSs, 1 / (phiR N c a ^ 2 - 1 / 4) ^ 2 := by
         rw [← Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (sum_small_tail RSs (phiR N c) R1 K1 (by linarith)
@@ -3418,19 +3418,19 @@ theorem sine_circular_mass_two (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
           (fun a ha b hb => phiR_sep N c a b (mem_range.mp (Finset.mem_filter.mp ha).1)
             (mem_range.mp (Finset.mem_filter.mp hb).1))) (by positivity)
   have hLSs : ∑ a ∈ LSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-      (508 / 10000 : ℝ) * cs * ∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2 := by
+      (50761 / 1000000 : ℝ) * cs * ∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2 := by
     have hpt : ∀ a ∈ LSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-        ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) := by
+        ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) := by
       intro a ha
       have hd := (Finset.mem_filter.mp ha).2
       have h := sinePhaseAmplitude_small_bound M hM β a (phiL N c a) (by linarith [hd.1])
         (by linarith [hd.2]) (Or.inr rfl)
-      linarith [show ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) =
-        (508 / 10000 : ℝ) * cs / (phiL N c a ^ 2 - 1 / 4) ^ 2 by ring]
+      linarith [show ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) =
+        (50761 / 1000000 : ℝ) * cs / (phiL N c a ^ 2 - 1 / 4) ^ 2 by ring]
     calc
-      _ ≤ ∑ a ∈ LSs, ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) :=
+      _ ≤ ∑ a ∈ LSs, ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) :=
         Finset.sum_le_sum hpt
-      _ = ((508 / 10000 : ℝ) * cs) * ∑ a ∈ LSs, 1 / (phiL N c a ^ 2 - 1 / 4) ^ 2 := by
+      _ = ((50761 / 1000000 : ℝ) * cs) * ∑ a ∈ LSs, 1 / (phiL N c a ^ 2 - 1 / 4) ^ 2 := by
         rw [← Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (sum_small_tail LSs (phiL N c) R2 K2 (by linarith)
@@ -3505,7 +3505,7 @@ theorem sine_circular_mass_two (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
     · rw [if_neg hb]; split_ifs <;> linarith
   have hbad : (∑ a ∈ range N,
       if ¬ (phiR N c a < R1 ∨ phiL N c a < R2) then Complex.normSq (sinePhaseAmplitude M β a) else 0) ≤
-      cs * ((508 / 10000 : ℝ) *
+      cs * ((50761 / 1000000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
            (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 68 / 1000000) + 12 / 1000000 := by
     have hsum := Finset.sum_le_sum (fun a (_ : a ∈ range N) => hcov a)
@@ -3534,9 +3534,9 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
     (hR1_hi : R1 + K1 ≤ 17) (hR2_hi : R2 + K2 ≤ 17)
     (hM1 : 16 ≤ R1 + K1) (hM2 : 16 ≤ R2 + K2) :
     1 - Real.cos (Real.pi * ((2 ^ M : ℕ) : ℝ) * β) ^ 2 *
-        ((508 / 10000 : ℝ) *
+        ((50761 / 1000000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
-           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) -
+           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000) -
         48 / 10000000 ≤
       ∑ a ∈ range (2 ^ M),
         if phiR (2 ^ M) ((2 ^ M : ℕ) * β) a < R1 ∨ phiL (2 ^ M) ((2 ^ M : ℕ) * β) a < R2
@@ -3553,19 +3553,19 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
   let LSs := (range N).filter (fun a => R2 ≤ phiL N c a ∧ phiL N c a < R2 + K2)
   let LSm := (range N).filter (fun a => R2 + K2 ≤ phiL N c a ∧ phiL N c a ≤ 512)
   have hRSs : ∑ a ∈ RSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-      (508 / 10000 : ℝ) * cs * ∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2 := by
+      (50761 / 1000000 : ℝ) * cs * ∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2 := by
     have hpt : ∀ a ∈ RSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-        ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) := by
+        ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) := by
       intro a ha
       have hd := (Finset.mem_filter.mp ha).2
       have h := sinePhaseAmplitude_small_bound M hM β a (phiR N c a) (by linarith [hd.1])
         (by linarith [hd.2]) (Or.inl rfl)
-      linarith [show ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) =
-        (508 / 10000 : ℝ) * cs / (phiR N c a ^ 2 - 1 / 4) ^ 2 by ring]
+      linarith [show ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) =
+        (50761 / 1000000 : ℝ) * cs / (phiR N c a ^ 2 - 1 / 4) ^ 2 by ring]
     calc
-      _ ≤ ∑ a ∈ RSs, ((508 / 10000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) :=
+      _ ≤ ∑ a ∈ RSs, ((50761 / 1000000 : ℝ) * cs) * (1 / (phiR N c a ^ 2 - 1 / 4) ^ 2) :=
         Finset.sum_le_sum hpt
-      _ = ((508 / 10000 : ℝ) * cs) * ∑ a ∈ RSs, 1 / (phiR N c a ^ 2 - 1 / 4) ^ 2 := by
+      _ = ((50761 / 1000000 : ℝ) * cs) * ∑ a ∈ RSs, 1 / (phiR N c a ^ 2 - 1 / 4) ^ 2 := by
         rw [← Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (sum_small_tail RSs (phiR N c) R1 K1 (by linarith)
@@ -3573,26 +3573,26 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
           (fun a ha b hb => phiR_sep N c a b (mem_range.mp (Finset.mem_filter.mp ha).1)
             (mem_range.mp (Finset.mem_filter.mp hb).1))) (by positivity)
   have hLSs : ∑ a ∈ LSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-      (508 / 10000 : ℝ) * cs * ∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2 := by
+      (50761 / 1000000 : ℝ) * cs * ∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2 := by
     have hpt : ∀ a ∈ LSs, Complex.normSq (sinePhaseAmplitude M β a) ≤
-        ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) := by
+        ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) := by
       intro a ha
       have hd := (Finset.mem_filter.mp ha).2
       have h := sinePhaseAmplitude_small_bound M hM β a (phiL N c a) (by linarith [hd.1])
         (by linarith [hd.2]) (Or.inr rfl)
-      linarith [show ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) =
-        (508 / 10000 : ℝ) * cs / (phiL N c a ^ 2 - 1 / 4) ^ 2 by ring]
+      linarith [show ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) =
+        (50761 / 1000000 : ℝ) * cs / (phiL N c a ^ 2 - 1 / 4) ^ 2 by ring]
     calc
-      _ ≤ ∑ a ∈ LSs, ((508 / 10000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) :=
+      _ ≤ ∑ a ∈ LSs, ((50761 / 1000000 : ℝ) * cs) * (1 / (phiL N c a ^ 2 - 1 / 4) ^ 2) :=
         Finset.sum_le_sum hpt
-      _ = ((508 / 10000 : ℝ) * cs) * ∑ a ∈ LSs, 1 / (phiL N c a ^ 2 - 1 / 4) ^ 2 := by
+      _ = ((50761 / 1000000 : ℝ) * cs) * ∑ a ∈ LSs, 1 / (phiL N c a ^ 2 - 1 / 4) ^ 2 := by
         rw [← Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (sum_small_tail LSs (phiL N c) R2 K2 (by linarith)
           (fun a ha => (Finset.mem_filter.mp ha).2)
           (fun a ha b hb => phiL_sep N c a b (mem_range.mp (Finset.mem_filter.mp ha).1)
             (mem_range.mp (Finset.mem_filter.mp hb).1))) (by positivity)
-  have hRSm : ∑ a ∈ RSm, Complex.normSq (sinePhaseAmplitude M β a) ≤ (7 / 1000000 : ℝ) * cs := by
+  have hRSm : ∑ a ∈ RSm, Complex.normSq (sinePhaseAmplitude M β a) ≤ (62 / 10000000 : ℝ) * cs := by
     let RSa := RSm.filter (fun a => phiR N c a ≤ 64)
     let RSb := RSm.filter (fun a => ¬ phiR N c a ≤ 64)
     have hsplit := Finset.sum_filter_add_sum_filter_not RSm (fun a => phiR N c a ≤ 64)
@@ -3630,11 +3630,11 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
         _ ≤ ((31 / 100 : ℝ) * cs) * ∑ a ∈ RSb, 1 / (phiR N c a - 1 / 2) ^ 4 := by
           rw [Finset.mul_sum]; exact Finset.sum_le_sum hpt
         _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
-    have hc : (521 / 10000 : ℝ) * (1 / (3 * (16 - 3 / 2 : ℝ) ^ 3)) + (31 / 100 : ℝ) * (1 / (3 * (64 - 3 / 2 : ℝ) ^ 3)) ≤ 7 / 1000000 := by
+    have hc : (521 / 10000 : ℝ) * (1 / (3 * (16 - 3 / 2 : ℝ) ^ 3)) + (31 / 100 : ℝ) * (1 / (3 * (64 - 3 / 2 : ℝ) ^ 3)) ≤ 62 / 10000000 := by
       norm_num
     rw [← hsplit]
     nlinarith
-  have hLSm : ∑ a ∈ LSm, Complex.normSq (sinePhaseAmplitude M β a) ≤ (7 / 1000000 : ℝ) * cs := by
+  have hLSm : ∑ a ∈ LSm, Complex.normSq (sinePhaseAmplitude M β a) ≤ (62 / 10000000 : ℝ) * cs := by
     let LSa := LSm.filter (fun a => phiL N c a ≤ 64)
     let LSb := LSm.filter (fun a => ¬ phiL N c a ≤ 64)
     have hsplit := Finset.sum_filter_add_sum_filter_not LSm (fun a => phiL N c a ≤ 64)
@@ -3672,7 +3672,7 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
         _ ≤ ((31 / 100 : ℝ) * cs) * ∑ a ∈ LSb, 1 / (phiL N c a - 1 / 2) ^ 4 := by
           rw [Finset.mul_sum]; exact Finset.sum_le_sum hpt
         _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
-    have hc : (521 / 10000 : ℝ) * (1 / (3 * (16 - 3 / 2 : ℝ) ^ 3)) + (31 / 100 : ℝ) * (1 / (3 * (64 - 3 / 2 : ℝ) ^ 3)) ≤ 7 / 1000000 := by
+    have hc : (521 / 10000 : ℝ) * (1 / (3 * (16 - 3 / 2 : ℝ) ^ 3)) + (31 / 100 : ℝ) * (1 / (3 * (64 - 3 / 2 : ℝ) ^ 3)) ≤ 62 / 10000000 := by
       norm_num
     rw [← hsplit]
     nlinarith
@@ -3704,9 +3704,9 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
     · rw [if_neg hb]; split_ifs <;> linarith
   have hbad : (∑ a ∈ range N,
       if ¬ (phiR N c a < R1 ∨ phiL N c a < R2) then Complex.normSq (sinePhaseAmplitude M β a) else 0) ≤
-      cs * ((508 / 10000 : ℝ) *
+      cs * ((50761 / 1000000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
-           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) + 48 / 10000000 := by
+           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 124 / 10000000) + 48 / 10000000 := by
     have hsum := Finset.sum_le_sum (fun a (_ : a ∈ range N) => hcov a)
     simp only [Finset.sum_add_distrib] at hsum
     have h1 := hRSs
