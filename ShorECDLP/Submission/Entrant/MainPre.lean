@@ -2590,8 +2590,1273 @@ theorem sine_pair_success_256_206_tight (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd
     (order_not_dvd_of_ne_zero Q d hn hd)
     (fun k hk a b i j hp hi hj => pairRecovered256_of_pair d k hk a b i j hp hi hj)
 
+
+
+set_option maxHeartbeats 1000000 in
+/-- Lower bound for a single neighbour at distance `φ ∈ [5/2, 7/2]`. -/
+theorem sinePhaseAmplitude_lower_far (M : ℕ) (hM : 204 ≤ M) (β : ℝ) (a : ℕ) (φ : ℝ)
+    (hlo : 5 / 2 ≤ φ) (hhi : φ ≤ 7 / 2)
+    (hφ : φ = phiR (2 ^ M) ((2 ^ M : ℕ) * β) a ∨ φ = phiL (2 ^ M) ((2 ^ M : ℕ) * β) a) :
+    (50650 / 1000000 : ℝ) * Real.cos (Real.pi * ((2 ^ M : ℕ) : ℝ) * β) ^ 2 / (φ ^ 2 - 1 / 4) ^ 2 ≤
+      Complex.normSq (sinePhaseAmplitude M β a) := by
+  rw [sinePhaseAmplitude_closed_form M hM β a φ (by linarith) (by linarith) hφ]
+  set N := (2 ^ M : ℕ)
+  have hNbig : (2 ^ 204 : ℝ) ≤ (N : ℝ) := by
+    have : 2 ^ 204 ≤ 2 ^ M := Nat.pow_le_pow_right (by decide) hM
+    exact_mod_cast this
+  have hNR : (0 : ℝ) < N := by linarith [show (0 : ℝ) < 2 ^ 204 by positivity]
+  set X := Real.cos (Real.pi * (N : ℝ) * β) ^ 2
+  have hX : 0 ≤ X := sq_nonneg _
+  have hpi_lo : (3141592 / 1000000 : ℝ) < Real.pi := by
+    have := Real.pi_gt_d6; norm_num at this ⊢; linarith
+  have hpi_hi : Real.pi < (3141593 / 1000000 : ℝ) := by
+    have := Real.pi_lt_d6; norm_num at this ⊢; linarith
+  have hφ0 : 0 < φ := by linarith
+  -- numerator sines
+  set x1 := Real.pi / 1024
+  set x2 := Real.pi * φ / 1024
+  have hx1 : 0 < x1 := by positivity
+  have hx2 : 0 < x2 := by positivity
+  have hx2le : x2 ≤ 11 / 1000 := by
+    have : Real.pi * φ ≤ (3141593 / 1000000) * (7 / 2) := by nlinarith
+    dsimp only [x2]; linarith
+  have hx1le : x1 ≤ 11 / 1000 := by dsimp only [x1]; linarith
+  have hs1 : x1 * (99997 / 100000) ≤ Real.sin x1 := by
+    have h := sin_ge_sub_cube hx1.le
+    nlinarith [sq_nonneg x1, mul_pos hx1 hx1]
+  have hs2 : x2 * (99997 / 100000) ≤ Real.sin x2 := by
+    have h := sin_ge_sub_cube hx2.le
+    nlinarith [sq_nonneg x2, mul_pos hx2 hx2]
+  -- denominator sines
+  have hsN : Real.sin (Real.pi * φ / N) ≤ Real.pi * φ / N := Real.sin_le (by positivity)
+  have hsN0 : 0 < Real.sin (Real.pi * φ / N) :=
+    Real.sin_pos_of_pos_of_lt_pi (by positivity) (by
+      have h1 : φ / N ≤ 1 / 2 := (div_le_iff₀ hNR).mpr (by nlinarith)
+      have h2 : Real.pi * φ / N = Real.pi * (φ / N) := by ring
+      nlinarith [Real.pi_pos])
+  have hNs : (N : ℝ) * Real.sin (Real.pi * φ / N) ≤ Real.pi * φ := by
+    have := mul_le_mul_of_nonneg_left hsN hNR.le
+    rwa [mul_div_cancel₀ _ hNR.ne'] at this
+  set yp := Real.pi * (φ + 1 / 2) / 1024
+  set ym := Real.pi * (φ - 1 / 2) / 1024
+  have hyp : 0 < yp := by positivity
+  have hym : 0 < ym := by dsimp only [ym]; have : 0 < φ - 1 / 2 := by linarith
+                          positivity
+  have hsp : Real.sin yp ≤ yp := Real.sin_le hyp.le
+  have hsm : Real.sin ym ≤ ym := Real.sin_le hym.le
+  have hsp0 : 0 < Real.sin yp := Real.sin_pos_of_pos_of_lt_pi hyp (by dsimp only [yp]; nlinarith [Real.pi_pos])
+  have hsm0 : 0 < Real.sin ym := Real.sin_pos_of_pos_of_lt_pi hym (by dsimp only [ym]; nlinarith [Real.pi_pos])
+  -- assemble: num ≥ X * (x1 c)^2 (x2 c)^2, den ≤ 2 (π φ)^2 yp^2 ym^2
+  have hnum : X * (x1 * (99997 / 100000)) ^ 2 * (x2 * (99997 / 100000)) ^ 2 ≤
+      X * Real.sin x1 ^ 2 * Real.sin x2 ^ 2 := by
+    have h1 := pow_le_pow_left₀ (by positivity) hs1 2
+    have h2 := pow_le_pow_left₀ (by positivity) hs2 2
+    have h12 := mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (by positivity) (by positivity)) hX
+    calc X * (x1 * (99997 / 100000)) ^ 2 * (x2 * (99997 / 100000)) ^ 2
+        = X * ((x1 * (99997 / 100000)) ^ 2 * (x2 * (99997 / 100000)) ^ 2) := by ring
+      _ ≤ X * (Real.sin x1 ^ 2 * Real.sin x2 ^ 2) := h12
+      _ = X * Real.sin x1 ^ 2 * Real.sin x2 ^ 2 := by ring
+  have hden : 2 * (N : ℝ) ^ 2 * Real.sin (Real.pi * φ / N) ^ 2 * Real.sin yp ^ 2 * Real.sin ym ^ 2 ≤
+      2 * (Real.pi * φ) ^ 2 * yp ^ 2 * ym ^ 2 := by
+    have h1 : ((N : ℝ) * Real.sin (Real.pi * φ / N)) ^ 2 ≤ (Real.pi * φ) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hNs 2
+    have h2 := pow_le_pow_left₀ hsp0.le hsp 2
+    have h3 := pow_le_pow_left₀ hsm0.le hsm 2
+    have h12 := mul_le_mul h1 h2 (by positivity) (by positivity)
+    have h123 := mul_le_mul h12 h3 (by positivity) (by positivity)
+    have h4 := mul_le_mul_of_nonneg_left h123 (by norm_num : (0:ℝ) ≤ 2)
+    calc 2 * (N : ℝ) ^ 2 * Real.sin (Real.pi * φ / N) ^ 2 * Real.sin yp ^ 2 * Real.sin ym ^ 2
+        = 2 * (((N : ℝ) * Real.sin (Real.pi * φ / N)) ^ 2 * Real.sin yp ^ 2 * Real.sin ym ^ 2) := by ring
+      _ ≤ 2 * ((Real.pi * φ) ^ 2 * yp ^ 2 * ym ^ 2) := h4
+      _ = _ := by ring
+  have hden_pos : 0 < 2 * (N : ℝ) ^ 2 * Real.sin (Real.pi * φ / N) ^ 2 * Real.sin yp ^ 2 * Real.sin ym ^ 2 := by
+    positivity
+  have hD'pos : 0 < 2 * (Real.pi * φ) ^ 2 * yp ^ 2 * ym ^ 2 := by positivity
+  have hstep : X * (x1 * (99997 / 100000)) ^ 2 * (x2 * (99997 / 100000)) ^ 2 /
+      (2 * (Real.pi * φ) ^ 2 * yp ^ 2 * ym ^ 2) ≤
+      X * Real.sin x1 ^ 2 * Real.sin x2 ^ 2 /
+      (2 * (N : ℝ) ^ 2 * Real.sin (Real.pi * φ / N) ^ 2 * Real.sin yp ^ 2 * Real.sin ym ^ 2) :=
+    div_le_div₀ (by positivity) hnum hden_pos hden
+  refine le_trans ?_ hstep
+  have hsimp : X * (x1 * (99997 / 100000)) ^ 2 * (x2 * (99997 / 100000)) ^ 2 /
+      (2 * (Real.pi * φ) ^ 2 * yp ^ 2 * ym ^ 2) =
+      ((99997 / 100000 : ℝ) ^ 4 / (2 * Real.pi ^ 2)) * X / (φ ^ 2 - 1 / 4) ^ 2 := by
+    have hpm : (φ + 1 / 2) * (φ - 1 / 2) = φ ^ 2 - 1 / 4 := by ring
+    have h1 : φ + 1 / 2 ≠ 0 := by linarith
+    have h2 : φ - 1 / 2 ≠ 0 := by linarith
+    dsimp only [x1, x2, yp, ym]
+    rw [← hpm]
+    field_simp [Real.pi_pos.ne', hφ0.ne', h1, h2]
+    try ring
+  rw [hsimp]
+  have hK : (50650 / 1000000 : ℝ) ≤ (99997 / 100000 : ℝ) ^ 4 / (2 * Real.pi ^ 2) := by
+    rw [le_div_iff₀ (by positivity)]
+    have : Real.pi ^ 2 ≤ (3141593 / 1000000 : ℝ) ^ 2 := pow_le_pow_left₀ Real.pi_pos.le hpi_hi.le 2
+    nlinarith
+  have hD : 0 < (φ ^ 2 - 1 / 4) ^ 2 := by
+    have : 0 < φ ^ 2 - 1 / 4 := by nlinarith
+    positivity
+  apply div_le_div_of_nonneg_right _ hD.le
+  exact mul_le_mul_of_nonneg_right hK hX
+
+
+noncomputable def offsetMass (m r : ℕ) (j : ℤ) (k : Fin r) : ℝ := by
+  classical
+  exact ∑ x : Fin (2 ^ m), if neighborWord m x.val j = (reducedPeak r m k).val then
+    Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) x.val) else 0
+
+theorem offsetMass_nonneg (m r : ℕ) (j : ℤ) (k : Fin r) : 0 ≤ offsetMass m r j k := by
+  classical
+  unfold offsetMass
+  exact Finset.sum_nonneg (fun x _ => by split_ifs; exact Complex.normSq_nonneg _; exact le_rfl)
+
+set_option maxHeartbeats 1000000 in
+theorem offsetMass3_lower (m : ℕ) (hm : 204 ≤ m) (r : ℕ) (hr : 0 < r) (k : Fin r) :
+    (50650 / 1000000 : ℝ) * Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2 /
+      ((3 + (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)))) ^ 2
+        - 1 / 4) ^ 2 ≤ offsetMass m r 3 k := by
+  classical
+  set N := 2 ^ m with hNdef
+  set c : ℝ := ((N : ℕ) : ℝ) * ((k.val : ℝ) / r) with hc
+  set R := reducedPeakRaw r m k with hRdef
+  have hNpos : 0 < N := pow_pos (by decide) m
+  have hN8 : 8 ≤ N := by
+    have : 2 ^ 3 ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) (by omega)
+    simpa [hNdef] using this
+  have hRle : R ≤ N := reducedPeakRaw_le r m k
+  have hround : round c = (R : ℤ) := by
+    have hc' : c = ((2 ^ m * k.val : ℕ) : ℝ) / r := by rw [hc, hNdef]; push_cast; ring
+    rw [hc', ShorECDLP.Entrant.RoundedReadout.round_nat_ratio _ r hr]
+    simp only [hRdef, reducedPeakRaw, Nat.mul_assoc]
+  have hσ := abs_le.mp (abs_sub_round c)
+  rw [hround] at hσ ⊢
+  simp only [Int.cast_natCast] at hσ ⊢
+  set a : Fin N := ⟨(R + N - 3) % N, Nat.mod_lt _ hNpos⟩ with ha
+  have hnw : neighborWord m a.val 3 = (reducedPeak r m k).val := by
+    simp only [neighborWord, reducedPeak, ha]
+    have h1 : (((R + N - 3) % N : ℕ) : ℤ) + 3 = ((R + N - 3) % N + 3 : ℕ) := by push_cast; ring
+    rw [h1, ← Int.natCast_mod, Int.toNat_natCast]
+    rw [← hNdef]
+    have : (R + N - 3) % N + 3 ≡ R [MOD N] := by
+      have h2 : (R + N - 3) % N + 3 ≡ (R + N - 3) + 3 [MOD N] := Nat.ModEq.add_right 3 (Nat.mod_modEq _ _)
+      have h3 : R + N - 3 + 3 = R + N := by omega
+      rw [h3] at h2
+      exact h2.trans (by simp [Nat.ModEq])
+    exact this
+  have hsingle : Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) a.val) ≤ offsetMass m r 3 k := by
+    unfold offsetMass
+    have hle := Finset.single_le_sum (f := fun x : Fin (2 ^ m) =>
+        if neighborWord m x.val 3 = (reducedPeak r m k).val then
+          Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) x.val) else 0)
+      (fun x _ => by dsimp only; split_ifs; exact Complex.normSq_nonneg _; exact le_rfl) (Finset.mem_univ a)
+    simpa only [if_pos hnw] using hle
+  refine le_trans ?_ hsingle
+  have hφ : 3 + (c - (R : ℝ)) = phiL (2 ^ m) (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) a.val := by
+    rw [← hc]
+    unfold phiL
+    have hNR : ((2 ^ m : ℕ) : ℝ) = (N : ℝ) := by rw [hNdef]
+    by_cases h3 : 3 ≤ R
+    · have hav : a.val = R - 3 := by
+        simp only [ha]; rw [show R + N - 3 = (R - 3) + N by omega, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by omega)]
+      rw [hav]
+      have hle : ((R - 3 : ℕ) : ℝ) ≤ c := by
+        rw [Nat.cast_sub h3]; push_cast; linarith [hσ.1]
+      rw [if_pos hle, Nat.cast_sub h3]; push_cast; ring
+    · have hav : a.val = R + N - 3 := by
+        simp only [ha]; exact Nat.mod_eq_of_lt (by omega)
+      rw [hav]
+      have hnle : ¬ (((R + N - 3 : ℕ) : ℝ) ≤ c) := by
+        rw [Nat.cast_sub (by omega)]; push_cast
+        have : (R : ℝ) ≤ 2 := by exact_mod_cast (show R ≤ 2 by omega)
+        have hN8' : (8 : ℝ) ≤ N := by exact_mod_cast hN8
+        linarith [hσ.2]
+      rw [if_neg hnle, Nat.cast_sub (by omega)]; push_cast
+      have hN2 : (N : ℝ) = 2 ^ m := by rw [hNdef]; push_cast; ring
+      rw [hN2]; ring
+  have h := sinePhaseAmplitude_lower_far m hm ((k.val : ℝ) / r) a.val (3 + (c - (R : ℝ)))
+    (by linarith [hσ.1]) (by linarith [hσ.2]) (Or.inr hφ)
+  exact h
+
+
+def P2c0Q : ℚ := -1589 / 10000000000
+def P2c1Q : ℚ := 989353 / 1250000000
+def P2c2Q : ℚ := 130639 / 625000000
+def P2c3Q : ℚ := 785659 / 10000000000
+
+def farAQ (t : ℚ) : ℚ := 1 / ((3 + t) ^ 2 - 1 / 4) ^ 2
+def farBQ (t : ℚ) : ℚ := 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2
+
+def subOK3 (j : Fin 512) : Bool :=
+  let t0 : ℚ := (j.val : ℚ) / 1024
+  let t1 : ℚ := ((j.val + 1 : ℕ) : ℚ) / 1024
+  let clo : ℚ := (cosLoQ t1) ^ 2
+  let chi : ℚ := (cosHiQ t0) ^ 2
+  decide (P2c0Q + P2c1Q * chi - P2c2Q * chi ^ 2 + P2c3Q * chi ^ 3 ≤
+    (50650 / 1000000) * clo * (farAQ t1 + farBQ t0) / 2)
+
+theorem all_subOK3 : ∀ j : Fin 512, subOK3 j = true := by
+  decide +kernel
+
+theorem far_e3_ge_P2 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
+    (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * Real.cos (Real.pi * t) ^ 2
+      - (130639 / 625000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 2
+      + (785659 / 10000000000 : ℝ) * (Real.cos (Real.pi * t) ^ 2) ^ 3 ≤
+    (50650 / 1000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 *
+      (1 / ((3 + t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2) / 2 := by
+  obtain ⟨j, hjt0, hjt1⟩ := exists_sub512 t ht0 ht1
+  have hcs := cos_sq_bounds_sub512 j hjt0 hjt1
+  have hj := all_subOK3 j
+  unfold subOK3 at hj
+  simp only [decide_eq_true_eq] at hj
+  set t0q : ℚ := (j.val : ℚ) / 1024
+  set t1q : ℚ := ((j.val + 1 : ℕ) : ℚ) / 1024
+  have hjR := Rat.cast_le (K := ℝ).mpr hj
+  simp only [P2c0Q, P2c1Q, P2c2Q, P2c3Q, farAQ, farBQ] at hjR
+  push_cast at hjR hcs
+  set c := Real.cos (Real.pi * t) ^ 2
+  set clo := (cosLoQ t1q : ℝ) ^ 2
+  set chi := (cosHiQ t0q : ℝ) ^ 2
+  have hmono : (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * c - (130639 / 625000000 : ℝ) * c ^ 2
+      + (785659 / 10000000000 : ℝ) * c ^ 3 ≤
+      (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * chi - (130639 / 625000000 : ℝ) * chi ^ 2
+      + (785659 / 10000000000 : ℝ) * chi ^ 3 :=
+    cubic_mono (by norm_num) (by norm_num) hcs.2
+  have ht1R : t ≤ (t1q : ℝ) := by simpa [t1q] using hjt1
+  have ht0R : (t0q : ℝ) ≤ t := by simpa [t0q] using hjt0
+  have ht1le : (t1q : ℝ) ≤ 1 / 2 := by
+    have : ((j.val + 1 : ℕ) : ℝ) ≤ 512 := by exact_mod_cast j.isLt
+    simp only [t1q]; push_cast at this ⊢; linarith
+  have ht0nn : (0 : ℝ) ≤ (t0q : ℝ) := by simp only [t0q]; positivity
+  have hA : 1 / ((3 + (t1q : ℝ)) ^ 2 - 1 / 4) ^ 2 ≤ 1 / ((3 + t) ^ 2 - 1 / 4) ^ 2 := by
+    apply one_div_le_one_div_of_le
+    · have : 0 < (3 + t) ^ 2 - 1 / 4 := by nlinarith
+      positivity
+    · apply pow_le_pow_left₀ (by nlinarith) (by nlinarith) 2
+  have hB : 1 / ((3 - (t0q : ℝ)) ^ 2 - 1 / 4) ^ 2 ≤ 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2 := by
+    apply one_div_le_one_div_of_le
+    · have : 0 < (3 - t) ^ 2 - 1 / 4 := by nlinarith
+      positivity
+    · apply pow_le_pow_left₀ (by nlinarith) (by nlinarith) 2
+  have hclo : 0 ≤ clo := sq_nonneg _
+  have hsum : 1 / ((3 + (t1q : ℝ)) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - (t0q : ℝ)) ^ 2 - 1 / 4) ^ 2 ≤
+      1 / ((3 + t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2 := add_le_add hA hB
+  have hs0 : 0 ≤ 1 / ((3 + (t1q : ℝ)) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - (t0q : ℝ)) ^ 2 - 1 / 4) ^ 2 := by positivity
+  have hfin : (50650 / 1000000 : ℝ) * clo * (1 / ((3 + (t1q : ℝ)) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - (t0q : ℝ)) ^ 2 - 1 / 4) ^ 2) ≤
+      (50650 / 1000000 : ℝ) * c * (1 / ((3 + t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2) := by
+    apply mul_le_mul (mul_le_mul_of_nonneg_left hcs.1 (by norm_num)) hsum hs0 (by positivity)
+  have hjR' : (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * chi - (130639 / 625000000 : ℝ) * chi ^ 2
+      + (785659 / 10000000000 : ℝ) * chi ^ 3 ≤ (50650 / 1000000 : ℝ) * clo *
+        (1 / ((3 + (t1q : ℝ)) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - (t0q : ℝ)) ^ 2 - 1 / 4) ^ 2) / 2 := by
+    convert hjR using 1
+  linarith
+
+
+/-- Reduced peak of the reflected numerator. -/
+theorem reducedPeakRaw_reflect (r m u : ℕ) (hr : 0 < r) (hodd : r % 2 = 1) (hu0 : 0 < u) (hur : u < r) :
+    reducedPeakRaw r m ⟨r - u, by omega⟩ = 2 ^ m - reducedPeakRaw r m ⟨u, hur⟩ := by
+  unfold reducedPeakRaw
+  simp only
+  set N := 2 ^ m
+  set A := 2 * N * u + r
+  have h2r : 0 < 2 * r := by omega
+  have hdm := Nat.div_add_mod A (2 * r)
+  set q := A / (2 * r)
+  set ρ := A % (2 * r)
+  have hρ : ρ < 2 * r := Nat.mod_lt _ h2r
+  -- parity: A is odd, so ρ is odd
+  have hAodd : A % 2 = 1 := by
+    have : A = 2 * (N * u) + r := by simp only [A]; ring
+    omega
+  have hρodd : ρ % 2 = 1 := by
+    have : A = 2 * (r * q) + ρ := by rw [← hdm]; ring
+    omega
+  have hqN : q ≤ N := by
+    have : A < 2 * r * (N + 1) := by
+      have : N * u < N * r := Nat.mul_lt_mul_of_pos_left hur (by positivity)
+      simp only [A]; nlinarith
+    exact Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul h2r).mpr (by linarith))
+  have hA' : 2 * N * (r - u) + r = 2 * r * (N - q) + (2 * r - ρ) := by
+    have e1 : 2 * N * (r - u) = 2 * N * r - 2 * N * u := Nat.mul_sub _ _ _
+    have e2 : 2 * N * u + r = 2 * r * q + ρ := hdm.symm
+    have e3 : 2 * r * (N - q) = 2 * r * N - 2 * r * q := Nat.mul_sub _ _ _
+    have e4 : 2 * N * u ≤ 2 * N * r := Nat.mul_le_mul_left _ hur.le
+    have e5 : 2 * r * q ≤ 2 * r * N := Nat.mul_le_mul_left _ hqN
+    have e6 : 2 * N * r = 2 * r * N := by ring
+    omega
+  rw [hA']
+  rw [Nat.mul_comm (2 * r) (N - q), Nat.add_comm, Nat.add_mul_div_right _ _ h2r,
+    Nat.div_eq_of_lt (by omega), Nat.zero_add]
+
+
+def negK {r : ℕ} (hr : 0 < r) (k : Fin r) : Fin r := ⟨(r - k.val) % r, Nat.mod_lt _ hr⟩
+
+theorem negK_invol {r : ℕ} (hr : 0 < r) : Function.Involutive (negK hr) := by
+  intro k
+  apply Fin.ext
+  simp only [negK]
+  have hk := k.isLt
+  by_cases h0 : k.val = 0
+  · rw [h0]; simp
+  · rw [Nat.mod_eq_of_lt (by omega : r - k.val < r), Nat.mod_eq_of_lt (by omega : r - (r - k.val) < r)]
+    omega
+
+theorem mul_reflect_mod (r d k : ℕ) (hr : 0 < r) (_hk0 : 0 < k) (hkr : k < r)
+    (hu : d * k % r ≠ 0) : d * (r - k) % r = r - d * k % r := by
+  have hdm := Nat.div_add_mod (d * k) r
+  set q := d * k / r
+  set u := d * k % r
+  have hu_lt : u < r := Nat.mod_lt _ hr
+  have hq : q + 1 ≤ d := by
+    have h1 : d * k < d * r := by
+      have : 0 < d := by
+        rcases Nat.eq_zero_or_pos d with h | h
+        · exfalso; apply hu; simp [u, h]
+        · exact h
+      exact Nat.mul_lt_mul_of_pos_left hkr this
+    have h2 : r * q < r * d := by
+      have : r * q ≤ d * k := by rw [← hdm]; omega
+      calc r * q ≤ d * k := this
+        _ < d * r := h1
+        _ = r * d := by ring
+    have := Nat.lt_of_mul_lt_mul_left h2
+    omega
+  have e1 : d * (r - k) = d * r - d * k := Nat.mul_sub _ _ _
+  have e2 : d * (r - k) = r * (d - q - 1) + (r - u) := by
+    have e3 : r * (d - q - 1) = r * d - r * q - r := by
+      rw [Nat.mul_sub, Nat.mul_sub, Nat.mul_one]
+    have e4 : r * q + r ≤ r * d := by
+      have := Nat.mul_le_mul_left r hq; rw [Nat.mul_add, Nat.mul_one] at this; exact this
+    have e5 : d * r = r * d := by ring
+    have e6 : d * k ≤ d * r := Nat.mul_le_mul_left _ hkr.le
+    omega
+  rw [e2, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+
+set_option maxHeartbeats 1000000 in
+theorem reflect_sum (r d : ℕ) (hr : r.Prime) (hr2 : 2 < r) (hndvdd : ¬ r ∣ d) (F : ℝ → ℝ → ℝ) :
+    ∑ k : Fin r, F (Real.cos (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2)
+        (((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r) -
+          (reducedPeakRaw r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩ : ℝ)) =
+    ∑ k : Fin r, F (Real.cos (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2)
+        (-(((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r) -
+          (reducedPeakRaw r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩ : ℝ))) := by
+  have hrpos := hr.pos
+  have hodd : r % 2 = 1 := Nat.odd_iff.mp (hr.odd_of_ne_two (by omega))
+  refine Eq.trans (Equiv.sum_comp (negK_invol hrpos).toPerm _).symm ?_
+  apply Finset.sum_congr rfl
+  intro k _
+  simp only [Function.Involutive.coe_toPerm]
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hrpos
+  by_cases hk0 : k.val = 0
+  · have hn : (negK hrpos k).val = 0 := by simp [negK, hk0]
+    simp only [hn, hk0, Nat.mul_zero, Nat.zero_mod]
+    have h0 : reducedPeakRaw r 206 ⟨0, hrpos⟩ = 0 := by
+      unfold reducedPeakRaw; simp only [Nat.mul_zero, Nat.zero_add]
+      exact Nat.div_eq_of_lt (by omega)
+    rw [h0]; simp
+  · have hn : (negK hrpos k).val = r - k.val := by
+      simp only [negK]; exact Nat.mod_eq_of_lt (by omega)
+    have hu : d * k.val % r ≠ 0 := by
+      intro h
+      have hdvd : r ∣ d * k.val := Nat.dvd_of_mod_eq_zero h
+      rcases (Nat.Prime.dvd_mul hr).mp hdvd with h1 | h1
+      · exact hndvdd h1
+      · exact hk0 (Nat.eq_zero_of_dvd_of_lt h1 k.isLt)
+    have hkr := mul_reflect_mod r d k.val hrpos (by omega) k.isLt hu
+    congr 1
+    · -- cL invariant
+      rw [hn]
+      have hk : (k.val : ℝ) ≤ r := by exact_mod_cast k.isLt.le
+      rw [Nat.cast_sub k.isLt.le]
+      have : Real.pi * ((2 ^ 256 : ℕ) : ℝ) * (((r : ℝ) - k.val) / r) =
+          -(Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) + ((2 ^ 256 : ℕ) : ℤ) * Real.pi := by
+        field_simp; push_cast; ring
+      rw [this, cos_add_int_mul_pi_sq, Real.cos_neg]
+    · have key : ∀ j : ℕ, j = r - k.val →
+          ((2 ^ 206 : ℕ) : ℝ) * (((d * j % r : ℕ) : ℝ) / r) -
+            (reducedPeakRaw r 206 ⟨d * j % r, Nat.mod_lt _ hrpos⟩ : ℝ) =
+          -(((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r) -
+            (reducedPeakRaw r 206 ⟨d * k.val % r, Nat.mod_lt _ hrpos⟩ : ℝ)) := by
+        intro j hj
+        subst hj
+        have hfin : (⟨d * (r - k.val) % r, Nat.mod_lt _ hrpos⟩ : Fin r) = ⟨r - d * k.val % r, by omega⟩ :=
+          Fin.ext hkr
+        rw [hfin, hkr]
+        have hu_lt : d * k.val % r < r := Nat.mod_lt _ hrpos
+        rw [reducedPeakRaw_reflect r 206 (d * k.val % r) hrpos hodd (by omega) hu_lt]
+        have hle := reducedPeakRaw_le r 206 ⟨d * k.val % r, hu_lt⟩
+        rw [Nat.cast_sub hle, Nat.cast_sub hu_lt.le]
+        field_simp
+        push_cast
+        ring
+      exact key _ hn
+
+
+set_option maxHeartbeats 2000000 in
+theorem offset03_sum (r d : ℕ) (hr : r.Prime) (hr2 : 2 < r) (hndvdd : ¬ r ∣ d) :
+    let kR : Fin r → Fin r := fun k => ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩
+    let cL : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2
+    let cR : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r)) ^ 2
+    let L1 : ℝ → ℝ := fun c => (496091 / 1000000 : ℝ) + (19278121 / 25000000 : ℝ) * c - (17172697 / 20000000 : ℝ) * c ^ 2 + (5024041 / 12500000 : ℝ) * c ^ 3
+    let P2 : ℝ → ℝ := fun c => (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * c - (130639 / 625000000 : ℝ) * c ^ 2 + (785659 / 10000000000 : ℝ) * c ^ 3
+    ∑ k : Fin r, L1 (cL k) * P2 (cR k) ≤ ∑ k : Fin r, L1 (cL k) * offsetMass 206 r 3 (kR k) := by
+  intro kR cL cR L1 P2
+  have hrpos := hr.pos
+  have hL1nn : ∀ c : ℝ, 0 ≤ c → c ≤ 1 → 0 ≤ L1 c := fun c hc0 hc1 => by
+    have hm0 := cubic_mono (b0 := (496091 / 1000000 : ℝ)) (b1 := (19278121 / 25000000 : ℝ)) (b2 := (17172697 / 20000000 : ℝ)) (b3 := (5024041 / 12500000 : ℝ)) (by norm_num) (by norm_num) hc0
+    dsimp only [L1]; nlinarith [hm0]
+  have hcL01 : ∀ k, 0 ≤ cL k ∧ cL k ≤ 1 := fun k =>
+    ⟨sq_nonneg _, by dsimp only [cL]; nlinarith [Real.cos_sq_le_one (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r))]⟩
+  set σ : Fin r → ℝ := fun k => ((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r) -
+    (reducedPeakRaw r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩ : ℝ) with hσdef
+  let g : ℝ → ℝ := fun s => (50650 / 1000000 : ℝ) * Real.cos (Real.pi * s) ^ 2 / ((3 + s) ^ 2 - 1 / 4) ^ 2
+  have hσb : ∀ k, |σ k| ≤ 1 / 2 := by
+    intro k
+    have h := abs_sub_round (((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r))
+    have hround : round (((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r)) =
+        ((reducedPeakRaw r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩ : ℕ) : ℤ) := by
+      have hc' : ((2 ^ 206 : ℕ) : ℝ) * (((d * k.val % r : ℕ) : ℝ) / r) = ((2 ^ 206 * (d * k.val % r) : ℕ) : ℝ) / r := by
+        push_cast; ring
+      rw [hc', ShorECDLP.Entrant.RoundedReadout.round_nat_ratio _ r hrpos]
+      simp only [reducedPeakRaw, Nat.mul_assoc]
+    rw [hround] at h
+    simpa [hσdef] using h
+  -- step 1: pointwise lower bound by g
+  have hstep1 : ∀ k, L1 (cL k) * g (σ k) ≤ L1 (cL k) * offsetMass 206 r 3 (kR k) := by
+    intro k
+    apply mul_le_mul_of_nonneg_left _ (hL1nn _ (hcL01 k).1 (hcL01 k).2)
+    have h := offsetMass3_lower 206 (by norm_num) r hrpos (kR k)
+    have hround : round (((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r)) =
+        ((reducedPeakRaw r 206 (kR k) : ℕ) : ℤ) := by
+      have hc' : ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r) = ((2 ^ 206 * (kR k).val : ℕ) : ℝ) / r := by
+        push_cast; ring
+      rw [hc', ShorECDLP.Entrant.RoundedReadout.round_nat_ratio _ r hrpos]
+      simp only [reducedPeakRaw, Nat.mul_assoc]
+    rw [hround] at h
+    have hcos : Real.cos (Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r)) ^ 2 =
+        Real.cos (Real.pi * σ k) ^ 2 := by
+      have : Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r) =
+          Real.pi * σ k + (((reducedPeakRaw r 206 (kR k) : ℕ) : ℤ) : ℝ) * Real.pi := by
+        simp only [hσdef, kR]; push_cast; ring
+      rw [this, cos_add_int_mul_pi_sq]
+    rw [hcos] at h
+    simpa [g, hσdef, kR] using h
+  -- step 2: symmetrise
+  have hrefl := reflect_sum r d hr hr2 hndvdd (fun c s => L1 c * g s)
+  simp only at hrefl
+  have hsym : ∑ k : Fin r, L1 (cL k) * g (σ k) =
+      ∑ k : Fin r, L1 (cL k) * ((g (σ k) + g (-σ k)) / 2) := by
+    have h2 : ∑ k : Fin r, L1 (cL k) * g (σ k) = ∑ k : Fin r, L1 (cL k) * g (-σ k) := hrefl
+    rw [show ∑ k : Fin r, L1 (cL k) * ((g (σ k) + g (-σ k)) / 2) =
+      (∑ k : Fin r, L1 (cL k) * g (σ k) + ∑ k : Fin r, L1 (cL k) * g (-σ k)) / 2 by
+        rw [← Finset.sum_add_distrib, Finset.sum_div]; apply Finset.sum_congr rfl; intro k _; ring]
+    rw [← h2]; ring
+  -- step 3: e3 ≥ P2
+  have hstep3 : ∀ k, L1 (cL k) * P2 (cR k) ≤ L1 (cL k) * ((g (σ k) + g (-σ k)) / 2) := by
+    intro k
+    apply mul_le_mul_of_nonneg_left _ (hL1nn _ (hcL01 k).1 (hcL01 k).2)
+    set t := |σ k|
+    have ht0 : 0 ≤ t := abs_nonneg _
+    have ht1 : t ≤ 1 / 2 := hσb k
+    have hP := far_e3_ge_P2 t ht0 ht1
+    have hcR : cR k = Real.cos (Real.pi * t) ^ 2 := by
+      have : Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r) =
+          Real.pi * σ k + (((reducedPeakRaw r 206 (kR k) : ℕ) : ℤ) : ℝ) * Real.pi := by
+        simp only [hσdef, kR]; push_cast; ring
+      dsimp only [cR]; rw [this, cos_add_int_mul_pi_sq]
+      dsimp only [t]
+      rcases abs_choice (σ k) with h | h <;> rw [h]
+      rw [mul_neg, Real.cos_neg]
+    have hgg : (g (σ k) + g (-σ k)) / 2 = (50650 / 1000000 : ℝ) * Real.cos (Real.pi * t) ^ 2 *
+        (1 / ((3 + t) ^ 2 - 1 / 4) ^ 2 + 1 / ((3 - t) ^ 2 - 1 / 4) ^ 2) / 2 := by
+      have hc1 : Real.cos (Real.pi * σ k) ^ 2 = Real.cos (Real.pi * t) ^ 2 := by
+        dsimp only [t]; rcases abs_choice (σ k) with h | h <;> rw [h]
+        rw [mul_neg, Real.cos_neg]
+      have hc2 : Real.cos (Real.pi * -σ k) ^ 2 = Real.cos (Real.pi * t) ^ 2 := by
+        rw [mul_neg, Real.cos_neg, hc1]
+      dsimp only [g]; rw [hc1, hc2]
+      dsimp only [t]
+      rcases abs_choice (σ k) with h | h <;> rw [h]
+      · ring
+      · ring
+    rw [hcR, hgg]
+    exact hP
+  calc ∑ k : Fin r, L1 (cL k) * P2 (cR k)
+      ≤ ∑ k : Fin r, L1 (cL k) * ((g (σ k) + g (-σ k)) / 2) := Finset.sum_le_sum (fun k _ => hstep3 k)
+    _ = ∑ k : Fin r, L1 (cL k) * g (σ k) := hsym.symm
+    _ ≤ _ := Finset.sum_le_sum (fun k _ => hstep1 k)
+
+
+theorem neighborWord_inj (m b : ℕ) (hm : 3 ≤ m) (j j' : ℤ) (hj : -3 ≤ j ∧ j ≤ 3) (hj' : -3 ≤ j' ∧ j' ≤ 3)
+    (h : neighborWord m b j = neighborWord m b j') : j = j' := by
+  unfold neighborWord at h
+  have hN8 : (8 : ℤ) ≤ ((2 ^ m : ℕ) : ℤ) := by
+    have : 2 ^ 3 ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) hm
+    exact_mod_cast this
+  generalize ((2 ^ m : ℕ) : ℤ) = N at hN8 h
+  have h1 : 0 ≤ ((b : ℤ) + j) % N := Int.emod_nonneg _ (by omega)
+  have h2 : 0 ≤ ((b : ℤ) + j') % N := Int.emod_nonneg _ (by omega)
+  have heq : ((b : ℤ) + j) % N = ((b : ℤ) + j') % N := by
+    have := congrArg (fun n : ℕ => (n : ℤ)) h
+    simpa only [Int.toNat_of_nonneg h1, Int.toNat_of_nonneg h2] using this
+  have hd : N ∣ ((b : ℤ) + j') - ((b : ℤ) + j) := Int.ModEq.dvd heq
+  obtain ⟨c, hc⟩ := hd
+  have hc0 : c = 0 := by
+    by_contra hc0
+    rcases lt_or_gt_of_ne hc0 with h | h <;> nlinarith
+  subst hc0; omega
+
+theorem offsetMass_le_one (m : ℕ) (hm : 10 ≤ m) (r : ℕ) (j : ℤ) (k : Fin r) :
+    offsetMass m r j k ≤ 1 := by
+  classical
+  unfold offsetMass
+  calc ∑ x : Fin (2 ^ m), (if neighborWord m x.val j = (reducedPeak r m k).val then
+        Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) x.val) else 0)
+      ≤ ∑ x : Fin (2 ^ m), Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) x.val) := by
+        apply Finset.sum_le_sum; intro x _
+        split_ifs
+        · exact le_rfl
+        · exact Complex.normSq_nonneg _
+    _ = 1 := by
+        rw [Fin.sum_univ_eq_sum_range (fun a => Complex.normSq (sinePhaseAmplitude m ((k.val : ℝ) / r) a))]
+        exact sinePhaseAmplitude_parseval m hm _
+
+def offsets14 : List (ℤ × ℤ) := offsets13 ++ [(0, 3)]
+
+theorem offsets14_length : offsets14.length = 14 := rfl
+
+noncomputable def pairRecovered14 (d a b : ℕ) : Bool :=
+  decide (∃ p ∈ offsets14, (d : ZMod order) ∈
+    fixedCandidates params256 (neighborWord 256 a p.1) (neighborWord 206 b p.2))
+
+set_option maxHeartbeats 4000000 in
+theorem sine_pair_success_256_206_aux4 (r d : ℕ) (hr : r.Prime) (hrbig : 1000000000000 ≤ r)
+    (hndvdd : ¬ r ∣ d)
+    (hrec_pair : ∀ (k : Fin r), k.val ≠ 0 → ∀ (a : Fin (2 ^ 256)) (b : Fin (2 ^ 206)) (i j : ℤ),
+      (i, j) ∈ offsets14 →
+      neighborWord 256 a.val i = (reducedPeak r 256 k).val →
+      neighborWord 206 b.val j = (reducedPeak r 206 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩).val →
+      pairRecovered14 d a.val b.val = true) :
+    (995417 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
+      if pairRecovered14 d a.val b.val then sinePairMass r 256 206 d (a, b) else 0 := by
+  classical
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr.pos
+  have hrinv : (0 : ℝ) ≤ (r : ℝ)⁻¹ := by positivity
+  let kR : Fin r → Fin r := fun k => ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩
+  let A : Fin r → Fin (2 ^ 256) → ℝ := fun k a =>
+    Complex.normSq (sinePhaseAmplitude 256 ((k.val : ℝ) / r) a.val)
+  let B : Fin r → Fin (2 ^ 206) → ℝ := fun k b =>
+    Complex.normSq (sinePhaseAmplitude 206 (((kR k).val : ℝ) / r) b.val)
+  let G1 : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → Prop := fun k a b =>
+    goodNeighbor 256 r 1 k a ∧ goodNeighbor 206 r 1 (kR k) b
+  let G2 : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → Prop := fun k a b =>
+    (goodNeighbor 256 r 2 k a ∧ ¬ goodNeighbor 256 r 1 k a) ∧ goodNeighbor 206 r 0 (kR k) b
+  let G3 : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → Prop := fun k a b =>
+    goodNeighbor 256 r 0 k a ∧ (goodNeighbor 206 r 2 (kR k) b ∧ ¬ goodNeighbor 206 r 1 (kR k) b)
+  let G4 : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → Prop := fun k a b =>
+    goodNeighbor 256 r 0 k a ∧ neighborWord 206 b.val 3 = (reducedPeak r 206 (kR k)).val
+  let good : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → Prop := fun k a b =>
+    k.val ≠ 0 ∧ (G1 k a b ∨ G2 k a b ∨ G3 k a b ∨ G4 k a b)
+  let F : Fin r → Fin (2 ^ 256) → Fin (2 ^ 206) → ℝ := fun k a b =>
+    if good k a b then A k a * B k b else 0
+  let cL : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) ^ 2
+  let cR : Fin r → ℝ := fun k => Real.cos (Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r)) ^ 2
+  let U3 : ℝ → ℝ := fun c => (3447 / 25000000 : ℝ) + (162283 / 12500000 : ℝ) * c - (277063 / 50000000 : ℝ) * c ^ 2 + (89789 / 50000000 : ℝ) * c ^ 3
+  let U5 : ℝ → ℝ := fun c => (1823 / 100000000 : ℝ) + (12139 / 5000000 : ℝ) * c - (47279 / 100000000 : ℝ) * c ^ 2 + (3059 / 20000000 : ℝ) * c ^ 3
+  let L1 : ℝ → ℝ := fun c => (496091 / 1000000 : ℝ) + (19278121 / 25000000 : ℝ) * c - (17172697 / 20000000 : ℝ) * c ^ 2 + (5024041 / 12500000 : ℝ) * c ^ 3
+  let P2 : ℝ → ℝ := fun c => (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * c - (130639 / 625000000 : ℝ) * c ^ 2 + (785659 / 10000000000 : ℝ) * c ^ 3
+  let Old : Fin r → ℝ := fun k => 1 - (U3 (cL k) - (U3 (cL k) - U5 (cL k)) * L1 (cR k)) -
+      (U3 (cR k) - (U3 (cR k) - U5 (cR k)) * L1 (cL k))
+  have hr2 : 2 < r := by omega
+  have hrec : ∀ k a b, good k a b → pairRecovered14 d a.val b.val = true := by
+    intro k a b ⟨hk, h⟩
+    rcases h with ⟨⟨i, hi1, hi2, hi⟩, ⟨j, hj1, hj2, hj⟩⟩ |
+      ⟨⟨⟨i, hi1, hi2, hi⟩, _⟩, ⟨j, hj1, hj2, hj⟩⟩ |
+      ⟨⟨i, hi1, hi2, hi⟩, ⟨⟨j, hj1, hj2, hj⟩, _⟩⟩ |
+      ⟨⟨i, hi1, hi2, hi⟩, hb3⟩
+    · have hp : (i, j) ∈ offsets14 := by
+        have hi' : i = -1 ∨ i = 0 ∨ i = 1 := by omega
+        have hj' : j = -1 ∨ j = 0 ∨ j = 1 := by omega
+        rcases hi' with rfl | rfl | rfl <;> rcases hj' with rfl | rfl | rfl <;> decide
+      exact hrec_pair k hk a b i j hp hi hj
+    · have hp : (i, j) ∈ offsets14 := by
+        have hi' : i = -2 ∨ i = -1 ∨ i = 0 ∨ i = 1 ∨ i = 2 := by omega
+        have hj' : j = 0 := by omega
+        subst hj'
+        rcases hi' with rfl | rfl | rfl | rfl | rfl <;> decide
+      exact hrec_pair k hk a b i j hp hi hj
+    · have hp : (i, j) ∈ offsets14 := by
+        have hi' : i = 0 := by omega
+        have hj' : j = -2 ∨ j = -1 ∨ j = 0 ∨ j = 1 ∨ j = 2 := by omega
+        subst hi'
+        rcases hj' with rfl | rfl | rfl | rfl | rfl <;> decide
+      exact hrec_pair k hk a b i j hp hi hj
+    · have hi' : i = 0 := by omega
+      subst hi'
+      exact hrec_pair k hk a b 0 3 (by decide) hi hb3
+  have step1 :
+      ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), (r : ℝ)⁻¹ * ∑ k : Fin r, F k a b ≤
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
+          if pairRecovered14 d a.val b.val then sinePairMass r 256 206 d (a, b) else 0 := by
+    apply Finset.sum_le_sum; intro a _
+    apply Finset.sum_le_sum; intro b _
+    by_cases hp : pairRecovered14 d a.val b.val = true
+    · rw [if_pos hp]; unfold sinePairMass
+      apply mul_le_mul_of_nonneg_left _ hrinv
+      apply Finset.sum_le_sum; intro k _
+      dsimp only [F, A, B, kR]; split_ifs
+      · exact le_rfl
+      · exact mul_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
+    · rw [if_neg hp]
+      have hz : ∀ k, F k a b = 0 := fun k => by dsimp only [F]; rw [if_neg (fun hg => hp (hrec k a b hg))]
+      simp [hz]
+  have step2 :
+      (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b =
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), (r : ℝ)⁻¹ * ∑ k : Fin r, F k a b := by
+    simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro a _; exact Finset.sum_comm
+  have hL1_range : ∀ c : ℝ, 0 ≤ c → c ≤ 1 → 0 ≤ L1 c ∧ L1 c ≤ 1 := fun c hc0 hc1 => by
+    have hm0 := cubic_mono (b0 := (496091 / 1000000 : ℝ)) (b1 := (19278121 / 25000000 : ℝ)) (b2 := (17172697 / 20000000 : ℝ)) (b3 := (5024041 / 12500000 : ℝ)) (by norm_num) (by norm_num) hc0
+    have hm1 := cubic_mono (b0 := (496091 / 1000000 : ℝ)) (b1 := (19278121 / 25000000 : ℝ)) (b2 := (17172697 / 20000000 : ℝ)) (b3 := (5024041 / 12500000 : ℝ)) (by norm_num) (by norm_num) hc1
+    dsimp only [L1]; constructor <;> nlinarith [hm0, hm1]
+  have hneigh3 : ∀ (k : Fin r) (b : Fin (2 ^ 206)) (rad : ℕ), rad ≤ 2 → goodNeighbor 206 r rad (kR k) b →
+      neighborWord 206 b.val 3 = (reducedPeak r 206 (kR k)).val → False := by
+    intro k b rad hrad ⟨j, hj1, hj2, hj⟩ h3
+    have := neighborWord_inj 206 b.val (by decide) j 3 ⟨by omega, by omega⟩ ⟨by decide, by decide⟩ (hj.trans h3.symm)
+    omega
+  have hpoint_k (k : Fin r) :
+      Old k + L1 (cL k) * offsetMass 206 r 3 (kR k) - (if k.val = 0 then (2 : ℝ) else 0) ≤
+      ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b := by
+    have hcL0 : 0 ≤ cL k := sq_nonneg _
+    have hcL1 : cL k ≤ 1 := by dsimp [cL]; nlinarith [Real.cos_sq_le_one (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r))]
+    have hcR0 : 0 ≤ cR k := sq_nonneg _
+    have hcR1 : cR k ≤ 1 := by dsimp [cR]; nlinarith [Real.cos_sq_le_one (Real.pi * ((2 ^ 206 : ℕ) : ℝ) * (((kR k).val : ℝ) / r))]
+    have hO0 := offsetMass_nonneg 206 r 3 (kR k)
+    have hO1 := offsetMass_le_one 206 (by decide) r 3 (kR k)
+    have hL1L := hL1_range (cL k) hcL0 hcL1
+    have hL1R := hL1_range (cR k) hcR0 hcR1
+    by_cases hk : k.val = 0
+    · rw [if_pos hk]
+      have h0 : 0 ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b :=
+        Finset.sum_nonneg (fun a _ => Finset.sum_nonneg (fun b _ => by
+          dsimp only [F, A, B]; split_ifs
+          · exact mul_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
+          · exact le_rfl))
+      have hU3L : 0 ≤ U3 (cL k) := by
+        have hm := cubic_mono (b0 := (3447 / 25000000 : ℝ)) (b1 := (162283 / 12500000 : ℝ)) (b2 := (277063 / 50000000 : ℝ)) (b3 := (89789 / 50000000 : ℝ)) (by norm_num) (by norm_num) hcL0
+        dsimp only [U3]; nlinarith [hm]
+      have hU5L : 0 ≤ U5 (cL k) := by
+        have hm := cubic_mono (b0 := (1823 / 100000000 : ℝ)) (b1 := (12139 / 5000000 : ℝ)) (b2 := (47279 / 100000000 : ℝ)) (b3 := (3059 / 20000000 : ℝ)) (by norm_num) (by norm_num) hcL0
+        dsimp only [U5]; nlinarith [hm]
+      have hU3R : 0 ≤ U3 (cR k) := by
+        have hm := cubic_mono (b0 := (3447 / 25000000 : ℝ)) (b1 := (162283 / 12500000 : ℝ)) (b2 := (277063 / 50000000 : ℝ)) (b3 := (89789 / 50000000 : ℝ)) (by norm_num) (by norm_num) hcR0
+        dsimp only [U3]; nlinarith [hm]
+      have hU5R : 0 ≤ U5 (cR k) := by
+        have hm := cubic_mono (b0 := (1823 / 100000000 : ℝ)) (b1 := (12139 / 5000000 : ℝ)) (b2 := (47279 / 100000000 : ℝ)) (b3 := (3059 / 20000000 : ℝ)) (by norm_num) (by norm_num) hcR0
+        dsimp only [U5]; nlinarith [hm]
+      have ha1 := mul_nonneg hU3L (sub_nonneg.mpr hL1R.2)
+      have ha2 := mul_nonneg hU5L hL1R.1
+      have ha3 := mul_nonneg hU3R (sub_nonneg.mpr hL1L.2)
+      have ha4 := mul_nonneg hU5R hL1L.1
+      have hold : Old k ≤ 1 := by dsimp only [Old]; nlinarith
+      have hprod : L1 (cL k) * offsetMass 206 r 3 (kR k) ≤ 1 := by nlinarith
+      linarith
+    · rw [if_neg hk, sub_zero]
+      have hsplit : ∀ a b, F k a b =
+          (if G1 k a b then A k a * B k b else 0) +
+          (if G2 k a b then A k a * B k b else 0) +
+          (if G3 k a b then A k a * B k b else 0) +
+          (if G4 k a b then A k a * B k b else 0) := by
+        intro a b; dsimp only [F, good]
+        by_cases h1 : G1 k a b
+        · simp [hk, h1, show ¬ G2 k a b from fun h => h.1.2 h1.1, show ¬ G3 k a b from fun h => h.2.2 h1.2,
+            show ¬ G4 k a b from fun h => hneigh3 k b 1 (by decide) h1.2 h.2]
+        · by_cases h2 : G2 k a b
+          · simp [hk, h1, h2, show ¬ G3 k a b from fun h => h2.1.2 (goodNeighbor_mono (by decide) h.1),
+              show ¬ G4 k a b from fun h => hneigh3 k b 0 (by decide) h2.2 h.2]
+          · by_cases h3 : G3 k a b
+            · simp [hk, h1, h2, h3, show ¬ G4 k a b from fun h => hneigh3 k b 2 (by decide) h3.2.1 h.2]
+            · by_cases h4 : G4 k a b <;> simp [hk, h1, h2, h3, h4]
+      have hsum_eq : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b) =
+          sineNeighborMass 256 r 1 k * sineNeighborMass 206 r 1 (kR k) +
+          (sineNeighborMass 256 r 2 k - sineNeighborMass 256 r 1 k) * sineNeighborMass 206 r 0 (kR k) +
+          sineNeighborMass 256 r 0 k * (sineNeighborMass 206 r 2 (kR k) - sineNeighborMass 206 r 1 (kR k)) +
+          sineNeighborMass 256 r 0 k * offsetMass 206 r 3 (kR k) := by
+        simp_rw [hsplit, Finset.sum_add_distrib]
+        have hS1 : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), if G1 k a b then A k a * B k b else 0) =
+            sineNeighborMass 256 r 1 k * sineNeighborMass 206 r 1 (kR k) := by
+          rw [sineNeighborMass, sineNeighborMass, Finset.sum_mul_sum]
+          apply Finset.sum_congr rfl; intro a _; apply Finset.sum_congr rfl; intro b _
+          dsimp only [G1, A, B]; rw [ite_zero_mul_ite_zero]
+        have hdiffL : (∑ a : Fin (2 ^ 256), if goodNeighbor 256 r 2 k a ∧ ¬ goodNeighbor 256 r 1 k a then A k a else 0) =
+            sineNeighborMass 256 r 2 k - sineNeighborMass 256 r 1 k := by
+          rw [sineNeighborMass, sineNeighborMass, ← Finset.sum_sub_distrib]
+          apply Finset.sum_congr rfl; intro a _; dsimp only [A]
+          by_cases h1 : goodNeighbor 256 r 1 k a
+          · simp [h1, goodNeighbor_mono (by decide : 1 ≤ 2) h1]
+          · by_cases h2 : goodNeighbor 256 r 2 k a <;> simp [h1, h2]
+        have hdiffR : (∑ b : Fin (2 ^ 206), if goodNeighbor 206 r 2 (kR k) b ∧ ¬ goodNeighbor 206 r 1 (kR k) b then B k b else 0) =
+            sineNeighborMass 206 r 2 (kR k) - sineNeighborMass 206 r 1 (kR k) := by
+          rw [sineNeighborMass, sineNeighborMass, ← Finset.sum_sub_distrib]
+          apply Finset.sum_congr rfl; intro b _; dsimp only [B]
+          by_cases h1 : goodNeighbor 206 r 1 (kR k) b
+          · simp [h1, goodNeighbor_mono (by decide : 1 ≤ 2) h1]
+          · by_cases h2 : goodNeighbor 206 r 2 (kR k) b <;> simp [h1, h2]
+        have hS2 : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), if G2 k a b then A k a * B k b else 0) =
+            (sineNeighborMass 256 r 2 k - sineNeighborMass 256 r 1 k) * sineNeighborMass 206 r 0 (kR k) := by
+          rw [← hdiffL, sineNeighborMass, Finset.sum_mul_sum]
+          apply Finset.sum_congr rfl; intro a _; apply Finset.sum_congr rfl; intro b _
+          dsimp only [G2, A, B]; rw [ite_zero_mul_ite_zero]
+        have hS3 : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), if G3 k a b then A k a * B k b else 0) =
+            sineNeighborMass 256 r 0 k * (sineNeighborMass 206 r 2 (kR k) - sineNeighborMass 206 r 1 (kR k)) := by
+          rw [← hdiffR, sineNeighborMass, Finset.sum_mul_sum]
+          apply Finset.sum_congr rfl; intro a _; apply Finset.sum_congr rfl; intro b _
+          dsimp only [G3, A, B]; rw [ite_zero_mul_ite_zero]
+        have hS4 : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), if G4 k a b then A k a * B k b else 0) =
+            sineNeighborMass 256 r 0 k * offsetMass 206 r 3 (kR k) := by
+          rw [sineNeighborMass, offsetMass, Finset.sum_mul_sum]
+          apply Finset.sum_congr rfl; intro a _; apply Finset.sum_congr rfl; intro b _
+          dsimp only [G4, A, B]; rw [ite_zero_mul_ite_zero]
+        rw [hS1, hS2, hS3, hS4]
+      rw [hsum_eq]
+      have hcross := cross13_tight_pointwise
+        (sineNeighborMass 256 r 0 k) (sineNeighborMass 256 r 1 k) (sineNeighborMass 256 r 2 k)
+        (sineNeighborMass 206 r 0 (kR k)) (sineNeighborMass 206 r 1 (kR k)) (sineNeighborMass 206 r 2 (kR k))
+        (U3 (cL k)) (U5 (cL k)) (L1 (cL k)) (U3 (cR k)) (U5 (cR k)) (L1 (cR k))
+        (sineNeighborMass_mono 256 r 1 2 (by decide) k) (sineNeighborMass_le_one 256 (by decide) r 2 k)
+        (sineNeighborMass_mono 206 r 1 2 (by decide) (kR k)) (sineNeighborMass_le_one 206 (by decide) r 2 (kR k))
+        (sine_neighbor_mass3_c3 256 (by decide) r hr.pos k)
+        (sine_neighbor_mass5_c3 256 (by decide) r hr.pos k)
+        (sine_neighbor_mass1_c3 256 (by decide) r hr.pos k)
+        (sine_neighbor_mass3_c3 206 (by decide) r hr.pos (kR k))
+        (sine_neighbor_mass5_c3 206 (by decide) r hr.pos (kR k))
+        (sine_neighbor_mass1_c3 206 (by decide) r hr.pos (kR k))
+        (hL1_range (cL k) hcL0 hcL1) (hL1_range (cR k) hcR0 hcR1)
+      have hN0 : L1 (cL k) ≤ sineNeighborMass 256 r 0 k := sine_neighbor_mass1_c3 256 (by decide) r hr.pos k
+      have hprod := mul_le_mul_of_nonneg_right hN0 hO0
+      dsimp only [Old]
+      linarith
+  -- Express `cL`, `cR` in the exact Fourier basis (third harmonics included)
+  let AL : ℤ := ((2 ^ 256 : ℕ) : ℤ)
+  let AR : ℤ := ((2 ^ 206 : ℕ) : ℤ) * (d : ℤ)
+  let eL1 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * (AL : ℝ) * (k : ℝ) / r)
+  let eL2 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * ((2 * AL : ℤ) : ℝ) * (k : ℝ) / r)
+  let eL3 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * ((3 * AL : ℤ) : ℝ) * (k : ℝ) / r)
+  let eR1 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * (AR : ℝ) * (k : ℝ) / r)
+  let eR2 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * ((2 * AR : ℤ) : ℝ) * (k : ℝ) / r)
+  let eR3 : ℕ → ℝ := fun k => Real.cos (2 * Real.pi * ((3 * AR : ℤ) : ℝ) * (k : ℝ) / r)
+  have hcos_prod : ∀ X : ℝ, Real.cos X * Real.cos (2 * X) = (Real.cos X + Real.cos (3 * X)) / 2 := by
+    intro X
+    have h := Real.cos_add_cos (3 * X) X
+    rw [show (3 * X + X) / 2 = 2 * X by ring, show (3 * X - X) / 2 = X by ring] at h
+    linarith
+  have hcube : ∀ (c e1 e2 e3 : ℝ), c = (1 + e1) / 2 → e1 ^ 2 = (1 + e2) / 2 → e1 * e2 = (e1 + e3) / 2 →
+      c ^ 3 = 10 / 32 + 15 / 32 * e1 + 6 / 32 * e2 + e3 / 32 := by
+    intro c e1 e2 e3 hc h2 h3
+    rw [hc]; linear_combination (3 / 8 + e1 / 8) * h2 + (1 / 16) * h3
+  have hcL_eq : ∀ k : Fin r, cL k = (1 + eL1 k.val) / 2 ∧ cL k ^ 2 = 3 / 8 + eL1 k.val / 2 + eL2 k.val / 8 ∧
+      cL k ^ 3 = 10 / 32 + 15 / 32 * eL1 k.val + 6 / 32 * eL2 k.val + eL3 k.val / 32 := by
+    intro k
+    have h1 : cL k = (1 + eL1 k.val) / 2 := by
+      dsimp only [cL, eL1]
+      have hAL : (AL : ℝ) = ((2 ^ 256 : ℕ) : ℝ) := by dsimp only [AL]; exact Int.cast_natCast _
+      rw [hAL, Real.cos_sq, show 2 * (Real.pi * ((2 ^ 256 : ℕ) : ℝ) * ((k.val : ℝ) / r)) =
+        2 * Real.pi * ((2 ^ 256 : ℕ) : ℝ) * (k.val : ℝ) / r by ring]; ring
+    have h2 : eL1 k.val ^ 2 = (1 + eL2 k.val) / 2 := by
+      dsimp only [eL1, eL2]
+      have h2AL : ((2 * AL : ℤ) : ℝ) = 2 * (AL : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      rw [Real.cos_sq, h2AL, show 2 * (2 * Real.pi * (AL : ℝ) * (k.val : ℝ) / r) =
+        2 * Real.pi * (2 * (AL : ℝ)) * (k.val : ℝ) / r by ring]; ring
+    have h3 : eL1 k.val * eL2 k.val = (eL1 k.val + eL3 k.val) / 2 := by
+      dsimp only [eL1, eL2, eL3]
+      have h2AL : ((2 * AL : ℤ) : ℝ) = 2 * (AL : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      have h3AL : ((3 * AL : ℤ) : ℝ) = 3 * (AL : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      rw [h2AL, h3AL, show 2 * Real.pi * (2 * (AL : ℝ)) * (k.val : ℝ) / r = 2 * (2 * Real.pi * (AL : ℝ) * (k.val : ℝ) / r) by ring,
+        show 2 * Real.pi * (3 * (AL : ℝ)) * (k.val : ℝ) / r = 3 * (2 * Real.pi * (AL : ℝ) * (k.val : ℝ) / r) by ring]
+      exact hcos_prod _
+    refine ⟨h1, ?_, hcube _ _ _ _ h1 h2 h3⟩
+    rw [h1]; nlinarith
+  have hcR_eq : ∀ k : Fin r, cR k = (1 + eR1 k.val) / 2 ∧ cR k ^ 2 = 3 / 8 + eR1 k.val / 2 + eR2 k.val / 8 ∧
+      cR k ^ 3 = 10 / 32 + 15 / 32 * eR1 k.val + 6 / 32 * eR2 k.val + eR3 k.val / 32 := by
+    intro k
+    have hmod : cR k = Real.cos (Real.pi * ((2 ^ 206 * d : ℕ) : ℝ) * (k.val : ℝ) / r) ^ 2 := by
+      dsimp only [cR, kR]
+      rw [← mul_div_assoc, cos_sq_mod r (2 ^ 206) (d * k.val) hr.pos]
+      congr 2; rw [Nat.cast_mul, Nat.cast_mul]; ring
+    have h1 : cR k = (1 + eR1 k.val) / 2 := by
+      rw [hmod]; dsimp only [eR1]
+      have hAR : (AR : ℝ) = ((2 ^ 206 * d : ℕ) : ℝ) := by
+        dsimp only [AR]; rw [Nat.cast_mul, Int.cast_mul, Int.cast_natCast, Int.cast_natCast]
+      rw [hAR, Real.cos_sq, show 2 * (Real.pi * ((2 ^ 206 * d : ℕ) : ℝ) * (k.val : ℝ) / r) =
+        2 * Real.pi * ((2 ^ 206 * d : ℕ) : ℝ) * (k.val : ℝ) / r by ring]; ring
+    have h2 : eR1 k.val ^ 2 = (1 + eR2 k.val) / 2 := by
+      dsimp only [eR1, eR2]
+      have h2AR : ((2 * AR : ℤ) : ℝ) = 2 * (AR : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      rw [Real.cos_sq, h2AR, show 2 * (2 * Real.pi * (AR : ℝ) * (k.val : ℝ) / r) =
+        2 * Real.pi * (2 * (AR : ℝ)) * (k.val : ℝ) / r by ring]; ring
+    have h3 : eR1 k.val * eR2 k.val = (eR1 k.val + eR3 k.val) / 2 := by
+      dsimp only [eR1, eR2, eR3]
+      have h2AR : ((2 * AR : ℤ) : ℝ) = 2 * (AR : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      have h3AR : ((3 * AR : ℤ) : ℝ) = 3 * (AR : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      rw [h2AR, h3AR, show 2 * Real.pi * (2 * (AR : ℝ)) * (k.val : ℝ) / r = 2 * (2 * Real.pi * (AR : ℝ) * (k.val : ℝ) / r) by ring,
+        show 2 * Real.pi * (3 * (AR : ℝ)) * (k.val : ℝ) / r = 3 * (2 * Real.pi * (AR : ℝ) * (k.val : ℝ) / r) by ring]
+      exact hcos_prod _
+    refine ⟨h1, ?_, hcube _ _ _ _ h1 h2 h3⟩
+    rw [h1]; nlinarith
+  have hndvd_small : ∀ c : ℕ, 0 < c → c < 1000000 → ¬ r ∣ c := fun c hc0 hc h => by
+    have := Nat.le_of_dvd hc0 h; omega
+  have hndvd_pow : ∀ m : ℕ, ¬ r ∣ 2 ^ m := fun m h => hndvd_small 2 (by decide) (by decide) (hr.dvd_of_dvd_pow h)
+  have hndvd_cL : ∀ c : ℕ, 0 < c → c < 1000000 → ¬ (r : ℤ) ∣ ((c : ℤ) * AL) := by
+    intro c hc0 hc h
+    have heq : (c : ℤ) * AL = ((c * 2 ^ 256 : ℕ) : ℤ) := by dsimp only [AL]; push_cast; ring
+    rw [heq] at h
+    rcases hr.dvd_mul.mp (Int.ofNat_dvd.mp h) with h1 | h2
+    · exact hndvd_small c hc0 hc h1
+    · exact hndvd_pow 256 h2
+  have hndvd_cR : ∀ c : ℕ, 0 < c → c < 1000000 → ¬ (r : ℤ) ∣ ((c : ℤ) * AR) := by
+    intro c hc0 hc h
+    have heq : (c : ℤ) * AR = ((c * (2 ^ 206 * d) : ℕ) : ℤ) := by dsimp only [AR]; push_cast; ring
+    rw [heq] at h
+    rcases hr.dvd_mul.mp (Int.ofNat_dvd.mp h) with h1 | h2
+    · exact hndvd_small c hc0 hc h1
+    · rcases hr.dvd_mul.mp h2 with h3 | h4
+      · exact hndvd_pow 206 h3
+      · exact hndvdd h4
+  have hndvd_L1 : ¬ (r : ℤ) ∣ AL := by simpa using hndvd_cL 1 (by decide) (by decide)
+  have hndvd_L2 : ¬ (r : ℤ) ∣ (2 * AL) := by simpa using hndvd_cL 2 (by decide) (by decide)
+  have hndvd_L3 : ¬ (r : ℤ) ∣ (3 * AL) := by simpa using hndvd_cL 3 (by decide) (by decide)
+  have hndvd_R1 : ¬ (r : ℤ) ∣ AR := by simpa using hndvd_cR 1 (by decide) (by decide)
+  have hndvd_R2 : ¬ (r : ℤ) ∣ (2 * AR) := by simpa using hndvd_cR 2 (by decide) (by decide)
+  have hndvd_R3 : ¬ (r : ℤ) ∣ (3 * AR) := by simpa using hndvd_cR 3 (by decide) (by decide)
+  have hsum_L1 : ∑ k ∈ range r, eL1 k = 0 := by rw [sum_cos_int_eval r hr.pos AL, if_neg hndvd_L1]
+  have hsum_L2 : ∑ k ∈ range r, eL2 k = 0 := by rw [sum_cos_int_eval r hr.pos (2 * AL), if_neg hndvd_L2]
+  have hsum_L3 : ∑ k ∈ range r, eL3 k = 0 := by rw [sum_cos_int_eval r hr.pos (3 * AL), if_neg hndvd_L3]
+  have hsum_R1 : ∑ k ∈ range r, eR1 k = 0 := by rw [sum_cos_int_eval r hr.pos AR, if_neg hndvd_R1]
+  have hsum_R2 : ∑ k ∈ range r, eR2 k = 0 := by rw [sum_cos_int_eval r hr.pos (2 * AR), if_neg hndvd_R2]
+  have hsum_R3 : ∑ k ∈ range r, eR3 k = 0 := by rw [sum_cos_int_eval r hr.pos (3 * AR), if_neg hndvd_R3]
+  set S11 : ℝ := ∑ k ∈ range r, eL1 k * eR1 k
+  set S22 : ℝ := ∑ k ∈ range r, eL2 k * eR2 k
+  set S33 : ℝ := ∑ k ∈ range r, eL3 k * eR3 k
+  set S12 : ℝ := ∑ k ∈ range r, eL1 k * eR2 k
+  set S21 : ℝ := ∑ k ∈ range r, eL2 k * eR1 k
+  set S13 : ℝ := ∑ k ∈ range r, eL1 k * eR3 k
+  set S31 : ℝ := ∑ k ∈ range r, eL3 k * eR1 k
+  set S23 : ℝ := ∑ k ∈ range r, eL2 k * eR3 k
+  set S32 : ℝ := ∑ k ∈ range r, eL3 k * eR2 k
+  have hS11_nn : 0 ≤ S11 := by
+    dsimp only [S11, eL1, eR1]; rw [sum_cos_mul_cos_eq r hr.pos AL AR]; split_ifs <;> linarith
+  have hS22_nn : 0 ≤ S22 := by
+    dsimp only [S22, eL2, eR2]; rw [sum_cos_mul_cos_eq r hr.pos (2 * AL) (2 * AR)]; split_ifs <;> linarith
+  have hS33_nn : 0 ≤ S33 := by
+    dsimp only [S33, eL3, eR3]; rw [sum_cos_mul_cos_eq r hr.pos (3 * AL) (3 * AR)]; split_ifs <;> linarith
+  have hS13_nn : 0 ≤ S13 := by
+    dsimp only [S13, eL1, eR3]; rw [sum_cos_mul_cos_eq r hr.pos AL (3 * AR)]; split_ifs <;> linarith
+  have hS31_nn : 0 ≤ S31 := by
+    dsimp only [S31, eL3, eR1]; rw [sum_cos_mul_cos_eq r hr.pos (3 * AL) AR]; split_ifs <;> linarith
+  have hbounds : ∀ (X Y : ℤ), ¬ ((r : ℤ) ∣ (X + Y) ∧ (r : ℤ) ∣ (X - Y)) →
+      0 ≤ ∑ k ∈ range r, Real.cos (2 * Real.pi * (X : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * (Y : ℝ) * (k : ℝ) / r) ∧
+      ∑ k ∈ range r, Real.cos (2 * Real.pi * (X : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * (Y : ℝ) * (k : ℝ) / r) ≤ (r : ℝ) / 2 := by
+    intro X Y hnb
+    rw [sum_cos_mul_cos_eq r hr.pos X Y]
+    by_cases h1 : (r : ℤ) ∣ (X + Y)
+    · have h2 : ¬ (r : ℤ) ∣ (X - Y) := fun h2 => hnb ⟨h1, h2⟩
+      rw [if_pos h1, if_neg h2]; constructor <;> linarith
+    · rw [if_neg h1]; split_ifs <;> constructor <;> linarith
+  have hS12_bounds : 0 ≤ S12 ∧ S12 ≤ (r : ℝ) / 2 := by
+    refine hbounds AL (2 * AR) ?_
+    rintro ⟨h1, h2⟩; apply hndvd_L2
+    have := dvd_add h1 h2; rwa [show AL + 2 * AR + (AL - 2 * AR) = 2 * AL by ring] at this
+  have hS21_bounds : 0 ≤ S21 ∧ S21 ≤ (r : ℝ) / 2 := by
+    refine hbounds (2 * AL) AR ?_
+    rintro ⟨h1, h2⟩; apply hndvd_R2
+    have := dvd_sub h1 h2; rwa [show 2 * AL + AR - (2 * AL - AR) = 2 * AR by ring] at this
+  have hS23_bounds : 0 ≤ S23 ∧ S23 ≤ (r : ℝ) / 2 := by
+    refine hbounds (2 * AL) (3 * AR) ?_
+    rintro ⟨h1, h2⟩; apply hndvd_cL 4 (by decide) (by decide)
+    have := dvd_add h1 h2; rwa [show 2 * AL + 3 * AR + (2 * AL - 3 * AR) = ((4 : ℕ) : ℤ) * AL by push_cast; ring] at this
+  have hS32_bounds : 0 ≤ S32 ∧ S32 ≤ (r : ℝ) / 2 := by
+    refine hbounds (3 * AL) (2 * AR) ?_
+    rintro ⟨h1, h2⟩; apply hndvd_cL 6 (by decide) (by decide)
+    have := dvd_add h1 h2; rwa [show 3 * AL + 2 * AR + (3 * AL - 2 * AR) = ((6 : ℕ) : ℤ) * AL by push_cast; ring] at this
+  have hnz : ∀ (X Y : ℤ), ∑ k ∈ range r, Real.cos (2 * Real.pi * (X : ℝ) * (k : ℝ) / r) * Real.cos (2 * Real.pi * (Y : ℝ) * (k : ℝ) / r) ≠ 0 →
+      (r : ℤ) ∣ (X + Y) ∨ (r : ℤ) ∣ (X - Y) := by
+    intro X Y h
+    by_contra hn; push_neg at hn
+    apply h; rw [sum_cos_mul_cos_eq r hr.pos X Y, if_neg hn.1, if_neg hn.2]; norm_num
+  have hdisj : S12 = 0 ∨ S21 = 0 := by
+    by_contra h
+    push_neg at h
+    have h12 := hnz AL (2 * AR) h.1
+    have h21 := hnz (2 * AL) AR h.2
+    rcases h12 with h1 | h1 <;> rcases h21 with h2 | h2
+    · have h3 : (r : ℤ) ∣ (2 * (2 * AL + AR) - (AL + 2 * AR)) := dvd_sub (dvd_mul_of_dvd_right h2 2) h1
+      exact hndvd_cL 3 (by decide) (by decide) (by rwa [show 2 * (2 * AL + AR) - (AL + 2 * AR) = ((3 : ℕ) : ℤ) * AL by push_cast; ring] at h3)
+    · have h5 : (r : ℤ) ∣ (2 * (2 * AL - AR) + (AL + 2 * AR)) := dvd_add (dvd_mul_of_dvd_right h2 2) h1
+      exact hndvd_cL 5 (by decide) (by decide) (by rwa [show 2 * (2 * AL - AR) + (AL + 2 * AR) = ((5 : ℕ) : ℤ) * AL by push_cast; ring] at h5)
+    · have h5 : (r : ℤ) ∣ (2 * (2 * AL + AR) + (AL - 2 * AR)) := dvd_add (dvd_mul_of_dvd_right h2 2) h1
+      exact hndvd_cL 5 (by decide) (by decide) (by rwa [show 2 * (2 * AL + AR) + (AL - 2 * AR) = ((5 : ℕ) : ℤ) * AL by push_cast; ring] at h5)
+    · have h3 : (r : ℤ) ∣ (2 * (2 * AL - AR) - (AL - 2 * AR)) := dvd_sub (dvd_mul_of_dvd_right h2 2) h1
+      exact hndvd_cL 3 (by decide) (by decide) (by rwa [show 2 * (2 * AL - AR) - (AL - 2 * AR) = ((3 : ℕ) : ℤ) * AL by push_cast; ring] at h3)
+  have hdisj23 : S23 = 0 ∨ S32 = 0 := by
+    by_contra h
+    push_neg at h
+    have h23 := hnz (2 * AL) (3 * AR) h.1
+    have h32 := hnz (3 * AL) (2 * AR) h.2
+    rcases h23 with h1 | h1 <;> rcases h32 with h2 | h2
+    · have hx : (r : ℤ) ∣ (3 * (2 * AL + 3 * AR) - 2 * (3 * AL + 2 * AR)) := dvd_sub (dvd_mul_of_dvd_right h1 3) (dvd_mul_of_dvd_right h2 2)
+      exact hndvd_cR 5 (by decide) (by decide) (by rwa [show 3 * (2 * AL + 3 * AR) - 2 * (3 * AL + 2 * AR) = ((5 : ℕ) : ℤ) * AR by push_cast; ring] at hx)
+    · have hx : (r : ℤ) ∣ (3 * (2 * AL + 3 * AR) - 2 * (3 * AL - 2 * AR)) := dvd_sub (dvd_mul_of_dvd_right h1 3) (dvd_mul_of_dvd_right h2 2)
+      exact hndvd_cR 13 (by decide) (by decide) (by rwa [show 3 * (2 * AL + 3 * AR) - 2 * (3 * AL - 2 * AR) = ((13 : ℕ) : ℤ) * AR by push_cast; ring] at hx)
+    · have hx : (r : ℤ) ∣ (2 * (3 * AL + 2 * AR) - 3 * (2 * AL - 3 * AR)) := dvd_sub (dvd_mul_of_dvd_right h2 2) (dvd_mul_of_dvd_right h1 3)
+      exact hndvd_cR 13 (by decide) (by decide) (by rwa [show 2 * (3 * AL + 2 * AR) - 3 * (2 * AL - 3 * AR) = ((13 : ℕ) : ℤ) * AR by push_cast; ring] at hx)
+    · have hx : (r : ℤ) ∣ (2 * (3 * AL - 2 * AR) - 3 * (2 * AL - 3 * AR)) := dvd_sub (dvd_mul_of_dvd_right h2 2) (dvd_mul_of_dvd_right h1 3)
+      exact hndvd_cR 5 (by decide) (by decide) (by rwa [show 2 * (3 * AL - 2 * AR) - 3 * (2 * AL - 3 * AR) = ((5 : ℕ) : ℤ) * AR by push_cast; ring] at hx)
+  have hsum := Finset.sum_le_sum (fun k (_ : k ∈ Finset.univ) => hpoint_k k)
+  have h03 : ∑ k : Fin r, L1 (cL k) * P2 (cR k) ≤ ∑ k : Fin r, L1 (cL k) * offsetMass 206 r 3 (kR k) :=
+    offset03_sum r d hr hr2 hndvdd
+  have hsplitsum : ∑ k : Fin r, (Old k + L1 (cL k) * offsetMass 206 r 3 (kR k) - (if k.val = 0 then (2 : ℝ) else 0)) =
+      ∑ k : Fin r, (Old k + L1 (cL k) * P2 (cR k) - (if k.val = 0 then (2 : ℝ) else 0)) +
+        (∑ k : Fin r, L1 (cL k) * offsetMass 206 r 3 (kR k) - ∑ k : Fin r, L1 (cL k) * P2 (cR k)) := by
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro k _; ring
+  have hsum2 : ∑ k : Fin r, (Old k + L1 (cL k) * P2 (cR k) - (if k.val = 0 then (2 : ℝ) else 0)) ≤
+      ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206), F k a b := by
+    rw [hsplitsum] at hsum; linarith
+  have hlhs_eval : ∑ k : Fin r, (Old k + L1 (cL k) * P2 (cR k) - (if k.val = 0 then (2 : ℝ) else 0)) =
+      (r : ℝ) * (127424627845673068019 / 128000000000000000000 : ℝ) + (27233654369783501 / 25600000000000000000 : ℝ) * S11 + (2710756703877703 / 128000000000000000000 : ℝ) * S22 + (169020088548619 / 128000000000000000000 : ℝ) * S33 + (-2576792905288187 / 16000000000000000000 : ℝ) * S12 + (-8698299298402741 / 51200000000000000000 : ℝ) * S21 + (6644222234770567 / 128000000000000000000 : ℝ) * S13 + (1425236261499497 / 25600000000000000000 : ℝ) * S31 + (-1486945534785287 / 256000000000000000000 : ℝ) * S23 + (-187937135453143 / 32000000000000000000 : ℝ) * S32 - 2 := by
+    have hz : (∑ k : Fin r, if k.val = 0 then (2 : ℝ) else 0) = 2 := by
+      rw [Fin.sum_univ_eq_sum_range (fun k => if k = 0 then (2 : ℝ) else 0)]; simp [hr.pos]
+    rw [Finset.sum_sub_distrib, hz]
+    apply congrArg (· - 2)
+    have hrew : ∀ k : Fin r, Old k + L1 (cL k) * P2 (cR k) =
+        (127424627845673068019 / 128000000000000000000 : ℝ) + (-1525508293308877 / 1000000000000000000 : ℝ) * eL1 k.val + (-69126881132600063 / 51200000000000000000 : ℝ) * eR1 k.val + (-798416516247167 / 128000000000000000000 : ℝ) * eL2 k.val + (-399623547076571 / 128000000000000000000 : ℝ) * eR2 k.val + (1078976916837477 / 32000000000000000000 : ℝ) * eL3 k.val + (7963663252454859 / 256000000000000000000 : ℝ) * eR3 k.val +
+        (27233654369783501 / 25600000000000000000 : ℝ) * (eL1 k.val * eR1 k.val) + (2710756703877703 / 128000000000000000000 : ℝ) * (eL2 k.val * eR2 k.val) + (169020088548619 / 128000000000000000000 : ℝ) * (eL3 k.val * eR3 k.val) + (-2576792905288187 / 16000000000000000000 : ℝ) * (eL1 k.val * eR2 k.val) + (-8698299298402741 / 51200000000000000000 : ℝ) * (eL2 k.val * eR1 k.val) + (6644222234770567 / 128000000000000000000 : ℝ) * (eL1 k.val * eR3 k.val) + (1425236261499497 / 25600000000000000000 : ℝ) * (eL3 k.val * eR1 k.val) + (-1486945534785287 / 256000000000000000000 : ℝ) * (eL2 k.val * eR3 k.val) + (-187937135453143 / 32000000000000000000 : ℝ) * (eL3 k.val * eR2 k.val) := by
+      intro k
+      obtain ⟨hL1, hL2, hL3⟩ := hcL_eq k
+      obtain ⟨hR1, hR2, hR3⟩ := hcR_eq k
+      dsimp only [Old, U3, U5, L1, P2]
+      rw [hL3, hR3, hL2, hR2, hL1, hR1]
+      ring
+    simp_rw [hrew, Finset.sum_add_distrib, ← Finset.mul_sum]
+    have h0L1 : ∑ k : Fin r, eL1 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_L1
+    have h0L2 : ∑ k : Fin r, eL2 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_L2
+    have h0L3 : ∑ k : Fin r, eL3 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_L3
+    have h0R1 : ∑ k : Fin r, eR1 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_R1
+    have h0R2 : ∑ k : Fin r, eR2 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_R2
+    have h0R3 : ∑ k : Fin r, eR3 k.val = 0 := by rw [Fin.sum_univ_eq_sum_range]; exact hsum_R3
+    have h11 : ∑ k : Fin r, eL1 k.val * eR1 k.val = S11 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL1 k * eR1 k) r
+    have h22 : ∑ k : Fin r, eL2 k.val * eR2 k.val = S22 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL2 k * eR2 k) r
+    have h33 : ∑ k : Fin r, eL3 k.val * eR3 k.val = S33 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL3 k * eR3 k) r
+    have h12 : ∑ k : Fin r, eL1 k.val * eR2 k.val = S12 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL1 k * eR2 k) r
+    have h21 : ∑ k : Fin r, eL2 k.val * eR1 k.val = S21 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL2 k * eR1 k) r
+    have h13 : ∑ k : Fin r, eL1 k.val * eR3 k.val = S13 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL1 k * eR3 k) r
+    have h31 : ∑ k : Fin r, eL3 k.val * eR1 k.val = S31 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL3 k * eR1 k) r
+    have h23 : ∑ k : Fin r, eL2 k.val * eR3 k.val = S23 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL2 k * eR3 k) r
+    have h32 : ∑ k : Fin r, eL3 k.val * eR2 k.val = S32 :=
+      Fin.sum_univ_eq_sum_range (fun k => eL3 k * eR2 k) r
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Finset.sum_add_distrib, h0L1, h0L2, h0L3, h0R1, h0R2, h0R3, h11, h22, h33, h12, h21, h13, h31, h23, h32]
+    ring
+  rw [hlhs_eval] at hsum2
+  have hlower := mul_le_mul_of_nonneg_left hsum2 hrinv
+  rw [step2] at hlower
+  have hrbigR : (1000000000000 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hrbig
+  have hinv : (r : ℝ)⁻¹ ≤ (1 : ℝ) / 1000000000000 := by
+    rw [one_div]; exact inv_anti₀ (by norm_num) hrbigR
+  have hr2R : (0 : ℝ) ≤ (r : ℝ) / 2 := by positivity
+  have t12 : (-8698299298402741 / 51200000000000000000 : ℝ) * ((r : ℝ) / 2) ≤ (-2576792905288187 / 16000000000000000000 : ℝ) * S12 + (-8698299298402741 / 51200000000000000000 : ℝ) * S21 := by
+    rcases hdisj with h0 | h0
+    · rw [h0, mul_zero, zero_add]; exact mul_le_mul_of_nonpos_left hS21_bounds.2 (by norm_num)
+    · rw [h0, mul_zero, add_zero]
+      have := mul_le_mul_of_nonpos_left hS12_bounds.2 (show (-2576792905288187 / 16000000000000000000 : ℝ) ≤ 0 by norm_num)
+      linarith
+  have t23 : (-187937135453143 / 32000000000000000000 : ℝ) * ((r : ℝ) / 2) ≤ (-1486945534785287 / 256000000000000000000 : ℝ) * S23 + (-187937135453143 / 32000000000000000000 : ℝ) * S32 := by
+    rcases hdisj23 with h0 | h0
+    · rw [h0, mul_zero, zero_add]; exact mul_le_mul_of_nonpos_left hS32_bounds.2 (by norm_num)
+    · rw [h0, mul_zero, add_zero]
+      have := mul_le_mul_of_nonpos_left hS23_bounds.2 (show (-1486945534785287 / 256000000000000000000 : ℝ) ≤ 0 by norm_num)
+      linarith
+  have hcore : (r : ℝ) * ((127424627845673068019 / 128000000000000000000 : ℝ) + ((-8698299298402741 / 51200000000000000000 : ℝ) + (-187937135453143 / 32000000000000000000 : ℝ)) / 2) - 2 ≤ (r : ℝ) * (127424627845673068019 / 128000000000000000000 : ℝ) + (27233654369783501 / 25600000000000000000 : ℝ) * S11 + (2710756703877703 / 128000000000000000000 : ℝ) * S22 + (169020088548619 / 128000000000000000000 : ℝ) * S33 + (-2576792905288187 / 16000000000000000000 : ℝ) * S12 + (-8698299298402741 / 51200000000000000000 : ℝ) * S21 + (6644222234770567 / 128000000000000000000 : ℝ) * S13 + (1425236261499497 / 25600000000000000000 : ℝ) * S31 + (-1486945534785287 / 256000000000000000000 : ℝ) * S23 + (-187937135453143 / 32000000000000000000 : ℝ) * S32 - 2 := by
+    have t11 : 0 ≤ (27233654369783501 / 25600000000000000000 : ℝ) * S11 := mul_nonneg (by norm_num) hS11_nn
+    have t22 : 0 ≤ (2710756703877703 / 128000000000000000000 : ℝ) * S22 := mul_nonneg (by norm_num) hS22_nn
+    have t33 : 0 ≤ (169020088548619 / 128000000000000000000 : ℝ) * S33 := mul_nonneg (by norm_num) hS33_nn
+    have t13 : 0 ≤ (6644222234770567 / 128000000000000000000 : ℝ) * S13 := mul_nonneg (by norm_num) hS13_nn
+    have t31 : 0 ≤ (1425236261499497 / 25600000000000000000 : ℝ) * S31 := mul_nonneg (by norm_num) hS31_nn
+    linarith
+  have hnum : (995417 / 1000000 : ℝ) ≤ (r : ℝ)⁻¹ * ((r : ℝ) * ((127424627845673068019 / 128000000000000000000 : ℝ) + ((-8698299298402741 / 51200000000000000000 : ℝ) + (-187937135453143 / 32000000000000000000 : ℝ)) / 2) - 2) := by
+    have hsimp : (r : ℝ)⁻¹ * ((r : ℝ) * ((127424627845673068019 / 128000000000000000000 : ℝ) + ((-8698299298402741 / 51200000000000000000 : ℝ) + (-187937135453143 / 32000000000000000000 : ℝ)) / 2) - 2) = ((127424627845673068019 / 128000000000000000000 : ℝ) + ((-8698299298402741 / 51200000000000000000 : ℝ) + (-187937135453143 / 32000000000000000000 : ℝ)) / 2) - 2 * (r : ℝ)⁻¹ := by
+      field_simp [hrR.ne']
+    rw [hsimp]; norm_num at hinv ⊢; linarith
+  exact hnum.trans ((mul_le_mul_of_nonneg_left hcore hrinv).trans (hlower.trans step1))
+
+theorem offsets14_bounds : ∀ p ∈ offsets14, (-2 ≤ p.1 ∧ p.1 ≤ 2) ∧ (-2 ≤ p.2 ∧ p.2 ≤ 3) := by
+  decide
+
+theorem pairRecovered14_of_pair (d : ℕ) (k : Fin order) (hk : k.val ≠ 0)
+    (a : Fin (2 ^ 256)) (b : Fin (2 ^ 206)) (i j : ℤ)
+    (hp : (i, j) ∈ offsets14)
+    (ha : neighborWord 256 a.val i = (reducedPeak order 256 k).val)
+    (hb : neighborWord 206 b.val j = (reducedPeak order 206 ⟨d * k.val % order, Nat.mod_lt _ order_prime.pos⟩).val) :
+    pairRecovered14 d a.val b.val = true := by
+  classical
+  haveI : Fact (Nat.Prime order) := ⟨order_prime⟩
+  have hk0 : ((k.val : ℕ) : ZMod order) ≠ 0 := by
+    intro h
+    rw [ZMod.natCast_eq_zero_iff] at h
+    exact hk (Nat.eq_zero_of_dvd_of_lt h k.isLt)
+  apply decide_eq_true
+  refine ⟨(i, j), hp, ?_⟩
+  unfold fixedCandidates
+  apply Finset.mem_image.mpr
+  refine ⟨d * k.val % order, ?_, ?_⟩
+  · change d * k.val % order ∈ wrappedNumeratorCandidates order 206 (neighborWord 206 b.val j)
+    rw [hb]
+    exact reducedPeak_mem_candidates order 206 _
+  · change ((d * k.val % order : ℕ) : ZMod order) *
+        (ShorECDLP.Challenge.nearestNumerator order 256 (neighborWord 256 a.val i) : ZMod order)⁻¹ = d
+    rw [ha, nearestNumerator_reducedPeak_256 k]
+    simp only [ZMod.natCast_mod, Nat.cast_mul]
+    field_simp
+
+theorem decoder_budget14 : 14 * (2 * (order / 2 ^ 206 + 2)) ≤ 56 * (2 ^ 49 + 2) := by
+  norm_num [order]
+
+/-- 14-trial ideal recovery lower bound (`≥ 995417 / 1000000`): the 13 trials of `offsets13`
+    plus the far right-neighbour trial `(0, 3)`. -/
+theorem sine_pair_success_256_206_tight14 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
+    (995417 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 206),
+      if pairRecovered14 d a.val b.val then sinePairMass order 256 206 d (a, b) else 0 :=
+  sine_pair_success_256_206_aux4 order d order_prime (by norm_num [order])
+    (order_not_dvd_of_ne_zero Q d hn hd)
+    (fun k hk a b i j hp hi hj => pairRecovered14_of_pair d k hk a b i j hp hi hj)
+
 end
 end ShorECDLP.Entrant.SineBoundsTight
+
+/-! ### 6-neighbor zero-T readout (`Readout6`): words at offsets `-2..3` -/
+section
+namespace ShorECDLP.Entrant.Readout6
+open Quantum ShorECDLP.Challenge ShorECDLP.Entrant.RoundedReadout ShorECDLP.Entrant.NeighborReadout
+open ShorECDLP.Paper2607_13816 ShorECDLP.Paper2607_13816.ChallengeMigration
+open ShorECDLP.Entrant.Readout5
+noncomputable section
+set_option maxRecDepth 4096
+set_option maxHeartbeats 2000000
+
+def suffix6 (n start width : Nat) (bits : Vector (Fin start) width) :
+    Straight n start (start + 2 + 16 * width) :=
+  let c := initialCursor bits
+  let q := c.lift (3 * (2 * width))
+  castFinish (by omega)
+    ((constantStep n start).append
+      ((positiveWords n 3 (start + 2) width c).append
+        ((complementStep n q).append
+          (negativeWords n 2 (start + 2 + 3 * (2 * width) + 2 * width) width q.next))))
+
+def wordAt6 {start width : Nat} (bits : Vector (Fin start) width) (j : ℤ) : Vector Nat width :=
+  if j = 0 then bits.map Fin.val
+  else if j = 1 then sumPositions (start + 2) width
+  else if j = 2 then sumPositions (start + 2 + 2 * width) width
+  else if j = 3 then sumPositions (start + 2 + 4 * width) width
+  else if j = -1 then sumPositions (start + 2 + 10 * width) width
+  else if j = -2 then sumPositions (start + 2 + 14 * width) width
+  else bits.map Fin.val
+
+theorem wordAt6_lt {start width : Nat} (bits : Vector (Fin start) width) (j : ℤ)
+    (x : Nat) (hx : x ∈ (wordAt6 bits j).toList) : x < start + 2 + 16 * width := by
+  unfold wordAt6 at hx
+  split_ifs at hx
+  · simp only [Vector.toList_map, List.mem_map] at hx
+    obtain ⟨k, _, rfl⟩ := hx
+    have hk := k.isLt; omega
+  · have h := sumPositions_bound (start + 2) width x hx; omega
+  · have h := sumPositions_bound (start + 2 + 2 * width) width x hx; omega
+  · have h := sumPositions_bound (start + 2 + 4 * width) width x hx; omega
+  · have h := sumPositions_bound (start + 2 + 10 * width) width x hx; omega
+  · have h := sumPositions_bound (start + 2 + 14 * width) width x hx; omega
+  · simp only [Vector.toList_map, List.mem_map] at hx
+    obtain ⟨k, _, rfl⟩ := hx
+    have hk := k.isLt; omega
+
+attribute [local irreducible] positiveWords negativeWords incrementStep complementStep
+
+theorem suffix6_wellFormed (n start width : Nat) (bits : Vector (Fin start) width) :
+    (suffix6 n start width bits).WellFormed := by
+  unfold suffix6
+  rw [castFinish_wellFormed]
+  apply straight_append_wellFormed _ _ (constantStep_wellFormed _ _)
+  apply straight_append_wellFormed _ _ (positiveWords_wellFormed _ _ _ _ _)
+  exact straight_append_wellFormed _ _ (complementStep_wellFormed _ _)
+    (negativeWords_wellFormed _ _ _ _ _)
+
+theorem suffix6_slots (n start width : Nat) (bits : Vector (Fin start) width) :
+    (suffix6 n start width bits).gateSlots = 7 + 56 * width := by
+  simp only [suffix6, castFinish_gateSlots, Straight.gateSlots_append,
+    constantStep_slots, positiveWords_slots, complementStep_slots, negativeWords_slots]
+  ring
+
+theorem suffix6_t (n start width : Nat) (bits : Vector (Fin start) width)
+    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
+    ((suffix6 n start width bits).instantiate read history).tCount = 0 := by
+  unfold suffix6
+  rw [castFinish_instantiate]
+  apply Readout56.append_t_zero _ _ read (constantStep_t _ _ _)
+  intro h
+  apply Readout56.append_t_zero _ _ read (positiveWords_t _ _ _ _ _ _)
+  intro h
+  exact Readout56.append_t_zero _ _ read (complementStep_t _ _ _)
+    (negativeWords_t _ _ _ _ _ _) h
+
+theorem suffix6_support (n start width : Nat) (bits : Vector (Fin start) width)
+    (read : ConstantBit n → Bool) (history : Fin start → Bool) :
+    ((suffix6 n start width bits).instantiate read history).wires ⊆ [0, 1] := by
+  unfold suffix6
+  rw [castFinish_instantiate]
+  apply outer_append_support _ _ read history ([0, 1] : List Wire) (constantStep_support _ _ _ _)
+  intro h
+  apply outer_append_support _ _ read h ([0, 1] : List Wire) (positiveWords_support _ _ _ _ _ _ _)
+  intro h
+  exact outer_append_support _ _ read h ([0, 1] : List Wire) (complementStep_support _ _ _ _)
+    (fun hh => negativeWords_support _ _ _ _ _ _ hh)
+
+theorem residue_suffix6 (n start width : Nat) (bits : Vector (Fin start) width) :
+    AndGadget.residue (suffix6 n start width bits) = 0 := by
+  simp [suffix6, AndGadget.residue_cast, AndGadget.residue_append,
+    ApproximatePhase34.residue_positive, ApproximatePhase34.residue_negative,
+    ApproximatePhase34.residue_complement]
+  rfl
+
+theorem suffix6_branch (n start width : Nat) (bits : Vector (Fin start) width)
+    (read : ConstantBit n → Bool) (history : Fin start → Bool)
+    (ψ : State) (hψ : SupportedOn CleanReadout ψ) (b : InstrumentBranch)
+    (hb : b ∈ ((suffix6 n start width bits).instantiate read history).run)
+    (hn : b.kraus ψ ≠ 0) :
+    b.kraus ψ = ψ ∧
+      (∀ i : Fin 3, readWord (List.ofFn history ++ b.history)
+        (sumPositions (start + 2 + i.val * (2 * width)) width).toList =
+        some ((i.val + 1 + inputValue bits history) % 2 ^ width)) ∧
+      (∀ i : Fin 2, readWord (List.ofFn history ++ b.history)
+        (sumPositions (start + 2 + 8 * width + i.val * (4 * width) + 2 * width) width).toList =
+        some (2 ^ width - 1 - ((i.val + 1 + (2 ^ width - 1 - inputValue bits history)) % 2 ^ width))) := by
+  unfold suffix6 at hb
+  rw [castFinish_instantiate] at hb
+  obtain ⟨h₁, a, u, ha, hu, he₁, rfl⟩ := straight_append_branch _ _ read history b hb
+  have han : a.kraus ψ ≠ 0 := by
+    intro h; apply hn; simp only [InstrumentBranch.seq, LinearMap.comp_apply, h, map_zero]
+  have hc := constantStep_branch n start read history ψ hψ a ha han
+  have hun : u.kraus ψ ≠ 0 := by
+    simpa only [InstrumentBranch.seq, LinearMap.comp_apply, hc.1] using hn
+  have hcarr := initial_carry bits history h₁ (he₁.trans (by rw [hc.2]))
+  have hval := initial_value bits history h₁ a.history he₁
+  obtain ⟨h₂, p, v, hp, hv, he₂, rfl⟩ := straight_append_branch _ _ read h₁ u hu
+  have hpn : p.kraus ψ ≠ 0 := by
+    intro h; apply hun; simp only [InstrumentBranch.seq, LinearMap.comp_apply, h, map_zero]
+  have hpos := positiveWords_branch n 3 (start + 2) width (initialCursor bits)
+    read h₁ hcarr ψ hψ p hp hpn
+  have hvn : v.kraus ψ ≠ 0 := by
+    simpa only [InstrumentBranch.seq, LinearMap.comp_apply, hpos.1] using hun
+  let q := (initialCursor bits).lift (3 * (2 * width))
+  have hqc : h₂ q.carry = true := (lift_carry (initialCursor bits) _ h₁ h₂ p.history he₂).trans hcarr
+  have hqv : cursorValue q h₂ = inputValue bits history :=
+    (lift_value (initialCursor bits) _ h₁ h₂ p.history he₂).trans hval
+  obtain ⟨h₃, c, t, hc', ht, he₃, rfl⟩ := straight_append_branch _ _ read h₂ v hv
+  have hcn : c.kraus ψ ≠ 0 := by
+    intro h; apply hvn; simp only [InstrumentBranch.seq, LinearMap.comp_apply, h, map_zero]
+  have hcomp := complementStep_post n q read h₂ hqc ψ hψ c hc' hcn h₃ he₃
+  have htn : t.kraus ψ ≠ 0 := by
+    simpa only [InstrumentBranch.seq, LinearMap.comp_apply, hcomp.1] using hvn
+  have hneg := negativeWords_branch n 2 (start + 2 + 3 * (2 * width) + 2 * width) width q.next
+    read h₃ hcomp.2.1 ψ hψ t ht htn
+  have hfull₁ : List.ofFn history ++ (a.seq (p.seq (c.seq t))).history =
+      List.ofFn h₁ ++ (p.seq (c.seq t)).history := by
+    rw [he₁]; simp only [InstrumentBranch.seq, List.append_assoc]
+  have hfull₂ : List.ofFn history ++ (a.seq (p.seq (c.seq t))).history =
+      List.ofFn h₂ ++ (c.seq t).history := by
+    rw [hfull₁, he₂]; simp only [InstrumentBranch.seq, List.append_assoc]
+  have hfull₃ : List.ofFn history ++ (a.seq (p.seq (c.seq t))).history =
+      List.ofFn h₃ ++ t.history := by
+    rw [hfull₂, he₃]; simp only [InstrumentBranch.seq, List.append_assoc]
+  refine ⟨by simp only [InstrumentBranch.seq, LinearMap.comp_apply, hc.1, hpos.1, hcomp.1, hneg.1], ?_, ?_⟩
+  · intro i
+    rw [hfull₂, readWord_append_left (List.ofFn h₂) (c.seq t).history _ (by
+      intro j hj
+      have hj' := sumPositions_bound (start + 2 + i.val * (2 * width)) width j hj
+      have hi := i.isLt
+      have hmul : i.val * (2 * width) ≤ 2 * (2 * width) := Nat.mul_le_mul_right _ (by omega)
+      simp only [List.length_ofFn]
+      omega), he₂]
+    simpa only [hval] using hpos.2 i
+  · intro i
+    rw [hfull₃]
+    have hidx : start + 2 + 8 * width + i.val * (4 * width) + 2 * width =
+        start + 2 + 3 * (2 * width) + 2 * width + i.val * (4 * width) + 2 * width := by ring
+    rw [hidx]
+    simpa only [hcomp.2.2, hqv] using hneg.2 i
+
+theorem suffix6_reads (n start width : Nat) (bits : Vector (Fin start) width)
+    (read : ConstantBit n → Bool) (history : Fin start → Bool)
+    (ψ : State) (hψ : SupportedOn CleanReadout ψ) (b : InstrumentBranch)
+    (hb : b ∈ ((suffix6 n start width bits).instantiate read history).run)
+    (hn : b.kraus ψ ≠ 0) (j : ℤ) (hj : -2 ≤ j ∧ j ≤ 3) :
+    b.kraus ψ = ψ ∧
+      readWord (List.ofFn history ++ b.history) (wordAt6 bits j).toList =
+        some ((((inputValue bits history : Nat) : ℤ) + j) % (2 ^ width : Nat)).toNat := by
+  have hs := suffix6_branch n start width bits read history ψ hψ b hb hn
+  refine ⟨hs.1, ?_⟩
+  have hcases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = -1 ∨ j = -2 := by omega
+  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
+  · simp only [wordAt6, ↓reduceIte]
+    rw [readWord_append_left (List.ofFn history) b.history _ (by
+      intro i hi
+      simp only [Vector.toList_map, List.mem_map] at hi
+      obtain ⟨k, _, rfl⟩ := hi
+      simpa only [List.length_ofFn] using k.isLt), input_read]
+    congr 1
+    simpa only [Nat.zero_add, Int.natCast_zero, Nat.mod_eq_of_lt (input_lt bits history)] using
+      (positive_word_mod_gen width (inputValue bits history) 0)
+  · simp only [wordAt6, show (1 : ℤ) ≠ 0 by decide, ↓reduceIte]
+    have h := hs.2.1 ⟨0, by decide⟩
+    simp only [Nat.zero_mul, Nat.add_zero] at h
+    rw [h, positive_word_mod_gen]
+    rfl
+  · simp only [wordAt6, show (2 : ℤ) ≠ 0 by decide, show (2 : ℤ) ≠ 1 by decide, ↓reduceIte]
+    have h := hs.2.1 ⟨1, by decide⟩
+    simp only [Nat.one_mul] at h
+    rw [h, positive_word_mod_gen]
+    rfl
+  · simp only [wordAt6, show (3 : ℤ) ≠ 0 by decide, show (3 : ℤ) ≠ 1 by decide,
+      show (3 : ℤ) ≠ 2 by decide, ↓reduceIte]
+    have h := hs.2.1 ⟨2, by decide⟩
+    have hidx : start + 2 + 2 * (2 * width) = start + 2 + 4 * width := by ring
+    simp only [hidx] at h
+    rw [h, positive_word_mod_gen]
+    rfl
+  · simp only [wordAt6, show (-1 : ℤ) ≠ 0 by decide, show (-1 : ℤ) ≠ 1 by decide,
+      show (-1 : ℤ) ≠ 2 by decide, show (-1 : ℤ) ≠ 3 by decide, ↓reduceIte]
+    have h := hs.2.2 ⟨0, by decide⟩
+    have hidx : start + 2 + 8 * width + 0 * (4 * width) + 2 * width = start + 2 + 10 * width := by ring
+    rw [hidx] at h
+    rw [h, negative_word_mod_gen width _ 1 (input_lt bits history)]
+    rfl
+  · simp only [wordAt6, show (-2 : ℤ) ≠ 0 by decide, show (-2 : ℤ) ≠ 1 by decide,
+      show (-2 : ℤ) ≠ 2 by decide, show (-2 : ℤ) ≠ 3 by decide, show (-2 : ℤ) ≠ -1 by decide, ↓reduceIte]
+    have h := hs.2.2 ⟨1, by decide⟩
+    have hidx : start + 2 + 8 * width + 1 * (4 * width) + 2 * width = start + 2 + 14 * width := by ring
+    rw [hidx] at h
+    rw [h, negative_word_mod_gen width _ 2 (input_lt bits history)]
+    rfl
+
+end
+end ShorECDLP.Entrant.Readout6
+end
 
 /-! ### Part 2: Arbitrary-bias windowed bridge and `prependCircuit` combinators -/
 
