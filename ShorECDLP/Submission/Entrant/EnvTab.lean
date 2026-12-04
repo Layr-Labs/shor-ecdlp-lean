@@ -8,15 +8,15 @@ namespace ShorECDLP.Entrant.LocalKernel
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 460 ≤ i then 2 else
-  (if i < 331 then (if i < 134 then (if i < 84 then (if i < 59 then (if i < 46 then (if i < 40 then (if i < 38 then (if i < 37 then 258
+  (if i < 331 then (if i < 133 then (if i < 84 then (if i < 59 then (if i < 46 then (if i < 40 then (if i < 37 then (if i < 36 then 258
                   else 257)
-                else (if i < 39 then 256
+                else (if i < 38 then 256
                   else 255))
               else (if i < 43 then (if i < 42 then 254
                   else 253)
                 else (if i < 45 then 252
                   else 251)))
-            else (if i < 53 then (if i < 49 then (if i < 48 then 250
+            else (if i < 52 then (if i < 49 then (if i < 48 then 250
                   else 249)
                 else (if i < 51 then 248
                   else 247))
@@ -28,7 +28,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 241)
                 else (if i < 63 then 240
                   else 239))
-              else (if i < 68 then (if i < 67 then 238
+              else (if i < 68 then (if i < 66 then 238
                   else 237)
                 else (if i < 70 then 236
                   else 235)))
@@ -36,7 +36,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 233)
                 else (if i < 76 then 232
                   else 231))
-              else (if i < 81 then (if i < 79 then 230
+              else (if i < 80 then (if i < 79 then 230
                   else 229)
                 else (if i < 82 then 228
                   else 227)))))
@@ -62,7 +62,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 207))
               else (if i < 118 then (if i < 116 then 206
                   else 205)
-                else (if i < 120 then 204
+                else (if i < 119 then 204
                   else 203)))
             else (if i < 127 then (if i < 124 then (if i < 123 then 202
                   else 201)
@@ -82,17 +82,17 @@ def env460PostW (i : Nat) : Nat :=
                   else 187)))
             else (if i < 152 then (if i < 149 then (if i < 147 then 186
                   else 185)
-                else (if i < 151 then 184
+                else (if i < 150 then 184
                   else 183))
               else (if i < 155 then (if i < 154 then 182
                   else 181)
                 else (if i < 157 then 180
                   else 179))))
-          else (if i < 171 then (if i < 165 then (if i < 161 then (if i < 160 then 178
+          else (if i < 171 then (if i < 164 then (if i < 161 then (if i < 160 then 178
                   else 177)
                 else (if i < 163 then 176
                   else 175))
-              else (if i < 168 then (if i < 166 then 174
+              else (if i < 167 then (if i < 166 then 174
                   else 173)
                 else (if i < 169 then 172
                   else 171)))
@@ -118,7 +118,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 151))
               else (if i < 205 then (if i < 203 then 150
                   else 149)
-                else (if i < 207 then 148
+                else (if i < 206 then 148
                   else 147))))
           else (if i < 323 then (if i < 215 then (if i < 212 then (if i < 210 then 146
                   else 145)
