@@ -46,7 +46,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 223))
               else (if i < 93 then (if i < 91 then 222
                   else 221)
-                else (if i < 95 then 220
+                else (if i < 94 then 220
                   else 219)))
             else (if i < 102 then (if i < 99 then (if i < 98 then 218
                   else 217)
@@ -104,7 +104,7 @@ def env460PostW (i : Nat) : Nat :=
                   else 165)
                 else (if i < 181 then 164
                   else 163)))))
-        else (if i < 208 then (if i < 195 then (if i < 189 then (if i < 186 then (if i < 185 then 162
+        else (if i < 208 then (if i < 195 then (if i < 189 then (if i < 186 then (if i < 184 then 162
                   else 161)
                 else (if i < 188 then 160
                   else 159))

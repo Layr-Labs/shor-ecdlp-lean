@@ -2528,6 +2528,214 @@ theorem sinePhaseAmplitude_far_tail (M : ℕ) (hM : 11 ≤ M) (β : ℝ) :
           have hpi0 : 0 ≤ Real.pi := Real.pi_pos.le
           nlinarith
 
+/-- `1 / sin² y ≤ 1 / y² + 1` in squared form, for `0 ≤ y ≤ 17/10`. -/
+theorem sin_sq_inv_bound (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 17 / 10) :
+    y ^ 2 ≤ Real.sin y ^ 2 * (1 + y ^ 2) := by
+  have hc := sin_ge_cubic y hy0
+  have hy3 : y ^ 2 ≤ 3 := by nlinarith
+  have hp : 0 ≤ y - y ^ 3 / 6 := by nlinarith [mul_le_mul_of_nonneg_left hy3 hy0]
+  have hsq : (y - y ^ 3 / 6) ^ 2 ≤ Real.sin y ^ 2 := pow_le_pow_left₀ hp hc 2
+  have hpoly : y ^ 2 ≤ (y - y ^ 3 / 6) ^ 2 * (1 + y ^ 2) := by
+    have hs0 : 0 ≤ y ^ 2 := sq_nonneg y
+    have hs1 : y ^ 2 ≤ 3 := by nlinarith
+    have hq : 0 ≤ 2 / 3 - 11 / 36 * y ^ 2 + y ^ 4 / 36 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hs1) (show (0 : ℝ) ≤ 8 - y ^ 2 by linarith)]
+    have : 0 ≤ y ^ 2 * (y ^ 2 * (2 / 3 - 11 / 36 * y ^ 2 + y ^ 4 / 36)) :=
+      mul_nonneg hs0 (mul_nonneg hs0 hq)
+    nlinarith
+  nlinarith [mul_le_mul_of_nonneg_right hsq (show (0 : ℝ) ≤ 1 + y ^ 2 by positivity)]
+
+/-- Sharper far-tail bound (`≤ 48 / 10^7`, `M ≥ 20`) using `1/sin² y ≤ 1/y² + 1` instead of Jordan. -/
+theorem sinePhaseAmplitude_far_tail48 (M : ℕ) (hM : 20 ≤ M) (β : ℝ) :
+    (∑ a ∈ range (2 ^ M),
+      if 512 < phiR (2 ^ M) ((2 ^ M : ℕ) * β) a ∧ 512 < phiL (2 ^ M) ((2 ^ M : ℕ) * β) a
+      then Complex.normSq (sinePhaseAmplitude M β a) else 0) ≤ 48 / 10000000 := by
+  set N := 2 ^ M
+  set B := 2 ^ (M - 10)
+  have hM10 : 10 ≤ M := by omega
+  have hNpos : 0 < N := pow_pos (by decide) M
+  have hBpos : 0 < B := pow_pos (by decide) _
+  have hNR : (0 : ℝ) < N := by exact_mod_cast hNpos
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hBpos
+  have hNB : N = 1024 * B := by
+    have : 2 ^ M = 2 ^ 10 * 2 ^ (M - 10) := by rw [← pow_add, Nat.add_sub_cancel' hM10]
+    simpa [N, B] using this
+  have hNBR : (N : ℝ) = 1024 * (B : ℝ) := by exact_mod_cast hNB
+  have hreidx :
+      (∑ a ∈ range N,
+        if 512 < phiR N ((N : ℝ) * β) a ∧ 512 < phiL N ((N : ℝ) * β) a
+        then Complex.normSq (sinePhaseAmplitude M β a) else 0) =
+      ∑ r ∈ range 1024, ∑ q ∈ range B,
+        if 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧ 512 < phiL N ((N : ℝ) * β) (q * 1024 + r)
+        then Complex.normSq (sinePhaseAmplitude M β (q * 1024 + r)) else 0 := by
+    rw [Finset.sum_comm, hNB, Nat.mul_comm 1024 B, range_mul_sum B 1024]
+  rw [hreidx]
+  have hper_r (r : ℕ) (hr : r ∈ range 1024) :
+      (∑ q ∈ range B,
+        if 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧ 512 < phiL N ((N : ℝ) * β) (q * 1024 + r)
+        then Complex.normSq (sinePhaseAmplitude M β (q * 1024 + r)) else 0) ≤
+      (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) *
+        Complex.normSq ((eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024) - 1) *
+          sineW (eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024))) := by
+    set zr := eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024)
+    set num := Complex.normSq ((zr - 1) * sineW zr)
+    have hnum0 : 0 ≤ num := Complex.normSq_nonneg _
+    let Rq := (range B).filter (fun q =>
+      512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧ phiR N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2)
+    let Lq := (range B).filter (fun q =>
+      512 < phiL N ((N : ℝ) * β) (q * 1024 + r) ∧ phiL N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2)
+    have hpt (q : ℕ) (hq : q ∈ range B) (hfar : 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧
+        512 < phiL N ((N : ℝ) * β) (q * 1024 + r)) :
+        Complex.normSq (sinePhaseAmplitude M β (q * 1024 + r)) ≤
+          num / (4 * Real.pi ^ 2 * 1024 ^ 2) *
+            ((if 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧
+                 phiR N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2
+              then 1 / (phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 else 0) +
+             (if 512 < phiL N ((N : ℝ) * β) (q * 1024 + r) ∧
+                 phiL N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2
+              then 1 / (phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 else 0)) +
+          num / (4 * (N : ℝ) ^ 2) := by
+      set a := q * 1024 + r
+      set ω := eigenvalue (β - (a : ℝ) / N)
+      have hωB : ω ^ B = zr := by
+        unfold ω zr
+        rw [eigenvalue_pow_eq_eigenvalue_mul]
+        have harg : (B : ℝ) * (β - (a : ℝ) / N) = ((B : ℝ) * β - (r : ℝ) / 1024) - (q : ℤ) := by
+          dsimp only [a]; rw [hNBR]; push_cast; field_simp [hBR.ne']; ring
+        rw [harg, eigenvalue_sub_int]
+      have hne_c : (a : ℝ) ≠ (N : ℝ) * β := by
+        intro heq
+        have h0 : phiR N ((N : ℝ) * β) a = 0 := by simp [phiR, heq]
+        linarith [hfar.1]
+      have hsum_phi := phiR_add_phiL N ((N : ℝ) * β) a hne_c
+      have hbd (d : ℝ) (hd : 512 < d) (hd2 : d ≤ (N : ℝ) / 2)
+          (habs : |Real.sin (Real.pi * (β - (a : ℝ) / N))| = Real.sin (Real.pi * (d / N))) :
+          Complex.normSq (sinePhaseAmplitude M β a) ≤
+            num / (4 * Real.pi ^ 2 * 1024 ^ 2) * (1 / (d / 1024) ^ 2) + num / (4 * (N : ℝ) ^ 2) := by
+        have hsin_ge : 2 * (d / N) ≤ Real.sin (Real.pi * (d / N)) :=
+          sin_jordan (d / N) (by positivity) ((div_le_iff₀ hNR).mpr (by linarith))
+        have hsin_pos : 0 < |Real.sin (Real.pi * (β - (a : ℝ) / N))| := by
+          rw [habs]; linarith [show (0 : ℝ) < 2 * (d / N) by positivity]
+        have hω1 : ω ≠ 1 := by
+          intro h1
+          have h0 := normSq_eigenvalue_sub_one (β - (a : ℝ) / N)
+          change Complex.normSq (ω - 1) = _ at h0
+          rw [h1, sub_self, Complex.normSq_zero] at h0
+          have hsp : 0 < 4 * Real.sin (Real.pi * (β - (a : ℝ) / N)) ^ 2 := by
+            have := sq_pos_of_pos hsin_pos; rw [sq_abs] at this; linarith
+          linarith
+        have hfac := sinePhaseAmplitude_factor M hM10 β a
+        change sinePhaseAmplitude M β a = ((N : ℂ)⁻¹) * sineW (ω ^ B) * geomB B ω at hfac
+        rw [hfac, hωB, geomB, geom_sum_eq hω1, hωB]
+        have heq : (N : ℂ)⁻¹ * sineW zr * ((zr - 1) / (ω - 1)) =
+            (N : ℂ)⁻¹ * ((zr - 1) * sineW zr) / (ω - 1) := by ring
+        rw [heq, Complex.normSq_div, Complex.normSq_mul, Complex.normSq_inv, Complex.normSq_natCast,
+          normSq_eigenvalue_sub_one]
+        rw [show Real.sin (Real.pi * (β - (a : ℝ) / N)) ^ 2 = Real.sin (Real.pi * (d / N)) ^ 2 by
+          rw [← sq_abs, habs]]
+        have hy0 : 0 < Real.pi * (d / N) := by positivity
+        have hdN : d / N ≤ 1 / 2 := (div_le_iff₀ hNR).mpr (by linarith)
+        have hdN0 : 0 ≤ d / N := by positivity
+        have hy1 : Real.pi * (d / N) ≤ 17 / 10 := by
+          have := Real.pi_lt_d2; nlinarith
+        have hsy := sin_sq_inv_bound (Real.pi * (d / N)) hy0.le hy1
+        have hsinpos : 0 < Real.sin (Real.pi * (d / N)) := by
+          rw [habs] at hsin_pos; exact hsin_pos
+        have key : 1 / Real.sin (Real.pi * (d / N)) ^ 2 ≤ 1 / (Real.pi * (d / N)) ^ 2 + 1 := by
+          rw [div_add_one (by positivity), div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
+        have hd0 : d ≠ 0 := by linarith
+        calc ((N : ℝ) * N)⁻¹ * num / (4 * Real.sin (Real.pi * (d / N)) ^ 2)
+            = ((N : ℝ) * N)⁻¹ * num / 4 * (1 / Real.sin (Real.pi * (d / N)) ^ 2) := by
+              field_simp
+          _ ≤ ((N : ℝ) * N)⁻¹ * num / 4 * (1 / (Real.pi * (d / N)) ^ 2 + 1) :=
+              mul_le_mul_of_nonneg_left key (by positivity)
+          _ = _ := by field_simp
+      by_cases hR : phiR N ((N : ℝ) * β) a ≤ (N : ℝ) / 2
+      · have h1 := hbd _ hfar.1 hR (abs_sin_phiR_half N hNpos β a (by linarith [hfar.1]) hR)
+        rw [if_pos ⟨hfar.1, hR⟩]
+        have h2 : 0 ≤ (if 512 < phiL N ((N : ℝ) * β) a ∧ phiL N ((N : ℝ) * β) a ≤ (N : ℝ) / 2
+            then 1 / (phiL N ((N : ℝ) * β) a / 1024) ^ 2 else 0) := by split_ifs <;> positivity
+        have hmul : 0 ≤ num / (4 * Real.pi ^ 2 * 1024 ^ 2) := by positivity
+        nlinarith [mul_nonneg hmul h2]
+      · have hL : phiL N ((N : ℝ) * β) a ≤ (N : ℝ) / 2 := by linarith
+        have h1 := hbd _ hfar.2 hL (abs_sin_phiL_half N hNpos β a (by linarith [hfar.2]) hL)
+        rw [if_neg (fun h => hR h.2), if_pos ⟨hfar.2, hL⟩]
+        have hmul : 0 ≤ num / (4 * Real.pi ^ 2 * 1024 ^ 2) := by positivity
+        nlinarith
+    have hsum1 :
+        (∑ q ∈ range B,
+          if 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧ 512 < phiL N ((N : ℝ) * β) (q * 1024 + r)
+          then Complex.normSq (sinePhaseAmplitude M β (q * 1024 + r)) else 0) ≤
+        num / (4 * Real.pi ^ 2 * 1024 ^ 2) *
+          ((∑ q ∈ Rq, 1 / (phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2) +
+           (∑ q ∈ Lq, 1 / (phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2)) +
+        (B : ℝ) * (num / (4 * (N : ℝ) ^ 2)) := by
+      have hRq : ∑ q ∈ Rq, 1 / (phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 =
+          ∑ q ∈ range B, (if 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧
+                phiR N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2
+             then 1 / (phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 else 0) := by
+        rw [Finset.sum_filter]
+      have hLq : ∑ q ∈ Lq, 1 / (phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 =
+          ∑ q ∈ range B, (if 512 < phiL N ((N : ℝ) * β) (q * 1024 + r) ∧
+                phiL N ((N : ℝ) * β) (q * 1024 + r) ≤ (N : ℝ) / 2
+             then 1 / (phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 else 0) := by
+        rw [Finset.sum_filter]
+      have hBc : (B : ℝ) * (num / (4 * (N : ℝ) ^ 2)) = ∑ q ∈ range B, num / (4 * (N : ℝ) ^ 2) := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      rw [hRq, hLq, ← Finset.sum_add_distrib, Finset.mul_sum, hBc, ← Finset.sum_add_distrib]
+      apply Finset.sum_le_sum
+      intro q hq
+      by_cases hfar : 512 < phiR N ((N : ℝ) * β) (q * 1024 + r) ∧
+          512 < phiL N ((N : ℝ) * β) (q * 1024 + r)
+      · rw [if_pos hfar]
+        exact hpt q hq hfar
+      · rw [if_neg hfar]
+        apply add_nonneg _ (by positivity)
+        apply mul_nonneg (by positivity)
+        apply add_nonneg <;> (split_ifs <;> positivity)
+    have hR5 : ∑ q ∈ Rq, 1 / (phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 ≤ 5 := by
+      apply sum_inv_sq_half_ge Rq (fun q => phiR N ((N : ℝ) * β) (q * 1024 + r) / 1024)
+      · intro q hq; have := (Finset.mem_filter.mp hq).2.1; linarith
+      · intro q1 hq1 q2 hq2 hlt
+        rw [Nat.mul_comm q1 1024, Nat.mul_comm q2 1024] at hlt
+        exact phiR_sep_1024 N B hNB ((N : ℝ) * β) r q1 q2
+          (mem_range.mp (Finset.mem_filter.mp hq1).1) (mem_range.mp (Finset.mem_filter.mp hq2).1) hlt
+    have hL5 : ∑ q ∈ Lq, 1 / (phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024) ^ 2 ≤ 5 := by
+      apply sum_inv_sq_half_ge Lq (fun q => phiL N ((N : ℝ) * β) (q * 1024 + r) / 1024)
+      · intro q hq; have := (Finset.mem_filter.mp hq).2.1; linarith
+      · intro q1 hq1 q2 hq2 hlt
+        rw [Nat.mul_comm q1 1024, Nat.mul_comm q2 1024] at hlt
+        exact phiL_sep_1024 N B hNB ((N : ℝ) * β) r q1 q2
+          (mem_range.mp (Finset.mem_filter.mp hq1).1) (mem_range.mp (Finset.mem_filter.mp hq2).1) hlt
+    calc
+      _ ≤ num / (4 * Real.pi ^ 2 * 1024 ^ 2) * (5 + 5) + (B : ℝ) * (num / (4 * (N : ℝ) ^ 2)) := by
+          linarith [mul_le_mul_of_nonneg_left (add_le_add hR5 hL5) (show 0 ≤ num / (4 * Real.pi ^ 2 * 1024 ^ 2) by positivity)]
+      _ = (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) * num := by ring
+  calc
+    _ ≤ ∑ r ∈ range 1024, (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) *
+          Complex.normSq ((eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024) - 1) *
+            sineW (eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024))) := Finset.sum_le_sum hper_r
+    _ = (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) * ∑ r ∈ range 1024,
+          Complex.normSq ((eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024) - 1) *
+            sineW (eigenvalue ((B : ℝ) * β - (r : ℝ) / 1024))) := by rw [← Finset.mul_sum]
+    _ ≤ (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) * (2 * Real.pi ^ 2) :=
+          mul_le_mul_of_nonneg_left (sineW_diff_parseval M hM10 β) (by positivity)
+    _ ≤ 48 / 10000000 := by
+          have hpi : Real.pi < 3141593 / 1000000 := by
+            have := Real.pi_lt_d6; norm_num at this ⊢; linarith
+          have hpi0 : 0 < Real.pi := Real.pi_pos
+          have hN20 : (2 : ℝ) ^ 20 ≤ (N : ℝ) := by
+            have : 2 ^ 20 ≤ 2 ^ M := Nat.pow_le_pow_right (by decide) hM
+            exact_mod_cast this
+          have hB' : (B : ℝ) = (N : ℝ) / 1024 := by rw [hNBR]; ring
+          have hexp : (10 / (4 * Real.pi ^ 2 * 1024 ^ 2) + (B : ℝ) / (4 * (N : ℝ) ^ 2)) * (2 * Real.pi ^ 2) =
+              5 / 1048576 + Real.pi ^ 2 / (2048 * (N : ℝ)) := by
+            rw [hB']; field_simp; ring
+          rw [hexp]
+          have hsmall : Real.pi ^ 2 / (2048 * (N : ℝ)) ≤ 1 / 100000000 := by
+            rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+          norm_num at hsmall ⊢; linarith
+
 /-! ### Part 3: Closed form & small/medium pointwise bounds -/
 
 theorem sineW_closed_form (z : ℂ) (θ : ℝ) (hz : z = eigenvalue θ)
@@ -3329,7 +3537,7 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
         ((508 / 10000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
            (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) -
-        12 / 1000000 ≤
+        48 / 10000000 ≤
       ∑ a ∈ range (2 ^ M),
         if phiR (2 ^ M) ((2 ^ M : ℕ) * β) a < R1 ∨ phiL (2 ^ M) ((2 ^ M : ℕ) * β) a < R2
         then Complex.normSq (sinePhaseAmplitude M β a) else 0 := by
@@ -3468,7 +3676,7 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
       norm_num
     rw [← hsplit]
     nlinarith
-  have hfar := sinePhaseAmplitude_far_tail M hM11 β
+  have hfar := sinePhaseAmplitude_far_tail48 M (by omega) β
   have hcov (a : ℕ) :
       (if ¬ (phiR N c a < R1 ∨ phiL N c a < R2) then Complex.normSq (sinePhaseAmplitude M β a) else 0) ≤
       (if R1 ≤ phiR N c a ∧ phiR N c a < R1 + K1 then Complex.normSq (sinePhaseAmplitude M β a) else 0) +
@@ -3498,7 +3706,7 @@ theorem sine_circular_mass_two_tight (M : ℕ) (hM : 204 ≤ M) (β : ℝ)
       if ¬ (phiR N c a < R1 ∨ phiL N c a < R2) then Complex.normSq (sinePhaseAmplitude M β a) else 0) ≤
       cs * ((508 / 10000 : ℝ) *
           ((∑ k ∈ range K1, 1 / ((R1 + k) ^ 2 - 1 / 4) ^ 2) +
-           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) + 12 / 1000000 := by
+           (∑ k ∈ range K2, 1 / ((R2 + k) ^ 2 - 1 / 4) ^ 2)) + 14 / 1000000) + 48 / 10000000 := by
     have hsum := Finset.sum_le_sum (fun a (_ : a ∈ range N) => hcov a)
     simp only [Finset.sum_add_distrib] at hsum
     have h1 := hRSs
