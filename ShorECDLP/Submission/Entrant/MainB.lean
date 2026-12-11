@@ -804,6 +804,11 @@ def scrFCorners (rows : Nat → Fin 32768) : WCode 32768 :=
   wPoint streamLayout.doubleSelect streamLayout.point (wBit rows .infinity) (wFields rows .x) (wFields rows .y) ++
   wLiteral scrW2 ++ wLiteral scrNegP
 
+private theorem scrFCorners_reassoc (negE negP sw1 w1 w2 m1 m2 : Program) :
+    negE ++ negP ++ negE ++ sw1 ++ m1 ++ sw1 ++ w1 ++ m2 ++ w2 ++ negP =
+      negE ++ negP ++ negE ++ (sw1 ++ m1 ++ sw1) ++ (w1 ++ m2 ++ w2) ++ negP := by
+  simp only [List.append_assoc]
+
 theorem scrFCorners_inst (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (address : Nat) (C : Point)
     (h : RowReads read (rows address) C) :
     (specialize (scrFCorners rows) address).instantiate read = fourCorners streamLayout C := by
@@ -819,12 +824,13 @@ theorem scrFCorners_inst (read : ConstantBit 32768 → Bool) (rows : Nat → Fin
   have yD := fieldBits_reads h .doubleY _ (field_doubleY C)
   rw [← hxl] at xC xD
   rw [← hyl] at yC yD
+  have hnp : scrNegP = negH streamLayout := rfl
   simp only [scrFCorners, sfxDp, specialize_append, specialize_point, specialize_literal,
     wBit, wFields, Tmpl.instantiate_append, Tmpl.instantiate_lit,
     maskedPointT_inst read _ streamLayout.point _ _ _ C fC xC yC,
     maskedPointT_inst read _ streamLayout.point _ _ _ (C+C) fD xD yD]
-  simp only [fourCorners, fourWrite, negH, scrNegP, scrNegE, scrSw1, scrW1, scrW2, List.append_assoc,
-    List.cons_append, List.nil_append]
+  rw [hnp, fourCorners, fourWrite]
+  exact scrFCorners_reassoc scrNegE (negH streamLayout) scrSw1 scrW1 scrW2 _ _
 
 theorem scrFCorners_inst2 (read : ConstantBit 32768 → Bool) (rows : Nat → Fin 32768) (a : Nat) :
     (specialize (scrFCorners rows) a).instantiate read =
@@ -1620,8 +1626,9 @@ theorem reflection_counts : toffoliCount reflection = 251 ∧ measurementCount r
   have old := layout.reflection_counts control (ECDSAAdd.p + 1) width.2 (by omega)
   have ht := congrArg toffoliCount add_split
   have hm := congrArg measurementCount add_split
-  simp only [toffoliCount_append, measurementCount_append, carryPrefix, toffoliCount,
-    measurementCount] at ht hm
+  have hct : toffoliCount carryPrefix = 4 := rfl
+  have hcm : measurementCount carryPrefix = 0 := rfl
+  simp only [toffoliCount_append, measurementCount_append, hct, hcm] at ht hm
   simp only [length] at old
   simp only [CompactRecoveryNegateLayout.reflection, toffoliCount_append,
     measurementCount_append] at old
@@ -9121,9 +9128,13 @@ theorem fastWindowSignProgram_point (st : State) (P : ECDSAAdd.Secp256k1.Point)
 
 theorem fastWindowSign_counts : ECDSAAdd.toffoliCount fastWindowSignProgram = 252 ∧
     ECDSAAdd.measurementCount fastWindowSignProgram = 256 := by
-  simp [fastWindowSignProgram, finiteSignFlag, finiteSignErase, chainErase,
-    toffoliCount_append, measurementCount_append, toffoliCount, measurementCount,
-    TrimmedSign.reflection_counts.1, TrimmedSign.reflection_counts.2]
+  have h1 : ECDSAAdd.toffoliCount (finiteSignFlag 870 838 streamLayout.core.generic) = 1 := rfl
+  have h2 : ECDSAAdd.measurementCount (finiteSignFlag 870 838 streamLayout.core.generic) = 0 := rfl
+  have h3 : ECDSAAdd.toffoliCount (finiteSignErase 870 838 streamLayout.core.generic) = 0 := rfl
+  have h4 : ECDSAAdd.measurementCount (finiteSignErase 870 838 streamLayout.core.generic) = 1 := rfl
+  simp only [fastWindowSignProgram, toffoliCount_append, measurementCount_append,
+    h1, h2, h3, h4, TrimmedSign.reflection_counts.1, TrimmedSign.reflection_counts.2]
+  exact ⟨trivial, trivial⟩
 
 open Quantum Challenge ShorECDLP.Secp256k1
 open Paper2607_13816 Paper2607_13816.ChallengeMigration

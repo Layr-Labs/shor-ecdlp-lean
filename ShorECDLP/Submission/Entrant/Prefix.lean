@@ -589,8 +589,73 @@ theorem yPair_widths : yPair.Widths 256 := by
     streamLayout_widths.inputY
   exact ⟨by simp [yPair, pairSrc], h.out, h.carry⟩
 
+private theorem streamDialogPool_eq : streamLayout.dialogPool = List.range' 14115 2613 := by
+  have hp : streamLayout.dialogPool = ((List.range' 4115 5699).map streamWire).take 2613 := rfl
+  rw [hp]
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    simp only [List.getElem_take, List.getElem_map, List.getElem_range']
+    simp only [List.length_range'] at h2
+    unfold streamWire
+    split_ifs <;> omega
+
+private theorem streamRecovery_src_eq (r : List Wire) :
+    (streamLayout.recoveryConstant r).src = List.range' 14115 256 := by
+  simp only [ControlledPointLayout.recoveryConstant, streamDialogPool_eq]
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    simp only [List.getElem_take, List.getElem_range']
+
+private theorem streamRecovery_carry_eq (r : List Wire) :
+    (streamLayout.recoveryConstant r).carry = List.range' 14371 256 := by
+  simp only [ControlledPointLayout.recoveryConstant, streamDialogPool_eq]
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    simp only [List.getElem_take, List.getElem_drop, List.getElem_range', Nat.one_mul]
+    exact (Nat.add_assoc 14115 256 i).symm
+
+private theorem streamGeneric_eq : streamLayout.core.generic = 14113 := rfl
+
+private theorem streamRecoveryX_wires_eq :
+    (streamLayout.recoveryConstant streamLayout.point.x).wires =
+      List.range' 14115 256 ++ List.range' 263 256 ++ List.range' 14371 256 ++ [14627, 14628, 14629] := by
+  have hh : (streamLayout.recoveryConstant streamLayout.point.x).high = 14627 :=
+    WEX.poolWire_eq 512 (by norm_num)
+  have hc : (streamLayout.recoveryConstant streamLayout.point.x).cin = 14628 :=
+    WEX.poolWire_eq 513 (by norm_num)
+  have hf : (streamLayout.recoveryConstant streamLayout.point.x).flag = 14629 :=
+    WEX.poolWire_eq 514 (by norm_num)
+  have hx : streamLayout.point.x = List.range' 263 256 := by rw [streamLayout_point]
+  rw [MeasuredCanonicalModLayout.wires, streamRecovery_src_eq, streamRecovery_carry_eq, hh, hc, hf]
+  exact congrArg (fun x => List.range' 14115 256 ++ x ++ List.range' 14371 256 ++ [14627, 14628, 14629]) hx
+
+private theorem yPair_wires_eq :
+    yPair.wires =
+      List.range' 15399 256 ++ List.range' 580 256 ++ List.range' 14371 256 ++ [14627, 14628, 14629] := by
+  have hh : yPair.high = 14627 := WEX.poolWire_eq 512 (by norm_num)
+  have hc : yPair.cin = 14628 := WEX.poolWire_eq 513 (by norm_num)
+  have hf : yPair.flag = 14629 := WEX.poolWire_eq 514 (by norm_num)
+  have hy : yPair.out = List.range' 580 256 := by
+    change streamLayout.point.y = List.range' 580 256
+    rw [streamLayout_point]
+  have hcar : yPair.carry = List.range' 14371 256 := streamRecovery_carry_eq streamLayout.point.y
+  have hsrc : yPair.src = List.range' 15399 256 := rfl
+  rw [MeasuredCanonicalModLayout.wires, hsrc, hy, hcar, hh, hc, hf]
+
 theorem yPair_nodup : (streamLayout.core.generic :: yPair.wires).Nodup := by
-  decide +kernel
+  rw [streamGeneric_eq, yPair_wires_eq, List.nodup_cons]
+  refine ⟨?_, ?_⟩
+  · intro hm
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm
+    exact absurd hm (by decide)
+  · simp only [List.nodup_append, List.mem_append, List.mem_cons, List.not_mem_nil,
+      List.mem_range'_1, or_false]
+    refine ⟨⟨⟨List.nodup_range', List.nodup_range', fun a ha b hb h => by subst h; omega⟩,
+      List.nodup_range', fun a ha b hb h => by subst h; omega⟩,
+      by decide, fun a ha b hb h => by subst h; rcases hb with rfl | rfl | rfl <;> omega⟩
 
 theorem yPair_counts :
     ECDSAAdd.measurementCount (yPair.program SquareReduction.c ECDSAAdd.p) =
@@ -615,16 +680,29 @@ theorem xConst_nodup :
 theorem pair_disjoint_x :
     ∀ q ∈ streamLayout.core.generic :: pairSrc,
       q ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires := by
-  decide +kernel
+  rw [streamGeneric_eq, pairSrc, streamRecoveryX_wires_eq]
+  intro q hq hm
+  simp only [List.mem_cons, List.mem_append, List.not_mem_nil, List.mem_range'_1, or_false] at hq hm
+  rcases hq with rfl | hq
+  · exact absurd hm (by decide)
+  · rcases hm with ((hm | hm) | hm) | rfl | rfl | rfl <;> omega
 
 theorem pair_disjoint_y :
     ∀ q ∈ streamLayout.core.generic :: (streamLayout.recoveryConstant streamLayout.point.x).src,
       q ∉ yPair.wires := by
-  decide +kernel
+  rw [streamGeneric_eq, streamRecovery_src_eq, yPair_wires_eq]
+  intro q hq hm
+  simp only [List.mem_cons, List.mem_append, List.not_mem_nil, List.mem_range'_1, or_false] at hq hm
+  rcases hq with rfl | hq
+  · exact absurd hm (by decide)
+  · rcases hm with ((hm | hm) | hm) | rfl | rfl | rfl <;> omega
 
 theorem pair_src_disjoint :
     ∀ q ∈ (streamLayout.recoveryConstant streamLayout.point.x).src, q ∉ pairSrc := by
-  decide +kernel
+  rw [streamRecovery_src_eq, pairSrc]
+  intro q hq hm
+  simp only [List.mem_range'_1] at hq hm
+  omega
 
 theorem pair_generic_x : streamLayout.core.generic ∉ (streamLayout.recoveryConstant streamLayout.point.x).src :=
   fun h => (List.nodup_cons.mp xConst_nodup).1 (by simp [MeasuredCanonicalModLayout.wires, h])
@@ -1240,31 +1318,68 @@ theorem pairArith_subset : ECDSAAdd.wires pairArith ⊆ pairWireList.toFinset :=
     (MeasuredCanonicalModLayout.program_wires_subset _ _ _)
 
 theorem pairWireList_source : ∀ w ∈ pairWireList, fixedPort w ∨ oldWork w := by
-  decide +kernel
+  rw [pairWireList, streamRecoveryX_wires_eq, yPair_wires_eq]
+  intro w hw
+  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hw
+  unfold fixedPort oldWork
+  dsimp only [Wire] at *
+  omega
 
 theorem pairWireList_window : ∀ w ∈ windowRoot :: windowBits ++ windowPaths, w ∉ pairWireList := by
-  decide +kernel
+  rw [pairWireList, streamRecoveryX_wires_eq, yPair_wires_eq]
+  intro w hw hm
+  simp only [windowRoot, windowBits, windowPaths, List.mem_cons, List.mem_append,
+    List.not_mem_nil, List.mem_range'_1, or_false] at hw hm
+  dsimp only [Wire] at *
+  omega
 
 theorem pairWireList_hot : ∀ i : Fin 128, hot i ∉ pairWireList := by
-  decide +kernel
+  rw [pairWireList, streamRecoveryX_wires_eq, yPair_wires_eq]
+  intro i hm
+  simp only [hot, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm
+  dsimp only [Wire] at *
+  omega
 
 theorem pairTargets_window :
     ∀ w ∈ windowRoot :: lookupRoot windowRoot (some streamLayout.core.generic) :: windowBits ++ windowPaths,
       w ∉ pairTargets := by
-  decide +kernel
+  rw [pairTargets]
+  intro w hw hm
+  simp only [windowRoot, windowBits, windowPaths, lookupRoot, Option.getD_some, streamGeneric_eq,
+    List.mem_cons, List.mem_append, List.not_mem_nil, List.mem_range'_1, or_false] at hw hm
+  dsimp only [Wire] at *
+  omega
 
 theorem pairRoot_nodup : (lookupRoot windowRoot (some streamLayout.core.generic) :: windowBits ++ windowPaths).Nodup := by
-  decide +kernel
+  simp only [lookupRoot, Option.getD_some, streamGeneric_eq, windowBits, windowPaths,
+    List.cons_append, List.nodup_cons, List.nodup_append, List.mem_append, List.mem_range'_1]
+  exact ⟨by omega, List.nodup_range', List.nodup_range', fun a ha b hb h => by subst h; omega⟩
 
 theorem pairTargets_nodup : pairTargets.Nodup := by
-  decide +kernel
+  rw [pairTargets, List.nodup_append]
+  refine ⟨List.nodup_range', List.nodup_range', fun a ha b hb h => ?_⟩
+  subst h
+  simp only [List.mem_range'_1] at ha hb
+  omega
 
 theorem pairTargets_source : (∀ w ∈ pairTargets, fixedPort w ∨ oldWork w) ∧
     (fixedPort streamLayout.core.generic ∨ oldWork streamLayout.core.generic) := by
-  constructor <;> decide +kernel
+  refine ⟨?_, ?_⟩
+  · rw [pairTargets]
+    intro w hw
+    simp only [List.mem_append, List.mem_range'_1] at hw
+    unfold fixedPort oldWork
+    omega
+  · rw [streamGeneric_eq]
+    unfold fixedPort oldWork
+    omega
 
 theorem pairTargets_hot : ∀ i : Fin 128, hot i ∉ pairTargets := by
-  decide +kernel
+  rw [pairTargets]
+  intro i hm
+  simp only [hot, List.mem_append, List.mem_range'_1] at hm
+  dsimp only [Wire] at *
+  omega
 
 theorem pairArith_physical : GatePhysical pairArith := by
   intro i hi
@@ -6016,7 +6131,15 @@ theorem core2_checkedC_true {n} (read : ConstantBit n → Bool) (address : Nat) 
   rw [show cx-d=genericX X Y cx cy by dsimp [d];ring] at r
   rw [show a*d-cy=genericY X Y cx cy from hv.2.2] at r
   have h := ((((h12.seq h3).seq h4).seq h5).seq h6).seq r
-  simpa only [core2,pairAdd,constAdd,List.append_assoc,List.cons_append,List.nil_append] using h
+  have hcode :
+      ((((([Block.masked (pairSite (wFields rows .negX) (wFields rows .negY))] ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.arithS streamLayout false))]) ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.SquareOB5.program streamLayout))]) ++
+        [Block.masked (constSite streamLayout streamLayout.point.x (wFields rows .tripleX))]) ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.arithS streamLayout true))]) ++
+        recovery2 rows) = core2 rows := by
+    simp only [core2, pairAdd, constAdd, List.append_assoc, List.cons_append, List.nil_append]
+  rwa [hcode] at h
 
 theorem core2_checkedC_false {n} (read : ConstantBit n → Bool) (address : Nat) (P : List Wire) (hP : InPool P)
     (rows : Nat → Fin n) {cx cy : ECDSAAdd.Fp} (hc : curve.toAffine.Nonsingular cx cy)
@@ -6043,7 +6166,15 @@ theorem core2_checkedC_false {n} (read : ConstantBit n → Bool) (address : Nat)
   simp only [Bool.false_eq_true,if_false,if_true,add_zero,sub_zero] at h12 h3 h4 h5 h6 r
   rw [div_mul_cancel₀ Y hX0] at h6
   have h := ((((h12.seq h3).seq h4).seq h5).seq h6).seq r
-  simpa only [core2,pairAdd,constAdd,List.append_assoc,List.cons_append,List.nil_append] using h
+  have hcode :
+      ((((([Block.masked (pairSite (wFields rows .negX) (wFields rows .negY))] ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.arithS streamLayout false))]) ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.SquareOB5.program streamLayout))]) ++
+        [Block.masked (constSite streamLayout streamLayout.point.x (wFields rows .tripleX))]) ++
+        [Block.plain (wLiteral (ECDSAAdd.Frontier.arithS streamLayout true))]) ++
+        recovery2 rows) = core2 rows := by
+    simp only [core2, pairAdd, constAdd, List.append_assoc, List.cons_append, List.nil_append]
+  rwa [hcode] at h
 
 theorem checkedC_clean {n} {read : ConstantBit n → Bool} {address : Nat} {P : List Wire} (hP : InPool P)
     {code : Code n} {A : BasisState → Prop} {X Y : ECDSAAdd.Fp} {G : Bool} {base : BasisState}
@@ -6707,6 +6838,50 @@ theorem progAvoid_sound (P : List Wire) (p : ECDSAAdd.Program) (h : progAvoid P 
       exact this hw
     · exact ih h.2 hm
 
+theorem corr_mem_rev (cs : List ECDSAAdd.Correction) (w : Wire) (h : w ∈ corrList cs) :
+    w ∈ ECDSAAdd.correctionWires cs := by
+  induction cs with
+  | nil => simp [corrList] at h
+  | cons c cs ih =>
+    cases c with
+    | Z t =>
+      simp only [corrList, List.mem_cons] at h
+      simp only [ECDSAAdd.correctionWires, Finset.mem_union, Finset.mem_singleton]
+      rcases h with rfl | h
+      · exact Or.inl rfl
+      · exact Or.inr (ih h)
+    | CZ a b =>
+      simp only [corrList, List.mem_cons] at h
+      simp only [ECDSAAdd.correctionWires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+      rcases h with rfl | rfl | h
+      · exact Or.inl (Or.inl rfl)
+      · exact Or.inl (Or.inr rfl)
+      · exact Or.inr (ih h)
+
+theorem instr_mem_rev (i : ECDSAAdd.Instr) (w : Wire) (h : w ∈ instrList i) : w ∈ i.wires := by
+  cases i with
+  | X t => simpa [ECDSAAdd.Instr.wires, instrList] using h
+  | CX c t => simpa [ECDSAAdd.Instr.wires, instrList] using h
+  | CCX a b t => simpa [ECDSAAdd.Instr.wires, instrList] using h
+  | measureX t c₀ c₁ =>
+    simp only [instrList, List.mem_cons, List.mem_append] at h
+    simp only [ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton]
+    rcases h with rfl | h | h
+    · exact Or.inl (Or.inl rfl)
+    · exact Or.inl (Or.inr (corr_mem_rev _ _ h))
+    · exact Or.inr (corr_mem_rev _ _ h)
+
+theorem progAvoid_of_not_mem (P : List Wire) (p : ECDSAAdd.Program)
+    (h : ∀ w ∈ P, w ∉ ECDSAAdd.wires p) : progAvoid P p = true := by
+  induction p with
+  | nil => rfl
+  | cons i p ih =>
+    simp only [progAvoid, List.all_cons, Bool.and_eq_true]
+    refine ⟨List.all_eq_true.mpr fun w hw => ?_, ih fun w hw hm => h w hw (by simp [ECDSAAdd.wires, hm])⟩
+    rw [Bool.not_eq_true', Bool.eq_false_iff]
+    intro hP
+    exact h w (List.contains_iff_mem.mp hP) (by simp [ECDSAAdd.wires, instr_mem_rev i w hw])
+
 theorem pathBank_head : ∀ w ∈ pathBank, w ∉ ECDSAAdd.wires scrHeadProgram :=
   progAvoid_sound pathBank scrHeadProgram (by unfold pathBank scrHeadProgram; decide +kernel)
 
@@ -6806,10 +6981,311 @@ theorem sfxCC_avoids : Avoids WEX.sfxCC := by
   simp only [WEX.sfxCC, WEX.scrDWires, pbShortWires_eq, pbExtraWires_eq]
   exact avoids_of_all _ (by unfold pathBank; decide +kernel)
 
-theorem scrDMiddle_avoids : Avoids WEX.scrDMiddle := by
-  simp only [WEX.scrDMiddle, pbPairWires_eq, pbShortWires_eq]
-  repeat' (with_reducible apply avoids_append)
-  all_goals exact avoids_of_all _ (by unfold pathBank; decide +kernel)
+private def scrSafeWire (w : Wire) : Prop :=
+  w < 14832 ∨ (14883 ≤ w ∧ w ≤ 15141) ∨ 19814 ≤ w
+
+private theorem sl_infSel : streamLayout.infinitySelect = 19816 := rfl
+private theorem sl_dblSel : streamLayout.doubleSelect = 19815 := rfl
+private theorem sl_genSel : streamLayout.genericSelect = 19814 := rfl
+private theorem sl_eqX : streamLayout.core.equalX = 14111 := rfl
+private theorem sl_eqNegY : streamLayout.core.equalNegY = 14112 := rfl
+private theorem sl_dbl : streamLayout.core.double = 14114 := rfl
+private theorem sl_fin : streamLayout.point.finite = 838 := rfl
+private theorem sl_yLow : yLow streamLayout = 580 := rfl
+
+private theorem zeroPorts_mem_p (xs ws : List Wire) (b : ZeroBit) (h : b ∈ zeroPorts xs ws) :
+    b.input ∈ xs ∧ b.work ∈ ws := by
+  induction xs generalizing ws with
+  | nil => simp [zeroPorts] at h
+  | cons x xs ih =>
+    cases ws with
+    | nil => simp [zeroPorts] at h
+    | cons w ws =>
+      simp only [zeroPorts, List.mem_cons] at h
+      rcases h with rfl | h
+      · exact ⟨List.mem_cons_self, List.mem_cons_self⟩
+      · obtain ⟨h1, h2⟩ := ih ws h
+        exact ⟨List.mem_cons_of_mem _ h1, List.mem_cons_of_mem _ h2⟩
+
+private theorem dialogPool_take_safe (k : Nat) (hk : k ≤ 717) (w : Wire)
+    (hw : w ∈ streamLayout.dialogPool.take k) : scrSafeWire w := by
+  have hp : streamLayout.dialogPool = ((List.range' 4115 5699).map streamWire).take 2613 := rfl
+  rw [hp, List.take_take, List.mem_iff_getElem] at hw
+  obtain ⟨i, hi, rfl⟩ := hw
+  simp only [List.length_take, List.length_map, List.length_range'] at hi
+  simp only [List.getElem_take, List.getElem_map, List.getElem_range']
+  unfold scrSafeWire streamWire
+  dsimp only [Wire] at *
+  split_ifs <;> omega
+
+private theorem wZeroWith_safe (tail : Wire → WCode 32768)
+    (ht : ∀ u, scrSafeWire u →
+      (∀ p, WInstr.literal p ∈ tail u → ∀ w ∈ ECDSAAdd.wires p, scrSafeWire w) ∧
+      (∀ c ps, WInstr.lookup c ps ∈ tail u → False))
+    (c : Wire) (hc : scrSafeWire c) (bs : List ZeroBit)
+    (hbs : ∀ b ∈ bs, scrSafeWire b.input ∧ scrSafeWire b.work) :
+    (∀ p, WInstr.literal p ∈ wZeroWith tail c bs → ∀ w ∈ ECDSAAdd.wires p, scrSafeWire w) ∧
+    (∀ c' ps, WInstr.lookup c' ps ∈ wZeroWith tail c bs → False) := by
+  induction bs generalizing c with
+  | nil => exact ht c hc
+  | cons b bs ih =>
+    obtain ⟨hbi, hbw⟩ := hbs b List.mem_cons_self
+    have hbs' : ∀ b' ∈ bs, scrSafeWire b'.input ∧ scrSafeWire b'.work :=
+      fun b' hb' => hbs b' (List.mem_cons_of_mem _ hb')
+    have ih' := ih b.work hbw hbs'
+    rw [wZeroWith]
+    refine ⟨fun p hp w hw => ?_, fun c' ps hp => ?_⟩
+    · simp only [List.mem_append, wLiteral, List.mem_singleton, WInstr.literal.injEq] at hp
+      rcases hp with (rfl | hp) | rfl
+      · simp only [chainAnd, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
+          Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hw
+        rcases hw with rfl | (rfl | rfl | rfl) | rfl <;> assumption
+      · exact ih'.1 p hp w hw
+      · simp only [chainErase, ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires,
+          Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hw
+        rcases hw with rfl | (rfl | rfl | rfl) | rfl <;> assumption
+    · simp only [List.mem_append, wLiteral, List.mem_singleton, reduceCtorEq, false_or, or_false] at hp
+      exact ih'.2 c' ps hp
+
+private theorem scrPairWires_safe (w : Wire) (hw : w ∈ WEX.scrPairWires) : scrSafeWire w := by
+  rw [pbPairWires_eq] at hw
+  simp only [List.mem_cons, List.mem_append, List.not_mem_nil, List.mem_range'_1, or_false] at hw
+  unfold scrSafeWire; dsimp only [Wire] at *; omega
+
+private theorem scrShortWires_safe (w : Wire) (hw : w ∈ WEX.scrShortWires) : scrSafeWire w := by
+  rw [pbShortWires_eq] at hw
+  simp only [List.mem_cons, List.mem_append, List.not_mem_nil, List.mem_range'_1, or_false] at hw
+  unfold scrSafeWire; dsimp only [Wire] at *; omega
+
+private theorem scrPointX_safe (w : Wire) (hw : w ∈ streamLayout.point.x) : scrSafeWire w := by
+  rw [streamLayout_point] at hw
+  simp only [List.mem_range'_1] at hw
+  unfold scrSafeWire; dsimp only [Wire] at *; omega
+
+private theorem scrPointY_safe (w : Wire) (hw : w ∈ streamLayout.point.y) : scrSafeWire w := by
+  rw [streamLayout_point] at hw
+  simp only [List.mem_range'_1] at hw
+  unfold scrSafeWire; dsimp only [Wire] at *; omega
+
+private theorem scrPairTargets_safe (w : Wire) (hw : w ∈ WEX.scrPairTargets) : scrSafeWire w := by
+  simp only [WEX.scrPairTargets, List.mem_cons, List.mem_append, List.not_mem_nil, or_false,
+    sl_fin, sl_yLow] at hw
+  rcases hw with (h | hw) | h
+  · rw [h]; exact Or.inl (by decide)
+  · exact scrPointX_safe w hw
+  · rw [h]; exact Or.inl (by decide)
+
+private theorem scrShortTargets_safe (w : Wire) (hw : w ∈ WEX.scrShortTargets) : scrSafeWire w := by
+  simp only [WEX.scrShortTargets, List.mem_cons, List.mem_append, sl_fin] at hw
+  rcases hw with (h | hw) | hw
+  · rw [h]; exact Or.inl (by decide)
+  · exact scrPointX_safe w hw
+  · exact scrPointY_safe w (List.mem_of_mem_take hw)
+
+private theorem pairPorts_safe (b : ZeroBit) (hb : b ∈ pairPorts streamLayout) :
+    scrSafeWire b.input ∧ scrSafeWire b.work := by
+  obtain ⟨h1, h2⟩ := zeroPorts_mem_p _ _ b hb
+  refine ⟨?_, dialogPool_take_safe 257 (by omega) _ h2⟩
+  simp only [ECDSAAdd.Entrant.pairSrc, List.mem_cons, sl_fin] at h1
+  rcases h1 with h1 | h1
+  · rw [h1]; exact Or.inl (by decide)
+  · exact scrPointX_safe _ h1
+
+private theorem shortPorts_bits_safe (b : ZeroBit)
+    (hb : b ∈ zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)) :
+    scrSafeWire b.input ∧ scrSafeWire b.work := by
+  obtain ⟨h1, h2⟩ := zeroPorts_mem_p _ _ b hb
+  refine ⟨?_, dialogPool_take_safe 258 (by omega) _ h2⟩
+  simp only [shortSrc, List.mem_cons, List.mem_append, sl_fin] at h1
+  rcases h1 with (h1 | h1) | h1
+  · rw [h1]; exact Or.inl (by decide)
+  · exact scrPointX_safe _ h1
+  · exact scrPointY_safe _ (List.mem_of_mem_take h1)
+
+private theorem zeroControlled_safe (c t : Wire) (bs : List ZeroBit)
+    (hc : scrSafeWire c) (ht : scrSafeWire t)
+    (hbs : ∀ b ∈ bs, scrSafeWire b.input ∧ scrSafeWire b.work)
+    (w : Wire) (hw : w ∈ ECDSAAdd.wires (zeroControlled c t bs)) :
+    scrSafeWire w := by
+  rw [zeroControlled_wires] at hw
+  simp only [List.mem_toFinset, List.mem_cons, List.mem_flatMap] at hw
+  rcases hw with rfl | rfl | ⟨b, hb, hbw⟩
+  · exact hc
+  · exact ht
+  · obtain ⟨h1, h2⟩ := hbs b hb
+    simp only [ZeroBit.wires, List.mem_cons, List.not_mem_nil, or_false] at hbw
+    rcases hbw with rfl | rfl
+    · exact h1
+    · exact h2
+
+private theorem scrP2_def :
+    WEX.scrP2 = zeroControlled streamLayout.core.double streamLayout.doubleSelect
+      (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)) := rfl
+
+private theorem scrInP2_def :
+    WEX.scrInP2 = zeroControlled streamLayout.core.equalX streamLayout.core.equalNegY
+      (zeroPorts (shortSrc streamLayout) (streamLayout.dialogPool.take 258)) := rfl
+
+private theorem scrInArith_def : WEX.scrInArith = WEX.litConcat WEX.scrInMid := rfl
+
+private theorem litConcat_wires_mem {n : Nat} (code : WCode n) (w : Wire)
+    (hw : w ∈ ECDSAAdd.wires (WEX.litConcat code)) :
+    ∃ p, WInstr.literal p ∈ code ∧ w ∈ ECDSAAdd.wires p := by
+  induction code with
+  | nil => simp [WEX.litConcat, ECDSAAdd.wires] at hw
+  | cons i code ih =>
+    cases i with
+    | literal p =>
+      simp only [WEX.litConcat, ECDSAAdd.wires_append, Finset.mem_union] at hw
+      rcases hw with hw | hw
+      · exact ⟨p, List.mem_cons_self, hw⟩
+      · obtain ⟨q, hq, hqw⟩ := ih hw
+        exact ⟨q, List.mem_cons_of_mem _ hq, hqw⟩
+    | lookup c ps =>
+      obtain ⟨q, hq, hqw⟩ := ih hw
+      exact ⟨q, List.mem_cons_of_mem _ hq, hqw⟩
+
+private theorem scrDMiddle_def : WEX.scrDMiddle =
+    wLiteral (cxList WEX.scrPairWires WEX.scrPairTargets) ++
+    wZeroWith (wPairTailBare (yLow streamLayout) streamLayout.infinitySelect streamLayout.core.equalNegY)
+      streamLayout.control (pairPorts streamLayout) ++
+    wLiteral (cxList WEX.scrPairWires WEX.scrPairTargets ++ [.X (yLow streamLayout)]) ++
+    wLiteral (cxList WEX.scrShortWires WEX.scrShortTargets) ++
+    wLiteral WEX.scrP2 ++
+    wLiteral (cxList WEX.scrShortWires WEX.scrShortTargets) := rfl
+
+private theorem scrInMid_def : WEX.scrInMid =
+    wLiteral (cxList WEX.scrPairWires WEX.scrPairTargets) ++
+    wZeroWith (wPairTailBare (yLow streamLayout) streamLayout.doubleSelect streamLayout.genericSelect)
+      streamLayout.control (pairPorts streamLayout) ++
+    wLiteral (cxList WEX.scrPairWires WEX.scrPairTargets ++ [.X (yLow streamLayout)]) ++
+    wLiteral (cxList WEX.scrShortWires WEX.scrShortTargets) ++
+    wLiteral WEX.scrInP2 ++
+    wLiteral (cxList WEX.scrShortWires WEX.scrShortTargets) := rfl
+
+section
+attribute [local irreducible] WEX.scrInArith WEX.scrP2 WEX.scrInP2 WEX.scrDMiddle WEX.scrInMid
+  zeroControlled wZeroWith WEX.litConcat
+
+private theorem scrDMiddle_safe :
+    (∀ p, WInstr.literal p ∈ WEX.scrDMiddle → ∀ w ∈ ECDSAAdd.wires p, scrSafeWire w) ∧
+    (∀ c ps, WInstr.lookup c ps ∈ WEX.scrDMiddle → False) := by
+  have hZW := wZeroWith_safe (wPairTailBare (yLow streamLayout) streamLayout.infinitySelect streamLayout.core.equalNegY)
+    (fun u hu => ⟨fun p hp w hw => by
+      simp only [wPairTailBare, wLiteral, List.mem_singleton, WInstr.literal.injEq] at hp
+      subst hp
+      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
+        Finset.mem_singleton, Finset.notMem_empty, or_false, sl_yLow, sl_infSel, sl_eqNegY] at hw
+      rcases hw with (rfl | rfl | rfl) | rfl | (rfl | rfl | rfl)
+      · exact hu
+      · exact Or.inl (by decide)
+      · exact Or.inr (Or.inr (by decide))
+      · exact Or.inl (by decide)
+      · exact hu
+      · exact Or.inl (by decide)
+      · exact Or.inl (by decide),
+      fun c ps hp => by simp [wPairTailBare, wLiteral] at hp⟩)
+    streamLayout.control (by rw [streamLayout_control]; exact Or.inl (by decide))
+    (pairPorts streamLayout) pairPorts_safe
+  have hP2 : ∀ w ∈ ECDSAAdd.wires WEX.scrP2, scrSafeWire w := by
+    intro w hw
+    rw [scrP2_def] at hw
+    exact zeroControlled_safe streamLayout.core.double streamLayout.doubleSelect _
+      (by rw [sl_dbl]; exact Or.inl (by decide))
+      (by rw [sl_dblSel]; exact Or.inr (Or.inr (by decide)))
+      shortPorts_bits_safe w hw
+  refine ⟨fun p hp w hw => ?_, fun c ps hp => ?_⟩
+  · rw [scrDMiddle_def] at hp
+    simp only [List.mem_append, wLiteral, List.mem_singleton, WInstr.literal.injEq] at hp
+    rcases hp with ((((rfl | hp) | rfl) | rfl) | rfl) | rfl
+    · rcases cxList_wires _ _ _ hw with h | h
+      · exact scrPairWires_safe w h
+      · exact scrPairTargets_safe w h
+    · exact hZW.1 p hp w hw
+    · rw [ECDSAAdd.wires_append, Finset.mem_union] at hw
+      rcases hw with hw | hw
+      · rcases cxList_wires _ _ _ hw with h | h
+        · exact scrPairWires_safe w h
+        · exact scrPairTargets_safe w h
+      · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.union_empty,
+          Finset.mem_singleton, sl_yLow] at hw
+        rw [hw]; exact Or.inl (by decide)
+    · rcases cxList_wires _ _ _ hw with h | h
+      · exact scrShortWires_safe w h
+      · exact scrShortTargets_safe w h
+    · exact hP2 w hw
+    · rcases cxList_wires _ _ _ hw with h | h
+      · exact scrShortWires_safe w h
+      · exact scrShortTargets_safe w h
+  · rw [scrDMiddle_def] at hp
+    simp only [List.mem_append, wLiteral, List.mem_singleton, reduceCtorEq, false_or, or_false] at hp
+    exact hZW.2 c ps hp
+
+private theorem scrInMid_safe :
+    ∀ p, WInstr.literal p ∈ WEX.scrInMid → ∀ w ∈ ECDSAAdd.wires p, scrSafeWire w := by
+  have hZW := wZeroWith_safe (wPairTailBare (yLow streamLayout) streamLayout.doubleSelect streamLayout.genericSelect)
+    (fun u hu => ⟨fun p hp w hw => by
+      simp only [wPairTailBare, wLiteral, List.mem_singleton, WInstr.literal.injEq] at hp
+      subst hp
+      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
+        Finset.mem_singleton, Finset.notMem_empty, or_false, sl_yLow, sl_dblSel, sl_genSel] at hw
+      rcases hw with (rfl | rfl | rfl) | rfl | (rfl | rfl | rfl)
+      · exact hu
+      · exact Or.inl (by decide)
+      · exact Or.inr (Or.inr (by decide))
+      · exact Or.inl (by decide)
+      · exact hu
+      · exact Or.inl (by decide)
+      · exact Or.inr (Or.inr (by decide)),
+      fun c ps hp => by simp [wPairTailBare, wLiteral] at hp⟩)
+    streamLayout.control (by rw [streamLayout_control]; exact Or.inl (by decide))
+    (pairPorts streamLayout) pairPorts_safe
+  have hP2 : ∀ w ∈ ECDSAAdd.wires WEX.scrInP2, scrSafeWire w := by
+    intro w hw
+    rw [scrInP2_def] at hw
+    exact zeroControlled_safe streamLayout.core.equalX streamLayout.core.equalNegY _
+      (by rw [sl_eqX]; exact Or.inl (by decide))
+      (by rw [sl_eqNegY]; exact Or.inl (by decide))
+      shortPorts_bits_safe w hw
+  intro p hp w hpw
+  rw [scrInMid_def] at hp
+  simp only [List.mem_append, wLiteral, List.mem_singleton, WInstr.literal.injEq] at hp
+  rcases hp with ((((rfl | hp) | rfl) | rfl) | rfl) | rfl
+  · rcases cxList_wires _ _ _ hpw with h | h
+    · exact scrPairWires_safe w h
+    · exact scrPairTargets_safe w h
+  · exact hZW.1 p hp w hpw
+  · rw [ECDSAAdd.wires_append, Finset.mem_union] at hpw
+    rcases hpw with hpw | hpw
+    · rcases cxList_wires _ _ _ hpw with h | h
+      · exact scrPairWires_safe w h
+      · exact scrPairTargets_safe w h
+    · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.union_empty,
+        Finset.mem_singleton, sl_yLow] at hpw
+      rw [hpw]; exact Or.inl (by decide)
+  · rcases cxList_wires _ _ _ hpw with h | h
+    · exact scrShortWires_safe w h
+    · exact scrShortTargets_safe w h
+  · exact hP2 w hpw
+  · rcases cxList_wires _ _ _ hpw with h | h
+    · exact scrShortWires_safe w h
+    · exact scrShortTargets_safe w h
+
+private theorem scrInArith_safe : ∀ w ∈ ECDSAAdd.wires WEX.scrInArith, scrSafeWire w := by
+  intro w hw
+  rw [scrInArith_def] at hw
+  obtain ⟨p, hp, hpw⟩ := litConcat_wires_mem WEX.scrInMid w hw
+  exact scrInMid_safe p hp w hpw
+
+end
+
+private theorem pathBank_not_safe (w : Wire) (hw : w ∈ pathBank) : ¬ scrSafeWire w := by
+  simp only [pathBank, List.mem_range'_1] at hw
+  unfold scrSafeWire; dsimp only [Wire] at *; omega
+
+theorem scrDMiddle_avoids : Avoids WEX.scrDMiddle :=
+  ⟨fun p hp w hw hmem => pathBank_not_safe w hw (scrDMiddle_safe.1 p hp w hmem),
+   fun c ps hp => (scrDMiddle_safe.2 c ps hp).elim⟩
 
 /-- The output site, split so that the negation program is bounded by its layout. -/
 theorem scrD_avoids : Avoids scrDSite.code := by
@@ -6827,10 +7303,22 @@ theorem pair_avoid (refsA refsB : Nat → Nat → ConstantBit 32768) :
     (∀ p, WInstr.literal p ∈ (pairSite refsA refsB).code → ∀ w ∈ pathBank, w ∉ ECDSAAdd.wires p) ∧
     (∀ c ps, WInstr.lookup c ps ∈ (pairSite refsA refsB).code →
       (∀ w ∈ pathBank, w ∉ portTargets ps) ∧ ∀ q ∈ c, q ∉ pathBank) := by
-  have hw : ∀ w ∈ pathBank, w ∉ pairWireList := pathBank_not_of _ (by decide +kernel)
-  have ht : ∀ w ∈ pathBank, w ∉ pairTargets := pathBank_not_of _ (by decide +kernel)
-  have hg : streamLayout.core.generic ∉ pathBank := fun h =>
-    pathBank_not_of [streamLayout.core.generic] (by decide +kernel) _ h List.mem_cons_self
+  have hw : ∀ w ∈ pathBank, w ∉ pairWireList := by
+    rw [pairWireList, streamRecoveryX_wires_eq, yPair_wires_eq]
+    intro w hw hm
+    simp only [pathBank, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hw hm
+    rcases hm with (((hm | hm) | hm) | rfl | rfl | rfl) | (((hm | hm) | hm) | rfl | rfl | rfl) <;>
+      omega
+  have ht : ∀ w ∈ pathBank, w ∉ pairTargets := by
+    rw [pairTargets]
+    intro w hw hm
+    simp only [pathBank, List.mem_append, List.mem_range'_1] at hw hm
+    omega
+  have hg : streamLayout.core.generic ∉ pathBank := by
+    rw [streamGeneric_eq]
+    intro h
+    simp only [pathBank, List.mem_range'_1] at h
+    omega
   rw [pairSite_code]
   refine ⟨fun p hp => ?_, fun c ps hp => ?_⟩
   · rcases List.mem_cons.mp hp with h | h
@@ -6856,12 +7344,21 @@ theorem triple_avoid :
       ∀ w ∈ pathBank, w ∉ ECDSAAdd.wires p) ∧
     (∀ c ps, WInstr.lookup c ps ∈ (constSite streamLayout streamLayout.point.x (wFields probeRows .tripleX)).code →
       (∀ w ∈ pathBank, w ∉ portTargets ps) ∧ ∀ q ∈ c, q ∉ pathBank) := by
-  have hw : ∀ w ∈ pathBank, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires :=
-    pathBank_not_of _ (by decide +kernel)
-  have ht : ∀ w ∈ pathBank, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).src :=
-    pathBank_not_of _ (by decide +kernel)
-  have hg : streamLayout.core.generic ∉ pathBank := fun h =>
-    pathBank_not_of [streamLayout.core.generic] (by decide +kernel) _ h List.mem_cons_self
+  have hw : ∀ w ∈ pathBank, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires := by
+    rw [streamRecoveryX_wires_eq]
+    intro w hw hm
+    simp only [pathBank, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hw hm
+    rcases hm with ((hm | hm) | hm) | rfl | rfl | rfl <;> omega
+  have ht : ∀ w ∈ pathBank, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).src := by
+    rw [streamRecovery_src_eq]
+    intro w hw hm
+    simp only [pathBank, List.mem_range'_1] at hw hm
+    omega
+  have hg : streamLayout.core.generic ∉ pathBank := by
+    rw [streamGeneric_eq]
+    intro h
+    simp only [pathBank, List.mem_range'_1] at h
+    omega
   rw [constSite_code]
   refine ⟨fun p hp => ?_, fun c ps hp => ?_⟩
   · rcases List.mem_cons.mp hp with h | h
@@ -6883,18 +7380,36 @@ theorem triple_avoid :
     subst hq
     exact hg
 
+section
+attribute [local irreducible] WEX.scrInArith WEX.scrInMid WEX.litConcat progAvoid
+
+private theorem avoidW_literal_eq {n} (P : List Wire) (p : ECDSAAdd.Program) :
+    [WInstr.literal (n := n) p].all (avoidW P) = progAvoid P p := by
+  simp only [List.all_cons, List.all_nil, Bool.and_true, avoidW]
+
 theorem scrIn_avoid : (WEX.scrInSite probeRows).code.all (avoidW pathBank) = true := by
   have hl : [WInstr.lookup (some windowRoot) (WEX.scrInPorts probeRows)].all (avoidW pathBank) = true := by
-    simp only [List.all_cons, List.all_nil, Bool.and_true, avoidW, WEX.scrInPorts_targets, WEX.scrWires,
-      pbPairWires_eq, pbShortWires_eq]
-    unfold pathBank
-    decide +kernel
-  rw [WEX.scrInSite_code]
-  simp only [List.all_append, Bool.and_eq_true]
+    simp only [List.all_cons, List.all_nil, Bool.and_true, avoidW, Option.all_some,
+      WEX.scrInPorts_targets, WEX.scrWires]
+    rw [Bool.and_eq_true, List.all_eq_true]
+    refine ⟨fun w hw => ?_, ?_⟩
+    · rw [Bool.not_eq_true', Bool.eq_false_iff]
+      intro hp
+      have hp' := List.contains_iff_mem.mp hp
+      rcases List.mem_append.mp hw with h | h
+      · exact pathBank_not_safe w hp' (scrPairWires_safe w h)
+      · exact pathBank_not_safe w hp' (scrShortWires_safe w h)
+    · rw [Bool.not_eq_true', Bool.eq_false_iff]
+      intro hp
+      have hp' := List.contains_iff_mem.mp hp
+      simp only [windowRoot, pathBank, List.mem_range'_1] at hp'
+      dsimp only [Wire] at *; omega
+  rw [WEX.scrInSite_code, List.all_append, List.all_append, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨hl, ?_⟩, hl⟩
-  simp only [WEX.scrInArith, WEX.scrInMid, pbPairWires_eq, pbShortWires_eq]
-  unfold pathBank
-  decide +kernel
+  rw [wLiteral, avoidW_literal_eq]
+  exact progAvoid_of_not_mem pathBank WEX.scrInArith fun w hw hm => pathBank_not_safe w hw (scrInArith_safe w hm)
+
+end
 
 
 end
@@ -12862,10 +13377,9 @@ theorem sfxCC_avoidsH : AvoidsH WEX.sfxCC := by
   simp only [WEX.sfxCC, WEX.scrDWires, pbShortWires_eq, pbExtraWires_eq]
   exact avoidsH_of_all _ (by unfold hostSet hostWire; decide +kernel)
 
-theorem scrDMiddle_avoidsH : AvoidsH WEX.scrDMiddle := by
-  simp only [WEX.scrDMiddle, pbPairWires_eq, pbShortWires_eq]
-  repeat' (with_reducible apply avoidsH_append)
-  all_goals exact avoidsH_of_all _ (by unfold hostSet hostWire; decide +kernel)
+theorem scrDMiddle_avoidsH : AvoidsH WEX.scrDMiddle :=
+  ⟨fun p hp hm => absurd (scrDMiddle_safe.1 p hp hostWire hm) (by unfold scrSafeWire hostWire; decide),
+   fun c ps hp => (scrDMiddle_safe.2 c ps hp).elim⟩
 
 theorem scrD_avoidsH : AvoidsH scrDSite.code := by
   have hP : AvoidsH (wLiteral (n := 32768) WEX.scrNegP) := avoidsH_lit _ scrNegP_avoidH
@@ -12951,9 +13465,11 @@ theorem zrep_avoidH : hostWire ∉ ECDSAAdd.wires (ECDSAAdd.Frontier.zrep stream
     simp only [hostWire] at h
     omega
 
-theorem scrInArith_avoidH : hostWire ∉ ECDSAAdd.wires scrInArith := by
-  simp only [WEX.scrInArith, WEX.scrInMid, pbPairWires_eq, pbShortWires_eq]
-  exact progAvoid_sound hostSet _ (by unfold hostSet hostWire; decide +kernel) hostWire (List.mem_singleton_self _)
+section
+attribute [local irreducible] WEX.scrInArith WEX.scrInMid WEX.litConcat
+theorem scrInArith_avoidH : hostWire ∉ ECDSAAdd.wires scrInArith := fun hm =>
+  absurd (scrInArith_safe hostWire hm) (by unfold scrSafeWire hostWire; decide)
+end
 
 theorem site1Arith_avoidH : hostWire ∉ ECDSAAdd.wires site1Arith := by
   simp only [site1Arith, ECDSAAdd.wires_append, Finset.mem_union, not_or]
@@ -12973,12 +13489,20 @@ theorem site2_avoidsH : AvoidsH (site2 probeRows).code := by
     (avoidsH_append (a := [_]) (avoidsH_lit pair2Prog pair2Prog_avoidH) site2Lookup_avoidsH)
 
 theorem triple_avoidsH : AvoidsH (constSite streamLayout streamLayout.point.x (wFields probeRows .tripleX)).code := by
-  have hw : ∀ w ∈ hostSet, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires :=
-    hostSet_not_of _ (by decide +kernel)
-  have ht : hostWire ∉ (streamLayout.recoveryConstant streamLayout.point.x).src :=
-    hostSet_not_of _ (by decide +kernel) hostWire (List.mem_singleton_self _)
-  have hg : streamLayout.core.generic ≠ hostWire := fun h =>
-    hostSet_not_of [streamLayout.core.generic] (by decide +kernel) hostWire (List.mem_singleton_self _) (by simp [h])
+  have hw : ∀ w ∈ hostSet, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires := by
+    rw [streamRecoveryX_wires_eq]
+    intro w hw hm
+    simp only [hostSet, hostWire, List.mem_singleton] at hw
+    rw [hw] at hm
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm
+    exact absurd hm (by decide)
+  have ht : hostWire ∉ (streamLayout.recoveryConstant streamLayout.point.x).src := by
+    rw [streamRecovery_src_eq]
+    intro hm
+    simp only [hostWire, List.mem_range'_1] at hm
+    omega
+  have hg : streamLayout.core.generic ≠ hostWire := by
+    rw [streamGeneric_eq]; unfold hostWire; decide
   rw [constSite_code]
   refine ⟨fun p hp => ?_, fun c ps hp => ?_⟩
   · rcases List.mem_cons.mp hp with h | h
@@ -13102,10 +13626,9 @@ theorem sfxCC_avoidsH2 : AvoidsH2 WEX.sfxCC := by
   simp only [WEX.sfxCC, WEX.scrDWires, pbShortWires_eq, pbExtraWires_eq]
   exact avoidsH2_of_all _ (by unfold hostSet2 hostWire2; decide +kernel)
 
-theorem scrDMiddle_avoidsH2 : AvoidsH2 WEX.scrDMiddle := by
-  simp only [WEX.scrDMiddle, pbPairWires_eq, pbShortWires_eq]
-  repeat' (with_reducible apply avoidsH2_append)
-  all_goals exact avoidsH2_of_all _ (by unfold hostSet2 hostWire2; decide +kernel)
+theorem scrDMiddle_avoidsH2 : AvoidsH2 WEX.scrDMiddle :=
+  ⟨fun p hp hm => absurd (scrDMiddle_safe.1 p hp hostWire2 hm) (by unfold scrSafeWire hostWire2; decide),
+   fun c ps hp => (scrDMiddle_safe.2 c ps hp).elim⟩
 
 theorem scrD_avoidsH2 : AvoidsH2 scrDSite.code := by
   have hP : AvoidsH2 (wLiteral (n := 32768) WEX.scrNegP) := avoidsH2_lit _ scrNegP_avoidH2
@@ -13191,9 +13714,11 @@ theorem zrep_avoidH2 : hostWire2 ∉ ECDSAAdd.wires (ECDSAAdd.Frontier.zrep stre
     simp only [hostWire2] at h
     omega
 
-theorem scrInArith_avoidH2 : hostWire2 ∉ ECDSAAdd.wires scrInArith := by
-  simp only [WEX.scrInArith, WEX.scrInMid, pbPairWires_eq, pbShortWires_eq]
-  exact progAvoid_sound hostSet2 _ (by unfold hostSet2 hostWire2; decide +kernel) hostWire2 (List.mem_singleton_self _)
+section
+attribute [local irreducible] WEX.scrInArith WEX.scrInMid WEX.litConcat
+theorem scrInArith_avoidH2 : hostWire2 ∉ ECDSAAdd.wires scrInArith := fun hm =>
+  absurd (scrInArith_safe hostWire2 hm) (by unfold scrSafeWire hostWire2; decide)
+end
 
 theorem site1Arith_avoidH2 : hostWire2 ∉ ECDSAAdd.wires site1Arith := by
   simp only [site1Arith, ECDSAAdd.wires_append, Finset.mem_union, not_or]
@@ -13213,12 +13738,20 @@ theorem site2_avoidsH2 : AvoidsH2 (site2 probeRows).code := by
     (avoidsH2_append (a := [_]) (avoidsH2_lit pair2Prog pair2Prog_avoidH2) site2Lookup_avoidsH2)
 
 theorem triple_avoidsH2 : AvoidsH2 (constSite streamLayout streamLayout.point.x (wFields probeRows .tripleX)).code := by
-  have hw : ∀ w ∈ hostSet2, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires :=
-    hostSet2_not_of _ (by decide +kernel)
-  have ht : hostWire2 ∉ (streamLayout.recoveryConstant streamLayout.point.x).src :=
-    hostSet2_not_of _ (by decide +kernel) hostWire2 (List.mem_singleton_self _)
-  have hg : streamLayout.core.generic ≠ hostWire2 := fun h =>
-    hostSet2_not_of [streamLayout.core.generic] (by decide +kernel) hostWire2 (List.mem_singleton_self _) (by simp [h])
+  have hw : ∀ w ∈ hostSet2, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires := by
+    rw [streamRecoveryX_wires_eq]
+    intro w hw hm
+    simp only [hostSet2, hostWire2, List.mem_singleton] at hw
+    rw [hw] at hm
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm
+    exact absurd hm (by decide)
+  have ht : hostWire2 ∉ (streamLayout.recoveryConstant streamLayout.point.x).src := by
+    rw [streamRecovery_src_eq]
+    intro hm
+    simp only [hostWire2, List.mem_range'_1] at hm
+    omega
+  have hg : streamLayout.core.generic ≠ hostWire2 := by
+    rw [streamGeneric_eq]; unfold hostWire2; decide
   rw [constSite_code]
   refine ⟨fun p hp => ?_, fun c ps hp => ?_⟩
   · rcases List.mem_cons.mp hp with h | h
@@ -13342,10 +13875,9 @@ theorem sfxCC_avoidsH3 : AvoidsH3 WEX.sfxCC := by
   simp only [WEX.sfxCC, WEX.scrDWires, pbShortWires_eq, pbExtraWires_eq]
   exact avoidsH3_of_all _ (by unfold hostSet3 hostWire3; decide +kernel)
 
-theorem scrDMiddle_avoidsH3 : AvoidsH3 WEX.scrDMiddle := by
-  simp only [WEX.scrDMiddle, pbPairWires_eq, pbShortWires_eq]
-  repeat' (with_reducible apply avoidsH3_append)
-  all_goals exact avoidsH3_of_all _ (by unfold hostSet3 hostWire3; decide +kernel)
+theorem scrDMiddle_avoidsH3 : AvoidsH3 WEX.scrDMiddle :=
+  ⟨fun p hp hm => absurd (scrDMiddle_safe.1 p hp hostWire3 hm) (by unfold scrSafeWire hostWire3; decide),
+   fun c ps hp => (scrDMiddle_safe.2 c ps hp).elim⟩
 
 theorem scrD_avoidsH3 : AvoidsH3 scrDSite.code := by
   have hP : AvoidsH3 (wLiteral (n := 32768) WEX.scrNegP) := avoidsH3_lit _ scrNegP_avoidH3
@@ -13431,9 +13963,11 @@ theorem zrep_avoidH3 : hostWire3 ∉ ECDSAAdd.wires (ECDSAAdd.Frontier.zrep stre
     simp only [hostWire3] at h
     omega
 
-theorem scrInArith_avoidH3 : hostWire3 ∉ ECDSAAdd.wires scrInArith := by
-  simp only [WEX.scrInArith, WEX.scrInMid, pbPairWires_eq, pbShortWires_eq]
-  exact progAvoid_sound hostSet3 _ (by unfold hostSet3 hostWire3; decide +kernel) hostWire3 (List.mem_singleton_self _)
+section
+attribute [local irreducible] WEX.scrInArith WEX.scrInMid WEX.litConcat
+theorem scrInArith_avoidH3 : hostWire3 ∉ ECDSAAdd.wires scrInArith := fun hm =>
+  absurd (scrInArith_safe hostWire3 hm) (by unfold scrSafeWire hostWire3; decide)
+end
 
 theorem site1Arith_avoidH3 : hostWire3 ∉ ECDSAAdd.wires site1Arith := by
   simp only [site1Arith, ECDSAAdd.wires_append, Finset.mem_union, not_or]
@@ -13453,12 +13987,20 @@ theorem site2_avoidsH3 : AvoidsH3 (site2 probeRows).code := by
     (avoidsH3_append (a := [_]) (avoidsH3_lit pair2Prog pair2Prog_avoidH3) site2Lookup_avoidsH3)
 
 theorem triple_avoidsH3 : AvoidsH3 (constSite streamLayout streamLayout.point.x (wFields probeRows .tripleX)).code := by
-  have hw : ∀ w ∈ hostSet3, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires :=
-    hostSet3_not_of _ (by decide +kernel)
-  have ht : hostWire3 ∉ (streamLayout.recoveryConstant streamLayout.point.x).src :=
-    hostSet3_not_of _ (by decide +kernel) hostWire3 (List.mem_singleton_self _)
-  have hg : streamLayout.core.generic ≠ hostWire3 := fun h =>
-    hostSet3_not_of [streamLayout.core.generic] (by decide +kernel) hostWire3 (List.mem_singleton_self _) (by simp [h])
+  have hw : ∀ w ∈ hostSet3, w ∉ (streamLayout.recoveryConstant streamLayout.point.x).wires := by
+    rw [streamRecoveryX_wires_eq]
+    intro w hw hm
+    simp only [hostSet3, hostWire3, List.mem_singleton] at hw
+    rw [hw] at hm
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm
+    exact absurd hm (by decide)
+  have ht : hostWire3 ∉ (streamLayout.recoveryConstant streamLayout.point.x).src := by
+    rw [streamRecovery_src_eq]
+    intro hm
+    simp only [hostWire3, List.mem_range'_1] at hm
+    omega
+  have hg : streamLayout.core.generic ≠ hostWire3 := by
+    rw [streamGeneric_eq]; unfold hostWire3; decide
   rw [constSite_code]
   refine ⟨fun p hp => ?_, fun c ps hp => ?_⟩
   · rcases List.mem_cons.mp hp with h | h

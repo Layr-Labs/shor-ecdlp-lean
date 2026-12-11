@@ -16545,19 +16545,123 @@ noncomputable section
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 20000
 
+private theorem windowBitsPaths_nodup : (windowBits ++ windowPaths).Nodup := by
+  refine List.nodup_append.mpr ⟨List.nodup_range', List.nodup_range', fun a ha b hb h => ?_⟩
+  subst h
+  simp only [windowBits, windowPaths, List.mem_range'_1] at ha hb
+  omega
+
+private theorem geometryOK_of_bounds (c : Option Wire) (targets : List Wire)
+    (hc : ∀ q, c = some q → 10514 ≤ q)
+    (hnd : targets.Nodup)
+    (hr : ∀ w ∈ targets, w < 855 ∨ (10514 ≤ w ∧ ∀ q, c = some q → w ≠ q)) :
+    geometryOK windowBits windowPaths windowRoot c targets = true := by
+  have hbp_mem : ∀ w ∈ windowBits ++ windowPaths, (855 ≤ w ∧ w < 870) ∨ (10000 ≤ w ∧ w < 10015) := by
+    intro w hw
+    simp only [windowBits, windowPaths, List.mem_append, List.mem_range'_1] at hw
+    dsimp only [Wire] at *; omega
+  have hlr_nd : (lookupRoot windowRoot c :: windowBits ++ windowPaths).Nodup := by
+    refine List.nodup_cons.mpr ⟨fun hm => ?_, windowBitsPaths_nodup⟩
+    have h1 := hbp_mem _ hm
+    cases c with
+    | none =>
+      simp only [lookupRoot, Option.getD_none, windowRoot] at h1
+      dsimp only [Wire] at *; omega
+    | some q =>
+      have hq := hc q rfl
+      simp only [lookupRoot, Option.getD_some] at h1
+      dsimp only [Wire] at *; omega
+  have hall : ((windowRoot :: lookupRoot windowRoot c :: windowBits ++ windowPaths).all
+      fun w => !targets.contains w) = true := by
+    rw [List.all_eq_true]
+    intro w hw
+    rw [Bool.not_eq_true', Bool.eq_false_iff]
+    intro hct
+    have hmt : w ∈ targets := List.contains_iff_mem.mp hct
+    have hrt := hr w hmt
+    have hw' : w = windowRoot ∨ w = lookupRoot windowRoot c ∨ w ∈ windowBits ++ windowPaths := by
+      simp only [List.mem_append, List.mem_cons] at hw ⊢
+      tauto
+    rcases hw' with rfl | rfl | hbp
+    · simp only [windowRoot] at hrt; dsimp only [Wire] at *; omega
+    · cases c with
+      | none =>
+        simp only [lookupRoot, Option.getD_none, windowRoot] at hrt
+        dsimp only [Wire] at *; omega
+      | some q =>
+        have hq := hc q rfl
+        simp only [lookupRoot, Option.getD_some] at hrt
+        rcases hrt with h1 | ⟨_, h2⟩
+        · dsimp only [Wire] at *; omega
+        · exact h2 q rfl rfl
+    · have h1 := hbp_mem w hbp
+      dsimp only [Wire] at *; omega
+  simp only [geometryOK, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨⟨hlr_nd, hnd⟩, hall⟩
+
 theorem windowOne_geometry (rows : Nat → Fin 32768) :
     geometryCodeOK windowBits windowPaths windowRoot (wFiniteTight streamLayout rows) = true := by
+  have hxy_nd : (List.range' 263 256 ++ List.range' 580 256).Nodup := by
+    refine List.nodup_append.mpr ⟨List.nodup_range', List.nodup_range', fun a ha b hb h => ?_⟩
+    subst h; simp only [List.mem_range'_1] at ha hb; omega
+  have hpt_nd : (streamLayout.point.finite :: (streamLayout.point.x ++ streamLayout.point.y)).Nodup := by
+    rw [streamLayout_point]
+    refine List.nodup_cons.mpr ⟨fun hm => ?_, hxy_nd⟩
+    simp only [List.mem_append, List.mem_range'_1] at hm; omega
   have hs : geometryOK windowBits windowPaths windowRoot none
-      (streamLayout.point.finite :: (streamLayout.point.x ++ streamLayout.point.y.take 1)) = true := by decide +kernel
+      (streamLayout.point.finite :: (streamLayout.point.x ++ streamLayout.point.y.take 1)) = true := by
+    refine geometryOK_of_bounds none _ (fun _ h => by cases h) ?_ ?_
+    · rw [streamLayout_point]
+      have hsub : List.Sublist (838 :: (List.range' 263 256 ++ (List.range' 580 256).take 1))
+          (838 :: (List.range' 263 256 ++ List.range' 580 256)) :=
+        List.Sublist.cons₂ 838 (List.Sublist.append_left (List.take_sublist 1 _) _)
+      exact hsub.nodup (by simpa only [streamLayout_point] using hpt_nd)
+    · intro w hw
+      rw [streamLayout_point] at hw
+      simp only [List.mem_cons, List.mem_append, List.mem_range'_1] at hw
+      left
+      rcases hw with rfl | h | h
+      · decide
+      · dsimp only [Wire] at *; omega
+      · have h1 := List.mem_of_mem_take h
+        simp only [List.mem_range'_1] at h1; dsimp only [Wire] at *; omega
   have hpoint : ∀ c ∈ [streamLayout.infinitySelect,streamLayout.doubleSelect,
       streamLayout.genericSelect,streamLayout.core.equalNegY],
       geometryOK windowBits windowPaths windowRoot (some c)
-        (streamLayout.point.finite :: (streamLayout.point.x ++ streamLayout.point.y)) = true := by decide +kernel
+        (streamLayout.point.finite :: (streamLayout.point.x ++ streamLayout.point.y)) = true := by
+    intro c hc
+    have hc_ge : 10514 ≤ c := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+      rcases hc with rfl | rfl | rfl | rfl
+      · change 10514 ≤ (19816 : Nat); decide
+      · change 10514 ≤ (19815 : Nat); decide
+      · change 10514 ≤ (19814 : Nat); decide
+      · change 10514 ≤ (14112 : Nat); decide
+    refine geometryOK_of_bounds (some c) _ (fun q hq => by cases hq; exact hc_ge) hpt_nd ?_
+    intro w hw
+    rw [streamLayout_point] at hw
+    simp only [List.mem_cons, List.mem_append, List.mem_range'_1] at hw
+    left; dsimp only [Wire] at *; omega
   have hconst (r : List Wire) : geometryOK windowBits windowPaths windowRoot (some streamLayout.core.generic)
       (streamLayout.recoveryConstant r).src = true := by
     change geometryOK windowBits windowPaths windowRoot (some streamLayout.core.generic)
       (streamLayout.dialogPool.take 256) = true
-    decide +kernel
+    have hpool_eq : streamLayout.dialogPool.take 256 = (List.range' 4115 256).map streamWire := by
+      change (((List.range' 4115 5699).map streamWire).take 2613).take 256 = _
+      rw [List.take_take, show min 256 2613 = 256 from rfl, ← List.map_take]
+      congr 1
+    rw [hpool_eq]
+    have hgen : streamLayout.core.generic = 14113 := rfl
+    refine geometryOK_of_bounds (some streamLayout.core.generic) _
+      (fun q hq => by cases hq; rw [hgen]; decide)
+      (List.Nodup.map streamWire_injective List.nodup_range') ?_
+    intro w hw
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
+    simp only [List.mem_range'_1] at hu
+    have hsw : streamWire u = u + 10000 := by unfold streamWire; split_ifs <;> omega
+    right
+    refine ⟨by dsimp only [Wire] at *; omega, fun q hq => ?_⟩
+    cases hq; rw [hgen]; dsimp only [Wire] at *; omega
   exact tight_finite_geometry streamLayout streamLayout_widths rows windowBits windowPaths windowRoot hs hpoint hconst
 
 theorem used_point_control_work (L : ControlledPointLayout) (w : Wire) (hw : w ∈ L.dialogUsedWires) :
@@ -18192,11 +18296,16 @@ theorem rowAdd_slots_bound (start : Nat) : (addProgram start).gateSlots ≤ 1000
   norm_num at bound
   omega
 
-theorem sign_slots_bound : ECDSAAdd.Challenge.gateSlots windowSignProgram ≤ 100000 := by
-  have h := negate_slots_bound streamLayout.core.generic
-  simp only [windowSignProgram,signedYProgram,ECDSAAdd.Challenge.gateSlots_append,flagPrepare,flagClear,
-    ECDSAAdd.Baselines.gateSlots_cons,ECDSAAdd.Baselines.gateSlots_nil,ECDSAAdd.Challenge.instructionSlots]
+private theorem signedYProgram_slots_bound (K : NegLayout) (sign flag p c : Nat)
+    (h : ECDSAAdd.Challenge.gateSlots (K.program flag p c) ≤ 20000) :
+    ECDSAAdd.Challenge.gateSlots (signedYProgram K sign flag p c) ≤ 100000 := by
+  simp only [signedYProgram, ECDSAAdd.Challenge.gateSlots_append, flagPrepare, flagClear,
+    ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil, ECDSAAdd.Challenge.instructionSlots]
   omega
+
+theorem sign_slots_bound : ECDSAAdd.Challenge.gateSlots windowSignProgram ≤ 100000 :=
+  signedYProgram_slots_bound (negateYLayout streamLayout) 870 streamLayout.core.generic
+    ECDSAAdd.p SquareReduction.c (negate_slots_bound streamLayout.core.generic)
 
 theorem bodyProgram_slots_exact (start : Nat) : (bodyProgram start).gateSlots =
     2 * Bridge.tmplSlots (literalT (n := 32768) (ECDSAAdd.Baselines.normalizeProgram windowSignProgram)) +

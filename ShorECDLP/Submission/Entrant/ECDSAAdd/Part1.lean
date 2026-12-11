@@ -26756,7 +26756,11 @@ def balancedSharedIds : List Nat :=
   [765,768,767,766,1796,1797,1027,2311,1025,2056]++
     List.range' 2057 254++List.range' 770 255++List.range' 1540 256
 
-theorem balancedSharedIds_nodup : balancedSharedIds.Nodup := by decide
+theorem balancedSharedIds_nodup : balancedSharedIds.Nodup := by
+  simp only [balancedSharedIds, List.nodup_append, List.mem_append,
+    List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]
+  refine ⟨⟨⟨by decide, List.nodup_range', ?_⟩, List.nodup_range', ?_⟩, List.nodup_range', ?_⟩ <;>
+    intro a ha b hb <;> omega
 
 theorem balancedSharedIds_bound (j : Nat) (hj : j∈balancedSharedIds) : j<2314 := by
   simp only [balancedSharedIds,List.mem_append,List.mem_cons,List.not_mem_nil,
@@ -26816,7 +26820,11 @@ private def availableWorkIds : List Nat :=
   List.range' 1540 257++List.range' 1798 256++[1797]++List.range' 512 257++
     [2313,769,1027,2054,2055]
 
-private theorem balancedWorkIds_subset : balancedWorkIds⊆availableWorkIds := by decide
+private theorem balancedWorkIds_subset : balancedWorkIds⊆availableWorkIds := by
+  intro x hx
+  simp only [balancedWorkIds, availableWorkIds, List.mem_append, List.mem_cons,
+    List.not_mem_nil, List.mem_range'_1, or_false] at hx ⊢
+  omega
 
 /-- All temporary balanced sites were proved zero by the existing terminal
 clear/field-work interface, including the explicitly borrowed padding bit. -/
@@ -26888,10 +26896,24 @@ private def workIds : List Nat := [1796,1797,1027]++List.range' 1540 255
 private def kernelWorkIds : List Nat :=
   [765,768,767,766,1796,1797,1027]++List.range' 1540 256
 
-private theorem targetIdsND : targetIds.Nodup := by decide
-private theorem sourceIdsND : sourceIds.Nodup := by decide
-private theorem workPairIdsND : (workIds++pairIds).Nodup := by decide
-private theorem workIds_kernel : workIds ⊆ kernelWorkIds := by decide
+private theorem targetIdsND : targetIds.Nodup := by
+  simp only [targetIds, List.nodup_append, List.mem_append,
+    List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]
+  refine ⟨⟨by decide, List.nodup_range', ?_⟩, List.nodup_range', ?_⟩ <;> intro a ha b hb <;> omega
+private theorem sourceIdsND : sourceIds.Nodup := by
+  simp only [sourceIds, List.nodup_append, List.mem_append,
+    List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]
+  refine ⟨⟨by decide, List.nodup_range', ?_⟩, List.nodup_range', ?_⟩ <;> intro a ha b hb <;> omega
+private theorem workPairIdsND : (workIds++pairIds).Nodup := by
+  simp only [workIds, pairIds, List.nodup_append, List.mem_append,
+    List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]
+  refine ⟨⟨by decide, List.nodup_range', ?_⟩, ⟨List.nodup_range', List.nodup_range', ?_⟩, ?_⟩ <;>
+    intro a ha b hb <;> omega
+private theorem workIds_kernel : workIds ⊆ kernelWorkIds := by
+  intro x hx
+  simp only [workIds, kernelWorkIds, List.mem_append, List.mem_cons,
+    List.not_mem_nil, List.mem_range'_1, or_false] at hx ⊢
+  omega
 private theorem allIds_bound (j : Nat) :
     j∈targetIds ∨ j∈sourceIds ∨ j∈workIds++pairIds → j<2314 := by
   simp only [targetIds,sourceIds,workIds,pairIds,List.mem_append,List.mem_cons,

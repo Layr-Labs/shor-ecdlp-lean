@@ -1487,8 +1487,76 @@ def subOK512 (j : Fin 512) : Bool :=
     k5 * chi ≤ U5c0Q + U5c1Q * chi - U5c2Q * chi ^ 2 + U5c3Q * chi ^ 3 ∧
     L1c0Q + L1c1Q * chi - L1c2Q * chi ^ 2 + L1c3Q * chi ^ 3 ≤ rlo ^ 2)
 
+private theorem all_subOK512_c0 : ∀ i : Fin 16, subOK512 ⟨0 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c1 : ∀ i : Fin 16, subOK512 ⟨16 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c2 : ∀ i : Fin 16, subOK512 ⟨32 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c3 : ∀ i : Fin 16, subOK512 ⟨48 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c4 : ∀ i : Fin 16, subOK512 ⟨64 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c5 : ∀ i : Fin 16, subOK512 ⟨80 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c6 : ∀ i : Fin 16, subOK512 ⟨96 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c7 : ∀ i : Fin 16, subOK512 ⟨112 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c8 : ∀ i : Fin 16, subOK512 ⟨128 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c9 : ∀ i : Fin 16, subOK512 ⟨144 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c10 : ∀ i : Fin 16, subOK512 ⟨160 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c11 : ∀ i : Fin 16, subOK512 ⟨176 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c12 : ∀ i : Fin 16, subOK512 ⟨192 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c13 : ∀ i : Fin 16, subOK512 ⟨208 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c14 : ∀ i : Fin 16, subOK512 ⟨224 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c15 : ∀ i : Fin 16, subOK512 ⟨240 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c16 : ∀ i : Fin 16, subOK512 ⟨256 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c17 : ∀ i : Fin 16, subOK512 ⟨272 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c18 : ∀ i : Fin 16, subOK512 ⟨288 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c19 : ∀ i : Fin 16, subOK512 ⟨304 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c20 : ∀ i : Fin 16, subOK512 ⟨320 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c21 : ∀ i : Fin 16, subOK512 ⟨336 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c22 : ∀ i : Fin 16, subOK512 ⟨352 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c23 : ∀ i : Fin 16, subOK512 ⟨368 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c24 : ∀ i : Fin 16, subOK512 ⟨384 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c25 : ∀ i : Fin 16, subOK512 ⟨400 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c26 : ∀ i : Fin 16, subOK512 ⟨416 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c27 : ∀ i : Fin 16, subOK512 ⟨432 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c28 : ∀ i : Fin 16, subOK512 ⟨448 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c29 : ∀ i : Fin 16, subOK512 ⟨464 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c30 : ∀ i : Fin 16, subOK512 ⟨480 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK512_c31 : ∀ i : Fin 16, subOK512 ⟨496 + i.val, by omega⟩ = true := by decide +kernel
+
 theorem all_subOK512 : ∀ j : Fin 512, subOK512 j = true := by
-  decide +kernel
+  intro j
+  have hq : j.val / 16 < 32 := by omega
+  match h : j.val / 16 with
+  | 0 => have h0 := all_subOK512_c0 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 1 => have h0 := all_subOK512_c1 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 2 => have h0 := all_subOK512_c2 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 3 => have h0 := all_subOK512_c3 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 4 => have h0 := all_subOK512_c4 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 5 => have h0 := all_subOK512_c5 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 6 => have h0 := all_subOK512_c6 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 7 => have h0 := all_subOK512_c7 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 8 => have h0 := all_subOK512_c8 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 9 => have h0 := all_subOK512_c9 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 10 => have h0 := all_subOK512_c10 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 11 => have h0 := all_subOK512_c11 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 12 => have h0 := all_subOK512_c12 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 13 => have h0 := all_subOK512_c13 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 14 => have h0 := all_subOK512_c14 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 15 => have h0 := all_subOK512_c15 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 16 => have h0 := all_subOK512_c16 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 17 => have h0 := all_subOK512_c17 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 18 => have h0 := all_subOK512_c18 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 19 => have h0 := all_subOK512_c19 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 20 => have h0 := all_subOK512_c20 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 21 => have h0 := all_subOK512_c21 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 22 => have h0 := all_subOK512_c22 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 23 => have h0 := all_subOK512_c23 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 24 => have h0 := all_subOK512_c24 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 25 => have h0 := all_subOK512_c25 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 26 => have h0 := all_subOK512_c26 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 27 => have h0 := all_subOK512_c27 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 28 => have h0 := all_subOK512_c28 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 29 => have h0 := all_subOK512_c29 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 30 => have h0 := all_subOK512_c30 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 31 => have h0 := all_subOK512_c31 ⟨j.val % 16, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | n + 32 => exfalso; omega
 
 theorem concave_cubic_ge_lin {a0 a1 a2 a3 K clo chi c : ℝ} (ha2 : 0 ≤ a2) (ha23 : 3 * a3 ≤ a2)
     (hclo : 0 ≤ clo) (hchi : chi ≤ 1) (hlo : clo ≤ c) (hhi : c ≤ chi)
@@ -2168,8 +2236,44 @@ def subL6 (j : Fin 512) : Bool :=
   let t1 : ℚ := ((j.val + 1 : ℕ) : ℚ) / 1024
   decide (L6Q ((cosHiQ t0) ^ 2) ≤ (reLoQ t1) ^ 2)
 
+private theorem all_subL6_c0 : ∀ i : Fin 32, subL6 ⟨0 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c1 : ∀ i : Fin 32, subL6 ⟨32 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c2 : ∀ i : Fin 32, subL6 ⟨64 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c3 : ∀ i : Fin 32, subL6 ⟨96 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c4 : ∀ i : Fin 32, subL6 ⟨128 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c5 : ∀ i : Fin 32, subL6 ⟨160 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c6 : ∀ i : Fin 32, subL6 ⟨192 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c7 : ∀ i : Fin 32, subL6 ⟨224 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c8 : ∀ i : Fin 32, subL6 ⟨256 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c9 : ∀ i : Fin 32, subL6 ⟨288 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c10 : ∀ i : Fin 32, subL6 ⟨320 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c11 : ∀ i : Fin 32, subL6 ⟨352 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c12 : ∀ i : Fin 32, subL6 ⟨384 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c13 : ∀ i : Fin 32, subL6 ⟨416 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c14 : ∀ i : Fin 32, subL6 ⟨448 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subL6_c15 : ∀ i : Fin 32, subL6 ⟨480 + i.val, by omega⟩ = true := by decide +kernel
+
 theorem all_subL6 : ∀ j : Fin 512, subL6 j = true := by
-  decide +kernel
+  intro j
+  have hq : j.val / 32 < 16 := by omega
+  match h : j.val / 32 with
+  | 0 => have h0 := all_subL6_c0 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 1 => have h0 := all_subL6_c1 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 2 => have h0 := all_subL6_c2 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 3 => have h0 := all_subL6_c3 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 4 => have h0 := all_subL6_c4 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 5 => have h0 := all_subL6_c5 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 6 => have h0 := all_subL6_c6 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 7 => have h0 := all_subL6_c7 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 8 => have h0 := all_subL6_c8 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 9 => have h0 := all_subL6_c9 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 10 => have h0 := all_subL6_c10 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 11 => have h0 := all_subL6_c11 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 12 => have h0 := all_subL6_c12 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 13 => have h0 := all_subL6_c13 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 14 => have h0 := all_subL6_c14 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 15 => have h0 := all_subL6_c15 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | n + 16 => exfalso; omega
 
 theorem L6R_hasDerivAt (x : ℝ) : HasDerivAt L6R (L6D x) x := by
   have h := ((((((((((hasDerivAt_const x (9921541 / 20000000 : ℝ)).add ((hasDerivAt_id x).const_mul (2253885671 / 1000000000 : ℝ))).add ((hasDerivAt_pow 2 x).const_mul (-25204234669 / 1000000000 : ℝ))).add ((hasDerivAt_pow 3 x).const_mul (192205332907 / 1000000000 : ℝ))).add ((hasDerivAt_pow 4 x).const_mul (-178167877949 / 200000000 : ℝ))).add ((hasDerivAt_pow 5 x).const_mul (2595035268157 / 1000000000 : ℝ))).add ((hasDerivAt_pow 6 x).const_mul (-2428273476951 / 500000000 : ℝ))).add ((hasDerivAt_pow 7 x).const_mul (2914696500503 / 500000000 : ℝ))).add ((hasDerivAt_pow 8 x).const_mul (-271039008237 / 62500000 : ℝ))).add ((hasDerivAt_pow 9 x).const_mul (113751278939 / 62500000 : ℝ))).add ((hasDerivAt_pow 10 x).const_mul (-329379207081 / 1000000000 : ℝ))
@@ -2492,8 +2596,44 @@ def subOK3 (j : Fin 512) : Bool :=
   decide (P2c0Q + P2c1Q * chi - P2c2Q * chi ^ 2 + P2c3Q * chi ^ 3 ≤
     (50650 / 1000000) * clo * (farAQ t1 + farBQ t0) / 2)
 
+private theorem all_subOK3_c0 : ∀ i : Fin 32, subOK3 ⟨0 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c1 : ∀ i : Fin 32, subOK3 ⟨32 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c2 : ∀ i : Fin 32, subOK3 ⟨64 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c3 : ∀ i : Fin 32, subOK3 ⟨96 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c4 : ∀ i : Fin 32, subOK3 ⟨128 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c5 : ∀ i : Fin 32, subOK3 ⟨160 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c6 : ∀ i : Fin 32, subOK3 ⟨192 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c7 : ∀ i : Fin 32, subOK3 ⟨224 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c8 : ∀ i : Fin 32, subOK3 ⟨256 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c9 : ∀ i : Fin 32, subOK3 ⟨288 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c10 : ∀ i : Fin 32, subOK3 ⟨320 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c11 : ∀ i : Fin 32, subOK3 ⟨352 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c12 : ∀ i : Fin 32, subOK3 ⟨384 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c13 : ∀ i : Fin 32, subOK3 ⟨416 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c14 : ∀ i : Fin 32, subOK3 ⟨448 + i.val, by omega⟩ = true := by decide +kernel
+private theorem all_subOK3_c15 : ∀ i : Fin 32, subOK3 ⟨480 + i.val, by omega⟩ = true := by decide +kernel
+
 theorem all_subOK3 : ∀ j : Fin 512, subOK3 j = true := by
-  decide +kernel
+  intro j
+  have hq : j.val / 32 < 16 := by omega
+  match h : j.val / 32 with
+  | 0 => have h0 := all_subOK3_c0 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 1 => have h0 := all_subOK3_c1 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 2 => have h0 := all_subOK3_c2 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 3 => have h0 := all_subOK3_c3 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 4 => have h0 := all_subOK3_c4 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 5 => have h0 := all_subOK3_c5 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 6 => have h0 := all_subOK3_c6 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 7 => have h0 := all_subOK3_c7 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 8 => have h0 := all_subOK3_c8 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 9 => have h0 := all_subOK3_c9 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 10 => have h0 := all_subOK3_c10 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 11 => have h0 := all_subOK3_c11 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 12 => have h0 := all_subOK3_c12 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 13 => have h0 := all_subOK3_c13 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 14 => have h0 := all_subOK3_c14 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | 15 => have h0 := all_subOK3_c15 ⟨j.val % 32, Nat.mod_lt _ (by decide)⟩; convert h0 using 2; ext; dsimp only; omega
+  | n + 16 => exfalso; omega
 
 theorem far_e3_ge_P2 (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     (-1589 / 10000000000 : ℝ) + (989353 / 1250000000 : ℝ) * Real.cos (Real.pi * t) ^ 2
