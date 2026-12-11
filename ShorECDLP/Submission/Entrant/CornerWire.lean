@@ -22664,7 +22664,7 @@ theorem goodW_to_goodWA_full {k : Nat} {coeffs : Fin (2 ^ k) → PointCoeff}
     (by simpa only [dialogExceptionPoint] using hg.2.2.2)
   exact ⟨sub_ne_zero.mpr hden.1, hden.2⟩
 
-/-! #### 5. Direct square (`compiledSquare`, `51,506` Toffolis, `105,176` records; Q4 unconditional `withLowK2Uncond`) -/
+/-! #### 5. Direct square (`compiledSquare`, `49,667` Toffolis, `101,496` records; Q4 `withLowK2Uncond` + `1A-iiB` 4-fold Branch B) -/
 
 def sqSwap : Equiv.Perm Wire := Equiv.swap 14113 15651
 private theorem sqSwap_self (w : Wire) : sqSwap (sqSwap w) = w := Equiv.swap_apply_self _ _ w
@@ -22690,10 +22690,2709 @@ def withLowK2Uncond (L : CuccaroStreamedSquareWideLayout) (ext src dst : List Wi
     (kg L ext src dst).clear ++
     ECDSAAdd.Arithmetic.copyRegister none src (L.inputBank.take src.length)
 
+/-! ##### 5b. Streaming 4-Fold Alternating Branch B (`1A-iiB`: `-1,839` Tof, `-1,841` Meas per window) -/
+
+/-- Erase a known borrow-chain predicate `x < cin` (comparing against constant `0`). -/
+def eraseLtZero : List Wire → List Wire → Wire → Wire → ECDSAAdd.Program
+  | a :: a' :: as, c :: cs, cin, target =>
+      constantBorrow false a cin c ++ eraseLtZero (a' :: as) cs c target ++
+        constantBorrowErase false a cin c
+  | [a], _, cin, target => constantBorrowErase false a cin target
+  | _, _, _, _ => []
+
+private theorem eraseLtZero_counts (x carry : List Wire) (cin target : Wire)
+    (hc : carry.length + 1 = x.length) :
+    ECDSAAdd.toffoliCount (eraseLtZero x carry cin target) = x.length - 1 ∧
+    ECDSAAdd.measurementCount (eraseLtZero x carry cin target) = x.length := by
+  induction x generalizing carry cin with
+  | nil => simp at hc
+  | cons a as ih =>
+    cases as with
+    | nil =>
+      have cb := constantBorrow_counts false a cin target
+      simp [eraseLtZero, cb.2.2.1, cb.2.2.2]
+    | cons a' as =>
+      cases carry with
+      | nil => simp at hc
+      | cons c cs =>
+        have h := ih cs c (by simpa using hc)
+        have cb := constantBorrow_counts false a cin c
+        rw [eraseLtZero]
+        simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+          cb.1, cb.2.1, cb.2.2.1, cb.2.2.2, h.1, h.2, List.length_cons]
+        omega
+
+private theorem eraseLtZero_wires_subset (x carry : List Wire) (cin target : Wire) :
+    ECDSAAdd.wires (eraseLtZero x carry cin target) ⊆ (target :: cin :: (x ++ carry)).toFinset := by
+  induction x generalizing carry cin with
+  | nil => simp [eraseLtZero, ECDSAAdd.wires]
+  | cons a as ih =>
+    cases as with
+    | nil =>
+      refine (constantBorrow_wires_subset false a cin target).2.trans (fun q hq => ?_)
+      simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢
+      tauto
+    | cons a' as =>
+      cases carry with
+      | nil => simp [eraseLtZero, ECDSAAdd.wires]
+      | cons c cs =>
+        rw [eraseLtZero]
+        simp only [ECDSAAdd.wires_append, Finset.union_subset_iff]
+        have cb := constantBorrow_wires_subset false a cin c
+        have sub1 : [a, cin, c].toFinset ⊆ (target :: cin :: ((a :: a' :: as) ++ (c :: cs))).toFinset := by
+          intro q hq
+          simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢
+          tauto
+        have sub2 : (target :: c :: ((a' :: as) ++ cs)).toFinset ⊆
+            (target :: cin :: ((a :: a' :: as) ++ (c :: cs))).toFinset := by
+          intro q hq
+          simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢
+          tauto
+        exact ⟨⟨cb.1.trans sub1, (ih cs c).trans sub2⟩, cb.2.trans sub1⟩
+
+private theorem eraseLtZero_physical (x carry : List Wire) (cin target : Wire)
+    (hn : (target :: cin :: (x ++ carry)).Nodup) :
+    GatePhysical (eraseLtZero x carry cin target) := by
+  induction x generalizing carry cin with
+  | nil => simp [eraseLtZero, GatePhysical]
+  | cons a as ih =>
+    cases as with
+    | nil => exact constantBorrowErase_physical false a cin target
+    | cons a' as =>
+      cases carry with
+      | nil => simp [eraseLtZero, GatePhysical]
+      | cons c cs =>
+        have h3 : [a, cin, c].Nodup := by
+          apply List.nodup_iff_count.mpr; intro q
+          have h := List.nodup_iff_count.mp hn q
+          simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+        have hnd' : (target :: c :: ((a' :: as) ++ cs)).Nodup := by
+          apply List.nodup_iff_count.mpr; intro q
+          have h := List.nodup_iff_count.mp hn q
+          simp only [List.count_cons, List.count_append] at h ⊢; omega
+        rw [eraseLtZero]
+        simp only [gatePhysical_append]
+        exact ⟨⟨constantBorrow_physical false a cin c h3, ih cs c hnd'⟩,
+          constantBorrowErase_physical false a cin c⟩
+
+private theorem eraseLtZero_gateSlots_le (x carry : List Wire) (cin target : Wire) :
+    ECDSAAdd.Challenge.gateSlots (eraseLtZero x carry cin target) ≤ 18 * x.length := by
+  induction x generalizing carry cin with
+  | nil => simp [eraseLtZero, ECDSAAdd.Challenge.gateSlots]
+  | cons a as ih =>
+    cases as with
+    | nil =>
+      have h := (ECDSAAdd.Baselines.mappedBit_gateSlots_le { wire := none, flip := false } a cin target).2.1
+      simp only [eraseLtZero, constantBorrowErase, ECDSAAdd.Challenge.gateSlots_append,
+        ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil,
+        ECDSAAdd.Challenge.instructionSlots, List.length_cons, List.length_nil] at h ⊢
+      omega
+    | cons a' as =>
+      cases carry with
+      | nil => simp [eraseLtZero, ECDSAAdd.Challenge.gateSlots]
+      | cons c cs =>
+        have h := ECDSAAdd.Baselines.mappedBit_gateSlots_le { wire := none, flip := false } a cin c
+        have hih := ih cs c
+        simp only [eraseLtZero, constantBorrow, constantBorrowErase, ECDSAAdd.Challenge.gateSlots_append,
+          ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil,
+          ECDSAAdd.Challenge.instructionSlots, List.length_cons] at h hih ⊢
+        omega
+
+private theorem eraseLtZero_correct (x carry : List Wire) (cin target : Wire)
+    (hnd : (target :: cin :: (x ++ carry)).Nodup)
+    (hc : carry.length + 1 = x.length)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (hclean : ∀ q ∈ carry, s.basis q = false)
+    (hpred : s.basis target = decide (ECDSAAdd.regValue x s.basis < (s.basis cin).toNat)) :
+    ECDSAAdd.run (eraseLtZero x carry cin target) m s =
+      ⟨s.phase, ECDSAAdd.writeBit s.basis target false⟩ := by
+  induction x generalizing carry cin s m with
+  | nil => simp at hc
+  | cons a as ih =>
+    have cnt := List.nodup_iff_count.mp hnd
+    cases as with
+    | nil =>
+      have h3 : [a, cin, target].Nodup := by
+        apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+        simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+      have known : s.basis target = carryBit (!s.basis a) false (s.basis cin) := by
+        cases ha : s.basis a <;> cases hi : s.basis cin <;>
+          simpa [ECDSAAdd.regValue, carryBit, ha, hi] using hpred
+      exact constantBorrowErase_correct false a cin target h3 s m known
+    | cons a' as =>
+      cases carry with
+      | nil => simp at hc
+      | cons c cs =>
+        have htc : target ≠ c := by
+          intro bad; subst c; have h := cnt target
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have hta : target ≠ a := by
+          intro bad; subst a; have h := cnt target
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have htcin : target ≠ cin := by
+          intro bad; subst cin; have h := cnt target
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have hac : a ≠ c := by
+          intro bad; subst a; have h := cnt c
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have hcc : cin ≠ c := by
+          intro bad; subst cin; have h := cnt c
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have hccs : c ∉ cs := by
+          intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+        have hcas : c ∉ a' :: as := by
+          intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+          simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h pos; omega
+        have h3 : [a, cin, c].Nodup := by
+          apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+          simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+        have hnd' : (target :: c :: ((a' :: as) ++ cs)).Nodup := by
+          apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+          simp only [List.count_cons, List.count_append] at h ⊢; omega
+        let K := carryBit (!s.basis a) false (s.basis cin)
+        let s1 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s.basis c K⟩
+        have keep (q : Wire) (hq : q ≠ c) : s1.basis q = s.basis q := by simp [s1, ECDSAAdd.writeBit, hq]
+        have hzero : s.basis c = false := hclean c (by simp)
+        have first (rec : List Bool) : ECDSAAdd.run (constantBorrow false a cin c) rec s = s1 := by
+          rw [constantBorrow_correct false a cin c h3]
+          simp [s1, K, hzero]
+        have clean' : ∀ q ∈ cs, s1.basis q = false := fun q hq =>
+          (keep q (fun bad => hccs (bad ▸ hq))).trans (hclean q (by simp [hq]))
+        have vx : ECDSAAdd.regValue (a' :: as) s1.basis = ECDSAAdd.regValue (a' :: as) s.basis :=
+          ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => keep q (fun bad => hcas (bad ▸ hq)))
+        have pred' : s1.basis target = decide (ECDSAAdd.regValue (a' :: as) s1.basis < (s1.basis c).toNat) := by
+          rw [keep target htc, hpred, vx, show s1.basis c = K from by simp [s1, ECDSAAdd.writeBit]]
+          apply decide_eq_decide.mpr
+          have hrv : ECDSAAdd.regValue (a :: a' :: as) s.basis =
+              (s.basis a).toNat + 2 * ECDSAAdd.regValue (a' :: as) s.basis := by
+            cases h : s.basis a <;> simp [ECDSAAdd.regValue, h]
+          rw [hrv]
+          have hth := borrow_threshold (s.basis a) false (s.basis cin) (ECDSAAdd.regValue (a' :: as) s.basis) 0
+          simpa [K] using hth
+        let s2 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s1.basis target false⟩
+        have mid (rec : List Bool) : ECDSAAdd.run (eraseLtZero (a' :: as) cs c target) rec s1 = s2 :=
+          ih cs c hnd' (by simpa using hc) s1 rec clean' pred'
+        have clear (rec : List Bool) : ECDSAAdd.run (constantBorrowErase false a cin c) rec s2 =
+            ⟨s.phase, ECDSAAdd.writeBit s.basis target false⟩ := by
+          have hk2 : s2.basis c = carryBit (!s2.basis a) false (s2.basis cin) := by
+            simp [s2, s1, K, ECDSAAdd.writeBit, htc.symm, hta.symm, htcin.symm, hac, hcc]
+          rw [constantBorrowErase_correct false a cin c h3 s2 rec hk2]
+          apply congrArg (ECDSAAdd.State.mk s.phase)
+          funext w
+          by_cases hwc : w = c
+          · subst hwc; simp [ECDSAAdd.writeBit, htc.symm, hzero]
+          · by_cases hwt : w = target
+            · subst hwt; simp [s2, ECDSAAdd.writeBit, hwc]
+            · simp [s2, s1, ECDSAAdd.writeBit, hwc, hwt]
+        rw [eraseLtZero, ECDSAAdd.run_append, ECDSAAdd.run_append, first, mid, clear]
+
+/-- Erase a known borrow-chain predicate `x < y + cin` where `y` is shorter than `x` (zero-padded). -/
+def eraseLtShort : List Wire → List Wire → List Wire → Wire → Wire → ECDSAAdd.Program
+  | a :: a' :: as, [b], c :: cs, cin, target =>
+      borrowMajority a b cin c ++ eraseLtZero (a' :: as) cs c target ++ eraseBorrow a b cin c
+  | a :: a' :: as, b :: b' :: bs, c :: cs, cin, target =>
+      borrowMajority a b cin c ++ eraseLtShort (a' :: as) (b' :: bs) cs c target ++ eraseBorrow a b cin c
+  | [a], [b], _, cin, target => eraseBorrow a b cin target
+  | _, _, _, _, _ => []
+
+private theorem eraseLtShort_counts (x y carry : List Wire) (cin target : Wire)
+    (hy0 : 0 < y.length) (hyx : y.length ≤ x.length) (hc : carry.length + 1 = x.length) :
+    ECDSAAdd.toffoliCount (eraseLtShort x y carry cin target) = x.length - 1 ∧
+    ECDSAAdd.measurementCount (eraseLtShort x y carry cin target) = x.length := by
+  induction y generalizing x carry cin with
+  | nil => simp at hy0
+  | cons b bs ih =>
+    cases x with
+    | nil => simp at hc
+    | cons a as =>
+      cases bs with
+      | nil =>
+        cases as with
+        | nil => simp [eraseLtShort, eraseBorrow_counts]
+        | cons a' as =>
+          cases carry with
+          | nil => simp at hc
+          | cons c cs =>
+            have hz := eraseLtZero_counts (a' :: as) cs c target (by simpa using hc)
+            rw [eraseLtShort]
+            simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+              (borrowMajority_counts _ _ _ _).1, (borrowMajority_counts _ _ _ _).2,
+              (eraseBorrow_counts _ _ _ _).1, (eraseBorrow_counts _ _ _ _).2, hz.1, hz.2, List.length_cons]
+            omega
+      | cons b' bs =>
+        cases as with
+        | nil => simp at hyx
+        | cons a' as =>
+          cases carry with
+          | nil => simp at hc
+          | cons c cs =>
+            have h := ih (a' :: as) cs c (by simp) (by simpa using hyx) (by simpa using hc)
+            rw [eraseLtShort]
+            simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+              (borrowMajority_counts _ _ _ _).1, (borrowMajority_counts _ _ _ _).2,
+              (eraseBorrow_counts _ _ _ _).1, (eraseBorrow_counts _ _ _ _).2, h.1, h.2, List.length_cons]
+            omega
+
+private theorem eraseLtShort_wires_subset (x y carry : List Wire) (cin target : Wire) :
+    ECDSAAdd.wires (eraseLtShort x y carry cin target) ⊆ (target :: cin :: (x ++ y ++ carry)).toFinset := by
+  induction y generalizing x carry cin with
+  | nil => cases x <;> simp [eraseLtShort, ECDSAAdd.wires]
+  | cons b bs ih =>
+    cases x with
+    | nil => simp [eraseLtShort, ECDSAAdd.wires]
+    | cons a as =>
+      cases bs with
+      | nil =>
+        cases as with
+        | nil =>
+          refine (borrowPair_wires_subset a b cin target).2.trans (fun q hq => ?_)
+          simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢; tauto
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, ECDSAAdd.wires]
+          | cons c cs =>
+            rw [eraseLtShort]
+            simp only [ECDSAAdd.wires_append, Finset.union_subset_iff]
+            have bp := borrowPair_wires_subset a b cin c
+            have s1 : [a, b, cin, c].toFinset ⊆ (target :: cin :: ((a :: a' :: as) ++ [b] ++ (c :: cs))).toFinset := by
+              intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢; tauto
+            have s2 : (target :: c :: ((a' :: as) ++ cs)).toFinset ⊆
+                (target :: cin :: ((a :: a' :: as) ++ [b] ++ (c :: cs))).toFinset := by
+              intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+            exact ⟨⟨bp.1.trans s1, (eraseLtZero_wires_subset (a' :: as) cs c target).trans s2⟩, bp.2.trans s1⟩
+      | cons b' bs =>
+        cases as with
+        | nil => simp [eraseLtShort, ECDSAAdd.wires]
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, ECDSAAdd.wires]
+          | cons c cs =>
+            rw [eraseLtShort]
+            simp only [ECDSAAdd.wires_append, Finset.union_subset_iff]
+            have bp := borrowPair_wires_subset a b cin c
+            have s1 : [a, b, cin, c].toFinset ⊆ (target :: cin :: ((a :: a' :: as) ++ (b :: b' :: bs) ++ (c :: cs))).toFinset := by
+              intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢; tauto
+            have s2 : (target :: c :: ((a' :: as) ++ (b' :: bs) ++ cs)).toFinset ⊆
+                (target :: cin :: ((a :: a' :: as) ++ (b :: b' :: bs) ++ (c :: cs))).toFinset := by
+              intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+            exact ⟨⟨bp.1.trans s1, (ih (a' :: as) cs c).trans s2⟩, bp.2.trans s1⟩
+
+private theorem eraseLtShort_physical (x y carry : List Wire) (cin target : Wire)
+    (hn : (target :: cin :: (x ++ y ++ carry)).Nodup) :
+    GatePhysical (eraseLtShort x y carry cin target) := by
+  induction y generalizing x carry cin with
+  | nil => cases x <;> simp [eraseLtShort, GatePhysical]
+  | cons b bs ih =>
+    cases x with
+    | nil => simp [eraseLtShort, GatePhysical]
+    | cons a as =>
+      cases bs with
+      | nil =>
+        cases as with
+        | nil => exact eraseBorrow_physical a b cin target
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, GatePhysical]
+          | cons c cs =>
+            have h4 : [a, b, cin, c].Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := List.nodup_iff_count.mp hn q
+              simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+            have hnd' : (target :: c :: ((a' :: as) ++ cs)).Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := List.nodup_iff_count.mp hn q
+              simp only [List.count_cons, List.count_append] at h ⊢; omega
+            rw [eraseLtShort]; simp only [gatePhysical_append]
+            exact ⟨⟨borrowMajority_physical a b cin c h4, eraseLtZero_physical (a' :: as) cs c target hnd'⟩,
+              eraseBorrow_physical a b cin c⟩
+      | cons b' bs =>
+        cases as with
+        | nil => simp [eraseLtShort, GatePhysical]
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, GatePhysical]
+          | cons c cs =>
+            have h4 : [a, b, cin, c].Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := List.nodup_iff_count.mp hn q
+              simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+            have hnd' : (target :: c :: ((a' :: as) ++ (b' :: bs) ++ cs)).Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := List.nodup_iff_count.mp hn q
+              simp only [List.count_cons, List.count_append] at h ⊢; omega
+            rw [eraseLtShort]; simp only [gatePhysical_append]
+            exact ⟨⟨borrowMajority_physical a b cin c h4, ih (a' :: as) cs c hnd'⟩,
+              eraseBorrow_physical a b cin c⟩
+
+private theorem eraseLtShort_gateSlots_le (x y carry : List Wire) (cin target : Wire) :
+    ECDSAAdd.Challenge.gateSlots (eraseLtShort x y carry cin target) ≤ 18 * x.length := by
+  induction y generalizing x carry cin with
+  | nil => cases x <;> simp [eraseLtShort, ECDSAAdd.Challenge.gateSlots]
+  | cons b bs ih =>
+    cases x with
+    | nil => simp [eraseLtShort, ECDSAAdd.Challenge.gateSlots]
+    | cons a as =>
+      cases bs with
+      | nil =>
+        cases as with
+        | nil => simp [eraseLtShort, eraseBorrow, ECDSAAdd.Challenge.gateSlots_append,
+            ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil,
+            ECDSAAdd.Baselines.eraseCarry_gateSlots, ECDSAAdd.Challenge.instructionSlots]
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, ECDSAAdd.Challenge.gateSlots]
+          | cons c cs =>
+            have hz := eraseLtZero_gateSlots_le (a' :: as) cs c target
+            simp only [eraseLtShort, borrowMajority, eraseBorrow, ECDSAAdd.Challenge.gateSlots_append,
+              ECDSAAdd.Baselines.majority_gateSlots, ECDSAAdd.Baselines.eraseCarry_gateSlots,
+              ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil,
+              ECDSAAdd.Challenge.instructionSlots, List.length_cons] at hz ⊢
+            omega
+      | cons b' bs =>
+        cases as with
+        | nil => simp [eraseLtShort, ECDSAAdd.Challenge.gateSlots]
+        | cons a' as =>
+          cases carry with
+          | nil => simp [eraseLtShort, ECDSAAdd.Challenge.gateSlots]
+          | cons c cs =>
+            have hih := ih (a' :: as) cs c
+            simp only [eraseLtShort, borrowMajority, eraseBorrow, ECDSAAdd.Challenge.gateSlots_append,
+              ECDSAAdd.Baselines.majority_gateSlots, ECDSAAdd.Baselines.eraseCarry_gateSlots,
+              ECDSAAdd.Baselines.gateSlots_cons, ECDSAAdd.Baselines.gateSlots_nil,
+              ECDSAAdd.Challenge.instructionSlots, List.length_cons] at hih ⊢
+            omega
+
+private theorem eraseLtShort_correct (x y carry : List Wire) (cin target : Wire)
+    (hnd : (target :: cin :: (x ++ y ++ carry)).Nodup)
+    (hy0 : 0 < y.length) (hyx : y.length ≤ x.length) (hc : carry.length + 1 = x.length)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (hclean : ∀ q ∈ carry, s.basis q = false)
+    (hpred : s.basis target = decide (ECDSAAdd.regValue x s.basis <
+      ECDSAAdd.regValue y s.basis + (s.basis cin).toNat)) :
+    ECDSAAdd.run (eraseLtShort x y carry cin target) m s =
+      ⟨s.phase, ECDSAAdd.writeBit s.basis target false⟩ := by
+  induction y generalizing x carry cin s m with
+  | nil => simp at hy0
+  | cons b bs ih =>
+    cases x with
+    | nil => simp at hc
+    | cons a as =>
+      have cnt := List.nodup_iff_count.mp hnd
+      have hta : target ≠ a := by
+        intro bad; subst a; have h := cnt target
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      have htb : target ≠ b := by
+        intro bad; subst b; have h := cnt target
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      have htcin : target ≠ cin := by
+        intro bad; subst cin; have h := cnt target
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      have hab : a ≠ b := by
+        intro bad; subst a; have h := cnt b
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      have hacin : a ≠ cin := by
+        intro bad; subst a; have h := cnt cin
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      cases bs with
+      | nil =>
+        cases as with
+        | nil =>
+          have known : s.basis target = carryBit (!s.basis a) (s.basis b) (s.basis cin) := by
+            cases ha : s.basis a <;> cases hb : s.basis b <;> cases hi : s.basis cin <;>
+              simpa [ECDSAAdd.regValue, carryBit, ha, hb, hi] using hpred
+          exact eraseBorrow_correct a b cin target hta.symm htb.symm htcin.symm hab hacin s m known
+        | cons a' as =>
+          cases carry with
+          | nil => simp at hc
+          | cons c cs =>
+            have htc : target ≠ c := by
+              intro bad; subst c; have h := cnt target
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hac : a ≠ c := by
+              intro bad; subst a; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hbc : b ≠ c := by
+              intro bad; subst b; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hcc : cin ≠ c := by
+              intro bad; subst cin; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hccs : c ∉ cs := by
+              intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hcas : c ∉ a' :: as := by
+              intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h pos; omega
+            have h4 : [a, b, cin, c].Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+              simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+            have hnd' : (target :: c :: ((a' :: as) ++ cs)).Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+              simp only [List.count_cons, List.count_append] at h ⊢; omega
+            let K := carryBit (!s.basis a) (s.basis b) (s.basis cin)
+            let s1 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s.basis c K⟩
+            have keep (q : Wire) (hq : q ≠ c) : s1.basis q = s.basis q := by simp [s1, ECDSAAdd.writeBit, hq]
+            have hzero : s.basis c = false := hclean c (by simp)
+            have first (rec : List Bool) : ECDSAAdd.run (borrowMajority a b cin c) rec s = s1 := by
+              rw [borrowMajority_correct a b cin c h4]; simp [s1, K, hzero]
+            have clean' : ∀ q ∈ cs, s1.basis q = false := fun q hq =>
+              (keep q (fun bad => hccs (bad ▸ hq))).trans (hclean q (by simp [hq]))
+            have vx : ECDSAAdd.regValue (a' :: as) s1.basis = ECDSAAdd.regValue (a' :: as) s.basis :=
+              ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => keep q (fun bad => hcas (bad ▸ hq)))
+            have pred' : s1.basis target = decide (ECDSAAdd.regValue (a' :: as) s1.basis < (s1.basis c).toNat) := by
+              rw [keep target htc, hpred, vx, show s1.basis c = K from by simp [s1, ECDSAAdd.writeBit]]
+              apply decide_eq_decide.mpr
+              have hrx : ECDSAAdd.regValue (a :: a' :: as) s.basis =
+                  (s.basis a).toNat + 2 * ECDSAAdd.regValue (a' :: as) s.basis := by
+                cases h : s.basis a <;> simp [ECDSAAdd.regValue, h]
+              have hry : ECDSAAdd.regValue [b] s.basis = (s.basis b).toNat := by
+                cases h : s.basis b <;> simp [ECDSAAdd.regValue, h]
+              rw [hrx, hry]
+              have hth := borrow_threshold (s.basis a) (s.basis b) (s.basis cin) (ECDSAAdd.regValue (a' :: as) s.basis) 0
+              simpa [K] using hth
+            let s2 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s1.basis target false⟩
+            have mid (rec : List Bool) : ECDSAAdd.run (eraseLtZero (a' :: as) cs c target) rec s1 = s2 :=
+              eraseLtZero_correct (a' :: as) cs c target hnd' (by simpa using hc) s1 rec clean' pred'
+            have clear (rec : List Bool) : ECDSAAdd.run (eraseBorrow a b cin c) rec s2 =
+                ⟨s.phase, ECDSAAdd.writeBit s.basis target false⟩ := by
+              have hk2 : s2.basis c = carryBit (!s2.basis a) (s2.basis b) (s2.basis cin) := by
+                simp [s2, s1, K, ECDSAAdd.writeBit, htc.symm, hta.symm, htb.symm, htcin.symm, hac, hbc, hcc]
+              rw [eraseBorrow_correct a b cin c hac hbc hcc hab hacin s2 rec hk2]
+              apply congrArg (ECDSAAdd.State.mk s.phase)
+              funext w
+              by_cases hwc : w = c
+              · subst hwc; simp [ECDSAAdd.writeBit, htc.symm, hzero]
+              · by_cases hwt : w = target
+                · subst hwt; simp [s2, ECDSAAdd.writeBit, hwc]
+                · simp [s2, s1, ECDSAAdd.writeBit, hwc, hwt]
+            rw [eraseLtShort, ECDSAAdd.run_append, ECDSAAdd.run_append, first, mid, clear]
+      | cons b' bs =>
+        cases as with
+        | nil => simp at hyx
+        | cons a' as =>
+          cases carry with
+          | nil => simp at hc
+          | cons c cs =>
+            have htc : target ≠ c := by
+              intro bad; subst c; have h := cnt target
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hac : a ≠ c := by
+              intro bad; subst a; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hbc : b ≠ c := by
+              intro bad; subst b; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hcc : cin ≠ c := by
+              intro bad; subst cin; have h := cnt c
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hccs : c ∉ cs := by
+              intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+            have hcas : c ∉ a' :: as := by
+              intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h pos; omega
+            have hcbs : c ∉ b' :: bs := by
+              intro bad; have h := cnt c; have pos := List.count_pos_iff.mpr bad
+              simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h pos; omega
+            have h4 : [a, b, cin, c].Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+              simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+            have hnd' : (target :: c :: ((a' :: as) ++ (b' :: bs) ++ cs)).Nodup := by
+              apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+              simp only [List.count_cons, List.count_append] at h ⊢; omega
+            let K := carryBit (!s.basis a) (s.basis b) (s.basis cin)
+            let s1 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s.basis c K⟩
+            have keep (q : Wire) (hq : q ≠ c) : s1.basis q = s.basis q := by simp [s1, ECDSAAdd.writeBit, hq]
+            have hzero : s.basis c = false := hclean c (by simp)
+            have first (rec : List Bool) : ECDSAAdd.run (borrowMajority a b cin c) rec s = s1 := by
+              rw [borrowMajority_correct a b cin c h4]; simp [s1, K, hzero]
+            have clean' : ∀ q ∈ cs, s1.basis q = false := fun q hq =>
+              (keep q (fun bad => hccs (bad ▸ hq))).trans (hclean q (by simp [hq]))
+            have vx : ECDSAAdd.regValue (a' :: as) s1.basis = ECDSAAdd.regValue (a' :: as) s.basis :=
+              ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => keep q (fun bad => hcas (bad ▸ hq)))
+            have vy : ECDSAAdd.regValue (b' :: bs) s1.basis = ECDSAAdd.regValue (b' :: bs) s.basis :=
+              ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => keep q (fun bad => hcbs (bad ▸ hq)))
+            have pred' : s1.basis target = decide (ECDSAAdd.regValue (a' :: as) s1.basis <
+                ECDSAAdd.regValue (b' :: bs) s1.basis + (s1.basis c).toNat) := by
+              rw [keep target htc, hpred, vx, vy, show s1.basis c = K from by simp [s1, ECDSAAdd.writeBit]]
+              apply decide_eq_decide.mpr
+              have hrx : ECDSAAdd.regValue (a :: a' :: as) s.basis =
+                  (s.basis a).toNat + 2 * ECDSAAdd.regValue (a' :: as) s.basis := by
+                cases h : s.basis a <;> simp [ECDSAAdd.regValue, h]
+              have hry : ECDSAAdd.regValue (b :: b' :: bs) s.basis =
+                  (s.basis b).toNat + 2 * ECDSAAdd.regValue (b' :: bs) s.basis := by
+                cases h : s.basis b <;> simp [ECDSAAdd.regValue, h]
+              rw [hrx, hry]
+              exact borrow_threshold (s.basis a) (s.basis b) (s.basis cin)
+                (ECDSAAdd.regValue (a' :: as) s.basis) (ECDSAAdd.regValue (b' :: bs) s.basis)
+            let s2 : ECDSAAdd.State := ⟨s.phase, ECDSAAdd.writeBit s1.basis target false⟩
+            have mid (rec : List Bool) : ECDSAAdd.run (eraseLtShort (a' :: as) (b' :: bs) cs c target) rec s1 = s2 :=
+              ih (a' :: as) cs c hnd' (by simp) (by simpa using hyx) (by simpa using hc) s1 rec clean' pred'
+            have clear (rec : List Bool) : ECDSAAdd.run (eraseBorrow a b cin c) rec s2 =
+                ⟨s.phase, ECDSAAdd.writeBit s.basis target false⟩ := by
+              have hk2 : s2.basis c = carryBit (!s2.basis a) (s2.basis b) (s2.basis cin) := by
+                simp [s2, s1, K, ECDSAAdd.writeBit, htc.symm, hta.symm, htb.symm, htcin.symm, hac, hbc, hcc]
+              rw [eraseBorrow_correct a b cin c hac hbc hcc hab hacin s2 rec hk2]
+              apply congrArg (ECDSAAdd.State.mk s.phase)
+              funext w
+              by_cases hwc : w = c
+              · subst hwc; simp [ECDSAAdd.writeBit, htc.symm, hzero]
+              · by_cases hwt : w = target
+                · subst hwt; simp [s2, ECDSAAdd.writeBit, hwc]
+                · simp [s2, s1, ECDSAAdd.writeBit, hwc, hwt]
+            rw [eraseLtShort, ECDSAAdd.run_append, ECDSAAdd.run_append, first, mid, clear]
+
+/-- Zero-padded `MappedBit` view of a short source register. -/
+def zeroPadBits (src : List Wire) (total : Nat) : List MappedBit :=
+  mappedRead src false ++ List.replicate (total - src.length) ({ wire := none, flip := false } : MappedBit)
+
+private theorem zeroPadBits_length (src : List Wire) (total : Nat) (h : src.length ≤ total) :
+    (zeroPadBits src total).length = total := by
+  simp [zeroPadBits, mappedRead_length]; omega
+
+private theorem replicate_zero_mappedWires (k : Nat) :
+    mappedWires (List.replicate k ({ wire := none, flip := false } : MappedBit)) = [] := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simpa [List.replicate_succ, mappedWires] using ih
+
+private theorem replicate_zero_mappedValue (k : Nat) (s : BasisState) :
+    mappedValue (List.replicate k ({ wire := none, flip := false } : MappedBit)) s = 0 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [List.replicate_succ, mappedValue, MappedBit.value, ih]
+
+private theorem mappedWires_append (a b : List MappedBit) :
+    mappedWires (a ++ b) = mappedWires a ++ mappedWires b :=
+  List.flatMap_append
+
+private theorem zeroPadBits_wires (src : List Wire) (total : Nat) :
+    mappedWires (zeroPadBits src total) = src := by
+  rw [zeroPadBits, mappedWires_append, mappedRead_wires, replicate_zero_mappedWires, List.append_nil]
+
+private theorem zeroPadBits_value (src : List Wire) (total : Nat) (s : BasisState) :
+    mappedValue (zeroPadBits src total) s = ECDSAAdd.regValue src s := by
+  rw [zeroPadBits, mappedValue_append, mappedRead_value, replicate_zero_mappedValue, Nat.mul_zero, Nat.add_zero]
+
+private theorem zeroPadBits_mem_wire (src : List Wire) (total : Nat) (b : MappedBit)
+    (hb : b ∈ zeroPadBits src total) (q : Wire) (hq : q ∈ b.wire) : q ∈ src := by
+  simp only [zeroPadBits, List.mem_append, List.mem_replicate] at hb
+  rcases hb with hb | ⟨_, rfl⟩
+  · have hm : q ∈ mappedWires (mappedRead src false) :=
+      List.mem_flatMap.mpr ⟨b, hb, by simpa using hq⟩
+    rwa [mappedRead_wires] at hm
+  · simp at hq
+
+/-- Shared reflected-fold modular-correction tail: maps `(A + (2^n - 1 - X))` to `(A + (p - 1 - X)) % p`
+with `high = false` and `flag = decide ((A + (p - 1 - X)) % p < A)`. -/
+def qprogModTail (out carry : List Wire) (high cin flag : Wire) (p : Nat) : ECDSAAdd.Program :=
+  [ECDSAAdd.Instr.CX high flag, ECDSAAdd.Instr.X flag] ++
+    mappedConstAdd (some flag) (out ++ [high]) carry cin p ++
+    [ECDSAAdd.Instr.X high, ECDSAAdd.Instr.X flag]
+
+private theorem qprogModTail_counts (out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hcar : carry.length = out.length) :
+    ECDSAAdd.toffoliCount (qprogModTail out carry high cin flag p) = out.length ∧
+    ECDSAAdd.measurementCount (qprogModTail out carry high cin flag p) = out.length := by
+  have hm := mappedConstAdd_counts (some flag) (out ++ [high]) carry cin p (by simp [hcar])
+  simp only [qprogModTail, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+    ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, hm.1, hm.2, List.length_append, List.length_singleton]
+  omega
+
+private theorem qprogModTail_wires (out carry : List Wire) (high cin flag : Wire) (p : Nat) :
+    ECDSAAdd.wires (qprogModTail out carry high cin flag p) ⊆ (flag :: cin :: high :: (out ++ carry)).toFinset := by
+  have hm := mappedAdd_wires_subset (mappedConstant (some flag) (out ++ [high]).length p) (out ++ [high]) carry cin
+  simp only [qprogModTail, mappedConstAdd, ECDSAAdd.wires_append, Finset.union_subset_iff]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro q hq; simp [ECDSAAdd.wires, ECDSAAdd.Instr.wires] at hq ⊢; tauto
+  · intro q hq
+    have h1 := hm hq
+    simp only [List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h1 ⊢
+    rcases h1 with (((h1 | (h1 | rfl)) | h1) | rfl)
+    · have hf := mappedConstant_wires (some flag) (out ++ [high]).length p q h1
+      simp only [Option.mem_def, Option.some.injEq] at hf
+      exact Or.inl hf.symm
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h1)))
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr h1)))
+    · exact Or.inr (Or.inl rfl)
+  · intro q hq; simp [ECDSAAdd.wires, ECDSAAdd.Instr.wires] at hq ⊢; tauto
+
+private theorem qprogModTail_physical (out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hn : (flag :: cin :: high :: (out ++ carry)).Nodup) :
+    GatePhysical (qprogModTail out carry high cin flag p) := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hhf : high ≠ flag := by
+    intro bad; subst flag; have h := cnt high
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hnd : (cin :: (out ++ [high]) ++ carry).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have hfa : ∀ q ∈ some flag, q ∉ cin :: (out ++ [high]) ++ carry := by
+    intro q hq bad
+    have eq : q = flag := by simpa [eq_comm] using hq
+    subst q
+    have h := cnt flag
+    have pos := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, if_true] at h pos; omega
+  rw [qprogModTail]; simp only [gatePhysical_append]
+  refine ⟨⟨?_, mappedConstAdd_physical (some flag) (out ++ [high]) carry cin p hnd hfa⟩, ?_⟩
+  · simpa [GatePhysical, ECDSAAdd.RecordedQuantum.PhysicalInstr, ECDSAAdd.ProperGate] using hhf
+  · simp [GatePhysical, ECDSAAdd.RecordedQuantum.PhysicalInstr, ECDSAAdd.ProperGate]
+
+private theorem qprogModTail_gateSlots_le (out carry : List Wire) (high cin flag : Wire) (p : Nat) :
+    ECDSAAdd.Challenge.gateSlots (qprogModTail out carry high cin flag p) ≤ 17 * out.length + 25 := by
+  have hm := ECDSAAdd.Baselines.mappedConst_gateSlots_le (some flag) (out ++ [high]) carry cin p
+  simp only [qprogModTail, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.gateSlots_cons,
+    ECDSAAdd.Baselines.gateSlots_nil, ECDSAAdd.Challenge.instructionSlots,
+    List.length_append, List.length_singleton] at hm ⊢
+  omega
+
+private theorem qprogModTail_correct (out carry : List Wire) (high cin flag : Wire)
+    (n c p : Nat) (hout : out.length = n) (hcar : carry.length = n)
+    (hn : (flag :: cin :: high :: (out ++ carry)).Nodup)
+    (hpc : p + c = 2 ^ n) (hcp : 0 < c)
+    (A X : Nat) (hA : A < p) (hX : X < p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (hsum : ECDSAAdd.regValue out s.basis = (A + (2 ^ n - 1 - X)) % 2 ^ n)
+    (hhi : s.basis high = decide (2 ^ n ≤ A + (2 ^ n - 1 - X)))
+    (hfl : s.basis flag = false)
+    (hc : ∀ q ∈ carry, s.basis q = false) (hci : s.basis cin = false) :
+    (ECDSAAdd.run (qprogModTail out carry high cin flag p) m s).phase = s.phase ∧
+    ECDSAAdd.regValue out (ECDSAAdd.run (qprogModTail out carry high cin flag p) m s).basis = (A + (p - 1 - X)) % p ∧
+    (ECDSAAdd.run (qprogModTail out carry high cin flag p) m s).basis high = false ∧
+    (ECDSAAdd.run (qprogModTail out carry high cin flag p) m s).basis flag = decide ((A + (p - 1 - X)) % p < A) ∧
+    ∀ q, q ∉ out → q ≠ high → q ≠ flag →
+      (ECDSAAdd.run (qprogModTail out carry high cin flag p) m s).basis q = s.basis q := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hhf : high ≠ flag := by
+    intro bad; subst flag; have h := cnt high
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hcf : cin ≠ flag := by
+    intro bad; subst flag; have h := cnt cin
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hch : cin ≠ high := by
+    intro bad; subst high; have h := cnt cin
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hfout : flag ∉ out := by
+    intro bad; have h := cnt flag; have pos := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hfcar : flag ∉ carry := by
+    intro bad; have h := cnt flag; have pos := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hnd : (cin :: (out ++ [high]) ++ carry).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have hfa : ∀ q ∈ some flag, q ∉ cin :: ((out ++ [high]) ++ carry) := by
+    intro q hq bad
+    have eq : q = flag := by simpa [eq_comm] using hq
+    subst q
+    have h := cnt flag; have pos := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, if_true] at h pos; omega
+  have two : 2 ^ (n + 1) = 2 * 2 ^ n := by rw [Nat.pow_succ]; ring
+  have hp_lt : p < 2 ^ (out ++ [high]).length := by
+    simp only [List.length_append, List.length_singleton, hout]; omega
+  have flagPred : decide (2 ^ n ≤ A + (2 ^ n - 1 - X)) = decide ((A + (p - 1 - X)) % p < A) := by
+    have h := exactFold_recover_flag (p - 1 - X) A p (by omega) hA
+    rw [Nat.add_comm (p - 1 - X) A] at h
+    apply decide_eq_decide.mpr; rw [h]; omega
+  generalize hr : decide (2 ^ n ≤ A + (2 ^ n - 1 - X)) = r at hhi flagPred
+  let p1 : ECDSAAdd.Program := [ECDSAAdd.Instr.CX high flag, ECDSAAdd.Instr.X flag]
+  let p2 : ECDSAAdd.Program := mappedConstAdd (some flag) (out ++ [high]) carry cin p
+  let p3 : ECDSAAdd.Program := [ECDSAAdd.Instr.X high, ECDSAAdd.Instr.X flag]
+  obtain ⟨m12, m3, hseq1⟩ := kseq (p1 ++ p2) p3 m s
+  obtain ⟨m1, m2, hseq2⟩ := kseq p1 p2 m12 s
+  rw [show qprogModTail out carry high cin flag p = (p1 ++ p2) ++ p3 from rfl, hseq1, hseq2]
+  let s1 := ECDSAAdd.run p1 m1 s
+  have hs1_ph : s1.phase = s.phase := by simp [s1, p1, ECDSAAdd.run]
+  have hs1_b : ∀ q, s1.basis q = if q = flag then !r else s.basis q := fun q => by
+    simp only [s1, p1, ECDSAAdd.run, ECDSAAdd.writeBit]
+    by_cases hq : q = flag
+    · subst hq; simp [hhf, hfl, hhi]
+    · simp [hq]
+  have hs1_out : ECDSAAdd.regValue out s1.basis = (A + (2 ^ n - 1 - X)) % 2 ^ n :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by rw [hs1_b q, if_neg (show q ≠ flag from fun e => hfout (e ▸ hq))])).trans hsum
+  have hs1_hi : s1.basis high = r := by rw [hs1_b high, if_neg hhf, hhi]
+  have hs1_fl : s1.basis flag = !r := by rw [hs1_b flag, if_pos rfl]
+  have hs1_cin : s1.basis cin = false := by rw [hs1_b cin, if_neg hcf, hci]
+  have hs1_car : ∀ q ∈ carry, s1.basis q = false := fun q hq => by
+    rw [hs1_b q, if_neg (show q ≠ flag from fun e => hfcar (e ▸ hq))]; exact hc q hq
+  have hmc := mappedConstAdd_correct (some flag) (out ++ [high]) carry cin p
+    (by simpa only [List.cons_append, List.append_assoc] using hnd) hfa (by simp [hcar, hout]) hp_lt s1 m2 hs1_car
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at hmc ⊢
+  let V := if r then A + (2 ^ n - 1 - X) else p + (A + (2 ^ n - 1 - X))
+  have hv : (if !r then p else 0) + (A + (2 ^ n - 1 - X)) % 2 ^ n + 2 ^ n * r.toNat = V := by
+    cases r
+    · have small : ¬2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      simp [V, Nat.mod_eq_of_lt (show A + (2 ^ n - 1 - X) < 2 ^ n by omega)]
+    · have big : 2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      have hm : (A + (2 ^ n - 1 - X)) % 2 ^ n = A + (2 ^ n - 1 - X) - 2 ^ n := by
+        rw [Nat.mod_eq_sub_mod big, Nat.mod_eq_of_lt (by omega)]
+      simp only [V, hm, Bool.not_true, Bool.false_eq_true, if_false, if_true, Bool.toNat_true]; omega
+  have hvb : V < 2 ^ (n + 1) := by
+    cases r
+    · have small : ¬2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      simp only [V, Bool.false_eq_true, if_false]; omega
+    · simp only [V, if_true]; omega
+  have vlow : V % 2 ^ n = (A + (p - 1 - X)) % p := by
+    cases r
+    · have small : ¬2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      have lt : A + (p - 1 - X) < p := by omega
+      simp only [V, Bool.false_eq_true, if_false]
+      rw [Nat.mod_eq_of_lt lt, show p + (A + (2 ^ n - 1 - X)) = (A + (p - 1 - X)) + 2 ^ n by omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    · have big : 2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      have ge : p ≤ A + (p - 1 - X) := by omega
+      simp only [V, if_true]
+      rw [Nat.mod_eq_sub_mod big, Nat.mod_eq_of_lt (by omega),
+        Nat.mod_eq_sub_mod ge, Nat.mod_eq_of_lt (by omega)]; omega
+  have vhigh : 2 ^ n ≤ V := by
+    cases r
+    · simp only [V, Bool.false_eq_true, if_false]; omega
+    · have big : 2 ^ n ≤ A + (2 ^ n - 1 - X) := by simpa using hr
+      simp only [V, if_true]; omega
+  have hs2_ext : ECDSAAdd.regValue (out ++ [high]) s2.basis = V := by
+    have h1 := hmc.2.2
+    have hhi_val : ECDSAAdd.regValue [high] s1.basis = r.toNat := by
+      simp only [ECDSAAdd.regValue, List.foldr_cons, List.foldr_nil, hs1_hi]
+      cases r <;> rfl
+    have hreg1 : ECDSAAdd.regValue (out ++ [high]) s1.basis =
+        (A + (2 ^ n - 1 - X)) % 2 ^ n + 2 ^ n * r.toNat := by
+      rw [regValue_append, hout, hs1_out, hhi_val]
+    rw [hreg1, hs1_cin, show mappedEnabled (some flag) s1.basis = !r from hs1_fl,
+      List.length_append, List.length_singleton, hout] at h1
+    rw [h1, Bool.toNat_false, Nat.add_zero, show (if !r then p else 0) + ((A + (2 ^ n - 1 - X)) % 2 ^ n + 2 ^ n * r.toNat) = V by omega,
+      Nat.mod_eq_of_lt hvb]
+  have hs2_out : ECDSAAdd.regValue out s2.basis = (A + (p - 1 - X)) % p := by
+    rw [regValue_low out high s2.basis, hs2_ext, hout, vlow]
+  have hs2_hi : s2.basis high = true := by
+    have h := (regValue_highBit out high s2.basis).mpr (by rw [hs2_ext, hout]; exact vhigh)
+    exact h
+  have hs2_fl : s2.basis flag = !r := by
+    rw [hmc.2.1 flag (by simp [hfout, hhf.symm]), hs1_fl]
+  let s3 := ECDSAAdd.run p3 m3 s2
+  have hs3_ph : s3.phase = s2.phase := by simp [s3, p3, ECDSAAdd.run]
+  have hs3_b : ∀ q, s3.basis q = if q = flag then !s2.basis flag else if q = high then !s2.basis high else s2.basis q := fun q => by
+    simp only [s3, p3, ECDSAAdd.run, ECDSAAdd.writeBit]
+    by_cases hqf : q = flag
+    · subst hqf; simp [hhf.symm]
+    · by_cases hqh : q = high
+      · subst hqh; simp [hqf]
+      · simp [hqf, hqh]
+  refine ⟨hs3_ph.trans (hmc.1.trans hs1_ph), ?_, ?_, ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue out s3.basis = ECDSAAdd.regValue out s2.basis := by
+      apply ECDSAAdd.Arithmetic.regValue_congr; intro q hq
+      have hqh : q ≠ high := by
+        intro bad; subst bad; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+        simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+      rw [hs3_b q, if_neg (show q ≠ flag from fun e => hfout (e ▸ hq)), if_neg hqh]
+    exact hout_eq.trans hs2_out
+  · rw [hs3_b high, if_neg hhf, if_pos rfl, hs2_hi]; rfl
+  · rw [hs3_b flag, if_pos rfl, hs2_fl, Bool.not_not, flagPred]
+  · intro q hqo hqh hqf
+    rw [hs3_b q, if_neg hqf, if_neg hqh, hmc.2.1 q (by simp [hqo, hqh]), hs1_b q, if_neg hqf]
+
+/-- Reflected mod-`p` fold reading a short source `src` (`0 < src.length ≤ out.length`) without padding wires. -/
+def qprogShort (src out carry : List Wire) (high cin flag : Wire) (p : Nat) : ECDSAAdd.Program :=
+  ECDSAAdd.Arithmetic.notRegister out ++
+    mappedAdd (zeroPadBits src (out.length + 1)) (out ++ [high]) carry cin ++
+    qprogModTail out carry high cin flag p ++
+    eraseLtShort out src (carry.take (out.length - 1)) cin flag
+
+private theorem qprogShort_counts (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hs0 : 0 < src.length) (hsle : src.length ≤ out.length) (hcar : carry.length = out.length) :
+    ECDSAAdd.toffoliCount (qprogShort src out carry high cin flag p) = 3 * out.length - 1 ∧
+    ECDSAAdd.measurementCount (qprogShort src out carry high cin flag p) = 3 * out.length := by
+  have ha := mappedAdd_counts (zeroPadBits src (out.length + 1)) (out ++ [high]) carry cin
+    (by rw [zeroPadBits_length src (out.length + 1) (by omega), List.length_append, List.length_singleton])
+    (by simp [hcar])
+  have ht := qprogModTail_counts out carry high cin flag p hcar
+  have he := eraseLtShort_counts out src (carry.take (out.length - 1)) cin flag hs0 hsle
+    (by simp [hcar]; omega)
+  have hn := ECDSAAdd.Arithmetic.notRegister_counts out
+  simp only [qprogShort, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+    hn.1, hn.2, ha.1, ha.2, ht.1, ht.2, he.1, he.2, List.length_append, List.length_singleton]
+  omega
+
+private theorem qprogShort_wires (src out carry : List Wire) (high cin flag : Wire) (p : Nat) :
+    ECDSAAdd.wires (qprogShort src out carry high cin flag p) ⊆
+      (flag :: cin :: high :: (out ++ src ++ carry)).toFinset := by
+  simp only [qprogShort, ECDSAAdd.wires_append, Finset.union_subset_iff]
+  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · rw [ECDSAAdd.Arithmetic.notRegister_wires]; intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+  · refine (mappedAdd_wires_subset _ _ _ _).trans (fun q hq => ?_)
+    rw [zeroPadBits_wires] at hq
+    simp only [List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq ⊢; tauto
+  · refine (qprogModTail_wires out carry high cin flag p).trans (fun q hq => ?_)
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+  · refine (eraseLtShort_wires_subset out src (carry.take (out.length - 1)) cin flag).trans (fun q hq => ?_)
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢
+    rcases hq with rfl | rfl | ((h | h) | h)
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inl h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (List.mem_of_mem_take h))))
+
+private theorem qprogShort_physical (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hn : (flag :: cin :: high :: (out ++ src ++ carry)).Nodup) :
+    GatePhysical (qprogShort src out carry high cin flag p) := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hnd1 : (cin :: (out ++ [high]) ++ carry).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have ha1 : ∀ b ∈ zeroPadBits src (out.length + 1), ∀ q ∈ b.wire, q ∉ cin :: (out ++ [high]) ++ carry := by
+    intro b hb q hq bad
+    have hsrc : q ∈ src := zeroPadBits_mem_wire src (out.length + 1) b hb q hq
+    have h := cnt q; have p1 := List.count_pos_iff.mpr hsrc; have p2 := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, List.count_nil] at h p1 p2; omega
+  have hnd2 : (flag :: cin :: high :: (out ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd3 : (flag :: cin :: (out ++ src ++ carry.take (out.length - 1))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have tk := (List.take_sublist (out.length - 1) carry).count_le q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  rw [qprogShort]; simp only [gatePhysical_append]
+  exact ⟨⟨⟨ECDSAAdd.Arithmetic.notRegister_physical out, mappedAdd_physical _ _ _ _ hnd1 ha1⟩,
+    qprogModTail_physical out carry high cin flag p hnd2⟩,
+    eraseLtShort_physical out src (carry.take (out.length - 1)) cin flag hnd3⟩
+
+private theorem qprogShort_gateSlots_le (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hsle : src.length ≤ out.length) :
+    ECDSAAdd.Challenge.gateSlots (qprogShort src out carry high cin flag p) ≤ 67 * out.length + 50 := by
+  have h1 := ECDSAAdd.Baselines.mappedAdd_gateSlots_le (zeroPadBits src (out.length + 1)) (out ++ [high]) carry cin
+  rw [zeroPadBits_length src (out.length + 1) (by omega)] at h1
+  have h2 := qprogModTail_gateSlots_le out carry high cin flag p
+  have h3 := eraseLtShort_gateSlots_le out src (carry.take (out.length - 1)) cin flag
+  simp only [qprogShort, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.notRegister_gateSlots]
+  omega
+
+private theorem qprogShort_correct (src out carry : List Wire) (high cin flag : Wire)
+    (n c p : Nat) (hout : out.length = n) (hcar : carry.length = n)
+    (hs0 : 0 < src.length) (hsle : src.length ≤ n)
+    (hn : (flag :: cin :: high :: (out ++ src ++ carry)).Nodup)
+    (hpc : p + c = 2 ^ n) (hcp : 0 < c)
+    (A X : Nat) (hA : A < p) (hX : X < p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (ha : ECDSAAdd.regValue src s.basis = A) (hx : ECDSAAdd.regValue out s.basis = X)
+    (hhi : s.basis high = false) (hfl : s.basis flag = false)
+    (hc : ∀ q ∈ carry, s.basis q = false) (hci : s.basis cin = false) :
+    (ECDSAAdd.run (qprogShort src out carry high cin flag p) m s).phase = s.phase ∧
+    ECDSAAdd.regValue out (ECDSAAdd.run (qprogShort src out carry high cin flag p) m s).basis = (A + (p - 1 - X)) % p ∧
+    ∀ q, q ∉ out → (ECDSAAdd.run (qprogShort src out carry high cin flag p) m s).basis q = s.basis q := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hout_nd : out.Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd_add : (cin :: ((out ++ [high]) ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have hsrc_away : ∀ q ∈ mappedWires (zeroPadBits src (out.length + 1)), q ∉ cin :: ((out ++ [high]) ++ carry) := by
+    intro q hq bad
+    rw [zeroPadBits_wires] at hq
+    have h := cnt q; have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append, List.count_nil] at h p1 p2; omega
+  have hnd_tail : (flag :: cin :: high :: (out ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd_er : (flag :: cin :: (out ++ src ++ carry.take (out.length - 1))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have tk := (List.take_sublist (out.length - 1) carry).count_le q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnotOut (q : Wire) (hq : q ∈ flag :: cin :: high :: (src ++ carry)) : q ∉ out := by
+    intro bad; have h := cnt q; have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append] at h p1 p2; omega
+  let p1 := ECDSAAdd.Arithmetic.notRegister out
+  let p2 := mappedAdd (zeroPadBits src (out.length + 1)) (out ++ [high]) carry cin
+  let p3 := qprogModTail out carry high cin flag p
+  let p4 := eraseLtShort out src (carry.take (out.length - 1)) cin flag
+  obtain ⟨m123, m4, hs1⟩ := kseq ((p1 ++ p2) ++ p3) p4 m s
+  obtain ⟨m12, m3, hs2⟩ := kseq (p1 ++ p2) p3 m123 s
+  obtain ⟨m1, m2, hs3⟩ := kseq p1 p2 m12 s
+  rw [show qprogShort src out carry high cin flag p = ((p1 ++ p2) ++ p3) ++ p4 from rfl, hs1, hs2, hs3]
+  -- Stage 1: ECDSAAdd.Arithmetic.notRegister out
+  have he1 : ECDSAAdd.run p1 m1 s = ⟨s.phase, fun w => if w ∈ out then !s.basis w else s.basis w⟩ :=
+    ECDSAAdd.Arithmetic.notRegister_correct out hout_nd s m1
+  generalize ECDSAAdd.run p1 m1 s = s1 at he1 ⊢
+  have hs1_ph : s1.phase = s.phase := by rw [he1]
+  have hs1_b : ∀ q, s1.basis q = if q ∈ out then !s.basis q else s.basis q := fun q => by
+    rw [he1]
+  have hs1_out : ECDSAAdd.regValue out s1.basis = 2 ^ n - 1 - X := by
+    rw [ECDSAAdd.Arithmetic.regValue_congr out s1.basis (fun w => !s.basis w) (fun w hw => by rw [hs1_b w, if_pos hw]),
+      regValue_complement, hout, hx]
+  have hs1_off : ∀ q, q ∉ out → s1.basis q = s.basis q := fun q hq => by rw [hs1_b q, if_neg hq]
+  have hs1_src : ECDSAAdd.regValue src s1.basis = A :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs1_off q (hnotOut q (by simp [hq])))).trans ha
+  have hs1_hi : s1.basis high = false := (hs1_off high (hnotOut high (by simp))).trans hhi
+  have hs1_fl : s1.basis flag = false := (hs1_off flag (hnotOut flag (by simp))).trans hfl
+  have hs1_cin : s1.basis cin = false := (hs1_off cin (hnotOut cin (by simp))).trans hci
+  have hs1_car : ∀ q ∈ carry, s1.basis q = false := fun q hq =>
+    (hs1_off q (hnotOut q (by simp [hq]))).trans (hc q hq)
+  -- Stage 2: mappedAdd
+  have he2 := mappedAdd_correct (zeroPadBits src (out.length + 1)) (out ++ [high]) carry cin
+    hnd_add hsrc_away (by rw [zeroPadBits_length src (out.length + 1) (by omega), List.length_append, List.length_singleton])
+    (by simp [hcar, hout]) s1 m2 hs1_car
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at he2 ⊢
+  have hsum_lt : A + (2 ^ n - 1 - X) < 2 ^ (n + 1) := by rw [Nat.pow_succ]; omega
+  have hs2_ext : ECDSAAdd.regValue (out ++ [high]) s2.basis = A + (2 ^ n - 1 - X) := by
+    have h := he2.2.2
+    rw [zeroPadBits_value, hs1_src, hs1_cin, Bool.toNat_false, Nat.add_zero,
+      regValue_append out ([high]) s1.basis, hs1_out, show ECDSAAdd.regValue [high] s1.basis = 0 from by simp [ECDSAAdd.regValue, hs1_hi],
+      Nat.mul_zero, Nat.add_zero, List.length_append, List.length_singleton, hout] at h
+    rw [h, Nat.mod_eq_of_lt hsum_lt]
+  have hs2_out : ECDSAAdd.regValue out s2.basis = (A + (2 ^ n - 1 - X)) % 2 ^ n := by
+    rw [regValue_low out high s2.basis, hs2_ext, hout]
+  have hs2_hi : s2.basis high = decide (2 ^ n ≤ A + (2 ^ n - 1 - X)) := by
+    cases h : s2.basis high
+    · symm; rw [decide_eq_false_iff_not]; intro hle
+      have ht := (regValue_highBit out high s2.basis).mpr (by rw [hs2_ext, hout]; exact hle)
+      rw [h] at ht; cases ht
+    · symm; rw [decide_eq_true_eq]
+      have ht := (regValue_highBit out high s2.basis).mp h
+      rwa [hs2_ext, hout] at ht
+  have hs2_off : ∀ q, q ∉ out → q ≠ high → s2.basis q = s.basis q := fun q hqo hqh =>
+    (he2.2.1 q (by simp [hqo, hqh])).trans (hs1_off q hqo)
+  have hfl_ne_hi : flag ≠ high := by
+    intro bad; subst bad; have h := cnt flag; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hci_ne_hi : cin ≠ high := by
+    intro bad; subst bad; have h := cnt cin; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  -- Stage 3: qprogModTail
+  have he3 := qprogModTail_correct out carry high cin flag n c p hout hcar hnd_tail hpc hcp A X hA hX s2 m3
+    hs2_out hs2_hi
+    ((hs2_off flag (hnotOut flag (by simp)) hfl_ne_hi).trans hfl)
+    (fun q hq => (hs2_off q (hnotOut q (by simp [hq])) (fun e => by
+      subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega)).trans (hc q hq))
+    ((hs2_off cin (hnotOut cin (by simp)) hci_ne_hi).trans hci)
+  generalize ECDSAAdd.run p3 m3 s2 = s3 at he3 ⊢
+  have hs3_off : ∀ q, q ∉ out → q ≠ high → q ≠ flag → s3.basis q = s.basis q := fun q hqo hqh hqf =>
+    (he3.2.2.2.2 q hqo hqh hqf).trans (hs2_off q hqo hqh)
+  have hs3_src : ECDSAAdd.regValue src s3.basis = A := by
+    refine (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs3_off q (hnotOut q (by simp [hq])) ?_ ?_)).trans ha
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hs3_cin : s3.basis cin = false :=
+    (hs3_off cin (hnotOut cin (by simp)) hci_ne_hi (by
+      intro e; subst e; have h := cnt cin; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega)).trans hci
+  have hs3_car : ∀ q ∈ carry.take (out.length - 1), s3.basis q = false := fun q hq => by
+    have hqc := List.mem_of_mem_take hq
+    refine (hs3_off q (hnotOut q (by simp [hqc])) ?_ ?_).trans (hc q hqc)
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hqc
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hqc
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  -- Stage 4: eraseLtShort
+  have he4 := eraseLtShort_correct out src (carry.take (out.length - 1)) cin flag hnd_er
+    hs0 (by rw [hout]; exact hsle) (by simp [hcar, hout]; omega) s3 m4 hs3_car
+    (by rw [he3.2.2.2.1, he3.2.1, hs3_src, hs3_cin, Bool.toNat_false, Nat.add_zero])
+  rw [he4]
+  refine ⟨he3.1.trans (he2.1.trans hs1_ph), ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue out (ECDSAAdd.writeBit s3.basis flag false) = ECDSAAdd.regValue out s3.basis :=
+      ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by simp [ECDSAAdd.writeBit, show q ≠ flag from fun e => hnotOut flag (by simp) (e ▸ hq)])
+    exact hout_eq.trans he3.2.1
+  · intro q hqo
+    by_cases hqf : q = flag
+    · subst hqf; simp [ECDSAAdd.writeBit, hfl]
+    · simp only [ECDSAAdd.writeBit, Function.update_of_ne hqf]
+      by_cases hqh : q = high
+      · subst hqh; exact he3.2.2.1.trans hhi.symm
+      · exact hs3_off q hqo hqh hqf
+
+/-- Reflected mod-`p` fold for `2^k * regValue src`, skipping the `k` low zero bits in both
+the initial addition and the final borrow-erasure (`-2k` Toffolis, `-2k` measurements). -/
+def qprogShift (k : Nat) (src out carry : List Wire) (high cin flag : Wire) (p : Nat) : ECDSAAdd.Program :=
+  ECDSAAdd.Arithmetic.notRegister out ++
+    mappedAdd (mappedRead src false ++ [{ wire := none, flip := false }])
+      (out.drop k ++ [high]) (carry.take (out.length - k)) cin ++
+    qprogModTail out carry high cin flag p ++
+    eraseLtChain (out.drop k) src (carry.take (out.length - k - 1)) cin flag
+
+private theorem qprogShift_counts (k : Nat) (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hlen : out.length = k + src.length) (hs0 : 0 < src.length) (hcar : carry.length = out.length) :
+    ECDSAAdd.toffoliCount (qprogShift k src out carry high cin flag p) = out.length + 2 * src.length - 1 ∧
+    ECDSAAdd.measurementCount (qprogShift k src out carry high cin flag p) = out.length + 2 * src.length := by
+  have ha := mappedAdd_counts (mappedRead src false ++ [{ wire := none, flip := false }])
+    (out.drop k ++ [high]) (carry.take (out.length - k)) cin
+    (by simp [mappedRead_length, hlen]) (by simp [hcar, hlen])
+  have ht := qprogModTail_counts out carry high cin flag p hcar
+  have he := eraseLtChain_counts (out.drop k) src (carry.take (out.length - k - 1)) cin flag
+    (by simp [hlen]) (by simp [hcar, hlen]; omega)
+  have hn := ECDSAAdd.Arithmetic.notRegister_counts out
+  simp only [qprogShift, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+    hn.1, hn.2, ha.1, ha.2, ht.1, ht.2, he.1, he.2]
+  simp only [List.length_append, List.length_singleton, List.length_drop, hlen]
+  constructor <;> omega
+
+private theorem qprogShift_wires (k : Nat) (src out carry : List Wire) (high cin flag : Wire) (p : Nat) :
+    ECDSAAdd.wires (qprogShift k src out carry high cin flag p) ⊆
+      (flag :: cin :: high :: (out ++ src ++ carry)).toFinset := by
+  simp only [qprogShift, ECDSAAdd.wires_append, Finset.union_subset_iff]
+  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · rw [ECDSAAdd.Arithmetic.notRegister_wires]; intro q hq; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+  · refine (mappedAdd_wires_subset _ _ _ _).trans (fun q hq => ?_)
+    have hmw : mappedWires (mappedRead src false ++ [{ wire := none, flip := false }]) = src := by
+      rw [mappedWires_append, mappedRead_wires]; simp [mappedWires]
+    rw [hmw] at hq
+    simp only [List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq ⊢
+    rcases hq with (((h | (h | rfl)) | h) | rfl)
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inl (List.mem_of_mem_drop h)))))
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (List.mem_of_mem_take h))))
+    · exact Or.inr (Or.inl rfl)
+  · refine (qprogModTail_wires out carry high cin flag p).trans (fun q hq => ?_)
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hq ⊢; tauto
+  · refine (eraseLtChain_wires_subset (out.drop k) src (carry.take (out.length - k - 1)) cin flag).trans (fun q hq => ?_)
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hq ⊢
+    rcases hq with (((h | h) | h) | (rfl | rfl))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inl (List.mem_of_mem_drop h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (List.mem_of_mem_take h))))
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inl rfl
+
+private theorem qprogShift_physical (k : Nat) (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hn : (flag :: cin :: high :: (out ++ src ++ carry)).Nodup) :
+    GatePhysical (qprogShift k src out carry high cin flag p) := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hnd1 : (cin :: (out.drop k ++ [high]) ++ carry.take (out.length - k)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k) carry).count_le q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have ha1 : ∀ b ∈ mappedRead src false ++ [{ wire := none, flip := false }],
+      ∀ q ∈ b.wire, q ∉ cin :: (out.drop k ++ [high]) ++ carry.take (out.length - k) := by
+    intro b hb q hq bad
+    have hsrc : q ∈ src := by
+      simp only [List.mem_append, List.mem_singleton] at hb
+      rcases hb with hb | rfl
+      · have hm : q ∈ mappedWires (mappedRead src false) := List.mem_flatMap.mpr ⟨b, hb, by simpa using hq⟩
+        rwa [mappedRead_wires] at hm
+      · simp at hq
+    have h := cnt q; have p1 := List.count_pos_iff.mpr hsrc; have p2 := List.count_pos_iff.mpr bad
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k) carry).count_le q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h p1 p2; omega
+  have hnd2 : (flag :: cin :: high :: (out ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd3 : (cin :: out.drop k ++ src ++ carry.take (out.length - k - 1)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k - 1) carry).count_le q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  rw [qprogShift]; simp only [gatePhysical_append]
+  exact ⟨⟨⟨ECDSAAdd.Arithmetic.notRegister_physical out, mappedAdd_physical _ _ _ _ hnd1 ha1⟩,
+    qprogModTail_physical out carry high cin flag p hnd2⟩,
+    eraseLtChain_physical (out.drop k) src (carry.take (out.length - k - 1)) cin flag hnd3⟩
+
+private theorem qprogShift_gateSlots_le (k : Nat) (src out carry : List Wire) (high cin flag : Wire) (p : Nat)
+    (hlen : out.length = k + src.length) :
+    ECDSAAdd.Challenge.gateSlots (qprogShift k src out carry high cin flag p) ≤ 67 * out.length + 50 := by
+  have h1 := ECDSAAdd.Baselines.mappedAdd_gateSlots_le (mappedRead src false ++ [{ wire := none, flip := false }])
+    (out.drop k ++ [high]) (carry.take (out.length - k)) cin
+  simp only [List.length_append, List.length_singleton, mappedRead_length] at h1
+  have h2 := qprogModTail_gateSlots_le out carry high cin flag p
+  have h3 := ECDSAAdd.Baselines.eraseLt_gateSlots_le (out.drop k) src (carry.take (out.length - k - 1)) cin flag
+  simp only [qprogShift, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.notRegister_gateSlots,
+    List.length_drop, hlen] at h1 h2 h3 ⊢
+  omega
+
+private theorem qprogShift_correct (k : Nat) (src out carry : List Wire) (high cin flag : Wire)
+    (n c p : Nat) (hout : out.length = n) (hlen : n = k + src.length) (hs0 : 0 < src.length)
+    (hcar : carry.length = n)
+    (hn : (flag :: cin :: high :: (out ++ src ++ carry)).Nodup)
+    (hpc : p + c = 2 ^ n) (hcp : 0 < c)
+    (M X : Nat) (hA : 2 ^ k * M < p) (hX : X < p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (ha : ECDSAAdd.regValue src s.basis = M) (hx : ECDSAAdd.regValue out s.basis = X)
+    (hhi : s.basis high = false) (hfl : s.basis flag = false)
+    (hc : ∀ q ∈ carry, s.basis q = false) (hci : s.basis cin = false) :
+    (ECDSAAdd.run (qprogShift k src out carry high cin flag p) m s).phase = s.phase ∧
+    ECDSAAdd.regValue out (ECDSAAdd.run (qprogShift k src out carry high cin flag p) m s).basis = (2 ^ k * M + (p - 1 - X)) % p ∧
+    ∀ q, q ∉ out → (ECDSAAdd.run (qprogShift k src out carry high cin flag p) m s).basis q = s.basis q := by
+  have cnt := List.nodup_iff_count.mp hn
+  have hout_nd : out.Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd_add : (cin :: ((out.drop k ++ [high]) ++ carry.take (out.length - k))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k) carry).count_le q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h ⊢; omega
+  have hmw : mappedWires (mappedRead src false ++ [{ wire := none, flip := false }]) = src := by
+    rw [mappedWires_append, mappedRead_wires]; simp [mappedWires]
+  have hsrc_away : ∀ q ∈ mappedWires (mappedRead src false ++ [{ wire := none, flip := false }]),
+      q ∉ cin :: ((out.drop k ++ [high]) ++ carry.take (out.length - k)) := by
+    intro q hq bad; rw [hmw] at hq
+    have h := cnt q; have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k) carry).count_le q
+    simp only [List.count_cons, List.count_append, List.count_nil] at h p1 p2; omega
+  have hnd_tail : (flag :: cin :: high :: (out ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnd_er : (flag :: cin :: (out.drop k ++ src ++ carry.take (out.length - k - 1))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have h := cnt q
+    have d1 := (List.drop_sublist k out).count_le q
+    have t1 := (List.take_sublist (out.length - k - 1) carry).count_le q
+    simp only [List.count_cons, List.count_append] at h ⊢; omega
+  have hnotOut (q : Wire) (hq : q ∈ flag :: cin :: high :: (src ++ carry)) : q ∉ out := by
+    intro bad; have h := cnt q; have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    simp only [List.count_cons, List.count_append] at h p1 p2; omega
+  let p1 := ECDSAAdd.Arithmetic.notRegister out
+  let p2 := mappedAdd (mappedRead src false ++ [{ wire := none, flip := false }])
+    (out.drop k ++ [high]) (carry.take (out.length - k)) cin
+  let p3 := qprogModTail out carry high cin flag p
+  let p4 := eraseLtChain (out.drop k) src (carry.take (out.length - k - 1)) cin flag
+  obtain ⟨m123, m4, hs1⟩ := kseq ((p1 ++ p2) ++ p3) p4 m s
+  obtain ⟨m12, m3, hs2⟩ := kseq (p1 ++ p2) p3 m123 s
+  obtain ⟨m1, m2, hs3⟩ := kseq p1 p2 m12 s
+  rw [show qprogShift k src out carry high cin flag p = ((p1 ++ p2) ++ p3) ++ p4 from rfl, hs1, hs2, hs3]
+  -- Stage 1: ECDSAAdd.Arithmetic.notRegister out
+  have he1 : ECDSAAdd.run p1 m1 s = ⟨s.phase, fun w => if w ∈ out then !s.basis w else s.basis w⟩ :=
+    ECDSAAdd.Arithmetic.notRegister_correct out hout_nd s m1
+  generalize ECDSAAdd.run p1 m1 s = s1 at he1 ⊢
+  have hs1_ph : s1.phase = s.phase := by rw [he1]
+  have hs1_b : ∀ q, s1.basis q = if q ∈ out then !s.basis q else s.basis q := fun q => by
+    rw [he1]
+  have hs1_out : ECDSAAdd.regValue out s1.basis = 2 ^ n - 1 - X := by
+    rw [ECDSAAdd.Arithmetic.regValue_congr out s1.basis (fun w => !s.basis w) (fun w hw => by rw [hs1_b w, if_pos hw]),
+      regValue_complement, hout, hx]
+  have hs1_off : ∀ q, q ∉ out → s1.basis q = s.basis q := fun q hq => by rw [hs1_b q, if_neg hq]
+  have hs1_src : ECDSAAdd.regValue src s1.basis = M :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs1_off q (hnotOut q (by simp [hq])))).trans ha
+  have hs1_hi : s1.basis high = false := (hs1_off high (hnotOut high (by simp))).trans hhi
+  have hs1_fl : s1.basis flag = false := (hs1_off flag (hnotOut flag (by simp))).trans hfl
+  have hs1_cin : s1.basis cin = false := (hs1_off cin (hnotOut cin (by simp))).trans hci
+  have hs1_car : ∀ q ∈ carry, s1.basis q = false := fun q hq =>
+    (hs1_off q (hnotOut q (by simp [hq]))).trans (hc q hq)
+  -- Split s1.out = R_lo + 2^k * R_hi
+  have htk_len : (out.take k).length = k := by simp [hout, hlen]
+  have hdr_len : (out.drop k).length = src.length := by simp [hout, hlen]
+  let Rlo := ECDSAAdd.regValue (out.take k) s1.basis
+  let Rhi := ECDSAAdd.regValue (out.drop k) s1.basis
+  have hR_split : 2 ^ n - 1 - X = Rlo + 2 ^ k * Rhi := by
+    rw [← hs1_out]
+    have hsp := regValue_append (out.take k) (out.drop k) s1.basis
+    rw [List.take_append_drop, htk_len] at hsp
+    exact hsp
+  have hRlo_lt : Rlo < 2 ^ k := by simpa [htk_len] using regValue_lt (out.take k) s1.basis
+  have hRhi_lt : Rhi < 2 ^ src.length := by simpa [hdr_len] using regValue_lt (out.drop k) s1.basis
+  have hM_lt : M < 2 ^ src.length := by simpa [ha] using regValue_lt src s.basis
+  have h2n : 2 ^ n = 2 ^ k * 2 ^ src.length := by rw [hlen, Nat.pow_add]
+  -- Stage 2: mappedAdd on high slice
+  have he2 := mappedAdd_correct (mappedRead src false ++ [{ wire := none, flip := false }])
+    (out.drop k ++ [high]) (carry.take (out.length - k)) cin hnd_add hsrc_away
+    (by simp [mappedRead_length, hdr_len]) (by simp [hcar, hout, hlen]) s1 m2
+    (fun q hq => hs1_car q (List.mem_of_mem_take hq))
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at he2 ⊢
+  have hms_lt : M + Rhi < 2 ^ (src.length + 1) := by rw [Nat.pow_succ]; omega
+  have hs2_ext : ECDSAAdd.regValue (out.drop k ++ [high]) s2.basis = M + Rhi := by
+    have h := he2.2.2
+    rw [mappedValue_append, mappedRead_value, hs1_src,
+      show mappedValue [{ wire := none, flip := false }] s1.basis = 0 from by simp [mappedValue, MappedBit.value],
+      Nat.mul_zero, Nat.add_zero, hs1_cin, Bool.toNat_false, Nat.add_zero,
+      regValue_append (out.drop k) ([high]) s1.basis, show ECDSAAdd.regValue [high] s1.basis = 0 from by simp [ECDSAAdd.regValue, hs1_hi],
+      Nat.mul_zero, Nat.add_zero, List.length_append, List.length_singleton, hdr_len] at h
+    rw [h, Nat.mod_eq_of_lt hms_lt]
+  have htk_disj : ∀ q ∈ out.take k, q ∉ out.drop k ++ [high] := by
+    intro q hq bad
+    simp only [List.mem_append, List.mem_singleton] at bad
+    rcases bad with hd | hqh
+    · exact List.disjoint_left.mp (List.disjoint_take_drop hout_nd (le_refl k)) hq hd
+    · exact hnotOut q (by simp [hqh]) (List.mem_of_mem_take hq)
+  have hs2_lo : ECDSAAdd.regValue (out.take k) s2.basis = Rlo :=
+    ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => he2.2.1 q (htk_disj q hq))
+  have hs2_hiReg : ECDSAAdd.regValue (out.drop k) s2.basis = (M + Rhi) % 2 ^ src.length := by
+    rw [regValue_low (out.drop k) high s2.basis, hs2_ext, hdr_len]
+  have hs2_out : ECDSAAdd.regValue out s2.basis = (2 ^ k * M + (2 ^ n - 1 - X)) % 2 ^ n := by
+    have hsp := regValue_append (out.take k) (out.drop k) s2.basis
+    rw [List.take_append_drop, htk_len, hs2_lo, hs2_hiReg] at hsp
+    rw [hsp, hR_split]
+    have hdiv := Nat.mod_add_div (M + Rhi) (2 ^ src.length)
+    have hlt_tot : Rlo + 2 ^ k * ((M + Rhi) % 2 ^ src.length) < 2 ^ n := by
+      have h1 : (M + Rhi) % 2 ^ src.length + 1 ≤ 2 ^ src.length :=
+        Nat.mod_lt (M + Rhi) (Nat.two_pow_pos src.length)
+      have h2 : 2 ^ k * ((M + Rhi) % 2 ^ src.length + 1) ≤ 2 ^ k * 2 ^ src.length :=
+        Nat.mul_le_mul_left (2 ^ k) h1
+      rw [h2n]; rw [Nat.mul_add, Nat.mul_one] at h2; omega
+    have hrew : 2 ^ k * M + (Rlo + 2 ^ k * Rhi) =
+        (Rlo + 2 ^ k * ((M + Rhi) % 2 ^ src.length)) + 2 ^ n * ((M + Rhi) / 2 ^ src.length) := by
+      rw [h2n]
+      have h3 : 2 ^ k * M + 2 ^ k * Rhi = 2 ^ k * ((M + Rhi) % 2 ^ src.length) +
+          2 ^ k * 2 ^ src.length * ((M + Rhi) / 2 ^ src.length) := by
+        calc 2 ^ k * M + 2 ^ k * Rhi = 2 ^ k * (M + Rhi) := (Nat.mul_add _ _ _).symm
+          _ = 2 ^ k * ((M + Rhi) % 2 ^ src.length + 2 ^ src.length * ((M + Rhi) / 2 ^ src.length)) :=
+                congrArg (2 ^ k * ·) hdiv.symm
+          _ = 2 ^ k * ((M + Rhi) % 2 ^ src.length) + 2 ^ k * 2 ^ src.length * ((M + Rhi) / 2 ^ src.length) := by
+                rw [Nat.mul_add, Nat.mul_assoc]
+      omega
+    rw [hrew, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt_tot]
+  have hs2_hi : s2.basis high = decide (2 ^ n ≤ 2 ^ k * M + (2 ^ n - 1 - X)) := by
+    have hiff : 2 ^ src.length ≤ M + Rhi ↔ 2 ^ n ≤ 2 ^ k * M + (2 ^ n - 1 - X) := by
+      rw [hR_split, h2n]
+      constructor
+      · intro hge
+        have h1 : 2 ^ k * 2 ^ src.length ≤ 2 ^ k * (M + Rhi) := Nat.mul_le_mul_left (2 ^ k) hge
+        rw [Nat.mul_add] at h1; omega
+      · intro hge
+        by_contra hlt
+        have h1 : M + Rhi + 1 ≤ 2 ^ src.length := by omega
+        have h2 : 2 ^ k * (M + Rhi + 1) ≤ 2 ^ k * 2 ^ src.length := Nat.mul_le_mul_left (2 ^ k) h1
+        rw [Nat.mul_add, Nat.mul_add, Nat.mul_one] at h2; omega
+    cases h : s2.basis high
+    · symm; rw [decide_eq_false_iff_not]; intro hle
+      have hge := hiff.mpr hle
+      have ht := (regValue_highBit (out.drop k) high s2.basis).mpr (by rw [hs2_ext, hdr_len]; exact hge)
+      rw [h] at ht; cases ht
+    · symm; rw [decide_eq_true_eq]
+      have ht := (regValue_highBit (out.drop k) high s2.basis).mp h
+      rw [hs2_ext, hdr_len] at ht
+      exact hiff.mp ht
+  have hs2_off : ∀ q, q ∉ out → q ≠ high → s2.basis q = s.basis q := fun q hqo hqh =>
+    (he2.2.1 q (by simp [show q ∉ out.drop k from fun h => hqo (List.mem_of_mem_drop h), hqh])).trans (hs1_off q hqo)
+  have hfl_ne_hi : flag ≠ high := by
+    intro bad; subst bad; have h := cnt flag; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hci_ne_hi : cin ≠ high := by
+    intro bad; subst bad; have h := cnt cin; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  -- Stage 3: qprogModTail
+  have he3 := qprogModTail_correct out carry high cin flag n c p hout hcar hnd_tail hpc hcp (2 ^ k * M) X hA hX s2 m3
+    hs2_out hs2_hi
+    ((hs2_off flag (hnotOut flag (by simp)) hfl_ne_hi).trans hfl)
+    (fun q hq => (hs2_off q (hnotOut q (by simp [hq])) (fun e => by
+      subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega)).trans (hc q hq))
+    ((hs2_off cin (hnotOut cin (by simp)) hci_ne_hi).trans hci)
+  generalize ECDSAAdd.run p3 m3 s2 = s3 at he3 ⊢
+  have hs3_off : ∀ q, q ∉ out → q ≠ high → q ≠ flag → s3.basis q = s.basis q := fun q hqo hqh hqf =>
+    (he3.2.2.2.2 q hqo hqh hqf).trans (hs2_off q hqo hqh)
+  have hs3_src : ECDSAAdd.regValue src s3.basis = M := by
+    refine (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs3_off q (hnotOut q (by simp [hq])) ?_ ?_)).trans ha
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hq
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  have hs3_cin : s3.basis cin = false :=
+    (hs3_off cin (hnotOut cin (by simp)) hci_ne_hi (by
+      intro e; subst e; have h := cnt cin; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega)).trans hci
+  have hs3_car : ∀ q ∈ carry.take (out.length - k - 1), s3.basis q = false := fun q hq => by
+    have hqc := List.mem_of_mem_take hq
+    refine (hs3_off q (hnotOut q (by simp [hqc])) ?_ ?_).trans (hc q hqc)
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hqc
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+    · intro e; subst e; have h := cnt q; have pos := List.count_pos_iff.mpr hqc
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h; omega
+  -- Stage 4: eraseLtChain on high slice (`Y < 2^k * M ↔ Y_hi < M`)
+  have hpred_er : s3.basis flag = decide (ECDSAAdd.regValue (out.drop k) s3.basis <
+      ECDSAAdd.regValue src s3.basis + (s3.basis cin).toNat) := by
+    rw [he3.2.2.2.1, hs3_src, hs3_cin, Bool.toNat_false, Nat.add_zero, ← he3.2.1]
+    apply decide_eq_decide.mpr
+    have hsp := regValue_append (out.take k) (out.drop k) s3.basis
+    rw [List.take_append_drop, htk_len] at hsp
+    have hlo_lt : ECDSAAdd.regValue (out.take k) s3.basis < 2 ^ k := by
+      simpa [htk_len] using regValue_lt (out.take k) s3.basis
+    rw [hsp]
+    constructor
+    · intro hlt
+      by_contra hge
+      have h1 : 2 ^ k * M ≤ 2 ^ k * ECDSAAdd.regValue (out.drop k) s3.basis :=
+        Nat.mul_le_mul_left (2 ^ k) (by omega)
+      omega
+    · intro hlt
+      have h1 : 2 ^ k * (ECDSAAdd.regValue (out.drop k) s3.basis + 1) ≤ 2 ^ k * M :=
+        Nat.mul_le_mul_left (2 ^ k) (by omega)
+      rw [Nat.mul_add, Nat.mul_one] at h1; omega
+  have he4 := eraseLtChain_correct (out.drop k) src (carry.take (out.length - k - 1)) cin flag hnd_er
+    hdr_len (by simp [hcar, hout, hlen]; omega) s3 m4 hs3_car hpred_er
+  rw [he4]
+  refine ⟨he3.1.trans (he2.1.trans hs1_ph), ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue out (ECDSAAdd.writeBit s3.basis flag false) = ECDSAAdd.regValue out s3.basis :=
+      ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by simp [ECDSAAdd.writeBit, show q ≠ flag from fun e => hnotOut flag (by simp) (e ▸ hq)])
+    exact hout_eq.trans he3.2.1
+  · intro q hqo
+    by_cases hqf : q = flag
+    · subst hqf; simp [ECDSAAdd.writeBit, hfl]
+    · simp only [ECDSAAdd.writeBit, Function.update_of_ne hqf]
+      by_cases hqh : q = high
+      · subst hqh; exact he3.2.2.1.trans hhi.symm
+      · exact hs3_off q hqo hqh hqf
+
+/-- Exact 5-step NAF multiplication `acc ← acc ⊕ c * src` where `c = 2^32 + 1024 - 64 + 16 + 1`,
+using narrow prefix widths `(w1, w2, w3, w4)`. -/
+def mulCBuild (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) : ECDSAAdd.Program :=
+  Acc.seedOp acc Z w4 (Acc.earlyTerm src false 0) ++
+    Acc.op (acc.take w1) Z bank cin w1 false (Acc.earlyTerm src false 4) ++
+    Acc.op (acc.take w2) Z bank cin w2 false (Acc.earlyTerm src false 10) ++
+    Acc.op (acc.take w3) Z bank cin w3 true (Acc.earlyTerm src true 6) ++
+    Acc.op acc Z bank cin w4 false (Acc.earlyTerm src false 32)
+
+def mulCUnbuild (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) : ECDSAAdd.Program :=
+  Acc.op acc Z bank cin w4 true (Acc.earlyTerm src false 32) ++
+    Acc.op (acc.take w3) Z bank cin w3 false (Acc.earlyTerm src true 6) ++
+    Acc.op (acc.take w2) Z bank cin w2 true (Acc.earlyTerm src false 10) ++
+    Acc.op (acc.take w1) Z bank cin w1 true (Acc.earlyTerm src false 4) ++
+    Acc.seedOp acc Z w4 (Acc.earlyTerm src false 0)
+
+private theorem mulC_counts (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hz : w4 - src.length ≤ Z.length) (hb : w4 - 1 ≤ bank.length) :
+    (ECDSAAdd.toffoliCount (mulCBuild acc Z bank cin src w1 w2 w3 w4) =
+        (w1 - 5) + (w2 - 11) + (w3 - 7) + (w4 - 33) ∧
+      ECDSAAdd.measurementCount (mulCBuild acc Z bank cin src w1 w2 w3 w4) =
+        (w1 - 5) + (w2 - 11) + (w3 - 7) + (w4 - 33)) ∧
+    (ECDSAAdd.toffoliCount (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) =
+        (w1 - 5) + (w2 - 11) + (w3 - 7) + (w4 - 33) ∧
+      ECDSAAdd.measurementCount (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) =
+        (w1 - 5) + (w2 - 11) + (w3 - 7) + (w4 - 33)) := by
+  have hfl0 : Acc.FitsLen Z bank w4 (Acc.earlyTerm src false 0) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl4 : Acc.FitsLen Z bank w1 (Acc.earlyTerm src false 4) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl10 : Acc.FitsLen Z bank w2 (Acc.earlyTerm src false 10) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl6 : Acc.FitsLen Z bank w3 (Acc.earlyTerm src true 6) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl32 : Acc.FitsLen Z bank w4 (Acc.earlyTerm src false 32) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have c0 := Acc.seed_counts acc Z bank cin w4 (Acc.earlyTerm src false 0) hacc hfl0
+  have c4 (neg : Bool) := Acc.op_counts (acc.take w1) Z bank cin w1 neg (Acc.earlyTerm src false 4)
+    (by simp [hacc, hw1]) hfl4
+  have c10 (neg : Bool) := Acc.op_counts (acc.take w2) Z bank cin w2 neg (Acc.earlyTerm src false 10)
+    (by simp [hacc, hw2]) hfl10
+  have c6 (neg : Bool) := Acc.op_counts (acc.take w3) Z bank cin w3 neg (Acc.earlyTerm src true 6)
+    (by simp [hacc, hw3]) hfl6
+  have c32 (neg : Bool) := Acc.op_counts acc Z bank cin w4 neg (Acc.earlyTerm src false 32) hacc hfl32
+  simp only [mulCBuild, mulCUnbuild, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+    c0.1, c0.2, (c4 false).1, (c4 false).2, (c4 true).1, (c4 true).2,
+    (c10 false).1, (c10 false).2, (c10 true).1, (c10 true).2,
+    (c6 false).1, (c6 false).2, (c6 true).1, (c6 true).2,
+    (c32 false).1, (c32 false).2, (c32 true).1, (c32 true).2]
+  simp only [Acc.earlyTerm]
+  exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
+
+private theorem mulC_support (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hz : w4 - src.length ≤ Z.length) (hb : w4 - 1 ≤ bank.length)
+    (hnd : (cin :: (src ++ acc ++ Z ++ bank)).Nodup) :
+    ECDSAAdd.wires (mulCBuild acc Z bank cin src w1 w2 w3 w4) ⊆ (cin :: (src ++ acc ++ Z ++ bank)).toFinset ∧
+    ECDSAAdd.wires (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) ⊆ (cin :: (src ++ acc ++ Z ++ bank)).toFinset := by
+  have mkFits (neg : Bool) (sh : Nat) (hl : src.length + sh < w4) :
+      Acc.Fits acc Z bank cin w4 (Acc.earlyTerm src neg sh) :=
+    ⟨⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩,
+      by simpa [Acc.earlyTerm] using hnd⟩
+  have f0 := mkFits false 0 (by omega)
+  have f4 := mkFits false 4 (by omega)
+  have f10 := mkFits false 10 (by omega)
+  have f6 := mkFits true 6 (by omega)
+  have f32 := mkFits false 32 (by omega)
+  have s0 := Acc.seed_support acc Z bank cin w4 _ hacc f0
+  have s4 (neg : Bool) := Acc.op_prefix_support acc Z bank cin w4 w1 _ hacc hw1 f4 (by simp [Acc.earlyTerm]; omega) neg
+  have s10 (neg : Bool) := Acc.op_prefix_support acc Z bank cin w4 w2 _ hacc hw2 f10 (by simp [Acc.earlyTerm]; omega) neg
+  have s6 (neg : Bool) := Acc.op_prefix_support acc Z bank cin w4 w3 _ hacc hw3 f6 (by simp [Acc.earlyTerm]; omega) neg
+  have s32 (neg : Bool) := Acc.op_support acc Z bank cin w4 neg _ hacc f32
+  simp only [Acc.earlyTerm] at s0 s4 s10 s6 s32
+  simp only [mulCBuild, mulCUnbuild, ECDSAAdd.wires_append, Finset.union_subset_iff]
+  exact ⟨⟨⟨⟨⟨s0, s4 false⟩, s10 false⟩, s6 true⟩, s32 false⟩,
+         ⟨⟨⟨⟨s32 true, s6 false⟩, s10 true⟩, s4 true⟩, s0⟩⟩
+
+private theorem mulC_physical (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hz : w4 - src.length ≤ Z.length) (hb : w4 - 1 ≤ bank.length)
+    (hnd : (cin :: (src ++ acc ++ Z ++ bank)).Nodup) :
+    GatePhysical (mulCBuild acc Z bank cin src w1 w2 w3 w4) ∧
+    GatePhysical (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) := by
+  have mkFits (neg : Bool) (sh : Nat) (hl : src.length + sh < w4) :
+      Acc.Fits acc Z bank cin w4 (Acc.earlyTerm src neg sh) :=
+    ⟨⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩,
+      by simpa [Acc.earlyTerm] using hnd⟩
+  have f0 := mkFits false 0 (by omega)
+  have f4 := mkFits false 4 (by omega)
+  have f10 := mkFits false 10 (by omega)
+  have f6 := mkFits true 6 (by omega)
+  have f32 := mkFits false 32 (by omega)
+  have p0 : GatePhysical (Acc.seedOp acc Z w4 (Acc.earlyTerm src false 0)) := by
+    have nd := Acc.fits_nodup acc Z bank cin w4 _ f0
+    exact copyRegister_physical none _ _ ((List.nodup_cons.mp nd).2.sublist (List.sublist_append_left _ _)) (by simp)
+  have p4 (neg : Bool) := Acc.op_prefix_physical acc Z bank cin w4 w1 _ hw1 f4 (by simp [Acc.earlyTerm]; omega) neg
+  have p10 (neg : Bool) := Acc.op_prefix_physical acc Z bank cin w4 w2 _ hw2 f10 (by simp [Acc.earlyTerm]; omega) neg
+  have p6 (neg : Bool) := Acc.op_prefix_physical acc Z bank cin w4 w3 _ hw3 f6 (by simp [Acc.earlyTerm]; omega) neg
+  have p32 (neg : Bool) := Acc.op_physical acc Z bank cin w4 neg _ f32
+  simp only [mulCBuild, mulCUnbuild, gatePhysical_append]
+  exact ⟨⟨⟨⟨⟨p0, p4 false⟩, p10 false⟩, p6 true⟩, p32 false⟩,
+         ⟨⟨⟨⟨p32 true, p6 false⟩, p10 true⟩, p4 true⟩, p0⟩⟩
+
+private theorem mulC_gateSlots (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hz : w4 - src.length ≤ Z.length) (hb : w4 - 1 ≤ bank.length) :
+    ECDSAAdd.Challenge.gateSlots (mulCBuild acc Z bank cin src w1 w2 w3 w4) ≤ 60 * w4 ∧
+    ECDSAAdd.Challenge.gateSlots (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) ≤ 60 * w4 := by
+  have hfl0 : Acc.FitsLen Z bank w4 (Acc.earlyTerm src false 0) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl4 : Acc.FitsLen Z bank w1 (Acc.earlyTerm src false 4) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl10 : Acc.FitsLen Z bank w2 (Acc.earlyTerm src false 10) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl6 : Acc.FitsLen Z bank w3 (Acc.earlyTerm src true 6) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have hfl32 : Acc.FitsLen Z bank w4 (Acc.earlyTerm src false 32) :=
+    ⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩
+  have g0 : ECDSAAdd.Challenge.gateSlots (Acc.seedOp acc Z w4 (Acc.earlyTerm src false 0)) ≤ w4 := by
+    have L := Acc.fits_lengths acc Z bank cin w4 _ hacc hfl0
+    have h : ECDSAAdd.Challenge.gateSlots (Acc.seedOp acc Z w4 (Acc.earlyTerm src false 0)) ≤
+        (Acc.tx Z w4 (Acc.earlyTerm src false 0)).length := by
+      rw [Acc.seedOp, ECDSAAdd.Baselines.copyRegister_gateSlots]
+      exact Nat.min_le_left _ _
+    rw [L.1, L.2.2] at h; exact h.trans (by omega)
+  have g4 (neg : Bool) : ECDSAAdd.Challenge.gateSlots (Acc.op (acc.take w1) Z bank cin w1 neg (Acc.earlyTerm src false 4)) ≤ 14 * w4 := by
+    have h := Acc.op_gateSlots (acc.take w1) Z bank cin w1 neg (Acc.earlyTerm src false 4)
+    have L := Acc.fits_lengths (acc.take w1) Z bank cin w1 _ (by simp [hacc, hw1]) hfl4
+    rw [L.1, L.2.2] at h; omega
+  have g10 (neg : Bool) : ECDSAAdd.Challenge.gateSlots (Acc.op (acc.take w2) Z bank cin w2 neg (Acc.earlyTerm src false 10)) ≤ 14 * w4 := by
+    have h := Acc.op_gateSlots (acc.take w2) Z bank cin w2 neg (Acc.earlyTerm src false 10)
+    have L := Acc.fits_lengths (acc.take w2) Z bank cin w2 _ (by simp [hacc, hw2]) hfl10
+    rw [L.1, L.2.2] at h; omega
+  have g6 (neg : Bool) : ECDSAAdd.Challenge.gateSlots (Acc.op (acc.take w3) Z bank cin w3 neg (Acc.earlyTerm src true 6)) ≤ 14 * w4 := by
+    have h := Acc.op_gateSlots (acc.take w3) Z bank cin w3 neg (Acc.earlyTerm src true 6)
+    have L := Acc.fits_lengths (acc.take w3) Z bank cin w3 _ (by simp [hacc, hw3]) hfl6
+    rw [L.1, L.2.2] at h; omega
+  have g32 (neg : Bool) : ECDSAAdd.Challenge.gateSlots (Acc.op acc Z bank cin w4 neg (Acc.earlyTerm src false 32)) ≤ 14 * w4 := by
+    have h := Acc.op_gateSlots acc Z bank cin w4 neg (Acc.earlyTerm src false 32)
+    have L := Acc.fits_lengths acc Z bank cin w4 _ hacc hfl32
+    rw [L.1, L.2.2] at h; omega
+  have g4f := g4 false; have g4t := g4 true
+  have g10f := g10 false; have g10t := g10 true
+  have g6f := g6 false; have g6t := g6 true
+  have g32f := g32 false; have g32t := g32 true
+  simp only [mulCBuild, mulCUnbuild, ECDSAAdd.Challenge.gateSlots_append]
+  exact ⟨by omega, by omega⟩
+
+private theorem mulCBuild_triple (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hzlen : w4 - src.length ≤ Z.length) (hblen : w4 - 1 ≤ bank.length)
+    (hnd : (cin :: (src ++ acc ++ Z ++ bank)).Nodup)
+    (base : BasisState) (hz : ∀ q ∈ Z, base q = false) (hb : ∀ q ∈ bank, base q = false) (hi : base cin = false)
+    (h17 : 17 * ECDSAAdd.regValue src base < 2 ^ w1)
+    (h1041_2 : 1041 * ECDSAAdd.regValue src base < 2 ^ w2)
+    (h1041_3 : 1041 * ECDSAAdd.regValue src base < 2 ^ w3)
+    (hcV : SquareReduction.c * ECDSAAdd.regValue src base < 2 ^ w4) :
+    ECDSAAdd.Triple (SquareFrame acc base 0) (mulCBuild acc Z bank cin src w1 w2 w3 w4)
+      (SquareFrame acc base (SquareReduction.c * ECDSAAdd.regValue src base)) := by
+  let X := ECDSAAdd.regValue src base
+  have h2_4 : (2 : Nat) ^ 4 = 16 := by norm_num
+  have h2_6 : (2 : Nat) ^ 6 = 64 := by norm_num
+  have h2_10 : (2 : Nat) ^ 10 = 1024 := by norm_num
+  have mkFits (neg : Bool) (sh : Nat) (hl : src.length + sh < w4) :
+      Acc.Fits acc Z bank cin w4 (Acc.earlyTerm src neg sh) :=
+    ⟨⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩,
+      by simpa [Acc.earlyTerm] using hnd⟩
+  have f0 := mkFits false 0 (by omega)
+  have f4 := mkFits false 4 (by omega)
+  have f10 := mkFits false 10 (by omega)
+  have f6 := mkFits true 6 (by omega)
+  have f32 := mkFits false 32 (by omega)
+  have s0 := Acc.seed_triple acc Z bank cin w4 _ hacc f0 base hz 0 X
+    (Or.inl ⟨rfl, by simp only [Acc.earlyTerm, Nat.pow_zero, Nat.mul_one, X]⟩)
+  have s1 := Acc.op_prefix_triple acc Z bank cin w4 w1 _ hacc hw1 f4 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi false X
+    (lt_of_le_of_lt (Nat.le_mul_of_pos_left X (show 0 < 17 by decide)) h17)
+    (by simp only [Acc.earlyTerm, Bool.false_eq_true, if_false, h2_4]; dsimp only [X]
+        rw [show ECDSAAdd.regValue src base + ECDSAAdd.regValue src base * 16 = 17 * ECDSAAdd.regValue src base by ring]
+        exact h17)
+  rw [show Acc.step base false X (Acc.earlyTerm src false 4) = 17 * X by
+    simp only [Acc.step, Acc.earlyTerm, Bool.false_eq_true, if_false, h2_4]; dsimp only [X]; omega] at s1
+  have s2 := Acc.op_prefix_triple acc Z bank cin w4 w2 _ hacc hw2 f10 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi false (17 * X)
+    (lt_of_le_of_lt (Nat.mul_le_mul_right X (show 17 ≤ 1041 by decide)) h1041_2)
+    (by simp only [Acc.earlyTerm, Bool.false_eq_true, if_false, h2_10]; dsimp only [X]
+        rw [show 17 * ECDSAAdd.regValue src base + ECDSAAdd.regValue src base * 1024 = 1041 * ECDSAAdd.regValue src base by ring]
+        exact h1041_2)
+  rw [show Acc.step base false (17 * X) (Acc.earlyTerm src false 10) = 1041 * X by
+    simp only [Acc.step, Acc.earlyTerm, Bool.false_eq_true, if_false, h2_10]; dsimp only [X]; omega] at s2
+  have s3 := Acc.op_prefix_triple acc Z bank cin w4 w3 _ hacc hw3 f6 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi true (1041 * X) h1041_3
+    (by simp only [Acc.earlyTerm, if_true, h2_6]; dsimp only [X]; omega)
+  rw [show Acc.step base true (1041 * X) (Acc.earlyTerm src true 6) = 977 * X by
+    simp only [Acc.step, Acc.earlyTerm, if_true, h2_6]; dsimp only [X]; omega] at s3
+  have s4 := Acc.op_triple acc Z bank cin w4 _ hacc f32 base hz hb hi false (977 * X)
+    (by simp only [Acc.earlyTerm, Bool.false_eq_true, if_false]
+        rw [show 977 * X + ECDSAAdd.regValue src base * 2 ^ 32 = SquareReduction.c * ECDSAAdd.regValue src base by
+          rw [SquareReduction.c]; dsimp only [X]; ring]
+        exact hcV)
+  rw [show Acc.step base false (977 * X) (Acc.earlyTerm src false 32) = SquareReduction.c * X by
+    simp only [Acc.step, Acc.earlyTerm, SquareReduction.c, Bool.false_eq_true, if_false]; dsimp only [X]; ring] at s4
+  exact (((s0.seq s1).seq s2).seq s3).seq s4
+
+private theorem mulCUnbuild_triple (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hzlen : w4 - src.length ≤ Z.length) (hblen : w4 - 1 ≤ bank.length)
+    (hnd : (cin :: (src ++ acc ++ Z ++ bank)).Nodup)
+    (base : BasisState) (hz : ∀ q ∈ Z, base q = false) (hb : ∀ q ∈ bank, base q = false) (hi : base cin = false)
+    (h17 : 17 * ECDSAAdd.regValue src base < 2 ^ w1)
+    (h1041_2 : 1041 * ECDSAAdd.regValue src base < 2 ^ w2)
+    (h1041_3 : 1041 * ECDSAAdd.regValue src base < 2 ^ w3) :
+    ECDSAAdd.Triple (SquareFrame acc base (SquareReduction.c * ECDSAAdd.regValue src base))
+      (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) (SquareFrame acc base 0) := by
+  let X := ECDSAAdd.regValue src base
+  have h2_4 : (2 : Nat) ^ 4 = 16 := by norm_num
+  have h2_6 : (2 : Nat) ^ 6 = 64 := by norm_num
+  have h2_10 : (2 : Nat) ^ 10 = 1024 := by norm_num
+  have mkFits (neg : Bool) (sh : Nat) (hl : src.length + sh < w4) :
+      Acc.Fits acc Z bank cin w4 (Acc.earlyTerm src neg sh) :=
+    ⟨⟨by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega, by simp [Acc.earlyTerm]; omega⟩,
+      by simpa [Acc.earlyTerm] using hnd⟩
+  have f0 := mkFits false 0 (by omega)
+  have f4 := mkFits false 4 (by omega)
+  have f10 := mkFits false 10 (by omega)
+  have f6 := mkFits true 6 (by omega)
+  have f32 := mkFits false 32 (by omega)
+  have u4 := Acc.op_triple acc Z bank cin w4 _ hacc f32 base hz hb hi true (SquareReduction.c * X)
+    (by simp only [Acc.earlyTerm, if_true]; dsimp only [X]
+        rw [SquareReduction.c, Nat.add_mul, Nat.mul_comm (2 ^ 32)]
+        exact Nat.le_add_right _ _)
+  rw [show Acc.step base true (SquareReduction.c * X) (Acc.earlyTerm src false 32) = 977 * X by
+    simp only [Acc.step, Acc.earlyTerm, SquareReduction.c, if_true]; dsimp only [X]
+    rw [Nat.add_mul, Nat.mul_comm (2 ^ 32), Nat.add_sub_cancel_left]] at u4
+  have u3 := Acc.op_prefix_triple acc Z bank cin w4 w3 _ hacc hw3 f6 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi false (977 * X)
+    (lt_of_le_of_lt (Nat.mul_le_mul_right X (show 977 ≤ 1041 by decide)) h1041_3)
+    (by simp only [Acc.earlyTerm, Bool.false_eq_true, if_false, h2_6]; dsimp only [X]
+        rw [show 977 * ECDSAAdd.regValue src base + ECDSAAdd.regValue src base * 64 = 1041 * ECDSAAdd.regValue src base by ring]
+        exact h1041_3)
+  rw [show Acc.step base false (977 * X) (Acc.earlyTerm src true 6) = 1041 * X by
+    simp only [Acc.step, Acc.earlyTerm, Bool.false_eq_true, if_false, h2_6]; dsimp only [X]; omega] at u3
+  have u2 := Acc.op_prefix_triple acc Z bank cin w4 w2 _ hacc hw2 f10 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi true (1041 * X) h1041_2
+    (by simp only [Acc.earlyTerm, if_true, h2_10]; dsimp only [X]; omega)
+  rw [show Acc.step base true (1041 * X) (Acc.earlyTerm src false 10) = 17 * X by
+    simp only [Acc.step, Acc.earlyTerm, if_true, h2_10]; dsimp only [X]; omega] at u2
+  have u1 := Acc.op_prefix_triple acc Z bank cin w4 w1 _ hacc hw1 f4 (by simp [Acc.earlyTerm]; omega)
+    base hz hb hi true (17 * X) h17
+    (by simp only [Acc.earlyTerm, if_true, h2_4]; dsimp only [X]; omega)
+  rw [show Acc.step base true (17 * X) (Acc.earlyTerm src false 4) = X by
+    simp only [Acc.step, Acc.earlyTerm, if_true, h2_4]; dsimp only [X]; omega] at u1
+  have u0 := Acc.seed_triple acc Z bank cin w4 _ hacc f0 base hz X 0
+    (Or.inr ⟨by simp only [Acc.earlyTerm, Nat.pow_zero, Nat.mul_one, X], rfl⟩)
+  exact (((u4.seq u3).seq u2).seq u1).seq u0
+
+private theorem mulC_triple (acc Z bank : List Wire) (cin : Wire) (src : List Wire)
+    (w1 w2 w3 w4 : Nat) (hacc : acc.length = w4)
+    (hw1 : w1 ≤ w4) (hw2 : w2 ≤ w4) (hw3 : w3 ≤ w4)
+    (hl0 : src.length < w4) (hl4 : src.length + 4 < w1) (hl10 : src.length + 10 < w2)
+    (hl6 : src.length + 6 < w3) (hl32 : src.length + 32 < w4)
+    (hzlen : w4 - src.length ≤ Z.length) (hblen : w4 - 1 ≤ bank.length)
+    (hnd : (cin :: (src ++ acc ++ Z ++ bank)).Nodup)
+    (base : BasisState) (hz : ∀ q ∈ Z, base q = false) (hb : ∀ q ∈ bank, base q = false) (hi : base cin = false)
+    (h17 : 17 * ECDSAAdd.regValue src base < 2 ^ w1)
+    (h1041_2 : 1041 * ECDSAAdd.regValue src base < 2 ^ w2)
+    (h1041_3 : 1041 * ECDSAAdd.regValue src base < 2 ^ w3)
+    (hcV : SquareReduction.c * ECDSAAdd.regValue src base < 2 ^ w4) :
+    ECDSAAdd.Triple (SquareFrame acc base 0) (mulCBuild acc Z bank cin src w1 w2 w3 w4)
+      (SquareFrame acc base (SquareReduction.c * ECDSAAdd.regValue src base)) ∧
+    ECDSAAdd.Triple (SquareFrame acc base (SquareReduction.c * ECDSAAdd.regValue src base))
+      (mulCUnbuild acc Z bank cin src w1 w2 w3 w4) (SquareFrame acc base 0) :=
+  ⟨mulCBuild_triple acc Z bank cin src w1 w2 w3 w4 hacc hw1 hw2 hw3 hl0 hl4 hl10 hl6 hl32 hzlen hblen hnd base hz hb hi h17 h1041_2 h1041_3 hcV,
+   mulCUnbuild_triple acc Z bank cin src w1 w2 w3 w4 hacc hw1 hw2 hw3 hl0 hl4 hl10 hl6 hl32 hzlen hblen hnd base hz hb hi h17 h1041_2 h1041_3⟩
+
+/-! Register partitions for Streaming 4-Fold Branch B inside `L.wires`. -/
+def bPBlo (L : CuccaroStreamedSquareWideLayout) : List Wire := (L.core.product.take 256).take 128
+def bPBhi (L : CuccaroStreamedSquareWideLayout) : List Wire := (L.core.product.take 256).drop 128
+def bAcc161 (L : CuccaroStreamedSquareWideLayout) : List Wire := L.core.work.take 161
+def bHlo (L : CuccaroStreamedSquareWideLayout) : List Wire := (bAcc161 L).take 128
+def bHhi (L : CuccaroStreamedSquareWideLayout) : List Wire := (bAcc161 L).drop 128
+def bBorrow (L : CuccaroStreamedSquareWideLayout) : List Wire := (L.core.work.drop 161).take 1
+def bAccU (L : CuccaroStreamedSquareWideLayout) : List Wire := ((L.core.work.drop 161).drop 1).take 66
+def bBank (L : CuccaroStreamedSquareWideLayout) : List Wire := L.foldPad.take 161
+def bZ (L : CuccaroStreamedSquareWideLayout) : List Wire := L.foldPad.drop 161
+
+private theorem bSlices_lengths (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
+    (bPBlo L).length = 128 ∧ (bPBhi L).length = 128 ∧ (bAcc161 L).length = 161 ∧
+    (bHlo L).length = 128 ∧ (bHhi L).length = 33 ∧ (bBorrow L).length = 1 ∧
+    (bAccU L).length = 66 ∧ (bBank L).length = 161 ∧ (bZ L).length = 93 ∧
+    L.foldCarry.length = 256 := by
+  have hp : L.foldPad.length = 254 := by simp [CuccaroStreamedSquareWideLayout.foldPad, hw.core.pad, hw.overflowPad]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [bPBlo, hw.core.product]
+  · simp [bPBhi, hw.core.product]
+  · simp [bAcc161, hw.core.work]
+  · simp [bHlo, bAcc161, hw.core.work]
+  · simp [bHhi, bAcc161, hw.core.work]
+  · simp [bBorrow, hw.core.work]
+  · simp [bAccU, hw.core.work]
+  · simp [bBank, hp]
+  · simp [bZ, hp]
+  · simp [CuccaroStreamedSquareWideLayout.foldCarry, hp]
+
+private theorem bSlices_counts (L : CuccaroStreamedSquareWideLayout) (q : Wire) :
+    (bPBlo L).count q + (bPBhi L).count q ≤ L.core.product.count q ∧
+    (bHlo L).count q + (bHhi L).count q = (bAcc161 L).count q ∧
+    (bAcc161 L).count q + (bBorrow L).count q + (bAccU L).count q ≤ L.core.work.count q ∧
+    (bBank L).count q + (bZ L).count q = L.foldPad.count q := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [← List.count_append, bPBlo, bPBhi, List.take_append_drop]
+    exact (List.take_sublist 256 L.core.product).count_le q
+  · rw [← List.count_append, bHlo, bHhi, List.take_append_drop]
+  · have h1 : (bAcc161 L).count q + (L.core.work.drop 161).count q = L.core.work.count q := by
+      rw [← List.count_append, bAcc161, List.take_append_drop]
+    have h2 : (bBorrow L).count q + ((L.core.work.drop 161).drop 1).count q = (L.core.work.drop 161).count q := by
+      rw [← List.count_append, bBorrow, List.take_append_drop]
+    have h3 : (bAccU L).count q ≤ ((L.core.work.drop 161).drop 1).count q :=
+      (List.take_sublist 66 _).count_le q
+    omega
+  · rw [← List.count_append, bBank, bZ, List.take_append_drop]
+
+private theorem mem_bAcc161_work {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bAcc161 L) :
+    q ∈ L.core.work := by unfold bAcc161 at h; exact List.mem_of_mem_take h
+private theorem mem_bBorrow_workDrop {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bBorrow L) :
+    q ∈ L.core.work.drop 161 := by unfold bBorrow at h; exact List.mem_of_mem_take h
+private theorem mem_bAccU_workDrop {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bAccU L) :
+    q ∈ L.core.work.drop 161 := by unfold bAccU at h; exact List.mem_of_mem_drop (List.mem_of_mem_take h)
+private theorem mem_bBank_pad {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bBank L) :
+    q ∈ L.foldPad := by unfold bBank at h; exact List.mem_of_mem_take h
+private theorem mem_bZ_pad {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bZ L) :
+    q ∈ L.foldPad := by unfold bZ at h; exact List.mem_of_mem_drop h
+private theorem mem_bPBlo_prod {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bPBlo L) :
+    q ∈ L.core.product := by unfold bPBlo at h; exact List.mem_of_mem_take (List.mem_of_mem_take h)
+private theorem mem_bPBhi_prod {L : CuccaroStreamedSquareWideLayout} {q : Wire} (h : q ∈ bPBhi L) :
+    q ∈ L.core.product := by unfold bPBhi at h; exact List.mem_of_mem_take (List.mem_of_mem_drop h)
+
+private theorem bSlices_mem_wide (L : CuccaroStreamedSquareWideLayout) (q : Wire) :
+    (q ∈ bPBlo L → q ∈ L.wires) ∧ (q ∈ bPBhi L → q ∈ L.wires) ∧
+    (q ∈ bAcc161 L → q ∈ L.wires) ∧ (q ∈ bHlo L → q ∈ L.wires) ∧
+    (q ∈ bHhi L → q ∈ L.wires) ∧ (q ∈ bBorrow L → q ∈ L.wires) ∧
+    (q ∈ bAccU L → q ∈ L.wires) ∧ (q ∈ bBank L → q ∈ L.wires) ∧
+    (q ∈ bZ L → q ∈ L.wires) ∧ (q ∈ L.foldCarry → q ∈ L.wires) := by
+  have hmem : ∀ l : List Wire, (l.count q ≤ L.wires.count q) → q ∈ l → q ∈ L.wires := fun l hle hm =>
+    List.count_pos_iff.mp (lt_of_lt_of_le (List.count_pos_iff.mpr hm) hle)
+  obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+  have hw : L.wires.count q = L.core.y.count q + L.core.out.count q + L.core.product.count q +
+      L.foldPad.count q + L.core.work.count q + [L.core.productHigh, L.core.outHigh, L.core.workHigh,
+      L.core.cin, L.core.normFlag, L.core.modFlag, L.core.sumCarry].count q := by
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldPad, List.count_append]; omega
+  refine ⟨hmem _ (by omega), hmem _ (by omega), hmem _ (by omega), hmem _ (by omega),
+    hmem _ (by omega), hmem _ (by omega), hmem _ (by omega), hmem _ (by omega), hmem _ (by omega), ?_⟩
+  intro hq
+  simp only [CuccaroStreamedSquareWideLayout.foldCarry, CuccaroStreamedSquareWideLayout.wires,
+    CuccaroStreamedSquareLayout.wires, CuccaroStreamedSquareWideLayout.foldPad,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq ⊢
+  tauto
+
+def branchB_phaseL (L : CuccaroStreamedSquareWideLayout) : ECDSAAdd.Program :=
+  mulCBuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161 ++
+    qprog L.measuredCore SquareReduction.p ++
+    mulCUnbuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+
+def branchB_phaseH_inner (L : CuccaroStreamedSquareWideLayout) : ECDSAAdd.Program :=
+  subInPlace (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin ++
+    addInPlace (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin ++
+    mulCBuild (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66 ++
+    qprogShort (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p ++
+    qprogShift 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p ++
+    mulCUnbuild (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66 ++
+    subInPlace (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin ++
+    addInPlace (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+
+def branchB_phaseH (L : CuccaroStreamedSquareWideLayout) : ECDSAAdd.Program :=
+  mulCBuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161 ++
+    qprog L.measuredCore SquareReduction.p ++
+    branchB_phaseH_inner L ++
+    mulCUnbuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+
+def branchB4Fold (L : CuccaroStreamedSquareWideLayout) : ECDSAAdd.Program :=
+  branchB_phaseL L ++ branchB_phaseH L
+
+private theorem branchB4Fold_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
+    ECDSAAdd.toffoliCount (branchB4Fold L) = 5466 ∧
+    ECDSAAdd.measurementCount (branchB4Fold L) = 5470 := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  have cL := mulC_counts (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have cH := mulC_counts (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have cU := mulC_counts (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have cQ := QCore.qprog_counts L.measuredCore 256 SquareReduction.p (L.measuredCore_widths hw) (by decide)
+  have cQS := qprogShort_counts (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+    (by omega) (by rw [hAccU_l, hw.core.out]; omega) (by rw [hFC_l, hw.core.out])
+  have cQSh := qprogShift_counts 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+    (by rw [hw.core.out, hPBlo_l]) (by omega) (by rw [hFC_l, hw.core.out])
+  have cSub129 := subInPlace_counts (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    (by simp [hPBlo_l, hHlo_l, hBor_l, hZ_l])
+    (by simp [hPBlo_l, hBor_l, hBank_l])
+  have cAdd129 := addInPlace_counts (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    (by simp [hPBlo_l, hHlo_l, hBor_l, hZ_l])
+    (by simp [hPBlo_l, hBor_l, hBank_l])
+  have cAdd33 := addInPlace_counts (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    (by simp [hHhi_l, hBor_l, hZ_l])
+    (by simp [hHhi_l, hBank_l])
+  have cSub33 := subInPlace_counts (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    (by simp [hHhi_l, hBor_l, hZ_l])
+    (by simp [hHhi_l, hBank_l])
+  have h129 : (bPBlo L ++ bBorrow L).length = 129 := by simp [hPBlo_l, hBor_l]
+  rw [hw.core.out] at cQS cQSh
+  rw [hPBlo_l] at cQSh
+  rw [h129] at cSub129 cAdd129
+  rw [hHhi_l] at cAdd33 cSub33
+  simp only [branchB4Fold, branchB_phaseL, branchB_phaseH, branchB_phaseH_inner,
+    ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append]
+  rw [cL.1.1, cL.1.2, cL.2.1, cL.2.2, cH.1.1, cH.1.2, cH.2.1, cH.2.2,
+    cU.1.1, cU.1.2, cU.2.1, cU.2.2, cQ.1, cQ.2, cQS.1, cQS.2, cQSh.1, cQSh.2,
+    cSub129.1, cSub129.2, cAdd129.1, cAdd129.2, cAdd33.1, cAdd33.2, cSub33.1, cSub33.2]
+  exact ⟨by norm_num, by norm_num⟩
+
+private theorem branchB4Fold_nodups (L : CuccaroStreamedSquareWideLayout) (hn : L.wires.Nodup) :
+    (L.core.cin :: (bPBlo L ++ bAcc161 L ++ bZ L ++ bBank L)).Nodup ∧
+    (L.core.cin :: (bPBhi L ++ bAcc161 L ++ bZ L ++ bBank L)).Nodup ∧
+    (L.core.cin :: (bHhi L ++ bAccU L ++ bZ L ++ bBank L)).Nodup ∧
+    (L.core.cin :: ((bHlo L ++ (bZ L).take 1) ++ (bPBlo L ++ bBorrow L) ++ (bBank L).take 128)).Nodup ∧
+    (L.core.cin :: ((bBorrow L ++ (bZ L).take 32) ++ bHhi L ++ (bBank L).take 32)).Nodup ∧
+    (L.core.modFlag :: L.core.cin :: L.core.outHigh :: (L.core.out ++ bAccU L ++ L.foldCarry)).Nodup ∧
+    (L.core.modFlag :: L.core.cin :: L.core.outHigh :: (L.core.out ++ bPBlo L ++ L.foldCarry)).Nodup := by
+  have hcnt (q : Wire) : L.core.y.count q + L.core.out.count q + L.core.product.count q +
+      L.foldPad.count q + L.core.work.count q +
+      [L.core.productHigh, L.core.outHigh, L.core.workHigh, L.core.cin,
+       L.core.normFlag, L.core.modFlag, L.core.sumCarry].count q ≤ 1 := by
+    have h := List.nodup_iff_count.mp hn q
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldPad, List.count_append] at h ⊢
+    omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (
+    apply List.nodup_iff_count.mpr; intro q
+    have h := hcnt q
+    obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+    have t1 := (List.take_sublist 1 (bZ L)).count_le q
+    have t32 := (List.take_sublist 32 (bZ L)).count_le q
+    have tb128 := (List.take_sublist 128 (bBank L)).count_le q
+    have tb32 := (List.take_sublist 32 (bBank L)).count_le q
+    simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.count_cons, List.count_append, List.count_nil] at h ⊢
+    omega)
+
+private theorem branchB4Fold_support (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) (hn : L.wires.Nodup) :
+    ECDSAAdd.wires (branchB4Fold L) ⊆ L.wires.toFinset := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  obtain ⟨ndL, ndH, ndU, nd129, nd33, ndQS, ndQSh⟩ := branchB4Fold_nodups L hn
+  have hsub (l : List Wire) (hl : ∀ q ∈ l, q ∈ L.wires) : l.toFinset ⊆ L.wires.toFinset :=
+    fun q hq => List.mem_toFinset.mpr (hl q (List.mem_toFinset.mp hq))
+  have hcin : L.core.cin ∈ L.wires := by
+    simp [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires]
+  have houtH : L.core.outHigh ∈ L.wires := by
+    simp [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires]
+  have hmodF : L.core.modFlag ∈ L.wires := by
+    simp [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires]
+  have houtM : ∀ q ∈ L.core.out, q ∈ L.wires := fun q hq => by
+    simp [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires, hq]
+  have sL := mulC_support (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndL
+  have sH := mulC_support (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndH
+  have sU := mulC_support (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndU
+  have sQ : ECDSAAdd.wires (qprog L.measuredCore SquareReduction.p) ⊆ L.wires.toFinset := by
+    refine (QCore.qprog_support L.measuredCore SquareReduction.p).trans (hsub _ (fun q hq => ?_))
+    simp only [MeasuredCanonicalModLayout.wires, CuccaroStreamedSquareWideLayout.measuredCore,
+      List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with (((hq | hq) | hq) | (rfl | rfl | rfl))
+    · simp [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires, hq]
+    · exact houtM q hq
+    · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.2 hq
+    · exact houtH
+    · exact hcin
+    · exact hmodF
+  have sQS := (qprogShort_wires (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p).trans
+    (hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | rfl | rfl | ((h | h) | h)
+      · exact hmodF
+      · exact hcin
+      · exact houtH
+      · exact houtM q h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.2 h))
+  have sQSh := (qprogShift_wires 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p).trans
+    (hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | rfl | rfl | ((h | h) | h)
+      · exact hmodF
+      · exact hcin
+      · exact houtH
+      · exact houtM q h
+      · exact (bSlices_mem_wide L q).1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.2 h))
+  have s129_len1 : (bHlo L ++ (bZ L).take 1).length = (bPBlo L ++ bBorrow L).length := by
+    simp [hPBlo_l, hHlo_l, hBor_l, hZ_l]
+  have s129_len2 : ((bBank L).take 128).length + 1 = (bPBlo L ++ bBorrow L).length := by
+    simp [hPBlo_l, hBor_l, hBank_l]
+  have s33_len1 : (bBorrow L ++ (bZ L).take 32).length = (bHhi L).length := by
+    simp [hHhi_l, hBor_l, hZ_l]
+  have s33_len2 : ((bBank L).take 32).length + 1 = (bHhi L).length := by
+    simp [hHhi_l, hBank_l]
+  have s129 : (L.core.cin :: ((bHlo L ++ (bZ L).take 1) ++ (bPBlo L ++ bBorrow L) ++ (bBank L).take 128)).toFinset ⊆ L.wires.toFinset :=
+    hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | (((h | h) | (h | h)) | h)
+      · exact hcin
+      · exact (bSlices_mem_wide L q).2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.1 (List.mem_of_mem_take h)
+      · exact (bSlices_mem_wide L q).1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.1 (List.mem_of_mem_take h))
+  have s33 : (L.core.cin :: ((bBorrow L ++ (bZ L).take 32) ++ bHhi L ++ (bBank L).take 32)).toFinset ⊆ L.wires.toFinset :=
+    hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | (((h | h) | h) | h)
+      · exact hcin
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.1 (List.mem_of_mem_take h)
+      · exact (bSlices_mem_wide L q).2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.1 (List.mem_of_mem_take h))
+  have sL_in : (L.core.cin :: (bPBlo L ++ bAcc161 L ++ bZ L ++ bBank L)).toFinset ⊆ L.wires.toFinset :=
+    hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | (((h | h) | h) | h)
+      · exact hcin
+      · exact (bSlices_mem_wide L q).1 h
+      · exact (bSlices_mem_wide L q).2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.1 h)
+  have sH_in : (L.core.cin :: (bPBhi L ++ bAcc161 L ++ bZ L ++ bBank L)).toFinset ⊆ L.wires.toFinset :=
+    hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | (((h | h) | h) | h)
+      · exact hcin
+      · exact (bSlices_mem_wide L q).2.1 h
+      · exact (bSlices_mem_wide L q).2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.1 h)
+  have sU_in : (L.core.cin :: (bHhi L ++ bAccU L ++ bZ L ++ bBank L)).toFinset ⊆ L.wires.toFinset :=
+    hsub _ (fun q hq => by
+      simp only [List.mem_cons, List.mem_append] at hq
+      rcases hq with rfl | (((h | h) | h) | h)
+      · exact hcin
+      · exact (bSlices_mem_wide L q).2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.2.1 h
+      · exact (bSlices_mem_wide L q).2.2.2.2.2.2.2.1 h)
+  have hw_sub129 := subInPlace_wires (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin s129_len1 s129_len2
+  have hw_add129 := addInPlace_wires (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin s129_len1 s129_len2
+  have hw_add33 := addInPlace_wires (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin s33_len1 s33_len2
+  have hw_sub33 := subInPlace_wires (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin s33_len1 s33_len2
+  simp only [branchB4Fold, branchB_phaseL, branchB_phaseH, branchB_phaseH_inner,
+    ECDSAAdd.wires_append, Finset.union_subset_iff, hw_sub129, hw_add129, hw_add33, hw_sub33]
+  exact ⟨⟨⟨sL.1.trans sL_in, sQ⟩, sL.2.trans sL_in⟩,
+    ⟨⟨⟨sH.1.trans sH_in, sQ⟩,
+      ⟨⟨⟨⟨⟨⟨⟨s129, s33⟩, sU.1.trans sU_in⟩, sQS⟩, sQSh⟩, sU.2.trans sU_in⟩, s33⟩, s129⟩⟩,
+      sH.2.trans sH_in⟩⟩
+
+private theorem branchB4Fold_physical (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) (hn : L.wires.Nodup) :
+    GatePhysical (branchB4Fold L) := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  obtain ⟨ndL, ndH, ndU, nd129, nd33, ndQS, ndQSh⟩ := branchB4Fold_nodups L hn
+  have pL := mulC_physical (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndL
+  have pH := mulC_physical (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndH
+  have pU := mulC_physical (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndU
+  have coreNd : L.measuredCore.wires.Nodup :=
+    (List.nodup_cons.mp (by simpa using L.measuredFold_interfaces hn ([] : List Wire) (by simp))).2
+  have pQ := QCore.qprog_physical L.measuredCore SquareReduction.p coreNd
+  have pQS := qprogShort_physical (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p ndQS
+  have pQSh := qprogShift_physical 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p ndQSh
+  have pSub129 := subInPlace_physical (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    (by simpa only [List.cons_append, List.append_assoc] using nd129)
+  have pAdd129 := addInPlace_physical (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    (by simpa only [List.cons_append, List.append_assoc] using nd129)
+  have pAdd33 := addInPlace_physical (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    (by simpa only [List.cons_append, List.append_assoc] using nd33)
+  have pSub33 := subInPlace_physical (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    (by simpa only [List.cons_append, List.append_assoc] using nd33)
+  simp only [branchB4Fold, branchB_phaseL, branchB_phaseH, branchB_phaseH_inner, gatePhysical_append]
+  exact ⟨⟨⟨pL.1, pQ⟩, pL.2⟩, ⟨⟨⟨pH.1, pQ⟩, ⟨⟨⟨⟨⟨⟨⟨pSub129, pAdd33⟩, pU.1⟩, pQS⟩, pQSh⟩, pU.2⟩, pSub33⟩, pAdd129⟩⟩, pH.2⟩⟩
+
+private theorem branchB4Fold_gateSlots (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths) :
+    ECDSAAdd.Challenge.gateSlots (branchB4Fold L) ≤ 120000 := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  have gL := mulC_gateSlots (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have gH := mulC_gateSlots (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have gU := mulC_gateSlots (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have gQ := QCore.qprog_gateSlots L.measuredCore 256 SquareReduction.p (L.measuredCore_widths hw)
+  have gQS := qprogShort_gateSlots_le (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+    (by rw [hAccU_l, hw.core.out]; omega)
+  have gQSh := qprogShift_gateSlots_le 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+    (by rw [hw.core.out, hPBlo_l])
+  have gSub129 := ECDSAAdd.Baselines.subInPlace_gateSlots_le (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+  have gAdd129 := ECDSAAdd.Baselines.addInPlace_gateSlots_le (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+  have gAdd33 := ECDSAAdd.Baselines.addInPlace_gateSlots_le (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+  have gSub33 := ECDSAAdd.Baselines.subInPlace_gateSlots_le (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+  simp only [branchB4Fold, branchB_phaseL, branchB_phaseH, branchB_phaseH_inner,
+    ECDSAAdd.Challenge.gateSlots_append, List.length_append, List.length_take,
+    hw.core.out, hPBlo_l, hHlo_l, hHhi_l, hBor_l, hZ_l] at gL gH gU gQ gQS gQSh gSub129 gAdd129 gAdd33 gSub33 ⊢
+  omega
+
+private theorem branchB_phaseL_correct (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
+    (hn : L.wires.Nodup) (O PBlo : Nat) (hO : O < SquareReduction.p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (ho : ECDSAAdd.regValue L.core.out s.basis = O)
+    (hlo : ECDSAAdd.regValue (bPBlo L) s.basis = PBlo)
+    (hc : L.PairClean s.basis) :
+    (ECDSAAdd.run (branchB_phaseL L) m s).phase = s.phase ∧
+    ECDSAAdd.regValue L.core.out (ECDSAAdd.run (branchB_phaseL L) m s).basis =
+      (SquareReduction.c * PBlo + (SquareReduction.p - 1 - O)) % SquareReduction.p ∧
+    ∀ q, q ∉ L.core.out → (ECDSAAdd.run (branchB_phaseL L) m s).basis q = s.basis q := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  obtain ⟨ndL, ndH, ndU, nd129, nd33, ndQS, ndQSh⟩ := branchB4Fold_nodups L hn
+  have hlo_lt : PBlo < 2 ^ 128 := by simpa [hPBlo_l, hlo] using regValue_lt (bPBlo L) s.basis
+  have h17 : 17 * PBlo < 2 ^ 133 := by norm_num at hlo_lt ⊢; omega
+  have h1041 : 1041 * PBlo < 2 ^ 139 := by norm_num at hlo_lt ⊢; omega
+  have hcL : SquareReduction.c * PBlo < 2 ^ 161 := by norm_num [SquareReduction.c] at hlo_lt ⊢; omega
+  have hLp : SquareReduction.c * PBlo < SquareReduction.p :=
+    lt_of_lt_of_le hcL (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have hacc0 : ECDSAAdd.regValue (bAcc161 L) s.basis = 0 :=
+    (regValue_zero _ _).mpr (fun q hq => (regValue_zero _ _).mp hc.work q (mem_bAcc161_work hq))
+  have hz0 : ∀ q ∈ bZ L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hc.pad q (mem_bZ_pad hq)
+  have hb0 : ∀ q ∈ bBank L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hc.pad q (mem_bBank_pad hq)
+  have hmul := mulC_triple (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndL
+    s.basis hz0 hb0 hc.cin (by rw [hlo]; exact h17) (by rw [hlo]; exact h1041)
+    (by rw [hlo]; exact h1041) (by rw [hlo]; exact hcL)
+  rw [hlo] at hmul
+  let p1 := mulCBuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+  let p2 := qprog L.measuredCore SquareReduction.p
+  let p3 := mulCUnbuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+  obtain ⟨m12, m3, hs1⟩ := kseq (p1 ++ p2) p3 m s
+  obtain ⟨m1, m2, hs2⟩ := kseq p1 p2 m12 s
+  rw [show branchB_phaseL L = (p1 ++ p2) ++ p3 from rfl, hs1, hs2]
+  have e1 := hmul.1 s m1 ⟨hacc0, fun _ _ => rfl⟩
+  generalize ECDSAAdd.run p1 m1 s = s1 at e1 ⊢
+  have hacc_disj (q : Wire) (hq : q ∈ L.core.out ++ L.foldCarry ++ [L.core.outHigh, L.core.cin, L.core.modFlag] ++
+      bPBlo L ++ L.core.work.drop 161) : q ∉ bAcc161 L := by
+    intro bad
+    have h := List.nodup_iff_count.mp hn q
+    obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+    have hw1 : (bAcc161 L).count q + (L.core.work.drop 161).count q = L.core.work.count q := by
+      rw [← List.count_append, bAcc161, List.take_append_drop]
+    have p1 := List.count_pos_iff.mpr bad
+    have p2 := List.count_pos_iff.mpr hq
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldCarry, CuccaroStreamedSquareWideLayout.foldPad,
+      List.count_append, List.count_cons, List.count_nil] at h p2
+    omega
+  have hs1_work : ECDSAAdd.regValue L.core.work s1.basis = SquareReduction.c * PBlo := by
+    have hsp := regValue_append (L.core.work.take 161) (L.core.work.drop 161) s1.basis
+    rw [List.take_append_drop] at hsp
+    have hhi0 : ECDSAAdd.regValue (L.core.work.drop 161) s1.basis = 0 :=
+      (regValue_zero _ _).mpr (fun q hq => (e1.2.2 q (hacc_disj q (by simp [hq]))).trans
+        ((regValue_zero _ _).mp hc.work q (List.mem_of_mem_drop hq)))
+    rw [hsp, hhi0, Nat.mul_zero, Nat.add_zero]
+    exact e1.2.1
+  have hs1_out : ECDSAAdd.regValue L.core.out s1.basis = O :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e1.2.2 q (hacc_disj q (by simp [hq])))).trans ho
+  have hs1_car : ∀ q ∈ L.measuredCore.carry, s1.basis q = false := fun q hq =>
+    (e1.2.2 q (hacc_disj q (by simp [CuccaroStreamedSquareWideLayout.measuredCore] at hq; simp [hq]))).trans
+      (L.measuredFold_carry_clean s.basis hc q hq)
+  have coreNd : L.measuredCore.wires.Nodup :=
+    (List.nodup_cons.mp (by simpa using L.measuredFold_interfaces hn ([] : List Wire) (by simp))).2
+  have hp_eq : SquareReduction.p + SquareReduction.c = 2 ^ 256 := by
+    norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c]
+  have e2 := QCore.qprog_correct L.measuredCore 256 SquareReduction.c SquareReduction.p (L.measuredCore_widths hw)
+    coreNd (by decide) hp_eq (by norm_num [SquareReduction.c]) (SquareReduction.c * PBlo) O hLp hO s1 m2
+    hs1_work hs1_out
+    ((e1.2.2 L.core.outHigh (hacc_disj L.core.outHigh (by simp))).trans hc.outHigh)
+    ((e1.2.2 L.core.modFlag (hacc_disj L.core.modFlag (by simp))).trans hc.modFlag)
+    hs1_car ((e1.2.2 L.core.cin (hacc_disj L.core.cin (by simp))).trans hc.cin)
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at e2 ⊢
+  let base2 : BasisState := fun q => if q ∈ L.core.out then s2.basis q else s.basis q
+  have hb2_off (q : Wire) (hq : q ∉ L.core.out) : base2 q = s.basis q := by simp [base2, hq]
+  have hout_away (q : Wire) (hq : q ∈ bAcc161 L ++ bPBlo L ++ L.foldPad ++ [L.core.cin]) : q ∉ L.core.out := by
+    intro bad; have h := List.nodup_iff_count.mp hn q; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+    have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldPad, List.count_append, List.count_cons, List.count_nil] at h p1 p2
+    omega
+  have hb2_lo : ECDSAAdd.regValue (bPBlo L) base2 = PBlo :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hb2_off q (hout_away q (by simp [hq])))).trans hlo
+  have hmul2 := mulC_triple (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBlo L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndL
+    base2
+    (fun q hq => (hb2_off q (hout_away q (by simp [mem_bZ_pad hq]))).trans (hz0 q hq))
+    (fun q hq => (hb2_off q (hout_away q (by simp [mem_bBank_pad hq]))).trans (hb0 q hq))
+    ((hb2_off L.core.cin (hout_away L.core.cin (by simp))).trans hc.cin)
+    (by rw [hb2_lo]; exact h17) (by rw [hb2_lo]; exact h1041)
+    (by rw [hb2_lo]; exact h1041) (by rw [hb2_lo]; exact hcL)
+  rw [hb2_lo] at hmul2
+  have hfr2 : SquareFrame (bAcc161 L) base2 (SquareReduction.c * PBlo) s2.basis := by
+    refine ⟨(ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e2.2.2 q (hout_away q (by simp [hq])))).trans e1.2.1, ?_⟩
+    intro q hq
+    by_cases ho' : q ∈ L.core.out
+    · simp [base2, ho']
+    · rw [hb2_off q ho', e2.2.2 q ho']; exact e1.2.2 q hq
+  have e3 := hmul2.2 s2 m3 hfr2
+  generalize ECDSAAdd.run p3 m3 s2 = s3 at e3 ⊢
+  refine ⟨e3.1.trans (e2.1.trans e1.1), ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue L.core.out s3.basis = ECDSAAdd.regValue L.core.out s2.basis :=
+      ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
+        rw [e3.2.2 q (hacc_disj q (by simp [hq]))]; simp [base2, hq])
+    exact hout_eq.trans e2.2.1
+  · intro q hqo
+    by_cases ha' : q ∈ bAcc161 L
+    · rw [(regValue_zero _ _).mp e3.2.1 q ha']
+      exact ((regValue_zero _ _).mp hc.work q (mem_bAcc161_work ha')).symm
+    · rw [e3.2.2 q ha', hb2_off q hqo]
+
+set_option maxHeartbeats 2400000 in
+private theorem branchB_phaseH_inner_correct (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
+    (hn : L.wires.Nodup) (O2 PBlo Hlo Hhi : Nat)
+    (hO2 : O2 < SquareReduction.p) (hHhi_bd : Hhi ≤ 2 ^ 32 + 976)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (ho : ECDSAAdd.regValue L.core.out s.basis = O2)
+    (hpblo : ECDSAAdd.regValue (bPBlo L) s.basis = PBlo)
+    (hhlo : ECDSAAdd.regValue (bHlo L) s.basis = Hlo)
+    (hhhi : ECDSAAdd.regValue (bHhi L) s.basis = Hhi)
+    (hbor0 : ECDSAAdd.regValue (bBorrow L) s.basis = 0)
+    (haccu0 : ECDSAAdd.regValue (bAccU L) s.basis = 0)
+    (hpad0 : ECDSAAdd.regValue L.foldPad s.basis = 0)
+    (hph0 : s.basis L.core.productHigh = false)
+    (hoh0 : s.basis L.core.outHigh = false)
+    (hwh0 : s.basis L.core.workHigh = false)
+    (hcin0 : s.basis L.core.cin = false)
+    (hmod0 : s.basis L.core.modFlag = false) :
+    let diff129 := (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129
+    let Mlo := diff129 % 2 ^ 128
+    let b := diff129 / 2 ^ 128
+    let U := SquareReduction.c * (Hhi + b)
+    let O3 := (U + (SquareReduction.p - 1 - O2)) % SquareReduction.p
+    let O4 := (2 ^ 128 * Mlo + (SquareReduction.p - 1 - O3)) % SquareReduction.p
+    (ECDSAAdd.run (branchB_phaseH_inner L) m s).phase = s.phase ∧
+    ECDSAAdd.regValue L.core.out (ECDSAAdd.run (branchB_phaseH_inner L) m s).basis = O4 ∧
+    ∀ q, q ∉ L.core.out → (ECDSAAdd.run (branchB_phaseH_inner L) m s).basis q = s.basis q := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  obtain ⟨ndL, ndH, ndU, nd129, nd33, ndQS, ndQSh⟩ := branchB4Fold_nodups L hn
+  have hPBlo_lt : PBlo < 2 ^ 128 := by simpa [hPBlo_l, hpblo] using regValue_lt (bPBlo L) s.basis
+  have hHlo_lt : Hlo < 2 ^ 128 := by simpa [hHlo_l, hhlo] using regValue_lt (bHlo L) s.basis
+  have hcnt (q : Wire) : L.core.y.count q + L.core.out.count q + L.core.product.count q +
+      L.foldPad.count q + L.core.work.count q +
+      [L.core.productHigh, L.core.outHigh, L.core.workHigh, L.core.cin,
+       L.core.normFlag, L.core.modFlag, L.core.sumCarry].count q ≤ 1 := by
+    have h := List.nodup_iff_count.mp hn q
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldPad, List.count_append] at h ⊢; omega
+  have disj {r t : List Wire} (h : ∀ q, r.count q + t.count q ≤ 1) : ∀ q ∈ r, q ∉ t := fun q hr ht => by
+    have h1 := h q; have p1 := List.count_pos_iff.mpr hr; have p2 := List.count_pos_iff.mpr ht; omega
+  have hcar0 : ∀ q ∈ L.foldCarry, s.basis q = false := fun q hq => by
+    simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with hq | rfl | rfl
+    · exact (regValue_zero _ _).mp hpad0 q hq
+    · exact hph0
+    · exact hwh0
+  have hbank0 : ∀ q ∈ bBank L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hpad0 q (mem_bBank_pad hq)
+  have hz0 : ∀ q ∈ bZ L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hpad0 q (mem_bZ_pad hq)
+  let p1 := subInPlace (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+  let p2 := addInPlace (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+  let p3 := mulCBuild (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+  let p4 := qprogShort (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+  let p5 := qprogShift 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag SquareReduction.p
+  let p6 := mulCUnbuild (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+  let p7 := subInPlace (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+  let p8 := addInPlace (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+  obtain ⟨m17, m8, hq8⟩ := kseq ((((((p1 ++ p2) ++ p3) ++ p4) ++ p5) ++ p6) ++ p7) p8 m s
+  obtain ⟨m16, m7, hq7⟩ := kseq (((((p1 ++ p2) ++ p3) ++ p4) ++ p5) ++ p6) p7 m17 s
+  obtain ⟨m15, m6, hq6⟩ := kseq ((((p1 ++ p2) ++ p3) ++ p4) ++ p5) p6 m16 s
+  obtain ⟨m14, m5, hq5⟩ := kseq (((p1 ++ p2) ++ p3) ++ p4) p5 m15 s
+  obtain ⟨m13, m4, hq4⟩ := kseq ((p1 ++ p2) ++ p3) p4 m14 s
+  obtain ⟨m12, m3, hq3⟩ := kseq (p1 ++ p2) p3 m13 s
+  obtain ⟨m1, m2, hq2⟩ := kseq p1 p2 m12 s
+  dsimp only
+  rw [show branchB_phaseH_inner L = ((((((p1 ++ p2) ++ p3) ++ p4) ++ p5) ++ p6) ++ p7) ++ p8 from rfl,
+      hq8, hq7, hq6, hq5, hq4, hq3, hq2]
+  -- Step 1: (bPBlo ++ bBorrow) -= (bHlo ++ Z[0]) -> diff129
+  have h129_len1 : (bHlo L ++ (bZ L).take 1).length = (bPBlo L ++ bBorrow L).length := by
+    simp [hPBlo_l, hHlo_l, hBor_l, hZ_l]
+  have h129_len2 : ((bBank L).take 128).length + 1 = (bPBlo L ++ bBorrow L).length := by
+    simp [hPBlo_l, hBor_l, hBank_l]
+  have e1 := ECDSAAdd.Arithmetic.BalancedInverse.subInPlace_any_correct (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    nd129 h129_len1 h129_len2 s m1 (fun q hq => hbank0 q (List.mem_of_mem_take hq))
+  generalize ECDSAAdd.run p1 m1 s = s1 at e1 ⊢
+  have hs1_val : ECDSAAdd.regValue (bPBlo L ++ bBorrow L) s1.basis = (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129 := by
+    have h := e1.2.2
+    have hlen_y : (bPBlo L ++ bBorrow L).length = 129 := by simp [hPBlo_l, hBor_l]
+    have hx_v : ECDSAAdd.regValue (bHlo L ++ (bZ L).take 1) s.basis = Hlo := by
+      rw [regValue_append, hhlo, (regValue_zero _ _).mpr (fun q hq => hz0 q (List.mem_of_mem_take hq)), Nat.mul_zero, Nat.add_zero]
+    have hy_v : ECDSAAdd.regValue (bPBlo L ++ bBorrow L) s.basis = PBlo := by
+      rw [regValue_append, hpblo, hbor0, Nat.mul_zero, Nat.add_zero]
+    rw [hx_v, hy_v, hlen_y, hcin0, Bool.toNat_false, Nat.sub_zero] at h
+    exact h
+  let diff129 := (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129
+  let Mlo := diff129 % 2 ^ 128
+  let b := diff129 / 2 ^ 128
+  have hb_le : b ≤ 1 := by
+    have hlt : diff129 < 2 ^ 128 * 2 := by
+      have h := Nat.mod_lt (PBlo + 2 ^ 129 - Hlo) (show 0 < 2 ^ 129 by positivity)
+      have h2 : 2 ^ 129 = 2 ^ 128 * 2 := by norm_num
+      omega
+    have hd : diff129 / 2 ^ 128 < 2 := (Nat.div_lt_iff_lt_mul (show 0 < 2 ^ 128 by positivity)).mpr hlt
+    dsimp only [b]; omega
+  have hs1_mlo : ECDSAAdd.regValue (bPBlo L) s1.basis = Mlo := by
+    have h := CuccaroStreamedSquareWideLayout.regValue_take_mod (bPBlo L ++ bBorrow L) 128 (by simp [hPBlo_l]) s1.basis
+    rw [List.take_left' hPBlo_l, hs1_val] at h; exact h
+  have hs1_b : ECDSAAdd.regValue (bBorrow L) s1.basis = b := by
+    have h := CuccaroStreamedSquareWideLayout.regValue_drop_div (bPBlo L ++ bBorrow L) 128 (by simp [hPBlo_l]) s1.basis
+    rw [List.drop_left' hPBlo_l, hs1_val] at h; exact h
+  have h1_away (q : Wire) (hq : q ∈ L.core.out ++ bHlo L ++ bHhi L ++ bAccU L ++ L.foldCarry ++
+      [L.core.outHigh, L.core.cin, L.core.modFlag]) : q ∉ bPBlo L ++ bBorrow L :=
+    disj (fun u => by have h := hcnt u; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L u
+                      simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.count_append, List.count_cons, List.count_nil] at h ⊢; omega) q hq
+  -- Step 2: bHhi += (bBorrow ++ Z[0..31]) -> Hhi + b
+  have h33_len1 : (bBorrow L ++ (bZ L).take 32).length = (bHhi L).length := by
+    simp [hHhi_l, hBor_l, hZ_l]
+  have h33_len2 : ((bBank L).take 32).length + 1 = (bHhi L).length := by
+    simp [hHhi_l, hBank_l]
+  have e2 := addInPlace_correct (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    nd33 h33_len1 h33_len2 s1 m2
+    (fun q hq => (e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad (List.mem_of_mem_take hq)]))).trans
+      (hbank0 q (List.mem_of_mem_take hq)))
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at e2 ⊢
+  have hW_lt : Hhi + b < 2 ^ 33 := by norm_num at hHhi_bd hb_le ⊢; omega
+  have hs2_W : ECDSAAdd.regValue (bHhi L) s2.basis = Hhi + b := by
+    have h := e2.2.2
+    have hx_v : ECDSAAdd.regValue (bBorrow L ++ (bZ L).take 32) s1.basis = b := by
+      rw [regValue_append, hs1_b,
+        (regValue_zero _ _).mpr (fun q hq => (e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad (List.mem_of_mem_take hq)]))).trans
+          (hz0 q (List.mem_of_mem_take hq))), Nat.mul_zero, Nat.add_zero]
+    have hy_v : ECDSAAdd.regValue (bHhi L) s1.basis = Hhi :=
+      (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e1.2.1 q (h1_away q (by simp [hq])))).trans hhhi
+    have hc_v : s1.basis L.core.cin = false := (e1.2.1 _ (h1_away _ (by simp))).trans hcin0
+    rw [hx_v, hy_v, hc_v, Bool.toNat_false, Nat.add_zero, hHhi_l, Nat.add_comm b Hhi, Nat.mod_eq_of_lt hW_lt] at h
+    exact h
+  have h2_away (q : Wire) (hq : q ∈ L.core.out ++ bPBlo L ++ bHlo L ++ bBorrow L ++ bAccU L ++ L.foldCarry ++
+      [L.core.outHigh, L.core.cin, L.core.modFlag]) : q ∉ bHhi L :=
+    disj (fun u => by have h := hcnt u; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L u
+                      simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.count_append, List.count_cons, List.count_nil] at h ⊢; omega) q hq
+  -- Step 3: Build U = c * (Hhi + b) in bAccU
+  have hU17 : 17 * (Hhi + b) < 2 ^ 38 := by norm_num at hHhi_bd hb_le ⊢; omega
+  have hU1041_44 : 1041 * (Hhi + b) < 2 ^ 44 := by norm_num at hHhi_bd hb_le ⊢; omega
+  have hU1041_43 : 1041 * (Hhi + b) < 2 ^ 43 := by norm_num at hHhi_bd hb_le ⊢; omega
+  have hUc : SquareReduction.c * (Hhi + b) < 2 ^ 66 := by norm_num [SquareReduction.c] at hHhi_bd hb_le ⊢; omega
+  have hUp : SquareReduction.c * (Hhi + b) < SquareReduction.p :=
+    lt_of_lt_of_le hUc (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have hs2_z0 : ∀ q ∈ bZ L, s2.basis q = false := fun q hq =>
+    (e2.2.1 q (h2_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad hq]))).trans
+      ((e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad hq]))).trans (hz0 q hq))
+  have hs2_b0 : ∀ q ∈ bBank L, s2.basis q = false := fun q hq =>
+    (e2.2.1 q (h2_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad hq]))).trans
+      ((e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad hq]))).trans (hbank0 q hq))
+  have hs2_cin0 : s2.basis L.core.cin = false :=
+    (e2.2.1 _ (h2_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hcin0)
+  have hs2_accu0 : ECDSAAdd.regValue (bAccU L) s2.basis = 0 :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (e2.2.1 q (h2_away q (by simp [hq]))).trans
+      (e1.2.1 q (h1_away q (by simp [hq]))))).trans haccu0
+  have hmulU := mulC_triple (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndU
+    s2.basis hs2_z0 hs2_b0 hs2_cin0
+    (by rw [hs2_W]; exact hU17) (by rw [hs2_W]; exact hU1041_44)
+    (by rw [hs2_W]; exact hU1041_43) (by rw [hs2_W]; exact hUc)
+  rw [hs2_W] at hmulU
+  have e3 := hmulU.1 s2 m3 ⟨hs2_accu0, fun _ _ => rfl⟩
+  generalize ECDSAAdd.run p3 m3 s2 = s3 at e3 ⊢
+  have h3_away (q : Wire) (hq : q ∈ L.core.out ++ bPBlo L ++ bHlo L ++ bHhi L ++ bBorrow L ++ L.foldCarry ++
+      [L.core.outHigh, L.core.cin, L.core.modFlag]) : q ∉ bAccU L :=
+    disj (fun u => by have h := hcnt u; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L u
+                      simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.count_append, List.count_cons, List.count_nil] at h ⊢; omega) q hq
+  -- Step 4: Fold -U via qprogShort
+  have hp_eq : SquareReduction.p + SquareReduction.c = 2 ^ 256 := by
+    norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c]
+  have hs3_out : ECDSAAdd.regValue L.core.out s3.basis = O2 :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (e3.2.2 q (h3_away q (by simp [hq]))).trans
+      ((e2.2.1 q (h2_away q (by simp [hq]))).trans (e1.2.1 q (h1_away q (by simp [hq])))))).trans ho
+  have hs3_car : ∀ q ∈ L.foldCarry, s3.basis q = false := fun q hq =>
+    (e3.2.2 q (h3_away q (by simp [hq]))).trans
+      ((e2.2.1 q (h2_away q (by simp [hq]))).trans ((e1.2.1 q (h1_away q (by simp [hq]))).trans (hcar0 q hq)))
+  have e4 := qprogShort_correct (bAccU L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag
+    256 SquareReduction.c SquareReduction.p hw.core.out hFC_l (by omega) (by omega)
+    ndQS hp_eq (by norm_num [SquareReduction.c]) (SquareReduction.c * (Hhi + b)) O2 hUp hO2 s3 m4
+    e3.2.1 hs3_out
+    ((e3.2.2 _ (h3_away _ (by simp))).trans ((e2.2.1 _ (h2_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hoh0)))
+    ((e3.2.2 _ (h3_away _ (by simp))).trans ((e2.2.1 _ (h2_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hmod0)))
+    hs3_car
+    ((e3.2.2 _ (h3_away _ (by simp))).trans hs2_cin0)
+  generalize ECDSAAdd.run p4 m4 s3 = s4 at e4 ⊢
+  let O3 := (SquareReduction.c * (Hhi + b) + (SquareReduction.p - 1 - O2)) % SquareReduction.p
+  have hO3_lt : O3 < SquareReduction.p := Nat.mod_lt _ (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have h4_away (q : Wire) (hq : q ∈ bPBlo L ++ bHlo L ++ bHhi L ++ bBorrow L ++ bAccU L ++ L.foldCarry ++
+      [L.core.outHigh, L.core.cin, L.core.modFlag]) : q ∉ L.core.out :=
+    disj (fun u => by have h := hcnt u; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L u
+                      simp only [CuccaroStreamedSquareWideLayout.foldCarry, List.count_append, List.count_cons, List.count_nil] at h ⊢; omega) q hq
+  -- Step 5: Fold +2^128 * Mlo via qprogShift 128
+  have hMlo_p : 2 ^ 128 * Mlo < SquareReduction.p := by
+    have hlt : Mlo < 2 ^ 128 := Nat.mod_lt _ (by positivity)
+    norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c] at hlt ⊢; omega
+  have hs4_mlo : ECDSAAdd.regValue (bPBlo L) s4.basis = Mlo :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (e4.2.2 q (h4_away q (by simp [hq]))).trans
+      ((e3.2.2 q (h3_away q (by simp [hq]))).trans (e2.2.1 q (h2_away q (by simp [hq])))))).trans hs1_mlo
+  have hs4_car : ∀ q ∈ L.foldCarry, s4.basis q = false := fun q hq =>
+    (e4.2.2 q (h4_away q (by simp [hq]))).trans (hs3_car q hq)
+  have e5 := qprogShift_correct 128 (bPBlo L) L.core.out L.foldCarry L.core.outHigh L.core.cin L.core.modFlag
+    256 SquareReduction.c SquareReduction.p hw.core.out (by omega) (by omega) hFC_l
+    ndQSh hp_eq (by norm_num [SquareReduction.c]) Mlo O3 hMlo_p hO3_lt s4 m5
+    hs4_mlo e4.2.1
+    ((e4.2.2 _ (h4_away _ (by simp))).trans ((e3.2.2 _ (h3_away _ (by simp))).trans ((e2.2.1 _ (h2_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hoh0))))
+    ((e4.2.2 _ (h4_away _ (by simp))).trans ((e3.2.2 _ (h3_away _ (by simp))).trans ((e2.2.1 _ (h2_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hmod0))))
+    hs4_car
+    ((e4.2.2 _ (h4_away _ (by simp))).trans ((e3.2.2 _ (h3_away _ (by simp))).trans hs2_cin0))
+  generalize ECDSAAdd.run p5 m5 s4 = s5 at e5 ⊢
+  -- Step 6: Unbuild U in bAccU
+  let base5 : BasisState := fun q => if q ∈ L.core.out then s5.basis q else s2.basis q
+  have hb5_off (q : Wire) (hq : q ∉ L.core.out) : base5 q = s2.basis q := by simp [base5, hq]
+  have hb5_W : ECDSAAdd.regValue (bHhi L) base5 = Hhi + b :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hb5_off q (h4_away q (by simp [hq])))).trans hs2_W
+  have hmulU2 := mulC_triple (bAccU L) (bZ L) (bBank L) L.core.cin (bHhi L) 38 44 43 66
+    hAccU_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndU
+    base5
+    (fun q hq => (hb5_off q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad hq]))).trans (hs2_z0 q hq))
+    (fun q hq => (hb5_off q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad hq]))).trans (hs2_b0 q hq))
+    ((hb5_off _ (h4_away _ (by simp))).trans hs2_cin0)
+    (by rw [hb5_W]; exact hU17) (by rw [hb5_W]; exact hU1041_44)
+    (by rw [hb5_W]; exact hU1041_43) (by rw [hb5_W]; exact hUc)
+  rw [hb5_W] at hmulU2
+  have hfr5 : SquareFrame (bAccU L) base5 (SquareReduction.c * (Hhi + b)) s5.basis := by
+    refine ⟨(ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (e5.2.2 q (h4_away q (by simp [hq]))).trans
+      (e4.2.2 q (h4_away q (by simp [hq]))))).trans e3.2.1, ?_⟩
+    intro q hq
+    by_cases ho' : q ∈ L.core.out
+    · simp [base5, ho']
+    · rw [hb5_off q ho', e5.2.2 q ho', e4.2.2 q ho']; exact e3.2.2 q hq
+  have e6 := hmulU2.2 s5 m6 hfr5
+  generalize ECDSAAdd.run p6 m6 s5 = s6 at e6 ⊢
+  have hs6_s2 (q : Wire) (hq : q ∉ L.core.out) : s6.basis q = s2.basis q := by
+    by_cases hu : q ∈ bAccU L
+    · rw [(regValue_zero _ _).mp e6.2.1 q hu]
+      exact ((regValue_zero _ _).mp hs2_accu0 q hu).symm
+    · rw [e6.2.2 q hu, hb5_off q hq]
+  -- Step 7: Restore bHhi -= (bBorrow ++ Z[0..31]) -> Hhi
+  have e7 := ECDSAAdd.Arithmetic.BalancedInverse.subInPlace_any_correct (bBorrow L ++ (bZ L).take 32) (bHhi L) ((bBank L).take 32) L.core.cin
+    nd33 h33_len1 h33_len2 s6 m7
+    (fun q hq => (hs6_s2 q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad (List.mem_of_mem_take hq)]))).trans
+      (hs2_b0 q (List.mem_of_mem_take hq)))
+  generalize ECDSAAdd.run p7 m7 s6 = s7 at e7 ⊢
+  have hs7_Hhi : ECDSAAdd.regValue (bHhi L) s7.basis = Hhi := by
+    have h := e7.2.2
+    have hx_v : ECDSAAdd.regValue (bBorrow L ++ (bZ L).take 32) s6.basis = b := by
+      rw [regValue_append,
+        (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (hs6_s2 q (h4_away q (by simp [hq]))).trans (e2.2.1 q (h2_away q (by simp [hq]))))).trans hs1_b,
+        (regValue_zero _ _).mpr (fun q hq => (hs6_s2 q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad (List.mem_of_mem_take hq)]))).trans
+          (hs2_z0 q (List.mem_of_mem_take hq))), Nat.mul_zero, Nat.add_zero]
+    have hy_v : ECDSAAdd.regValue (bHhi L) s6.basis = Hhi + b :=
+      (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs6_s2 q (h4_away q (by simp [hq])))).trans hs2_W
+    have hc_v : s6.basis L.core.cin = false := (hs6_s2 _ (h4_away _ (by simp))).trans hs2_cin0
+    rw [hx_v, hy_v, hc_v, Bool.toNat_false, Nat.sub_zero, hHhi_l] at h
+    rw [h, show Hhi + b + 2 ^ 33 - b = Hhi + 2 ^ 33 by omega, Nat.add_mod_right,
+      Nat.mod_eq_of_lt (by norm_num at hHhi_bd ⊢; omega)]
+  have hs7_s1 (q : Wire) (hq : q ∉ L.core.out) : s7.basis q = s1.basis q := by
+    by_cases hh : q ∈ bHhi L
+    · exact (regValue_eq_iff (bHhi L) s7.basis s1.basis).mp
+        (hs7_Hhi.trans ((ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun u hu => e1.2.1 u (h1_away u (by simp [hu])))).trans hhhi).symm) q hh
+    · rw [e7.2.1 q hh, hs6_s2 q hq, e2.2.1 q hh]
+  -- Step 8: Restore (bPBlo ++ bBorrow) += (bHlo ++ Z[0]) -> (PBlo, 0)
+  have e8 := addInPlace_correct (bHlo L ++ (bZ L).take 1) (bPBlo L ++ bBorrow L) ((bBank L).take 128) L.core.cin
+    nd129 h129_len1 h129_len2 s7 m8
+    (fun q hq => (hs7_s1 q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad (List.mem_of_mem_take hq)]))).trans
+      ((e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad (List.mem_of_mem_take hq)]))).trans
+        (hbank0 q (List.mem_of_mem_take hq))))
+  generalize ECDSAAdd.run p8 m8 s7 = s8 at e8 ⊢
+  have hs8_pb : ECDSAAdd.regValue (bPBlo L ++ bBorrow L) s8.basis = PBlo := by
+    have h := e8.2.2
+    have hlen_y : (bPBlo L ++ bBorrow L).length = 129 := by simp [hPBlo_l, hBor_l]
+    have hx_v : ECDSAAdd.regValue (bHlo L ++ (bZ L).take 1) s7.basis = Hlo := by
+      rw [regValue_append,
+        (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (hs7_s1 q (h4_away q (by simp [hq]))).trans (e1.2.1 q (h1_away q (by simp [hq]))))).trans hhlo,
+        (regValue_zero _ _).mpr (fun q hq => (hs7_s1 q (h4_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad (List.mem_of_mem_take hq)]))).trans
+          ((e1.2.1 q (h1_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad (List.mem_of_mem_take hq)]))).trans
+            (hz0 q (List.mem_of_mem_take hq)))), Nat.mul_zero, Nat.add_zero]
+    have hy_v : ECDSAAdd.regValue (bPBlo L ++ bBorrow L) s7.basis = diff129 :=
+      (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hs7_s1 q (h4_away q (by rcases List.mem_append.mp hq with h | h <;> simp [h])))).trans hs1_val
+    have hc_v : s7.basis L.core.cin = false :=
+      (hs7_s1 _ (h4_away _ (by simp))).trans ((e1.2.1 _ (h1_away _ (by simp))).trans hcin0)
+    rw [hx_v, hy_v, hc_v, Bool.toNat_false, Nat.add_zero, hlen_y] at h
+    rw [h, show (Hlo + diff129) % 2 ^ 129 = (Hlo + (PBlo + 2 ^ 129 - Hlo)) % 2 ^ 129 by
+      dsimp only [diff129]; rw [Nat.add_mod_mod],
+      show Hlo + (PBlo + 2 ^ 129 - Hlo) = PBlo + 2 ^ 129 by norm_num at hHlo_lt ⊢; omega,
+      Nat.add_mod_right, Nat.mod_eq_of_lt (by norm_num at hPBlo_lt ⊢; omega)]
+  refine ⟨e8.1.trans (e7.1.trans (e6.1.trans (e5.1.trans (e4.1.trans (e3.1.trans (e2.1.trans e1.1)))))), ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue L.core.out s8.basis = ECDSAAdd.regValue L.core.out s5.basis :=
+      ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
+        rw [e8.2.1 q (h1_away q (by simp [hq])), e7.2.1 q (h2_away q (by simp [hq])),
+            e6.2.2 q (h3_away q (by simp [hq]))]; simp [base5, hq])
+    exact hout_eq.trans e5.2.1
+  · intro q hqo
+    by_cases hp : q ∈ bPBlo L ++ bBorrow L
+    · have h0 : ECDSAAdd.regValue (bPBlo L ++ bBorrow L) s.basis = PBlo := by
+        rw [regValue_append, hpblo, hbor0, Nat.mul_zero, Nat.add_zero]
+      exact (regValue_eq_iff (bPBlo L ++ bBorrow L) s8.basis s.basis).mp (hs8_pb.trans h0.symm) q hp
+    · rw [e8.2.1 q hp, hs7_s1 q hqo, e1.2.1 q hp]
+
+private theorem branchB_phaseH_correct (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
+    (hn : L.wires.Nodup) (O1 PBlo PBhi : Nat) (hO1 : O1 < SquareReduction.p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (ho : ECDSAAdd.regValue L.core.out s.basis = O1)
+    (hlo : ECDSAAdd.regValue (bPBlo L) s.basis = PBlo)
+    (hhi : ECDSAAdd.regValue (bPBhi L) s.basis = PBhi)
+    (hc : L.PairClean s.basis) :
+    let H := SquareReduction.c * PBhi
+    let Hlo := H % 2 ^ 128
+    let Hhi := H / 2 ^ 128
+    let O2 := (H + (SquareReduction.p - 1 - O1)) % SquareReduction.p
+    let diff129 := (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129
+    let Mlo := diff129 % 2 ^ 128
+    let b := diff129 / 2 ^ 128
+    let U := SquareReduction.c * (Hhi + b)
+    let O3 := (U + (SquareReduction.p - 1 - O2)) % SquareReduction.p
+    let O4 := (2 ^ 128 * Mlo + (SquareReduction.p - 1 - O3)) % SquareReduction.p
+    (ECDSAAdd.run (branchB_phaseH L) m s).phase = s.phase ∧
+    ECDSAAdd.regValue L.core.out (ECDSAAdd.run (branchB_phaseH L) m s).basis = O4 ∧
+    ∀ q, q ∉ L.core.out → (ECDSAAdd.run (branchB_phaseH L) m s).basis q = s.basis q := by
+  obtain ⟨hPBlo_l, hPBhi_l, hAcc161_l, hHlo_l, hHhi_l, hBor_l, hAccU_l, hBank_l, hZ_l, hFC_l⟩ := bSlices_lengths L hw
+  obtain ⟨ndL, ndH, ndU, nd129, nd33, ndQS, ndQSh⟩ := branchB4Fold_nodups L hn
+  have hhi_lt : PBhi < 2 ^ 128 := by simpa [hPBhi_l, hhi] using regValue_lt (bPBhi L) s.basis
+  have h17 : 17 * PBhi < 2 ^ 133 := by norm_num at hhi_lt ⊢; omega
+  have h1041 : 1041 * PBhi < 2 ^ 139 := by norm_num at hhi_lt ⊢; omega
+  have hcH : SquareReduction.c * PBhi < 2 ^ 161 := by norm_num [SquareReduction.c] at hhi_lt ⊢; omega
+  have hHp : SquareReduction.c * PBhi < SquareReduction.p :=
+    lt_of_lt_of_le hcH (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have hHhi_bd : SquareReduction.c * PBhi / 2 ^ 128 ≤ 2 ^ 32 + 976 := by
+    have hc' : SquareReduction.c = 2 ^ 32 + 977 := by norm_num [SquareReduction.c]
+    have hlt : SquareReduction.c * PBhi < (2 ^ 32 + 977) * 2 ^ 128 := by
+      rw [hc']; exact Nat.mul_lt_mul_of_pos_left hhi_lt (by norm_num)
+    have hd : SquareReduction.c * PBhi / 2 ^ 128 < 2 ^ 32 + 977 :=
+      (Nat.div_lt_iff_lt_mul (show 0 < 2 ^ 128 by positivity)).mpr hlt
+    norm_num at hd ⊢; omega
+  have hacc0 : ECDSAAdd.regValue (bAcc161 L) s.basis = 0 :=
+    (regValue_zero _ _).mpr (fun q hq => (regValue_zero _ _).mp hc.work q (mem_bAcc161_work hq))
+  have hz0 : ∀ q ∈ bZ L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hc.pad q (mem_bZ_pad hq)
+  have hb0 : ∀ q ∈ bBank L, s.basis q = false := fun q hq =>
+    (regValue_zero _ _).mp hc.pad q (mem_bBank_pad hq)
+  have hmul := mulC_triple (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndH
+    s.basis hz0 hb0 hc.cin (by rw [hhi]; exact h17) (by rw [hhi]; exact h1041)
+    (by rw [hhi]; exact h1041) (by rw [hhi]; exact hcH)
+  rw [hhi] at hmul
+  let p1 := mulCBuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+  let p2 := qprog L.measuredCore SquareReduction.p
+  let p3 := branchB_phaseH_inner L
+  let p4 := mulCUnbuild (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+  obtain ⟨m13, m4, hs1⟩ := kseq ((p1 ++ p2) ++ p3) p4 m s
+  obtain ⟨m12, m3, hs2⟩ := kseq (p1 ++ p2) p3 m13 s
+  obtain ⟨m1, m2, hs3⟩ := kseq p1 p2 m12 s
+  dsimp only
+  rw [show branchB_phaseH L = ((p1 ++ p2) ++ p3) ++ p4 from rfl, hs1, hs2, hs3]
+  have e1 := hmul.1 s m1 ⟨hacc0, fun _ _ => rfl⟩
+  generalize ECDSAAdd.run p1 m1 s = s1 at e1 ⊢
+  have hacc_disj (q : Wire) (hq : q ∈ L.core.out ++ L.foldCarry ++ [L.core.outHigh, L.core.cin, L.core.modFlag] ++
+      bPBlo L ++ bPBhi L ++ L.core.work.drop 161) : q ∉ bAcc161 L := by
+    intro bad
+    have h := List.nodup_iff_count.mp hn q; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+    have hw1 : (bAcc161 L).count q + (L.core.work.drop 161).count q = L.core.work.count q := by
+      rw [← List.count_append, bAcc161, List.take_append_drop]
+    have p1 := List.count_pos_iff.mpr bad; have p2 := List.count_pos_iff.mpr hq
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldCarry, CuccaroStreamedSquareWideLayout.foldPad,
+      List.count_append, List.count_cons, List.count_nil] at h p2
+    omega
+  have hs1_work : ECDSAAdd.regValue L.core.work s1.basis = SquareReduction.c * PBhi := by
+    have hsp := regValue_append (L.core.work.take 161) (L.core.work.drop 161) s1.basis
+    rw [List.take_append_drop] at hsp
+    have hhi0 : ECDSAAdd.regValue (L.core.work.drop 161) s1.basis = 0 :=
+      (regValue_zero _ _).mpr (fun q hq => (e1.2.2 q (hacc_disj q (by simp [hq]))).trans
+        ((regValue_zero _ _).mp hc.work q (List.mem_of_mem_drop hq)))
+    rw [hsp, hhi0, Nat.mul_zero, Nat.add_zero]
+    exact e1.2.1
+  have hs1_out : ECDSAAdd.regValue L.core.out s1.basis = O1 :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e1.2.2 q (hacc_disj q (by simp [hq])))).trans ho
+  have hs1_car : ∀ q ∈ L.measuredCore.carry, s1.basis q = false := fun q hq =>
+    (e1.2.2 q (hacc_disj q (by simp [CuccaroStreamedSquareWideLayout.measuredCore] at hq; simp [hq]))).trans
+      (L.measuredFold_carry_clean s.basis hc q hq)
+  have coreNd : L.measuredCore.wires.Nodup :=
+    (List.nodup_cons.mp (by simpa using L.measuredFold_interfaces hn ([] : List Wire) (by simp))).2
+  have hp_eq : SquareReduction.p + SquareReduction.c = 2 ^ 256 := by
+    norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c]
+  have e2 := QCore.qprog_correct L.measuredCore 256 SquareReduction.c SquareReduction.p (L.measuredCore_widths hw)
+    coreNd (by decide) hp_eq (by norm_num [SquareReduction.c]) (SquareReduction.c * PBhi) O1 hHp hO1 s1 m2
+    hs1_work hs1_out
+    ((e1.2.2 L.core.outHigh (hacc_disj L.core.outHigh (by simp))).trans hc.outHigh)
+    ((e1.2.2 L.core.modFlag (hacc_disj L.core.modFlag (by simp))).trans hc.modFlag)
+    hs1_car ((e1.2.2 L.core.cin (hacc_disj L.core.cin (by simp))).trans hc.cin)
+  generalize ECDSAAdd.run p2 m2 s1 = s2 at e2 ⊢
+  have hout_away (q : Wire) (hq : q ∈ bAcc161 L ++ bBorrow L ++ bAccU L ++ bPBlo L ++ bPBhi L ++
+      L.foldCarry ++ [L.core.outHigh, L.core.cin, L.core.modFlag]) : q ∉ L.core.out := by
+    intro bad; have h := List.nodup_iff_count.mp hn q; obtain ⟨sc1, sc2, sc3, sc4⟩ := bSlices_counts L q
+    have p1 := List.count_pos_iff.mpr hq; have p2 := List.count_pos_iff.mpr bad
+    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires,
+      CuccaroStreamedSquareWideLayout.foldCarry, CuccaroStreamedSquareWideLayout.foldPad,
+      List.count_append, List.count_cons, List.count_nil] at h p1 p2
+    omega
+  have hs2_acc : ECDSAAdd.regValue (bAcc161 L) s2.basis = SquareReduction.c * PBhi :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e2.2.2 q (hout_away q (by simp [hq])))).trans e1.2.1
+  have hs2_hlo : ECDSAAdd.regValue (bHlo L) s2.basis = SquareReduction.c * PBhi % 2 ^ 128 := by
+    rw [bHlo, CuccaroStreamedSquareWideLayout.regValue_take_mod (bAcc161 L) 128 (by omega), hs2_acc]
+  have hs2_hhi : ECDSAAdd.regValue (bHhi L) s2.basis = SquareReduction.c * PBhi / 2 ^ 128 := by
+    rw [bHhi, CuccaroStreamedSquareWideLayout.regValue_drop_div (bAcc161 L) 128 (by omega), hs2_acc]
+  have hs2_pblo : ECDSAAdd.regValue (bPBlo L) s2.basis = PBlo :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => (e2.2.2 q (hout_away q (by simp [hq]))).trans
+      (e1.2.2 q (hacc_disj q (by simp [hq]))))).trans hlo
+  have hs2_bor0 : ECDSAAdd.regValue (bBorrow L) s2.basis = 0 :=
+    (regValue_zero _ _).mpr (fun q hq => (e2.2.2 q (hout_away q (by simp [hq]))).trans
+      ((e1.2.2 q (hacc_disj q (by simp [mem_bBorrow_workDrop hq]))).trans
+        ((regValue_zero _ _).mp hc.work q (List.mem_of_mem_drop (mem_bBorrow_workDrop hq)))))
+  have hs2_accu0 : ECDSAAdd.regValue (bAccU L) s2.basis = 0 :=
+    (regValue_zero _ _).mpr (fun q hq => (e2.2.2 q (hout_away q (by simp [hq]))).trans
+      ((e1.2.2 q (hacc_disj q (by simp [mem_bAccU_workDrop hq]))).trans
+        ((regValue_zero _ _).mp hc.work q (List.mem_of_mem_drop (mem_bAccU_workDrop hq)))))
+  have hs2_pad0 : ECDSAAdd.regValue L.foldPad s2.basis = 0 :=
+    (regValue_zero _ _).mpr (fun q hq => (e2.2.2 q (hout_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, hq]))).trans
+      ((e1.2.2 q (hacc_disj q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, hq]))).trans
+        ((regValue_zero _ _).mp hc.pad q hq)))
+  have hO2_lt : (SquareReduction.c * PBhi + (SquareReduction.p - 1 - O1)) % SquareReduction.p < SquareReduction.p :=
+    Nat.mod_lt _ (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have e3 := branchB_phaseH_inner_correct L hw hn
+    ((SquareReduction.c * PBhi + (SquareReduction.p - 1 - O1)) % SquareReduction.p) PBlo
+    (SquareReduction.c * PBhi % 2 ^ 128) (SquareReduction.c * PBhi / 2 ^ 128) hO2_lt hHhi_bd s2 m3
+    e2.2.1 hs2_pblo hs2_hlo hs2_hhi hs2_bor0 hs2_accu0 hs2_pad0
+    ((e2.2.2 _ (hout_away _ (by simp [CuccaroStreamedSquareWideLayout.foldCarry]))).trans ((e1.2.2 _ (hacc_disj _ (by simp [CuccaroStreamedSquareWideLayout.foldCarry]))).trans hc.productHigh))
+    ((e2.2.2 _ (hout_away _ (by simp))).trans ((e1.2.2 _ (hacc_disj _ (by simp))).trans hc.outHigh))
+    ((e2.2.2 _ (hout_away _ (by simp [CuccaroStreamedSquareWideLayout.foldCarry]))).trans ((e1.2.2 _ (hacc_disj _ (by simp [CuccaroStreamedSquareWideLayout.foldCarry]))).trans hc.workHigh))
+    ((e2.2.2 _ (hout_away _ (by simp))).trans ((e1.2.2 _ (hacc_disj _ (by simp))).trans hc.cin))
+    ((e2.2.2 _ (hout_away _ (by simp))).trans ((e1.2.2 _ (hacc_disj _ (by simp))).trans hc.modFlag))
+  dsimp only at e3
+  generalize ECDSAAdd.run p3 m3 s2 = s3 at e3 ⊢
+  let base3 : BasisState := fun q => if q ∈ L.core.out then s3.basis q else s.basis q
+  have hb3_off (q : Wire) (hq : q ∉ L.core.out) : base3 q = s.basis q := by simp [base3, hq]
+  have hb3_hi : ECDSAAdd.regValue (bPBhi L) base3 = PBhi :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hb3_off q (hout_away q (by simp [hq])))).trans hhi
+  have hmul2 := mulC_triple (bAcc161 L) (bZ L) (bBank L) L.core.cin (bPBhi L) 133 139 139 161
+    hAcc161_l (by decide) (by decide) (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ndH
+    base3
+    (fun q hq => (hb3_off q (hout_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bZ_pad hq]))).trans (hz0 q hq))
+    (fun q hq => (hb3_off q (hout_away q (by simp [CuccaroStreamedSquareWideLayout.foldCarry, mem_bBank_pad hq]))).trans (hb0 q hq))
+    ((hb3_off L.core.cin (hout_away L.core.cin (by simp))).trans hc.cin)
+    (by rw [hb3_hi]; exact h17) (by rw [hb3_hi]; exact h1041)
+    (by rw [hb3_hi]; exact h1041) (by rw [hb3_hi]; exact hcH)
+  rw [hb3_hi] at hmul2
+  have hfr3 : SquareFrame (bAcc161 L) base3 (SquareReduction.c * PBhi) s3.basis := by
+    refine ⟨(ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e3.2.2 q (hout_away q (by simp [hq])))).trans hs2_acc, ?_⟩
+    intro q hq
+    by_cases ho' : q ∈ L.core.out
+    · simp [base3, ho']
+    · rw [hb3_off q ho', e3.2.2 q ho', e2.2.2 q ho']; exact e1.2.2 q hq
+  have e4 := hmul2.2 s3 m4 hfr3
+  generalize ECDSAAdd.run p4 m4 s3 = s4 at e4 ⊢
+  refine ⟨e4.1.trans (e3.1.trans (e2.1.trans e1.1)), ?_, ?_⟩
+  · have hout_eq : ECDSAAdd.regValue L.core.out s4.basis = ECDSAAdd.regValue L.core.out s3.basis :=
+      ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
+        rw [e4.2.2 q (hacc_disj q (by simp [hq]))]; simp [base3, hq])
+    exact hout_eq.trans e3.2.1
+  · intro q hqo
+    by_cases ha' : q ∈ bAcc161 L
+    · rw [(regValue_zero _ _).mp e4.2.1 q ha']
+      exact ((regValue_zero _ _).mp hc.work q (mem_bAcc161_work ha')).symm
+    · rw [e4.2.2 q ha', hb3_off q hqo]
+
+private theorem qfold_zmod (A X : Nat) (hX : X < SquareReduction.p) :
+    (((A + (SquareReduction.p - 1 - X)) % SquareReduction.p : Nat) : ZMod SquareReduction.p) =
+      (A : ZMod SquareReduction.p) - 1 - (X : ZMod SquareReduction.p) := by
+  have hp1 : 1 + X ≤ SquareReduction.p := by omega
+  rw [Nat.sub_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub hp1, Nat.cast_add, Nat.cast_one, ZMod.natCast_self]
+  ring
+
+private theorem branchB4Fold_val_eq_resBQ (PB O : Nat) (hPB : PB < 2 ^ 256) (hO : O < SquareReduction.p) :
+    let PBlo := PB % 2 ^ 128
+    let PBhi := PB / 2 ^ 128
+    let L := SquareReduction.c * PBlo
+    let O1 := (L + (SquareReduction.p - 1 - O)) % SquareReduction.p
+    let H := SquareReduction.c * PBhi
+    let Hlo := H % 2 ^ 128
+    let Hhi := H / 2 ^ 128
+    let O2 := (H + (SquareReduction.p - 1 - O1)) % SquareReduction.p
+    let diff129 := (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129
+    let Mlo := diff129 % 2 ^ 128
+    let b := diff129 / 2 ^ 128
+    let U := SquareReduction.c * (Hhi + b)
+    let O3 := (U + (SquareReduction.p - 1 - O2)) % SquareReduction.p
+    let O4 := (2 ^ 128 * Mlo + (SquareReduction.p - 1 - O3)) % SquareReduction.p
+    O4 = resBQ PB O := by
+  dsimp only
+  let PBlo := PB % 2 ^ 128
+  let PBhi := PB / 2 ^ 128
+  let L := SquareReduction.c * PBlo
+  let O1 := (L + (SquareReduction.p - 1 - O)) % SquareReduction.p
+  let H := SquareReduction.c * PBhi
+  let Hlo := H % 2 ^ 128
+  let Hhi := H / 2 ^ 128
+  let O2 := (H + (SquareReduction.p - 1 - O1)) % SquareReduction.p
+  let diff129 := (PBlo + 2 ^ 129 - Hlo) % 2 ^ 129
+  let Mlo := diff129 % 2 ^ 128
+  let b := diff129 / 2 ^ 128
+  let U := SquareReduction.c * (Hhi + b)
+  let O3 := (U + (SquareReduction.p - 1 - O2)) % SquareReduction.p
+  let O4 := (2 ^ 128 * Mlo + (SquareReduction.p - 1 - O3)) % SquareReduction.p
+  have hp_pos : 0 < SquareReduction.p := by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c]
+  have hO1_lt : O1 < SquareReduction.p := Nat.mod_lt _ hp_pos
+  have hO2_lt : O2 < SquareReduction.p := Nat.mod_lt _ hp_pos
+  have hO3_lt : O3 < SquareReduction.p := Nat.mod_lt _ hp_pos
+  have hO4_lt : O4 < SquareReduction.p := Nat.mod_lt _ hp_pos
+  have hPB_eq : PB = PBlo + 2 ^ 128 * PBhi := (Nat.mod_add_div PB (2 ^ 128)).symm
+  have hH_eq : H = Hlo + 2 ^ 128 * Hhi := (Nat.mod_add_div H (2 ^ 128)).symm
+  have hPBlo_lt : PBlo < 2 ^ 128 := Nat.mod_lt _ (by positivity)
+  have hHlo_lt : Hlo < 2 ^ 128 := Nat.mod_lt _ (by positivity)
+  have hM_nat : PBlo + 2 ^ 128 * b = Mlo + Hlo := by
+    have h129 : 2 ^ 129 = 2 * 2 ^ 128 := by norm_num
+    by_cases hge : Hlo ≤ PBlo
+    · have hd : diff129 = PBlo - Hlo := by
+        dsimp only [diff129]
+        rw [show PBlo + 2 ^ 129 - Hlo = (PBlo - Hlo) + 2 ^ 129 by omega,
+          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      have hm : Mlo = PBlo - Hlo := by dsimp only [Mlo]; rw [hd, Nat.mod_eq_of_lt (by omega)]
+      have hb : b = 0 := by dsimp only [b]; rw [hd, Nat.div_eq_of_lt (by omega)]
+      omega
+    · have hd : diff129 = (PBlo + 2 ^ 128 - Hlo) + 2 ^ 128 * 1 := by
+        dsimp only [diff129]
+        rw [Nat.mod_eq_of_lt (by omega)]; omega
+      have hm : Mlo = PBlo + 2 ^ 128 - Hlo := by
+        dsimp only [Mlo]; rw [hd, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+      have hb : b = 1 := by
+        dsimp only [b]; rw [hd, Nat.add_mul_div_left _ _ (show 0 < 2 ^ 128 by positivity), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+      omega
+  have hc256 : (2 ^ 256 : ZMod SquareReduction.p) = (SquareReduction.c : ZMod SquareReduction.p) := by
+    have hpc : SquareReduction.p + SquareReduction.c = 2 ^ 256 := by
+      norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c]
+    have hcast : ((SquareReduction.p + SquareReduction.c : Nat) : ZMod SquareReduction.p) = ((2 ^ 256 : Nat) : ZMod SquareReduction.p) :=
+      congrArg Nat.cast hpc
+    simpa [ZMod.natCast_self] using hcast.symm
+  have h1 : (O1 : ZMod SquareReduction.p) = (L : ZMod SquareReduction.p) - 1 - (O : ZMod SquareReduction.p) :=
+    qfold_zmod L O hO
+  have h2 : (O2 : ZMod SquareReduction.p) = (H : ZMod SquareReduction.p) - 1 - (O1 : ZMod SquareReduction.p) :=
+    qfold_zmod H O1 hO1_lt
+  have h3 : (O3 : ZMod SquareReduction.p) = (U : ZMod SquareReduction.p) - 1 - (O2 : ZMod SquareReduction.p) :=
+    qfold_zmod U O2 hO2_lt
+  have h4 : (O4 : ZMod SquareReduction.p) = ((2 ^ 128 * Mlo : Nat) : ZMod SquareReduction.p) - 1 - (O3 : ZMod SquareReduction.p) :=
+    qfold_zmod (2 ^ 128 * Mlo) O3 hO3_lt
+  have hPBz : (PB : ZMod SquareReduction.p) = (PBlo : ZMod SquareReduction.p) + 2 ^ 128 * (PBhi : ZMod SquareReduction.p) := by
+    have := congrArg (Nat.cast (R := ZMod SquareReduction.p)) hPB_eq; push_cast at this; exact this
+  have hHz : (H : ZMod SquareReduction.p) = (Hlo : ZMod SquareReduction.p) + 2 ^ 128 * (Hhi : ZMod SquareReduction.p) := by
+    have := congrArg (Nat.cast (R := ZMod SquareReduction.p)) hH_eq; push_cast at this; exact this
+  have hMz : (PBlo : ZMod SquareReduction.p) + 2 ^ 128 * (b : ZMod SquareReduction.p) =
+      (Mlo : ZMod SquareReduction.p) + (Hlo : ZMod SquareReduction.p) := by
+    have := congrArg (Nat.cast (R := ZMod SquareReduction.p)) hM_nat; push_cast at this; exact this
+  have hLz : (L : ZMod SquareReduction.p) = (SquareReduction.c : ZMod SquareReduction.p) * (PBlo : ZMod SquareReduction.p) := by
+    dsimp only [L]; push_cast; rfl
+  have hHc : (H : ZMod SquareReduction.p) = (SquareReduction.c : ZMod SquareReduction.p) * (PBhi : ZMod SquareReduction.p) := by
+    dsimp only [H]; push_cast; rfl
+  have hUz : (U : ZMod SquareReduction.p) = (SquareReduction.c : ZMod SquareReduction.p) * ((Hhi : ZMod SquareReduction.p) + (b : ZMod SquareReduction.p)) := by
+    dsimp only [U]; push_cast; rfl
+  have h256_pow : (2 ^ 128 : ZMod SquareReduction.p) * 2 ^ 128 = (2 ^ 256 : ZMod SquareReduction.p) := by ring
+  have hres : (resBQ PB O : ZMod SquareReduction.p) =
+      (O : ZMod SquareReduction.p) + (PB : ZMod SquareReduction.p) * 2 ^ 128 - (SquareReduction.c : ZMod SquareReduction.p) * (PB : ZMod SquareReduction.p) := by
+    have h := cast_ofCast false (CuccaroStreamedSquareWideLayout.measuredOrientationCast false O +
+      ((PB : ZMod SquareReduction.p) * 2 ^ 128 - (SquareReduction.c : ZMod SquareReduction.p) * (PB : ZMod SquareReduction.p)))
+    simpa [resBQ, CuccaroStreamedSquareWideLayout.measuredOrientationCast, add_sub_assoc] using h
+  have hO4_z : (O4 : ZMod SquareReduction.p) = (resBQ PB O : ZMod SquareReduction.p) := by
+    push_cast at h4
+    linear_combination h4 - h3 + h2 - h1 - hres
+      - 2 ^ 128 * hMz + 2 ^ 128 * hHz
+      + ((SquareReduction.c : ZMod SquareReduction.p) - 2 ^ 128) * hPBz
+      - hLz - hUz
+      + (1 - (2 ^ 128 : ZMod SquareReduction.p)) * hHc
+      - ((PBhi : ZMod SquareReduction.p) - (Hhi : ZMod SquareReduction.p) - (b : ZMod SquareReduction.p)) * h256_pow
+      - ((PBhi : ZMod SquareReduction.p) - (Hhi : ZMod SquareReduction.p) - (b : ZMod SquareReduction.p)) * hc256
+  have hres_lt : resBQ PB O < SquareReduction.p := ofCast_lt _ _
+  have hval := congrArg ZMod.val hO4_z
+  simpa only [ZMod.val_natCast_of_lt hO4_lt, ZMod.val_natCast_of_lt hres_lt] using hval
+
+private theorem branchB4Fold_correct (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
+    (hn : L.wires.Nodup) (PB O : Nat) (hPB : PB < 2 ^ 256) (hO : O < SquareReduction.p)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (hprod : ECDSAAdd.regValue (L.core.product.take 256) s.basis = PB)
+    (ho : ECDSAAdd.regValue L.core.out s.basis = O)
+    (hc : L.PairClean s.basis) :
+    (ECDSAAdd.run (branchB4Fold L) m s).phase = s.phase ∧
+    ECDSAAdd.regValue L.core.out (ECDSAAdd.run (branchB4Fold L) m s).basis = resBQ PB O ∧
+    ∀ q, q ∉ L.core.out → (ECDSAAdd.run (branchB4Fold L) m s).basis q = s.basis q := by
+  have hp256 : (L.core.product.take 256).length = 256 := by simp [hw.core.product]
+  have hlo : ECDSAAdd.regValue (bPBlo L) s.basis = PB % 2 ^ 128 := by
+    rw [bPBlo, CuccaroStreamedSquareWideLayout.regValue_take_mod (L.core.product.take 256) 128 (by omega), hprod]
+  have hhi : ECDSAAdd.regValue (bPBhi L) s.basis = PB / 2 ^ 128 := by
+    rw [bPBhi, CuccaroStreamedSquareWideLayout.regValue_drop_div (L.core.product.take 256) 128 (by omega), hprod]
+  obtain ⟨m1, m2, hseq⟩ := kseq (branchB_phaseL L) (branchB_phaseH L) m s
+  rw [branchB4Fold, hseq]
+  have e1 := branchB_phaseL_correct L hw hn O (PB % 2 ^ 128) hO s m1 ho hlo hc
+  generalize ECDSAAdd.run (branchB_phaseL L) m1 s = s1 at e1 ⊢
+  have hO1_lt : (SquareReduction.c * (PB % 2 ^ 128) + (SquareReduction.p - 1 - O)) % SquareReduction.p < SquareReduction.p :=
+    Nat.mod_lt _ (by norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c])
+  have hprod_out (q : Wire) (hq : q ∈ L.core.product) : q ∉ L.core.out :=
+    List.disjoint_left.mp (L.product_out_disjoint hn) hq
+  have hs1_lo : ECDSAAdd.regValue (bPBlo L) s1.basis = PB % 2 ^ 128 :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e1.2.2 q (hprod_out q (mem_bPBlo_prod hq)))).trans hlo
+  have hs1_hi : ECDSAAdd.regValue (bPBhi L) s1.basis = PB / 2 ^ 128 :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => e1.2.2 q (hprod_out q (mem_bPBhi_prod hq)))).trans hhi
+  have hs1_clean : L.PairClean s1.basis :=
+    L.squareFrame_clean hn s.basis s1.basis _ ⟨e1.2.1, e1.2.2⟩ hc
+  have e2 := branchB_phaseH_correct L hw hn _ (PB % 2 ^ 128) (PB / 2 ^ 128) hO1_lt s1 m2 e1.2.1 hs1_lo hs1_hi hs1_clean
+  dsimp only at e2
+  refine ⟨e2.1.trans e1.1, e2.2.1.trans (branchB4Fold_val_eq_resBQ PB O hPB hO),
+    fun q hq => (e2.2.2 q hq).trans (e1.2.2 q hq)⟩
+
+attribute [local irreducible] eraseLtZero eraseLtShort zeroPadBits qprogModTail
+  qprogShort qprogShift mulCBuild mulCUnbuild branchB_phaseL branchB_phaseH_inner
+  branchB_phaseH branchB4Fold
+
 def accBranchAK_U (L : CuccaroStreamedSquareWideLayout) (ext : List Wire) : ECDSAAdd.Program :=
   withLowK2Uncond L ext L.core.low (L.core.product.take 256) (mixFoldsQ L true (accAMixQ L))
 def accBranchBK_U (L : CuccaroStreamedSquareWideLayout) (ext : List Wire) : ECDSAAdd.Program :=
-  withLowK2Uncond L ext L.core.high (L.core.product.take 256) (mixFoldsQ L false (accBMixQ L))
+  withLowK2Uncond L ext L.core.high (L.core.product.take 256) (branchB4Fold L)
 def accMiddleCK_U (L : CuccaroStreamedSquareWideLayout) (ext : List Wire) : ECDSAAdd.Program :=
   withLowK2Uncond L ext L.core.sum L.core.product (mixFoldsQ L false (accCMix L))
 def accBranchCK_U (L : CuccaroStreamedSquareWideLayout) (ext : List Wire) : ECDSAAdd.Program :=
@@ -22723,26 +25422,36 @@ private theorem withLowK2Uncond_counts_rel (L : CuccaroStreamedSquareWideLayout)
 
 private theorem accPrefixK_U_counts (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
     (ext : List Wire) (he : 300 ≤ ext.length) :
-    ECDSAAdd.toffoliCount (accPrefixK_U L ext) = 51506 ∧
-    ECDSAAdd.measurementCount (accPrefixK_U L ext) = 53670 := by
-  have h0 := accPrefixK_counts L hw ext 0 he
-  have ha := withLowK2Uncond_counts_rel L hw ext 0 L.core.low (L.core.product.take 256)
+    ECDSAAdd.toffoliCount (accPrefixK_U L ext) = 49667 ∧
+    ECDSAAdd.measurementCount (accPrefixK_U L ext) = 51829 := by
+  obtain ⟨h0t, h0m⟩ := accPrefixK_counts L hw ext 0 he
+  have hhi := L.core.high_length hw.core
+  have hp256 : (L.core.product.take 256).length = 2 * L.core.high.length := by simp [hw.core.product, hhi]
+  obtain ⟨hat, ham⟩ := withLowK2Uncond_counts_rel L hw ext 0 L.core.low (L.core.product.take 256)
     (mixFoldsQ L true (accAMixQ L)) (by rw [L.core.low_length hw.core]; omega)
-  have hb := withLowK2Uncond_counts_rel L hw ext 0 L.core.high (L.core.product.take 256)
-    (mixFoldsQ L false (accBMixQ L)) (by rw [L.core.high_length hw.core]; omega)
-  have hc := withLowK2Uncond_counts_rel L hw ext 0 L.core.sum L.core.product
+  obtain ⟨hbt, hbm⟩ := withLowK2Uncond_counts_rel L hw ext 0 L.core.high (L.core.product.take 256)
+    (branchB4Fold L) (by omega)
+  obtain ⟨hb_oldt, hb_oldm⟩ := withLowK2_counts L hw ext 0 L.core.high (L.core.product.take 256)
+    (mixFoldsQ L false (accBMixQ L)) (by omega) (by omega) hp256 he
+  obtain ⟨hb_newt, hb_newm⟩ := withLowK2_counts L hw ext 0 L.core.high (L.core.product.take 256)
+    (branchB4Fold L) (by omega) (by omega) hp256 he
+  obtain ⟨hbm_oldt, hbm_oldm⟩ := mixFoldsQ_counts L hw false (accBMixQ L) (accQ_static L hw).2
+  have hpr := accQ_item_prices L hw
+  rw [hpr.2.1.1] at hbm_oldt; rw [hpr.2.1.2] at hbm_oldm
+  obtain ⟨hbm_newt, hbm_newm⟩ := branchB4Fold_counts L hw
+  obtain ⟨hct, hcm⟩ := withLowK2Uncond_counts_rel L hw ext 0 L.core.sum L.core.product
     (mixFoldsQ L false (accCMix L)) (L.core.sum_length hw.core).le
-  rw [L.core.low_length hw.core] at ha
-  rw [L.core.high_length hw.core] at hb
-  rw [L.core.sum_length hw.core] at hc
+  rw [L.core.low_length hw.core] at hat ham
+  rw [hhi] at hbt hbm hb_oldt hb_oldm hb_newt hb_newm
+  rw [L.core.sum_length hw.core] at hct hcm
   simp only [accPrefixK_U, accBranchAK_U, accBranchBK_U, accBranchCK_U, accMiddleCK_U,
     accPrefixK, accBranchAK, accBranchBK, accBranchCK, accMiddleCK,
-    ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at h0 ⊢
-  omega
+    ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at h0t h0m ⊢
+  constructor <;> omega
 
 private theorem fastCandidateQ4_counts (L : ControlledPointLayout) (hw : L.Widths) :
-    ECDSAAdd.toffoliCount (fastCandidateQ4 L) = 51506 ∧
-    ECDSAAdd.measurementCount (fastCandidateQ4 L) = 53670 :=
+    ECDSAAdd.toffoliCount (fastCandidateQ4 L) = 49667 ∧
+    ECDSAAdd.measurementCount (fastCandidateQ4 L) = 51829 :=
   accPrefixK_U_counts L.dialogStreamedSquareWide (L.dialogStreamedSquareWide_widths hw)
     (kext L) (by simp [kext, wireBlock_length])
 
@@ -22757,13 +25466,33 @@ private theorem withLowK2Uncond_gateSlots_le_old (L : CuccaroStreamedSquareWideL
 private theorem accPrefixK_U_gateSlots_le (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
     (ext : List Wire) (he : 300 ≤ ext.length) :
     ECDSAAdd.Challenge.gateSlots (accPrefixK_U L ext) ≤ 8000000 := by
-  have h0 := accPrefixK_gateSlots_le L hw ext 0 he
-  have ha := withLowK2Uncond_gateSlots_le_old L ext 0 L.core.low (L.core.product.take 256) (mixFoldsQ L true (accAMixQ L))
-  have hb := withLowK2Uncond_gateSlots_le_old L ext 0 L.core.high (L.core.product.take 256) (mixFoldsQ L false (accBMixQ L))
-  have hc := withLowK2Uncond_gateSlots_le_old L ext 0 L.core.sum L.core.product (mixFoldsQ L false (accCMix L))
+  have st := acc_static L hw
+  have stQ := accQ_static L hw
+  have bd (items : List MixItem) (h : items = accAMixQ L ∨ items = accCMix L) :
+      ∀ i ∈ items, ∀ a, i = .inr a → a.terms.length ≤ 20 ∧ a.pre.length ≤ 4 := by
+    intro i hi a e; subst e
+    rcases h with rfl | rfl <;>
+      simp [accAMixQ, accCMix] at hi <;> rw [hi] <;>
+      simp [earlyHTerms, Acc.earlyTerm, posTop]
+  have hma := mixFoldsQ_gateSlots L hw true (accAMixQ L) stQ.1 20 (bd _ (Or.inl rfl))
+  have hmc := mixFoldsQ_gateSlots L hw false (accCMix L) st.2.2 20 (bd _ (Or.inr rfl))
+  have hmb := branchB4Fold_gateSlots L hw
+  have la : (accAMixQ L).length = 3 := rfl
+  have lc : (accCMix L).length = 2 := rfl
+  rw [la] at hma; rw [lc] at hmc
+  have low := L.core.low_length hw.core
+  have high := L.core.high_length hw.core
+  have sum := L.core.sum_length hw.core
+  have p256 : (L.core.product.take 256).length = 256 := by simp [hw.core.product]
+  have ha := (withLowK2Uncond_gateSlots_le_old L ext 0 L.core.low (L.core.product.take 256) (mixFoldsQ L true (accAMixQ L))).trans
+    (withLowK2_gateSlots_le L hw ext 0 L.core.low (L.core.product.take 256) (mixFoldsQ L true (accAMixQ L)) (by omega) (by omega) (by omega) he)
+  have hb := (withLowK2Uncond_gateSlots_le_old L ext 0 L.core.high (L.core.product.take 256) (branchB4Fold L)).trans
+    (withLowK2_gateSlots_le L hw ext 0 L.core.high (L.core.product.take 256) (branchB4Fold L) (by omega) (by omega) (by omega) he)
+  have hc := (withLowK2Uncond_gateSlots_le_old L ext 0 L.core.sum L.core.product (mixFoldsQ L false (accCMix L))).trans
+    (withLowK2_gateSlots_le L hw ext 0 L.core.sum L.core.product (mixFoldsQ L false (accCMix L)) (by omega) (by omega) (by rw [hw.core.product, sum]) he)
+  obtain ⟨gs1, gs2⟩ := gSum_gateSlots L hw
   simp only [accPrefixK_U, accBranchAK_U, accBranchBK_U, accBranchCK_U, accMiddleCK_U,
-    accPrefixK, accBranchAK, accBranchBK, accBranchCK, accMiddleCK,
-    ECDSAAdd.Challenge.gateSlots_append] at h0 ⊢
+    ECDSAAdd.Challenge.gateSlots_append] at ⊢
   omega
 
 private theorem fastCandidateQ4_gateSlots_le (L : ControlledPointLayout) (hw : L.Widths) :
@@ -22827,7 +25556,7 @@ private theorem accPrefixK_U_support (L : CuccaroStreamedSquareWideLayout) (hw :
     simp only [List.mem_toFinset, List.mem_cons] at hq ⊢
     exact hq.elim (fun e => e ▸ cin_mem_wide_wires L) id
   have a := (mixFoldsQ_support L hw hn L.core.cin true (accAMixQ L) stQ.1).trans hcin_sub
-  have b := (mixFoldsQ_support L hw hn L.core.cin false (accBMixQ L) stQ.2).trans hcin_sub
+  have b := branchB4Fold_support L hw hn
   have c := (mixFoldsQ_support L hw hn L.core.cin false (accCMix L) st.2.2).trans hcin_sub
   have low := L.core.low_length hw.core
   have high := L.core.high_length hw.core
@@ -22848,7 +25577,7 @@ private theorem accPrefixK_U_support (L : CuccaroStreamedSquareWideLayout) (hw :
   have sa := withLowK2Uncond_support L hw ext L.core.low (L.core.product.take 256)
     (mixFoldsQ L true (accAMixQ L)) hl hp (by omega) (by omega) (by omega) he a
   have sb := withLowK2Uncond_support L hw ext L.core.high (L.core.product.take 256)
-    (mixFoldsQ L false (accBMixQ L)) hb hp (by omega) (by omega) (by omega) he b
+    (branchB4Fold L) hb hp (by omega) (by omega) (by omega) he b
   have sc := withLowK2Uncond_support L hw ext L.core.sum L.core.product
     (mixFoldsQ L false (accCMix L)) hs (fun _ => le_rfl) (by omega) (by omega)
     (by rw [hw.core.product, sum]) he c
@@ -22914,7 +25643,7 @@ private theorem accPrefixK_U_physical (L : CuccaroStreamedSquareWideLayout) (hw 
   have a := withLowK2Uncond_physical L hw control hn _ _ hl hp (by omega) (by omega) (by omega)
     ext he.nodup he.away he.len _ (mixFoldsQ_physical L hw nd true (accAMixQ L) stQ.1)
   have b := withLowK2Uncond_physical L hw control hn _ _ hb hp (by omega) (by omega) (by omega)
-    ext he.nodup he.away he.len _ (mixFoldsQ_physical L hw nd false (accBMixQ L) stQ.2)
+    ext he.nodup he.away he.len _ (branchB4Fold_physical L hw nd)
   have c := withLowK2Uncond_physical L hw control hn _ _ hs (fun _ => le_rfl) (by omega) (by omega)
     (by rw [hw.core.product, sum]) ext he.nodup he.away he.len _
     (mixFoldsQ_physical L hw nd false (accCMix L) st.2.2)
@@ -23346,17 +26075,21 @@ private theorem accBranchBK_U_correct (L : CuccaroStreamedSquareWideLayout) (hw 
     (List.take_sublist 256 L.core.product).count_le q
   have dstZero : ECDSAAdd.regValue (L.core.product.take 256) s.basis = 0 :=
     (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun q hq => (ECDSAAdd.Arithmetic.regValue_zero _ _).mp hp0 q (List.mem_of_mem_take hq))
-  exact withMixedK_U_contribution L hw ext control hn L.core.high (L.core.product.take 256)
+  have nd := (List.nodup_cons.mp hn).2
+  have hbody : ∀ q ∈ ext, q ∉ ECDSAAdd.wires (branchB4Fold L) := fun q hq hw' =>
+    he.away q hq (List.mem_cons_of_mem control (List.mem_toFinset.mp (branchB4Fold_support L hw nd hw')))
+  apply withLowK2Uncond_correct L hw control hn L.core.high (L.core.product.take 256)
     srcCount dstCount (by simp [L.core.high_length hw.core]) (by simp [L.core.high_length hw.core])
-    (by simp [hw.core.product, L.core.high_length hw.core]) false (accBMixQ L) s records hc dstZero
-    O (B ^ 2) (resBQ (B ^ 2) O) hO ho (by rw [hb])
-    (fun t hp same => L.measured_partial_product_value (List.nodup_cons.mp hn).2 s.basis t hp0 (B ^ 2) hp same)
-    (fun t hp i hi => accB_views L hw t B bb hp i (accBMixQ_mem L i hi))
-    (((B ^ 2 : Nat) : ZMod SquareReduction.p) * 2 ^ 128 - SquareReduction.c * ((B ^ 2 : Nat) : ZMod SquareReduction.p))
-    (fun t hp => (accBMixQ_sum L t).trans ((accB_mixSum L hw t (B ^ 2) hp pb).trans (L.measuredB_sum hw t (B ^ 2) hp pb)))
-    (ofCast_lt _ _) (by
-      rw [(accQ_orientations L).2.1]
-      exact cast_ofCast _ _) he hz (accQ_static L hw).2
+    (by simp [hw.core.product, L.core.high_length hw.core]) ext he.nodup he.away he.len
+    (branchB4Fold L) hbody s records hc dstZero hz (resBQ (B ^ 2) O)
+  intro t m dstValue same
+  have hprod : ECDSAAdd.regValue (L.core.product.take 256) t.basis = B ^ 2 := by rw [dstValue, hb]
+  have clean := L.measured_product_frame_clean nd (L.core.product.take 256) dstCount s.basis t.basis hc same
+  have outAway (q : Wire) (hq : q ∈ L.core.out) : q ∉ L.core.product.take 256 :=
+    fun bad => List.disjoint_left.mp (L.product_out_disjoint nd) (List.mem_of_mem_take bad) hq
+  have outO : ECDSAAdd.regValue L.core.out t.basis = O :=
+    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => same q (outAway q hq))).trans ho
+  exact branchB4Fold_correct L hw nd (B ^ 2) O pb hO t m hprod outO clean
 
 private theorem accMiddleCK_U_correct (L : CuccaroStreamedSquareWideLayout) (hw : L.Widths)
     (ext : List Wire) (control : Wire) (hn : (control :: L.wires).Nodup) (S O : Nat) (hO : O < SquareReduction.p)
@@ -23816,7 +26549,7 @@ theorem sqProgQ4_wires_exact :
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩)))
 
-theorem sqProgQ4_counts : ECDSAAdd.toffoliCount sqProgQ4 = 51506 ∧ ECDSAAdd.measurementCount sqProgQ4 = 53670 := by
+theorem sqProgQ4_counts : ECDSAAdd.toffoliCount sqProgQ4 = 49667 ∧ ECDSAAdd.measurementCount sqProgQ4 = 51829 := by
   rw [sqProgQ4]
   have h := ECDSAAdd.renameProgram_counts (sqPermQ4 streamLayout) (fastCandidateQ4 streamLayout)
   have c := fastCandidateQ4_counts streamLayout streamLayout_widths
@@ -23847,14 +26580,14 @@ theorem sqProgQ4_avoid_15652_15653 :
   constructor <;> intro hm <;>
   · rcases sqProgQ4_wires_exact _ hm with h | h | h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
-theorem compiledSquare_shiftFin {n : Nat} : ShiftFin (compiledSquare (n := n)) 105176 := by
+theorem compiledSquare_shiftFin {n : Nat} : ShiftFin (compiledSquare (n := n)) 101496 := by
   rw [compiledSquare]
   refine (CatFn.swapSurround_shiftFin _ _ _ (CatFn.compileProg_shiftFin 15652 15653 sqProgQ4)).mono ?_
   have h := sqProgQ4_counts
   omega
 
 theorem compiledSquare_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 51506 := by
+    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 49667 := by
   rw [compiledSquare]
   exact CatFn.swapSurround_tCount_le 14833 15653 _ (CatFn.compileProg_indep _ _ _)
     (fun s' r' h' => (b_catFn_compileProg_tCount 15652 15653 sqProgQ4 s' r' h').trans
@@ -25724,7 +28457,7 @@ attribute [local irreducible] gStep18W gStep17W gStep16W gStep15W gStep14W gStep
 
 theorem compiledGenericCoreW_shiftFin {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k) :
     ShiftFin (fun s => compiledGenericCoreW ax fx s List.nil)
-      (118984 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin) := by
+      (115304 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin) := by
   let b1 := 2 * (2 ^ (k - 1) - 1) + 512
   let b2 := 2 * (2 ^ (k - 2) - 1) + 768
   have h18 : ∃ D, (∀ c rs, (gStep18W fx c rs).finish = c + D) ∧ D ≤ 512 + fx.fin := by
@@ -25760,22 +28493,22 @@ theorem compiledGenericCoreW_shiftFin {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k �
   have h8  : ∃ D, (∀ c rs, (gStep8W ax fx c rs).finish = c + D) ∧ D ≤ 8692 + ax.finMul + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin (wrapSS ((ss2TripleW k).loadProg 0)) (gStep9W ax fx) b2 _ (ss2TripleW_shiftFin hk_lo hk_hi) h9
     exact ⟨D, fun c rs => by rw [gStep8W]; exact h1 c rs, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h7  : ∃ D, (∀ c rs, (gStep7W ax fx c rs).finish = c + D) ∧ D ≤ 113868 + ax.finMul + b1 + b2 + fx.fin := by
-    obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin compiledSquare (gStep8W ax fx) 105176 _ compiledSquare_shiftFin h8
+  have h7  : ∃ D, (∀ c rs, (gStep7W ax fx c rs).finish = c + D) ∧ D ≤ 110188 + ax.finMul + b1 + b2 + fx.fin := by
+    obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin compiledSquare (gStep8W ax fx) 101496 _ compiledSquare_shiftFin h8
     exact ⟨D, fun c rs => by rw [gStep7W]; exact h1 c rs, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h6  : ∃ D, (∀ c rs, (gStep6W ax fx c rs).finish = c + D) ∧ D ≤ 113868 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
+  have h6  : ∃ D, (∀ c rs, (gStep6W ax fx c rs).finish = c + D) ∧ D ≤ 110188 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin (ax.prog false) (gStep7W ax fx) ax.finDiv _ (ax.shiftFin false) h7
     exact ⟨D, fun c rs => by rw [gStep6W]; exact h1 c rs, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h5  : ∃ D, (∀ c rs, (gStep5W ax fx c rs).finish = c + D) ∧ D ≤ 114380 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
+  have h5  : ∃ D, (∀ c rs, (gStep5W ax fx c rs).finish = c + D) ∧ D ≤ 110700 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := measureThen_shiftFin (gStep6W ax fx) cxCy _ h6
     exact ⟨D, fun c rs => by rw [gStep5W]; exact h1 c rs, by rw [cxCy_len] at h2; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h4  : ∃ D, (∀ c rs, (gStep4W ax fx c rs).finish = c + D) ∧ D ≤ 116426 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
+  have h4  : ∃ D, (∀ c rs, (gStep4W ax fx c rs).finish = c + D) ∧ D ≤ 112746 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin compiledYAdd (gStep5W ax fx) 2046 _ compiledYAdd_shiftFin h5
     exact ⟨D, fun c rs => by rw [gStep4W]; exact h1 c rs, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h3  : ∃ D, (∀ c rs, (gStep3W ax fx c rs).finish = c + D) ∧ D ≤ 118472 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
+  have h3  : ∃ D, (∀ c rs, (gStep3W ax fx c rs).finish = c + D) ∧ D ≤ 114792 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := stepCatFn_shiftFin compiledXAdd (gStep4W ax fx) 2046 _ compiledXAdd_shiftFin h4
     exact ⟨D, fun c rs => by rw [gStep3W]; exact h1 c rs, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
-  have h2  : ∃ D, (∀ c rs, (gStep2W ax fx c rs).finish = c + D) ∧ D ≤ 118984 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
+  have h2  : ∃ D, (∀ c rs, (gStep2W ax fx c rs).finish = c + D) ∧ D ≤ 115304 + ax.finMul + ax.finDiv + b1 + b2 + fx.fin := by
     obtain ⟨D, h1, h2⟩ := measureThen_shiftFin (gStep3W ax fx) g1_1 _ h3
     exact ⟨D, fun c rs => by rw [gStep2W]; exact h1 c rs, by rw [g1_1_length] at h2; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
   obtain ⟨D, hD1, hD2⟩ := stepCatFn_shiftFin (wrapSS ((ss1NegW k).loadProg 0)) (gStep2W ax fx) b1 _ (ss1NegW_shiftFin hk_lo hk_hi) h2
@@ -25805,7 +28538,7 @@ theorem compiledGenericCoreW_removed18 {k : Nat} (ax : ArithSpec) (fx : FixupSpe
 theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (s : Nat) (rs : List (Fin s)) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
     ((compiledGenericCoreW ax fx s rs).prog.instantiate read h).tCount ≤
-      4 * (56872 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (55033 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   let t1 := 2 ^ (k - 1) - 1 + 512
   let t2 := 2 ^ (k - 2) - 1 + 768
   have h18 (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep18W fx c r).prog.instantiate read hh).tCount ≤ 4 * fx.tof := by
@@ -25830,17 +28563,17 @@ theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 
     rw [gStep9W]; exact CatProg.measureThen_tCount_le _ _ read h10 _ c r hh
   have h8  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep8W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (3320 + ax.tofMul + t1 + t2 + fx.tof) := by
     rw [gStep8W]; exact (stepCatFn_tCount_le _ (gStep9W ax fx) (4 * t2) _ read (fun s' h' => wrapSS_tCount _ t2 ((ss2TripleW k).loadProg_residue 0) (ss2TripleW_tcount hk_lo hk_hi) s' read h') h9 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (54826 + ax.tofMul + t1 + t2 + fx.tof) := by
-    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 51506) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (54826 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (52987 + ax.tofMul + t1 + t2 + fx.tof) := by
+    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 49667) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
+  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (52987 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep6W]; exact (stepCatFn_tCount_le _ (gStep7W ax fx) (4 * ax.tofDiv) _ read (fun s' h' => ax.tCount false s' read h') h7 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (54826 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (52987 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep5W]; exact CatProg.measureThen_tCount_le _ _ read h6 _ c r hh
-  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (55849 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (54010 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep4W]; exact (stepCatFn_tCount_le _ (gStep5W ax fx) (4 * 1023) _ read (fun s' h' => compiledYAdd_tCount s' read h') h5 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (56872 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (55033 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep3W]; exact (stepCatFn_tCount_le _ (gStep4W ax fx) (4 * 1023) _ read (fun s' h' => compiledXAdd_tCount s' read h') h4 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (56872 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (55033 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep2W]; exact CatProg.measureThen_tCount_le _ _ read h3 _ c r hh
   rw [compiledGenericCoreW]
   exact (stepCatFn_tCount_le _ (gStep2W ax fx) (4 * t1) _ read
@@ -26810,7 +29543,7 @@ attribute [local irreducible] compiledProgramFnW
 
 theorem compiledProgramFnW_shiftFin {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k) :
     ShiftFin (compiledProgramFnW ax fx)
-      (119996 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin) := by
+      (116316 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin) := by
   rw [compiledProgramFnW]
   exact (CatFn.seq_shiftFin _ _ (CatFn.lit_shiftFin (flipAddrW k))
     (CatFn.seq_shiftFin _ _ (compiledSign_shiftFin (signBitW k))
@@ -26825,7 +29558,7 @@ attribute [local irreducible] compiledProgramW
 
 theorem compiledRecW_bound {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k) :
     (compiledProgramFnW ax fx 0).finish ≤
-      119996 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin :=
+      116316 + ax.finMul + ax.finDiv + 2 * (2 * (2 ^ (k - 1) - 1) + 512) + (2 * (2 ^ (k - 2) - 1) + 768) + fx.fin :=
   (compiledProgramFnW_shiftFin hk_lo hk_hi ax fx).2
 
 theorem compiledW_removed18 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k) (start : Nat) :
@@ -26840,7 +29573,7 @@ theorem compiledW_removed18 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax 
 theorem compiledW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (start : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin start → Bool) :
     ((compiledProgramW hk_lo hk_hi ax fx start).instantiate read h).tCount ≤
-      4 * (57374 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (55535 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   rw [compiledProgramW, castFinish_instantiate, compiledProgramFnW]
   refine (b_seq_tCount_any _ _
     (fun s r hh => le_of_eq ((CatFn.lit_tCount (flipAddrW k) s r hh).trans (flipAddrW_tCount k)))
@@ -27359,7 +30092,7 @@ theorem compiledRec17_bound : (compiledProgramFnW arithSpecFull fixupSpec17 0).f
   (compiledRecW_bound (by decide) (by decide) arithSpecFull fixupSpec17).trans (by decide)
 
 theorem compiled17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2319661 :=
+    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2317822 :=
   (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec17 start read h).trans (by decide)
 
 theorem compiled17_slots (start : Nat) : (compiledProgram17 start).gateSlots ≤ 80000000000 :=
@@ -27409,22 +30142,22 @@ theorem compiledRecEnv510_17_bound : (compiledProgramFnW arithSpecEnv510 fixupSp
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv510 fixupSpec17).trans (by decide)
 
 theorem compiledEnv460_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1881228 :=
+    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1879389 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv460 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1859366 :=
+    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1857527 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1941541 :=
+    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1939702 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2226019 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2224180 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2307677 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2305838 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2202905 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2201066 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=
@@ -27523,7 +30256,7 @@ def compiledProgramEnv512X_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512X_17_bound : (compiledProgramFnW arithSpecEnv512X fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512X fixupSpec17).trans (by decide)
 theorem compiledEnv512X_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2252973 :=
+    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2251134 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512X fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512X_17_slots (start : Nat) : (compiledProgramEnv512X_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512X fixupSpec17 start).trans (by decide)
@@ -27545,7 +30278,7 @@ def compiledProgramEnv512Y_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512Y_17_bound : (compiledProgramFnW arithSpecEnv512Y fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512Y fixupSpec17).trans (by decide)
 theorem compiledEnv512Y_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2269885 :=
+    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2268046 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512Y_17_slots (start : Nat) : (compiledProgramEnv512Y_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start).trans (by decide)
@@ -27567,7 +30300,7 @@ def compiledProgramEnv512J7_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J7_17_bound : (compiledProgramFnW arithSpecEnv512J7 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J7 fixupSpec17).trans (by decide)
 theorem compiledEnv512J7_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2285477 :=
+    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2283638 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J7_17_slots (start : Nat) : (compiledProgramEnv512J7_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start).trans (by decide)
@@ -27589,7 +30322,7 @@ def compiledProgramEnv512J6_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J6_17_bound : (compiledProgramFnW arithSpecEnv512J6 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J6 fixupSpec17).trans (by decide)
 theorem compiledEnv512J6_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2298629 :=
+    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2296790 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J6_17_slots (start : Nat) : (compiledProgramEnv512J6_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start).trans (by decide)
@@ -27611,7 +30344,7 @@ def compiledProgramEnv512J5_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J5_17_bound : (compiledProgramFnW arithSpecEnv512J5 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J5 fixupSpec17).trans (by decide)
 theorem compiledEnv512J5_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2308869 :=
+    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2307030 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J5_17_slots (start : Nat) : (compiledProgramEnv512J5_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start).trans (by decide)
