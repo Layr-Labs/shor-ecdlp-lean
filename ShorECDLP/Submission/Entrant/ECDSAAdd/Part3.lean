@@ -3588,6 +3588,7 @@ theorem encoded_zero_region (w : Nat → Wire) (sign : Wire)
     (frame : EncodedFieldFrame w sign base X Y s) :
     ∀ q,zeroRegion q → (pullState w s).basis q = false := by
   intro q hq
+  dsimp only [pullState]
   rcases hq with work|hole
   · have j : q = W (q-515) := by unfold workRegion W at *; omega
     have bound : q-515 < 170 := by unfold workRegion at work; omega
@@ -10381,8 +10382,13 @@ theorem forward_counts (w : Nat → Wire) :
   have k := kAdd_counts w false
   have c := lowCopy_counts w
   have r := rotate_counts (wireBlock w 770 258)
-  simp [forward,toffoliCount_append,measurementCount_append,h.1,h.2,k.1,k.2,
-    c.1,c.2,r.1,r.2.1,toffoliCount,measurementCount]
+  have ht1 : toffoliCount [.CX (w 770) (w 1028),.CX (w 1028) (w 0),.X (w 0)] = 0 := rfl
+  have hm1 : measurementCount [.CX (w 770) (w 1028),.CX (w 1028) (w 0),.X (w 0)] = 0 := rfl
+  have ht2 : toffoliCount [.CX (w 1028) (w 770)] = 0 := rfl
+  have hm2 : measurementCount [.CX (w 1028) (w 770)] = 0 := rfl
+  simp only [forward, toffoliCount_append, measurementCount_append, h.1, h.2, k.1, k.2,
+    c.1, c.2, r.1, r.2.1, ht1, hm1, ht2, hm2]
+  exact ⟨trivial, trivial⟩
 
 
 end ECDSAAdd.Arithmetic.NativeFirstDirect
@@ -11330,8 +11336,9 @@ theorem hAdd_cancel (w : Nat → Wire) (s : State) (mF mI : List Bool)
     (hc : ∀q∈wireBlock w 1540 252,s.basis q=false)
     (cin : s.basis (w 1797)=false) :
     run (hAdd w true) mI (run (hAdd w false) mF s)=s := by
-  let t := run (hAdd w false) mF s
+  obtain ⟨t, ht⟩ : ∃ x, run (hAdd w false) mF s = x := ⟨_, rfl⟩
   have f := hAdd_spec w false s mF hn (hs false) hc
+  rw [ht] at f ⊢
   have away (q : Wire) (hq : q∈wireBlock w 1540 252) : q∉wireBlock w 4 253 := by
     exact List.disjoint_right.mp (List.nodup_append'.mp (List.nodup_cons.mp hn).2).2.2 hq
   have caway := (List.nodup_cons.mp hn).1
@@ -11395,8 +11402,9 @@ theorem kAdd_cancel (w : Nat → Wire) (s : State) (mF mI : List Bool)
     (flag : w 1028∉w 770::wireBlock w 771 257)
     (hc : ∀q∈wireBlock w 1540 256,s.basis q=false) :
     run (kAdd w true) mI (run (kAdd w false) mF s)=s := by
-  let t := run (kAdd w false) mF s
+  obtain ⟨t, ht⟩ : ∃ x, run (kAdd w false) mF s = x := ⟨_, rfl⟩
   have f := kAdd_spec w false s mF hn (hs false) hc
+  rw [ht] at f ⊢
   have away (q : Wire) (hq : q∈wireBlock w 1540 256) :
       q∉w 770::wireBlock w 771 257 := by
     have ne : q≠w 770 := by
@@ -12351,20 +12359,21 @@ theorem kAdd_word (w : Nat → Wire) (s : State) (m : List Bool)
     regValue (wireBlock w 770 258) (run (kAdd w false) m s).basis=
       (regValue (wireBlock w 770 258) s.basis+
         kConstant false (s.basis (w 1028)))%2^258 := by
-  let u := run (kTail w false) (m.take (measurementCount (kTail w false))) s
+  obtain ⟨u, hu⟩ : ∃ x, run (kTail w false) (m.take (measurementCount (kTail w false))) s = x := ⟨_, rfl⟩
   have a := kTail_spec w false s (m.take (measurementCount (kTail w false))) hn hs hc
+  rw [hu] at a
   have hb : w 770∉wireBlock w 771 257 := by
     intro h
     exact (List.nodup_cons.mp hn).1 (List.mem_append_left _ h)
   have head : u.basis (w 770)=s.basis (w 770) := a.2.1 _ hb
   have split : w 770::wireBlock w 771 257=wireBlock w 770 258 := by
     simpa [block_one] using wireBlock_append w 770 1 257
-  rw [kAdd_run]
+  rw [kAdd_run, hu]
   refine ⟨a.1,?_,?_⟩
   · intro q hq
     have hq0 : q≠w 770 := by intro e; subst q; exact hq (by rw [←split]; simp)
     have hqt : q∉wireBlock w 771 257 := by intro h; exact hq (by rw [←split]; simp [h])
-    simpa [u,writeBit,hq0] using a.2.1 q hqt
+    simpa [writeBit,hq0] using a.2.1 q hqt
   · rw [←split,toggle_head_value_NativeFirstDirectWordProof (w 770) (wireBlock w 771 257) u.basis hb,head]
     have value := a.2.2
     change regValue (wireBlock w 771 257) u.basis=_ at value

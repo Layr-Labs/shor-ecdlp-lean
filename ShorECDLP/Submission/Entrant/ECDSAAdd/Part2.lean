@@ -17516,7 +17516,12 @@ private def ids : List Nat :=
   [765,1026,0,1,1796,1797,1027,2311,1025,2056]++List.range' 2057 254++
     List.range' 770 255++List.range' 1540 256++List.range' 512 253++[766,767,768]
 
-private theorem idsND : ids.Nodup := by decide
+private theorem idsND : ids.Nodup := by
+  simp only [ids, List.nodup_append, List.mem_append,
+    List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]
+  refine ⟨⟨⟨⟨⟨by decide, List.nodup_range', ?_⟩, List.nodup_range', ?_⟩,
+    List.nodup_range', ?_⟩, List.nodup_range', ?_⟩, by decide, ?_⟩ <;>
+    intro a ha b hb <;> omega
 
 private theorem idsBound (i : Nat) (hi : i∈ids) : i < 2314 := by
   simp only [ids,List.mem_append,List.mem_cons,List.not_mem_nil,List.mem_range'_1,or_false] at hi
