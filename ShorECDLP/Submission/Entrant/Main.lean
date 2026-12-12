@@ -2672,18 +2672,18 @@ def Digit25.bank (d : Digit25) : List Wire := GenericW.bankW d.k
 
 def Digit25.tof : Digit25 → Nat
   | .left18 j =>
-    if j.val = 10 then 2195928
-    else if j.val = 9 then 2241612
-    else if j.val = 8 then 2259652
-    else if j.val = 7 then 2274596
-    else if j.val = 6 then 2287140
-    else if j.val = 5 then 2297596
-    else if j.val = 4 then 2306092
-    else if j.val = 3 then 2312012
-    else 2313836
-  | .left19 j => if j.val = 1 then 2219394 else 2301444
-  | .right17 j => if j.val < 9 then 1873347 else 1853365
-  | .right18 _ => 1935540
+    if j.val = 10 then 2193391
+    else if j.val = 9 then 2239075
+    else if j.val = 8 then 2257115
+    else if j.val = 7 then 2272059
+    else if j.val = 6 then 2284603
+    else if j.val = 5 then 2295059
+    else if j.val = 4 then 2303555
+    else if j.val = 3 then 2309475
+    else 2311299
+  | .left19 j => if j.val = 1 then 2216857 else 2298907
+  | .right17 j => if j.val < 9 then 1870810 else 1850828
+  | .right18 _ => 1933003
 
 
 def Digit25.exponent : Digit25 → Nat
@@ -4568,7 +4568,7 @@ private def badListOf (B : List Nat) (Δ : Point) : List Point :=
   | .zero => 0 :: List.nil
   | .some (x := cx) _ =>
     (0 :: Δ :: -Δ :: -(Δ + Δ) :: List.nil) ++
-    B.flatMap (fun (b : Nat) => pointsListWithX (cx + (b : Fp))) ++
+    B.flatMap (fun (b : Nat) => pointsListWithX (cx - (b : Fp))) ++
     B.flatMap (fun (b : Nat) => (pointsListWithX (cx - (b : Fp))).map (fun P' => P' - Δ))
 
 private theorem flatMap_length_le_two {α β : Type*} (xs : List α) (f : α → List β)
@@ -4585,10 +4585,10 @@ private theorem badListOf_length_le (B : List Nat) (Δ : Point) : (badListOf B �
   | @some cx cy hnsC =>
     let Δ' : Point := .some hnsC
     change ((0 :: Δ' :: -Δ' :: -(Δ' + Δ') :: List.nil) ++
-      B.flatMap (fun (b : Nat) => pointsListWithX (cx + (b : Fp))) ++
+      B.flatMap (fun (b : Nat) => pointsListWithX (cx - (b : Fp))) ++
       B.flatMap (fun (b : Nat) => (pointsListWithX (cx - (b : Fp))).map (fun P' => P' - Δ'))).length ≤ _
     simp only [List.length_append, List.length_cons, List.length_nil]
-    have h1 := flatMap_length_le_two B (fun (b : Nat) => pointsListWithX (cx + (b : Fp)))
+    have h1 := flatMap_length_le_two B (fun (b : Nat) => pointsListWithX (cx - (b : Fp)))
       (fun b => pointsListWithX_length_le _)
     have h2 := flatMap_length_le_two B (fun (b : Nat) => (pointsListWithX (cx - (b : Fp))).map (fun P' => P' - Δ'))
       (fun b => by simp only [List.length_map]; exact pointsListWithX_length_le _)
@@ -4659,7 +4659,7 @@ private theorem goodPointEnv_not_both {ax : GenericW.ArithSpec} {goodP : Nat →
     {hnsR : curve.toAffine.Nonsingular x y} {hnsC : curve.toAffine.Nonsingular cx cy}
     (hgp : GenericW.GoodPoint (.some hnsR) (.some hnsC))
     (hnb : ¬ GenericW.GoodPointA ax (.some hnsR) (.some hnsC)) :
-    ¬ (goodP (x - cx).val ∧
+    ¬ (goodP (cx - x).val ∧
       goodP (cx - (((y - cy) * (x - cx)⁻¹) ^ 2 - x - cx)).val) := by
   have hx_ne := goodPoint_x_ne hgp
   have hgx_ne := goodPoint_gx_ne hgp
@@ -4670,18 +4670,18 @@ private theorem goodPointEnv_not_both {ax : GenericW.ArithSpec} {goodP : Nat →
   refine ⟨hgp, fun x' y' cx' cy' hnsR' hnsC' hR' hC' => ?_⟩
   have hx_val : x.val = x'.val ∧ y.val = y'.val := by cases hR'; exact ⟨rfl, rfl⟩
   have hcx_val : cx.val = cx'.val ∧ cy.val = cy'.val := by cases hC'; exact ⟨rfl, rfl⟩
-  have hv1 : (x - cx).val = (x' - cx').val :=
-    zmod_sub_val_eq p_eq_ecdsa x cx x' cx' hx_val.1 hcx_val.1
+  have hv1 : (cx - x).val = (cx' - x').val :=
+    zmod_sub_val_eq p_eq_ecdsa cx x cx' x' hcx_val.1 hx_val.1
   have hv2 : (cx - (((y - cy) * (x - cx)⁻¹) ^ 2 - x - cx)).val =
       (cx' - ECDSAAdd.Secp256k1.genericX x' y' cx' cy').val := by
     unfold ECDSAAdd.Secp256k1.genericX ECDSAAdd.Secp256k1.genericSlope
       ECDSAAdd.Secp256k1.genericNumerator ECDSAAdd.Secp256k1.genericDenominator
     dsimp only
     exact zmod_genericX_sub_val_eq p_eq_ecdsa x y cx cy x' y' cx' cy' hx_val.1 hx_val.2 hcx_val.1 hcx_val.2
-  have hne1' : x' - cx' ≠ 0 := by
+  have hne1' : cx' - x' ≠ 0 := by
     intro h0
-    have h1 : (x - cx).val = 0 := hv1.trans (by rw [h0]; rfl)
-    exact sub_ne_zero.mpr hx_ne ((ZMod.val_eq_zero _).mp h1)
+    have h1 : (cx - x).val = 0 := hv1.trans (by rw [h0]; rfl)
+    exact sub_ne_zero.mpr hx_ne.symm ((ZMod.val_eq_zero _).mp h1)
   have hne2' : cx' - ECDSAAdd.Secp256k1.genericX x' y' cx' cy' ≠ 0 := by
     intro h0
     have h2 : (cx - (((y - cy) * (x - cx)⁻¹) ^ 2 - x - cx)).val = 0 := hv2.trans (by rw [h0]; rfl)
@@ -4706,7 +4706,7 @@ private theorem not_goodPointEnv_mem_badListOf {ax : GenericW.ArithSpec} {goodP 
   | @some cx cy hnsC =>
     let Δ' : Point := .some hnsC
     change R ∈ ((0 :: Δ' :: -Δ' :: -(Δ' + Δ') :: List.nil) : List Point) ++
-      B.flatMap (fun (b : Nat) => pointsListWithX (cx + (b : Fp))) ++
+      B.flatMap (fun (b : Nat) => pointsListWithX (cx - (b : Fp))) ++
       B.flatMap (fun (b : Nat) => (pointsListWithX (cx - (b : Fp))).map (fun P' => P' - Δ'))
     by_cases hgp : GenericW.GoodPoint R Δ'
     · cases hR : R with
@@ -4719,9 +4719,9 @@ private theorem not_goodPointEnv_mem_badListOf {ax : GenericW.ArithSpec} {goodP 
         have hgx_ne := goodPoint_gx_ne hgp'
         have hnot_both := goodPointEnv_not_both hGoodX hgp' hnb'
         set gx : Fp := ((y - cy) * (x - cx)⁻¹) ^ 2 - x - cx
-        have hne1 : x - cx ≠ 0 := sub_ne_zero.mpr hx_ne
+        have hne1 : cx - x ≠ 0 := sub_ne_zero.mpr hx_ne.symm
         have hne2 : cx - gx ≠ 0 := sub_ne_zero.mpr hgx_ne.symm
-        by_cases hf1 : goodP (x - cx).val
+        by_cases hf1 : goodP (cx - x).val
         · have hnf2 : ¬ goodP (cx - gx).val := fun hf2 => hnot_both ⟨hf1, hf2⟩
           set b : Nat := (cx - gx).val
           have hb_pos : 0 < b := by
@@ -4742,7 +4742,7 @@ private theorem not_goodPointEnv_mem_badListOf {ax : GenericW.ArithSpec} {goodP 
             rw [hcx_sub, ← haddX, hadd0]; exact mem_pointsListWithX hnsS0
           exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨b, hb_mem,
             List.mem_map.mpr ⟨R' + Δ', hP'_mem, add_sub_cancel_right R' Δ'⟩⟩)
-        · set b : Nat := (x - cx).val
+        · set b : Nat := (cx - x).val
           have hb_pos : 0 < b := by
             haveI : NeZero p := ⟨p_prime.ne_zero⟩
             exact Nat.pos_of_ne_zero (fun h0 => hne1 ((ZMod.val_eq_zero _).mp h0))
@@ -4750,9 +4750,9 @@ private theorem not_goodPointEnv_mem_badListOf {ax : GenericW.ArithSpec} {goodP 
             haveI : NeZero p := ⟨p_prime.ne_zero⟩
             exact p_eq_ecdsa ▸ ZMod.val_lt _
           have hb_mem : b ∈ B := hB b hb_pos hb_lt hf1
-          have hcx_add : cx + (b : Fp) = x := by dsimp only [b]; rw [ZMod.natCast_zmod_val]; ring
-          have hR_mem : R' ∈ pointsListWithX (cx + (b : Fp)) := by
-            rw [hcx_add]; exact mem_pointsListWithX hnsR
+          have hcx_sub : cx - (b : Fp) = x := by dsimp only [b]; rw [ZMod.natCast_zmod_val]; ring
+          have hR_mem : R' ∈ pointsListWithX (cx - (b : Fp)) := by
+            rw [hcx_sub]; exact mem_pointsListWithX hnsR
           exact List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨b, hb_mem, hR_mem⟩))
     · apply List.mem_append_left; apply List.mem_append_left
       unfold GenericW.GoodPoint at hgp
@@ -7663,12 +7663,12 @@ theorem rightHeadCatWin_slots (start : Nat) : (rightHeadCatWin.program start).ga
   exact (Nat.add_le_add hs (bodyCatWin_slots rightHeadDigit start)).trans (by decide)
 
 theorem rightHeadCatWin_tCount (start : Nat) (read : ConstantBit 3407872 → Bool) (h : Fin start → Bool) :
-    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1873347 + 28 := by
+    ((rightHeadCatWin.program start).instantiate read h).tCount ≤ 4 * 1870810 + 28 := by
   change (((ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus top10Right))).append
     ((bodyCatWin rightHeadDigit).program start)).instantiate read h).tCount ≤ _
   have h1 := CatAxis.append_tCount_le
     (ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start) (sineFromPlus top10Right)))
-    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1873347)
+    ((bodyCatWin rightHeadDigit).program start) read h (4 * 1870810)
     (fun h' => bodyCatWin_tCount rightHeadDigit start read h')
   have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 3407872) (s := start)
       (sineFromPlus top10Right))).instantiate read h).tCount ≤ 28 := by
@@ -8022,14 +8022,14 @@ theorem source25Cat_within : Within (List.range 1609) rawEntry25Cat.program := b
     (within_of_instantiate fullProgram25Cat (List.range 1609) full25Cat_support)
 
 def leftTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 193625 + 28, 20) :: List.replicate 3 (4 * 2313836, 18) ++ [(4 * 2312012, 18), (4 * 2306092, 18), (4 * 2297596, 18), (4 * 2287140, 18), (4 * 2274596, 18), (4 * 2259652, 18), (4 * 2241612, 18), (4 * 2195928, 18), (4 * 2301444, 19), (4 * 2219394, 19)]
+  (4 * 193625 + 28, 20) :: List.replicate 3 (4 * 2311299, 18) ++ [(4 * 2309475, 18), (4 * 2303555, 18), (4 * 2295059, 18), (4 * 2284603, 18), (4 * 2272059, 18), (4 * 2257115, 18), (4 * 2239075, 18), (4 * 2193391, 18), (4 * 2298907, 19), (4 * 2216857, 19)]
 
 def rightTCountMeta25Cat : List (Nat × Nat) :=
-  (4 * 1873347 + 28, 17) :: List.replicate 8 (4 * 1873347, 17) ++ List.replicate 1 (4 * 1853365, 17) ++ List.replicate 2 (4 * 1935540, 18)
+  (4 * 1870810 + 28, 17) :: List.replicate 8 (4 * 1870810, 17) ++ List.replicate 1 (4 * 1850828, 17) ++ List.replicate 2 (4 * 1933003, 18)
 
 theorem exact_trimmed_tCount25Cat :
     CatAxis.metadataTrimmedWeight leftTCountMeta25Cat 0 +
-      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 209671164 := by
+      CatAxis.metadataTrimmedWeight rightTCountMeta25Cat 0 = 209417464 := by
   decide +kernel
 
 theorem left25Cat_tCount_relation :
@@ -8037,10 +8037,10 @@ theorem left25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       leftWins25Cat leftTCountMeta25Cat := by
   refine .cons ⟨by simp [first20CatWin, First20Signed.bits_length], first20CatWin_tCount⟩ ?_
-  have hmap : List.replicate 3 (4 * 2313836, 18) ++ [(4 * 2312012, 18), (4 * 2306092, 18), (4 * 2297596, 18), (4 * 2287140, 18), (4 * 2274596, 18), (4 * 2259652, 18), (4 * 2241612, 18), (4 * 2195928, 18), (4 * 2301444, 19), (4 * 2219394, 19)] =
+  have hmap : List.replicate 3 (4 * 2311299, 18) ++ [(4 * 2309475, 18), (4 * 2303555, 18), (4 * 2295059, 18), (4 * 2284603, 18), (4 * 2272059, 18), (4 * 2257115, 18), (4 * 2239075, 18), (4 * 2193391, 18), (4 * 2298907, 19), (4 * 2216857, 19)] =
       leftDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [leftDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 3 (4 * 2313836, 18) ++ [(4 * 2312012, 18), (4 * 2306092, 18), (4 * 2297596, 18), (4 * 2287140, 18), (4 * 2274596, 18), (4 * 2259652, 18), (4 * 2241612, 18), (4 * 2195928, 18), (4 * 2301444, 19), (4 * 2219394, 19)])
+  change List.Forall₂ _ (leftDigits25.map bodyCatWin) (List.replicate 3 (4 * 2311299, 18) ++ [(4 * 2309475, 18), (4 * 2303555, 18), (4 * 2295059, 18), (4 * 2284603, 18), (4 * 2272059, 18), (4 * 2257115, 18), (4 * 2239075, 18), (4 * 2193391, 18), (4 * 2298907, 19), (4 * 2216857, 19)])
   rw [hmap]
   induction leftDigits25 with
   | nil => exact .nil
@@ -8052,10 +8052,10 @@ theorem right25Cat_tCount_relation :
         ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1)
       rightWins25Cat rightTCountMeta25Cat := by
   refine .cons ⟨by simp [rightHeadCatWin, GenericW.bankW_length], rightHeadCatWin_tCount⟩ ?_
-  have hmap : List.replicate 8 (4 * 1873347, 17) ++ List.replicate 1 (4 * 1853365, 17) ++ List.replicate 2 (4 * 1935540, 18) =
+  have hmap : List.replicate 8 (4 * 1870810, 17) ++ List.replicate 1 (4 * 1850828, 17) ++ List.replicate 2 (4 * 1933003, 18) =
       rightTailDigits25.map (fun d => (4 * d.tof, d.width)) := by
     simp [rightTailDigits25, List.ofFn_succ, List.replicate, Digit25.tof, Digit25.width, Digit25.k]
-  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 8 (4 * 1873347, 17) ++ List.replicate 1 (4 * 1853365, 17) ++ List.replicate 2 (4 * 1935540, 18))
+  change List.Forall₂ _ (rightTailDigits25.map bodyCatWin) (List.replicate 8 (4 * 1870810, 17) ++ List.replicate 1 (4 * 1850828, 17) ++ List.replicate 2 (4 * 1933003, 18))
   rw [hmap]
   induction rightTailDigits25 with
   | nil => exact .nil
@@ -8063,7 +8063,7 @@ theorem right25Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin_wires, Digit25.bank, Digit25.width, GenericW.bankW_length], bodyCatWin_tCount d⟩ ih
 
 theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 209671165 := by
+    ((trim 26 fullProgram25Cat).instantiate read h).tCount ≤ 209417465 := by
   unfold fullProgram25Cat program25Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim18_append, CatAxis.trim18_literals_false _ _ hprep_nf]
@@ -8090,7 +8090,7 @@ theorem full25Cat_trim18_tCount (read : ConstantBit 3407872 → Bool) (h : Fin 0
   have hbody_t : ((trim 26 (castFinish (show 0 + axisCount leftWins25Cat + axisCount rightWins25Cat + resetWires.length = cursor25Cat by unfold cursor25Cat; omega)
       (((CatAxis.axisCat 1 leftWins25Cat 0 List.nil).append
         (CatAxis.axisCat 1 rightWins25Cat (0 + axisCount leftWins25Cat) List.nil)).append
-          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 209671164 := by
+          (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)))).instantiate read h).tCount ≤ 209417464 := by
     rw [CatAxis.trim18_castFinish, castFinish_instantiate, CatAxis.trim18_append, CatAxis.trim18_append]
     have hres_t : ∀ h' : Fin (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) → Bool,
         ((trim 26 (resetProgram 3407872 (0 + axisCount leftWins25Cat + axisCount rightWins25Cat) resetWires)).instantiate read h').tCount ≤ 0 := by
@@ -8338,13 +8338,13 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed25Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 209671165 := by
+    ((entryTrim18 rawEntry25Cat).instantiate Q).tCount ≤ 209417465 := by
   rw [rawEntry25Cat]
-  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 209671165
+  exact trim18_fixedEntry_tCount coefficientAt25 fullProgram25Cat Q 209417465
     (fun r => full25Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate25Cat :
-    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1609, 209671165, 99000000⟩ := by
+    Certificate rawLimits25 rawLayout25Cat (entryTrim18 rawEntry25Cat) ⟨1609, 209417465, 99000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits25 rawLayout25Cat rawEntry25Cat rawBounds25Cat
     (List.range 1609) raw_certificate25Cat source25Cat_within source25Cat_cost18 strong_success25Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
@@ -8390,7 +8390,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout25Cat
 
-def bounds : Bounds := ⟨1609, 209671165, 99000000⟩
+def bounds : Bounds := ⟨1609, 209417465, 99000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry25_certificate (entryTrim18 rawEntry25Cat) trimmed25Cat_coefficients
@@ -8407,7 +8407,7 @@ section
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1609, 209671165, 99000000⟩
+def bounds : Bounds := ⟨1609, 209417465, 99000000⟩
 def entry : StraightEntry := Schedule25Actual.entry
 def layout : DecodeLayout := Schedule25Actual.layout
 set_option maxRecDepth 30000 in
