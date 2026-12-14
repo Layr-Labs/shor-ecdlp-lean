@@ -1,5 +1,6 @@
 import ShorECDLP.Submission.Entrant.WideBank8
 import ShorECDLP.Submission.Entrant.Toom4.Square
+import ShorECDLP.Submission.Entrant.OddSegment
 
 set_option Elab.async false
 
@@ -14,7 +15,7 @@ namespace ShorECDLP.Entrant.LocalKernel
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 460 ≤ i then 2 else
-  (if i < 331 then (if i < 136 then (if i < 86 then (if i < 61 then (if i < 49 then (if i < 42 then (if i < 40 then (if i < 39 then 258 else 257) else (if i < 41 then 256 else 255)) else (if i < 45 then (if i < 44 then 254 else 253) else (if i < 47 then 252 else 251))) else (if i < 55 then (if i < 52 then (if i < 50 then 250 else 249) else (if i < 53 then 248 else 247)) else (if i < 58 then (if i < 56 then 246 else 245) else (if i < 59 then 244 else 243)))) else (if i < 73 then (if i < 67 then (if i < 64 then (if i < 63 then 242 else 241) else (if i < 66 then 240 else 239)) else (if i < 70 then (if i < 69 then 238 else 237) else (if i < 72 then 236 else 235))) else (if i < 80 then (if i < 77 then (if i < 75 then 234 else 233) else (if i < 78 then 232 else 231)) else (if i < 83 then (if i < 81 then 230 else 229) else (if i < 84 then 228 else 227))))) else (if i < 111 then (if i < 98 then (if i < 92 then (if i < 89 then (if i < 88 then 226 else 225) else (if i < 91 then 224 else 223)) else (if i < 95 then (if i < 94 then 222 else 221) else (if i < 97 then 220 else 219))) else (if i < 105 then (if i < 102 then (if i < 100 then 218 else 217) else (if i < 103 then 216 else 215)) else (if i < 108 then (if i < 106 then 214 else 213) else (if i < 109 then 212 else 211)))) else (if i < 123 then (if i < 117 then (if i < 114 then (if i < 112 then 210 else 209) else (if i < 116 then 208 else 207)) else (if i < 120 then (if i < 119 then 206 else 205) else (if i < 122 then 204 else 203))) else (if i < 130 then (if i < 126 then (if i < 125 then 202 else 201) else (if i < 128 then 200 else 199)) else (if i < 133 then (if i < 131 then 198 else 197) else (if i < 134 then 196 else 195)))))) else (if i < 185 then (if i < 161 then (if i < 148 then (if i < 142 then (if i < 139 then (if i < 137 then 194 else 193) else (if i < 140 then 192 else 191)) else (if i < 145 then (if i < 144 then 190 else 189) else (if i < 147 then 188 else 187))) else (if i < 154 then (if i < 151 then (if i < 150 then 186 else 185) else (if i < 153 then 184 else 183)) else (if i < 158 then (if i < 156 then 182 else 181) else (if i < 159 then 180 else 179)))) else (if i < 173 then (if i < 167 then (if i < 164 then (if i < 162 then 178 else 177) else (if i < 165 then 176 else 175)) else (if i < 170 then (if i < 168 then 174 else 173) else (if i < 171 then 172 else 171))) else (if i < 179 then (if i < 176 then (if i < 175 then 170 else 169) else (if i < 178 then 168 else 167)) else (if i < 182 then (if i < 181 then 166 else 165) else (if i < 184 then 164 else 163))))) else (if i < 211 then (if i < 198 then (if i < 192 then (if i < 188 then (if i < 187 then 162 else 161) else (if i < 190 then 160 else 159)) else (if i < 195 then (if i < 193 then 158 else 157) else (if i < 196 then 156 else 155))) else (if i < 204 then (if i < 201 then (if i < 199 then 154 else 153) else (if i < 202 then 152 else 151)) else (if i < 207 then (if i < 206 then 150 else 149) else (if i < 209 then 148 else 147)))) else (if i < 323 then (if i < 319 then (if i < 214 then (if i < 213 then 146 else 145) else (if i < 216 then 144 else 143)) else (if i < 321 then (if i < 320 then 142 else 141) else (if i < 322 then 140 else 139))) else (if i < 327 then (if i < 325 then (if i < 324 then 138 else 137) else (if i < 326 then 136 else 135)) else (if i < 329 then (if i < 328 then 134 else 133) else (if i < 330 then 132 else 131))))))) else (if i < 395 then (if i < 363 then (if i < 347 then (if i < 339 then (if i < 335 then (if i < 333 then (if i < 332 then 130 else 129) else (if i < 334 then 128 else 127)) else (if i < 337 then (if i < 336 then 126 else 125) else (if i < 338 then 124 else 123))) else (if i < 343 then (if i < 341 then (if i < 340 then 122 else 121) else (if i < 342 then 120 else 119)) else (if i < 345 then (if i < 344 then 118 else 117) else (if i < 346 then 116 else 115)))) else (if i < 355 then (if i < 351 then (if i < 349 then (if i < 348 then 114 else 113) else (if i < 350 then 112 else 111)) else (if i < 353 then (if i < 352 then 110 else 109) else (if i < 354 then 108 else 107))) else (if i < 359 then (if i < 357 then (if i < 356 then 106 else 105) else (if i < 358 then 104 else 103)) else (if i < 361 then (if i < 360 then 102 else 101) else (if i < 362 then 100 else 99))))) else (if i < 379 then (if i < 371 then (if i < 367 then (if i < 365 then (if i < 364 then 98 else 97) else (if i < 366 then 96 else 95)) else (if i < 369 then (if i < 368 then 94 else 93) else (if i < 370 then 92 else 91))) else (if i < 375 then (if i < 373 then (if i < 372 then 90 else 89) else (if i < 374 then 88 else 87)) else (if i < 377 then (if i < 376 then 86 else 85) else (if i < 378 then 84 else 83)))) else (if i < 387 then (if i < 383 then (if i < 381 then (if i < 380 then 82 else 81) else (if i < 382 then 80 else 79)) else (if i < 385 then (if i < 384 then 78 else 77) else (if i < 386 then 76 else 75))) else (if i < 391 then (if i < 389 then (if i < 388 then 74 else 73) else (if i < 390 then 72 else 71)) else (if i < 393 then (if i < 392 then 70 else 69) else (if i < 394 then 68 else 67)))))) else (if i < 427 then (if i < 411 then (if i < 403 then (if i < 399 then (if i < 397 then (if i < 396 then 66 else 65) else (if i < 398 then 64 else 63)) else (if i < 401 then (if i < 400 then 62 else 61) else (if i < 402 then 60 else 59))) else (if i < 407 then (if i < 405 then (if i < 404 then 58 else 57) else (if i < 406 then 56 else 55)) else (if i < 409 then (if i < 408 then 54 else 53) else (if i < 410 then 52 else 51)))) else (if i < 419 then (if i < 415 then (if i < 413 then (if i < 412 then 50 else 49) else (if i < 414 then 48 else 47)) else (if i < 417 then (if i < 416 then 46 else 45) else (if i < 418 then 44 else 43))) else (if i < 423 then (if i < 421 then (if i < 420 then 42 else 41) else (if i < 422 then 40 else 39)) else (if i < 425 then (if i < 424 then 38 else 37) else (if i < 426 then 36 else 35))))) else (if i < 443 then (if i < 435 then (if i < 431 then (if i < 429 then (if i < 428 then 34 else 33) else (if i < 430 then 32 else 31)) else (if i < 433 then (if i < 432 then 30 else 29) else (if i < 434 then 28 else 27))) else (if i < 439 then (if i < 437 then (if i < 436 then 26 else 25) else (if i < 438 then 24 else 23)) else (if i < 441 then (if i < 440 then 22 else 21) else (if i < 442 then 20 else 19)))) else (if i < 451 then (if i < 447 then (if i < 445 then (if i < 444 then 18 else 17) else (if i < 446 then 16 else 15)) else (if i < 449 then (if i < 448 then 14 else 13) else (if i < 450 then 12 else 11))) else (if i < 455 then (if i < 453 then (if i < 452 then 10 else 9) else (if i < 454 then 8 else 7)) else (if i < 457 then (if i < 456 then 6 else 5) else (if i < 458 then 4 else (if i < 459 then 3 else 2)))))))))
+  (if i < 331 then (if i < 136 then (if i < 86 then (if i < 61 then (if i < 49 then (if i < 43 then (if i < 40 then (if i < 39 then 258 else 257) else (if i < 41 then 256 else 255)) else (if i < 46 then (if i < 44 then 254 else 253) else (if i < 47 then 252 else 251))) else (if i < 55 then (if i < 52 then (if i < 51 then 250 else 249) else (if i < 54 then 248 else 247)) else (if i < 58 then (if i < 57 then 246 else 245) else (if i < 60 then 244 else 243)))) else (if i < 74 then (if i < 68 then (if i < 65 then (if i < 63 then 242 else 241) else (if i < 66 then 240 else 239)) else (if i < 71 then (if i < 69 then 238 else 237) else (if i < 72 then 236 else 235))) else (if i < 80 then (if i < 77 then (if i < 76 then 234 else 233) else (if i < 79 then 232 else 231)) else (if i < 83 then (if i < 82 then 230 else 229) else (if i < 85 then 228 else 227))))) else (if i < 111 then (if i < 99 then (if i < 93 then (if i < 90 then (if i < 88 then 226 else 225) else (if i < 91 then 224 else 223)) else (if i < 96 then (if i < 94 then 222 else 221) else (if i < 97 then 220 else 219))) else (if i < 105 then (if i < 102 then (if i < 100 then 218 else 217) else (if i < 104 then 216 else 215)) else (if i < 108 then (if i < 107 then 214 else 213) else (if i < 110 then 212 else 211)))) else (if i < 124 then (if i < 118 then (if i < 114 then (if i < 113 then 210 else 209) else (if i < 116 then 208 else 207)) else (if i < 121 then (if i < 119 then 206 else 205) else (if i < 122 then 204 else 203))) else (if i < 130 then (if i < 127 then (if i < 125 then 202 else 201) else (if i < 128 then 200 else 199)) else (if i < 133 then (if i < 132 then 198 else 197) else (if i < 135 then 196 else 195)))))) else (if i < 185 then (if i < 161 then (if i < 149 then (if i < 142 then (if i < 139 then (if i < 138 then 194 else 193) else (if i < 141 then 192 else 191)) else (if i < 146 then (if i < 144 then 190 else 189) else (if i < 147 then 188 else 187))) else (if i < 155 then (if i < 152 then (if i < 150 then 186 else 185) else (if i < 153 then 184 else 183)) else (if i < 158 then (if i < 156 then 182 else 181) else (if i < 160 then 180 else 179)))) else (if i < 173 then (if i < 167 then (if i < 164 then (if i < 163 then 178 else 177) else (if i < 166 then 176 else 175)) else (if i < 170 then (if i < 168 then 174 else 173) else (if i < 171 then 172 else 171))) else (if i < 179 then (if i < 176 then (if i < 175 then 170 else 169) else (if i < 178 then 168 else 167)) else (if i < 182 then (if i < 181 then 166 else 165) else (if i < 184 then 164 else 163))))) else (if i < 212 then (if i < 198 then (if i < 192 then (if i < 188 then (if i < 187 then 162 else 161) else (if i < 190 then 160 else 159)) else (if i < 195 then (if i < 193 then 158 else 157) else (if i < 196 then 156 else 155))) else (if i < 204 then (if i < 201 then (if i < 199 then 154 else 153) else (if i < 202 then 152 else 151)) else (if i < 207 then (if i < 206 then 150 else 149) else (if i < 210 then 148 else 147)))) else (if i < 323 then (if i < 319 then (if i < 215 then (if i < 213 then 146 else 145) else (if i < 318 then 144 else 143)) else (if i < 321 then (if i < 320 then 142 else 141) else (if i < 322 then 140 else 139))) else (if i < 327 then (if i < 325 then (if i < 324 then 138 else 137) else (if i < 326 then 136 else 135)) else (if i < 329 then (if i < 328 then 134 else 133) else (if i < 330 then 132 else 131))))))) else (if i < 395 then (if i < 363 then (if i < 347 then (if i < 339 then (if i < 335 then (if i < 333 then (if i < 332 then 130 else 129) else (if i < 334 then 128 else 127)) else (if i < 337 then (if i < 336 then 126 else 125) else (if i < 338 then 124 else 123))) else (if i < 343 then (if i < 341 then (if i < 340 then 122 else 121) else (if i < 342 then 120 else 119)) else (if i < 345 then (if i < 344 then 118 else 117) else (if i < 346 then 116 else 115)))) else (if i < 355 then (if i < 351 then (if i < 349 then (if i < 348 then 114 else 113) else (if i < 350 then 112 else 111)) else (if i < 353 then (if i < 352 then 110 else 109) else (if i < 354 then 108 else 107))) else (if i < 359 then (if i < 357 then (if i < 356 then 106 else 105) else (if i < 358 then 104 else 103)) else (if i < 361 then (if i < 360 then 102 else 101) else (if i < 362 then 100 else 99))))) else (if i < 379 then (if i < 371 then (if i < 367 then (if i < 365 then (if i < 364 then 98 else 97) else (if i < 366 then 96 else 95)) else (if i < 369 then (if i < 368 then 94 else 93) else (if i < 370 then 92 else 91))) else (if i < 375 then (if i < 373 then (if i < 372 then 90 else 89) else (if i < 374 then 88 else 87)) else (if i < 377 then (if i < 376 then 86 else 85) else (if i < 378 then 84 else 83)))) else (if i < 387 then (if i < 383 then (if i < 381 then (if i < 380 then 82 else 81) else (if i < 382 then 80 else 79)) else (if i < 385 then (if i < 384 then 78 else 77) else (if i < 386 then 76 else 75))) else (if i < 391 then (if i < 389 then (if i < 388 then 74 else 73) else (if i < 390 then 72 else 71)) else (if i < 393 then (if i < 392 then 70 else 69) else (if i < 394 then 68 else 67)))))) else (if i < 427 then (if i < 411 then (if i < 403 then (if i < 399 then (if i < 397 then (if i < 396 then 66 else 65) else (if i < 398 then 64 else 63)) else (if i < 401 then (if i < 400 then 62 else 61) else (if i < 402 then 60 else 59))) else (if i < 407 then (if i < 405 then (if i < 404 then 58 else 57) else (if i < 406 then 56 else 55)) else (if i < 409 then (if i < 408 then 54 else 53) else (if i < 410 then 52 else 51)))) else (if i < 419 then (if i < 415 then (if i < 413 then (if i < 412 then 50 else 49) else (if i < 414 then 48 else 47)) else (if i < 417 then (if i < 416 then 46 else 45) else (if i < 418 then 44 else 43))) else (if i < 423 then (if i < 421 then (if i < 420 then 42 else 41) else (if i < 422 then 40 else 39)) else (if i < 425 then (if i < 424 then 38 else 37) else (if i < 426 then 36 else 35))))) else (if i < 443 then (if i < 435 then (if i < 431 then (if i < 429 then (if i < 428 then 34 else 33) else (if i < 430 then 32 else 31)) else (if i < 433 then (if i < 432 then 30 else 29) else (if i < 434 then 28 else 27))) else (if i < 439 then (if i < 437 then (if i < 436 then 26 else 25) else (if i < 438 then 24 else 23)) else (if i < 441 then (if i < 440 then 22 else 21) else (if i < 442 then 20 else 19)))) else (if i < 451 then (if i < 447 then (if i < 445 then (if i < 444 then 18 else 17) else (if i < 446 then 16 else 15)) else (if i < 449 then (if i < 448 then 14 else 13) else (if i < 450 then 12 else 11))) else (if i < 455 then (if i < 453 then (if i < 452 then 10 else 9) else (if i < 454 then 8 else 7)) else (if i < 457 then (if i < 456 then 6 else 5) else (if i < 458 then 4 else (if i < 459 then 3 else 2)))))))))
 
 theorem env460PostW_inner : ∀ i < 459, 3 ≤ env460PostW i := by decide +kernel
 theorem env460PostW_bounds : ∀ i < 460, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 460 - i + 1 := by decide +kernel
@@ -23,7 +24,7 @@ theorem env460PostW_step : ∀ i < 460, 1 ≤ i → env460PostW i ≤ env460Post
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env465PostW (i : Nat) : Nat :=
   if 455 ≤ i then 2 else
-  (if i < 326 then (if i < 134 then (if i < 84 then (if i < 59 then (if i < 47 then (if i < 41 then (if i < 38 then (if i < 37 then 258 else 257) else (if i < 39 then 256 else 255)) else (if i < 44 then (if i < 42 then 254 else 253) else (if i < 45 then 252 else 251))) else (if i < 53 then (if i < 50 then (if i < 49 then 250 else 249) else (if i < 52 then 248 else 247)) else (if i < 56 then (if i < 55 then 246 else 245) else (if i < 58 then 244 else 243)))) else (if i < 72 then (if i < 66 then (if i < 63 then (if i < 61 then 242 else 241) else (if i < 64 then 240 else 239)) else (if i < 69 then (if i < 67 then 238 else 237) else (if i < 70 then 236 else 235))) else (if i < 78 then (if i < 75 then (if i < 73 then 234 else 233) else (if i < 77 then 232 else 231)) else (if i < 81 then (if i < 80 then 230 else 229) else (if i < 83 then 228 else 227))))) else (if i < 109 then (if i < 97 then (if i < 91 then (if i < 87 then (if i < 86 then 226 else 225) else (if i < 89 then 224 else 223)) else (if i < 94 then (if i < 92 then 222 else 221) else (if i < 95 then 220 else 219))) else (if i < 103 then (if i < 100 then (if i < 98 then 218 else 217) else (if i < 101 then 216 else 215)) else (if i < 106 then (if i < 105 then 214 else 213) else (if i < 108 then 212 else 211)))) else (if i < 122 then (if i < 116 then (if i < 112 then (if i < 111 then 210 else 209) else (if i < 114 then 208 else 207)) else (if i < 119 then (if i < 117 then 206 else 205) else (if i < 120 then 204 else 203))) else (if i < 128 then (if i < 125 then (if i < 123 then 202 else 201) else (if i < 126 then 200 else 199)) else (if i < 131 then (if i < 130 then 198 else 197) else (if i < 133 then 196 else 195)))))) else (if i < 184 then (if i < 159 then (if i < 147 then (if i < 140 then (if i < 137 then (if i < 136 then 194 else 193) else (if i < 139 then 192 else 191)) else (if i < 144 then (if i < 142 then 190 else 189) else (if i < 145 then 188 else 187))) else (if i < 153 then (if i < 150 then (if i < 148 then 186 else 185) else (if i < 151 then 184 else 183)) else (if i < 156 then (if i < 154 then 182 else 181) else (if i < 158 then 180 else 179)))) else (if i < 171 then (if i < 165 then (if i < 162 then (if i < 161 then 178 else 177) else (if i < 164 then 176 else 175)) else (if i < 168 then (if i < 167 then 174 else 173) else (if i < 170 then 172 else 171))) else (if i < 178 then (if i < 174 then (if i < 173 then 170 else 169) else (if i < 176 then 168 else 167)) else (if i < 181 then (if i < 179 then 166 else 165) else (if i < 182 then 164 else 163))))) else (if i < 210 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 185 then 162 else 161) else (if i < 188 then 160 else 159)) else (if i < 193 then (if i < 191 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 202 then (if i < 199 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 204 then 150 else 149) else (if i < 207 then 148 else 147)))) else (if i < 318 then (if i < 314 then (if i < 213 then (if i < 211 then 146 else 145) else (if i < 214 then 144 else 143)) else (if i < 316 then (if i < 315 then 142 else 141) else (if i < 317 then 140 else 139))) else (if i < 322 then (if i < 320 then (if i < 319 then 138 else 137) else (if i < 321 then 136 else 135)) else (if i < 324 then (if i < 323 then 134 else 133) else (if i < 325 then 132 else 131))))))) else (if i < 390 then (if i < 358 then (if i < 342 then (if i < 334 then (if i < 330 then (if i < 328 then (if i < 327 then 130 else 129) else (if i < 329 then 128 else 127)) else (if i < 332 then (if i < 331 then 126 else 125) else (if i < 333 then 124 else 123))) else (if i < 338 then (if i < 336 then (if i < 335 then 122 else 121) else (if i < 337 then 120 else 119)) else (if i < 340 then (if i < 339 then 118 else 117) else (if i < 341 then 116 else 115)))) else (if i < 350 then (if i < 346 then (if i < 344 then (if i < 343 then 114 else 113) else (if i < 345 then 112 else 111)) else (if i < 348 then (if i < 347 then 110 else 109) else (if i < 349 then 108 else 107))) else (if i < 354 then (if i < 352 then (if i < 351 then 106 else 105) else (if i < 353 then 104 else 103)) else (if i < 356 then (if i < 355 then 102 else 101) else (if i < 357 then 100 else 99))))) else (if i < 374 then (if i < 366 then (if i < 362 then (if i < 360 then (if i < 359 then 98 else 97) else (if i < 361 then 96 else 95)) else (if i < 364 then (if i < 363 then 94 else 93) else (if i < 365 then 92 else 91))) else (if i < 370 then (if i < 368 then (if i < 367 then 90 else 89) else (if i < 369 then 88 else 87)) else (if i < 372 then (if i < 371 then 86 else 85) else (if i < 373 then 84 else 83)))) else (if i < 382 then (if i < 378 then (if i < 376 then (if i < 375 then 82 else 81) else (if i < 377 then 80 else 79)) else (if i < 380 then (if i < 379 then 78 else 77) else (if i < 381 then 76 else 75))) else (if i < 386 then (if i < 384 then (if i < 383 then 74 else 73) else (if i < 385 then 72 else 71)) else (if i < 388 then (if i < 387 then 70 else 69) else (if i < 389 then 68 else 67)))))) else (if i < 422 then (if i < 406 then (if i < 398 then (if i < 394 then (if i < 392 then (if i < 391 then 66 else 65) else (if i < 393 then 64 else 63)) else (if i < 396 then (if i < 395 then 62 else 61) else (if i < 397 then 60 else 59))) else (if i < 402 then (if i < 400 then (if i < 399 then 58 else 57) else (if i < 401 then 56 else 55)) else (if i < 404 then (if i < 403 then 54 else 53) else (if i < 405 then 52 else 51)))) else (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 50 else 49) else (if i < 409 then 48 else 47)) else (if i < 412 then (if i < 411 then 46 else 45) else (if i < 413 then 44 else 43))) else (if i < 418 then (if i < 416 then (if i < 415 then 42 else 41) else (if i < 417 then 40 else 39)) else (if i < 420 then (if i < 419 then 38 else 37) else (if i < 421 then 36 else 35))))) else (if i < 438 then (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 34 else 33) else (if i < 425 then 32 else 31)) else (if i < 428 then (if i < 427 then 30 else 29) else (if i < 429 then 28 else 27))) else (if i < 434 then (if i < 432 then (if i < 431 then 26 else 25) else (if i < 433 then 24 else 23)) else (if i < 436 then (if i < 435 then 22 else 21) else (if i < 437 then 20 else 19)))) else (if i < 446 then (if i < 442 then (if i < 440 then (if i < 439 then 18 else 17) else (if i < 441 then 16 else 15)) else (if i < 444 then (if i < 443 then 14 else 13) else (if i < 445 then 12 else 11))) else (if i < 450 then (if i < 448 then (if i < 447 then 10 else 9) else (if i < 449 then 8 else 7)) else (if i < 452 then (if i < 451 then 6 else 5) else (if i < 453 then 4 else (if i < 454 then 3 else 2)))))))))
+  (if i < 326 then (if i < 134 then (if i < 85 then (if i < 60 then (if i < 47 then (if i < 41 then (if i < 38 then (if i < 37 then 258 else 257) else (if i < 39 then 256 else 255)) else (if i < 44 then (if i < 43 then 254 else 253) else (if i < 46 then 252 else 251))) else (if i < 53 then (if i < 50 then (if i < 49 then 250 else 249) else (if i < 52 then 248 else 247)) else (if i < 57 then (if i < 55 then 246 else 245) else (if i < 58 then 244 else 243)))) else (if i < 72 then (if i < 66 then (if i < 63 then (if i < 61 then 242 else 241) else (if i < 64 then 240 else 239)) else (if i < 69 then (if i < 67 then 238 else 237) else (if i < 71 then 236 else 235))) else (if i < 78 then (if i < 75 then (if i < 74 then 234 else 233) else (if i < 77 then 232 else 231)) else (if i < 81 then (if i < 80 then 230 else 229) else (if i < 83 then 228 else 227))))) else (if i < 110 then (if i < 97 then (if i < 91 then (if i < 88 then (if i < 86 then 226 else 225) else (if i < 89 then 224 else 223)) else (if i < 94 then (if i < 92 then 222 else 221) else (if i < 96 then 220 else 219))) else (if i < 103 then (if i < 100 then (if i < 99 then 218 else 217) else (if i < 102 then 216 else 215)) else (if i < 106 then (if i < 105 then 214 else 213) else (if i < 108 then 212 else 211)))) else (if i < 122 then (if i < 116 then (if i < 113 then (if i < 111 then 210 else 209) else (if i < 114 then 208 else 207)) else (if i < 119 then (if i < 117 then 206 else 205) else (if i < 120 then 204 else 203))) else (if i < 128 then (if i < 125 then (if i < 124 then 202 else 201) else (if i < 127 then 200 else 199)) else (if i < 131 then (if i < 130 then 198 else 197) else (if i < 133 then 196 else 195)))))) else (if i < 184 then (if i < 159 then (if i < 147 then (if i < 141 then (if i < 138 then (if i < 136 then 194 else 193) else (if i < 139 then 192 else 191)) else (if i < 144 then (if i < 142 then 190 else 189) else (if i < 145 then 188 else 187))) else (if i < 153 then (if i < 150 then (if i < 148 then 186 else 185) else (if i < 152 then 184 else 183)) else (if i < 156 then (if i < 155 then 182 else 181) else (if i < 158 then 180 else 179)))) else (if i < 171 then (if i < 165 then (if i < 162 then (if i < 161 then 178 else 177) else (if i < 164 then 176 else 175)) else (if i < 168 then (if i < 167 then 174 else 173) else (if i < 170 then 172 else 171))) else (if i < 178 then (if i < 174 then (if i < 173 then 170 else 169) else (if i < 176 then 168 else 167)) else (if i < 181 then (if i < 179 then 166 else 165) else (if i < 182 then 164 else 163))))) else (if i < 210 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 185 then 162 else 161) else (if i < 188 then 160 else 159)) else (if i < 193 then (if i < 191 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 202 then (if i < 199 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 204 then 150 else 149) else (if i < 207 then 148 else 147)))) else (if i < 318 then (if i < 314 then (if i < 213 then (if i < 211 then 146 else 145) else (if i < 214 then 144 else 143)) else (if i < 316 then (if i < 315 then 142 else 141) else (if i < 317 then 140 else 139))) else (if i < 322 then (if i < 320 then (if i < 319 then 138 else 137) else (if i < 321 then 136 else 135)) else (if i < 324 then (if i < 323 then 134 else 133) else (if i < 325 then 132 else 131))))))) else (if i < 390 then (if i < 358 then (if i < 342 then (if i < 334 then (if i < 330 then (if i < 328 then (if i < 327 then 130 else 129) else (if i < 329 then 128 else 127)) else (if i < 332 then (if i < 331 then 126 else 125) else (if i < 333 then 124 else 123))) else (if i < 338 then (if i < 336 then (if i < 335 then 122 else 121) else (if i < 337 then 120 else 119)) else (if i < 340 then (if i < 339 then 118 else 117) else (if i < 341 then 116 else 115)))) else (if i < 350 then (if i < 346 then (if i < 344 then (if i < 343 then 114 else 113) else (if i < 345 then 112 else 111)) else (if i < 348 then (if i < 347 then 110 else 109) else (if i < 349 then 108 else 107))) else (if i < 354 then (if i < 352 then (if i < 351 then 106 else 105) else (if i < 353 then 104 else 103)) else (if i < 356 then (if i < 355 then 102 else 101) else (if i < 357 then 100 else 99))))) else (if i < 374 then (if i < 366 then (if i < 362 then (if i < 360 then (if i < 359 then 98 else 97) else (if i < 361 then 96 else 95)) else (if i < 364 then (if i < 363 then 94 else 93) else (if i < 365 then 92 else 91))) else (if i < 370 then (if i < 368 then (if i < 367 then 90 else 89) else (if i < 369 then 88 else 87)) else (if i < 372 then (if i < 371 then 86 else 85) else (if i < 373 then 84 else 83)))) else (if i < 382 then (if i < 378 then (if i < 376 then (if i < 375 then 82 else 81) else (if i < 377 then 80 else 79)) else (if i < 380 then (if i < 379 then 78 else 77) else (if i < 381 then 76 else 75))) else (if i < 386 then (if i < 384 then (if i < 383 then 74 else 73) else (if i < 385 then 72 else 71)) else (if i < 388 then (if i < 387 then 70 else 69) else (if i < 389 then 68 else 67)))))) else (if i < 422 then (if i < 406 then (if i < 398 then (if i < 394 then (if i < 392 then (if i < 391 then 66 else 65) else (if i < 393 then 64 else 63)) else (if i < 396 then (if i < 395 then 62 else 61) else (if i < 397 then 60 else 59))) else (if i < 402 then (if i < 400 then (if i < 399 then 58 else 57) else (if i < 401 then 56 else 55)) else (if i < 404 then (if i < 403 then 54 else 53) else (if i < 405 then 52 else 51)))) else (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 50 else 49) else (if i < 409 then 48 else 47)) else (if i < 412 then (if i < 411 then 46 else 45) else (if i < 413 then 44 else 43))) else (if i < 418 then (if i < 416 then (if i < 415 then 42 else 41) else (if i < 417 then 40 else 39)) else (if i < 420 then (if i < 419 then 38 else 37) else (if i < 421 then 36 else 35))))) else (if i < 438 then (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 34 else 33) else (if i < 425 then 32 else 31)) else (if i < 428 then (if i < 427 then 30 else 29) else (if i < 429 then 28 else 27))) else (if i < 434 then (if i < 432 then (if i < 431 then 26 else 25) else (if i < 433 then 24 else 23)) else (if i < 436 then (if i < 435 then 22 else 21) else (if i < 437 then 20 else 19)))) else (if i < 446 then (if i < 442 then (if i < 440 then (if i < 439 then 18 else 17) else (if i < 441 then 16 else 15)) else (if i < 444 then (if i < 443 then 14 else 13) else (if i < 445 then 12 else 11))) else (if i < 450 then (if i < 448 then (if i < 447 then 10 else 9) else (if i < 449 then 8 else 7)) else (if i < 452 then (if i < 451 then 6 else 5) else (if i < 453 then 4 else (if i < 454 then 3 else 2)))))))))
 
 theorem env465PostW_inner : ∀ i < 454, 3 ≤ env465PostW i := by decide +kernel
 theorem env465PostW_bounds : ∀ i < 455, 2 ≤ env465PostW i ∧ env465PostW i ≤ 258 ∧ env465PostW i ≤ 455 - i + 1 := by decide +kernel
@@ -32,7 +33,7 @@ theorem env465PostW_step : ∀ i < 455, 1 ≤ i → env465PostW i ≤ env465Post
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env485PostW (i : Nat) : Nat :=
   if 480 ≤ i then 2 else
-  (if i < 351 then (if i < 154 then (if i < 105 then (if i < 80 then (if i < 67 then (if i < 61 then (if i < 58 then (if i < 57 then 258 else 257) else (if i < 59 then 256 else 255)) else (if i < 64 then (if i < 63 then 254 else 253) else (if i < 66 then 252 else 251))) else (if i < 73 then (if i < 70 then (if i < 69 then 250 else 249) else (if i < 72 then 248 else 247)) else (if i < 77 then (if i < 75 then 246 else 245) else (if i < 78 then 244 else 243)))) else (if i < 92 then (if i < 86 then (if i < 83 then (if i < 81 then 242 else 241) else (if i < 84 then 240 else 239)) else (if i < 89 then (if i < 87 then 238 else 237) else (if i < 91 then 236 else 235))) else (if i < 98 then (if i < 95 then (if i < 94 then 234 else 233) else (if i < 97 then 232 else 231)) else (if i < 101 then (if i < 100 then 230 else 229) else (if i < 103 then 228 else 227))))) else (if i < 129 then (if i < 117 then (if i < 111 then (if i < 108 then (if i < 106 then 226 else 225) else (if i < 109 then 224 else 223)) else (if i < 114 then (if i < 112 then 222 else 221) else (if i < 115 then 220 else 219))) else (if i < 123 then (if i < 120 then (if i < 119 then 218 else 217) else (if i < 122 then 216 else 215)) else (if i < 126 then (if i < 125 then 214 else 213) else (if i < 128 then 212 else 211)))) else (if i < 142 then (if i < 136 then (if i < 133 then (if i < 131 then 210 else 209) else (if i < 134 then 208 else 207)) else (if i < 139 then (if i < 137 then 206 else 205) else (if i < 140 then 204 else 203))) else (if i < 148 then (if i < 145 then (if i < 143 then 202 else 201) else (if i < 147 then 200 else 199)) else (if i < 151 then (if i < 150 then 198 else 197) else (if i < 153 then 196 else 195)))))) else (if i < 204 then (if i < 179 then (if i < 167 then (if i < 161 then (if i < 158 then (if i < 156 then 194 else 193) else (if i < 159 then 192 else 191)) else (if i < 164 then (if i < 162 then 190 else 189) else (if i < 165 then 188 else 187))) else (if i < 173 then (if i < 170 then (if i < 168 then 186 else 185) else (if i < 172 then 184 else 183)) else (if i < 176 then (if i < 175 then 182 else 181) else (if i < 178 then 180 else 179)))) else (if i < 192 then (if i < 186 then (if i < 182 then (if i < 181 then 178 else 177) else (if i < 184 then 176 else 175)) else (if i < 189 then (if i < 187 then 174 else 173) else (if i < 190 then 172 else 171))) else (if i < 198 then (if i < 195 then (if i < 193 then 170 else 169) else (if i < 196 then 168 else 167)) else (if i < 201 then (if i < 200 then 166 else 165) else (if i < 203 then 164 else 163))))) else (if i < 335 then (if i < 218 then (if i < 211 then (if i < 207 then (if i < 206 then 162 else 161) else (if i < 209 then 160 else 159)) else (if i < 215 then (if i < 213 then 158 else 157) else (if i < 216 then 156 else 155))) else (if i < 331 then (if i < 329 then (if i < 219 then 154 else 153) else (if i < 330 then 152 else 151)) else (if i < 333 then (if i < 332 then 150 else 149) else (if i < 334 then 148 else 147)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 146 else 145) else (if i < 338 then 144 else 143)) else (if i < 341 then (if i < 340 then 142 else 141) else (if i < 342 then 140 else 139))) else (if i < 347 then (if i < 345 then (if i < 344 then 138 else 137) else (if i < 346 then 136 else 135)) else (if i < 349 then (if i < 348 then 134 else 133) else (if i < 350 then 132 else 131))))))) else (if i < 415 then (if i < 383 then (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 130 else 129) else (if i < 354 then 128 else 127)) else (if i < 357 then (if i < 356 then 126 else 125) else (if i < 358 then 124 else 123))) else (if i < 363 then (if i < 361 then (if i < 360 then 122 else 121) else (if i < 362 then 120 else 119)) else (if i < 365 then (if i < 364 then 118 else 117) else (if i < 366 then 116 else 115)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 114 else 113) else (if i < 370 then 112 else 111)) else (if i < 373 then (if i < 372 then 110 else 109) else (if i < 374 then 108 else 107))) else (if i < 379 then (if i < 377 then (if i < 376 then 106 else 105) else (if i < 378 then 104 else 103)) else (if i < 381 then (if i < 380 then 102 else 101) else (if i < 382 then 100 else 99))))) else (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 98 else 97) else (if i < 386 then 96 else 95)) else (if i < 389 then (if i < 388 then 94 else 93) else (if i < 390 then 92 else 91))) else (if i < 395 then (if i < 393 then (if i < 392 then 90 else 89) else (if i < 394 then 88 else 87)) else (if i < 397 then (if i < 396 then 86 else 85) else (if i < 398 then 84 else 83)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 82 else 81) else (if i < 402 then 80 else 79)) else (if i < 405 then (if i < 404 then 78 else 77) else (if i < 406 then 76 else 75))) else (if i < 411 then (if i < 409 then (if i < 408 then 74 else 73) else (if i < 410 then 72 else 71)) else (if i < 413 then (if i < 412 then 70 else 69) else (if i < 414 then 68 else 67)))))) else (if i < 447 then (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 66 else 65) else (if i < 418 then 64 else 63)) else (if i < 421 then (if i < 420 then 62 else 61) else (if i < 422 then 60 else 59))) else (if i < 427 then (if i < 425 then (if i < 424 then 58 else 57) else (if i < 426 then 56 else 55)) else (if i < 429 then (if i < 428 then 54 else 53) else (if i < 430 then 52 else 51)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 50 else 49) else (if i < 434 then 48 else 47)) else (if i < 437 then (if i < 436 then 46 else 45) else (if i < 438 then 44 else 43))) else (if i < 443 then (if i < 441 then (if i < 440 then 42 else 41) else (if i < 442 then 40 else 39)) else (if i < 445 then (if i < 444 then 38 else 37) else (if i < 446 then 36 else 35))))) else (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 34 else 33) else (if i < 450 then 32 else 31)) else (if i < 453 then (if i < 452 then 30 else 29) else (if i < 454 then 28 else 27))) else (if i < 459 then (if i < 457 then (if i < 456 then 26 else 25) else (if i < 458 then 24 else 23)) else (if i < 461 then (if i < 460 then 22 else 21) else (if i < 462 then 20 else 19)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 18 else 17) else (if i < 466 then 16 else 15)) else (if i < 469 then (if i < 468 then 14 else 13) else (if i < 470 then 12 else 11))) else (if i < 475 then (if i < 473 then (if i < 472 then 10 else 9) else (if i < 474 then 8 else 7)) else (if i < 477 then (if i < 476 then 6 else 5) else (if i < 478 then 4 else (if i < 479 then 3 else 2)))))))))
+  (if i < 351 then (if i < 155 then (if i < 105 then (if i < 80 then (if i < 67 then (if i < 61 then (if i < 59 then (if i < 58 then 258 else 257) else (if i < 60 then 256 else 255)) else (if i < 64 then (if i < 63 then 254 else 253) else (if i < 66 then 252 else 251))) else (if i < 74 then (if i < 70 then (if i < 69 then 250 else 249) else (if i < 72 then 248 else 247)) else (if i < 77 then (if i < 75 then 246 else 245) else (if i < 78 then 244 else 243)))) else (if i < 92 then (if i < 86 then (if i < 83 then (if i < 81 then 242 else 241) else (if i < 84 then 240 else 239)) else (if i < 89 then (if i < 88 then 238 else 237) else (if i < 91 then 236 else 235))) else (if i < 98 then (if i < 95 then (if i < 94 then 234 else 233) else (if i < 97 then 232 else 231)) else (if i < 102 then (if i < 100 then 230 else 229) else (if i < 103 then 228 else 227))))) else (if i < 130 then (if i < 117 then (if i < 111 then (if i < 108 then (if i < 106 then 226 else 225) else (if i < 109 then 224 else 223)) else (if i < 114 then (if i < 113 then 222 else 221) else (if i < 116 then 220 else 219))) else (if i < 123 then (if i < 120 then (if i < 119 then 218 else 217) else (if i < 122 then 216 else 215)) else (if i < 127 then (if i < 125 then 214 else 213) else (if i < 128 then 212 else 211)))) else (if i < 142 then (if i < 136 then (if i < 133 then (if i < 131 then 210 else 209) else (if i < 134 then 208 else 207)) else (if i < 139 then (if i < 137 then 206 else 205) else (if i < 141 then 204 else 203))) else (if i < 148 then (if i < 145 then (if i < 144 then 202 else 201) else (if i < 147 then 200 else 199)) else (if i < 151 then (if i < 150 then 198 else 197) else (if i < 153 then 196 else 195)))))) else (if i < 204 then (if i < 179 then (if i < 167 then (if i < 161 then (if i < 158 then (if i < 156 then 194 else 193) else (if i < 159 then 192 else 191)) else (if i < 164 then (if i < 162 then 190 else 189) else (if i < 165 then 188 else 187))) else (if i < 173 then (if i < 170 then (if i < 169 then 186 else 185) else (if i < 172 then 184 else 183)) else (if i < 176 then (if i < 175 then 182 else 181) else (if i < 178 then 180 else 179)))) else (if i < 192 then (if i < 186 then (if i < 182 then (if i < 181 then 178 else 177) else (if i < 184 then 176 else 175)) else (if i < 189 then (if i < 187 then 174 else 173) else (if i < 190 then 172 else 171))) else (if i < 198 then (if i < 195 then (if i < 193 then 170 else 169) else (if i < 196 then 168 else 167)) else (if i < 201 then (if i < 200 then 166 else 165) else (if i < 203 then 164 else 163))))) else (if i < 335 then (if i < 218 then (if i < 211 then (if i < 207 then (if i < 206 then 162 else 161) else (if i < 209 then 160 else 159)) else (if i < 215 then (if i < 213 then 158 else 157) else (if i < 216 then 156 else 155))) else (if i < 331 then (if i < 329 then (if i < 219 then 154 else 153) else (if i < 330 then 152 else 151)) else (if i < 333 then (if i < 332 then 150 else 149) else (if i < 334 then 148 else 147)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 146 else 145) else (if i < 338 then 144 else 143)) else (if i < 341 then (if i < 340 then 142 else 141) else (if i < 342 then 140 else 139))) else (if i < 347 then (if i < 345 then (if i < 344 then 138 else 137) else (if i < 346 then 136 else 135)) else (if i < 349 then (if i < 348 then 134 else 133) else (if i < 350 then 132 else 131))))))) else (if i < 415 then (if i < 383 then (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 130 else 129) else (if i < 354 then 128 else 127)) else (if i < 357 then (if i < 356 then 126 else 125) else (if i < 358 then 124 else 123))) else (if i < 363 then (if i < 361 then (if i < 360 then 122 else 121) else (if i < 362 then 120 else 119)) else (if i < 365 then (if i < 364 then 118 else 117) else (if i < 366 then 116 else 115)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 114 else 113) else (if i < 370 then 112 else 111)) else (if i < 373 then (if i < 372 then 110 else 109) else (if i < 374 then 108 else 107))) else (if i < 379 then (if i < 377 then (if i < 376 then 106 else 105) else (if i < 378 then 104 else 103)) else (if i < 381 then (if i < 380 then 102 else 101) else (if i < 382 then 100 else 99))))) else (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 98 else 97) else (if i < 386 then 96 else 95)) else (if i < 389 then (if i < 388 then 94 else 93) else (if i < 390 then 92 else 91))) else (if i < 395 then (if i < 393 then (if i < 392 then 90 else 89) else (if i < 394 then 88 else 87)) else (if i < 397 then (if i < 396 then 86 else 85) else (if i < 398 then 84 else 83)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 82 else 81) else (if i < 402 then 80 else 79)) else (if i < 405 then (if i < 404 then 78 else 77) else (if i < 406 then 76 else 75))) else (if i < 411 then (if i < 409 then (if i < 408 then 74 else 73) else (if i < 410 then 72 else 71)) else (if i < 413 then (if i < 412 then 70 else 69) else (if i < 414 then 68 else 67)))))) else (if i < 447 then (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 66 else 65) else (if i < 418 then 64 else 63)) else (if i < 421 then (if i < 420 then 62 else 61) else (if i < 422 then 60 else 59))) else (if i < 427 then (if i < 425 then (if i < 424 then 58 else 57) else (if i < 426 then 56 else 55)) else (if i < 429 then (if i < 428 then 54 else 53) else (if i < 430 then 52 else 51)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 50 else 49) else (if i < 434 then 48 else 47)) else (if i < 437 then (if i < 436 then 46 else 45) else (if i < 438 then 44 else 43))) else (if i < 443 then (if i < 441 then (if i < 440 then 42 else 41) else (if i < 442 then 40 else 39)) else (if i < 445 then (if i < 444 then 38 else 37) else (if i < 446 then 36 else 35))))) else (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 34 else 33) else (if i < 450 then 32 else 31)) else (if i < 453 then (if i < 452 then 30 else 29) else (if i < 454 then 28 else 27))) else (if i < 459 then (if i < 457 then (if i < 456 then 26 else 25) else (if i < 458 then 24 else 23)) else (if i < 461 then (if i < 460 then 22 else 21) else (if i < 462 then 20 else 19)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 18 else 17) else (if i < 466 then 16 else 15)) else (if i < 469 then (if i < 468 then 14 else 13) else (if i < 470 then 12 else 11))) else (if i < 475 then (if i < 473 then (if i < 472 then 10 else 9) else (if i < 474 then 8 else 7)) else (if i < 477 then (if i < 476 then 6 else 5) else (if i < 478 then 4 else (if i < 479 then 3 else 2)))))))))
 
 theorem env485PostW_inner : ∀ i < 479, 3 ≤ env485PostW i := by decide +kernel
 theorem env485PostW_bounds : ∀ i < 480, 2 ≤ env485PostW i ∧ env485PostW i ≤ 258 ∧ env485PostW i ≤ 480 - i + 1 := by decide +kernel
@@ -41,7 +42,7 @@ theorem env485PostW_step : ∀ i < 480, 1 ≤ i → env485PostW i ≤ env485Post
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env500PostW (i : Nat) : Nat :=
   if 495 ≤ i then 2 else
-  (if i < 366 then (if i < 174 then (if i < 124 then (if i < 100 then (if i < 87 then (if i < 81 then (if i < 78 then (if i < 77 then 258 else 257) else (if i < 79 then 256 else 255)) else (if i < 84 then (if i < 82 then 254 else 253) else (if i < 86 then 252 else 251))) else (if i < 93 then (if i < 90 then (if i < 89 then 250 else 249) else (if i < 92 then 248 else 247)) else (if i < 96 then (if i < 95 then 246 else 245) else (if i < 98 then 244 else 243)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 101 then 242 else 241) else (if i < 104 then 240 else 239)) else (if i < 109 then (if i < 107 then 238 else 237) else (if i < 110 then 236 else 235))) else (if i < 118 then (if i < 115 then (if i < 114 then 234 else 233) else (if i < 117 then 232 else 231)) else (if i < 121 then (if i < 120 then 230 else 229) else (if i < 123 then 228 else 227))))) else (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 226 else 225) else (if i < 129 then 224 else 223)) else (if i < 134 then (if i < 132 then 222 else 221) else (if i < 135 then 220 else 219))) else (if i < 143 then (if i < 140 then (if i < 139 then 218 else 217) else (if i < 142 then 216 else 215)) else (if i < 146 then (if i < 145 then 214 else 213) else (if i < 148 then 212 else 211)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 210 else 209) else (if i < 154 then 208 else 207)) else (if i < 159 then (if i < 157 then 206 else 205) else (if i < 160 then 204 else 203))) else (if i < 168 then (if i < 165 then (if i < 163 then 202 else 201) else (if i < 167 then 200 else 199)) else (if i < 171 then (if i < 170 then 198 else 197) else (if i < 173 then 196 else 195)))))) else (if i < 334 then (if i < 199 then (if i < 187 then (if i < 181 then (if i < 177 then (if i < 176 then 194 else 193) else (if i < 179 then 192 else 191)) else (if i < 184 then (if i < 182 then 190 else 189) else (if i < 185 then 188 else 187))) else (if i < 193 then (if i < 190 then (if i < 188 then 186 else 185) else (if i < 191 then 184 else 183)) else (if i < 196 then (if i < 195 then 182 else 181) else (if i < 198 then 180 else 179)))) else (if i < 212 then (if i < 205 then (if i < 202 then (if i < 201 then 178 else 177) else (if i < 204 then 176 else 175)) else (if i < 209 then (if i < 207 then 174 else 173) else (if i < 210 then 172 else 171))) else (if i < 219 then (if i < 215 then (if i < 213 then 170 else 169) else (if i < 217 then 168 else 167)) else (if i < 222 then (if i < 221 then 166 else 165) else (if i < 224 then 164 else 163))))) else (if i < 350 then (if i < 342 then (if i < 338 then (if i < 336 then (if i < 335 then 162 else 161) else (if i < 337 then 160 else 159)) else (if i < 340 then (if i < 339 then 158 else 157) else (if i < 341 then 156 else 155))) else (if i < 346 then (if i < 344 then (if i < 343 then 154 else 153) else (if i < 345 then 152 else 151)) else (if i < 348 then (if i < 347 then 150 else 149) else (if i < 349 then 148 else 147)))) else (if i < 358 then (if i < 354 then (if i < 352 then (if i < 351 then 146 else 145) else (if i < 353 then 144 else 143)) else (if i < 356 then (if i < 355 then 142 else 141) else (if i < 357 then 140 else 139))) else (if i < 362 then (if i < 360 then (if i < 359 then 138 else 137) else (if i < 361 then 136 else 135)) else (if i < 364 then (if i < 363 then 134 else 133) else (if i < 365 then 132 else 131))))))) else (if i < 430 then (if i < 398 then (if i < 382 then (if i < 374 then (if i < 370 then (if i < 368 then (if i < 367 then 130 else 129) else (if i < 369 then 128 else 127)) else (if i < 372 then (if i < 371 then 126 else 125) else (if i < 373 then 124 else 123))) else (if i < 378 then (if i < 376 then (if i < 375 then 122 else 121) else (if i < 377 then 120 else 119)) else (if i < 380 then (if i < 379 then 118 else 117) else (if i < 381 then 116 else 115)))) else (if i < 390 then (if i < 386 then (if i < 384 then (if i < 383 then 114 else 113) else (if i < 385 then 112 else 111)) else (if i < 388 then (if i < 387 then 110 else 109) else (if i < 389 then 108 else 107))) else (if i < 394 then (if i < 392 then (if i < 391 then 106 else 105) else (if i < 393 then 104 else 103)) else (if i < 396 then (if i < 395 then 102 else 101) else (if i < 397 then 100 else 99))))) else (if i < 414 then (if i < 406 then (if i < 402 then (if i < 400 then (if i < 399 then 98 else 97) else (if i < 401 then 96 else 95)) else (if i < 404 then (if i < 403 then 94 else 93) else (if i < 405 then 92 else 91))) else (if i < 410 then (if i < 408 then (if i < 407 then 90 else 89) else (if i < 409 then 88 else 87)) else (if i < 412 then (if i < 411 then 86 else 85) else (if i < 413 then 84 else 83)))) else (if i < 422 then (if i < 418 then (if i < 416 then (if i < 415 then 82 else 81) else (if i < 417 then 80 else 79)) else (if i < 420 then (if i < 419 then 78 else 77) else (if i < 421 then 76 else 75))) else (if i < 426 then (if i < 424 then (if i < 423 then 74 else 73) else (if i < 425 then 72 else 71)) else (if i < 428 then (if i < 427 then 70 else 69) else (if i < 429 then 68 else 67)))))) else (if i < 462 then (if i < 446 then (if i < 438 then (if i < 434 then (if i < 432 then (if i < 431 then 66 else 65) else (if i < 433 then 64 else 63)) else (if i < 436 then (if i < 435 then 62 else 61) else (if i < 437 then 60 else 59))) else (if i < 442 then (if i < 440 then (if i < 439 then 58 else 57) else (if i < 441 then 56 else 55)) else (if i < 444 then (if i < 443 then 54 else 53) else (if i < 445 then 52 else 51)))) else (if i < 454 then (if i < 450 then (if i < 448 then (if i < 447 then 50 else 49) else (if i < 449 then 48 else 47)) else (if i < 452 then (if i < 451 then 46 else 45) else (if i < 453 then 44 else 43))) else (if i < 458 then (if i < 456 then (if i < 455 then 42 else 41) else (if i < 457 then 40 else 39)) else (if i < 460 then (if i < 459 then 38 else 37) else (if i < 461 then 36 else 35))))) else (if i < 478 then (if i < 470 then (if i < 466 then (if i < 464 then (if i < 463 then 34 else 33) else (if i < 465 then 32 else 31)) else (if i < 468 then (if i < 467 then 30 else 29) else (if i < 469 then 28 else 27))) else (if i < 474 then (if i < 472 then (if i < 471 then 26 else 25) else (if i < 473 then 24 else 23)) else (if i < 476 then (if i < 475 then 22 else 21) else (if i < 477 then 20 else 19)))) else (if i < 486 then (if i < 482 then (if i < 480 then (if i < 479 then 18 else 17) else (if i < 481 then 16 else 15)) else (if i < 484 then (if i < 483 then 14 else 13) else (if i < 485 then 12 else 11))) else (if i < 490 then (if i < 488 then (if i < 487 then 10 else 9) else (if i < 489 then 8 else 7)) else (if i < 492 then (if i < 491 then 6 else 5) else (if i < 493 then 4 else (if i < 494 then 3 else 2)))))))))
+  (if i < 366 then (if i < 175 then (if i < 125 then (if i < 100 then (if i < 87 then (if i < 81 then (if i < 79 then (if i < 78 then 258 else 257) else (if i < 80 then 256 else 255)) else (if i < 84 then (if i < 83 then 254 else 253) else (if i < 86 then 252 else 251))) else (if i < 94 then (if i < 90 then (if i < 89 then 250 else 249) else (if i < 92 then 248 else 247)) else (if i < 97 then (if i < 95 then 246 else 245) else (if i < 98 then 244 else 243)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 101 then 242 else 241) else (if i < 104 then 240 else 239)) else (if i < 109 then (if i < 108 then 238 else 237) else (if i < 111 then 236 else 235))) else (if i < 119 then (if i < 115 then (if i < 114 then 234 else 233) else (if i < 117 then 232 else 231)) else (if i < 122 then (if i < 120 then 230 else 229) else (if i < 123 then 228 else 227))))) else (if i < 150 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 226 else 225) else (if i < 129 then 224 else 223)) else (if i < 134 then (if i < 133 then 222 else 221) else (if i < 136 then 220 else 219))) else (if i < 143 then (if i < 140 then (if i < 139 then 218 else 217) else (if i < 142 then 216 else 215)) else (if i < 147 then (if i < 145 then 214 else 213) else (if i < 148 then 212 else 211)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 210 else 209) else (if i < 154 then 208 else 207)) else (if i < 159 then (if i < 157 then 206 else 205) else (if i < 161 then 204 else 203))) else (if i < 168 then (if i < 165 then (if i < 164 then 202 else 201) else (if i < 167 then 200 else 199)) else (if i < 171 then (if i < 170 then 198 else 197) else (if i < 173 then 196 else 195)))))) else (if i < 334 then (if i < 199 then (if i < 187 then (if i < 181 then (if i < 178 then (if i < 176 then 194 else 193) else (if i < 179 then 192 else 191)) else (if i < 184 then (if i < 182 then 190 else 189) else (if i < 185 then 188 else 187))) else (if i < 193 then (if i < 190 then (if i < 188 then 186 else 185) else (if i < 191 then 184 else 183)) else (if i < 196 then (if i < 195 then 182 else 181) else (if i < 198 then 180 else 179)))) else (if i < 212 then (if i < 205 then (if i < 202 then (if i < 201 then 178 else 177) else (if i < 204 then 176 else 175)) else (if i < 209 then (if i < 207 then 174 else 173) else (if i < 210 then 172 else 171))) else (if i < 219 then (if i < 215 then (if i < 213 then 170 else 169) else (if i < 217 then 168 else 167)) else (if i < 222 then (if i < 221 then 166 else 165) else (if i < 224 then 164 else 163))))) else (if i < 350 then (if i < 342 then (if i < 338 then (if i < 336 then (if i < 335 then 162 else 161) else (if i < 337 then 160 else 159)) else (if i < 340 then (if i < 339 then 158 else 157) else (if i < 341 then 156 else 155))) else (if i < 346 then (if i < 344 then (if i < 343 then 154 else 153) else (if i < 345 then 152 else 151)) else (if i < 348 then (if i < 347 then 150 else 149) else (if i < 349 then 148 else 147)))) else (if i < 358 then (if i < 354 then (if i < 352 then (if i < 351 then 146 else 145) else (if i < 353 then 144 else 143)) else (if i < 356 then (if i < 355 then 142 else 141) else (if i < 357 then 140 else 139))) else (if i < 362 then (if i < 360 then (if i < 359 then 138 else 137) else (if i < 361 then 136 else 135)) else (if i < 364 then (if i < 363 then 134 else 133) else (if i < 365 then 132 else 131))))))) else (if i < 430 then (if i < 398 then (if i < 382 then (if i < 374 then (if i < 370 then (if i < 368 then (if i < 367 then 130 else 129) else (if i < 369 then 128 else 127)) else (if i < 372 then (if i < 371 then 126 else 125) else (if i < 373 then 124 else 123))) else (if i < 378 then (if i < 376 then (if i < 375 then 122 else 121) else (if i < 377 then 120 else 119)) else (if i < 380 then (if i < 379 then 118 else 117) else (if i < 381 then 116 else 115)))) else (if i < 390 then (if i < 386 then (if i < 384 then (if i < 383 then 114 else 113) else (if i < 385 then 112 else 111)) else (if i < 388 then (if i < 387 then 110 else 109) else (if i < 389 then 108 else 107))) else (if i < 394 then (if i < 392 then (if i < 391 then 106 else 105) else (if i < 393 then 104 else 103)) else (if i < 396 then (if i < 395 then 102 else 101) else (if i < 397 then 100 else 99))))) else (if i < 414 then (if i < 406 then (if i < 402 then (if i < 400 then (if i < 399 then 98 else 97) else (if i < 401 then 96 else 95)) else (if i < 404 then (if i < 403 then 94 else 93) else (if i < 405 then 92 else 91))) else (if i < 410 then (if i < 408 then (if i < 407 then 90 else 89) else (if i < 409 then 88 else 87)) else (if i < 412 then (if i < 411 then 86 else 85) else (if i < 413 then 84 else 83)))) else (if i < 422 then (if i < 418 then (if i < 416 then (if i < 415 then 82 else 81) else (if i < 417 then 80 else 79)) else (if i < 420 then (if i < 419 then 78 else 77) else (if i < 421 then 76 else 75))) else (if i < 426 then (if i < 424 then (if i < 423 then 74 else 73) else (if i < 425 then 72 else 71)) else (if i < 428 then (if i < 427 then 70 else 69) else (if i < 429 then 68 else 67)))))) else (if i < 462 then (if i < 446 then (if i < 438 then (if i < 434 then (if i < 432 then (if i < 431 then 66 else 65) else (if i < 433 then 64 else 63)) else (if i < 436 then (if i < 435 then 62 else 61) else (if i < 437 then 60 else 59))) else (if i < 442 then (if i < 440 then (if i < 439 then 58 else 57) else (if i < 441 then 56 else 55)) else (if i < 444 then (if i < 443 then 54 else 53) else (if i < 445 then 52 else 51)))) else (if i < 454 then (if i < 450 then (if i < 448 then (if i < 447 then 50 else 49) else (if i < 449 then 48 else 47)) else (if i < 452 then (if i < 451 then 46 else 45) else (if i < 453 then 44 else 43))) else (if i < 458 then (if i < 456 then (if i < 455 then 42 else 41) else (if i < 457 then 40 else 39)) else (if i < 460 then (if i < 459 then 38 else 37) else (if i < 461 then 36 else 35))))) else (if i < 478 then (if i < 470 then (if i < 466 then (if i < 464 then (if i < 463 then 34 else 33) else (if i < 465 then 32 else 31)) else (if i < 468 then (if i < 467 then 30 else 29) else (if i < 469 then 28 else 27))) else (if i < 474 then (if i < 472 then (if i < 471 then 26 else 25) else (if i < 473 then 24 else 23)) else (if i < 476 then (if i < 475 then 22 else 21) else (if i < 477 then 20 else 19)))) else (if i < 486 then (if i < 482 then (if i < 480 then (if i < 479 then 18 else 17) else (if i < 481 then 16 else 15)) else (if i < 484 then (if i < 483 then 14 else 13) else (if i < 485 then 12 else 11))) else (if i < 490 then (if i < 488 then (if i < 487 then 10 else 9) else (if i < 489 then 8 else 7)) else (if i < 492 then (if i < 491 then 6 else 5) else (if i < 493 then 4 else (if i < 494 then 3 else 2)))))))))
 
 theorem env500PostW_inner : ∀ i < 494, 3 ≤ env500PostW i := by decide +kernel
 theorem env500PostW_bounds : ∀ i < 495, 2 ≤ env500PostW i ∧ env500PostW i ≤ 258 ∧ env500PostW i ≤ 495 - i + 1 := by decide +kernel
@@ -50,7 +51,7 @@ theorem env500PostW_step : ∀ i < 495, 1 ≤ i → env500PostW i ≤ env500Post
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env510PostW (i : Nat) : Nat :=
   if 505 ≤ i then 2 else
-  (if i < 376 then (if i < 192 then (if i < 142 then (if i < 117 then (if i < 105 then (if i < 98 then (if i < 96 then (if i < 95 then 258 else 257) else (if i < 97 then 256 else 255)) else (if i < 101 then (if i < 100 then 254 else 253) else (if i < 103 then 252 else 251))) else (if i < 111 then (if i < 108 then (if i < 106 then 250 else 249) else (if i < 109 then 248 else 247)) else (if i < 114 then (if i < 112 then 246 else 245) else (if i < 115 then 244 else 243)))) else (if i < 129 then (if i < 123 then (if i < 120 then (if i < 119 then 242 else 241) else (if i < 122 then 240 else 239)) else (if i < 126 then (if i < 125 then 238 else 237) else (if i < 128 then 236 else 235))) else (if i < 136 then (if i < 133 then (if i < 131 then 234 else 233) else (if i < 134 then 232 else 231)) else (if i < 139 then (if i < 137 then 230 else 229) else (if i < 140 then 228 else 227))))) else (if i < 167 then (if i < 154 then (if i < 148 then (if i < 145 then (if i < 143 then 226 else 225) else (if i < 147 then 224 else 223)) else (if i < 151 then (if i < 150 then 222 else 221) else (if i < 153 then 220 else 219))) else (if i < 161 then (if i < 157 then (if i < 156 then 218 else 217) else (if i < 159 then 216 else 215)) else (if i < 164 then (if i < 162 then 214 else 213) else (if i < 165 then 212 else 211)))) else (if i < 179 then (if i < 173 then (if i < 170 then (if i < 168 then 210 else 209) else (if i < 171 then 208 else 207)) else (if i < 176 then (if i < 175 then 206 else 205) else (if i < 178 then 204 else 203))) else (if i < 186 then (if i < 182 then (if i < 181 then 202 else 201) else (if i < 184 then 200 else 199)) else (if i < 189 then (if i < 187 then 198 else 197) else (if i < 190 then 196 else 195)))))) else (if i < 344 then (if i < 217 then (if i < 204 then (if i < 198 then (if i < 195 then (if i < 193 then 194 else 193) else (if i < 196 then 192 else 191)) else (if i < 201 then (if i < 200 then 190 else 189) else (if i < 203 then 188 else 187))) else (if i < 210 then (if i < 207 then (if i < 206 then 186 else 185) else (if i < 209 then 184 else 183)) else (if i < 214 then (if i < 212 then 182 else 181) else (if i < 215 then 180 else 179)))) else (if i < 336 then (if i < 224 then (if i < 220 then (if i < 218 then 178 else 177) else (if i < 222 then 176 else 175)) else (if i < 227 then (if i < 225 then 174 else 173) else (if i < 229 then 172 else 171))) else (if i < 340 then (if i < 338 then (if i < 337 then 170 else 169) else (if i < 339 then 168 else 167)) else (if i < 342 then (if i < 341 then 166 else 165) else (if i < 343 then 164 else 163))))) else (if i < 360 then (if i < 352 then (if i < 348 then (if i < 346 then (if i < 345 then 162 else 161) else (if i < 347 then 160 else 159)) else (if i < 350 then (if i < 349 then 158 else 157) else (if i < 351 then 156 else 155))) else (if i < 356 then (if i < 354 then (if i < 353 then 154 else 153) else (if i < 355 then 152 else 151)) else (if i < 358 then (if i < 357 then 150 else 149) else (if i < 359 then 148 else 147)))) else (if i < 368 then (if i < 364 then (if i < 362 then (if i < 361 then 146 else 145) else (if i < 363 then 144 else 143)) else (if i < 366 then (if i < 365 then 142 else 141) else (if i < 367 then 140 else 139))) else (if i < 372 then (if i < 370 then (if i < 369 then 138 else 137) else (if i < 371 then 136 else 135)) else (if i < 374 then (if i < 373 then 134 else 133) else (if i < 375 then 132 else 131))))))) else (if i < 440 then (if i < 408 then (if i < 392 then (if i < 384 then (if i < 380 then (if i < 378 then (if i < 377 then 130 else 129) else (if i < 379 then 128 else 127)) else (if i < 382 then (if i < 381 then 126 else 125) else (if i < 383 then 124 else 123))) else (if i < 388 then (if i < 386 then (if i < 385 then 122 else 121) else (if i < 387 then 120 else 119)) else (if i < 390 then (if i < 389 then 118 else 117) else (if i < 391 then 116 else 115)))) else (if i < 400 then (if i < 396 then (if i < 394 then (if i < 393 then 114 else 113) else (if i < 395 then 112 else 111)) else (if i < 398 then (if i < 397 then 110 else 109) else (if i < 399 then 108 else 107))) else (if i < 404 then (if i < 402 then (if i < 401 then 106 else 105) else (if i < 403 then 104 else 103)) else (if i < 406 then (if i < 405 then 102 else 101) else (if i < 407 then 100 else 99))))) else (if i < 424 then (if i < 416 then (if i < 412 then (if i < 410 then (if i < 409 then 98 else 97) else (if i < 411 then 96 else 95)) else (if i < 414 then (if i < 413 then 94 else 93) else (if i < 415 then 92 else 91))) else (if i < 420 then (if i < 418 then (if i < 417 then 90 else 89) else (if i < 419 then 88 else 87)) else (if i < 422 then (if i < 421 then 86 else 85) else (if i < 423 then 84 else 83)))) else (if i < 432 then (if i < 428 then (if i < 426 then (if i < 425 then 82 else 81) else (if i < 427 then 80 else 79)) else (if i < 430 then (if i < 429 then 78 else 77) else (if i < 431 then 76 else 75))) else (if i < 436 then (if i < 434 then (if i < 433 then 74 else 73) else (if i < 435 then 72 else 71)) else (if i < 438 then (if i < 437 then 70 else 69) else (if i < 439 then 68 else 67)))))) else (if i < 472 then (if i < 456 then (if i < 448 then (if i < 444 then (if i < 442 then (if i < 441 then 66 else 65) else (if i < 443 then 64 else 63)) else (if i < 446 then (if i < 445 then 62 else 61) else (if i < 447 then 60 else 59))) else (if i < 452 then (if i < 450 then (if i < 449 then 58 else 57) else (if i < 451 then 56 else 55)) else (if i < 454 then (if i < 453 then 54 else 53) else (if i < 455 then 52 else 51)))) else (if i < 464 then (if i < 460 then (if i < 458 then (if i < 457 then 50 else 49) else (if i < 459 then 48 else 47)) else (if i < 462 then (if i < 461 then 46 else 45) else (if i < 463 then 44 else 43))) else (if i < 468 then (if i < 466 then (if i < 465 then 42 else 41) else (if i < 467 then 40 else 39)) else (if i < 470 then (if i < 469 then 38 else 37) else (if i < 471 then 36 else 35))))) else (if i < 488 then (if i < 480 then (if i < 476 then (if i < 474 then (if i < 473 then 34 else 33) else (if i < 475 then 32 else 31)) else (if i < 478 then (if i < 477 then 30 else 29) else (if i < 479 then 28 else 27))) else (if i < 484 then (if i < 482 then (if i < 481 then 26 else 25) else (if i < 483 then 24 else 23)) else (if i < 486 then (if i < 485 then 22 else 21) else (if i < 487 then 20 else 19)))) else (if i < 496 then (if i < 492 then (if i < 490 then (if i < 489 then 18 else 17) else (if i < 491 then 16 else 15)) else (if i < 494 then (if i < 493 then 14 else 13) else (if i < 495 then 12 else 11))) else (if i < 500 then (if i < 498 then (if i < 497 then 10 else 9) else (if i < 499 then 8 else 7)) else (if i < 502 then (if i < 501 then 6 else 5) else (if i < 503 then 4 else (if i < 504 then 3 else 2)))))))))
+  (if i < 376 then (if i < 192 then (if i < 142 then (if i < 117 then (if i < 105 then (if i < 99 then (if i < 96 then (if i < 95 then 258 else 257) else (if i < 97 then 256 else 255)) else (if i < 102 then (if i < 100 then 254 else 253) else (if i < 103 then 252 else 251))) else (if i < 111 then (if i < 108 then (if i < 106 then 250 else 249) else (if i < 109 then 248 else 247)) else (if i < 114 then (if i < 113 then 246 else 245) else (if i < 116 then 244 else 243)))) else (if i < 130 then (if i < 124 then (if i < 120 then (if i < 119 then 242 else 241) else (if i < 122 then 240 else 239)) else (if i < 127 then (if i < 125 then 238 else 237) else (if i < 128 then 236 else 235))) else (if i < 136 then (if i < 133 then (if i < 131 then 234 else 233) else (if i < 134 then 232 else 231)) else (if i < 139 then (if i < 138 then 230 else 229) else (if i < 141 then 228 else 227))))) else (if i < 167 then (if i < 155 then (if i < 148 then (if i < 145 then (if i < 144 then 226 else 225) else (if i < 147 then 224 else 223)) else (if i < 152 then (if i < 150 then 222 else 221) else (if i < 153 then 220 else 219))) else (if i < 161 then (if i < 158 then (if i < 156 then 218 else 217) else (if i < 159 then 216 else 215)) else (if i < 164 then (if i < 162 then 214 else 213) else (if i < 166 then 212 else 211)))) else (if i < 180 then (if i < 173 then (if i < 170 then (if i < 169 then 210 else 209) else (if i < 172 then 208 else 207)) else (if i < 176 then (if i < 175 then 206 else 205) else (if i < 178 then 204 else 203))) else (if i < 186 then (if i < 183 then (if i < 181 then 202 else 201) else (if i < 184 then 200 else 199)) else (if i < 189 then (if i < 187 then 198 else 197) else (if i < 190 then 196 else 195)))))) else (if i < 344 then (if i < 217 then (if i < 204 then (if i < 198 then (if i < 195 then (if i < 193 then 194 else 193) else (if i < 196 then 192 else 191)) else (if i < 201 then (if i < 200 then 190 else 189) else (if i < 203 then 188 else 187))) else (if i < 210 then (if i < 207 then (if i < 206 then 186 else 185) else (if i < 209 then 184 else 183)) else (if i < 214 then (if i < 212 then 182 else 181) else (if i < 215 then 180 else 179)))) else (if i < 336 then (if i < 224 then (if i < 220 then (if i < 218 then 178 else 177) else (if i < 223 then 176 else 175)) else (if i < 227 then (if i < 226 then 174 else 173) else (if i < 335 then 172 else 171))) else (if i < 340 then (if i < 338 then (if i < 337 then 170 else 169) else (if i < 339 then 168 else 167)) else (if i < 342 then (if i < 341 then 166 else 165) else (if i < 343 then 164 else 163))))) else (if i < 360 then (if i < 352 then (if i < 348 then (if i < 346 then (if i < 345 then 162 else 161) else (if i < 347 then 160 else 159)) else (if i < 350 then (if i < 349 then 158 else 157) else (if i < 351 then 156 else 155))) else (if i < 356 then (if i < 354 then (if i < 353 then 154 else 153) else (if i < 355 then 152 else 151)) else (if i < 358 then (if i < 357 then 150 else 149) else (if i < 359 then 148 else 147)))) else (if i < 368 then (if i < 364 then (if i < 362 then (if i < 361 then 146 else 145) else (if i < 363 then 144 else 143)) else (if i < 366 then (if i < 365 then 142 else 141) else (if i < 367 then 140 else 139))) else (if i < 372 then (if i < 370 then (if i < 369 then 138 else 137) else (if i < 371 then 136 else 135)) else (if i < 374 then (if i < 373 then 134 else 133) else (if i < 375 then 132 else 131))))))) else (if i < 440 then (if i < 408 then (if i < 392 then (if i < 384 then (if i < 380 then (if i < 378 then (if i < 377 then 130 else 129) else (if i < 379 then 128 else 127)) else (if i < 382 then (if i < 381 then 126 else 125) else (if i < 383 then 124 else 123))) else (if i < 388 then (if i < 386 then (if i < 385 then 122 else 121) else (if i < 387 then 120 else 119)) else (if i < 390 then (if i < 389 then 118 else 117) else (if i < 391 then 116 else 115)))) else (if i < 400 then (if i < 396 then (if i < 394 then (if i < 393 then 114 else 113) else (if i < 395 then 112 else 111)) else (if i < 398 then (if i < 397 then 110 else 109) else (if i < 399 then 108 else 107))) else (if i < 404 then (if i < 402 then (if i < 401 then 106 else 105) else (if i < 403 then 104 else 103)) else (if i < 406 then (if i < 405 then 102 else 101) else (if i < 407 then 100 else 99))))) else (if i < 424 then (if i < 416 then (if i < 412 then (if i < 410 then (if i < 409 then 98 else 97) else (if i < 411 then 96 else 95)) else (if i < 414 then (if i < 413 then 94 else 93) else (if i < 415 then 92 else 91))) else (if i < 420 then (if i < 418 then (if i < 417 then 90 else 89) else (if i < 419 then 88 else 87)) else (if i < 422 then (if i < 421 then 86 else 85) else (if i < 423 then 84 else 83)))) else (if i < 432 then (if i < 428 then (if i < 426 then (if i < 425 then 82 else 81) else (if i < 427 then 80 else 79)) else (if i < 430 then (if i < 429 then 78 else 77) else (if i < 431 then 76 else 75))) else (if i < 436 then (if i < 434 then (if i < 433 then 74 else 73) else (if i < 435 then 72 else 71)) else (if i < 438 then (if i < 437 then 70 else 69) else (if i < 439 then 68 else 67)))))) else (if i < 472 then (if i < 456 then (if i < 448 then (if i < 444 then (if i < 442 then (if i < 441 then 66 else 65) else (if i < 443 then 64 else 63)) else (if i < 446 then (if i < 445 then 62 else 61) else (if i < 447 then 60 else 59))) else (if i < 452 then (if i < 450 then (if i < 449 then 58 else 57) else (if i < 451 then 56 else 55)) else (if i < 454 then (if i < 453 then 54 else 53) else (if i < 455 then 52 else 51)))) else (if i < 464 then (if i < 460 then (if i < 458 then (if i < 457 then 50 else 49) else (if i < 459 then 48 else 47)) else (if i < 462 then (if i < 461 then 46 else 45) else (if i < 463 then 44 else 43))) else (if i < 468 then (if i < 466 then (if i < 465 then 42 else 41) else (if i < 467 then 40 else 39)) else (if i < 470 then (if i < 469 then 38 else 37) else (if i < 471 then 36 else 35))))) else (if i < 488 then (if i < 480 then (if i < 476 then (if i < 474 then (if i < 473 then 34 else 33) else (if i < 475 then 32 else 31)) else (if i < 478 then (if i < 477 then 30 else 29) else (if i < 479 then 28 else 27))) else (if i < 484 then (if i < 482 then (if i < 481 then 26 else 25) else (if i < 483 then 24 else 23)) else (if i < 486 then (if i < 485 then 22 else 21) else (if i < 487 then 20 else 19)))) else (if i < 496 then (if i < 492 then (if i < 490 then (if i < 489 then 18 else 17) else (if i < 491 then 16 else 15)) else (if i < 494 then (if i < 493 then 14 else 13) else (if i < 495 then 12 else 11))) else (if i < 500 then (if i < 498 then (if i < 497 then 10 else 9) else (if i < 499 then 8 else 7)) else (if i < 502 then (if i < 501 then 6 else 5) else (if i < 503 then 4 else (if i < 504 then 3 else 2)))))))))
 
 theorem env510PostW_inner : ∀ i < 504, 3 ≤ env510PostW i := by decide +kernel
 theorem env510PostW_bounds : ∀ i < 505, 2 ≤ env510PostW i ∧ env510PostW i ≤ 258 ∧ env510PostW i ≤ 505 - i + 1 := by decide +kernel
@@ -59,7 +60,7 @@ theorem env510PostW_step : ∀ i < 505, 1 ≤ i → env510PostW i ≤ env510Post
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512XPostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 212 then (if i < 162 then (if i < 137 then (if i < 124 then (if i < 118 then (if i < 116 then (if i < 115 then 258 else 257) else (if i < 117 then 256 else 255)) else (if i < 121 then (if i < 120 then 254 else 253) else (if i < 123 then 252 else 251))) else (if i < 131 then (if i < 127 then (if i < 126 then 250 else 249) else (if i < 129 then 248 else 247)) else (if i < 134 then (if i < 132 then 246 else 245) else (if i < 135 then 244 else 243)))) else (if i < 149 then (if i < 143 then (if i < 140 then (if i < 138 then 242 else 241) else (if i < 141 then 240 else 239)) else (if i < 146 then (if i < 145 then 238 else 237) else (if i < 148 then 236 else 235))) else (if i < 155 then (if i < 152 then (if i < 151 then 234 else 233) else (if i < 154 then 232 else 231)) else (if i < 159 then (if i < 157 then 230 else 229) else (if i < 160 then 228 else 227))))) else (if i < 187 then (if i < 174 then (if i < 168 then (if i < 165 then (if i < 163 then 226 else 225) else (if i < 166 then 224 else 223)) else (if i < 171 then (if i < 169 then 222 else 221) else (if i < 173 then 220 else 219))) else (if i < 180 then (if i < 177 then (if i < 176 then 218 else 217) else (if i < 179 then 216 else 215)) else (if i < 183 then (if i < 182 then 214 else 213) else (if i < 185 then 212 else 211)))) else (if i < 199 then (if i < 193 then (if i < 190 then (if i < 188 then 210 else 209) else (if i < 191 then 208 else 207)) else (if i < 196 then (if i < 194 then 206 else 205) else (if i < 198 then 204 else 203))) else (if i < 205 then (if i < 202 then (if i < 201 then 202 else 201) else (if i < 204 then 200 else 199)) else (if i < 208 then (if i < 207 then 198 else 197) else (if i < 210 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 224 then (if i < 218 then (if i < 215 then (if i < 213 then 194 else 193) else (if i < 216 then 192 else 191)) else (if i < 221 then (if i < 219 then 190 else 189) else (if i < 223 then 188 else 187))) else (if i < 231 then (if i < 228 then (if i < 226 then 186 else 185) else (if i < 230 then 184 else 183)) else (if i < 333 then (if i < 233 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 212 then (if i < 162 then (if i < 138 then (if i < 125 then (if i < 119 then (if i < 116 then (if i < 115 then 258 else 257) else (if i < 117 then 256 else 255)) else (if i < 122 then (if i < 120 then 254 else 253) else (if i < 124 then 252 else 251))) else (if i < 131 then (if i < 128 then (if i < 127 then 250 else 249) else (if i < 130 then 248 else 247)) else (if i < 134 then (if i < 133 then 246 else 245) else (if i < 136 then 244 else 243)))) else (if i < 150 then (if i < 144 then (if i < 141 then (if i < 139 then 242 else 241) else (if i < 142 then 240 else 239)) else (if i < 147 then (if i < 145 then 238 else 237) else (if i < 148 then 236 else 235))) else (if i < 156 then (if i < 153 then (if i < 152 then 234 else 233) else (if i < 155 then 232 else 231)) else (if i < 159 then (if i < 158 then 230 else 229) else (if i < 161 then 228 else 227))))) else (if i < 187 then (if i < 175 then (if i < 169 then (if i < 166 then (if i < 164 then 226 else 225) else (if i < 167 then 224 else 223)) else (if i < 172 then (if i < 170 then 222 else 221) else (if i < 173 then 220 else 219))) else (if i < 181 then (if i < 178 then (if i < 177 then 218 else 217) else (if i < 180 then 216 else 215)) else (if i < 184 then (if i < 183 then 214 else 213) else (if i < 186 then 212 else 211)))) else (if i < 199 then (if i < 194 then (if i < 191 then (if i < 189 then 210 else 209) else (if i < 192 then 208 else 207)) else (if i < 196 then (if i < 195 then 206 else 205) else (if i < 198 then 204 else 203))) else (if i < 205 then (if i < 202 then (if i < 201 then 202 else 201) else (if i < 204 then 200 else 199)) else (if i < 208 then (if i < 207 then 198 else 197) else (if i < 210 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 226 then (if i < 218 then (if i < 215 then (if i < 213 then 194 else 193) else (if i < 216 then 192 else 191)) else (if i < 221 then (if i < 219 then 190 else 189) else (if i < 223 then 188 else 187))) else (if i < 232 then (if i < 229 then (if i < 227 then 186 else 185) else (if i < 230 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512XPostW_inner : ∀ i < 511, 3 ≤ env512XPostW i := by decide +kernel
 theorem env512XPostW_bounds : ∀ i < 512, 2 ≤ env512XPostW i ∧ env512XPostW i ≤ 258 ∧ env512XPostW i ≤ 512 - i + 1 := by decide +kernel
@@ -68,7 +69,7 @@ theorem env512XPostW_step : ∀ i < 512, 1 ≤ i → env512XPostW i ≤ env512XP
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512YPostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 231 then (if i < 180 then (if i < 155 then (if i < 143 then (if i < 136 then (if i < 134 then (if i < 133 then 258 else 257) else (if i < 135 then 256 else 255)) else (if i < 140 then (if i < 138 then 254 else 253) else (if i < 141 then 252 else 251))) else (if i < 149 then (if i < 146 then (if i < 144 then 250 else 249) else (if i < 147 then 248 else 247)) else (if i < 152 then (if i < 150 then 246 else 245) else (if i < 154 then 244 else 243)))) else (if i < 168 then (if i < 161 then (if i < 158 then (if i < 157 then 242 else 241) else (if i < 160 then 240 else 239)) else (if i < 164 then (if i < 163 then 238 else 237) else (if i < 166 then 236 else 235))) else (if i < 174 then (if i < 171 then (if i < 169 then 234 else 233) else (if i < 172 then 232 else 231)) else (if i < 177 then (if i < 175 then 230 else 229) else (if i < 178 then 228 else 227))))) else (if i < 205 then (if i < 192 then (if i < 186 then (if i < 183 then (if i < 182 then 226 else 225) else (if i < 185 then 224 else 223)) else (if i < 189 then (if i < 188 then 222 else 221) else (if i < 191 then 220 else 219))) else (if i < 199 then (if i < 196 then (if i < 194 then 218 else 217) else (if i < 197 then 216 else 215)) else (if i < 202 then (if i < 200 then 214 else 213) else (if i < 203 then 212 else 211)))) else (if i < 217 then (if i < 211 then (if i < 208 then (if i < 207 then 210 else 209) else (if i < 210 then 208 else 207)) else (if i < 214 then (if i < 213 then 206 else 205) else (if i < 216 then 204 else 203))) else (if i < 224 then (if i < 221 then (if i < 219 then 202 else 201) else (if i < 222 then 200 else 199)) else (if i < 227 then (if i < 225 then 198 else 197) else (if i < 229 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 234 then (if i < 232 then 194 else 193) else (if i < 236 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 232 then (if i < 181 then (if i < 156 then (if i < 143 then (if i < 137 then (if i < 135 then (if i < 134 then 258 else 257) else (if i < 136 then 256 else 255)) else (if i < 140 then (if i < 139 then 254 else 253) else (if i < 142 then 252 else 251))) else (if i < 150 then (if i < 146 then (if i < 145 then 250 else 249) else (if i < 148 then 248 else 247)) else (if i < 153 then (if i < 151 then 246 else 245) else (if i < 154 then 244 else 243)))) else (if i < 168 then (if i < 162 then (if i < 159 then (if i < 157 then 242 else 241) else (if i < 160 then 240 else 239)) else (if i < 165 then (if i < 164 then 238 else 237) else (if i < 167 then 236 else 235))) else (if i < 174 then (if i < 171 then (if i < 170 then 234 else 233) else (if i < 173 then 232 else 231)) else (if i < 178 then (if i < 176 then 230 else 229) else (if i < 179 then 228 else 227))))) else (if i < 205 then (if i < 193 then (if i < 187 then (if i < 184 then (if i < 182 then 226 else 225) else (if i < 185 then 224 else 223)) else (if i < 190 then (if i < 188 then 222 else 221) else (if i < 192 then 220 else 219))) else (if i < 199 then (if i < 196 then (if i < 195 then 218 else 217) else (if i < 198 then 216 else 215)) else (if i < 202 then (if i < 201 then 214 else 213) else (if i < 204 then 212 else 211)))) else (if i < 217 then (if i < 211 then (if i < 208 then (if i < 207 then 210 else 209) else (if i < 210 then 208 else 207)) else (if i < 214 then (if i < 213 then 206 else 205) else (if i < 216 then 204 else 203))) else (if i < 224 then (if i < 221 then (if i < 219 then 202 else 201) else (if i < 222 then 200 else 199)) else (if i < 227 then (if i < 225 then 198 else 197) else (if i < 229 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 235 then (if i < 233 then 194 else 193) else (if i < 236 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512YPostW_inner : ∀ i < 511, 3 ≤ env512YPostW i := by decide +kernel
 theorem env512YPostW_bounds : ∀ i < 512, 2 ≤ env512YPostW i ∧ env512YPostW i ≤ 258 ∧ env512YPostW i ≤ 512 - i + 1 := by decide +kernel
@@ -77,7 +78,7 @@ theorem env512YPostW_step : ∀ i < 512, 1 ≤ i → env512YPostW i ≤ env512YP
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J7PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 198 then (if i < 173 then (if i < 161 then (if i < 155 then (if i < 152 then (if i < 151 then 258 else 257) else (if i < 153 then 256 else 255)) else (if i < 158 then (if i < 156 then 254 else 253) else (if i < 159 then 252 else 251))) else (if i < 167 then (if i < 164 then (if i < 163 then 250 else 249) else (if i < 166 then 248 else 247)) else (if i < 170 then (if i < 169 then 246 else 245) else (if i < 172 then 244 else 243)))) else (if i < 186 then (if i < 180 then (if i < 177 then (if i < 175 then 242 else 241) else (if i < 178 then 240 else 239)) else (if i < 183 then (if i < 181 then 238 else 237) else (if i < 184 then 236 else 235))) else (if i < 192 then (if i < 189 then (if i < 187 then 234 else 233) else (if i < 191 then 232 else 231)) else (if i < 195 then (if i < 194 then 230 else 229) else (if i < 197 then 228 else 227))))) else (if i < 223 then (if i < 211 then (if i < 205 then (if i < 201 then (if i < 200 then 226 else 225) else (if i < 203 then 224 else 223)) else (if i < 208 then (if i < 206 then 222 else 221) else (if i < 209 then 220 else 219))) else (if i < 217 then (if i < 214 then (if i < 212 then 218 else 217) else (if i < 215 then 216 else 215)) else (if i < 220 then (if i < 219 then 214 else 213) else (if i < 222 then 212 else 211)))) else (if i < 237 then (if i < 230 then (if i < 226 then (if i < 225 then 210 else 209) else (if i < 228 then 208 else 207)) else (if i < 233 then (if i < 231 then 206 else 205) else (if i < 235 then 204 else 203))) else (if i < 315 then (if i < 240 then (if i < 238 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 199 then (if i < 174 then (if i < 161 then (if i < 155 then (if i < 153 then (if i < 152 then 258 else 257) else (if i < 154 then 256 else 255)) else (if i < 158 then (if i < 157 then 254 else 253) else (if i < 160 then 252 else 251))) else (if i < 168 then (if i < 165 then (if i < 163 then 250 else 249) else (if i < 166 then 248 else 247)) else (if i < 171 then (if i < 169 then 246 else 245) else (if i < 172 then 244 else 243)))) else (if i < 186 then (if i < 180 then (if i < 177 then (if i < 175 then 242 else 241) else (if i < 179 then 240 else 239)) else (if i < 183 then (if i < 182 then 238 else 237) else (if i < 185 then 236 else 235))) else (if i < 193 then (if i < 189 then (if i < 188 then 234 else 233) else (if i < 191 then 232 else 231)) else (if i < 196 then (if i < 194 then 230 else 229) else (if i < 197 then 228 else 227))))) else (if i < 223 then (if i < 211 then (if i < 205 then (if i < 202 then (if i < 200 then 226 else 225) else (if i < 203 then 224 else 223)) else (if i < 208 then (if i < 207 then 222 else 221) else (if i < 210 then 220 else 219))) else (if i < 217 then (if i < 214 then (if i < 212 then 218 else 217) else (if i < 215 then 216 else 215)) else (if i < 220 then (if i < 219 then 214 else 213) else (if i < 222 then 212 else 211)))) else (if i < 237 then (if i < 230 then (if i < 226 then (if i < 225 then 210 else 209) else (if i < 228 then 208 else 207)) else (if i < 233 then (if i < 231 then 206 else 205) else (if i < 236 then 204 else 203))) else (if i < 315 then (if i < 240 then (if i < 239 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J7PostW_inner : ∀ i < 511, 3 ≤ env512J7PostW i := by decide +kernel
 theorem env512J7PostW_bounds : ∀ i < 512, 2 ≤ env512J7PostW i ∧ env512J7PostW i ≤ 258 ∧ env512J7PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -86,7 +87,7 @@ theorem env512J7PostW_step : ∀ i < 512, 1 ≤ i → env512J7PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J6PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 216 then (if i < 191 then (if i < 179 then (if i < 173 then (if i < 170 then (if i < 169 then 258 else 257) else (if i < 171 then 256 else 255)) else (if i < 176 then (if i < 174 then 254 else 253) else (if i < 177 then 252 else 251))) else (if i < 185 then (if i < 182 then (if i < 180 then 250 else 249) else (if i < 184 then 248 else 247)) else (if i < 188 then (if i < 187 then 246 else 245) else (if i < 190 then 244 else 243)))) else (if i < 204 then (if i < 198 then (if i < 194 then (if i < 193 then 242 else 241) else (if i < 196 then 240 else 239)) else (if i < 201 then (if i < 199 then 238 else 237) else (if i < 202 then 236 else 235))) else (if i < 210 then (if i < 207 then (if i < 205 then 234 else 233) else (if i < 209 then 232 else 231)) else (if i < 213 then (if i < 212 then 230 else 229) else (if i < 215 then 228 else 227))))) else (if i < 242 then (if i < 229 then (if i < 223 then (if i < 219 then (if i < 218 then 226 else 225) else (if i < 221 then 224 else 223)) else (if i < 226 then (if i < 224 then 222 else 221) else (if i < 227 then 220 else 219))) else (if i < 235 then (if i < 232 then (if i < 230 then 218 else 217) else (if i < 234 then 216 else 215)) else (if i < 239 then (if i < 237 then 214 else 213) else (if i < 241 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 244 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 217 then (if i < 192 then (if i < 180 then (if i < 174 then (if i < 171 then (if i < 170 then 258 else 257) else (if i < 172 then 256 else 255)) else (if i < 177 then (if i < 175 then 254 else 253) else (if i < 178 then 252 else 251))) else (if i < 186 then (if i < 183 then (if i < 181 then 250 else 249) else (if i < 185 then 248 else 247)) else (if i < 189 then (if i < 188 then 246 else 245) else (if i < 191 then 244 else 243)))) else (if i < 205 then (if i < 199 then (if i < 195 then (if i < 194 then 242 else 241) else (if i < 197 then 240 else 239)) else (if i < 202 then (if i < 200 then 238 else 237) else (if i < 203 then 236 else 235))) else (if i < 211 then (if i < 208 then (if i < 206 then 234 else 233) else (if i < 209 then 232 else 231)) else (if i < 214 then (if i < 213 then 230 else 229) else (if i < 216 then 228 else 227))))) else (if i < 243 then (if i < 229 then (if i < 223 then (if i < 219 then (if i < 218 then 226 else 225) else (if i < 221 then 224 else 223)) else (if i < 226 then (if i < 224 then 222 else 221) else (if i < 227 then 220 else 219))) else (if i < 237 then (if i < 232 then (if i < 230 then 218 else 217) else (if i < 234 then 216 else 215)) else (if i < 240 then (if i < 238 then 214 else 213) else (if i < 242 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J6PostW_inner : ∀ i < 511, 3 ≤ env512J6PostW i := by decide +kernel
 theorem env512J6PostW_bounds : ∀ i < 512, 2 ≤ env512J6PostW i ∧ env512J6PostW i ≤ 258 ∧ env512J6PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -95,7 +96,7 @@ theorem env512J6PostW_step : ∀ i < 512, 1 ≤ i → env512J6PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J5PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 235 then (if i < 210 then (if i < 197 then (if i < 191 then (if i < 189 then (if i < 188 then 258 else 257) else (if i < 190 then 256 else 255)) else (if i < 194 then (if i < 193 then 254 else 253) else (if i < 196 then 252 else 251))) else (if i < 203 then (if i < 200 then (if i < 199 then 250 else 249) else (if i < 202 then 248 else 247)) else (if i < 207 then (if i < 205 then 246 else 245) else (if i < 208 then 244 else 243)))) else (if i < 222 then (if i < 216 then (if i < 213 then (if i < 211 then 242 else 241) else (if i < 214 then 240 else 239)) else (if i < 219 then (if i < 218 then 238 else 237) else (if i < 221 then 236 else 235))) else (if i < 228 then (if i < 225 then (if i < 224 then 234 else 233) else (if i < 227 then 232 else 231)) else (if i < 232 then (if i < 230 then 230 else 229) else (if i < 233 then 228 else 227))))) else (if i < 303 then (if i < 248 then (if i < 241 then (if i < 238 then (if i < 236 then 226 else 225) else (if i < 240 then 224 else 223)) else (if i < 245 then (if i < 243 then 222 else 221) else (if i < 247 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 235 then (if i < 211 then (if i < 198 then (if i < 192 then (if i < 189 then (if i < 188 then 258 else 257) else (if i < 190 then 256 else 255)) else (if i < 195 then (if i < 193 then 254 else 253) else (if i < 197 then 252 else 251))) else (if i < 204 then (if i < 201 then (if i < 200 then 250 else 249) else (if i < 203 then 248 else 247)) else (if i < 207 then (if i < 206 then 246 else 245) else (if i < 209 then 244 else 243)))) else (if i < 223 then (if i < 217 then (if i < 214 then (if i < 212 then 242 else 241) else (if i < 215 then 240 else 239)) else (if i < 220 then (if i < 218 then 238 else 237) else (if i < 221 then 236 else 235))) else (if i < 228 then (if i < 225 then (if i < 224 then 234 else 233) else (if i < 227 then 232 else 231)) else (if i < 232 then (if i < 230 then 230 else 229) else (if i < 233 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 243 then (if i < 238 then (if i < 236 then 226 else 225) else (if i < 240 then 224 else 223)) else (if i < 246 then (if i < 244 then 222 else 221) else (if i < 247 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J5PostW_inner : ∀ i < 511, 3 ≤ env512J5PostW i := by decide +kernel
 theorem env512J5PostW_bounds : ∀ i < 512, 2 ≤ env512J5PostW i ∧ env512J5PostW i ≤ 258 ∧ env512J5PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -104,7 +105,7 @@ theorem env512J5PostW_step : ∀ i < 512, 1 ≤ i → env512J5PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J4PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 228 then (if i < 216 then (if i < 210 then (if i < 207 then (if i < 206 then 258 else 257) else (if i < 208 then 256 else 255)) else (if i < 213 then (if i < 211 then 254 else 253) else (if i < 214 then 252 else 251))) else (if i < 222 then (if i < 219 then (if i < 218 then 250 else 249) else (if i < 221 then 248 else 247)) else (if i < 225 then (if i < 224 then 246 else 245) else (if i < 227 then 244 else 243)))) else (if i < 241 then (if i < 235 then (if i < 232 then (if i < 230 then 242 else 241) else (if i < 233 then 240 else 239)) else (if i < 238 then (if i < 236 then 238 else 237) else (if i < 239 then 236 else 235))) else (if i < 248 then (if i < 244 then (if i < 243 then 234 else 233) else (if i < 246 then 232 else 231)) else (if i < 251 then (if i < 250 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 229 then (if i < 216 then (if i < 210 then (if i < 208 then (if i < 207 then 258 else 257) else (if i < 209 then 256 else 255)) else (if i < 213 then (if i < 212 then 254 else 253) else (if i < 215 then 252 else 251))) else (if i < 223 then (if i < 219 then (if i < 218 then 250 else 249) else (if i < 221 then 248 else 247)) else (if i < 226 then (if i < 224 then 246 else 245) else (if i < 227 then 244 else 243)))) else (if i < 241 then (if i < 235 then (if i < 232 then (if i < 230 then 242 else 241) else (if i < 233 then 240 else 239)) else (if i < 238 then (if i < 236 then 238 else 237) else (if i < 239 then 236 else 235))) else (if i < 248 then (if i < 244 then (if i < 243 then 234 else 233) else (if i < 246 then 232 else 231)) else (if i < 252 then (if i < 250 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J4PostW_inner : ∀ i < 511, 3 ≤ env512J4PostW i := by decide +kernel
 theorem env512J4PostW_bounds : ∀ i < 512, 2 ≤ env512J4PostW i ∧ env512J4PostW i ≤ 258 ∧ env512J4PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -113,7 +114,7 @@ theorem env512J4PostW_step : ∀ i < 512, 1 ≤ i → env512J4PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J3PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 247 then (if i < 234 then (if i < 228 then (if i < 226 then (if i < 225 then 258 else 257) else (if i < 227 then 256 else 255)) else (if i < 231 then (if i < 230 then 254 else 253) else (if i < 233 then 252 else 251))) else (if i < 241 then (if i < 237 then (if i < 236 then 250 else 249) else (if i < 239 then 248 else 247)) else (if i < 244 then (if i < 242 then 246 else 245) else (if i < 245 then 244 else 243)))) else (if i < 279 then (if i < 254 then (if i < 250 then (if i < 249 then 242 else 241) else (if i < 252 then 240 else 239)) else (if i < 277 then (if i < 276 then 238 else 237) else (if i < 278 then 236 else 235))) else (if i < 283 then (if i < 281 then (if i < 280 then 234 else 233) else (if i < 282 then 232 else 231)) else (if i < 285 then (if i < 284 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 247 then (if i < 235 then (if i < 229 then (if i < 226 then (if i < 225 then 258 else 257) else (if i < 227 then 256 else 255)) else (if i < 232 then (if i < 230 then 254 else 253) else (if i < 233 then 252 else 251))) else (if i < 241 then (if i < 238 then (if i < 236 then 250 else 249) else (if i < 239 then 248 else 247)) else (if i < 244 then (if i < 242 then 246 else 245) else (if i < 245 then 244 else 243)))) else (if i < 279 then (if i < 255 then (if i < 252 then (if i < 249 then 242 else 241) else (if i < 253 then 240 else 239)) else (if i < 277 then (if i < 276 then 238 else 237) else (if i < 278 then 236 else 235))) else (if i < 283 then (if i < 281 then (if i < 280 then 234 else 233) else (if i < 282 then 232 else 231)) else (if i < 285 then (if i < 284 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J3PostW_inner : ∀ i < 511, 3 ≤ env512J3PostW i := by decide +kernel
 theorem env512J3PostW_bounds : ∀ i < 512, 2 ≤ env512J3PostW i ∧ env512J3PostW i ≤ 258 ∧ env512J3PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -5390,121 +5391,6 @@ theorem cell_cmp_nd :
     List.count_nil] at h ⊢
   omega
 
-attribute [local irreducible] compileAddInPlace compileAddInPlaceTop compileCompareChain compileCompareLt
-  CatProg.noT CatProg.compileProg
-
-/-- Compiled `GuardCompression.rawAdd cellLayout` (entry/exit catalyst `base 1026`, swaps to `base 1797`). -/
-def compiledRawAdd {n : Nat} : CatFn n :=
-  CatFn.swapSurround (base 1026) (base 1797)
-    (CatFn.seq
-      (CatFn.seq (CatFn.noT (signComplement cellLayout.sign cellLayout.y))
-        (compileAddInPlace (base 1797) (GuardCompression.source cellLayout) (BalancedCircuit.rawTarget cellLayout)
-          cellLayout.carry cellLayout.sign))
-      (CatFn.noT (signComplement cellLayout.sign cellLayout.y)))
-
-/-- Compiled `TopReuse.rawSub cellLayout` (entry/exit catalyst `base 1026`, swaps to `base 1797`). -/
-def compiledRawSub {n : Nat} : CatFn n :=
-  let pre := signComplement cellLayout.sign cellLayout.y ++ Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)
-  let post := Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++ signComplement cellLayout.sign cellLayout.y
-  CatFn.swapSurround (base 1026) (base 1797)
-    (CatFn.seq
-      (CatFn.seq (CatFn.noT pre)
-        (compileAddInPlaceTop (base 1797) (GuardCompression.source cellLayout) (BalancedCircuit.rawTarget cellLayout)
-          cellLayout.carry cellLayout.sign))
-      (CatFn.noT post))
-
-attribute [local irreducible] compiledRawAdd compiledRawSub
-
-/-- Compiled `TopReuse.forwardPrefix cellLayout` (= `FirstZero5.zPrefix cellLayout`). -/
-def compiledForwardPrefix {n : Nat} : CatFn n :=
-  CatFn.seq
-    (CatFn.seq (CatFn.noT (GuardCompression.seed cellLayout)) compiledRawAdd)
-    (CatFn.compileProg (base 1541) (base 1026) (OneReuse.remainder cellLayout))
-
-/-- Compiled `TopReuse.cleanup cellLayout` (`isE = false`) or `TopReuse.cleanupE cellLayout` (`isE = true`). -/
-def compiledCleanup {n : Nat} (isE : Bool) : CatFn n :=
-  let tailProg := (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-    ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-      (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)
-  CatFn.seq
-    (CatFn.seq (CatFn.noT (BalancedCleanup.prepareCompare cellLayout.toLayout))
-      (compileCompareLt true (base 1026) cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity))
-    (CatFn.compileProg (base 1541) (base 1026) tailProg)
-
-attribute [local irreducible] compiledForwardPrefix compiledCleanup
-
-def compiledForward {n : Nat} : CatFn n :=
-  CatFn.seq compiledForwardPrefix (compiledCleanup false)
-
-def compiledForwardE {n : Nat} : CatFn n :=
-  CatFn.seq compiledForwardPrefix (compiledCleanup true)
-
-def compiledZForward {n : Nat} : CatFn n :=
-  CatFn.seq compiledForwardPrefix (CatFn.compileProg (base 1541) (base 1026) (FirstZero5.tail cellLayout))
-
-def compiledInverse {n : Nat} : CatFn n :=
-  let pre1 := BalancedCleanup.prepareSign cellLayout.toLayout ++
-    BalancedCleanup.normalize cellLayout.toLayout ++
-    BalancedCleanup.prepareCompare cellLayout.toLayout
-  let mid1 := (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-    BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout
-  CatFn.seq
-    (CatFn.seq
-      (CatFn.seq
-        (CatFn.seq (CatFn.compileProg (base 1541) (base 1026) pre1)
-          (compileCompareLt false (base 1026) cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity))
-        (CatFn.compileProg (base 1541) (base 1026) mid1))
-      compiledRawSub)
-    (CatFn.noT (GuardCompression.seed cellLayout).reverse)
-
-attribute [local irreducible] compiledForward compiledForwardE compiledZForward compiledInverse
-
-/-! #### Sanity check: `Indep` for all 4 cell kernels -/
-
-theorem compiledRawAdd_indep {n : Nat} (start : Nat) : Indep (compiledRawAdd (n := n) start).prog := by
-  rw [compiledRawAdd]
-  exact CatFn.swapSurround_indep _ _ _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlace_indep _ _ _ _ _))
-      (CatFn.noT_indep _)) start
-
-theorem compiledRawSub_indep {n : Nat} (start : Nat) : Indep (compiledRawSub (n := n) start).prog := by
-  rw [compiledRawSub]
-  exact CatFn.swapSurround_indep _ _ _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlaceTop_indep _ _ _ _ _))
-      (CatFn.noT_indep _)) start
-
-theorem compiledForwardPrefix_indep {n : Nat} (start : Nat) : Indep (compiledForwardPrefix (n := n) start).prog := by
-  rw [compiledForwardPrefix]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) compiledRawAdd_indep)
-    (CatFn.compileProg_indep _ _ _) start
-
-theorem compiledCleanup_indep {n : Nat} (isE : Bool) (start : Nat) : Indep (compiledCleanup (n := n) isE start).prog := by
-  rw [compiledCleanup]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileCompareLt_indep _ _ _ _ _ _ _))
-    (CatFn.compileProg_indep _ _ _) start
-
-theorem compiledForward_indep {n : Nat} (start : Nat) : Indep (compiledForward (n := n) start).prog := by
-  rw [compiledForward]
-  exact CatFn.seq_indep _ _ compiledForwardPrefix_indep (compiledCleanup_indep false) start
-
-theorem compiledForwardE_indep {n : Nat} (start : Nat) : Indep (compiledForwardE (n := n) start).prog := by
-  rw [compiledForwardE]
-  exact CatFn.seq_indep _ _ compiledForwardPrefix_indep (compiledCleanup_indep true) start
-
-theorem compiledZForward_indep {n : Nat} (start : Nat) : Indep (compiledZForward (n := n) start).prog := by
-  rw [compiledZForward]
-  exact CatFn.seq_indep _ _ compiledForwardPrefix_indep (CatFn.compileProg_indep _ _ _) start
-
-theorem compiledInverse_indep {n : Nat} (start : Nat) : Indep (compiledInverse (n := n) start).prog := by
-  rw [compiledInverse]
-  exact CatFn.seq_indep _ _
-    (CatFn.seq_indep _ _
-      (CatFn.seq_indep _ _
-        (CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _) (compileCompareLt_indep _ _ _ _ _ _ _))
-        (CatFn.compileProg_indep _ _ _))
-      compiledRawSub_indep)
-    (CatFn.noT_indep _) start
-
 end
 end ShorECDLP.Entrant.LocalKernel
 end
@@ -5524,2068 +5410,13 @@ set_option linter.unusedVariables false
 attribute [local irreducible] Quantum.run Quantum.applyGate Quantum.ket List.range'
   CatFn.lit CatFn.noT CatFn.compileProg CatFn.seq CatFn.map
   CatFn.swapSurround CatFn.flipSwapSurround
-  compileAddInPlace compileAddInPlaceTop compileCompareChain compileCompareLt
   CatProg.noT CatProg.compileProg
-  compiledRawAdd compiledRawSub compiledForwardPrefix compiledCleanup
-  compiledForward compiledForwardE compiledZForward compiledInverse
-
-/-! ### Local 4-T Kernel Compiler (`LocalKernel`, Part 2A: Cell Kernel Proofs) -/
-
-section CellProofs
-
-def cellWires : List Wire := base 2409 :: OneBankCell5.ids.map base
-
-private theorem cell_mem_wires (q : Wire) (hq : q ∈ cellLayout.wires) : q ∈ cellWires :=
-  (OneBankCell5.mem_ports_wires base (base 2409) q).mp hq
-
-private theorem cell_sub_wires (r : List Wire) (hr : ∀ q ∈ r, q ∈ cellLayout.wires) : r ⊆ cellWires :=
-  fun q hq => cell_mem_wires q (hr q hq)
-
-private theorem cell_y_sub : cellLayout.y ⊆ cellWires :=
-  cell_sub_wires _ (fun q hq => by
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.y,
-      List.mem_append, List.mem_cons] at hq ⊢; tauto)
-
-private theorem cell_r_sub : cellLayout.r ⊆ cellWires :=
-  cell_sub_wires _ (fun q hq => by
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hq ⊢; tauto)
-
-private theorem cell_rawTarget_sub : BalancedCircuit.rawTarget cellLayout ⊆ cellWires := by
-  intro q hq
-  simp only [BalancedCircuit.rawTarget, List.mem_append, List.mem_singleton] at hq
-  rcases hq with hq | rfl
-  · exact cell_r_sub hq
-  · exact cell_mem_wires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires])
-
-private theorem cell_source_sub : GuardCompression.source cellLayout ⊆ cellWires := by
-  intro q hq
-  simp only [GuardCompression.source, List.mem_append, List.mem_singleton] at hq
-  rcases hq with hq | rfl
-  · exact cell_y_sub hq
-  · exact cell_y_sub (by simp [BalancedCleanup.Layout.y])
-
-private theorem cell_carry_sub : cellLayout.carry ⊆ cellWires :=
-  cell_sub_wires _ (fun q hq => by
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, List.mem_append, List.mem_cons]
-    tauto)
-
-private theorem cell_lower_mem : base 1797 ∈ cellWires :=
-  cell_mem_wires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, cellLayout_lower])
-
-private theorem cell_one_mem : base 1027 ∈ cellWires :=
-  cell_mem_wires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, cellLayout_one])
-
-private theorem cell_sign_mem : cellLayout.sign ∈ cellWires :=
-  cell_mem_wires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires])
-
-private theorem cell_parity_mem : cellLayout.parity ∈ cellWires :=
-  cell_mem_wires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires])
-
-private theorem cell_1541_mem : base 1541 ∈ cellWires := cell_carry_sub base_1541_mem_carry
-private theorem cell_1026_mem : base 1026 ∈ cellWires := cell_carry_sub base_1026_mem_carry
-
-private theorem wireBlock_getD (w : Nat → Wire) (a n i : Nat) (hi : i < n) :
-    (wireBlock w a n).getD i 0 = w (a + i) := by
-  have hl : i < (wireBlock w a n).length := by rw [wireBlock_length]; exact hi
-  rw [List.getD_eq_getElem _ _ hl]
-  simp only [wireBlock, List.getElem_map, List.getElem_range', one_mul]
-
-private theorem cell_rtail_getD253 : cellLayout.rtail.getD 253 0 = base 2310 :=
-  wireBlock_getD base 2057 254 253 (by omega)
-
-private theorem cell_r_getD254 : cellLayout.r.getD 254 0 = base 2310 := by
-  have hr : cellLayout.r = (base 2056 :: wireBlock base 2057 254) ++ [base 2311] := rfl
-  have hl : 254 < (base 2056 :: wireBlock base 2057 254).length := by simp [wireBlock_length]
-  rw [hr, List.getD_eq_getElem _ _ (by simp [wireBlock_length]), List.getElem_append_left hl]
-  change (wireBlock base 2057 254)[253]'(by rw [wireBlock_length]; omega) = base 2310
-  rw [← List.getD_eq_getElem _ 0]
-  exact cell_rtail_getD253
-
-private theorem cell_base_ne (a b : Nat) (h : a ≠ b) : base a ≠ base b :=
-  fun e => h (MappedCompressed.base_injective e)
-
-private theorem cell_not_r (k : Nat) (hk : k < 2056 ∨ 2312 ≤ k) : base k ∉ cellLayout.r := by
-  intro hm
-  simp only [cellLayout, OneBankCell5.ports, BalancedCleanup.Layout.r, BalancedCleanup.Layout.low,
-    List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map, List.mem_range'_1] at hm
-  rcases hm with (e | ⟨i, hi, e⟩) | e <;> (have := MappedCompressed.base_injective e; omega)
-
-private theorem cell_not_low (k : Nat) (hk : k < 2056 ∨ 2311 ≤ k) : base k ∉ cellLayout.low := by
-  intro hm
-  simp only [cellLayout, OneBankCell5.ports, BalancedCleanup.Layout.low,
-    List.mem_cons, wireBlock, List.mem_map, List.mem_range'_1] at hm
-  rcases hm with e | ⟨i, hi, e⟩ <;> (have := MappedCompressed.base_injective e; omega)
-
-private theorem cell_not_y (k : Nat) (hk : k < 770 ∨ 1026 ≤ k) : base k ∉ cellLayout.y := by
-  intro hm
-  simp only [cellLayout, OneBankCell5.ports, BalancedCleanup.Layout.y,
-    List.mem_append, List.mem_singleton, wireBlock, List.mem_map, List.mem_range'_1] at hm
-  rcases hm with ⟨i, hi, e⟩ | e <;> (have := MappedCompressed.base_injective e; omega)
-
-private theorem cell_not_rawTarget (k : Nat) (hk : k ≠ 1027 ∧ (k < 2056 ∨ 2312 ≤ k)) :
-    base k ∉ BalancedCircuit.rawTarget cellLayout := by
-  intro hm
-  simp only [BalancedCircuit.rawTarget, List.mem_append, List.mem_singleton, cellLayout_one] at hm
-  rcases hm with h | h
-  · exact cell_not_r k hk.2 h
-  · exact hk.1 (MappedCompressed.base_injective h)
-
-private theorem cell_not_carry (k : Nat) (hk : (k < 512 ∨ 765 ≤ k) ∧ k ≠ 1540 ∧ k ≠ 1541 ∧ k ≠ 1026) :
-    base k ∉ cellLayout.carry := by
-  intro hm
-  change base k ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hm
-  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-    List.mem_range'_1] at hm
-  rcases hm with ⟨i, hi, he⟩ | he | he | he
-  · have := MappedCompressed.base_injective he; omega
-  · exact hk.2.1 (MappedCompressed.base_injective he)
-  · exact hk.2.2.1 (MappedCompressed.base_injective he)
-  · exact hk.2.2.2 (MappedCompressed.base_injective he)
-
-private theorem cell_seed_wires : ECDSAAdd.wires (GuardCompression.seed cellLayout) ⊆ cellWires.toFinset := by
-  intro q hq
-  simp only [GuardCompression.seed, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-    Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false, or_assoc] at hq
-  apply List.mem_toFinset.mpr
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact cell_r_sub (by simp [BalancedCleanup.Layout.r])
-  · exact cell_one_mem
-  · exact cell_y_sub (by
-      change cellLayout.ylow.getD 0 0 ∈ cellLayout.ylow ++ [cellLayout.ymsb]
-      apply List.mem_append_left
-      have hl : 0 < cellLayout.ylow.length := by rw [cellLayout_widths.2.1]; decide
-      rw [List.getD_eq_getElem _ _ hl]; exact List.getElem_mem hl)
-  · exact cell_parity_mem
-  · exact cell_r_sub (by simp [BalancedCleanup.Layout.r, BalancedCleanup.Layout.low])
-  · exact cell_parity_mem
-
-private theorem cell_seed_avoid (k : Nat) (hk : k ≠ 2311 ∧ k ≠ 1027 ∧ k ≠ 770 ∧ k ≠ 768 ∧ k ≠ 2056) :
-    base k ∉ ECDSAAdd.wires (GuardCompression.seed cellLayout) := by
-  intro hq
-  have hy0 : cellLayout.ylow.getD 0 0 = base 770 := wireBlock_getD base 770 255 0 (by omega)
-  have hr0 : cellLayout.r0 = base 2056 := rfl
-  have hrm : cellLayout.rmsb = base 2311 := rfl
-  simp only [GuardCompression.seed, hy0, hr0, hrm, cellLayout_one, cellLayout_parity,
-    ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-    Finset.notMem_empty, or_false, or_assoc] at hq
-  rcases hq with e | e | e | e | e | e <;>
-    exact (by have := MappedCompressed.base_injective e; omega)
-
-private theorem cell_signComp_y_wires :
-    ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y) ⊆ cellWires.toFinset := by
-  intro q hq
-  have h := signComplement_wires_subset cellLayout.sign cellLayout.y hq
-  simp only [List.mem_toFinset, List.mem_cons] at h ⊢
-  rcases h with rfl | h
-  · exact cell_sign_mem
-  · exact cell_y_sub h
-
-private theorem cell_signComp_y_avoid (k : Nat) (hk : k ≠ 2409 ∧ (k < 770 ∨ 1026 ≤ k)) :
-    base k ∉ ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y) := by
-  intro hm
-  have h := signComplement_wires_subset cellLayout.sign cellLayout.y hm
-  simp only [List.mem_toFinset, List.mem_cons, cellLayout_sign] at h
-  rcases h with e | h
-  · exact hk.1 (MappedCompressed.base_injective e)
-  · exact cell_not_y k hk.2 h
-
-private theorem cell_signComp_y_toff :
-    ECDSAAdd.toffoliCount (signComplement cellLayout.sign cellLayout.y) = 0 :=
-  (signComplement_counts _ _).1
-
-private theorem cell_signComp_y_meas :
-    ECDSAAdd.measurementCount (signComplement cellLayout.sign cellLayout.y) = 0 :=
-  (signComplement_counts _ _).2
-
-private theorem cell_notRaw_wires :
-    ECDSAAdd.wires (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) ⊆ cellWires.toFinset := by
-  rw [notRegister_wires]
-  intro q hq; exact List.mem_toFinset.mpr (cell_rawTarget_sub (List.mem_toFinset.mp hq))
-
-private theorem cell_notRaw_avoid (k : Nat) (hk : k ≠ 1027 ∧ (k < 2056 ∨ 2312 ≤ k)) :
-    base k ∉ ECDSAAdd.wires (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) := by
-  rw [notRegister_wires]; intro hm; exact cell_not_rawTarget k hk (List.mem_toFinset.mp hm)
-
-private theorem cell_mappedWires_lowBits :
-    ∀ q ∈ mappedWires (ShortBiasedFold.lowBits cellLayout), q = base 1797 := by
-  have hsub : ShortBiasedFold.lowBits cellLayout =
-      (List.range 255).map (fun i => { wire := some (base 1797), flip := BiasedCircuit.jh.testBit i }) := by
-    simp only [ShortBiasedFold.lowBits, BiasedCircuit.biasBits, cellLayout_lower, List.take_append,
-      List.length_map, List.length_range, Nat.sub_self, List.take_zero, List.append_nil]
-    exact List.take_of_length_le (by simp)
-  rw [hsub]
-  intro q hq
-  simp only [mappedWires, List.mem_flatMap, List.mem_map] at hq
-  obtain ⟨b, ⟨i, _, rfl⟩, hqb⟩ := hq
-  simp only [Option.toList, List.mem_singleton] at hqb
-  exact hqb
-
-private theorem cell_remainder_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (OneReuse.remainder cellLayout) := by
-  have h1 : base k ∉ ECDSAAdd.wires (OneReuse.newPrepare cellLayout) := by
-    intro hm
-    have hr0 : cellLayout.r0 = base 2056 := rfl
-    simp only [OneReuse.newPrepare, cellLayout_one, cellLayout_lower, cellLayout_parity, hr0,
-      ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-      Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at hm
-    omega
-  have h2 : base k ∉ ECDSAAdd.wires (rotateRight (BalancedCircuit.rawTarget cellLayout)) := by
-    rw [(rotate_wires _).1]
-    split_ifs
-    · simp
-    · intro hm; exact cell_not_rawTarget k ⟨by omega, by omega⟩ (List.mem_toFinset.mp hm)
-  have h3 : base k ∉ ECDSAAdd.wires (OneReuse.foldWindow cellLayout) := by
-    have hma : base k ∉ ECDSAAdd.wires (mappedAdd (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) := by
-      intro hm
-      have hsub := mappedAdd_wires_subset _ _ _ _ hm
-      simp only [List.mem_toFinset, List.mem_append, List.mem_singleton, cellLayout_one] at hsub
-      rcases hsub with ((h | h) | h) | h
-      · have := cell_mappedWires_lowBits _ h; have := MappedCompressed.base_injective this; omega
-      · exact cell_not_low k (by omega) h
-      · exact cellLayout_carry_take254_ne k hk h
-      · have := MappedCompressed.base_injective h; omega
-    have hrm : cellLayout.rmsb = base 2311 := rfl
-    intro hm
-    simp only [OneReuse.foldWindow, ECDSAAdd.wires_append, Finset.mem_union] at hm
-    rcases hm with (h | h) | h
-    · simp only [cellLayout_parity, cellLayout_lower, cellLayout_one, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-        Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false,
-        MappedCompressed.base_injective.eq_iff] at h
-      omega
-    · exact hma h
-    · simp only [cellLayout_parity, cellLayout_lower, cellLayout_one, hrm, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-        ECDSAAdd.correctionWires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-        Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at h
-      omega
-  have h4 : base k ∉ ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) := by
-    have hrm : cellLayout.toLayout.rmsb = base 2311 := rfl
-    intro hm
-    simp only [BalancedCleanup.prepareSign, ECDSAAdd.wires_append, Finset.mem_union] at hm
-    rcases hm with h | h
-    · simp only [hrm, cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-        Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-      rcases h with e | e <;> (have := MappedCompressed.base_injective e; omega)
-    · have hs := signComplement_wires_subset _ _ h
-      simp only [List.mem_toFinset, List.mem_cons, cellLayout_lower] at hs
-      rcases hs with e | hr
-      · have := MappedCompressed.base_injective e; omega
-      · exact cell_not_r k (by omega) hr
-  have h5 : base k ∉ ECDSAAdd.wires (BiasedCircuit.flipBias cellLayout) := by
-    intro hm
-    simp only [BiasedCircuit.flipBias, cell_rtail_getD253, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-      Finset.mem_union, Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    have := MappedCompressed.base_injective hm; omega
-  simp only [OneReuse.remainder, ECDSAAdd.wires_append, Finset.mem_union]
-  tauto
-
-private theorem cell_prepCmp_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) :=
-  EndKnown.prepareCompare_away cellLayout.toLayout cellLayout_widths (base k)
-    (cell_not_r k (by omega)) (cell_not_y k (by omega))
-    (cell_base_ne k 2409 (by omega)) (cell_base_ne k 1797 (by omega))
-
-private theorem cell_prepSign_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) := by
-  have hrm : cellLayout.toLayout.rmsb = base 2311 := rfl
-  intro hm
-  simp only [BalancedCleanup.prepareSign, ECDSAAdd.wires_append, Finset.mem_union] at hm
-  rcases hm with h | h
-  · simp only [hrm, cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-    rcases h with e | e <;> (have := MappedCompressed.base_injective e; omega)
-  · have hs := signComplement_wires_subset _ _ h
-    simp only [List.mem_toFinset, List.mem_cons, cellLayout_lower] at hs
-    rcases hs with e | hr
-    · have := MappedCompressed.base_injective e; omega
-    · exact cell_not_r k (by omega) hr
-
-private theorem cell_norm_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (BalancedCleanup.normalize cellLayout.toLayout) := by
-  intro hm
-  have hs := literalConstAdd_wires _ _ _ _ _ hm
-  simp only [List.mem_toFinset, List.mem_cons, List.mem_append, cellLayout_one, cellLayout_lower] at hs
-  rcases hs with e | e | hr | hc
-  · have := MappedCompressed.base_injective e; omega
-  · have := MappedCompressed.base_injective e; omega
-  · exact cell_not_low k (by omega) hr
-  · exact cellLayout_carry_take254_ne k hk hc
-
-private theorem cell_unnorm_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (BalancedCleanup.unnormalize cellLayout.toLayout) := by
-  intro hm
-  simp only [BalancedCleanup.unnormalize, ECDSAAdd.wires_append, Finset.mem_union] at hm
-  rcases hm with (h | h) | h
-  · simp only [cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-    have := MappedCompressed.base_injective h; omega
-  · have hs := literalConstAdd_wires _ _ _ _ _ h
-    simp only [List.mem_toFinset, List.mem_cons, List.mem_append, cellLayout_one, cellLayout_lower] at hs
-    rcases hs with e | e | hr | hc
-    · have := MappedCompressed.base_injective e; omega
-    · have := MappedCompressed.base_injective e; omega
-    · exact cell_not_low k (by omega) hr
-    · exact cellLayout_carry_take254_ne k hk hc
-  · simp only [cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-    have := MappedCompressed.base_injective h; omega
-
-private theorem cell_unnormE_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (TopReuse.unnormalizeE cellLayout.toLayout) := by
-  intro hm
-  have hw := (BalancedCleanup.widths cellLayout.toLayout cellLayout_widths)
-  simp only [TopReuse.unnormalizeE, ECDSAAdd.wires_append, Finset.mem_union] at hm
-  rcases hm with (h | h) | h
-  · simp only [cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-    have := MappedCompressed.base_injective h; omega
-  · have hs := EndKnown.addK_wires cellLayout.low cellLayout.ylow (cellLayout.carry.take 254)
-      cellLayout.ymsb cellLayout.lower cellLayout.one BalancedCleanup.positiveLiteral (by omega) h
-    rcases Finset.mem_union.mp hs with h1 | h2
-    · have hl := literalConstAdd_wires _ _ _ _ _ h1
-      simp only [List.mem_toFinset, List.mem_cons, List.mem_append, cellLayout_one, cellLayout_lower] at hl
-      rcases hl with e | e | hr | hc
-      · have := MappedCompressed.base_injective e; omega
-      · have := MappedCompressed.base_injective e; omega
-      · exact cell_not_low k (by omega) hr
-      · exact cellLayout_carry_take254_ne k hk hc
-    · simp only [List.mem_toFinset, List.mem_cons] at h2
-      rcases h2 with e | hy
-      · exact cell_not_y k (by omega) (by rw [e]; simp [BalancedCleanup.Layout.y])
-      · exact cell_not_y k (by omega) (by simp [BalancedCleanup.Layout.y, hy])
-  · simp only [cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-    have := MappedCompressed.base_injective h; omega
-
-private theorem cell_zTail_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (FirstZero5.tail cellLayout) := by
-  intro hm
-  simp only [FirstZero5.tail, ECDSAAdd.wires_append, Finset.mem_union] at hm
-  rcases hm with h | h | h | h
-  · simp only [FirstZero5.eraseParity, cell_rtail_getD253, cellLayout_parity, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-      Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false, or_assoc] at h
-    rcases h with e | e | e <;> (have := MappedCompressed.base_injective e; omega)
-  · exact cell_unnorm_avoid k hk h
-  · rw [ECDSAAdd.wires_reverse] at h; exact cell_prepSign_avoid k hk h
-  · have hrp := (FirstZero5.rep_facts 256 cellLayout.one).2.2.2.1 h
-    simp only [Finset.mem_singleton, cellLayout_one] at hrp
-    have := MappedCompressed.base_injective hrp; omega
-
-private theorem cell_unbias_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (BiasedInverse.unbiasView cellLayout) := by
-  intro hm
-  simp only [BiasedInverse.unbiasView, ECDSAAdd.wires_append, Finset.mem_union] at hm
-  rcases hm with h | h
-  · have hr254 : cellLayout.r.getD 254 0 ∈ cellLayout.r := by
-      have hl : 254 < cellLayout.r.length := by rw [(BalancedCleanup.widths cellLayout.toLayout cellLayout_widths).2.1]; decide
-      rw [List.getD_eq_getElem _ _ hl]; exact List.getElem_mem hl
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at h
-    exact cell_not_r k (by omega) (h ▸ hr254)
-  · rw [ECDSAAdd.wires_reverse] at h; exact cell_prepSign_avoid k hk h
-
-private theorem cell_restoreRaw_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires (OneReuse.restoreRaw cellLayout) := by
-  have h1 : base k ∉ ECDSAAdd.wires (OneReuse.unfoldWindow cellLayout) := by
-    have hms : base k ∉ ECDSAAdd.wires (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) := by
-      intro hm
-      simp only [mappedSub, ECDSAAdd.wires_append, Finset.mem_union, notRegister_wires] at hm
-      rcases hm with (h | h) | h
-      · exact cell_not_low k (by omega) (List.mem_toFinset.mp h)
-      · have hsub := mappedAdd_wires_subset _ _ _ _ h
-        simp only [List.mem_toFinset, List.mem_append, List.mem_singleton, cellLayout_one] at hsub
-        rcases hsub with ((h' | h') | h') | h'
-        · have := cell_mappedWires_lowBits _ h'; have := MappedCompressed.base_injective this; omega
-        · exact cell_not_low k (by omega) h'
-        · exact cellLayout_carry_take254_ne k hk h'
-        · have := MappedCompressed.base_injective h'; omega
-      · exact cell_not_low k (by omega) (List.mem_toFinset.mp h)
-    have hrm : cellLayout.rmsb = base 2311 := rfl
-    intro hm
-    simp only [OneReuse.unfoldWindow, ECDSAAdd.wires_append, Finset.mem_union] at hm
-    rcases hm with (h | h) | h
-    · simp only [cellLayout_parity, cellLayout_lower, cellLayout_one, hrm, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-        Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false, or_assoc] at h
-      rcases h with e | e | e | e | e | e | e <;> (have := MappedCompressed.base_injective e; omega)
-    · exact hms h
-    · simp only [cellLayout_parity, cellLayout_lower, cellLayout_one, hrm, ECDSAAdd.wires, ECDSAAdd.Instr.wires,
-        ECDSAAdd.correctionWires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-        Finset.notMem_empty, or_false, or_assoc] at h
-      rcases h with e | e | e | e | e | e | e <;> (have := MappedCompressed.base_injective e; omega)
-  have h2 : base k ∉ ECDSAAdd.wires (rotateLeft (BalancedCircuit.rawTarget cellLayout)) := by
-    rw [(rotate_wires _).2]
-    split_ifs
-    · simp
-    · intro hm; exact cell_not_rawTarget k ⟨by omega, by omega⟩ (List.mem_toFinset.mp hm)
-  have h3 : base k ∉ ECDSAAdd.wires ([.CX cellLayout.parity cellLayout.r0] : ECDSAAdd.Program) := by
-    have hr0 : cellLayout.r0 = base 2056 := rfl
-    intro hm
-    simp only [cellLayout_parity, hr0, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    rcases hm with e | e <;> (have := MappedCompressed.base_injective e; omega)
-  simp only [OneReuse.restoreRaw, ECDSAAdd.wires_append, Finset.mem_union]
-  tauto
-
-/-! ##### Physicality extraction for cell sub-programs -/
-
-private theorem cell_fwd_parts_phys :
-    ECDSAAdd.Arithmetic.GatePhysical (GuardCompression.seed cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (GuardCompression.rawAdd cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (OneReuse.remainder cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.prepareCompare cellLayout.toLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.unnormalize cellLayout.toLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.prepareSign cellLayout.toLayout).reverse := by
-  have h := TopReuse.forward_physical cellLayout cellLayout_widths cellLayout_nodup
-  simp only [TopReuse.forward, TopReuse.cleanup, gatePhysical_append] at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
-
-private theorem cell_unnormE_phys :
-    ECDSAAdd.Arithmetic.GatePhysical (TopReuse.unnormalizeE cellLayout.toLayout) := by
-  have h := TopReuse.forwardE_physical cellLayout cellLayout_widths cellLayout_nodup
-  simp only [TopReuse.forwardE, TopReuse.cleanupE, gatePhysical_append] at h
-  exact h.2.2.2.2.1
-
-private theorem cell_zTail_phys :
-    ECDSAAdd.Arithmetic.GatePhysical (FirstZero5.tail cellLayout) := by
-  have h := FirstZero5.forward_physical cellLayout cellLayout_widths cellLayout_nodup
-    (TopReuse.forward_physical cellLayout cellLayout_widths cellLayout_nodup)
-  simp only [FirstZero5.forward, gatePhysical_append] at h
-  exact h.2
-
-private theorem cell_inv_parts_phys :
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.prepareSign cellLayout.toLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.normalize cellLayout.toLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (BiasedInverse.unbiasView cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (OneReuse.restoreRaw cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (TopReuse.rawSub cellLayout) ∧
-    ECDSAAdd.Arithmetic.GatePhysical (GuardCompression.seed cellLayout).reverse := by
-  have h := TopReuse.inverse_physical cellLayout cellLayout_widths cellLayout_nodup
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, gatePhysical_append] at h
-  exact ⟨h.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
-
-private theorem cell_signComp_y_phys :
-    ECDSAAdd.Arithmetic.GatePhysical (signComplement cellLayout.sign cellLayout.y) := by
-  have h := cell_fwd_parts_phys.2.1
-  simp only [GuardCompression.rawAdd, gatePhysical_append] at h
-  exact h.1.1
-
-/-! ##### Support inclusions for cell sub-programs (⊆ `cellWires.toFinset`) -/
-
-private theorem cell_fwd_parts_wires :
-    ECDSAAdd.wires (OneReuse.remainder cellLayout) ⊆ cellWires.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) ⊆ cellWires.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.unnormalize cellLayout.toLayout) ⊆ cellWires.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) ⊆ cellWires.toFinset := by
-  have hsub : ECDSAAdd.wires (TopReuse.forward cellLayout) ⊆ cellWires.toFinset :=
-    (TopReuse.forward_support cellLayout cellLayout_widths).trans
-      (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _))
-  simp only [TopReuse.forward, TopReuse.cleanup, ECDSAAdd.wires_append, Finset.union_subset_iff] at hsub
-  refine ⟨hsub.1.2, hsub.2.1, hsub.2.2.2.2.1, ?_⟩
-  simpa only [ECDSAAdd.wires_reverse] using hsub.2.2.2.2.2
-
-private theorem cell_unnormE_wires :
-    ECDSAAdd.wires (TopReuse.unnormalizeE cellLayout.toLayout) ⊆ cellWires.toFinset := by
-  have hsub : ECDSAAdd.wires (TopReuse.forwardE cellLayout) ⊆ cellWires.toFinset :=
-    (TopReuse.forwardE_wires cellLayout cellLayout_widths).trans
-      ((TopReuse.forward_support cellLayout cellLayout_widths).trans
-        (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _)))
-  simp only [TopReuse.forwardE, TopReuse.cleanupE, ECDSAAdd.wires_append, Finset.union_subset_iff] at hsub
-  exact hsub.2.2.2.2.1
-
-private theorem cell_zTail_wires :
-    ECDSAAdd.wires (FirstZero5.tail cellLayout) ⊆ cellWires.toFinset := by
-  have hsub : ECDSAAdd.wires (FirstZero5.forward cellLayout) ⊆ cellWires.toFinset :=
-    (FirstZero5.forward_wires cellLayout cellLayout_widths).trans
-      ((TopReuse.forward_support cellLayout cellLayout_widths).trans
-        (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _)))
-  simp only [FirstZero5.forward, ECDSAAdd.wires_append, Finset.union_subset_iff] at hsub
-  exact hsub.2
-
-private theorem cell_inv_parts_wires :
-    ECDSAAdd.wires (BalancedCleanup.normalize cellLayout.toLayout) ⊆ cellWires.toFinset ∧
-    ECDSAAdd.wires (BiasedInverse.unbiasView cellLayout) ⊆ cellWires.toFinset ∧
-    ECDSAAdd.wires (OneReuse.restoreRaw cellLayout) ⊆ cellWires.toFinset := by
-  have hsub : ECDSAAdd.wires (TopReuse.inverse cellLayout) ⊆ cellWires.toFinset :=
-    (TopReuse.inverse_support cellLayout cellLayout_widths).trans
-      (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _))
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, ECDSAAdd.wires_append, Finset.union_subset_iff] at hsub
-  exact ⟨hsub.1.1.1.1.1.1.1.2, hsub.1.1.1.2, hsub.1.1.2⟩
-
-/-! ##### Pure-Boolean state-preservation lemmas for cell sub-programs -/
-
-private theorem addInPlaceTop_carry_clean :
-    ∀ (x ys carry : List Wire) (cin : Wire),
-      x.length = ys.length → carry.length + 1 = ys.length →
-      carry.Nodup → List.Disjoint ys carry →
-      ∀ (s : ECDSAAdd.State) (m : List Bool) (q : Wire), q ∈ carry →
-      (ECDSAAdd.run (TopReuseCarry.addInPlaceTop x ys carry cin) m s).basis q = false
-  | a :: a' :: as, b :: b' :: bs, c :: cs, cin, hx, hc, hnd, hdis, s, m, q, hq => by
-      have hqb : q ≠ b := fun e => hdis List.mem_cons_self (e ▸ hq)
-      have heq : TopReuseCarry.addInPlaceTop (a :: a' :: as) (b :: b' :: bs) (c :: cs) cin =
-          ((if as = [] then [.CX b c, .CX b' c, .CX cin c] else majority a b cin c) ++
-            TopReuseCarry.addInPlaceTop (a' :: as) (b' :: bs) cs c) ++
-            eraseCarry a b cin c ++ [.CX a b, .CX cin b] := by
-        simp only [TopReuseCarry.addInPlaceTop, List.append_assoc]
-      rw [heq, ECDSAAdd.run_append]
-      have hcx : ∀ (t : ECDSAAdd.State) (r : List Bool),
-          (ECDSAAdd.run ([.CX a b, .CX cin b] : ECDSAAdd.Program) r t).basis q = t.basis q := by
-        intro t r; simp [ECDSAAdd.run, ECDSAAdd.writeBit, hqb]
-      rw [hcx, ECDSAAdd.run_append, eraseCarry_basis_local]
-      by_cases hqc : q = c
-      · simp [hqc]
-      · rw [if_neg hqc, ECDSAAdd.run_append]
-        have hqs : q ∈ cs := by simpa [hqc] using hq
-        exact addInPlaceTop_carry_clean (a' :: as) (b' :: bs) cs c (by simpa using hx) (by simpa using hc)
-          (List.nodup_cons.mp hnd).2
-          (fun w hw1 hw2 => hdis (List.mem_cons_of_mem _ hw1) (List.mem_cons_of_mem _ hw2))
-          _ _ q hqs
-  | [_], [_], [], _, _, _, _, _, _, _, _, hq => by simp at hq
-  | [], [], _, _, _, hc, _, _, _, _, _, _ => by simp at hc
-  | [], _ :: _, _, _, hx, _, _, _, _, _, _, _ => by simp at hx
-  | _ :: _, [], _, _, hx, _, _, _, _, _, _, _ => by simp at hx
-  | [_], _ :: _ :: _, _, _, hx, _, _, _, _, _, _, _ => by simp at hx
-  | _ :: _ :: _, [_], _, _, hx, _, _, _, _, _, _, _ => by simp at hx
-  | _ :: _ :: _, _ :: _ :: _, [], _, _, hc, _, _, _, _, _, _ => by simp at hc
-  | [_], [_], _ :: _, _, _, hc, _, _, _, _, _, _ => by simp at hc
-
-private theorem cell_carry_nodup : cellLayout.carry.Nodup := by
-  apply List.nodup_iff_count.mpr; intro w
-  have h := List.nodup_iff_count.mp cellLayout_nodup w
-  simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, List.count_cons,
-    List.count_append] at h ⊢; omega
-
-private theorem cell_rawTarget_disj_carry :
-    List.Disjoint (BalancedCircuit.rawTarget cellLayout) cellLayout.carry := by
-  intro w hw1 hw2
-  have h := List.nodup_iff_count.mp cellLayout_nodup w
-  have hp1 := List.count_pos_iff.mpr hw1
-  have hp2 := List.count_pos_iff.mpr hw2
-  simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-    BalancedCleanup.Layout.low, BalancedCircuit.rawTarget, List.count_cons, List.count_append,
-    List.count_nil] at h hp1 hp2
-  omega
-
-private theorem cell_seed_pres_clean (st : ECDSAAdd.State) (m : List Bool) (hc : CellClean st.basis) :
-    (ECDSAAdd.run (GuardCompression.seed cellLayout) m st).basis (base 1797) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (GuardCompression.seed cellLayout) m st).basis w = false := by
-  refine ⟨(ECDSAAdd.run_preserves_outside _ m st _ (cell_seed_avoid 1797 (by omega))).trans hc.1, fun w hw => ?_⟩
-  have hwa : w ∉ ECDSAAdd.wires (GuardCompression.seed cellLayout) := by
-    change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-      List.mem_range'_1] at hw
-    rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl
-    · exact cell_seed_avoid i (by omega)
-    · exact cell_seed_avoid 1540 (by omega)
-    · exact cell_seed_avoid 1541 (by omega)
-    · exact cell_seed_avoid 1026 (by omega)
-  exact (ECDSAAdd.run_preserves_outside _ m st w hwa).trans (hc.2.2 w hw)
-
-private theorem cell_signComp_y_avoid_carry (w : Wire) (hw : w ∈ cellLayout.carry) :
-    w ∉ ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y) := by
-  change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-    List.mem_range'_1] at hw
-  rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl
-  · exact cell_signComp_y_avoid i (by omega)
-  · exact cell_signComp_y_avoid 1540 (by omega)
-  · exact cell_signComp_y_avoid 1541 (by omega)
-  · exact cell_signComp_y_avoid 1026 (by omega)
-
-private theorem cell_rawAdd_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hl : st.basis (base 1797) = false) (hca : ∀ w ∈ cellLayout.carry, st.basis w = false) :
-    (ECDSAAdd.run (GuardCompression.rawAdd cellLayout) m st).basis (base 1797) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (GuardCompression.rawAdd cellLayout) m st).basis w = false := by
-  have hnd : (cellLayout.sign :: (BalancedCircuit.rawTarget cellLayout ++ cellLayout.carry)).Nodup :=
-    (List.nodup_cons.mp cell_rawAdd_nd).2
-  have hdis : List.Disjoint (GuardCompression.source cellLayout)
-      (cellLayout.sign :: (BalancedCircuit.rawTarget cellLayout ++ cellLayout.carry)) :=
-    fun w hw1 hw2 => cell_rawAdd_disj hw1 (List.mem_cons_of_mem _ hw2)
-  have hsl : (GuardCompression.source cellLayout).length = (BalancedCircuit.rawTarget cellLayout).length := by
-    have kw := BalancedCircuit.widths cellLayout cellLayout_widths
-    simpa [GuardCompression.source, BalancedCircuit.rawSource] using kw.1.trans kw.2.1.symm
-  have hcl : cellLayout.carry.length + 1 = (BalancedCircuit.rawTarget cellLayout).length := by
-    have kw := BalancedCircuit.widths cellLayout cellLayout_widths
-    have := cellLayout_widths.2.2; omega
-  have h1797 : base 1797 ∉ BalancedCircuit.rawTarget cellLayout := cell_not_rawTarget 1797 ⟨by omega, by omega⟩
-  have hsc1797 := cell_signComp_y_avoid 1797 (by omega)
-  have h1 : ∀ (r : List Bool) (w : Wire), w ∈ base 1797 :: cellLayout.carry →
-      (ECDSAAdd.run (signComplement cellLayout.sign cellLayout.y) r st).basis w = false := by
-    intro r w hw; rcases List.mem_cons.mp hw with rfl | hw
-    · exact (ECDSAAdd.run_preserves_outside _ r st _ hsc1797).trans hl
-    · exact (ECDSAAdd.run_preserves_outside _ r st _ (cell_signComp_y_avoid_carry w hw)).trans (hca w hw)
-  simp only [GuardCompression.rawAdd, ECDSAAdd.run_append]
-  have hadd (r1 r2 : List Bool) := GuardCompression.addInPlace_readonly_correct (GuardCompression.source cellLayout)
-    (BalancedCircuit.rawTarget cellLayout) cellLayout.carry cellLayout.sign hnd hdis hsl hcl
-    (ECDSAAdd.run (signComplement cellLayout.sign cellLayout.y) r1 st) r2
-    (fun w hw => h1 r1 w (List.mem_cons_of_mem _ hw))
-  refine ⟨?_, fun w hw => ?_⟩
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ hsc1797]
-    exact ((hadd _ _).2.1 _ h1797).trans (h1 _ _ List.mem_cons_self)
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ (cell_signComp_y_avoid_carry w hw)]
-    exact ((hadd _ _).2.1 _ (fun hm => cell_rawTarget_disj_carry hm hw)).trans (h1 _ w (List.mem_cons_of_mem _ hw))
-
-private theorem cell_rawSub_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hl : st.basis (base 1797) = false) :
-    (ECDSAAdd.run (TopReuse.rawSub cellLayout) m st).basis (base 1797) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (TopReuse.rawSub cellLayout) m st).basis w = false := by
-  have hsl : (GuardCompression.source cellLayout).length = (BalancedCircuit.rawTarget cellLayout).length := by
-    have kw := BalancedCircuit.widths cellLayout cellLayout_widths
-    simpa [GuardCompression.source, BalancedCircuit.rawSource] using kw.1.trans kw.2.1.symm
-  have hcl : cellLayout.carry.length + 1 = (BalancedCircuit.rawTarget cellLayout).length := by
-    have kw := BalancedCircuit.widths cellLayout cellLayout_widths
-    have := cellLayout_widths.2.2; omega
-  have hsc1797 := cell_signComp_y_avoid 1797 (by omega)
-  have hnr1797 := cell_notRaw_avoid 1797 ⟨by omega, by omega⟩
-  have hadd1797 : base 1797 ∉ ECDSAAdd.wires (TopReuseCarry.addInPlaceTop (GuardCompression.source cellLayout)
-      (BalancedCircuit.rawTarget cellLayout) cellLayout.carry cellLayout.sign) := by
-    intro hm
-    have hsub := TopReuseCarry.addInPlaceTop_wires (GuardCompression.source cellLayout)
-      (BalancedCircuit.rawTarget cellLayout) cellLayout.carry cellLayout.sign hm
-    simp only [List.mem_toFinset, List.mem_cons, List.mem_append, cellLayout_sign, or_assoc] at hsub
-    rcases hsub with e | h | h | h
-    · have := MappedCompressed.base_injective e; omega
-    · simp only [GuardCompression.source, List.mem_append, List.mem_singleton] at h
-      rcases h with h | e
-      · exact cell_not_y 1797 (by omega) h
-      · exact cell_not_y 1797 (by omega) (by rw [e]; simp [BalancedCleanup.Layout.y])
-    · exact cell_not_rawTarget 1797 ⟨by omega, by omega⟩ h
-    · exact cell_not_carry 1797 ⟨by omega, by omega, by omega, by omega⟩ h
-  have hnr_ca (w : Wire) (hw : w ∈ cellLayout.carry) :
-      w ∉ ECDSAAdd.wires (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) := by
-    rw [notRegister_wires]; intro hm; exact cell_rawTarget_disj_carry (List.mem_toFinset.mp hm) hw
-  simp only [TopReuse.rawSub, TopReuseCarry.subInPlaceTop, ECDSAAdd.run_append]
-  refine ⟨?_, fun w hw => ?_⟩
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ hsc1797,
-      ECDSAAdd.run_preserves_outside _ _ _ _ hnr1797,
-      ECDSAAdd.run_preserves_outside _ _ _ _ hadd1797,
-      ECDSAAdd.run_preserves_outside _ _ _ _ hnr1797,
-      ECDSAAdd.run_preserves_outside _ _ _ _ hsc1797, hl]
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ (cell_signComp_y_avoid_carry w hw),
-      ECDSAAdd.run_preserves_outside _ _ _ _ (hnr_ca w hw)]
-    exact addInPlaceTop_carry_clean _ _ _ _ hsl hcl cell_carry_nodup cell_rawTarget_disj_carry _ _ w hw
-
-private theorem cell_mappedAdd_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hca : ∀ w ∈ cellLayout.carry.take 254, st.basis w = false) (q : Wire) (hq : q ∉ cellLayout.low) :
-    (ECDSAAdd.run (mappedAdd (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-      (cellLayout.carry.take 254) cellLayout.one) m st).basis q = st.basis q := by
-  have hw := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-  have hnd : (cellLayout.one :: (cellLayout.low ++ cellLayout.carry.take 254)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro w
-    have h := List.nodup_iff_count.mp cellLayout_nodup w
-    have ht : List.count w (cellLayout.carry.take 254) ≤ List.count w cellLayout.carry := by
-      have := congrArg (List.count w) (List.take_append_drop 254 cellLayout.carry)
-      rw [List.count_append] at this; omega
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.count_cons, List.count_append] at h ⊢
-    omega
-  have hhs : ∀ u ∈ mappedWires (ShortBiasedFold.lowBits cellLayout),
-      u ∉ cellLayout.one :: (cellLayout.low ++ cellLayout.carry.take 254) := by
-    intro u hu hm
-    rw [cell_mappedWires_lowBits u hu] at hm
-    simp only [List.mem_cons, List.mem_append, cellLayout_one] at hm
-    rcases hm with e | h | h
-    · have := MappedCompressed.base_injective e; omega
-    · exact cell_not_low 1797 (by omega) h
-    · exact cell_not_carry 1797 ⟨by omega, by omega, by omega, by omega⟩ (List.mem_of_mem_take h)
-  have hlen : (ShortBiasedFold.lowBits cellLayout).length = cellLayout.low.length := by
-    rw [ShortBiasedFold.lowBits, BiasedCircuit.biasBits, List.length_take, List.length_append,
-      List.length_map, List.length_range, List.length_singleton, hw.1]; omega
-  exact (mappedAdd_correct _ _ _ _ hnd hhs hlen (by omega) st m hca).2.1 q hq
-
-private theorem cell_remainder_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hca : ∀ w ∈ cellLayout.carry, st.basis w = false) :
-    (ECDSAAdd.run (OneReuse.remainder cellLayout) m st).basis (base 1027) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (OneReuse.remainder cellLayout) m st).basis w = false := by
-  have hca_not_low (w : Wire) (hw : w ∈ cellLayout.carry) : w ∉ cellLayout.low := fun hl =>
-    cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, BalancedCleanup.Layout.r, hl]) hw
-  have hca_ne (w : Wire) (hw : w ∈ cellLayout.carry) :
-      w ≠ base 1027 ∧ w ≠ base 1797 ∧ w ≠ base 768 ∧ w ≠ base 2056 ∧ w ≠ base 2311 ∧ w ≠ base 2310 := by
-    change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-      List.mem_range'_1] at hw
-    rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl <;>
-      exact ⟨cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega),
-        cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega)⟩
-  have hnp_ca (w : Wire) (hw : w ∈ cellLayout.carry) : w ∉ ECDSAAdd.wires (OneReuse.newPrepare cellLayout) := by
-    have hne := hca_ne w hw; have hr0 : cellLayout.r0 = base 2056 := rfl
-    intro hm
-    simp only [OneReuse.newPrepare, cellLayout_one, cellLayout_lower, cellLayout_parity, hr0,
-      ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at hm
-    rcases hm with e | e | e | e <;> tauto
-  have hrot_ca (w : Wire) (hw : w ∈ cellLayout.carry) :
-      w ∉ ECDSAAdd.wires (rotateRight (BalancedCircuit.rawTarget cellLayout)) := by
-    rw [(rotate_wires _).1]; split_ifs
-    · simp
-    · intro hm; exact cell_rawTarget_disj_carry (List.mem_toFinset.mp hm) hw
-  have hps_avoid (q : Wire) (hr : q ∉ cellLayout.r) (hl : q ≠ base 1797) :
-      q ∉ ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) := by
-    have hrm : cellLayout.toLayout.rmsb ∈ cellLayout.r := by simp [BalancedCleanup.Layout.r]
-    intro hm; simp only [BalancedCleanup.prepareSign, ECDSAAdd.wires_append, Finset.mem_union] at hm
-    rcases hm with h | h
-    · simp only [cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-        Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at h
-      rcases h with rfl | rfl
-      · exact hr hrm
-      · exact hl rfl
-    · have hs := signComplement_wires_subset _ _ h
-      simp only [List.mem_toFinset, List.mem_cons, cellLayout_lower] at hs
-      rcases hs with rfl | hr'; exact hl rfl; exact hr hr'
-  have hfb_avoid (q : Wire) (hq : q ≠ base 2310) : q ∉ ECDSAAdd.wires (BiasedCircuit.flipBias cellLayout) := by
-    intro hm
-    simp only [BiasedCircuit.flipBias, cell_rtail_getD253, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    exact hq hm
-  have hps_one : base 1027 ∉ ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) :=
-    hps_avoid (base 1027) (cell_not_r 1027 (by omega)) (cell_base_ne 1027 1797 (by omega))
-  have hfb_one : base 1027 ∉ ECDSAAdd.wires (BiasedCircuit.flipBias cellLayout) :=
-    hfb_avoid (base 1027) (cell_base_ne 1027 2310 (by omega))
-  simp only [OneReuse.remainder, OneReuse.foldWindow, ECDSAAdd.run_append]
-  have htail_one : ∀ (t : ECDSAAdd.State) (r : List Bool),
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.rmsb, .CX cellLayout.parity cellLayout.lower,
-        .CX cellLayout.rmsb cellLayout.lower,
-        .measureX cellLayout.one List.nil ([.Z cellLayout.parity, .CZ cellLayout.parity cellLayout.rmsb])] : ECDSAAdd.Program) r t).basis (base 1027) = false := by
-    intro t r
-    cases hr : r.headD false <;>
-      simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit, cellLayout_one, hr]
-  have htail_ca (w : Wire) (hw : w ∈ cellLayout.carry) : ∀ (t : ECDSAAdd.State) (r : List Bool),
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.rmsb, .CX cellLayout.parity cellLayout.lower,
-        .CX cellLayout.rmsb cellLayout.lower,
-        .measureX cellLayout.one List.nil ([.Z cellLayout.parity, .CZ cellLayout.parity cellLayout.rmsb])] : ECDSAAdd.Program) r t).basis w = t.basis w := by
-    have hne := hca_ne w hw; have hrm : cellLayout.rmsb = base 2311 := rfl
-    intro t r
-    cases hr : r.headD false <;>
-      simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit,
-        cellLayout_one, cellLayout_lower, cellLayout_parity, hrm, hne.1, hne.2.1, hne.2.2.2.2.1, hr]
-  have hccx_ca (w : Wire) (hw : w ∈ cellLayout.carry) : ∀ (t : ECDSAAdd.State) (r : List Bool),
-      (ECDSAAdd.run ([.CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r t).basis w = t.basis w := by
-    have hne := hca_ne w hw
-    intro t r; simp [ECDSAAdd.run, ECDSAAdd.writeBit, cellLayout_one, hne.1]
-  have hbefore_ca (r1 r2 r3 : List Bool) (w : Wire) (hw : w ∈ cellLayout.carry) :
-      (ECDSAAdd.run ([.CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r3
-        (ECDSAAdd.run (rotateRight (BalancedCircuit.rawTarget cellLayout)) r2
-          (ECDSAAdd.run (OneReuse.newPrepare cellLayout) r1 st))).basis w = false := by
-    rw [hccx_ca w hw, ECDSAAdd.run_preserves_outside _ _ _ _ (hrot_ca w hw),
-      ECDSAAdd.run_preserves_outside _ _ _ _ (hnp_ca w hw), hca w hw]
-  refine ⟨?_, fun w hw => ?_⟩
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ hfb_one,
-      ECDSAAdd.run_preserves_outside _ _ _ _ hps_one, htail_one]
-  · have hne := hca_ne w hw
-    have hwr : w ∉ cellLayout.r := fun hr => cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, hr]) hw
-    rw [ECDSAAdd.run_preserves_outside _ _ _ _ (hfb_avoid w hne.2.2.2.2.2),
-      ECDSAAdd.run_preserves_outside _ _ _ _ (hps_avoid w hwr hne.2.1),
-      htail_ca w hw,
-      cell_mappedAdd_pres _ _ (fun u hu => hbefore_ca _ _ _ u (List.mem_of_mem_take hu)) w (hca_not_low w hw),
-      hbefore_ca _ _ _ w hw]
-
-private theorem cell_prepSign_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hc : CellClean st.basis) :
-    (ECDSAAdd.run (BalancedCleanup.prepareSign cellLayout.toLayout) m st).basis (base 1027) = false ∧
-    (ECDSAAdd.run (BalancedCleanup.prepareSign cellLayout.toLayout) m st).basis (base 2311) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (BalancedCleanup.prepareSign cellLayout.toLayout) m st).basis w = false := by
-  have hlo : cellLayout.toLayout.lower ∉ cellLayout.toLayout.r := cell_not_r 1797 (by omega)
-  have hrnd : cellLayout.toLayout.r.Nodup := by
-    apply List.nodup_iff_count.mpr; intro w
-    have h := List.nodup_iff_count.mp cellLayout_nodup w
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.count_cons, List.count_append] at h ⊢; omega
-  have hrm : cellLayout.toLayout.rmsb = base 2311 := rfl
-  have hrm_ne : base 2311 ≠ base 1797 := cell_base_ne 2311 1797 (by omega)
-  have hrm_mem : cellLayout.toLayout.rmsb ∈ cellLayout.toLayout.r := by simp [BalancedCleanup.Layout.r]
-  have hsc := signComplement_correct cellLayout.toLayout.lower cellLayout.toLayout.r hrnd hlo
-  have h1 : ECDSAAdd.run ([.CX cellLayout.toLayout.rmsb cellLayout.toLayout.lower] : ECDSAAdd.Program)
-      (m.take (ECDSAAdd.measurementCount [.CX cellLayout.toLayout.rmsb cellLayout.toLayout.lower])) st =
-      ⟨st.phase, ECDSAAdd.writeBit st.basis (base 1797) (st.basis (base 2311))⟩ := by
-    simp [ECDSAAdd.run, hrm, cellLayout_lower, hc.1]
-  simp only [BalancedCleanup.prepareSign, ECDSAAdd.run_append, h1]
-  refine ⟨?_, ?_, fun w hw => ?_⟩
-  · rw [(hsc _ _).2.1 _ (cell_not_r 1027 (by omega))]
-    simp [ECDSAAdd.writeBit, cell_base_ne 1027 1797 (by omega), hc.2.1]
-  · have hbit : ∀ (l : List Wire) (r : List Bool) (s : BasisState) (q : Wire),
-        l.Nodup → base 1797 ∉ l → q ∈ l →
-        (ECDSAAdd.run (signComplement (base 1797) l) r ⟨st.phase, s⟩).basis q = (s q ^^ s (base 1797)) := by
-      intro l; induction l with
-      | nil => intro _ _ _ _ _ h; simp at h
-      | cons a as ih =>
-        intro r s q hnd h1797 hq
-        have ha1797 : base 1797 ≠ a := fun e => h1797 (by simp [e])
-        have h1797s : base 1797 ∉ as := fun hm => h1797 (List.mem_cons_of_mem _ hm)
-        change (ECDSAAdd.run (signComplement (base 1797) as) r ⟨st.phase, ECDSAAdd.writeBit s a (s a ^^ s (base 1797))⟩).basis q = _
-        rcases List.mem_cons.mp hq with rfl | hqs
-        · have hqas : q ∉ ECDSAAdd.wires (signComplement (base 1797) as) := by
-            intro hm; have hs := signComplement_wires_subset _ _ hm
-            simp only [List.mem_toFinset, List.mem_cons] at hs
-            rcases hs with rfl | hm'
-            · exact ha1797 rfl
-            · exact (List.nodup_cons.mp hnd).1 hm'
-          rw [ECDSAAdd.run_preserves_outside _ _ _ _ hqas]
-          simp [ECDSAAdd.writeBit]
-        · have hqa : q ≠ a := fun e => (List.nodup_cons.mp hnd).1 (e ▸ hqs)
-          rw [ih r _ q (List.nodup_cons.mp hnd).2 h1797s hqs]
-          simp [ECDSAAdd.writeBit, hqa, ha1797]
-    rw [cellLayout_lower, hbit cellLayout.toLayout.r _ _ (base 2311) hrnd (by simpa [cellLayout_lower] using hlo) (hrm ▸ hrm_mem)]
-    simp [ECDSAAdd.writeBit, hrm_ne]
-  · have hwr : w ∉ cellLayout.toLayout.r := fun hr => cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, hr]) hw
-    have hw1797 : w ≠ base 1797 := fun e => cell_not_carry 1797 ⟨by omega, by omega, by omega, by omega⟩ (e ▸ hw)
-    rw [(hsc _ _).2.1 w hwr]
-    simp [ECDSAAdd.writeBit, hw1797, hc.2.2 w hw]
-
-private theorem cell_prepSign_rev_lower (st : ECDSAAdd.State) (m : List Bool)
-    (hrm : st.basis (base 2311) = false) :
-    (ECDSAAdd.run (BalancedCleanup.prepareSign cellLayout.toLayout).reverse m st).basis (base 1797) = false := by
-  have hlo : cellLayout.toLayout.lower ∉ cellLayout.toLayout.r := cell_not_r 1797 (by omega)
-  have hrnd : cellLayout.toLayout.r.Nodup := by
-    apply List.nodup_iff_count.mpr; intro w
-    have h := List.nodup_iff_count.mp cellLayout_nodup w
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.count_cons, List.count_append] at h ⊢; omega
-  have hrev : (BalancedCleanup.prepareSign cellLayout.toLayout).reverse =
-      signComplement cellLayout.toLayout.lower cellLayout.toLayout.r.reverse ++
-        [.CX cellLayout.toLayout.rmsb cellLayout.toLayout.lower] := by
-    simp [BalancedCleanup.prepareSign, signComplement, List.map_reverse]
-  have hrm_mem : base 2311 ∈ cellLayout.toLayout.r.reverse := by
-    rw [List.mem_reverse]; exact (by simp [BalancedCleanup.Layout.r] : cellLayout.toLayout.rmsb ∈ cellLayout.toLayout.r)
-  have hbit : ∀ (l : List Wire) (r : List Bool) (s : BasisState) (q : Wire),
-      l.Nodup → base 1797 ∉ l → q ∈ l →
-      (ECDSAAdd.run (signComplement (base 1797) l) r ⟨st.phase, s⟩).basis q = (s q ^^ s (base 1797)) := by
-    intro l; induction l with
-    | nil => intro _ _ _ _ _ h; simp at h
-    | cons a as ih =>
-      intro r s q hnd h1797 hq
-      have ha1797 : base 1797 ≠ a := fun e => h1797 (by simp [e])
-      have h1797s : base 1797 ∉ as := fun hm => h1797 (List.mem_cons_of_mem _ hm)
-      change (ECDSAAdd.run (signComplement (base 1797) as) r ⟨st.phase, ECDSAAdd.writeBit s a (s a ^^ s (base 1797))⟩).basis q = _
-      rcases List.mem_cons.mp hq with rfl | hqs
-      · have hqas : q ∉ ECDSAAdd.wires (signComplement (base 1797) as) := by
-          intro hm; have hs := signComplement_wires_subset _ _ hm
-          simp only [List.mem_toFinset, List.mem_cons] at hs
-          rcases hs with rfl | hm'
-          · exact ha1797 rfl
-          · exact (List.nodup_cons.mp hnd).1 hm'
-        rw [ECDSAAdd.run_preserves_outside _ _ _ _ hqas]; simp [ECDSAAdd.writeBit]
-      · have hqa : q ≠ a := fun e => (List.nodup_cons.mp hnd).1 (e ▸ hqs)
-        rw [ih r _ q (List.nodup_cons.mp hnd).2 h1797s hqs]; simp [ECDSAAdd.writeBit, hqa, ha1797]
-  rw [hrev, ECDSAAdd.run_append]
-  have hrm_eq (r : List Bool) :
-      (ECDSAAdd.run (signComplement cellLayout.toLayout.lower cellLayout.toLayout.r.reverse) r st).basis (base 2311) =
-      st.basis (base 1797) := by
-    have := hbit cellLayout.toLayout.r.reverse r st.basis (base 2311) (List.nodup_reverse.mpr hrnd)
-      (by simpa using hlo) hrm_mem
-    simpa [hrm] using this
-  have hlo_eq (r : List Bool) :
-      (ECDSAAdd.run (signComplement cellLayout.toLayout.lower cellLayout.toLayout.r.reverse) r st).basis (base 1797) =
-      st.basis (base 1797) :=
-    (signComplement_correct _ _ (List.nodup_reverse.mpr hrnd) (by simpa using hlo) st r).2.1 _ (by simpa using hlo)
-  have hrm_def : cellLayout.toLayout.rmsb = base 2311 := rfl
-  have hlo_def : cellLayout.toLayout.lower = base 1797 := cellLayout_lower
-  simp only [ECDSAAdd.run, ECDSAAdd.writeBit, hrm_def]
-  rw [hlo_def, Function.update_self]
-  change ((ECDSAAdd.run (signComplement cellLayout.toLayout.lower cellLayout.toLayout.r.reverse) _ st).basis (base 1797) ^^
-    (ECDSAAdd.run (signComplement cellLayout.toLayout.lower cellLayout.toLayout.r.reverse) _ st).basis (base 2311)) = false
-  rw [hlo_eq, hrm_eq, Bool.xor_self]
-
-private theorem cell_norm_pres (st : ECDSAAdd.State) (m : List Bool)
-    (ho : st.basis (base 1027) = false) (hrm : st.basis (base 2311) = false)
-    (hca : ∀ w ∈ cellLayout.carry, st.basis w = false) :
-    (ECDSAAdd.run (BalancedCleanup.normalize cellLayout.toLayout) m st).basis (base 1027) = false ∧
-    (ECDSAAdd.run (BalancedCleanup.normalize cellLayout.toLayout) m st).basis (base 2311) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (BalancedCleanup.normalize cellLayout.toLayout) m st).basis w = false := by
-  have hw := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-  have hnd : (cellLayout.one :: cellLayout.lower :: (cellLayout.low ++ cellLayout.carry.take 254)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro w
-    have h := List.nodup_iff_count.mp cellLayout_nodup w
-    have ht : List.count w (cellLayout.carry.take 254) ≤ List.count w cellLayout.carry := by
-      have := congrArg (List.count w) (List.take_append_drop 254 cellLayout.carry)
-      rw [List.count_append] at this; omega
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.count_cons, List.count_append] at h ⊢; omega
-  have hcor := literalConstAdd_correct cellLayout.low (cellLayout.carry.take 254) cellLayout.lower cellLayout.one
-    BalancedCleanup.negativeLiteral hnd (by omega) st m ho (fun w hw' => hca w (List.mem_of_mem_take hw'))
-  refine ⟨(hcor.2.1 _ (cell_not_low 1027 (by omega))).trans ho,
-    (hcor.2.1 _ (cell_not_low 2311 (by omega))).trans hrm, fun w hw' => ?_⟩
-  have hwl : w ∉ cellLayout.low := fun hl =>
-    cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, BalancedCleanup.Layout.r, hl]) hw'
-  exact (hcor.2.1 w hwl).trans (hca w hw')
-
-private theorem cell_prepCmp_pres_one_carry (st : ECDSAAdd.State) (m : List Bool)
-    (ho : st.basis (base 1027) = false) (hca : ∀ w ∈ cellLayout.carry, st.basis w = false) :
-    (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m st).basis (base 1027) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m st).basis w = false := by
-  have h1027 : base 1027 ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) :=
-    EndKnown.prepareCompare_away _ cellLayout_widths (base 1027) (cell_not_r 1027 (by omega))
-      (cell_not_y 1027 (by omega)) (cell_base_ne 1027 2409 (by omega)) (cell_base_ne 1027 1797 (by omega))
-  refine ⟨(ECDSAAdd.run_preserves_outside _ m st _ h1027).trans ho, fun w hw => ?_⟩
-  have hwc : w ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) := by
-    change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-      List.mem_range'_1] at hw
-    rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl <;>
-      exact EndKnown.prepareCompare_away _ cellLayout_widths (base _) (cell_not_r _ (by omega))
-        (cell_not_y _ (by omega)) (cell_base_ne _ 2409 (by omega)) (cell_base_ne _ 1797 (by omega))
-  exact (ECDSAAdd.run_preserves_outside _ m st w hwc).trans (hca w hw)
-
-private theorem cell_cmpConjugate_pres_nonParity (st : ECDSAAdd.State) (m1 m2 m3 : List Bool)
-    (ho : st.basis (base 1027) = false) (hca : ∀ w ∈ cellLayout.carry, st.basis w = false)
-    (q : Wire) (hq : q ≠ cellLayout.parity) :
-    (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse m3
-      (ECDSAAdd.run (compareLt none cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) m2
-        (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m1 st))).basis q = st.basis q := by
-  have hpc_par : cellLayout.parity ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) :=
-    EndKnown.prepareCompare_away _ cellLayout_widths (base 768) (cell_not_r 768 (by omega))
-      (cell_not_y 768 (by omega)) (cell_base_ne 768 2409 (by omega)) (cell_base_ne 768 1797 (by omega))
-  have hpc_rev_par : cellLayout.parity ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse := by
-    rwa [ECDSAAdd.wires_reverse]
-  have hpc_prop : ∀ i ∈ BalancedCleanup.prepareCompare cellLayout.toLayout, ProperGate i := by
-    have hm : ECDSAAdd.measurementCount (BalancedCleanup.prepareCompare cellLayout.toLayout) = 0 :=
-      (FirstZero5.prepareCompare_counts cellLayout.toLayout).2
-    have hph := cell_fwd_parts_phys.2.2.2.1
-    have hmeas0 : ∀ (P : ECDSAAdd.Program), ECDSAAdd.measurementCount P = 0 → ∀ i ∈ P, ∀ a c0 c1, i ≠ .measureX a c0 c1 := by
-      intro P; induction P with
-      | nil => intro _ _ hi; simp at hi
-      | cons j Ps ih =>
-        intro h0 i hi a c0 c1 heq
-        rcases List.mem_cons.mp hi with rfl | hm'
-        · subst heq; simp [ECDSAAdd.measurementCount] at h0
-        · cases j with
-          | measureX _ _ _ => simp [ECDSAAdd.measurementCount] at h0
-          | X _ | CX _ _ | CCX _ _ _ => exact ih h0 i hm' a c0 c1 heq
-    intro i hi
-    have hp := hph i hi
-    cases i with
-    | X _ => trivial
-    | CX _ _ => exact hp
-    | CCX _ _ _ => exact hp
-    | measureX a c0 c1 => exact absurd rfl (hmeas0 _ hm _ hi a c0 c1)
-  have hpc_inv : ∀ u : ECDSAAdd.State,
-      ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse m3
-        (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m1 u) = u := fun u =>
-    run_reverse_proper _ hpc_prop u m1 m3
-  have h1 := cell_prepCmp_pres_one_carry st m1 ho hca
-  have hw := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-  have hcmp_nd : (cellLayout.parity :: cellLayout.one :: (cellLayout.y ++ cellLayout.r ++ cellLayout.carry)).Nodup :=
-    cell_cmp_nd
-  have hcmp := compareLt_correct none cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity
-    hcmp_nd (by simp) (by rw [hw.2.1, hw.2.2.1]) (by rw [cellLayout_widths.2.2, hw.2.1])
-    (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m1 st) m2 h1.1 h1.2
-  set s1 := ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m1 st
-  set s2 := ECDSAAdd.run (compareLt none cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) m2 s1
-  have hag : ∀ w ∈ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse, s2.basis w = s1.basis w := by
-    intro w hw'
-    have hwp : w ≠ cellLayout.parity := fun e => hpc_rev_par (e ▸ hw')
-    exact hcmp.2.1 w hwp
-  have hpool := ECDSAAdd.Arithmetic.pool_run_agrees (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse
-    (ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse) (Finset.Subset.refl _) m3 s2 s1 hcmp.1 hag
-  by_cases hqm : q ∈ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse
-  · rw [hpool.2 q hqm, hpc_inv st]
-  · rw [ECDSAAdd.run_preserves_outside _ m3 s2 q hqm, hcmp.2.1 q hq]
-    have hqm' : q ∉ ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) := by
-      rwa [ECDSAAdd.wires_reverse] at hqm
-    exact ECDSAAdd.run_preserves_outside _ m1 st q hqm'
-
-private theorem cell_restoreRaw_pres (st : ECDSAAdd.State) (m : List Bool)
-    (hlo : st.basis (base 1797) = false) (hca : ∀ w ∈ cellLayout.carry, st.basis w = false) :
-    (ECDSAAdd.run (OneReuse.restoreRaw cellLayout) m st).basis (base 1797) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (OneReuse.restoreRaw cellLayout) m st).basis w = false := by
-  have hrm : cellLayout.rmsb = base 2311 := rfl
-  have hr0 : cellLayout.r0 = base 2056 := rfl
-  have hca_not_low (w : Wire) (hw : w ∈ cellLayout.carry) : w ∉ cellLayout.low := fun hl =>
-    cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, BalancedCleanup.Layout.r, hl]) hw
-  have hca_ne (w : Wire) (hw : w ∈ cellLayout.carry) :
-      w ≠ base 1027 ∧ w ≠ base 1797 ∧ w ≠ base 768 ∧ w ≠ base 2056 ∧ w ≠ base 2311 := by
-    change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-      List.mem_range'_1] at hw
-    rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl <;>
-      exact ⟨cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega),
-        cell_base_ne _ _ (by omega), cell_base_ne _ _ (by omega)⟩
-  have hrot_avoid (q : Wire) (hq : q ∉ BalancedCircuit.rawTarget cellLayout) :
-      q ∉ ECDSAAdd.wires (rotateLeft (BalancedCircuit.rawTarget cellLayout)) := by
-    rw [(rotate_wires _).2]; split_ifs
-    · simp
-    · simpa using hq
-  have hcx_avoid (q : Wire) (hp : q ≠ base 768) (hr : q ≠ base 2056) :
-      q ∉ ECDSAAdd.wires ([.CX cellLayout.parity cellLayout.r0] : ECDSAAdd.Program) := by
-    intro hm
-    simp only [cellLayout_parity, hr0, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    rcases hm with rfl | rfl; exact hp rfl; exact hr rfl
-  have hms_pres (t : ECDSAAdd.State) (r : List Bool) (ht : ∀ w ∈ cellLayout.carry.take 254, t.basis w = false)
-      (q : Wire) (hq : q ∉ cellLayout.low) :
-      (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) r t).basis q = t.basis q := by
-    have hnr : q ∉ ECDSAAdd.wires (Arithmetic.notRegister cellLayout.low) := by rw [notRegister_wires]; simpa using hq
-    have hnr_ca (r' : List Bool) (w : Wire) (hw : w ∈ cellLayout.carry.take 254) :
-        (ECDSAAdd.run (Arithmetic.notRegister cellLayout.low) r' t).basis w = false := by
-      have hwl : w ∉ cellLayout.low := hca_not_low w (List.mem_of_mem_take hw)
-      have hnw : w ∉ ECDSAAdd.wires (Arithmetic.notRegister cellLayout.low) := by rw [notRegister_wires]; simpa using hwl
-      exact (ECDSAAdd.run_preserves_outside _ _ t w hnw).trans (ht w hw)
-    simp only [mappedSub, ECDSAAdd.run_append]
-    rw [ECDSAAdd.run_preserves_outside _ _ _ q hnr,
-      cell_mappedAdd_pres _ _ (hnr_ca _) q hq,
-      ECDSAAdd.run_preserves_outside _ _ _ q hnr]
-  simp only [OneReuse.restoreRaw, OneReuse.unfoldWindow, ECDSAAdd.run_append]
-  have hsA_par (r1 : List Bool) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st).basis (base 768) =
-      st.basis (base 768) := by
-    simp [ECDSAAdd.run, ECDSAAdd.writeBit, cellLayout_parity, cellLayout_lower, cellLayout_one, hrm,
-      cell_base_ne 768 1797 (by omega), cell_base_ne 768 1027 (by omega)]
-  have hsA_rm (r1 : List Bool) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st).basis (base 2311) =
-      st.basis (base 2311) := by
-    simp [ECDSAAdd.run, ECDSAAdd.writeBit, cellLayout_parity, cellLayout_lower, cellLayout_one, hrm,
-      cell_base_ne 2311 1797 (by omega), cell_base_ne 2311 1027 (by omega)]
-  have hsA_lo (r1 : List Bool) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st).basis (base 1797) =
-      (st.basis (base 768) ^^ st.basis (base 2311)) := by
-    simp [ECDSAAdd.run, ECDSAAdd.writeBit, cellLayout_parity, cellLayout_lower, cellLayout_one, hrm, hlo,
-      cell_base_ne 1797 1027 (by omega), cell_base_ne 2311 1797 (by omega)]
-  have hsA_ca (r1 : List Bool) (w : Wire) (hw : w ∈ cellLayout.carry) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st).basis w = false := by
-    have hne := hca_ne w hw
-    simp [ECDSAAdd.run, ECDSAAdd.writeBit, cellLayout_lower, cellLayout_one, hne.1, hne.2.1, hca w hw]
-  have hsB_par (r1 r2 : List Bool) :
-      (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) r2
-        (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-          .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st)).basis (base 768) =
-      st.basis (base 768) :=
-    (hms_pres _ r2 (fun u hu => hsA_ca r1 u (List.mem_of_mem_take hu)) _ (cell_not_low 768 (by omega))).trans (hsA_par r1)
-  have hsB_rm (r1 r2 : List Bool) :
-      (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) r2
-        (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-          .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st)).basis (base 2311) =
-      st.basis (base 2311) :=
-    (hms_pres _ r2 (fun u hu => hsA_ca r1 u (List.mem_of_mem_take hu)) _ (cell_not_low 2311 (by omega))).trans (hsA_rm r1)
-  have hsB_lo (r1 r2 : List Bool) :
-      (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) r2
-        (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-          .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st)).basis (base 1797) =
-      (st.basis (base 768) ^^ st.basis (base 2311)) :=
-    (hms_pres _ r2 (fun u hu => hsA_ca r1 u (List.mem_of_mem_take hu)) _ (cell_not_low 1797 (by omega))).trans (hsA_lo r1)
-  have hsB_ca (r1 r2 : List Bool) (w : Wire) (hw : w ∈ cellLayout.carry) :
-      (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-        (cellLayout.carry.take 254) cellLayout.one) r2
-        (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-          .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st)).basis w = false :=
-    (hms_pres _ r2 (fun u hu => hsA_ca r1 u (List.mem_of_mem_take hu)) w (hca_not_low w hw)).trans (hsA_ca r1 w hw)
-  have htail_lo (r1 r2 r3 : List Bool) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.rmsb, .CX cellLayout.rmsb cellLayout.lower,
-        .measureX cellLayout.one List.nil ([.CZ cellLayout.parity cellLayout.rmsb])] : ECDSAAdd.Program) r3
-        (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-          (cellLayout.carry.take 254) cellLayout.one) r2
-          (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-            .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st))).basis (base 1797) = false := by
-    have hpar := hsB_par r1 r2; have hrm' := hsB_rm r1 r2; have hlo' := hsB_lo r1 r2
-    generalize ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-      (cellLayout.carry.take 254) cellLayout.one) r2
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st) = sB at hpar hrm' hlo' ⊢
-    cases hr : r3.headD false <;>
-      simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit,
-        cellLayout_parity, cellLayout_lower, cellLayout_one, hrm,
-        cell_base_ne 1797 1027 (by omega), cell_base_ne 1797 2311 (by omega),
-        hpar, hrm', hlo', hr]
-  have htail_ca (r1 r2 r3 : List Bool) (w : Wire) (hw : w ∈ cellLayout.carry) :
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.rmsb, .CX cellLayout.rmsb cellLayout.lower,
-        .measureX cellLayout.one List.nil ([.CZ cellLayout.parity cellLayout.rmsb])] : ECDSAAdd.Program) r3
-        (ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-          (cellLayout.carry.take 254) cellLayout.one) r2
-          (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-            .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st))).basis w = false := by
-    have hne := hca_ne w hw; have hca' := hsB_ca r1 r2 w hw
-    generalize ECDSAAdd.run (mappedSub (ShortBiasedFold.lowBits cellLayout) cellLayout.low
-      (cellLayout.carry.take 254) cellLayout.one) r2
-      (ECDSAAdd.run ([.CX cellLayout.parity cellLayout.lower, .CX cellLayout.rmsb cellLayout.lower,
-        .CCX cellLayout.parity cellLayout.lower cellLayout.one] : ECDSAAdd.Program) r1 st) = sB at hca' ⊢
-    cases hr : r3.headD false <;>
-      simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit,
-        cellLayout_parity, cellLayout_lower, cellLayout_one, hrm,
-        hne.1, hne.2.1, hne.2.2.2.2, hca', hr]
-  refine ⟨?_, fun w hw => ?_⟩
-  · rw [ECDSAAdd.run_preserves_outside _ _ _ _ (hcx_avoid _ (cell_base_ne 1797 768 (by omega)) (cell_base_ne 1797 2056 (by omega))),
-      ECDSAAdd.run_preserves_outside _ _ _ _ (hrot_avoid _ (cell_not_rawTarget 1797 ⟨by omega, by omega⟩))]
-    exact htail_lo _ _ _
-  · have hne := hca_ne w hw
-    rw [ECDSAAdd.run_preserves_outside _ _ _ _ (hcx_avoid w hne.2.2.1 hne.2.2.2.1),
-      ECDSAAdd.run_preserves_outside _ _ _ _ (hrot_avoid w (fun hm => cell_rawTarget_disj_carry hm hw))]
-    exact htail_ca _ _ _ w hw
-
-/-! ##### Full 7-property verification of `compiledRawAdd` and `compiledRawSub` -/
-
-theorem compiledRawAdd_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledRawAdd (n := n) start).prog = 0 := by
-  rw [compiledRawAdd]
-  exact CatFn.swapSurround_removed18 _ _ _
-    (CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (compileAddInPlace_removed18 _ _ _ _ _))
-      (CatFn.noT_removed18 _)) start
-
-theorem compiledRawSub_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledRawSub (n := n) start).prog = 0 := by
-  rw [compiledRawSub]
-  exact CatFn.swapSurround_removed18 _ _ _
-    (CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (compileAddInPlaceTop_removed18 _ _ _ _ _))
-      (CatFn.noT_removed18 _)) start
-
-theorem compiledRawAdd_shiftFin {n : Nat} :
-    ShiftFin (compiledRawAdd (n := n)) (ECDSAAdd.measurementCount (GuardCompression.rawAdd cellLayout)) := by
-  rw [compiledRawAdd]
-  refine (CatFn.swapSurround_shiftFin _ _ _
-    (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
-      (ShiftFin.of_exact (compileAddInPlace_finish _ _ _ _ _) le_rfl)) (CatFn.noT_shiftFin _))).mono ?_
-  simp only [GuardCompression.rawAdd, ECDSAAdd.measurementCount_append, cell_signComp_y_meas]
-  omega
-
-theorem compiledRawSub_shiftFin {n : Nat} :
-    ShiftFin (compiledRawSub (n := n)) (ECDSAAdd.measurementCount (TopReuse.rawSub cellLayout)) := by
-  have hnr : ECDSAAdd.measurementCount (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) = 0 :=
-    (notRegister_counts _).2
-  rw [compiledRawSub]
-  refine (CatFn.swapSurround_shiftFin _ _ _
-    (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
-      (ShiftFin.of_exact (compileAddInPlaceTop_finish _ _ _ _ _) le_rfl)) (CatFn.noT_shiftFin _))).mono ?_
-  simp only [TopReuse.rawSub, TopReuseCarry.subInPlaceTop, ECDSAAdd.measurementCount_append, cell_signComp_y_meas, hnr]
-  omega
-
-theorem compiledRawAdd_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledRawAdd (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (GuardCompression.rawAdd cellLayout) := by
-  rw [compiledRawAdd]
-  refine (CatFn.swapSurround_tCount_le _ _ _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlace_indep _ _ _ _ _)) (CatFn.noT_indep _))
-    (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-      (CatFn.seq_tCount_le _ _ (compileAddInPlace_indep _ _ _ _ _)
-        (CatFn.noT_tCount _ cell_signComp_y_toff)
-        (fun s' r' h' => le_of_eq (compileAddInPlace_tCount _ _ _ _ _ s' r' h')))
-      (CatFn.noT_tCount _ cell_signComp_y_toff)) start read h).trans ?_
-  simp only [GuardCompression.rawAdd, ECDSAAdd.toffoliCount_append, cell_signComp_y_toff]
-  omega
-
-theorem compiledRawSub_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledRawSub (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (TopReuse.rawSub cellLayout) := by
-  have hnr0 : ECDSAAdd.toffoliCount (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) = 0 :=
-    (notRegister_counts _).1
-  have hpre0 : ECDSAAdd.toffoliCount (signComplement cellLayout.sign cellLayout.y ++
-      Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) = 0 := by
-    rw [ECDSAAdd.toffoliCount_append, cell_signComp_y_toff, hnr0]
-  have hpost0 : ECDSAAdd.toffoliCount (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++
-      signComplement cellLayout.sign cellLayout.y) = 0 := by
-    rw [ECDSAAdd.toffoliCount_append, cell_signComp_y_toff, hnr0]
-  rw [compiledRawSub]
-  refine (CatFn.swapSurround_tCount_le _ _ _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlaceTop_indep _ _ _ _ _)) (CatFn.noT_indep _))
-    (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-      (CatFn.seq_tCount_le _ _ (compileAddInPlaceTop_indep _ _ _ _ _)
-        (CatFn.noT_tCount _ hpre0)
-        (fun s' r' h' => le_of_eq (compileAddInPlaceTop_tCount _ _ _ _ _ s' r' h')))
-      (CatFn.noT_tCount _ hpost0)) start read h).trans ?_
-  simp only [TopReuse.rawSub, TopReuseCarry.subInPlaceTop, ECDSAAdd.toffoliCount_append, cell_signComp_y_toff, hnr0]
-  omega
-
-theorem compiledRawAdd_slots {n : Nat} (start : Nat) :
-    (compiledRawAdd (n := n) start).prog.gateSlots ≤ 18000 := by
-  have hrt : (BalancedCircuit.rawTarget cellLayout).length = 257 :=
-    (BalancedCircuit.widths cellLayout cellLayout_widths).2.1
-  have hsc_s : ECDSAAdd.Challenge.gateSlots (signComplement cellLayout.sign cellLayout.y) = 256 := by
-    have hlen : cellLayout.y.length = 256 := (BalancedCleanup.widths cellLayout.toLayout cellLayout_widths).2.2.1
-    rw [ECDSAAdd.Baselines.signComplement_gateSlots, hlen]
-  rw [compiledRawAdd]
-  refine (CatFn.swapSurround_slots _ _ _
-    (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) (compileAddInPlace_slots _ _ _ _ _))
-      (CatFn.noT_slots _)) start).trans ?_
-  rw [hrt, hsc_s]; omega
-
-theorem compiledRawSub_slots {n : Nat} (start : Nat) :
-    (compiledRawSub (n := n) start).prog.gateSlots ≤ 20000 := by
-  have hrt : (BalancedCircuit.rawTarget cellLayout).length = 257 :=
-    (BalancedCircuit.widths cellLayout cellLayout_widths).2.1
-  have hsc_s : ECDSAAdd.Challenge.gateSlots (signComplement cellLayout.sign cellLayout.y) = 256 := by
-    have hlen : cellLayout.y.length = 256 := (BalancedCleanup.widths cellLayout.toLayout cellLayout_widths).2.2.1
-    rw [ECDSAAdd.Baselines.signComplement_gateSlots, hlen]
-  have hnr_s : ECDSAAdd.Challenge.gateSlots (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) = 257 := by
-    have go (l : List Wire) : ECDSAAdd.Challenge.gateSlots (Arithmetic.notRegister l) = l.length := by
-      induction l with
-      | nil => rfl
-      | cons w ws ih =>
-        change ECDSAAdd.Challenge.instructionSlots (.X w) + ECDSAAdd.Challenge.gateSlots (Arithmetic.notRegister ws) = ws.length + 1
-        rw [ih]; change 1 + ws.length = ws.length + 1; omega
-    rw [go, hrt]
-  rw [compiledRawSub]
-  refine (CatFn.swapSurround_slots _ _ _
-    (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) (compileAddInPlaceTop_slots _ _ _ _ _))
-      (CatFn.noT_slots _)) start).trans ?_
-  simp only [ECDSAAdd.Challenge.gateSlots_append, hsc_s, hnr_s, hrt]; omega
-
-theorem compiledRawAdd_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledRawAdd (n := n) start).prog ⊆ cellWires := by
-  rw [compiledRawAdd]
-  exact CatFn.swapSurround_wires _ _ _ cell_1026_mem cell_lower_mem
-    (CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ cell_signComp_y_wires)
-      (fun s => compileAddInPlace_wires _ _ _ _ _ s cellWires cell_lower_mem cell_sign_mem cell_source_sub cell_rawTarget_sub cell_carry_sub))
-      (CatFn.noT_wires _ cell_signComp_y_wires)) start
-
-theorem compiledRawSub_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledRawSub (n := n) start).prog ⊆ cellWires := by
-  have hpre : ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y ++
-      Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) ⊆ cellWires.toFinset := by
-    rw [ECDSAAdd.wires_append]; exact Finset.union_subset cell_signComp_y_wires cell_notRaw_wires
-  have hpost : ECDSAAdd.wires (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++
-      signComplement cellLayout.sign cellLayout.y) ⊆ cellWires.toFinset := by
-    rw [ECDSAAdd.wires_append]; exact Finset.union_subset cell_notRaw_wires cell_signComp_y_wires
-  rw [compiledRawSub]
-  exact CatFn.swapSurround_wires _ _ _ cell_1026_mem cell_lower_mem
-    (CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hpre)
-      (fun s => compileAddInPlaceTop_wires _ _ _ _ _ s cellWires cell_lower_mem cell_sign_mem cell_source_sub cell_rawTarget_sub cell_carry_sub))
-      (CatFn.noT_wires _ hpost)) start
-
-theorem compiledRawAdd_wellFormed {n : Nat} (start : Nat) :
-    (compiledRawAdd (n := n) start).prog.WellFormed := by
-  rw [compiledRawAdd]
-  exact CatFn.swapSurround_wellFormed _ _ _ (cell_base_ne 1026 1797 (by omega))
-    (CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ cell_signComp_y_phys)
-      (fun s => compileAddInPlace_wellFormed _ _ _ _ _ s cell_rawAdd_nd cell_rawAdd_disj))
-      (CatFn.noT_wellFormed _ cell_signComp_y_phys)) start
-
-theorem compiledRawSub_wellFormed {n : Nat} (start : Nat) :
-    (compiledRawSub (n := n) start).prog.WellFormed := by
-  have hpre : ECDSAAdd.Arithmetic.GatePhysical (signComplement cellLayout.sign cellLayout.y ++
-      Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) :=
-    (gatePhysical_append _ _).mpr ⟨cell_signComp_y_phys, notRegister_physical _⟩
-  have hpost : ECDSAAdd.Arithmetic.GatePhysical (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++
-      signComplement cellLayout.sign cellLayout.y) :=
-    (gatePhysical_append _ _).mpr ⟨notRegister_physical _, cell_signComp_y_phys⟩
-  rw [compiledRawSub]
-  exact CatFn.swapSurround_wellFormed _ _ _ (cell_base_ne 1026 1797 (by omega))
-    (CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hpre)
-      (fun s => compileAddInPlaceTop_wellFormed _ _ _ _ _ s cell_rawAdd_nd cell_rawAdd_disj))
-      (CatFn.noT_wellFormed _ hpost)) start
-
-theorem compiledRawAdd_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledRawAdd (n := n) start).prog.instantiate read h)
-      (GuardCompression.rawAdd cellLayout)
-      (fun s => s (base 1797) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := by
-  rw [compiledRawAdd]
-  apply CatFn.swapSurround_catLitSim (cell_base_ne 1026 1797 (by omega)) _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlace_indep _ _ _ _ _)) (CatFn.noT_indep _))
-    (GuardCompression.rawAdd cellLayout) _
-  · intro s' r' h'
-    have hsc_av := cell_signComp_y_avoid 1797 (by omega)
-    have h1 : ∀ (s'' : Nat) (r'' : ConstantBit n → Bool) (h'' : Fin s'' → Bool),
-        CatLitSim (base 1797) ((CatFn.noT (signComplement cellLayout.sign cellLayout.y) s'').prog.instantiate r'' h'')
-          (signComplement cellLayout.sign cellLayout.y)
-          (fun s => s (base 1797) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := fun s'' r'' h'' =>
-      catLitSim_weaken (CatFn.noT_catLitSim (base 1797) (signComplement cellLayout.sign cellLayout.y) hsc_av s'' r'' h'')
-        (fun _ _ => trivial)
-    have h12 := CatFn.seq_catLitSim _ _ (compileAddInPlace_indep _ _ _ _ _) _ _ _ _ h1
-      (fun s'' r'' h'' => compileAddInPlace_catLitSim (base 1797) _ _ _ _ s'' cell_rawAdd_nd cell_rawAdd_disj r'' h'')
-      (fun st m ⟨hl, hca⟩ _ => ⟨(ECDSAAdd.run_preserves_outside _ m st _ hsc_av).trans hl,
-        fun w hw => (ECDSAAdd.run_preserves_outside _ m st w (cell_signComp_y_avoid_carry w hw)).trans (hca w hw)⟩)
-    exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ _ _ (fun _ => True) h12
-      (CatFn.noT_catLitSim (base 1797) _ hsc_av) (fun _ _ _ _ => trivial) s' r' h'
-  · intro s ⟨hl, hca⟩; exact ⟨hca _ base_1026_mem_carry, hl⟩
-  · intro st m ⟨hl, hca⟩ _
-    have hp := cell_rawAdd_pres st m hl hca
-    exact ⟨hp.2 _ base_1026_mem_carry, hp.1⟩
-
-theorem compiledRawSub_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledRawSub (n := n) start).prog.instantiate read h)
-      (TopReuse.rawSub cellLayout)
-      (fun s => s (base 1797) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := by
-  have hpeq :
-      ((signComplement cellLayout.sign cellLayout.y ++ Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) ++
-        TopReuseCarry.addInPlaceTop (GuardCompression.source cellLayout) (BalancedCircuit.rawTarget cellLayout) cellLayout.carry cellLayout.sign) ++
-        (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++ signComplement cellLayout.sign cellLayout.y) =
-      TopReuse.rawSub cellLayout := by
-    simp only [TopReuse.rawSub, TopReuseCarry.subInPlaceTop, List.append_assoc]
-  rw [compiledRawSub, ← hpeq]
-  apply CatFn.swapSurround_catLitSim (cell_base_ne 1026 1797 (by omega)) _
-    (CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) (compileAddInPlaceTop_indep _ _ _ _ _)) (CatFn.noT_indep _))
-    _ _
-  · intro s' r' h'
-    have hsc_av := cell_signComp_y_avoid 1797 (by omega)
-    have hnr_av := cell_notRaw_avoid 1797 ⟨by omega, by omega⟩
-    have hpre_av : base 1797 ∉ ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y ++
-        Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) := by
-      rw [ECDSAAdd.wires_append, Finset.mem_union]; tauto
-    have hpost_av : base 1797 ∉ ECDSAAdd.wires (Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++
-        signComplement cellLayout.sign cellLayout.y) := by
-      rw [ECDSAAdd.wires_append, Finset.mem_union]; tauto
-    have hpre_ca (w : Wire) (hw : w ∈ cellLayout.carry) :
-        w ∉ ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y ++
-          Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) := by
-      rw [ECDSAAdd.wires_append, Finset.mem_union, notRegister_wires]
-      exact fun h => h.elim (cell_signComp_y_avoid_carry w hw) (fun hm => cell_rawTarget_disj_carry (List.mem_toFinset.mp hm) hw)
-    have h1 : ∀ (s'' : Nat) (r'' : ConstantBit n → Bool) (h'' : Fin s'' → Bool),
-        CatLitSim (base 1797) ((CatFn.noT (signComplement cellLayout.sign cellLayout.y ++
-            Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) s'').prog.instantiate r'' h'')
-          (signComplement cellLayout.sign cellLayout.y ++ Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout))
-          (fun s => s (base 1797) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := fun s'' r'' h'' =>
-      catLitSim_weaken (CatFn.noT_catLitSim (base 1797) _ hpre_av s'' r'' h'') (fun _ _ => trivial)
-    have h12 := CatFn.seq_catLitSim _ _ (compileAddInPlaceTop_indep _ _ _ _ _) _ _ _ _ h1
-      (fun s'' r'' h'' => compileAddInPlaceTop_catLitSim (base 1797) _ _ _ _ s'' cell_rawAdd_nd cell_rawAdd_disj r'' h'')
-      (fun st m ⟨hl, hca⟩ _ => ⟨(ECDSAAdd.run_preserves_outside _ m st _ hpre_av).trans hl,
-        fun w hw => (ECDSAAdd.run_preserves_outside _ m st w (hpre_ca w hw)).trans (hca w hw)⟩)
-    exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ _ _ (fun _ => True) h12
-      (CatFn.noT_catLitSim (base 1797) _ hpost_av) (fun _ _ _ _ => trivial) s' r' h'
-  · intro s ⟨hl, hca⟩; exact ⟨hca _ base_1026_mem_carry, hl⟩
-  · intro st m ⟨hl, _⟩ _
-    rw [hpeq]
-    have hp := cell_rawSub_pres st m hl
-    exact ⟨hp.2 _ base_1026_mem_carry, hp.1⟩
-
-/-! ##### Full 7-property verification of the 4 Cell Kernels -/
-
-private theorem cell_y_cons : cellLayout.y = base 770 :: (wireBlock base 771 254 ++ [base 1025]) := by
-  change wireBlock base 770 255 ++ [base 1025] = _
-  rw [wireBlock, wireBlock, List.range'_succ, List.map_cons, List.cons_append]
-
-private theorem cell_r_cons : cellLayout.r = base 2056 :: (wireBlock base 2057 254 ++ [base 2311]) := rfl
-
-private theorem cell_carry_cons : cellLayout.carry = base 512 :: (wireBlock base 513 252 ++ [base 1540, base 1541, base 1026]) := by
-  change wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] = _
-  rw [wireBlock, wireBlock, List.range'_succ, List.map_cons, List.cons_append]
-
-theorem compiledForwardPrefix_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledForwardPrefix (n := n) start).prog = 0 := by
-  rw [compiledForwardPrefix]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) compiledRawAdd_removed18)
-    (CatFn.compileProg_removed18 _ _ _) start
-
-theorem compiledCleanup_removed18 {n : Nat} (isE : Bool) (start : Nat) :
-    removed 26 (compiledCleanup (n := n) isE start).prog = 0 := by
-  rw [compiledCleanup]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (compileCompareLt_removed18 _ _ _ _ _ _ _))
-    (CatFn.compileProg_removed18 _ _ _) start
-
-theorem compiledForward_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledForward (n := n) start).prog = 0 := by
-  rw [compiledForward]
-  exact CatFn.seq_removed18 _ _ compiledForwardPrefix_removed18 (compiledCleanup_removed18 false) start
-
-theorem compiledForwardE_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledForwardE (n := n) start).prog = 0 := by
-  rw [compiledForwardE]
-  exact CatFn.seq_removed18 _ _ compiledForwardPrefix_removed18 (compiledCleanup_removed18 true) start
-
-theorem compiledZForward_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledZForward (n := n) start).prog = 0 := by
-  rw [compiledZForward]
-  exact CatFn.seq_removed18 _ _ compiledForwardPrefix_removed18 (CatFn.compileProg_removed18 _ _ _) start
-
-theorem compiledInverse_removed18 {n : Nat} (start : Nat) :
-    removed 26 (compiledInverse (n := n) start).prog = 0 := by
-  rw [compiledInverse]
-  exact CatFn.seq_removed18 _ _
-    (CatFn.seq_removed18 _ _
-      (CatFn.seq_removed18 _ _
-        (CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _) (compileCompareLt_removed18 _ _ _ _ _ _ _))
-        (CatFn.compileProg_removed18 _ _ _))
-      compiledRawSub_removed18)
-    (CatFn.noT_removed18 _) start
-
-private theorem cell_cmp_finish {n : Nat} (top : Bool) (start : Nat) :
-    (compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity start).finish =
-      start + ECDSAAdd.measurementCount (cmpLtProg top cellLayout.y cellLayout.r cellLayout.carry
-        cellLayout.one cellLayout.parity) := by
-  rw [cell_y_cons, cell_r_cons, cell_carry_cons]
-  exact compileCompareLt_finish top (base 1026) _ _ _ _ _ _ _ _ _ (by simp)
-
-private theorem cell_cmp_tCount {n : Nat} (top : Bool) (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity start).prog.instantiate read h).tCount =
-      4 * ECDSAAdd.toffoliCount (cmpLtProg top cellLayout.y cellLayout.r cellLayout.carry
-        cellLayout.one cellLayout.parity) := by
-  rw [cell_y_cons, cell_r_cons, cell_carry_cons]
-  exact compileCompareLt_tCount top (base 1026) _ _ _ _ _ _ _ _ _ (by simp) read h
-
-private theorem cell_cmp_slots {n : Nat} (top : Bool) (start : Nat) :
-    (compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity start).prog.gateSlots ≤ 16000 := by
-  rw [cell_y_cons, cell_r_cons, cell_carry_cons]
-  have h := compileCompareLt_slots (n := n) top (base 1026)
-    (base 770) (wireBlock base 771 254 ++ [base 1025])
-    (base 2056) (wireBlock base 2057 254 ++ [base 2311])
-    (base 512) (wireBlock base 513 252 ++ [base 1540, base 1541, base 1026])
-    cellLayout.one cellLayout.parity start
-  have hl : (base 2056 :: (wireBlock base 2057 254 ++ [base 2311])).length = 256 := by
-    simp [wireBlock_length]
-  rw [hl] at h; omega
-
-private theorem cell_cmp_wires {n : Nat} (top : Bool) (start : Nat) :
-    ChallengeMigration.straightWires (compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity start).prog ⊆ cellWires := by
-  have hy := cell_y_sub; have hr := cell_r_sub; have hc := cell_carry_sub
-  rw [cell_y_cons] at hy ⊢; rw [cell_r_cons] at hr ⊢; rw [cell_carry_cons] at hc ⊢
-  exact compileCompareLt_wires top (base 1026) _ _ _ _ _ _ _ _ _ cellWires
-    cell_1026_mem cell_one_mem cell_parity_mem hy hr hc
-
-private theorem cell_cmp_wellFormed {n : Nat} (top : Bool) (start : Nat) :
-    (compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity start).prog.WellFormed := by
-  have hnd := cell_cmp_nd
-  rw [cell_y_cons] at hnd ⊢; rw [cell_r_cons] at hnd ⊢; rw [cell_carry_cons] at hnd ⊢
-  exact compileCompareLt_wellFormed top (base 1026) _ _ _ _ _ _ _ _ _ hnd (by simp)
-
-private theorem cell_cmp_catLitSim {n : Nat} (top : Bool) (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026)
-      ((compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-        cellLayout.one cellLayout.parity start).prog.instantiate read h)
-      (cmpLtProg top cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity)
-      (fun s => s (base 1027) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := by
-  have hnd := cell_cmp_nd
-  rw [cell_y_cons] at hnd ⊢; rw [cell_r_cons] at hnd ⊢; rw [cell_carry_cons] at hnd ⊢
-  exact compileCompareLt_catLitSim top (base 1026) _ _ _ _ _ _ _ _ _ (by simp)
-    (by simp [wireBlock_length]) (by simp [wireBlock_length]) hnd (by simp) read h
-
--- `ShiftFin` for the 4 cell kernels
-theorem compiledForwardPrefix_shiftFin {n : Nat} :
-    ShiftFin (compiledForwardPrefix (n := n))
-      (ECDSAAdd.measurementCount (TopReuse.forwardPrefix cellLayout) +
-        ECDSAAdd.toffoliCount (TopReuse.forwardPrefix cellLayout)) := by
-  rw [compiledForwardPrefix]
-  refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) compiledRawAdd_shiftFin)
-    (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [TopReuse.forwardPrefix, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  omega
-
-theorem compiledCleanup_shiftFin {n : Nat} (isE : Bool) :
-    ShiftFin (compiledCleanup (n := n) isE)
-      (ECDSAAdd.measurementCount (if isE then TopReuse.cleanupE cellLayout else TopReuse.cleanup cellLayout) +
-        ECDSAAdd.toffoliCount (if isE then TopReuse.cleanupE cellLayout else TopReuse.cleanup cellLayout)) := by
-  rw [compiledCleanup]
-  refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
-    (ShiftFin.of_exact (cell_cmp_finish true) le_rfl)) (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  cases isE <;>
-  · simp only [TopReuse.cleanup, TopReuse.cleanupE, cmpLtProg, if_true, Bool.false_eq_true, if_false,
-      ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-    omega
-
-theorem compiledForward_shiftFin {n : Nat} :
-    ShiftFin (compiledForward (n := n))
-      (ECDSAAdd.measurementCount (TopReuse.forward cellLayout) + ECDSAAdd.toffoliCount (TopReuse.forward cellLayout)) := by
-  rw [compiledForward]
-  refine (CatFn.seq_shiftFin _ _ compiledForwardPrefix_shiftFin (compiledCleanup_shiftFin false)).mono ?_
-  simp only [TopReuse.forward_split, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  omega
-
-theorem compiledForwardE_shiftFin {n : Nat} :
-    ShiftFin (compiledForwardE (n := n))
-      (ECDSAAdd.measurementCount (TopReuse.forwardE cellLayout) + ECDSAAdd.toffoliCount (TopReuse.forwardE cellLayout)) := by
-  rw [compiledForwardE]
-  refine (CatFn.seq_shiftFin _ _ compiledForwardPrefix_shiftFin (compiledCleanup_shiftFin true)).mono ?_
-  simp only [TopReuse.forwardE, if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  omega
-
-theorem compiledZForward_shiftFin {n : Nat} :
-    ShiftFin (compiledZForward (n := n))
-      (ECDSAAdd.measurementCount (FirstZero5.forward cellLayout) + ECDSAAdd.toffoliCount (FirstZero5.forward cellLayout)) := by
-  have hzp : FirstZero5.zPrefix cellLayout = TopReuse.forwardPrefix cellLayout := by
-    simp [FirstZero5.zPrefix, TopReuse.forwardPrefix, List.append_assoc]
-  rw [compiledZForward]
-  refine (CatFn.seq_shiftFin _ _ compiledForwardPrefix_shiftFin (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [FirstZero5.forward, hzp, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  omega
-
-theorem compiledInverse_shiftFin {n : Nat} :
-    ShiftFin (compiledInverse (n := n))
-      (ECDSAAdd.measurementCount (TopReuse.inverse cellLayout) + ECDSAAdd.toffoliCount (TopReuse.inverse cellLayout)) := by
-  rw [compiledInverse]
-  refine (CatFn.seq_shiftFin _ _
-    (CatFn.seq_shiftFin _ _
-      (CatFn.seq_shiftFin _ _
-        (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _) (ShiftFin.of_exact (cell_cmp_finish false) le_rfl))
-        (CatFn.compileProg_shiftFin _ _ _))
-      compiledRawSub_shiftFin)
-    (CatFn.noT_shiftFin _)).mono ?_
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, cmpLtProg, Bool.false_eq_true, if_false,
-    ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  omega
-
--- Exact `tCount` bounds (`≤ 4 * toffoliCount`) for the 4 cell kernels
-theorem compiledForwardPrefix_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledForwardPrefix (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (TopReuse.forwardPrefix cellLayout) := by
-  have hseed : ECDSAAdd.toffoliCount (GuardCompression.seed cellLayout) = 0 := rfl
-  rw [compiledForwardPrefix]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-    (CatFn.seq_tCount_le _ _ compiledRawAdd_indep (CatFn.noT_tCount _ hseed) compiledRawAdd_tCount)
-    (CatFn.compileProg_tCount _ _ _) start read h).trans ?_
-  simp only [TopReuse.forwardPrefix, ECDSAAdd.toffoliCount_append, hseed]; omega
-
-theorem compiledCleanup_tCount {n : Nat} (isE : Bool) (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledCleanup (n := n) isE start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (if isE then TopReuse.cleanupE cellLayout else TopReuse.cleanup cellLayout) := by
-  have hpc0 : ECDSAAdd.toffoliCount (BalancedCleanup.prepareCompare cellLayout.toLayout) = 0 :=
-    (FirstZero5.prepareCompare_counts cellLayout.toLayout).1
-  rw [compiledCleanup]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-    (CatFn.seq_tCount_le _ _ (compileCompareLt_indep _ _ _ _ _ _ _)
-      (CatFn.noT_tCount _ hpc0) (fun s' r' h' => le_of_eq (cell_cmp_tCount true s' r' h')))
-    (CatFn.compileProg_tCount _ _ _) start read h).trans ?_
-  cases isE <;>
-  · simp only [TopReuse.cleanup, TopReuse.cleanupE, cmpLtProg, if_true, Bool.false_eq_true, if_false,
-      ECDSAAdd.toffoliCount_append, hpc0]
-    omega
-
-theorem compiledForward_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledForward (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (TopReuse.forward cellLayout) := by
-  rw [compiledForward]
-  refine (CatFn.seq_tCount_le _ _ (compiledCleanup_indep false) compiledForwardPrefix_tCount
-    (compiledCleanup_tCount false) start read h).trans ?_
-  simp only [TopReuse.forward_split, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledForwardE_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledForwardE (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (TopReuse.forwardE cellLayout) := by
-  rw [compiledForwardE]
-  refine (CatFn.seq_tCount_le _ _ (compiledCleanup_indep true) compiledForwardPrefix_tCount
-    (compiledCleanup_tCount true) start read h).trans ?_
-  simp only [TopReuse.forwardE, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledZForward_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledZForward (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (FirstZero5.forward cellLayout) := by
-  have hzp : FirstZero5.zPrefix cellLayout = TopReuse.forwardPrefix cellLayout := by
-    simp [FirstZero5.zPrefix, TopReuse.forwardPrefix, List.append_assoc]
-  rw [compiledZForward]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _) compiledForwardPrefix_tCount
-    (CatFn.compileProg_tCount _ _ _) start read h).trans ?_
-  simp only [FirstZero5.forward, hzp, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledInverse_tCount {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    ((compiledInverse (n := n) start).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (TopReuse.inverse cellLayout) := by
-  have hseed0 : ECDSAAdd.toffoliCount (GuardCompression.seed cellLayout).reverse = 0 := by
-    rw [ECDSAAdd.toffoliCount_reverse]; rfl
-  rw [compiledInverse]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-    (CatFn.seq_tCount_le _ _ compiledRawSub_indep
-      (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-        (CatFn.seq_tCount_le _ _ (compileCompareLt_indep _ _ _ _ _ _ _)
-          (CatFn.compileProg_tCount _ _ _) (fun s' r' h' => le_of_eq (cell_cmp_tCount false s' r' h')))
-        (CatFn.compileProg_tCount _ _ _))
-      compiledRawSub_tCount)
-    (CatFn.noT_tCount _ hseed0) start read h).trans ?_
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, cmpLtProg, Bool.false_eq_true, if_false,
-    ECDSAAdd.toffoliCount_append, hseed0]
-  omega
-
--- Slots bounds for the 4 cell kernels
-private theorem cell_sub_slots_bound :
-    ECDSAAdd.Challenge.gateSlots (TopReuse.forward cellLayout) ≤ 25000 ∧
-    ECDSAAdd.Challenge.gateSlots (TopReuse.forwardE cellLayout) ≤ 25000 ∧
-    ECDSAAdd.Challenge.gateSlots (FirstZero5.forward cellLayout) ≤ 25000 ∧
-    ECDSAAdd.Challenge.gateSlots (TopReuse.inverse cellLayout) ≤ 25000 := by
-  have hf := TopReuse.forward_slots cellLayout cellLayout_widths
-  have hfe := TopReuse.forwardE_slots cellLayout cellLayout_widths
-  have hzf := FirstZero5.forward_slots cellLayout cellLayout_widths
-  have hi := TopReuse.inverse_slots cellLayout cellLayout_widths
-  omega
-
-private theorem cell_sub_toff_bound :
-    ECDSAAdd.toffoliCount (TopReuse.forward cellLayout) ≤ 1200 ∧
-    ECDSAAdd.toffoliCount (TopReuse.forwardE cellLayout) ≤ 1200 ∧
-    ECDSAAdd.toffoliCount (FirstZero5.forward cellLayout) ≤ 1200 ∧
-    ECDSAAdd.toffoliCount (TopReuse.inverse cellLayout) ≤ 1200 := by
-  have hk := TopReuse.kernel_counts cellLayout cellLayout_widths
-  have hfe := (TopReuse.forwardE_counts cellLayout cellLayout_widths).1
-  have hzf := (FirstZero5.forward_counts cellLayout cellLayout_widths).1
-  omega
-
-theorem compiledForwardPrefix_slots {n : Nat} (start : Nat) :
-    (compiledForwardPrefix (n := n) start).prog.gateSlots ≤ 450000 := by
-  have hsf := cell_sub_slots_bound.1; have htf := cell_sub_toff_bound.1
-  simp only [TopReuse.forward, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append] at hsf htf
-  rw [compiledForwardPrefix]
-  refine (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) compiledRawAdd_slots)
-    (CatFn.compileProg_slots _ _ _) start).trans ?_
-  omega
-
-theorem compiledCleanup_slots {n : Nat} (isE : Bool) (start : Nat) :
-    (compiledCleanup (n := n) isE start).prog.gateSlots ≤ 450000 := by
-  rw [compiledCleanup]
-  refine (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) (cell_cmp_slots true))
-    (CatFn.compileProg_slots _ _ _) start).trans ?_
-  cases isE
-  · have hsf := cell_sub_slots_bound.1; have htf := cell_sub_toff_bound.1
-    simp only [TopReuse.forward, TopReuse.cleanup, Bool.false_eq_true, if_false,
-      ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append] at hsf htf ⊢
-    omega
-  · have hsf := cell_sub_slots_bound.2.1; have htf := cell_sub_toff_bound.2.1
-    simp only [TopReuse.forwardE, TopReuse.cleanupE, if_true,
-      ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append] at hsf htf ⊢
-    omega
-
-theorem compiledForward_slots {n : Nat} (start : Nat) :
-    (compiledForward (n := n) start).prog.gateSlots ≤ 900000 := by
-  rw [compiledForward]
-  exact (CatFn.seq_slots _ _ compiledForwardPrefix_slots (compiledCleanup_slots false) start).trans (by omega)
-
-theorem compiledForwardE_slots {n : Nat} (start : Nat) :
-    (compiledForwardE (n := n) start).prog.gateSlots ≤ 900000 := by
-  rw [compiledForwardE]
-  exact (CatFn.seq_slots _ _ compiledForwardPrefix_slots (compiledCleanup_slots true) start).trans (by omega)
-
-theorem compiledZForward_slots {n : Nat} (start : Nat) :
-    (compiledZForward (n := n) start).prog.gateSlots ≤ 900000 := by
-  have hsf := cell_sub_slots_bound.2.2.1; have htf := cell_sub_toff_bound.2.2.1
-  simp only [FirstZero5.forward, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append] at hsf htf
-  rw [compiledZForward]
-  exact (CatFn.seq_slots _ _ compiledForwardPrefix_slots (CatFn.compileProg_slots _ _ _) start).trans (by omega)
-
-theorem compiledInverse_slots {n : Nat} (start : Nat) :
-    (compiledInverse (n := n) start).prog.gateSlots ≤ 900000 := by
-  have hsf := cell_sub_slots_bound.2.2.2; have htf := cell_sub_toff_bound.2.2.2
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, ECDSAAdd.Challenge.gateSlots_append,
-    ECDSAAdd.toffoliCount_append] at hsf htf
-  rw [compiledInverse]
-  refine (CatFn.seq_slots _ _
-    (CatFn.seq_slots _ _
-      (CatFn.seq_slots _ _
-        (CatFn.seq_slots _ _ (CatFn.compileProg_slots _ _ _) (cell_cmp_slots false))
-        (CatFn.compileProg_slots _ _ _))
-      compiledRawSub_slots)
-    (CatFn.noT_slots _) start).trans ?_
-  simp only [ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append]; omega
-
--- Wire support (`⊆ cellWires`) and `WellFormed` for the 4 cell kernels
-theorem compiledForwardPrefix_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledForwardPrefix (n := n) start).prog ⊆ cellWires := by
-  rw [compiledForwardPrefix]
-  exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ cell_seed_wires) compiledRawAdd_wires)
-    (CatFn.compileProg_wires _ _ _ cell_fwd_parts_wires.1 cell_1541_mem cell_1026_mem) start
-
-theorem compiledCleanup_wires {n : Nat} (isE : Bool) (start : Nat) :
-    ChallengeMigration.straightWires (compiledCleanup (n := n) isE start).prog ⊆ cellWires := by
-  have htail : ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-      ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-        (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)) ⊆ cellWires.toFinset := by
-    simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.union_subset_iff]
-    refine ⟨cell_fwd_parts_wires.2.1, ?_, cell_fwd_parts_wires.2.2.2⟩
-    cases isE
-    · exact cell_fwd_parts_wires.2.2.1
-    · exact cell_unnormE_wires
-  rw [compiledCleanup]
-  exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ cell_fwd_parts_wires.2.1) (cell_cmp_wires true))
-    (CatFn.compileProg_wires _ _ _ htail cell_1541_mem cell_1026_mem) start
-
-theorem compiledForward_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledForward (n := n) start).prog ⊆ cellWires := by
-  rw [compiledForward]; exact CatFn.seq_wires _ _ compiledForwardPrefix_wires (compiledCleanup_wires false) start
-
-theorem compiledForwardE_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledForwardE (n := n) start).prog ⊆ cellWires := by
-  rw [compiledForwardE]; exact CatFn.seq_wires _ _ compiledForwardPrefix_wires (compiledCleanup_wires true) start
-
-theorem compiledZForward_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledZForward (n := n) start).prog ⊆ cellWires := by
-  rw [compiledZForward]
-  exact CatFn.seq_wires _ _ compiledForwardPrefix_wires
-    (CatFn.compileProg_wires _ _ _ cell_zTail_wires cell_1541_mem cell_1026_mem) start
-
-theorem compiledInverse_wires {n : Nat} (start : Nat) :
-    ChallengeMigration.straightWires (compiledInverse (n := n) start).prog ⊆ cellWires := by
-  have h1 : ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout ++
-      BalancedCleanup.normalize cellLayout.toLayout ++ BalancedCleanup.prepareCompare cellLayout.toLayout) ⊆ cellWires.toFinset := by
-    simp only [ECDSAAdd.wires_append, Finset.union_subset_iff]
-    exact ⟨⟨cell_fwd_parts_wires.2.2.2, cell_inv_parts_wires.1⟩, cell_fwd_parts_wires.2.1⟩
-  have h3 : ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-      BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout) ⊆ cellWires.toFinset := by
-    simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.union_subset_iff]
-    exact ⟨⟨cell_fwd_parts_wires.2.1, cell_inv_parts_wires.2.1⟩, cell_inv_parts_wires.2.2⟩
-  have h5 : ECDSAAdd.wires (GuardCompression.seed cellLayout).reverse ⊆ cellWires.toFinset := by
-    rw [ECDSAAdd.wires_reverse]; exact cell_seed_wires
-  rw [compiledInverse]
-  exact CatFn.seq_wires _ _
-    (CatFn.seq_wires _ _
-      (CatFn.seq_wires _ _
-        (CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ h1 cell_1541_mem cell_1026_mem) (cell_cmp_wires false))
-        (CatFn.compileProg_wires _ _ _ h3 cell_1541_mem cell_1026_mem))
-      compiledRawSub_wires)
-    (CatFn.noT_wires _ h5) start
-
-theorem compiledForwardPrefix_wellFormed {n : Nat} (start : Nat) :
-    (compiledForwardPrefix (n := n) start).prog.WellFormed := by
-  rw [compiledForwardPrefix]
-  exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ cell_fwd_parts_phys.1) compiledRawAdd_wellFormed)
-    (CatFn.compileProg_wellFormed _ _ _ (cell_remainder_avoid 1541 (Or.inl rfl))
-      (cell_remainder_avoid 1026 (Or.inr rfl)) (cell_base_ne 1541 1026 (by omega)) cell_fwd_parts_phys.2.2.1) start
-
-theorem compiledCleanup_wellFormed {n : Nat} (isE : Bool) (start : Nat) :
-    (compiledCleanup (n := n) isE start).prog.WellFormed := by
-  have ht_av (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-      base k ∉ ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-        ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-          (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)) := by
-    simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.mem_union]
-    rintro (h | h | h)
-    · exact cell_prepCmp_avoid k hk h
-    · cases isE
-      · exact cell_unnorm_avoid k hk h
-      · exact cell_unnormE_avoid k hk h
-    · exact cell_prepSign_avoid k hk h
-  have ht_ph : ECDSAAdd.Arithmetic.GatePhysical ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-      ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-        (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)) := by
-    simp only [gatePhysical_append]
-    refine ⟨cell_fwd_parts_phys.2.2.2.2.1, ?_, cell_fwd_parts_phys.2.2.2.2.2.2⟩
-    cases isE
-    · exact cell_fwd_parts_phys.2.2.2.2.2.1
-    · exact cell_unnormE_phys
-  rw [compiledCleanup]
-  exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ cell_fwd_parts_phys.2.2.2.1) (cell_cmp_wellFormed true))
-    (CatFn.compileProg_wellFormed _ _ _ (ht_av 1541 (Or.inl rfl)) (ht_av 1026 (Or.inr rfl))
-      (cell_base_ne 1541 1026 (by omega)) ht_ph) start
-
-theorem compiledForward_wellFormed {n : Nat} (start : Nat) :
-    (compiledForward (n := n) start).prog.WellFormed := by
-  rw [compiledForward]; exact CatFn.seq_wellFormed _ _ compiledForwardPrefix_wellFormed (compiledCleanup_wellFormed false) start
-
-theorem compiledForwardE_wellFormed {n : Nat} (start : Nat) :
-    (compiledForwardE (n := n) start).prog.WellFormed := by
-  rw [compiledForwardE]; exact CatFn.seq_wellFormed _ _ compiledForwardPrefix_wellFormed (compiledCleanup_wellFormed true) start
-
-theorem compiledZForward_wellFormed {n : Nat} (start : Nat) :
-    (compiledZForward (n := n) start).prog.WellFormed := by
-  rw [compiledZForward]
-  exact CatFn.seq_wellFormed _ _ compiledForwardPrefix_wellFormed
-    (CatFn.compileProg_wellFormed _ _ _ (cell_zTail_avoid 1541 (Or.inl rfl))
-      (cell_zTail_avoid 1026 (Or.inr rfl)) (cell_base_ne 1541 1026 (by omega)) cell_zTail_phys) start
-
-theorem compiledInverse_wellFormed {n : Nat} (start : Nat) :
-    (compiledInverse (n := n) start).prog.WellFormed := by
-  have hp1_av (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-      base k ∉ ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout ++
-        BalancedCleanup.normalize cellLayout.toLayout ++ BalancedCleanup.prepareCompare cellLayout.toLayout) := by
-    simp only [ECDSAAdd.wires_append, Finset.mem_union]
-    rintro ((h | h) | h)
-    · exact cell_prepSign_avoid k hk h
-    · exact cell_norm_avoid k hk h
-    · exact cell_prepCmp_avoid k hk h
-  have hp3_av (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-      base k ∉ ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-        BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout) := by
-    simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.mem_union]
-    rintro ((h | h) | h)
-    · exact cell_prepCmp_avoid k hk h
-    · exact cell_unbias_avoid k hk h
-    · exact cell_restoreRaw_avoid k hk h
-  have hp1_ph : ECDSAAdd.Arithmetic.GatePhysical (BalancedCleanup.prepareSign cellLayout.toLayout ++
-      BalancedCleanup.normalize cellLayout.toLayout ++ BalancedCleanup.prepareCompare cellLayout.toLayout) := by
-    simp only [gatePhysical_append]
-    exact ⟨⟨cell_inv_parts_phys.1, cell_inv_parts_phys.2.1⟩, cell_fwd_parts_phys.2.2.2.1⟩
-  have hp3_ph : ECDSAAdd.Arithmetic.GatePhysical ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-      BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout) := by
-    simp only [gatePhysical_append]
-    exact ⟨⟨cell_fwd_parts_phys.2.2.2.2.1, cell_inv_parts_phys.2.2.1⟩, cell_inv_parts_phys.2.2.2.1⟩
-  rw [compiledInverse]
-  exact CatFn.seq_wellFormed _ _
-    (CatFn.seq_wellFormed _ _
-      (CatFn.seq_wellFormed _ _
-        (CatFn.seq_wellFormed _ _
-          (CatFn.compileProg_wellFormed _ _ _ (hp1_av 1541 (Or.inl rfl)) (hp1_av 1026 (Or.inr rfl))
-            (cell_base_ne 1541 1026 (by omega)) hp1_ph)
-          (cell_cmp_wellFormed false))
-        (CatFn.compileProg_wellFormed _ _ _ (hp3_av 1541 (Or.inl rfl)) (hp3_av 1026 (Or.inr rfl))
-          (cell_base_ne 1541 1026 (by omega)) hp3_ph))
-      compiledRawSub_wellFormed)
-    (CatFn.noT_wellFormed _ cell_inv_parts_phys.2.2.2.2.2) start
-
-/-! ##### `CatLitSim (base 1026)` for all 4 Cell Kernels (pure Boolean `CellClean`) -/
-
-theorem compiledForwardPrefix_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledForwardPrefix (n := n) start).prog.instantiate read h)
-      (TopReuse.forwardPrefix cellLayout) CellClean := by
-  have h1 : ∀ (s : Nat) (r : ConstantBit n → Bool) (h' : Fin s → Bool),
-      CatLitSim (base 1026) ((CatFn.noT (GuardCompression.seed cellLayout) s).prog.instantiate r h')
-        (GuardCompression.seed cellLayout) CellClean := fun s r h' =>
-    catLitSim_weaken (CatFn.noT_catLitSim (base 1026) (GuardCompression.seed cellLayout)
-      (cell_seed_avoid 1026 (by omega)) s r h') (fun _ _ => trivial)
-  have h12 := CatFn.seq_catLitSim _ _ compiledRawAdd_indep _ _ CellClean _ h1 compiledRawAdd_catLitSim
-    (fun st m hc _ => cell_seed_pres_clean st m hc)
-  have h123 := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ (OneReuse.remainder cellLayout) CellClean _ h12
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) (OneReuse.remainder cellLayout)
-      (cell_remainder_avoid 1541 (Or.inl rfl)) (cell_remainder_avoid 1026 (Or.inr rfl))
-      (cell_base_ne 1541 1026 (by omega)) cell_fwd_parts_phys.2.2.1)
-    (fun st m hc _ => by
-      rw [ECDSAAdd.run_append]
-      have hs (r : List Bool) := cell_seed_pres_clean st r hc
-      have hr (r1 r2 : List Bool) := cell_rawAdd_pres _ r2 (hs r1).1 (hs r1).2
-      exact ⟨(hr _ _).2 _ base_1541_mem_carry, (hr _ _).2 _ base_1026_mem_carry⟩)
-  rw [compiledForwardPrefix, TopReuse.forwardPrefix]
-  exact h123 start read h
-
-theorem compiledCleanup_catLitSim {n : Nat} (isE : Bool) (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledCleanup (n := n) isE start).prog.instantiate read h)
-      (if isE then TopReuse.cleanupE cellLayout else TopReuse.cleanup cellLayout)
-      (fun s => s (base 1027) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := by
-  let tailProg := (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-    ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-      (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)
-  have ht_av (k : Nat) (hk : k = 1541 ∨ k = 1026) : base k ∉ ECDSAAdd.wires tailProg := by
-    simp only [tailProg, ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.mem_union]
-    rintro (h' | h' | h')
-    · exact cell_prepCmp_avoid k hk h'
-    · cases isE
-      · exact cell_unnorm_avoid k hk h'
-      · exact cell_unnormE_avoid k hk h'
-    · exact cell_prepSign_avoid k hk h'
-  have ht_ph : ECDSAAdd.Arithmetic.GatePhysical tailProg := by
-    simp only [tailProg, gatePhysical_append]
-    refine ⟨cell_fwd_parts_phys.2.2.2.2.1, ?_, cell_fwd_parts_phys.2.2.2.2.2.2⟩
-    cases isE
-    · exact cell_fwd_parts_phys.2.2.2.2.2.1
-    · exact cell_unnormE_phys
-  have h1 : ∀ (s : Nat) (r : ConstantBit n → Bool) (h' : Fin s → Bool),
-      CatLitSim (base 1026) ((CatFn.noT (BalancedCleanup.prepareCompare cellLayout.toLayout) s).prog.instantiate r h')
-        (BalancedCleanup.prepareCompare cellLayout.toLayout)
-        (fun s => s (base 1027) = false ∧ ∀ w ∈ cellLayout.carry, s w = false) := fun s r h' =>
-    catLitSim_weaken (CatFn.noT_catLitSim (base 1026) (BalancedCleanup.prepareCompare cellLayout.toLayout)
-      (cell_prepCmp_avoid 1026 (Or.inr rfl)) s r h') (fun _ _ => trivial)
-  have h12 := CatFn.seq_catLitSim _ _ (compileCompareLt_indep _ _ _ _ _ _ _) _ _ _ _ h1 (cell_cmp_catLitSim true)
-    (fun st m ⟨ho, hca⟩ _ => cell_prepCmp_pres_one_carry st m ho hca)
-  have h123 := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ tailProg _ _ h12
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) tailProg
-      (ht_av 1541 (Or.inl rfl)) (ht_av 1026 (Or.inr rfl)) (cell_base_ne 1541 1026 (by omega)) ht_ph)
-    (fun st m _ _ => by
-      have hw := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-      have haway : ∀ q ∈ cellLayout.carry, q ∉ cellLayout.one :: cellLayout.r := fun q hq hm => by
-        simp only [List.mem_cons] at hm
-        rcases hm with rfl | hr
-        · exact cell_not_carry 1027 ⟨by omega, by omega, by omega, by omega⟩ hq
-        · exact cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, hr]) hq
-      rw [ECDSAAdd.run_append]
-      exact ⟨EndKnown.compareLtTop_carry _ _ _ _ _ (by rw [cellLayout_widths.2.2, hw.2.1]) (by omega)
-          cell_carry_nodup haway _ _ _ base_1541_mem_carry,
-        EndKnown.compareLtTop_carry _ _ _ _ _ (by rw [cellLayout_widths.2.2, hw.2.1]) (by omega)
-          cell_carry_nodup haway _ _ _ base_1026_mem_carry⟩)
-  have hpeq :
-      (BalancedCleanup.prepareCompare cellLayout.toLayout ++
-        cmpLtProg true cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) ++ tailProg =
-      if isE then TopReuse.cleanupE cellLayout else TopReuse.cleanup cellLayout := by
-    cases isE <;> simp [TopReuse.cleanup, TopReuse.cleanupE, cmpLtProg, tailProg, List.append_assoc]
-  rw [compiledCleanup, ← hpeq]
-  exact h123 start read h
-
-private theorem cell_fwdPrefix_out (st : ECDSAAdd.State) (m : List Bool) (hc : CellClean st.basis) :
-    (ECDSAAdd.run (TopReuse.forwardPrefix cellLayout) m st).basis (base 1027) = false ∧
-    ∀ w ∈ cellLayout.carry, (ECDSAAdd.run (TopReuse.forwardPrefix cellLayout) m st).basis w = false := by
-  simp only [TopReuse.forwardPrefix, ECDSAAdd.run_append]
-  have hs (r : List Bool) := cell_seed_pres_clean st r hc
-  have hr (r1 r2 : List Bool) := cell_rawAdd_pres _ r2 (hs r1).1 (hs r1).2
-  exact cell_remainder_pres _ _ (hr _ _).2
-
-theorem compiledForward_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledForward (n := n) start).prog.instantiate read h)
-      (TopReuse.forward cellLayout) CellClean := by
-  rw [compiledForward, TopReuse.forward_split]
-  exact CatFn.seq_catLitSim _ _ (compiledCleanup_indep false)
-    (TopReuse.forwardPrefix cellLayout) (TopReuse.cleanup cellLayout) CellClean _
-    compiledForwardPrefix_catLitSim
-    (fun s r h' => by simpa only [Bool.false_eq_true, if_false] using compiledCleanup_catLitSim false s r h')
-    (fun st m hc _ => cell_fwdPrefix_out st m hc) start read h
-
-theorem compiledForwardE_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledForwardE (n := n) start).prog.instantiate read h)
-      (TopReuse.forwardE cellLayout) CellClean := by
-  rw [compiledForwardE, TopReuse.forwardE]
-  exact CatFn.seq_catLitSim _ _ (compiledCleanup_indep true)
-    (TopReuse.forwardPrefix cellLayout) (TopReuse.cleanupE cellLayout) CellClean _
-    compiledForwardPrefix_catLitSim
-    (fun s r h' => by simpa only [if_true] using compiledCleanup_catLitSim true s r h')
-    (fun st m hc _ => cell_fwdPrefix_out st m hc) start read h
-
-theorem compiledZForward_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledZForward (n := n) start).prog.instantiate read h)
-      (FirstZero5.forward cellLayout) CellClean := by
-  have hzp : FirstZero5.zPrefix cellLayout = TopReuse.forwardPrefix cellLayout := by
-    simp [FirstZero5.zPrefix, TopReuse.forwardPrefix, List.append_assoc]
-  rw [compiledZForward, FirstZero5.forward, hzp]
-  exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
-    (TopReuse.forwardPrefix cellLayout) (FirstZero5.tail cellLayout) CellClean _
-    compiledForwardPrefix_catLitSim
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) (FirstZero5.tail cellLayout)
-      (cell_zTail_avoid 1541 (Or.inl rfl)) (cell_zTail_avoid 1026 (Or.inr rfl))
-      (cell_base_ne 1541 1026 (by omega)) cell_zTail_phys)
-    (fun st m hc _ => by
-      have ho := cell_fwdPrefix_out st m hc
-      exact ⟨ho.2 _ base_1541_mem_carry, ho.2 _ base_1026_mem_carry⟩) start read h
-
-theorem compiledInverse_catLitSim {n : Nat} (start : Nat) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
-    CatLitSim (base 1026) ((compiledInverse (n := n) start).prog.instantiate read h)
-      (TopReuse.inverse cellLayout) CellClean := by
-  let pre1 := BalancedCleanup.prepareSign cellLayout.toLayout ++
-    BalancedCleanup.normalize cellLayout.toLayout ++ BalancedCleanup.prepareCompare cellLayout.toLayout
-  let mid1 := (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-    BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout
-  have hp1_av (k : Nat) (hk : k = 1541 ∨ k = 1026) : base k ∉ ECDSAAdd.wires pre1 := by
-    simp only [pre1, ECDSAAdd.wires_append, Finset.mem_union]
-    rintro ((h' | h') | h')
-    · exact cell_prepSign_avoid k hk h'
-    · exact cell_norm_avoid k hk h'
-    · exact cell_prepCmp_avoid k hk h'
-  have hp3_av (k : Nat) (hk : k = 1541 ∨ k = 1026) : base k ∉ ECDSAAdd.wires mid1 := by
-    simp only [mid1, ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.mem_union]
-    rintro ((h' | h') | h')
-    · exact cell_prepCmp_avoid k hk h'
-    · exact cell_unbias_avoid k hk h'
-    · exact cell_restoreRaw_avoid k hk h'
-  have hp1_ph : ECDSAAdd.Arithmetic.GatePhysical pre1 := by
-    simp only [pre1, gatePhysical_append]
-    exact ⟨⟨cell_inv_parts_phys.1, cell_inv_parts_phys.2.1⟩, cell_fwd_parts_phys.2.2.2.1⟩
-  have hp3_ph : ECDSAAdd.Arithmetic.GatePhysical mid1 := by
-    simp only [mid1, gatePhysical_append]
-    exact ⟨⟨cell_fwd_parts_phys.2.2.2.2.1, cell_inv_parts_phys.2.2.1⟩, cell_inv_parts_phys.2.2.2.1⟩
-  have h1 : ∀ (s : Nat) (r : ConstantBit n → Bool) (h' : Fin s → Bool),
-      CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) pre1 s).prog.instantiate r h')
-        pre1 CellClean := fun s r h' =>
-    catLitSim_weaken (CatFn.compileProg_catLitSim (base 1541) (base 1026) pre1
-      (hp1_av 1541 (Or.inl rfl)) (hp1_av 1026 (Or.inr rfl)) (cell_base_ne 1541 1026 (by omega)) hp1_ph s r h')
-      (fun s hc => ⟨hc.2.2 _ base_1541_mem_carry, hc.2.2 _ base_1026_mem_carry⟩)
-  have h12 := CatFn.seq_catLitSim _ _ (compileCompareLt_indep _ _ _ _ _ _ _) pre1 _ CellClean _ h1
-    (cell_cmp_catLitSim false)
-    (fun st m hc _ => by
-      simp only [pre1, ECDSAAdd.run_append]
-      have ha (r1 : List Bool) := cell_prepSign_pres st r1 hc
-      have hb (r1 r2 : List Bool) := cell_norm_pres _ r2 (ha r1).1 (ha r1).2.1 (ha r1).2.2
-      exact cell_prepCmp_pres_one_carry _ _ (hb _ _).1 (hb _ _).2.2)
-  have h123 := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ mid1 CellClean _ h12
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) mid1
-      (hp3_av 1541 (Or.inl rfl)) (hp3_av 1026 (Or.inr rfl)) (cell_base_ne 1541 1026 (by omega)) hp3_ph)
-    (fun st m hc _ => by
-      have hw := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-      have haway : ∀ q ∈ cellLayout.carry, q ∉ cellLayout.one :: cellLayout.r := fun q hq hm => by
-        simp only [List.mem_cons] at hm
-        rcases hm with rfl | hr
-        · exact cell_not_carry 1027 ⟨by omega, by omega, by omega, by omega⟩ hq
-        · exact cell_rawTarget_disj_carry (by simp [BalancedCircuit.rawTarget, hr]) hq
-      have hcc (q : Wire) (hq : q ∈ cellLayout.carry) (u : ECDSAAdd.State) (r : List Bool) :
-          (ECDSAAdd.run (cmpLtProg false cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) r u).basis q = false := by
-        have hnr : q ∉ ECDSAAdd.wires (Arithmetic.notRegister (cellLayout.one :: cellLayout.r)) := by
-          rw [notRegister_wires]; exact fun hm => haway q hq (List.mem_toFinset.mp hm)
-        simp only [cmpLtProg, Bool.false_eq_true, if_false, compareLt, ECDSAAdd.run_append]
-        rw [ECDSAAdd.run_preserves_outside _ _ _ q hnr]
-        exact compareChain_carry_clean false cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity
-          (by omega) (by rw [cellLayout_widths.2.2, hw.2.1]) cell_carry_nodup _ _ q hq
-      rw [ECDSAAdd.run_append]
-      exact ⟨hcc _ base_1541_mem_carry _ _, hcc _ base_1026_mem_carry _ _⟩)
-  have hinv_pre_mid (st : ECDSAAdd.State) (m1 m2 m3 m4 m5 m6 m7 : List Bool) (hc : CellClean st.basis) :
-      let s1 := ECDSAAdd.run (BalancedCleanup.prepareSign cellLayout.toLayout) m1 st
-      let sN := ECDSAAdd.run (BalancedCleanup.normalize cellLayout.toLayout) m2 s1
-      let sC := ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout).reverse m5
-        (ECDSAAdd.run (compareLt none cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) m4
-          (ECDSAAdd.run (BalancedCleanup.prepareCompare cellLayout.toLayout) m3 sN))
-      let sU := ECDSAAdd.run (BiasedInverse.unbiasView cellLayout) m6 sC
-      let sR := ECDSAAdd.run (OneReuse.restoreRaw cellLayout) m7 sU
-      sR.basis (base 1797) = false ∧ ∀ w ∈ cellLayout.carry, sR.basis w = false := by
-    intro s1 sN sC sU sR
-    have ha := cell_prepSign_pres st m1 hc
-    have hb := cell_norm_pres s1 m2 ha.1 ha.2.1 ha.2.2
-    have hsC_rm : sC.basis (base 2311) = false :=
-      (cell_cmpConjugate_pres_nonParity sN m3 m4 m5 hb.1 hb.2.2 (base 2311) (cell_base_ne 2311 768 (by omega))).trans hb.2.1
-    have hsC_ca (w : Wire) (hw : w ∈ cellLayout.carry) : sC.basis w = false := by
-      have hwp : w ≠ cellLayout.parity := fun e => by
-        rw [cellLayout_parity] at e
-        exact cell_not_carry 768 ⟨by omega, by omega, by omega, by omega⟩ (e ▸ hw)
-      exact (cell_cmpConjugate_pres_nonParity sN m3 m4 m5 hb.1 hb.2.2 w hwp).trans (hb.2.2 w hw)
-    have hub_lo : sU.basis (base 1797) = false := by
-      simp only [sU, BiasedInverse.unbiasView, ECDSAAdd.run_append]
-      apply cell_prepSign_rev_lower
-      simp only [ECDSAAdd.run, ECDSAAdd.writeBit, cell_r_getD254,
-        Function.update_of_ne (cell_base_ne 2311 2310 (by omega)), hsC_rm]
-    have hub_ca (w : Wire) (hw : w ∈ cellLayout.carry) : sU.basis w = false := by
-      have hwa : w ∉ ECDSAAdd.wires (BiasedInverse.unbiasView cellLayout) := by
-        change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-          List.mem_range'_1] at hw
-        have hub_av (k : Nat) (hk : k < 2056 ∧ k ≠ 1797) : base k ∉ ECDSAAdd.wires (BiasedInverse.unbiasView cellLayout) := by
-          intro hm; simp only [BiasedInverse.unbiasView, ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.mem_union] at hm
-          rcases hm with h' | h'
-          · have hr254 : cellLayout.r.getD 254 0 ∈ cellLayout.r := by
-              have hl : 254 < cellLayout.r.length := by rw [(BalancedCleanup.widths cellLayout.toLayout cellLayout_widths).2.1]; decide
-              rw [List.getD_eq_getElem _ _ hl]; exact List.getElem_mem hl
-            simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-              Finset.notMem_empty, or_false] at h'
-            exact cell_not_r k (by omega) (h' ▸ hr254)
-          · have hrm' : cellLayout.toLayout.rmsb = base 2311 := rfl
-            simp only [BalancedCleanup.prepareSign, ECDSAAdd.wires_append, Finset.mem_union] at h'
-            rcases h' with h1' | h1'
-            · simp only [hrm', cellLayout_lower, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-                Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false,
-                MappedCompressed.base_injective.eq_iff] at h1'
-              omega
-            · have hs := signComplement_wires_subset _ _ h1'
-              simp only [List.mem_toFinset, List.mem_cons, cellLayout_lower] at hs
-              rcases hs with e | hr'
-              · have := MappedCompressed.base_injective e; omega
-              · exact cell_not_r k (by omega) hr'
-        rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl
-        · exact hub_av i (by omega)
-        · exact hub_av 1540 (by omega)
-        · exact hub_av 1541 (by omega)
-        · exact hub_av 1026 (by omega)
-      exact (ECDSAAdd.run_preserves_outside _ m6 sC w hwa).trans (hsC_ca w hw)
-    exact cell_restoreRaw_pres sU m7 hub_lo hub_ca
-  have h1234 := CatFn.seq_catLitSim _ _ compiledRawSub_indep _ (TopReuse.rawSub cellLayout) CellClean _ h123
-    compiledRawSub_catLitSim
-    (fun st m hc _ => by
-      simp only [pre1, mid1, cmpLtProg, Bool.false_eq_true, if_false, ECDSAAdd.run_append]
-      exact hinv_pre_mid st _ _ _ _ _ _ _ hc)
-  have h12345 := CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ (GuardCompression.seed cellLayout).reverse CellClean (fun _ => True) h1234
-    (CatFn.noT_catLitSim (base 1026) _ (by rw [ECDSAAdd.wires_reverse]; exact cell_seed_avoid 1026 (by omega)))
-    (fun _ _ _ _ => trivial)
-  have hpeq :
-      (((pre1 ++ cmpLtProg false cellLayout.y cellLayout.r cellLayout.carry cellLayout.one cellLayout.parity) ++ mid1) ++
-        TopReuse.rawSub cellLayout) ++ (GuardCompression.seed cellLayout).reverse =
-      TopReuse.inverse cellLayout := by
-    simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, pre1, mid1, cmpLtProg, Bool.false_eq_true, if_false, List.append_assoc]
-  rw [compiledInverse, ← hpeq]
-  exact h12345 start read h
-
-end CellProofs
-
-
-
-end
-end ShorECDLP.Entrant.LocalKernel
-end
-
-section
-namespace ShorECDLP.Entrant.LocalKernel
-open Quantum Challenge AndGadget ConditionalCatalyst ApproximatePhase34 LocalFour
-open Paper2607_13816 Paper2607_13816.ChallengeMigration
-open ECDSAAdd ECDSAAdd.Arithmetic ECDSAAdd.Frontier
-noncomputable section
-set_option maxHeartbeats 400000
-set_option maxRecDepth 20000
-set_option linter.unusedSimpArgs false
-set_option linter.unnecessarySimpa false
-set_option linter.unusedVariables false
-
-attribute [local irreducible] Quantum.run Quantum.applyGate Quantum.ket List.range'
-  CatFn.lit CatFn.noT CatFn.compileProg CatFn.seq CatFn.map
-  CatFn.swapSurround CatFn.flipSwapSurround
-  compileAddInPlace compileAddInPlaceTop compileCompareChain compileCompareLt
-  CatProg.noT CatProg.compileProg
-  compiledRawAdd compiledRawSub compiledForwardPrefix compiledCleanup
-  compiledForward compiledForwardE compiledZForward compiledInverse
 
 /-! ### Local 4-T Kernel Compiler (`LocalKernel`, Part 2B: Full `SW.kernelS` Compiler) -/
 
 section KernelCompiler
 
-open MappedCompressed CompressedFieldSupport Secp256k1 DirectSkywalk
+open MappedCompressed CompressedFieldSupport ECDSAAdd.Secp256k1 DirectSkywalk
 
 attribute [local irreducible]
   TopReuse.forward TopReuse.inverse TopReuse.forwardE FirstZero5.forward
@@ -7600,17 +5431,12 @@ attribute [local irreducible]
   mixedTranscriptUnitTrace SkywalkTrace.trace SkywalkTrace.next
   NativeFirstDirect.forward NativeFirstKnown.inverse stackForwardT stackReverseT
   skywalkArithmeticClear StackOB5.forward Stack5.forward5 History5.compactForward5
+  OddSegment.centerOddPlaced OddSegment.canonOddPlaced OddSegment.replayOdd OddSegment.segmentOddCore
 
 private theorem base_ne (a b : Nat) (h : a ≠ b) : base a ≠ base b :=
   fun e => h (MappedCompressed.base_injective e)
 
 private theorem base_eq_mc : base = MappedCompressed.base := rfl
-
-private theorem nodup3_ab {α : Type*} {a b c : α} (h : [a, b, c].Nodup) : a ≠ b :=
-  fun e => (List.nodup_cons.mp h).1 (e ▸ List.mem_cons_self)
-
-private theorem nodup3_bc {α : Type*} {a b c : α} (h : [a, b, c].Nodup) : b ≠ c :=
-  fun e => (List.nodup_cons.mp (List.nodup_cons.mp h).2).1 (e ▸ List.mem_cons_self)
 
 private theorem catFn_map_wires_eq {n : Nat} (f : Wire → Wire) (a : CatFn n) (s : Nat) :
     ChallengeMigration.straightWires (CatFn.map f a s).prog =
@@ -7640,125 +5466,6 @@ theorem CatFn.map_perm_catLitSim {n : Nat} (e : Wire ≃ Wire) (y : Wire) (a : C
       funext w; simp [relabelBasis]
     rwa [heq])
 
-/-! #### 1. `compiledSelW` combinator -/
-
-def compiledSelW {n : Nat} (source flag : Wire) (body : CatFn n) : CatFn n :=
-  CatFn.seq (CatFn.seq (CatFn.noT [.CX source flag]) body)
-    (CatFn.noT [.measureX flag List.nil ([.Z source])])
-
-attribute [local irreducible] compiledSelW
-
-theorem compiledSelW_indep {n : Nat} (source flag : Wire) (body : CatFn n)
-    (hb : ∀ s, Indep (body s).prog) (s : Nat) : Indep (compiledSelW source flag body s).prog := by
-  rw [compiledSelW]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) hb) (CatFn.noT_indep _) s
-
-theorem compiledSelW_removed18 {n : Nat} (source flag : Wire) (body : CatFn n)
-    (hb : ∀ s, removed 26 (body s).prog = 0) (s : Nat) :
-    removed 26 (compiledSelW source flag body s).prog = 0 := by
-  rw [compiledSelW]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) hb) (CatFn.noT_removed18 _) s
-
-theorem compiledSelW_shiftFin {n : Nat} (source flag : Wire) (body : CatFn n) {B : Nat}
-    (hb : ShiftFin body B) : ShiftFin (compiledSelW source flag body) (B + 1) := by
-  rw [compiledSelW]
-  have h1 := CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin [.CX source flag]) hb)
-    (CatFn.noT_shiftFin [.measureX flag List.nil ([.Z source])])
-  refine h1.mono ?_
-  have hm1 : ECDSAAdd.measurementCount [.CX source flag] = 0 := rfl
-  have hm2 : ECDSAAdd.measurementCount [.measureX flag List.nil ([.Z source])] = 1 := rfl
-  rw [hm1, hm2]; omega
-
-theorem compiledSelW_tCount_le {n : Nat} (source flag : Wire) (body : CatFn n) {tb : Nat}
-    (hbi : ∀ s, Indep (body s).prog)
-    (hb : ∀ s read h, ((body s).prog.instantiate read h).tCount ≤ tb)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledSelW source flag body s).prog.instantiate read h).tCount ≤ tb := by
-  rw [compiledSelW]
-  have h1 := CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-    (CatFn.seq_tCount_le _ _ hbi (CatFn.noT_tCount [.CX source flag] rfl) hb)
-    (CatFn.noT_tCount [.measureX flag List.nil ([.Z source])] rfl) s read h
-  omega
-
-theorem compiledSelW_slots {n : Nat} (source flag : Wire) (body : CatFn n) {sb : Nat}
-    (hb : ∀ s, (body s).prog.gateSlots ≤ sb) (s : Nat) :
-    (compiledSelW source flag body s).prog.gateSlots ≤ sb + 9 := by
-  rw [compiledSelW]
-  have h1 := CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots [.CX source flag]) hb)
-    (CatFn.noT_slots [.measureX flag List.nil ([.Z source])]) s
-  have hs1 : ECDSAAdd.Challenge.gateSlots [.CX source flag] = 1 := rfl
-  have hs2 : ECDSAAdd.Challenge.gateSlots [.measureX flag List.nil ([.Z source])] = 2 := rfl
-  rw [hs1, hs2] at h1; omega
-
-theorem compiledSelW_wires {n : Nat} (source flag : Wire) (body : CatFn n) {S : List Wire}
-    (hs : source ∈ S) (hf : flag ∈ S)
-    (hb : ∀ s, ChallengeMigration.straightWires (body s).prog ⊆ S) (s : Nat) :
-    ChallengeMigration.straightWires (compiledSelW source flag body s).prog ⊆ S := by
-  rw [compiledSelW]
-  refine CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ ?_) hb) (CatFn.noT_wires _ ?_) s
-  · intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at hq
-    apply List.mem_toFinset.mpr
-    rcases hq with rfl | rfl <;> assumption
-  · intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hq
-    apply List.mem_toFinset.mpr
-    rcases hq with rfl | rfl <;> assumption
-
-theorem compiledSelW_wellFormed {n : Nat} (source flag : Wire) (body : CatFn n)
-    (hne : source ≠ flag) (hb : ∀ s, (body s).prog.WellFormed) (s : Nat) :
-    (compiledSelW source flag body s).prog.WellFormed := by
-  rw [compiledSelW]
-  have hp1 : ECDSAAdd.Arithmetic.GatePhysical [.CX source flag] := by
-    intro i hi; simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; subst hi; exact hne
-  have hp2 : ECDSAAdd.Arithmetic.GatePhysical [.measureX flag List.nil ([.Z source])] := by
-    intro i hi; simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; subst hi; trivial
-  exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hp1) hb)
-    (CatFn.noT_wellFormed _ hp2) s
-
-theorem compiledSelW_catLitSim {n : Nat} {y : Wire} (source flag : Wire) (body : CatFn n)
-    (hys : y ≠ source) (hyf : y ≠ flag) (hbi : ∀ s, Indep (body s).prog)
-    (P : ECDSAAdd.Program) (V₁ V₂ : BasisState → Prop)
-    (hb : ∀ s read h, CatLitSim y ((body s).prog.instantiate read h) P V₂)
-    (hstep : ∀ st m, V₁ st.basis → V₂ (ECDSAAdd.run [.CX source flag] m st).basis)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim y ((compiledSelW source flag body s).prog.instantiate read h) (SW.selW source flag P) V₁ := by
-  have hy1 : y ∉ ECDSAAdd.wires [.CX source flag] := by
-    intro hm
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
-      Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    rcases hm with rfl | rfl; exact hys rfl; exact hyf rfl
-  have hy2 : y ∉ ECDSAAdd.wires [.measureX flag List.nil ([.Z source])] := by
-    intro hm
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hm
-    rcases hm with rfl | rfl; exact hyf rfl; exact hys rfl
-  have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim y ((CatFn.noT ([.CX source flag]) s').prog.instantiate r' h') ([.CX source flag]) V₁ := fun s' r' h' =>
-    catLitSim_weaken (CatFn.noT_catLitSim y ([.CX source flag]) hy1 s' r' h') (fun _ _ => trivial)
-  have h12 := CatFn.seq_catLitSim _ _ hbi ([.CX source flag]) P V₁ V₂ h1 hb (fun st m hv _ => hstep st m hv)
-  rw [compiledSelW, SW.selW]
-  exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ ([.measureX flag List.nil ([.Z source])]) V₁ (fun _ => True)
-    h12 (CatFn.noT_catLitSim y _ hy2) (fun _ _ _ _ => trivial) s read h
-
-/-! #### 2. `CellValid` & `CellValidZero` invariants -/
-
-def CellValid (bs : BasisState) : Prop :=
-  OneBankCell5.Clean base bs ∧
-  ∃ X Y : Fp, ECDSAAdd.regValue cellLayout.r bs = BalancedField.centerWord X ∧
-    ECDSAAdd.regValue cellLayout.y bs = BalancedField.centerWord Y
-
-def CellValidZero (bs : BasisState) : Prop :=
-  OneBankCell5.Clean base bs ∧
-  ∃ X Y : Fp, (X = 0 ∨ Y = 0) ∧
-    ECDSAAdd.regValue cellLayout.r bs = BalancedField.centerWord X ∧
-    ECDSAAdd.regValue cellLayout.y bs = BalancedField.centerWord Y
-
-private theorem cellValidZero_valid {bs : BasisState} (h : CellValidZero bs) : CellValid bs :=
-  ⟨h.1, let ⟨X, Y, _, hr, hy⟩ := h.2; ⟨X, Y, hr, hy⟩⟩
-
 private theorem mem_workIds_map (k : Nat)
     (hk : k = 765 ∨ k = 2312 ∨ k = 767 ∨ k = 766 ∨ k = 768 ∨ k = 1797 ∨ k = 1027 ∨
       (512 ≤ k ∧ k < 765) ∨ k = 1540 ∨ k = 1541 ∨ k = 1026) :
@@ -7768,37 +5475,6 @@ private theorem mem_workIds_map (k : Nat)
   simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil,
     List.mem_range'_1, or_false]
   omega
-
-private theorem cellValid_clean {bs : BasisState} (h : CellValid bs) : CellClean bs := by
-  refine ⟨h.1 _ (mem_workIds_map 1797 (by omega)), h.1 _ (mem_workIds_map 1027 (by omega)), fun w hw => ?_⟩
-  change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-    List.mem_range'_1] at hw
-  rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl
-  · exact h.1 _ (mem_workIds_map i (by omega))
-  · exact h.1 _ (mem_workIds_map 1540 (by omega))
-  · exact h.1 _ (mem_workIds_map 1541 (by omega))
-  · exact h.1 _ (mem_workIds_map 1026 (by omega))
-
-private theorem cellValid_1541_1026 {bs : BasisState} (h : CellValid bs) :
-    bs (base 1541) = false ∧ bs (base 1026) = false :=
-  ⟨h.1 _ (mem_workIds_map 1541 (by omega)), h.1 _ (mem_workIds_map 1026 (by omega))⟩
-
-private theorem cellValid_of_pair {origin bs : BasisState} {X Y : Fp}
-    (hc : OneBankCell5.Clean base origin)
-    (hp : PairFrame cellLayout.r cellLayout.y origin (BalancedField.centerWord X) (BalancedField.centerWord Y) bs) :
-    CellValid bs := by
-  refine ⟨fun q hq => ?_, X, Y, hp.1, hp.2.1⟩
-  have hqw : q ∈ BalancedCircuit.work cellLayout := by
-    rw [cellLayout, OneBankCell5.ports_work]; exact hq
-  have haw := OneBankCore5.work_away cellLayout cellLayout_nodup q hqw
-  exact (hp.2.2 q haw.1 haw.2).trans (hc q hq)
-
-private theorem cell_work_not_ry (q : Wire) (hq : q ∈ OneBankCell5.workIds.map base) :
-    q ∉ cellLayout.r ∧ q ∉ cellLayout.y := by
-  have hqw : q ∈ BalancedCircuit.work cellLayout := by
-    rw [cellLayout, OneBankCell5.ports_work]; exact hq
-  exact OneBankCore5.work_away cellLayout cellLayout_nodup q hqw
 
 private theorem cell_base_not_r (k : Nat) (hk : k < 2056 ∨ 2312 ≤ k) : base k ∉ cellLayout.r := by
   intro hm
@@ -7814,160 +5490,6 @@ private theorem cell_base_not_y (k : Nat) (hk : k < 770 ∨ 1026 ≤ k) : base k
     List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm
   omega
 
-private theorem cell_base_not_work (k : Nat) (hk : 2400 ≤ k) : base k ∉ OneBankCell5.workIds.map base := by
-  intro hm
-  obtain ⟨j, hj, he⟩ := List.mem_map.mp hm
-  have := MappedCompressed.base_injective he
-  have := OneBankCell5.work_bound j hj
-  omega
-
-private theorem cell_writeBit_pres_valid (bs : BasisState) (flag : Wire) (v : Bool)
-    (hr : flag ∉ cellLayout.r) (hy : flag ∉ cellLayout.y) (hw : flag ∉ OneBankCell5.workIds.map base)
-    (h : CellValid bs) : CellValid (ECDSAAdd.writeBit bs flag v) := by
-  obtain ⟨hc, X, Y, hxr, hyr⟩ := h
-  refine ⟨fun q hq => ?_, X, Y, ?_, ?_⟩
-  · have hqf : q ≠ flag := fun e => hw (e ▸ hq)
-    simpa [ECDSAAdd.writeBit, Function.update_of_ne hqf] using hc q hq
-  · rw [← hxr]; exact ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
-      have hqf : q ≠ flag := fun e => hr (e ▸ hq)
-      simp [ECDSAAdd.writeBit, Function.update_of_ne hqf])
-  · rw [← hyr]; exact ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
-      have hqf : q ≠ flag := fun e => hy (e ▸ hq)
-      simp [ECDSAAdd.writeBit, Function.update_of_ne hqf])
-
-private theorem cell_writeBit_pres_validZero (bs : BasisState) (flag : Wire) (v : Bool)
-    (hr : flag ∉ cellLayout.r) (hy : flag ∉ cellLayout.y) (hw : flag ∉ OneBankCell5.workIds.map base)
-    (h : CellValidZero bs) : CellValidZero (ECDSAAdd.writeBit bs flag v) := by
-  obtain ⟨hc, X, Y, hz, hxr, hyr⟩ := h
-  refine ⟨fun q hq => ?_, X, Y, hz, ?_, ?_⟩
-  · have hqf : q ≠ flag := fun e => hw (e ▸ hq)
-    simpa [ECDSAAdd.writeBit, Function.update_of_ne hqf] using hc q hq
-  · rw [← hxr]; exact ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
-      have hqf : q ≠ flag := fun e => hr (e ▸ hq)
-      simp [ECDSAAdd.writeBit, Function.update_of_ne hqf])
-  · rw [← hyr]; exact ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
-      have hqf : q ≠ flag := fun e => hy (e ▸ hq)
-      simp [ECDSAAdd.writeBit, Function.update_of_ne hqf])
-
-private theorem cell_run_outside_pres_valid (P : ECDSAAdd.Program) (st : ECDSAAdd.State) (m : List Bool)
-    (hr : ∀ q ∈ cellLayout.r, q ∉ ECDSAAdd.wires P)
-    (hy : ∀ q ∈ cellLayout.y, q ∉ ECDSAAdd.wires P)
-    (hw : ∀ q ∈ OneBankCell5.workIds.map base, q ∉ ECDSAAdd.wires P)
-    (h : CellValid st.basis) : CellValid (ECDSAAdd.run P m st).basis := by
-  obtain ⟨hc, X, Y, hxr, hyr⟩ := h
-  refine ⟨fun q hq => (ECDSAAdd.run_preserves_outside P m st q (hw q hq)).trans (hc q hq), X, Y,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ECDSAAdd.run_preserves_outside P m st q (hr q hq))).trans hxr,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ECDSAAdd.run_preserves_outside P m st q (hy q hq))).trans hyr⟩
-
-private theorem cell_run_outside_pres_validZero (P : ECDSAAdd.Program) (st : ECDSAAdd.State) (m : List Bool)
-    (hr : ∀ q ∈ cellLayout.r, q ∉ ECDSAAdd.wires P)
-    (hy : ∀ q ∈ cellLayout.y, q ∉ ECDSAAdd.wires P)
-    (hw : ∀ q ∈ OneBankCell5.workIds.map base, q ∉ ECDSAAdd.wires P)
-    (h : CellValidZero st.basis) : CellValidZero (ECDSAAdd.run P m st).basis := by
-  obtain ⟨hc, X, Y, hz, hxr, hyr⟩ := h
-  refine ⟨fun q hq => (ECDSAAdd.run_preserves_outside P m st q (hw q hq)).trans (hc q hq), X, Y, hz,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ECDSAAdd.run_preserves_outside P m st q (hr q hq))).trans hxr,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ECDSAAdd.run_preserves_outside P m st q (hy q hq))).trans hyr⟩
-
-private theorem cell_swap_nodup :
-    (base 2410 :: (cellLayout.r ++ cellLayout.y)).Nodup := by
-  have cfg := MappedCompressed.LaneA.laneLogical_config
-  have hho : base 2410 ∉ skywalkSharedWires base := cfg.2.1 _ (by simp)
-  have hown : base 2410 ∉ balancedSharedIds.map base := fun h =>
-    hho (balancedSharedLayout_mapSubset base balancedSharedIds balancedSharedIds_bound h)
-  have nd := balancedSharedPorts_nodup base (base 2410) cfg.1 hown
-  have aw := BalancedCircuit.flagAway (balancedSharedPorts base (base 2410)) nd (base 2410)
-    (by simp [balancedSharedPorts])
-  apply List.nodup_cons.mpr
-  refine ⟨?_, balancedSharedLayout_pairND base (base 2410) cfg.1⟩
-  intro hm
-  rcases List.mem_append.mp hm with h | h
-  · exact aw (List.mem_append_left _ (List.mem_append_left _ (by simpa only [cellLayout, OneBankCell5.ports_r, balancedSharedPorts_r] using h)))
-  · exact aw (List.mem_append_left _ (List.mem_append_right _ (by simpa only [cellLayout, OneBankCell5.ports_y, balancedSharedPorts_y] using h)))
-
-private theorem cell_swapBody_wires :
-    ECDSAAdd.wires SW.swapBody ⊆ (base 2410 :: (cellLayout.r ++ cellLayout.y)).toFinset := by
-  have hlen : cellLayout.r.length = cellLayout.y.length := by
-    have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-    exact w.2.1.trans w.2.2.1.symm
-  intro q hq
-  simp only [SW.swapBody, swapRegisters, ECDSAAdd.wires_append, Finset.mem_union] at hq
-  rcases hq with (h | h) | h
-  · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-    simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append, List.mem_cons] at hm ⊢
-    tauto
-  · have hm := copyRegister_wires_subset (some (base 2410)) cellLayout.r cellLayout.y h
-    simp only [Option.toList_some, List.cons_append, List.nil_append, List.mem_toFinset, List.mem_append, List.mem_cons] at hm ⊢
-    exact hm
-  · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-    simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append, List.mem_cons] at hm ⊢
-    tauto
-
-private theorem cell_swapBody_avoid (k : Nat) (hk : k = 1541 ∨ k = 1026) :
-    base k ∉ ECDSAAdd.wires SW.swapBody := fun h => by
-  have hm := cell_swapBody_wires h
-  simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm
-  rcases hm with e | hr | hy
-  · have := MappedCompressed.base_injective e; omega
-  · exact cell_base_not_r k (by omega) hr
-  · exact cell_base_not_y k (by omega) hy
-
-private theorem cell_swapBody_pres_valid (st : ECDSAAdd.State) (m : List Bool) (h : CellValid st.basis) :
-    CellValid (ECDSAAdd.run SW.swapBody m st).basis := by
-  obtain ⟨hc, X, Y, hxr, hyr⟩ := h
-  have hlen : cellLayout.r.length = cellLayout.y.length := by
-    have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-    exact w.2.1.trans w.2.2.1.symm
-  have hsw := swapRegisters_correct (base 2410) cellLayout.r cellLayout.y hlen cell_swap_nodup st m
-  have hsw_eq : SW.swapBody = swapRegisters (base 2410) cellLayout.r cellLayout.y := by
-    rw [SW.swapBody, OneBankCell5.ports_r, OneBankCell5.ports_y]
-  rw [hsw_eq]
-  refine ⟨fun q hq => (hsw.2.1 q (cell_work_not_ry q hq).1 (cell_work_not_ry q hq).2).trans (hc q hq), ?_⟩
-  cases hb : st.basis (base 2410)
-  · exact ⟨X, Y, by simp only [hsw.2.2.1, hb, Bool.false_eq_true, if_false, hxr], by simp only [hsw.2.2.2, hb, Bool.false_eq_true, if_false, hyr]⟩
-  · exact ⟨Y, X, by simp only [hsw.2.2.1, hb, if_true, hyr], by simp only [hsw.2.2.2, hb, if_true, hxr]⟩
-
-private theorem cell_swapBody_pres_validZero (st : ECDSAAdd.State) (m : List Bool) (h : CellValidZero st.basis) :
-    CellValidZero (ECDSAAdd.run SW.swapBody m st).basis := by
-  obtain ⟨hc, X, Y, hz, hxr, hyr⟩ := h
-  have hlen : cellLayout.r.length = cellLayout.y.length := by
-    have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-    exact w.2.1.trans w.2.2.1.symm
-  have hsw := swapRegisters_correct (base 2410) cellLayout.r cellLayout.y hlen cell_swap_nodup st m
-  have hsw_eq : SW.swapBody = swapRegisters (base 2410) cellLayout.r cellLayout.y := by
-    rw [SW.swapBody, OneBankCell5.ports_r, OneBankCell5.ports_y]
-  rw [hsw_eq]
-  refine ⟨fun q hq => (hsw.2.1 q (cell_work_not_ry q hq).1 (cell_work_not_ry q hq).2).trans (hc q hq), ?_⟩
-  cases hb : st.basis (base 2410)
-  · exact ⟨X, Y, hz, by simp only [hsw.2.2.1, hb, Bool.false_eq_true, if_false, hxr], by simp only [hsw.2.2.2, hb, Bool.false_eq_true, if_false, hyr]⟩
-  · exact ⟨Y, X, hz.symm, by simp only [hsw.2.2.1, hb, if_true, hyr], by simp only [hsw.2.2.2, hb, if_true, hxr]⟩
-
-/-! #### 3. Compiled cell-level blocks (`Half`, `HalfE`, `ZHalf`, `SwapBody`, `Body`, `ZBody`, `Cell`, `ZCell`) -/
-
-def compiledSwapBody {n : Nat} : CatFn n :=
-  CatFn.compileProg (base 1541) (base 1026) SW.swapBody
-
-def compiledHalf {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.seq
-    (CatFn.seq (CatFn.noT [.X (base 2409)]) (if divide then compiledForward else compiledInverse))
-    (CatFn.noT [.X (base 2409)])
-
-def compiledHalfE {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq (CatFn.seq (CatFn.noT [.X (base 2409)]) compiledForwardE) (CatFn.noT [.X (base 2409)])
-  else compiledHalf false
-
-def compiledZHalf {n : Nat} : CatFn n :=
-  CatFn.seq (CatFn.seq (CatFn.noT [.X (base 2409)]) compiledZForward) (CatFn.noT [.X (base 2409)])
-
-def compiledBody {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then CatFn.seq (compiledHalf true) compiledSwapBody
-  else CatFn.seq compiledSwapBody (compiledHalf false)
-
-def compiledZBody {n : Nat} : CatFn n :=
-  CatFn.seq compiledZHalf compiledSwapBody
-
--- Q2 helper: program equivalence transport for `CatLitSim`
 private theorem catLitSim_equiv_prog {y : Wire} {C : AdaptiveCircuit} {p₁ p₂ : ECDSAAdd.Program}
     {V : BasisState → Prop}
     (hsim : CatLitSim y C p₁ V)
@@ -7982,3007 +5504,9 @@ private theorem catLitSim_equiv_prog {y : Wire} {C : AdaptiveCircuit} {p₁ p₂
   refine ⟨cs, hall.imp (fun b c ⟨m, hml, hrun⟩ =>
     ⟨f m, hlen m hml, fun st hst => by rw [← heq m st hml hst]; exact hrun st hst⟩), hsum⟩
 
-private theorem ecdsaState_eq {s₁ s₂ : ECDSAAdd.State}
-    (hp : s₁.phase = s₂.phase) (hb : s₁.basis = s₂.basis) : s₁ = s₂ := by
-  cases s₁; cases s₂; cases hp; cases hb; rfl
-
-private theorem run_measureX_self (t : Wire) (c₀ c₁ : List ECDSAAdd.Correction)
-    (m : List Bool) (s : ECDSAAdd.State) :
-    (ECDSAAdd.run [.measureX t c₀ c₁] m s).basis t = false := by
-  cases hm : m.headD false <;>
-    simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit, hm]
-
-private theorem run_measureX_other (t u : Wire) (hne : u ≠ t) (c₀ c₁ : List ECDSAAdd.Correction)
-    (m : List Bool) (s : ECDSAAdd.State) :
-    (ECDSAAdd.run [.measureX t c₀ c₁] m s).basis u = s.basis u := by
-  cases hm : m.headD false <;>
-    simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit,
-      Function.update_of_ne hne, hm]
-
-private theorem run_selW_self (c t : Wire) (P : ECDSAAdd.Program) (m : List Bool) (st : ECDSAAdd.State) :
-    (ECDSAAdd.run (SW.selW c t P) m st).basis t = false := by
-  let pre : ECDSAAdd.Program := [ECDSAAdd.Instr.CX c t] ++ P
-  let post : ECDSAAdd.Program := [ECDSAAdd.Instr.measureX t List.nil ([ECDSAAdd.Correction.Z c])]
-  have hdef : SW.selW c t P = pre ++ post := rfl
-  rw [hdef, ECDSAAdd.run_append pre post m st]
-  exact run_measureX_self t List.nil ([ECDSAAdd.Correction.Z c])
-    (m.drop (ECDSAAdd.measurementCount pre))
-    (ECDSAAdd.run pre (m.take (ECDSAAdd.measurementCount pre)) st)
-
-private theorem run_selW_other (c t u : Wire) (hne : u ≠ t) (P : ECDSAAdd.Program)
-    (m : List Bool) (st : ECDSAAdd.State) :
-    (ECDSAAdd.run (SW.selW c t P) m st).basis u =
-      (ECDSAAdd.run ([ECDSAAdd.Instr.CX c t] ++ P) (m.take (ECDSAAdd.measurementCount ([ECDSAAdd.Instr.CX c t] ++ P))) st).basis u := by
-  let pre : ECDSAAdd.Program := [ECDSAAdd.Instr.CX c t] ++ P
-  let post : ECDSAAdd.Program := [ECDSAAdd.Instr.measureX t List.nil ([ECDSAAdd.Correction.Z c])]
-  have hdef : SW.selW c t P = pre ++ post := rfl
-  rw [hdef, ECDSAAdd.run_append pre post m st]
-  exact run_measureX_other t u hne List.nil ([ECDSAAdd.Correction.Z c])
-    (m.drop (ECDSAAdd.measurementCount pre))
-    (ECDSAAdd.run pre (m.take (ECDSAAdd.measurementCount pre)) st)
-
-private theorem run_selW2_clears (g sw t₁ t₂ : Wire) (hne : t₂ ≠ t₁) (P : ECDSAAdd.Program)
-    (m : List Bool) (st : ECDSAAdd.State) :
-    (ECDSAAdd.run (SW.selW g t₁ (SW.selW sw t₂ P)) m st).basis t₁ = false ∧
-    (ECDSAAdd.run (SW.selW g t₁ (SW.selW sw t₂ P)) m st).basis t₂ = false := by
-  refine ⟨run_selW_self g t₁ (SW.selW sw t₂ P) m st, ?_⟩
-  rw [run_selW_other g t₁ t₂ hne (SW.selW sw t₂ P) m st]
-  let p1 : ECDSAAdd.Program := [ECDSAAdd.Instr.CX g t₁]
-  let m₁ := m.take (ECDSAAdd.measurementCount (p1 ++ SW.selW sw t₂ P))
-  change (ECDSAAdd.run (p1 ++ SW.selW sw t₂ P) m₁ st).basis t₂ = false
-  rw [ECDSAAdd.run_append p1 (SW.selW sw t₂ P) m₁ st]
-  exact run_selW_self sw t₂ P
-    (m₁.drop (ECDSAAdd.measurementCount p1))
-    (ECDSAAdd.run p1 (m₁.take (ECDSAAdd.measurementCount p1)) st)
-
-private theorem swap_mem_of_mem {S : List Wire} {a b u : Wire}
-    (hu : u ∈ S) (ha : a ∈ S) (hb : b ∈ S) : Equiv.swap a b u ∈ S := by
-  by_cases h1 : u = a
-  · subst h1; rw [Equiv.swap_apply_left]; exact hb
-  · by_cases h2 : u = b
-    · subst h2; rw [Equiv.swap_apply_right]; exact ha
-    · rw [Equiv.swap_apply_of_ne_of_ne h1 h2]; exact hu
-
-private theorem cell_mem_cellWires_q2 (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 1026 ∨ k = 1541 ∨ k = 2409) :
-    base k ∈ cellWires := by
-  rcases hk with rfl | rfl | rfl | rfl | rfl
-  · exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨763, by
-      simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]; omega, rfl⟩)
-  · exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨764, by
-      simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]; omega, rfl⟩)
-  · exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨1026, by
-      rw [OneBankCell5.ids]; exact List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)), rfl⟩)
-  · exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨1541, by
-      rw [OneBankCell5.ids]; exact List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl⟩)
-  · exact List.mem_cons_self
-
-private theorem base_not_mem_2410_cellWires (k : Nat) (hk : k < 512 ∨ (1028 ≤ k ∧ k < 1540)) :
-    base k ∉ base 2410 :: cellWires := by
-  intro hm
-  simp only [cellWires, List.mem_cons, List.mem_map] at hm
-  rcases hm with e | e | ⟨j, hj, e⟩
-  · have := MappedCompressed.base_injective e; omega
-  · have := MappedCompressed.base_injective e; omega
-  · have := MappedCompressed.base_injective e
-    simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hj
-    omega
-
-/-- Q2 zero-gate cell permutation: binds sign `base 2409 ↦ g`, eff `base 2410 ↦ sw`,
-    and relocates carry bits `base 764 ↦ base 2409`, `base 763 ↦ base 2410`. -/
-def cellPermQ2 (g sw : Wire) : Equiv.Perm Wire :=
-  ((Equiv.swap (base 764) (base 2409)).trans (Equiv.swap (base 763) (base 2410))).trans
-    ((Equiv.swap g (base 764)).trans (Equiv.swap sw (base 763)))
-
-/-- Q2 zero-gate endpoint permutation: binds sign `base 2409 ↦ base 510`,
-    and relocates carry bits `base 764 ↦ base 2409`, `base 763 ↦ base 2410`. -/
-def endPermQ2 : Equiv.Perm Wire :=
-  ((Equiv.swap (base 764) (base 2409)).trans (Equiv.swap (base 763) (base 2410))).trans
-    (Equiv.swap (base 510) (base 764))
-
-/-- Q2 zero-gate firstSwap permutation: binds `base 2410 ↔ base 1028`. -/
-def firstSwapPermQ2 : Equiv.Perm Wire :=
-  Equiv.swap (base 1028) (base 2410)
-
-theorem cellPermQ2_eval (g sw : Wire)
-    (hgw : g ≠ sw)
-    (hg : g ≠ base 763 ∧ g ≠ base 764 ∧ g ≠ base 2409 ∧ g ≠ base 2410)
-    (hsw : sw ≠ base 763 ∧ sw ≠ base 764 ∧ sw ≠ base 2409 ∧ sw ≠ base 2410) :
-    cellPermQ2 g sw (base 2409) = g ∧
-    cellPermQ2 g sw (base 2410) = sw ∧
-    cellPermQ2 g sw (base 764) = base 2409 ∧
-    cellPermQ2 g sw (base 763) = base 2410 ∧
-    cellPermQ2 g sw g = base 764 ∧
-    cellPermQ2 g sw sw = base 763 ∧
-    (∀ u, u ≠ g → u ≠ sw → u ≠ base 763 → u ≠ base 764 → u ≠ base 2409 → u ≠ base 2410 →
-      cellPermQ2 g sw u = u) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_right (base 764) (base 2409),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 764 763 (by omega)) (base_ne 764 2410 (by omega)),
-        Equiv.swap_apply_right g (base 764),
-        Equiv.swap_apply_of_ne_of_ne hgw hg.1]
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 2410 764 (by omega)) (base_ne 2410 2409 (by omega)),
-        Equiv.swap_apply_right (base 763) (base 2410),
-        Equiv.swap_apply_of_ne_of_ne hg.1.symm (base_ne 763 764 (by omega)),
-        Equiv.swap_apply_right sw (base 763)]
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_left (base 764) (base 2409),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 2409 763 (by omega)) (base_ne 2409 2410 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne hg.2.2.1.symm (base_ne 2409 764 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne hsw.2.2.1.symm (base_ne 2409 763 (by omega))]
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 763 764 (by omega)) (base_ne 763 2409 (by omega)),
-        Equiv.swap_apply_left (base 763) (base 2410),
-        Equiv.swap_apply_of_ne_of_ne hg.2.2.2.symm (base_ne 2410 764 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne hsw.2.2.2.symm (base_ne 2410 763 (by omega))]
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne hg.2.1 hg.2.2.1,
-        Equiv.swap_apply_of_ne_of_ne hg.1 hg.2.2.2,
-        Equiv.swap_apply_left g (base 764),
-        Equiv.swap_apply_of_ne_of_ne hsw.2.1.symm (base_ne 764 763 (by omega))]
-  · simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne hsw.2.1 hsw.2.2.1,
-        Equiv.swap_apply_of_ne_of_ne hsw.1 hsw.2.2.2,
-        Equiv.swap_apply_of_ne_of_ne hgw.symm hsw.2.1,
-        Equiv.swap_apply_left sw (base 763)]
-  · intro u hug hus hu763 hu764 hu2409 hu2410
-    simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne hu764 hu2409,
-        Equiv.swap_apply_of_ne_of_ne hu763 hu2410,
-        Equiv.swap_apply_of_ne_of_ne hug hu764,
-        Equiv.swap_apply_of_ne_of_ne hus hu763]
-
-theorem endPermQ2_eval :
-    endPermQ2 (base 2409) = base 510 ∧
-    endPermQ2 (base 764) = base 2409 ∧
-    endPermQ2 (base 510) = base 764 ∧
-    endPermQ2 (base 763) = base 2410 ∧
-    endPermQ2 (base 2410) = base 763 ∧
-    (∀ u, u ≠ base 510 → u ≠ base 763 → u ≠ base 764 → u ≠ base 2409 → u ≠ base 2410 →
-      endPermQ2 u = u) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_right (base 764) (base 2409),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 764 763 (by omega)) (base_ne 764 2410 (by omega)),
-        Equiv.swap_apply_right (base 510) (base 764)]
-  · simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_left (base 764) (base 2409),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 2409 763 (by omega)) (base_ne 2409 2410 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 2409 510 (by omega)) (base_ne 2409 764 (by omega))]
-  · simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 510 764 (by omega)) (base_ne 510 2409 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 510 763 (by omega)) (base_ne 510 2410 (by omega)),
-        Equiv.swap_apply_left (base 510) (base 764)]
-  · simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 763 764 (by omega)) (base_ne 763 2409 (by omega)),
-        Equiv.swap_apply_left (base 763) (base 2410),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 2410 510 (by omega)) (base_ne 2410 764 (by omega))]
-  · simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 2410 764 (by omega)) (base_ne 2410 2409 (by omega)),
-        Equiv.swap_apply_right (base 763) (base 2410),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 763 510 (by omega)) (base_ne 763 764 (by omega))]
-  · intro u hu510 hu763 hu764 hu2409 hu2410
-    simp only [endPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne hu764 hu2409,
-        Equiv.swap_apply_of_ne_of_ne hu763 hu2410,
-        Equiv.swap_apply_of_ne_of_ne hu510 hu764]
-
-private def CellCtrlOk (g sw : Wire) : Prop :=
-  g ≠ sw ∧ g ∉ base 2410 :: cellWires ∧ sw ∉ base 2410 :: cellWires
-
-private theorem cellCtrlOk_ne {g sw : Wire} (h : CellCtrlOk g sw) :
-    (g ≠ base 763 ∧ g ≠ base 764 ∧ g ≠ base 2409 ∧ g ≠ base 2410) ∧
-    (sw ≠ base 763 ∧ sw ≠ base 764 ∧ sw ≠ base 2409 ∧ sw ≠ base 2410) ∧
-    g ≠ base 1026 ∧ sw ≠ base 1026 := by
-  have hn (w : Wire) (hw : w ∉ base 2410 :: cellWires) :
-      w ≠ base 763 ∧ w ≠ base 764 ∧ w ≠ base 2409 ∧ w ≠ base 2410 ∧ w ≠ base 1026 :=
-    ⟨fun e => hw (e ▸ List.mem_cons_of_mem _ (cell_mem_cellWires_q2 763 (Or.inl rfl))),
-     fun e => hw (e ▸ List.mem_cons_of_mem _ (cell_mem_cellWires_q2 764 (Or.inr (Or.inl rfl)))),
-     fun e => hw (e ▸ List.mem_cons_of_mem _ (cell_mem_cellWires_q2 2409 (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))),
-     fun e => hw (e ▸ List.mem_cons_self),
-     fun e => hw (e ▸ List.mem_cons_of_mem _ (cell_mem_cellWires_q2 1026 (Or.inr (Or.inr (Or.inl rfl)))))⟩
-  have hg := hn g h.2.1
-  have hsw := hn sw h.2.2
-  exact ⟨⟨hg.1, hg.2.1, hg.2.2.1, hg.2.2.2.1⟩, ⟨hsw.1, hsw.2.1, hsw.2.2.1, hsw.2.2.2.1⟩, hg.2.2.2.2, hsw.2.2.2.2⟩
-
-def CellValidQ2 (bs : BasisState) : Prop :=
-  CellValid bs ∧ bs (base 2409) = false ∧ bs (base 2410) = false
-
-def CellValidZeroQ2 (bs : BasisState) : Prop :=
-  CellValidZero bs ∧ bs (base 2409) = false ∧ bs (base 2410) = false
-
-def CellValidEndQ2 (divide : Bool) (bs : BasisState) : Prop :=
-  OneBankCell5.Clean base bs ∧ bs (base 2409) = false ∧ bs (base 2410) = false ∧
-  ∃ X Y : Fp,
-    ECDSAAdd.regValue cellLayout.r bs = BalancedField.centerWord X ∧
-    ECDSAAdd.regValue cellLayout.y bs = BalancedField.centerWord Y ∧
-    (divide = true → (X + (if bs (base 510) then Y else -Y)) / 2 = Y)
-
-private theorem cellValidQ2_pull (g sw : Wire) (hctrl : CellCtrlOk g sw)
-    {bs : BasisState} (hv : CellValidQ2 bs) :
-    CellValid (fun w => bs (cellPermQ2 g sw w)) := by
-  have hne := cellCtrlOk_ne hctrl
-  have hev := cellPermQ2_eval g sw hctrl.1 hne.1 hne.2.1
-  have hfix_r (q : Wire) (hq : q ∈ cellLayout.r) : cellPermQ2 g sw q = q := by
-    have hq_cw : q ∈ base 2410 :: cellWires := List.mem_cons_of_mem _ ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-        BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hq ⊢; tauto))
-    exact hev.2.2.2.2.2.2 q (fun e => hctrl.2.1 (e ▸ hq_cw)) (fun e => hctrl.2.2 (e ▸ hq_cw))
-      (fun e => cell_base_not_r 763 (by omega) (e ▸ hq)) (fun e => cell_base_not_r 764 (by omega) (e ▸ hq))
-      (fun e => cell_base_not_r 2409 (by omega) (e ▸ hq)) (fun e => cell_base_not_r 2410 (by omega) (e ▸ hq))
-  have hfix_y (q : Wire) (hq : q ∈ cellLayout.y) : cellPermQ2 g sw q = q := by
-    have hq_cw : q ∈ base 2410 :: cellWires := List.mem_cons_of_mem _ ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.y,
-        List.mem_append, List.mem_cons] at hq ⊢; tauto))
-    exact hev.2.2.2.2.2.2 q (fun e => hctrl.2.1 (e ▸ hq_cw)) (fun e => hctrl.2.2 (e ▸ hq_cw))
-      (fun e => cell_base_not_y 763 (by omega) (e ▸ hq)) (fun e => cell_base_not_y 764 (by omega) (e ▸ hq))
-      (fun e => cell_base_not_y 2409 (by omega) (e ▸ hq)) (fun e => cell_base_not_y 2410 (by omega) (e ▸ hq))
-  obtain ⟨⟨hc, X, Y, hr, hy⟩, h2409, h2410⟩ := hv
-  refine ⟨fun q hq => ?_, X, Y, ?_, ?_⟩
-  · by_cases h763 : q = base 763
-    · subst h763; dsimp only; rw [hev.2.2.2.1]; exact h2410
-    · by_cases h764 : q = base 764
-      · subst h764; dsimp only; rw [hev.2.2.1]; exact h2409
-      · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hq
-        have hj' : j ≠ 2409 ∧ j ≠ 2410 := by
-          simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hj
-          omega
-        have hcw : base j ∈ base 2410 :: cellWires := List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨j, by
-          simp only [OneBankCell5.workIds, OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil,
-            List.mem_range'_1, or_false] at hj ⊢; omega, rfl⟩))
-        dsimp only
-        rw [hev.2.2.2.2.2.2 (base j) (fun e => hctrl.2.1 (e ▸ hcw)) (fun e => hctrl.2.2 (e ▸ hcw))
-          h763 h764 (base_ne j 2409 hj'.1) (base_ne j 2410 hj'.2)]
-        exact hc _ (List.mem_map.mpr ⟨j, hj, rfl⟩)
-  · exact (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_r q hq))).trans hr
-  · exact (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_y q hq))).trans hy
-
-private theorem cellValidZeroQ2_pull (g sw : Wire) (hctrl : CellCtrlOk g sw)
-    {bs : BasisState} (hv : CellValidZeroQ2 bs) :
-    CellValidZero (fun w => bs (cellPermQ2 g sw w)) := by
-  have hcv := cellValidQ2_pull g sw hctrl ⟨cellValidZero_valid hv.1, hv.2⟩
-  obtain ⟨⟨hc, X, Y, hz, hr, hy⟩, h2409, h2410⟩ := hv
-  have hne := cellCtrlOk_ne hctrl
-  have hev := cellPermQ2_eval g sw hctrl.1 hne.1 hne.2.1
-  have hfix_r (q : Wire) (hq : q ∈ cellLayout.r) : cellPermQ2 g sw q = q := by
-    have hq_cw : q ∈ base 2410 :: cellWires := List.mem_cons_of_mem _ ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-        BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hq ⊢; tauto))
-    exact hev.2.2.2.2.2.2 q (fun e => hctrl.2.1 (e ▸ hq_cw)) (fun e => hctrl.2.2 (e ▸ hq_cw))
-      (fun e => cell_base_not_r 763 (by omega) (e ▸ hq)) (fun e => cell_base_not_r 764 (by omega) (e ▸ hq))
-      (fun e => cell_base_not_r 2409 (by omega) (e ▸ hq)) (fun e => cell_base_not_r 2410 (by omega) (e ▸ hq))
-  have hfix_y (q : Wire) (hq : q ∈ cellLayout.y) : cellPermQ2 g sw q = q := by
-    have hq_cw : q ∈ base 2410 :: cellWires := List.mem_cons_of_mem _ ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.y,
-        List.mem_append, List.mem_cons] at hq ⊢; tauto))
-    exact hev.2.2.2.2.2.2 q (fun e => hctrl.2.1 (e ▸ hq_cw)) (fun e => hctrl.2.2 (e ▸ hq_cw))
-      (fun e => cell_base_not_y 763 (by omega) (e ▸ hq)) (fun e => cell_base_not_y 764 (by omega) (e ▸ hq))
-      (fun e => cell_base_not_y 2409 (by omega) (e ▸ hq)) (fun e => cell_base_not_y 2410 (by omega) (e ▸ hq))
-  exact ⟨hcv.1, X, Y, hz,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_r q hq))).trans hr,
-    (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_y q hq))).trans hy⟩
-
-set_option maxHeartbeats 1200000 in
-private theorem sel2_perm_eq (g sw : Wire) (P : ECDSAAdd.Program)
-    (hctrl : CellCtrlOk g sw)
-    (hgP : g ∉ ECDSAAdd.wires P) (hswP : sw ∉ ECDSAAdd.wires P)
-    (m : List Bool) (st : ECDSAAdd.State)
-    (hml : m.length = ECDSAAdd.measurementCount P)
-    (hst : st.basis (base 2409) = false ∧ st.basis (base 2410) = false ∧
-           st.basis (base 764) = false ∧ st.basis (base 763) = false)
-    (hrun : let stB := ECDSAAdd.run ([.CX g (base 2409)] ++ [.CX sw (base 2410)]) List.nil st
-            let t := ECDSAAdd.run P m stB
-            t.basis (base 2409) = stB.basis (base 2409) ∧
-            t.basis (base 2410) = stB.basis (base 2410) ∧
-            t.basis (base 764) = false ∧ t.basis (base 763) = false) :
-    ECDSAAdd.run (ECDSAAdd.renameProgram (cellPermQ2 g sw) P) m st =
-      ECDSAAdd.run (SW.selW g (base 2409) (SW.selW sw (base 2410) P)) (m ++ [false, false]) st := by
-  have hne := cellCtrlOk_ne hctrl
-  have hev := cellPermQ2_eval g sw hctrl.1 hne.1 hne.2.1
-  set σ := cellPermQ2 g sw
-  set stB := ECDSAAdd.run ([.CX g (base 2409)] ++ [.CX sw (base 2410)]) List.nil st
-  set s₁ := ECDSAAdd.pullState σ st
-  set t₁ := ECDSAAdd.run P m s₁
-  set t₂ := ECDSAAdd.run P m stB
-  set lhs := ECDSAAdd.run (ECDSAAdd.renameProgram σ P) m st
-  have hstB_phase : stB.phase = st.phase := rfl
-  have hstB_basis : ∀ q, stB.basis q =
-      if q = base 2410 then st.basis sw else if q = base 2409 then st.basis g else st.basis q := by
-    intro q
-    simp only [stB, List.singleton_append, ECDSAAdd.run, ECDSAAdd.writeBit]
-    by_cases h1 : q = base 2410
-    · subst h1
-      rw [Function.update_self, Function.update_of_ne (base_ne 2410 2409 (by omega)),
-          Function.update_of_ne hne.2.1.2.2.1, hst.2.1, Bool.false_xor, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-      by_cases h2 : q = base 2409
-      · subst h2; rw [Function.update_self, hst.1, Bool.false_xor, if_pos rfl]
-      · rw [Function.update_of_ne h2, if_neg h2]
-  have hag_in : ∀ q ∈ ECDSAAdd.wires P, s₁.basis q = stB.basis q := by
-    intro q hq
-    have hqg : q ≠ g := fun e => hgP (e ▸ hq)
-    have hqsw : q ≠ sw := fun e => hswP (e ▸ hq)
-    change st.basis (σ q) = stB.basis q
-    rw [hstB_basis q]
-    by_cases h1 : q = base 2410
-    · subst h1; rw [hev.2.1, if_pos rfl]
-    · rw [if_neg h1]
-      by_cases h2 : q = base 2409
-      · subst h2; rw [hev.1, if_pos rfl]
-      · rw [if_neg h2]
-        by_cases h3 : q = base 764
-        · subst h3; rw [hev.2.2.1, hst.1, hst.2.2.1]
-        · by_cases h4 : q = base 763
-          · subst h4; rw [hev.2.2.2.1, hst.2.1, hst.2.2.2]
-          · rw [hev.2.2.2.2.2.2 q hqg hqsw h4 h3 h2 h1]
-  have hag := ECDSAAdd.Arithmetic.pool_run_agrees P (ECDSAAdd.wires P) (Finset.Subset.refl _) m s₁ stB
-    hstB_phase.symm hag_in
-  have ht1_eq : ECDSAAdd.pullState σ lhs = t₁ := ECDSAAdd.run_rename σ σ.injective P m st
-  have hlhs_phase : lhs.phase = t₁.phase := by
-    have h := congrArg ECDSAAdd.State.phase ht1_eq
-    exact h
-  have hlhs_basis : ∀ u, lhs.basis u = t₁.basis (σ.symm u) := fun u => by
-    have := congrArg (fun s => s.basis (σ.symm u)) ht1_eq
-    simpa only [ECDSAAdd.pullState, Equiv.apply_symm_apply] using this
-  let pre : ECDSAAdd.Program := [ECDSAAdd.Instr.CX g (base 2409)] ++ [ECDSAAdd.Instr.CX sw (base 2410)]
-  let meas : ECDSAAdd.Program :=
-    [ECDSAAdd.Instr.measureX (base 2410) List.nil ([ECDSAAdd.Correction.Z sw]),
-     ECDSAAdd.Instr.measureX (base 2409) List.nil ([ECDSAAdd.Correction.Z g])]
-  let tail : List Bool := [false, false]
-  have hprog : SW.selW g (base 2409) (SW.selW sw (base 2410) P) = (pre ++ P) ++ meas := by
-    simp only [pre, meas, SW.selW, List.append_assoc, List.cons_append, List.nil_append]
-  have hm_pre : ECDSAAdd.measurementCount pre = 0 := rfl
-  have hm_mid : ECDSAAdd.measurementCount (pre ++ P) = m.length := by
-    rw [ECDSAAdd.measurementCount_append, hm_pre, Nat.zero_add, hml]
-  have hrhs_eq : ECDSAAdd.run (SW.selW g (base 2409) (SW.selW sw (base 2410) P)) (m ++ tail) st =
-      ECDSAAdd.run meas tail t₂ := by
-    rw [hprog,
-        ECDSAAdd.run_append (pre ++ P) meas (m ++ tail) st,
-        hm_mid, List.take_left, List.drop_left,
-        ECDSAAdd.run_append pre P m st,
-        hm_pre, List.take_zero, List.drop_zero]
-  change lhs = ECDSAAdd.run (SW.selW g (base 2409) (SW.selW sw (base 2410) P)) (m ++ tail) st
-  rw [hrhs_eq]
-  have hrhs_phase : (ECDSAAdd.run meas tail t₂).phase = t₂.phase := by
-    simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct]
-  have hrhs_basis : ∀ u, (ECDSAAdd.run meas tail t₂).basis u =
-      if u = base 2409 then false else if u = base 2410 then false else t₂.basis u := by
-    intro u
-    have hb : (ECDSAAdd.run meas tail t₂).basis u =
-        Function.update (Function.update t₂.basis (base 2410) false) (base 2409) false u := by
-      simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct, ECDSAAdd.writeBit]
-    rw [hb]
-    by_cases h1 : u = base 2409
-    · subst h1; rw [Function.update_self, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-      by_cases h2 : u = base 2410
-      · subst h2; rw [Function.update_self, if_pos rfl]
-      · rw [Function.update_of_ne h2, if_neg h2]
-  have hsymm_eq (a b : Wire) (hab : σ a = b) : σ.symm b = a := by rw [← hab, Equiv.symm_apply_apply]
-  apply ecdsaState_eq
-  · exact hlhs_phase.trans (hag.1.trans hrhs_phase.symm)
-  · funext u
-    rw [hlhs_basis u, hrhs_basis u]
-    by_cases h1 : u = base 2409
-    · subst h1
-      rw [if_pos rfl, hsymm_eq _ _ hev.2.2.1]
-      by_cases hm : base 764 ∈ ECDSAAdd.wires P
-      · exact (hag.2 _ hm).trans hrun.2.2.1
-      · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 764)) = false; rw [hev.2.2.1]; exact hst.1)
-    · rw [if_neg h1]
-      by_cases h2 : u = base 2410
-      · subst h2
-        rw [if_pos rfl, hsymm_eq _ _ hev.2.2.2.1]
-        by_cases hm : base 763 ∈ ECDSAAdd.wires P
-        · exact (hag.2 _ hm).trans hrun.2.2.2
-        · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 763)) = false; rw [hev.2.2.2.1]; exact hst.2.1)
-      · rw [if_neg h2]
-        by_cases h3 : u = g
-        · rw [h3, hsymm_eq _ _ hev.1]
-          have hr_g : t₂.basis g = st.basis g :=
-            (ECDSAAdd.run_preserves_outside P m stB g hgP).trans (by rw [hstB_basis g, if_neg hne.1.2.2.2, if_neg hne.1.2.2.1])
-          rw [hr_g]
-          by_cases hm : base 2409 ∈ ECDSAAdd.wires P
-          · exact (hag.2 _ hm).trans (hrun.1.trans (by rw [hstB_basis, if_neg (base_ne 2409 2410 (by omega)), if_pos rfl]))
-          · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 2409)) = st.basis g; rw [hev.1])
-        · by_cases h4 : u = sw
-          · rw [h4, hsymm_eq _ _ hev.2.1]
-            have hr_sw : t₂.basis sw = st.basis sw :=
-              (ECDSAAdd.run_preserves_outside P m stB sw hswP).trans (by rw [hstB_basis sw, if_neg hne.2.1.2.2.2, if_neg hne.2.1.2.2.1])
-            rw [hr_sw]
-            by_cases hm : base 2410 ∈ ECDSAAdd.wires P
-            · exact (hag.2 _ hm).trans (hrun.2.1.trans (by rw [hstB_basis, if_pos rfl]))
-            · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 2410)) = st.basis sw; rw [hev.2.1])
-          · by_cases h5 : u = base 764
-            · subst h5
-              rw [hsymm_eq _ _ hev.2.2.2.2.1]
-              exact ((ECDSAAdd.run_preserves_outside P m s₁ g hgP).trans
-                (by change st.basis (σ g) = false; rw [hev.2.2.2.2.1]; exact hst.2.2.1)).trans hrun.2.2.1.symm
-            · by_cases h6 : u = base 763
-              · subst h6
-                rw [hsymm_eq _ _ hev.2.2.2.2.2.1]
-                exact ((ECDSAAdd.run_preserves_outside P m s₁ sw hswP).trans
-                  (by change st.basis (σ sw) = false; rw [hev.2.2.2.2.2.1]; exact hst.2.2.2)).trans hrun.2.2.2.symm
-              · have hfix_u : σ u = u := hev.2.2.2.2.2.2 u h3 h4 h6 h5 h1 h2
-                rw [hsymm_eq u u hfix_u]
-                by_cases hm : u ∈ ECDSAAdd.wires P
-                · exact hag.2 u hm
-                · have hmid : s₁.basis u = stB.basis u := by
-                    change st.basis (σ u) = stB.basis u
-                    rw [hfix_u, hstB_basis u, if_neg h2, if_neg h1]
-                  exact (ECDSAAdd.run_preserves_outside P m s₁ u hm).trans
-                    (hmid.trans (ECDSAAdd.run_preserves_outside P m stB u hm).symm)
-
-set_option maxHeartbeats 1200000 in
-private theorem sel1_perm3_eq (P : ECDSAAdd.Program)
-    (h510P : base 510 ∉ ECDSAAdd.wires P) (h2410P : base 2410 ∉ ECDSAAdd.wires P)
-    (m : List Bool) (st : ECDSAAdd.State)
-    (hml : m.length = ECDSAAdd.measurementCount P)
-    (hst : st.basis (base 2409) = false ∧ st.basis (base 2410) = false ∧
-           st.basis (base 764) = false ∧ st.basis (base 763) = false)
-    (hrun : let stB := ECDSAAdd.run [.CX (base 510) (base 2409)] List.nil st
-            let t := ECDSAAdd.run P m stB
-            t.basis (base 2409) = stB.basis (base 2409) ∧
-            t.basis (base 764) = false ∧ t.basis (base 763) = false) :
-    ECDSAAdd.run (ECDSAAdd.renameProgram endPermQ2 P) m st =
-      ECDSAAdd.run (SW.selW (base 510) (base 2409) P) (m ++ [false]) st := by
-  have hev := endPermQ2_eval
-  set σ := endPermQ2
-  set stB := ECDSAAdd.run [.CX (base 510) (base 2409)] List.nil st
-  set s₁ := ECDSAAdd.pullState σ st
-  set t₁ := ECDSAAdd.run P m s₁
-  set t₂ := ECDSAAdd.run P m stB
-  set lhs := ECDSAAdd.run (ECDSAAdd.renameProgram σ P) m st
-  have hstB_phase : stB.phase = st.phase := rfl
-  have hstB_basis : ∀ q, stB.basis q = if q = base 2409 then st.basis (base 510) else st.basis q := by
-    intro q
-    simp only [stB, ECDSAAdd.run, ECDSAAdd.writeBit]
-    by_cases h1 : q = base 2409
-    · subst h1; rw [Function.update_self, hst.1, Bool.false_xor, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-  have hag_in : ∀ q ∈ ECDSAAdd.wires P, s₁.basis q = stB.basis q := by
-    intro q hq
-    have hq510 : q ≠ base 510 := fun e => h510P (e ▸ hq)
-    have hq2410 : q ≠ base 2410 := fun e => h2410P (e ▸ hq)
-    change st.basis (σ q) = stB.basis q
-    rw [hstB_basis q]
-    by_cases h1 : q = base 2409
-    · subst h1; rw [hev.1, if_pos rfl]
-    · rw [if_neg h1]
-      by_cases h2 : q = base 764
-      · subst h2; rw [hev.2.1, hst.1, hst.2.2.1]
-      · by_cases h3 : q = base 763
-        · subst h3; rw [hev.2.2.2.1, hst.2.1, hst.2.2.2]
-        · rw [hev.2.2.2.2.2 q hq510 h3 h2 h1 hq2410]
-  have hag := ECDSAAdd.Arithmetic.pool_run_agrees P (ECDSAAdd.wires P) (Finset.Subset.refl _) m s₁ stB
-    hstB_phase.symm hag_in
-  have ht1_eq : ECDSAAdd.pullState σ lhs = t₁ := ECDSAAdd.run_rename σ σ.injective P m st
-  have hlhs_phase : lhs.phase = t₁.phase := by
-    have h := congrArg ECDSAAdd.State.phase ht1_eq
-    exact h
-  have hlhs_basis : ∀ u, lhs.basis u = t₁.basis (σ.symm u) := fun u => by
-    have := congrArg (fun s => s.basis (σ.symm u)) ht1_eq
-    simpa only [ECDSAAdd.pullState, Equiv.apply_symm_apply] using this
-  let pre : ECDSAAdd.Program := [ECDSAAdd.Instr.CX (base 510) (base 2409)]
-  let meas : ECDSAAdd.Program := [ECDSAAdd.Instr.measureX (base 2409) List.nil ([ECDSAAdd.Correction.Z (base 510)])]
-  let tail : List Bool := [false]
-  have hprog : SW.selW (base 510) (base 2409) P = (pre ++ P) ++ meas := by
-    simp only [pre, meas, SW.selW, List.append_assoc]
-  have hm_pre : ECDSAAdd.measurementCount pre = 0 := rfl
-  have hm_mid : ECDSAAdd.measurementCount (pre ++ P) = m.length := by
-    rw [ECDSAAdd.measurementCount_append, hm_pre, Nat.zero_add, hml]
-  have hrhs_eq : ECDSAAdd.run (SW.selW (base 510) (base 2409) P) (m ++ tail) st =
-      ECDSAAdd.run meas tail t₂ := by
-    rw [hprog,
-        ECDSAAdd.run_append (pre ++ P) meas (m ++ tail) st,
-        hm_mid, List.take_left, List.drop_left,
-        ECDSAAdd.run_append pre P m st,
-        hm_pre, List.take_zero, List.drop_zero]
-  change lhs = ECDSAAdd.run (SW.selW (base 510) (base 2409) P) (m ++ tail) st
-  rw [hrhs_eq]
-  have hrhs_phase : (ECDSAAdd.run meas tail t₂).phase = t₂.phase := by
-    simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct]
-  have hrhs_basis : ∀ u, (ECDSAAdd.run meas tail t₂).basis u =
-      if u = base 2409 then false else t₂.basis u := by
-    intro u
-    have hb : (ECDSAAdd.run meas tail t₂).basis u = Function.update t₂.basis (base 2409) false u := by
-      simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct, ECDSAAdd.writeBit]
-    rw [hb]
-    by_cases h1 : u = base 2409
-    · subst h1; rw [Function.update_self, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-  have hsymm_eq (a b : Wire) (hab : σ a = b) : σ.symm b = a := by rw [← hab, Equiv.symm_apply_apply]
-  apply ecdsaState_eq
-  · exact hlhs_phase.trans (hag.1.trans hrhs_phase.symm)
-  · funext u
-    rw [hlhs_basis u, hrhs_basis u]
-    by_cases h1 : u = base 2409
-    · subst h1
-      rw [if_pos rfl, hsymm_eq _ _ hev.2.1]
-      by_cases hm : base 764 ∈ ECDSAAdd.wires P
-      · exact (hag.2 _ hm).trans hrun.2.1
-      · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 764)) = false; rw [hev.2.1]; exact hst.1)
-    · rw [if_neg h1]
-      by_cases h2 : u = base 2410
-      · subst h2
-        have hr_2410 : t₂.basis (base 2410) = false :=
-          (ECDSAAdd.run_preserves_outside P m stB _ h2410P).trans (by rw [hstB_basis, if_neg (base_ne 2410 2409 (by omega))]; exact hst.2.1)
-        rw [hr_2410, hsymm_eq _ _ hev.2.2.2.1]
-        by_cases hm : base 763 ∈ ECDSAAdd.wires P
-        · exact (hag.2 _ hm).trans hrun.2.2
-        · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 763)) = false; rw [hev.2.2.2.1]; exact hst.2.1)
-      · by_cases h3 : u = base 510
-        · subst h3
-          have hr_510 : t₂.basis (base 510) = st.basis (base 510) :=
-            (ECDSAAdd.run_preserves_outside P m stB _ h510P).trans (by rw [hstB_basis, if_neg (base_ne 510 2409 (by omega))])
-          rw [hr_510, hsymm_eq _ _ hev.1]
-          by_cases hm : base 2409 ∈ ECDSAAdd.wires P
-          · exact (hag.2 _ hm).trans (hrun.1.trans (by rw [hstB_basis, if_pos rfl]))
-          · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by change st.basis (σ (base 2409)) = st.basis (base 510); rw [hev.1])
-        · by_cases h4 : u = base 764
-          · subst h4
-            rw [hsymm_eq _ _ hev.2.2.1]
-            exact ((ECDSAAdd.run_preserves_outside P m s₁ _ h510P).trans
-              (by change st.basis (σ (base 510)) = false; rw [hev.2.2.1]; exact hst.2.2.1)).trans hrun.2.1.symm
-          · by_cases h5 : u = base 763
-            · subst h5
-              rw [hsymm_eq _ _ hev.2.2.2.2.1]
-              exact ((ECDSAAdd.run_preserves_outside P m s₁ _ h2410P).trans
-                (by change st.basis (σ (base 2410)) = false; rw [hev.2.2.2.2.1]; exact hst.2.2.2)).trans hrun.2.2.symm
-            · have hfix_u : σ u = u := hev.2.2.2.2.2 u h3 h5 h4 h1 h2
-              rw [hsymm_eq u u hfix_u]
-              by_cases hm : u ∈ ECDSAAdd.wires P
-              · exact hag.2 u hm
-              · have hmid : s₁.basis u = stB.basis u := by
-                  change st.basis (σ u) = stB.basis u
-                  rw [hfix_u, hstB_basis u, if_neg h1]
-                exact (ECDSAAdd.run_preserves_outside P m s₁ u hm).trans
-                  (hmid.trans (ECDSAAdd.run_preserves_outside P m stB u hm).symm)
-
-set_option maxHeartbeats 1200000 in
-private theorem sel1_swap_eq (P : ECDSAAdd.Program)
-    (h1028P : base 1028 ∉ ECDSAAdd.wires P)
-    (m : List Bool) (st : ECDSAAdd.State)
-    (hml : m.length = ECDSAAdd.measurementCount P)
-    (hst : st.basis (base 2410) = false)
-    (hrun : let stB := ECDSAAdd.run [.CX (base 1028) (base 2410)] List.nil st
-            (ECDSAAdd.run P m stB).basis (base 2410) = stB.basis (base 2410)) :
-    ECDSAAdd.run (ECDSAAdd.renameProgram firstSwapPermQ2 P) m st =
-      ECDSAAdd.run (SW.selW (base 1028) (base 2410) P) (m ++ [false]) st := by
-  set σ := firstSwapPermQ2
-  set stB := ECDSAAdd.run [.CX (base 1028) (base 2410)] List.nil st
-  set s₁ := ECDSAAdd.pullState σ st
-  set t₁ := ECDSAAdd.run P m s₁
-  set t₂ := ECDSAAdd.run P m stB
-  set lhs := ECDSAAdd.run (ECDSAAdd.renameProgram σ P) m st
-  have hstB_phase : stB.phase = st.phase := rfl
-  have hstB_basis : ∀ q, stB.basis q = if q = base 2410 then st.basis (base 1028) else st.basis q := by
-    intro q
-    simp only [stB, ECDSAAdd.run, ECDSAAdd.writeBit]
-    by_cases h1 : q = base 2410
-    · subst h1; rw [Function.update_self, hst, Bool.false_xor, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-  have hag_in : ∀ q ∈ ECDSAAdd.wires P, s₁.basis q = stB.basis q := by
-    intro q hq
-    have hq1028 : q ≠ base 1028 := fun e => h1028P (e ▸ hq)
-    change st.basis (σ q) = stB.basis q
-    rw [hstB_basis q]
-    by_cases h1 : q = base 2410
-    · subst h1; rw [show σ (base 2410) = base 1028 from Equiv.swap_apply_right _ _, if_pos rfl]
-    · rw [if_neg h1, show σ q = q from Equiv.swap_apply_of_ne_of_ne hq1028 h1]
-  have hag := ECDSAAdd.Arithmetic.pool_run_agrees P (ECDSAAdd.wires P) (Finset.Subset.refl _) m s₁ stB
-    hstB_phase.symm hag_in
-  have ht1_eq : ECDSAAdd.pullState σ lhs = t₁ := ECDSAAdd.run_rename σ σ.injective P m st
-  have hlhs_phase : lhs.phase = t₁.phase := by
-    have h := congrArg ECDSAAdd.State.phase ht1_eq
-    exact h
-  have hlhs_basis : ∀ u, lhs.basis u = t₁.basis (σ.symm u) := fun u => by
-    have := congrArg (fun s => s.basis (σ.symm u)) ht1_eq
-    simpa only [ECDSAAdd.pullState, Equiv.apply_symm_apply] using this
-  let pre : ECDSAAdd.Program := [ECDSAAdd.Instr.CX (base 1028) (base 2410)]
-  let meas : ECDSAAdd.Program := [ECDSAAdd.Instr.measureX (base 2410) List.nil ([ECDSAAdd.Correction.Z (base 1028)])]
-  let tail : List Bool := [false]
-  have hprog : SW.selW (base 1028) (base 2410) P = (pre ++ P) ++ meas := by
-    simp only [pre, meas, SW.selW, List.append_assoc]
-  have hm_pre : ECDSAAdd.measurementCount pre = 0 := rfl
-  have hm_mid : ECDSAAdd.measurementCount (pre ++ P) = m.length := by
-    rw [ECDSAAdd.measurementCount_append, hm_pre, Nat.zero_add, hml]
-  have hrhs_eq : ECDSAAdd.run (SW.selW (base 1028) (base 2410) P) (m ++ tail) st =
-      ECDSAAdd.run meas tail t₂ := by
-    rw [hprog,
-        ECDSAAdd.run_append (pre ++ P) meas (m ++ tail) st,
-        hm_mid, List.take_left, List.drop_left,
-        ECDSAAdd.run_append pre P m st,
-        hm_pre, List.take_zero, List.drop_zero]
-  change lhs = ECDSAAdd.run (SW.selW (base 1028) (base 2410) P) (m ++ tail) st
-  rw [hrhs_eq]
-  have hrhs_phase : (ECDSAAdd.run meas tail t₂).phase = t₂.phase := by
-    simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct]
-  have hrhs_basis : ∀ u, (ECDSAAdd.run meas tail t₂).basis u =
-      if u = base 2410 then false else t₂.basis u := by
-    intro u
-    have hb : (ECDSAAdd.run meas tail t₂).basis u = Function.update t₂.basis (base 2410) false u := by
-      simp [meas, tail, ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct, ECDSAAdd.writeBit]
-    rw [hb]
-    by_cases h1 : u = base 2410
-    · subst h1; rw [Function.update_self, if_pos rfl]
-    · rw [Function.update_of_ne h1, if_neg h1]
-  have hsymm_eq (a b : Wire) (hab : σ a = b) : σ.symm b = a := by rw [← hab, Equiv.symm_apply_apply]
-  apply ecdsaState_eq
-  · exact hlhs_phase.trans (hag.1.trans hrhs_phase.symm)
-  · funext u
-    rw [hlhs_basis u, hrhs_basis u]
-    by_cases h1 : u = base 2410
-    · subst h1
-      rw [if_pos rfl, hsymm_eq _ _ (Equiv.swap_apply_left (base 1028) (base 2410))]
-      exact (ECDSAAdd.run_preserves_outside P m s₁ _ h1028P).trans (by
-        change st.basis (σ (base 1028)) = false
-        rw [show σ (base 1028) = base 2410 from Equiv.swap_apply_left _ _]; exact hst)
-    · rw [if_neg h1]
-      by_cases h2 : u = base 1028
-      · subst h2
-        have hr_1028 : t₂.basis (base 1028) = st.basis (base 1028) :=
-          (ECDSAAdd.run_preserves_outside P m stB _ h1028P).trans (by rw [hstB_basis, if_neg (base_ne 1028 2410 (by omega))])
-        rw [hr_1028, hsymm_eq _ _ (Equiv.swap_apply_right (base 1028) (base 2410))]
-        by_cases hm : base 2410 ∈ ECDSAAdd.wires P
-        · exact (hag.2 _ hm).trans (hrun.trans (by rw [hstB_basis, if_pos rfl]))
-        · exact (ECDSAAdd.run_preserves_outside P m s₁ _ hm).trans (by
-            change st.basis (σ (base 2410)) = st.basis (base 1028)
-            rw [show σ (base 2410) = base 1028 from Equiv.swap_apply_right _ _])
-      · have hfix_u : σ u = u := Equiv.swap_apply_of_ne_of_ne h2 h1
-        rw [hsymm_eq u u hfix_u]
-        by_cases hm : u ∈ ECDSAAdd.wires P
-        · exact hag.2 u hm
-        · have hmid : s₁.basis u = stB.basis u := by
-            change st.basis (σ u) = stB.basis u
-            rw [hfix_u, hstB_basis u, if_neg h1]
-          exact (ECDSAAdd.run_preserves_outside P m s₁ u hm).trans
-            (hmid.trans (ECDSAAdd.run_preserves_outside P m stB u hm).symm)
-
-private theorem eraseMask_preserves_outside (c : Wire) : ∀ (src dst : List Wire) (q : Wire)
-    (hq : q ∉ dst) (st : ECDSAAdd.State) (m : List Bool),
-    (ECDSAAdd.run (ECDSAAdd.Arithmetic.eraseMask c src dst) m st).basis q = st.basis q
-  | [], _, _, _, _, _ => rfl
-  | _ :: _, [], _, _, _, _ => rfl
-  | a :: src, b :: dst, q, hq, st, m => by
-    have hqb : q ≠ b := fun e => hq (e ▸ List.mem_cons_self)
-    have hqd : q ∉ dst := fun hm => hq (List.mem_cons_of_mem _ hm)
-    simp only [ECDSAAdd.Arithmetic.eraseMask, ECDSAAdd.run]
-    rw [eraseMask_preserves_outside c src dst q hqd]
-    cases hm : m.headD false <;>
-      simp [ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, ECDSAAdd.writeBit, Function.update_of_ne hqb]
-
-private theorem mswap_preserves_2410 (st : ECDSAAdd.State) (m : List Bool) :
-    (ECDSAAdd.run SW.swapBodyM m st).basis (base 2410) = st.basis (base 2410) := by
-  have hcp_not : base 2410 ∉ ECDSAAdd.wires (copyRegister none cellLayout.y cellLayout.r) := by
-    intro hm
-    have hs := copyRegister_wires_subset none cellLayout.y cellLayout.r hm
-    simp only [Option.toList, List.nil_append, List.mem_toFinset, List.mem_append] at hs
-    rcases hs with hy | hr
-    · exact cell_base_not_y 2410 (by omega) hy
-    · exact cell_base_not_r 2410 (by omega) hr
-  have hdef : SW.swapBodyM = UncompSwap.mswap (base 2410) cellLayout.r cellLayout.y := by
-    rw [SW.swapBodyM]; rfl
-  rw [hdef]
-  simp only [UncompSwap.mswap, ECDSAAdd.run_append]
-  rw [ECDSAAdd.run_preserves_outside _ _ _ _ hcp_not,
-      eraseMask_preserves_outside (base 2410) cellLayout.r cellLayout.y (base 2410) (cell_base_not_y 2410 (by omega)),
-      ECDSAAdd.run_preserves_outside _ _ _ _ hcp_not]
-
-def compiledCell {n : Nat} (divide : Bool) (g sw : Wire) : CatFn n :=
-  CatFn.map (cellPermQ2 g sw) (compiledBody divide)
-
-def compiledZCell {n : Nat} (g sw : Wire) : CatFn n :=
-  CatFn.map (cellPermQ2 g sw) compiledZBody
-
-attribute [local irreducible] compiledSwapBody compiledHalf compiledHalfE compiledZHalf
-  compiledBody compiledZBody compiledCell compiledZCell
-
--- Indep
-theorem compiledSwapBody_indep {n : Nat} (s : Nat) : Indep (compiledSwapBody (n := n) s).prog := by
-  rw [compiledSwapBody]; exact CatFn.compileProg_indep _ _ _ s
-
-theorem compiledHalf_indep {n : Nat} (divide : Bool) (s : Nat) : Indep (compiledHalf (n := n) divide s).prog := by
-  rw [compiledHalf]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-    (fun s' => by cases divide <;> [exact compiledInverse_indep s'; exact compiledForward_indep s']))
-    (CatFn.noT_indep _) s
-
-theorem compiledHalfE_indep {n : Nat} (divide : Bool) (s : Nat) : Indep (compiledHalfE (n := n) divide s).prog := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_indep false s
-  · exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) compiledForwardE_indep) (CatFn.noT_indep _) s
-
-theorem compiledZHalf_indep {n : Nat} (s : Nat) : Indep (compiledZHalf (n := n) s).prog := by
-  rw [compiledZHalf]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.noT_indep _) compiledZForward_indep) (CatFn.noT_indep _) s
-
-theorem compiledBody_indep {n : Nat} (divide : Bool) (s : Nat) : Indep (compiledBody (n := n) divide s).prog := by
-  rw [compiledBody]; cases divide
-  · exact CatFn.seq_indep _ _ compiledSwapBody_indep (compiledHalf_indep false) s
-  · exact CatFn.seq_indep _ _ (compiledHalf_indep true) compiledSwapBody_indep s
-
-theorem compiledZBody_indep {n : Nat} (s : Nat) : Indep (compiledZBody (n := n) s).prog := by
-  rw [compiledZBody]; exact CatFn.seq_indep _ _ compiledZHalf_indep compiledSwapBody_indep s
-
-theorem compiledCell_indep {n : Nat} (divide : Bool) (g sw : Wire) (s : Nat) :
-    Indep (compiledCell (n := n) divide g sw s).prog := by
-  rw [compiledCell]
-  exact CatFn.map_indep _ _ (compiledBody_indep divide) (fun _ _ _ _ _ e => (cellPermQ2 g sw).injective e) s
-
-theorem compiledZCell_indep {n : Nat} (g sw : Wire) (s : Nat) :
-    Indep (compiledZCell (n := n) g sw s).prog := by
-  rw [compiledZCell]
-  exact CatFn.map_indep _ _ compiledZBody_indep (fun _ _ _ _ _ e => (cellPermQ2 g sw).injective e) s
-
--- Removed18
-theorem compiledSwapBody_removed18 {n : Nat} (s : Nat) : removed 26 (compiledSwapBody (n := n) s).prog = 0 := by
-  rw [compiledSwapBody]; exact CatFn.compileProg_removed18 _ _ _ s
-
-theorem compiledHalf_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledHalf (n := n) divide s).prog = 0 := by
-  rw [compiledHalf]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _)
-    (fun s' => by cases divide <;> [exact compiledInverse_removed18 s'; exact compiledForward_removed18 s']))
-    (CatFn.noT_removed18 _) s
-
-theorem compiledHalfE_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledHalfE (n := n) divide s).prog = 0 := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_removed18 false s
-  · exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) compiledForwardE_removed18)
-      (CatFn.noT_removed18 _) s
-
-theorem compiledZHalf_removed18 {n : Nat} (s : Nat) : removed 26 (compiledZHalf (n := n) s).prog = 0 := by
-  rw [compiledZHalf]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) compiledZForward_removed18)
-    (CatFn.noT_removed18 _) s
-
-theorem compiledBody_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledBody (n := n) divide s).prog = 0 := by
-  rw [compiledBody]; cases divide
-  · exact CatFn.seq_removed18 _ _ compiledSwapBody_removed18 (compiledHalf_removed18 false) s
-  · exact CatFn.seq_removed18 _ _ (compiledHalf_removed18 true) compiledSwapBody_removed18 s
-
-theorem compiledZBody_removed18 {n : Nat} (s : Nat) : removed 26 (compiledZBody (n := n) s).prog = 0 := by
-  rw [compiledZBody]; exact CatFn.seq_removed18 _ _ compiledZHalf_removed18 compiledSwapBody_removed18 s
-
-theorem compiledCell_removed18 {n : Nat} (divide : Bool) (g sw : Wire) (s : Nat) :
-    removed 26 (compiledCell (n := n) divide g sw s).prog = 0 := by
-  rw [compiledCell]
-  exact CatFn.map_removed18 _ _ (compiledBody_removed18 divide) s
-
-theorem compiledZCell_removed18 {n : Nat} (g sw : Wire) (s : Nat) :
-    removed 26 (compiledZCell (n := n) g sw s).prog = 0 := by
-  rw [compiledZCell]
-  exact CatFn.map_removed18 _ _ compiledZBody_removed18 s
-
--- ShiftFin (bounded by `measurementCount + toffoliCount`)
-private theorem cellLayout_eq : OneBankCell5.ports base (base 2409) = cellLayout := rfl
-
-private theorem swapBody_eq :
-    swapRegisters (base 2410) (OneBankCell5.ports base (base 2409)).r (OneBankCell5.ports base (base 2409)).y = SW.swapBody := by
-  rw [SW.swapBody]; rfl
-
-private theorem swapBody_def :
-    SW.swapBody = swapRegisters (base 2410) cellLayout.r cellLayout.y := swapBody_eq.symm
-
-private theorem swapBodyM_def :
-    SW.swapBodyM = UncompSwap.mswap (base 2410) cellLayout.r cellLayout.y := by
-  rw [SW.swapBodyM]; rfl
-
-private theorem cell_half_eq (divide : Bool) :
-    OneBankCell5.half divide base (base 2409) =
-      [.X (base 2409)] ++ (if divide then TopReuse.forward cellLayout else TopReuse.inverse cellLayout) ++ [.X (base 2409)] := by
-  unfold OneBankCell5.half OneBankCore5.half OneBankCore5.kernel
-  rfl
-
-theorem compiledSwapBody_shiftFin {n : Nat} :
-    ShiftFin (compiledSwapBody (n := n)) (ECDSAAdd.measurementCount SW.swapBody + ECDSAAdd.toffoliCount SW.swapBody) := by
-  rw [compiledSwapBody]; exact CatFn.compileProg_shiftFin _ _ _
-
-theorem compiledHalf_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledHalf (n := n) divide)
-      (ECDSAAdd.measurementCount (OneBankCell5.half divide base (base 2409)) +
-        ECDSAAdd.toffoliCount (OneBankCell5.half divide base (base 2409))) := by
-  rw [compiledHalf, cell_half_eq]
-  cases divide
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) compiledInverse_shiftFin)
-      (CatFn.noT_shiftFin _)).mono ?_
-    simp only [Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-    have hx : ECDSAAdd.measurementCount [.X (base 2409)] = 0 := rfl
-    rw [hx]; omega
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) compiledForward_shiftFin)
-      (CatFn.noT_shiftFin _)).mono ?_
-    simp only [if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-    have hx : ECDSAAdd.measurementCount [.X (base 2409)] = 0 := rfl
-    rw [hx]; omega
-
-theorem compiledHalfE_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledHalfE (n := n) divide)
-      (ECDSAAdd.measurementCount (OneBankCell5.halfE divide base (base 2409)) +
-        ECDSAAdd.toffoliCount (OneBankCell5.halfE divide base (base 2409))) := by
-  rw [compiledHalfE]; cases divide
-  · simp only [Bool.false_eq_true, if_false, OneBankCell5.halfE]
-    exact compiledHalf_shiftFin false
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) compiledForwardE_shiftFin)
-      (CatFn.noT_shiftFin _)).mono ?_
-    simp only [OneBankCell5.halfE_true, cellLayout_eq, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-    have hx : ECDSAAdd.measurementCount [.X (base 2409)] = 0 := rfl
-    rw [hx]; omega
-
-theorem compiledZHalf_shiftFin {n : Nat} :
-    ShiftFin (compiledZHalf (n := n))
-      (ECDSAAdd.measurementCount (FirstZero5.half base (base 2409)) +
-        ECDSAAdd.toffoliCount (FirstZero5.half base (base 2409))) := by
-  rw [compiledZHalf]
-  refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) compiledZForward_shiftFin)
-    (CatFn.noT_shiftFin _)).mono ?_
-  simp only [FirstZero5.half, cellLayout_eq, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  have hx : ECDSAAdd.measurementCount [.X (base 2409)] = 0 := rfl
-  rw [hx]; omega
-
-theorem compiledBody_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledBody (n := n) divide)
-      (ECDSAAdd.measurementCount (OneBankCell5.body divide base (base 2409) (base 2410)) +
-        ECDSAAdd.toffoliCount (OneBankCell5.body divide base (base 2409) (base 2410))) := by
-  rw [compiledBody]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ compiledSwapBody_shiftFin (compiledHalf_shiftFin false)).mono ?_
-    simp only [OneBankCell5.body, Bool.false_eq_true, if_false, swapBody_eq,
-      ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_shiftFin _ _ (compiledHalf_shiftFin true) compiledSwapBody_shiftFin).mono ?_
-    simp only [OneBankCell5.body, if_true, swapBody_eq,
-      ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledZBody_shiftFin {n : Nat} :
-    ShiftFin (compiledZBody (n := n))
-      (ECDSAAdd.measurementCount (FirstZero5.zBody base (base 2409) (base 2410)) +
-        ECDSAAdd.toffoliCount (FirstZero5.zBody base (base 2409) (base 2410))) := by
-  rw [compiledZBody]
-  refine (CatFn.seq_shiftFin _ _ compiledZHalf_shiftFin compiledSwapBody_shiftFin).mono ?_
-  simp only [FirstZero5.zBody, swapBody_eq,
-    ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledCell_shiftFin {n : Nat} (divide : Bool) (g sw : Wire) :
-    ShiftFin (compiledCell (n := n) divide g sw)
-      (ECDSAAdd.measurementCount (SW.cellS divide g sw) + ECDSAAdd.toffoliCount (SW.cellS divide g sw)) := by
-  rw [compiledCell]
-  refine (CatFn.map_shiftFin _ _ (compiledBody_shiftFin divide)).mono ?_
-  simp only [SW.cellS, SW.selW, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.measurementCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.measurementCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have h3 : ECDSAAdd.measurementCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 1 := rfl
-  have h4 : ECDSAAdd.measurementCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 1 := rfl
-  have t1 : ECDSAAdd.toffoliCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have t2 : ECDSAAdd.toffoliCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have t3 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 0 := rfl
-  have t4 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 0 := rfl
-  rw [h1, h2, h3, h4, t1, t2, t3, t4]; omega
-
-theorem compiledZCell_shiftFin {n : Nat} (g sw : Wire) :
-    ShiftFin (compiledZCell (n := n) g sw)
-      (ECDSAAdd.measurementCount (SW.zCellS g sw) + ECDSAAdd.toffoliCount (SW.zCellS g sw)) := by
-  rw [compiledZCell]
-  refine (CatFn.map_shiftFin _ _ compiledZBody_shiftFin).mono ?_
-  simp only [SW.zCellS, SW.selW, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.measurementCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.measurementCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have h3 : ECDSAAdd.measurementCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 1 := rfl
-  have h4 : ECDSAAdd.measurementCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 1 := rfl
-  have t1 : ECDSAAdd.toffoliCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have t2 : ECDSAAdd.toffoliCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have t3 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 0 := rfl
-  have t4 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 0 := rfl
-  rw [h1, h2, h3, h4, t1, t2, t3, t4]; omega
-
--- tCount (≤ 4 * toffoliCount)
-theorem compiledSwapBody_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledSwapBody (n := n) s).prog.instantiate read h).tCount ≤ 4 * ECDSAAdd.toffoliCount SW.swapBody := by
-  rw [compiledSwapBody]; exact CatFn.compileProg_tCount _ _ _ s read h
-
-theorem compiledHalf_tCount {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledHalf (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (OneBankCell5.half divide base (base 2409)) := by
-  rw [compiledHalf, cell_half_eq]; cases divide
-  · refine (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-      (CatFn.seq_tCount_le _ _ compiledInverse_indep (CatFn.noT_tCount [.X (base 2409)] rfl) compiledInverse_tCount)
-      (CatFn.noT_tCount [.X (base 2409)] rfl) s read h).trans ?_
-    simp only [Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-      (CatFn.seq_tCount_le _ _ compiledForward_indep (CatFn.noT_tCount [.X (base 2409)] rfl) compiledForward_tCount)
-      (CatFn.noT_tCount [.X (base 2409)] rfl) s read h).trans ?_
-    simp only [if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledHalfE_tCount {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledHalfE (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (OneBankCell5.halfE divide base (base 2409)) := by
-  rw [compiledHalfE]; cases divide
-  · simp only [Bool.false_eq_true, if_false, OneBankCell5.halfE]
-    exact compiledHalf_tCount false s read h
-  · refine (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-      (CatFn.seq_tCount_le _ _ compiledForwardE_indep (CatFn.noT_tCount [.X (base 2409)] rfl) compiledForwardE_tCount)
-      (CatFn.noT_tCount [.X (base 2409)] rfl) s read h).trans ?_
-    simp only [OneBankCell5.halfE_true, cellLayout_eq, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledZHalf_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledZHalf (n := n) s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (FirstZero5.half base (base 2409)) := by
-  rw [compiledZHalf]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
-    (CatFn.seq_tCount_le _ _ compiledZForward_indep (CatFn.noT_tCount [.X (base 2409)] rfl) compiledZForward_tCount)
-    (CatFn.noT_tCount [.X (base 2409)] rfl) s read h).trans ?_
-  simp only [FirstZero5.half, cellLayout_eq, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledBody_tCount {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledBody (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (OneBankCell5.body divide base (base 2409) (base 2410)) := by
-  rw [compiledBody]; cases divide
-  · refine (CatFn.seq_tCount_le _ _ (compiledHalf_indep false) compiledSwapBody_tCount
-      (compiledHalf_tCount false) s read h).trans ?_
-    simp only [OneBankCell5.body, Bool.false_eq_true, if_false, swapBody_eq,
-      ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_tCount_le _ _ compiledSwapBody_indep (compiledHalf_tCount true)
-      compiledSwapBody_tCount s read h).trans ?_
-    simp only [OneBankCell5.body, if_true, swapBody_eq,
-      ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledZBody_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledZBody (n := n) s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (FirstZero5.zBody base (base 2409) (base 2410)) := by
-  rw [compiledZBody]
-  refine (CatFn.seq_tCount_le _ _ compiledSwapBody_indep compiledZHalf_tCount compiledSwapBody_tCount s read h).trans ?_
-  simp only [FirstZero5.zBody, swapBody_eq,
-    ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledCell_tCount {n : Nat} (divide : Bool) (g sw : Wire) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledCell (n := n) divide g sw s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.cellS divide g sw) := by
-  rw [compiledCell]
-  refine (CatFn.map_tCount_le _ _ (compiledBody_tCount divide) s read h).trans ?_
-  simp only [SW.cellS, SW.selW, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.toffoliCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.toffoliCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have h3 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 0 := rfl
-  have h4 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 0 := rfl
-  rw [h1, h2, h3, h4]; omega
-
-theorem compiledZCell_tCount {n : Nat} (g sw : Wire) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledZCell (n := n) g sw s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.zCellS g sw) := by
-  rw [compiledZCell]
-  refine (CatFn.map_tCount_le _ _ compiledZBody_tCount s read h).trans ?_
-  simp only [SW.zCellS, SW.selW, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.toffoliCount [.CX g (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.toffoliCount [.CX sw (MappedCompressed.base 2410)] = 0 := rfl
-  have h3 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2410) List.nil ([.Z sw])] = 0 := rfl
-  have h4 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z g])] = 0 := rfl
-  rw [h1, h2, h3, h4]; omega
-
--- Slots
-theorem compiledSwapBody_slots {n : Nat} (s : Nat) :
-    (compiledSwapBody (n := n) s).prog.gateSlots ≤ 30000 := by
-  have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-  have hlen : cellLayout.r.length = cellLayout.y.length := w.2.1.trans w.2.2.1.symm
-  have hres := swapRegisters_resources (base 2410) cellLayout.r cellLayout.y hlen cell_swap_nodup
-  have hgs : ECDSAAdd.Challenge.gateSlots SW.swapBody = 3 * 256 := by
-    rw [← swapBody_eq]
-    change ECDSAAdd.Challenge.gateSlots (swapRegisters (base 2410) cellLayout.r cellLayout.y) = _
-    rw [ECDSAAdd.Baselines.swapRegisters_gateSlots, w.2.1, w.2.2.1]; rfl
-  have htf : ECDSAAdd.toffoliCount SW.swapBody = 256 := by
-    rw [← swapBody_eq]
-    change ECDSAAdd.toffoliCount (swapRegisters (base 2410) cellLayout.r cellLayout.y) = 256
-    rw [hres.1, w.2.1]
-  rw [compiledSwapBody]
-  exact (CatFn.compileProg_slots _ _ _ s).trans (by rw [hgs, htf]; omega)
-
-theorem compiledHalf_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledHalf (n := n) divide s).prog.gateSlots ≤ 900010 := by
-  have hx : ECDSAAdd.Challenge.gateSlots [.X (base 2409)] = 1 := rfl
-  rw [compiledHalf]
-  refine (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _)
-    (fun s' => by cases divide <;> [exact compiledInverse_slots s'; exact compiledForward_slots s']))
-    (CatFn.noT_slots _) s).trans ?_
-  rw [hx]; omega
-
-theorem compiledHalfE_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledHalfE (n := n) divide s).prog.gateSlots ≤ 900010 := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_slots false s
-  · have hx : ECDSAAdd.Challenge.gateSlots [.X (base 2409)] = 1 := rfl
-    refine (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) compiledForwardE_slots)
-      (CatFn.noT_slots _) s).trans ?_
-    rw [hx]; omega
-
-theorem compiledZHalf_slots {n : Nat} (s : Nat) :
-    (compiledZHalf (n := n) s).prog.gateSlots ≤ 900010 := by
-  have hx : ECDSAAdd.Challenge.gateSlots [.X (base 2409)] = 1 := rfl
-  rw [compiledZHalf]
-  refine (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (CatFn.noT_slots _) compiledZForward_slots)
-    (CatFn.noT_slots _) s).trans ?_
-  rw [hx]; omega
-
-theorem compiledBody_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledBody (n := n) divide s).prog.gateSlots ≤ 931000 := by
-  rw [compiledBody]; cases divide
-  · exact (CatFn.seq_slots _ _ compiledSwapBody_slots (compiledHalf_slots false) s).trans (by omega)
-  · exact (CatFn.seq_slots _ _ (compiledHalf_slots true) compiledSwapBody_slots s).trans (by omega)
-
-theorem compiledZBody_slots {n : Nat} (s : Nat) :
-    (compiledZBody (n := n) s).prog.gateSlots ≤ 931000 := by
-  rw [compiledZBody]
-  exact (CatFn.seq_slots _ _ compiledZHalf_slots compiledSwapBody_slots s).trans (by omega)
-
-theorem compiledCell_slots {n : Nat} (divide : Bool) (g sw : Wire) (s : Nat) :
-    (compiledCell (n := n) divide g sw s).prog.gateSlots ≤ 932000 := by
-  rw [compiledCell]
-  exact (CatFn.map_slots _ _ (compiledBody_slots divide) s).trans (by omega)
-
-theorem compiledZCell_slots {n : Nat} (g sw : Wire) (s : Nat) :
-    (compiledZCell (n := n) g sw s).prog.gateSlots ≤ 932000 := by
-  rw [compiledZCell]
-  exact (CatFn.map_slots _ _ compiledZBody_slots s).trans (by omega)
-
--- Wires
-private theorem cell_mem_cellWires (k : Nat) (hk : k = 1541 ∨ k = 1026 ∨ k = 2409) :
-    base k ∈ cellWires := by
-  rcases hk with rfl | rfl | rfl
-  · exact (OneBankCell5.mem_ports_wires base (base 2409) (base 1541)).mp (by
-      have h1 : base 1541 ∈ cellLayout.carry := base_1541_mem_carry
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, List.mem_append, List.mem_cons]
-      tauto)
-  · exact (OneBankCell5.mem_ports_wires base (base 2409) (base 1026)).mp (by
-      have h1 : base 1026 ∈ cellLayout.carry := base_1026_mem_carry
-      simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, List.mem_append, List.mem_cons]
-      tauto)
-  · exact List.mem_cons_self
-
-private theorem cellWires_sub_readSites (start : Nat) : ∀ w ∈ cellWires, w ∈ OneBankReplay5.readSites start := by
-  intro w hw
-  exact Finset.mem_union_left _ (Finset.mem_union_left _ (List.mem_toFinset.mpr hw))
-
-theorem compiledSwapBody_wires {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledSwapBody (n := n) s).prog ⊆ base 2410 :: cellWires := by
-  rw [compiledSwapBody]
-  refine CatFn.compileProg_wires _ _ _ ?_ (List.mem_cons_of_mem _ (cell_mem_cellWires 1541 (Or.inl rfl)))
-    (List.mem_cons_of_mem _ (cell_mem_cellWires 1026 (Or.inr (Or.inl rfl)))) s
-  intro q hq
-  have hm := cell_swapBody_wires hq
-  simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
-  rcases hm with rfl | hr | hy
-  · exact Or.inl rfl
-  · refine Or.inr ((OneBankCell5.mem_ports_wires base (base 2409) q).mp ?_)
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-      BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hr ⊢; tauto
-  · refine Or.inr ((OneBankCell5.mem_ports_wires base (base 2409) q).mp ?_)
-    simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.y,
-      List.mem_append, List.mem_cons] at hy ⊢; tauto
-
-theorem compiledHalf_wires {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledHalf (n := n) divide s).prog ⊆ cellWires := by
-  have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWires.toFinset := by
-    intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at hq
-    subst hq; exact List.mem_toFinset.mpr (cell_mem_cellWires 2409 (Or.inr (Or.inr rfl)))
-  rw [compiledHalf]
-  exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx)
-    (fun s' => by cases divide <;> [exact compiledInverse_wires s'; exact compiledForward_wires s']))
-    (CatFn.noT_wires _ hx) s
-
-theorem compiledHalfE_wires {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledHalfE (n := n) divide s).prog ⊆ cellWires := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_wires false s
-  · have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWires.toFinset := by
-      intro q hq
-      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hq
-      subst hq; exact List.mem_toFinset.mpr (cell_mem_cellWires 2409 (Or.inr (Or.inr rfl)))
-    exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx) compiledForwardE_wires)
-      (CatFn.noT_wires _ hx) s
-
-theorem compiledZHalf_wires {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledZHalf (n := n) s).prog ⊆ cellWires := by
-  have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWires.toFinset := by
-    intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at hq
-    subst hq; exact List.mem_toFinset.mpr (cell_mem_cellWires 2409 (Or.inr (Or.inr rfl)))
-  rw [compiledZHalf]
-  exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx) compiledZForward_wires)
-    (CatFn.noT_wires _ hx) s
-
-theorem compiledBody_wires {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledBody (n := n) divide s).prog ⊆ base 2410 :: cellWires := by
-  rw [compiledBody]; cases divide
-  · exact CatFn.seq_wires _ _ compiledSwapBody_wires
-      (fun s' => (compiledHalf_wires false s').trans (List.subset_cons_of_subset _ (List.Subset.refl _))) s
-  · exact CatFn.seq_wires _ _
-      (fun s' => (compiledHalf_wires true s').trans (List.subset_cons_of_subset _ (List.Subset.refl _)))
-      compiledSwapBody_wires s
-
-theorem compiledZBody_wires {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledZBody (n := n) s).prog ⊆ base 2410 :: cellWires := by
-  rw [compiledZBody]
-  exact CatFn.seq_wires _ _
-    (fun s' => (compiledZHalf_wires s').trans (List.subset_cons_of_subset _ (List.Subset.refl _)))
-    compiledSwapBody_wires s
-
-private theorem cellPermQ2_mem_of_mem (g sw : Wire) {S : List Wire}
-    (hcw : cellWires ⊆ S) (h2410 : base 2410 ∈ S) (hg : g ∈ S) (hsw : sw ∈ S)
-    {u : Wire} (hu : u ∈ base 2410 :: cellWires) : cellPermQ2 g sw u ∈ S := by
-  have huS : u ∈ S := (List.cons_subset.mpr ⟨h2410, hcw⟩) hu
-  have h2409 : base 2409 ∈ S := hcw (cell_mem_cellWires_q2 2409 (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
-  have h764 : base 764 ∈ S := hcw (cell_mem_cellWires_q2 764 (Or.inr (Or.inl rfl)))
-  have h763 : base 763 ∈ S := hcw (cell_mem_cellWires_q2 763 (Or.inl rfl))
-  simp only [cellPermQ2, Equiv.trans_apply]
-  exact swap_mem_of_mem (swap_mem_of_mem (swap_mem_of_mem (swap_mem_of_mem huS h764 h2409) h763 h2410) hg h764) hsw h763
-
-theorem compiledCell_wires {n : Nat} (divide : Bool) (g sw : Wire) {S : List Wire}
-    (hcw : cellWires ⊆ S) (h2410 : base 2410 ∈ S) (hg : g ∈ S) (hsw : sw ∈ S) (s : Nat) :
-    ChallengeMigration.straightWires (compiledCell (n := n) divide g sw s).prog ⊆ S := by
-  rw [compiledCell]
-  exact CatFn.map_wires _ _ (compiledBody_wires divide) (fun u hu => cellPermQ2_mem_of_mem g sw hcw h2410 hg hsw hu) s
-
-theorem compiledZCell_wires {n : Nat} (g sw : Wire) {S : List Wire}
-    (hcw : cellWires ⊆ S) (h2410 : base 2410 ∈ S) (hg : g ∈ S) (hsw : sw ∈ S) (s : Nat) :
-    ChallengeMigration.straightWires (compiledZCell (n := n) g sw s).prog ⊆ S := by
-  rw [compiledZCell]
-  exact CatFn.map_wires _ _ compiledZBody_wires (fun u hu => cellPermQ2_mem_of_mem g sw hcw h2410 hg hsw hu) s
-
--- WellFormed
-theorem compiledSwapBody_wellFormed {n : Nat} (s : Nat) : (compiledSwapBody (n := n) s).prog.WellFormed := by
-  rw [compiledSwapBody]
-  exact CatFn.compileProg_wellFormed _ _ _ (cell_swapBody_avoid 1541 (Or.inl rfl))
-    (cell_swapBody_avoid 1026 (Or.inr rfl)) (base_ne 1541 1026 (by omega))
-    (swapBody_def.symm ▸ swapRegisters_physical (base 2410) cellLayout.r cellLayout.y cell_swap_nodup) s
-
-theorem compiledHalf_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledHalf (n := n) divide s).prog.WellFormed := by
-  have hx : ECDSAAdd.Arithmetic.GatePhysical [.X (base 2409)] := by
-    intro i hi; simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; subst hi; trivial
-  rw [compiledHalf]
-  exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hx)
-    (fun s' => by cases divide <;> [exact compiledInverse_wellFormed s'; exact compiledForward_wellFormed s']))
-    (CatFn.noT_wellFormed _ hx) s
-
-theorem compiledHalfE_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledHalfE (n := n) divide s).prog.WellFormed := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_wellFormed false s
-  · have hx : ECDSAAdd.Arithmetic.GatePhysical [.X (base 2409)] := by
-      intro i hi; simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; subst hi; trivial
-    exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hx) compiledForwardE_wellFormed)
-      (CatFn.noT_wellFormed _ hx) s
-
-theorem compiledZHalf_wellFormed {n : Nat} (s : Nat) : (compiledZHalf (n := n) s).prog.WellFormed := by
-  have hx : ECDSAAdd.Arithmetic.GatePhysical [.X (base 2409)] := by
-    intro i hi; simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; subst hi; trivial
-  rw [compiledZHalf]
-  exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hx) compiledZForward_wellFormed)
-    (CatFn.noT_wellFormed _ hx) s
-
-theorem compiledBody_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledBody (n := n) divide s).prog.WellFormed := by
-  rw [compiledBody]; cases divide
-  · exact CatFn.seq_wellFormed _ _ compiledSwapBody_wellFormed (compiledHalf_wellFormed false) s
-  · exact CatFn.seq_wellFormed _ _ (compiledHalf_wellFormed true) compiledSwapBody_wellFormed s
-
-theorem compiledZBody_wellFormed {n : Nat} (s : Nat) : (compiledZBody (n := n) s).prog.WellFormed := by
-  rw [compiledZBody]
-  exact CatFn.seq_wellFormed _ _ compiledZHalf_wellFormed compiledSwapBody_wellFormed s
-
-theorem compiledCell_wellFormed {n : Nat} (divide : Bool) (g sw : Wire)
-    (hg : g ≠ base 2409) (hsw : sw ≠ base 2410) (s : Nat) :
-    (compiledCell (n := n) divide g sw s).prog.WellFormed := by
-  rw [compiledCell]
-  exact CatFn.map_wellFormed _ _ (compiledBody_wellFormed divide) (fun _ _ _ _ _ e => (cellPermQ2 g sw).injective e) s
-
-theorem compiledZCell_wellFormed {n : Nat} (g sw : Wire)
-    (hg : g ≠ base 2409) (hsw : sw ≠ base 2410) (s : Nat) :
-    (compiledZCell (n := n) g sw s).prog.WellFormed := by
-  rw [compiledZCell]
-  exact CatFn.map_wellFormed _ _ compiledZBody_wellFormed (fun _ _ _ _ _ e => (cellPermQ2 g sw).injective e) s
-
--- CatLitSim (base 1026) under `CellValid` / `CellValidZero`
-private theorem x2409_avoid_1026 : base 1026 ∉ ECDSAAdd.wires [.X (base 2409)] := by
-  intro hm
-  simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-    Finset.notMem_empty, or_false] at hm
-  exact base_ne 1026 2409 (by omega) hm
-
-private theorem x2409_pres_clean (st : ECDSAAdd.State) (m : List Bool) (hc : CellClean st.basis) :
-    CellClean (ECDSAAdd.run [.X (base 2409)] m st).basis := by
-  refine ⟨?_, ?_, fun w hw => ?_⟩
-  · exact (ECDSAAdd.run_preserves_outside _ m st _ (by
-      intro hm; simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hm; exact base_ne 1797 2409 (by omega) hm)).trans hc.1
-  · exact (ECDSAAdd.run_preserves_outside _ m st _ (by
-      intro hm; simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hm; exact base_ne 1027 2409 (by omega) hm)).trans hc.2.1
-  · have hne : w ≠ base 2409 := fun e => by
-      have hm := cell_base_not_work 2409 (by omega)
-      have hcw : w ∈ OneBankCell5.workIds.map base := by
-        change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-          List.mem_range'_1] at hw
-        rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl <;> exact mem_workIds_map _ (by omega)
-      exact hm (e ▸ hcw)
-    exact (ECDSAAdd.run_preserves_outside _ m st w (by
-      intro hm; simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hm; exact hne hm)).trans (hc.2.2 w hw)
-
-theorem compiledSwapBody_catLitSim {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledSwapBody (n := n) s).prog.instantiate read h) SW.swapBody CellValid := by
-  rw [compiledSwapBody]
-  exact catLitSim_weaken
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) SW.swapBody
-      (cell_swapBody_avoid 1541 (Or.inl rfl)) (cell_swapBody_avoid 1026 (Or.inr rfl))
-      (base_ne 1541 1026 (by omega))
-      (swapBody_def.symm ▸ swapRegisters_physical (base 2410) cellLayout.r cellLayout.y cell_swap_nodup) s read h)
-    (fun _ hv => cellValid_1541_1026 hv)
-
-theorem compiledHalf_catLitSim {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledHalf (n := n) divide s).prog.instantiate read h)
-      (OneBankCell5.half divide base (base 2409)) CellClean := by
-  have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 1026) ((CatFn.noT ([.X (base 2409)]) s').prog.instantiate r' h') ([.X (base 2409)]) CellClean :=
-    fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 1026) ([.X (base 2409)]) x2409_avoid_1026 s' r' h')
-      (fun _ _ => trivial)
-  rw [compiledHalf, cell_half_eq]
-  cases divide
-  · have h12 := CatFn.seq_catLitSim _ _ compiledInverse_indep ([.X (base 2409)]) (TopReuse.inverse cellLayout)
-      CellClean CellClean h1 compiledInverse_catLitSim (fun st m hc _ => x2409_pres_clean st m hc)
-    exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ ([.X (base 2409)]) CellClean (fun _ => True) h12
-      (CatFn.noT_catLitSim (base 1026) _ x2409_avoid_1026) (fun _ _ _ _ => trivial) s read h
-  · have h12 := CatFn.seq_catLitSim _ _ compiledForward_indep ([.X (base 2409)]) (TopReuse.forward cellLayout)
-      CellClean CellClean h1 compiledForward_catLitSim (fun st m hc _ => x2409_pres_clean st m hc)
-    exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ ([.X (base 2409)]) CellClean (fun _ => True) h12
-      (CatFn.noT_catLitSim (base 1026) _ x2409_avoid_1026) (fun _ _ _ _ => trivial) s read h
-
-theorem compiledHalfE_catLitSim {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledHalfE (n := n) divide s).prog.instantiate read h)
-      (OneBankCell5.halfE divide base (base 2409)) CellClean := by
-  rw [compiledHalfE]; cases divide
-  · simp only [Bool.false_eq_true, if_false, OneBankCell5.halfE]
-    exact compiledHalf_catLitSim false s read h
-  · have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 1026) ((CatFn.noT ([.X (base 2409)]) s').prog.instantiate r' h') ([.X (base 2409)]) CellClean :=
-      fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 1026) ([.X (base 2409)]) x2409_avoid_1026 s' r' h')
-        (fun _ _ => trivial)
-    have h12 := CatFn.seq_catLitSim _ _ compiledForwardE_indep ([.X (base 2409)]) (TopReuse.forwardE cellLayout)
-      CellClean CellClean h1 compiledForwardE_catLitSim (fun st m hc _ => x2409_pres_clean st m hc)
-    rw [OneBankCell5.halfE_true]
-    exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ ([.X (base 2409)]) CellClean (fun _ => True) h12
-      (CatFn.noT_catLitSim (base 1026) _ x2409_avoid_1026) (fun _ _ _ _ => trivial) s read h
-
-theorem compiledZHalf_catLitSim {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledZHalf (n := n) s).prog.instantiate read h)
-      (FirstZero5.half base (base 2409)) CellClean := by
-  have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 1026) ((CatFn.noT ([.X (base 2409)]) s').prog.instantiate r' h') ([.X (base 2409)]) CellClean :=
-    fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 1026) ([.X (base 2409)]) x2409_avoid_1026 s' r' h')
-      (fun _ _ => trivial)
-  have h12 := CatFn.seq_catLitSim _ _ compiledZForward_indep ([.X (base 2409)]) (FirstZero5.forward cellLayout)
-    CellClean CellClean h1 compiledZForward_catLitSim (fun st m hc _ => x2409_pres_clean st m hc)
-  rw [compiledZHalf, FirstZero5.half]
-  exact CatFn.seq_catLitSim _ _ (CatFn.noT_indep _) _ ([.X (base 2409)]) CellClean (fun _ => True) h12
-    (CatFn.noT_catLitSim (base 1026) _ x2409_avoid_1026) (fun _ _ _ _ => trivial) s read h
-
-private theorem cell_half_pres_valid (divide : Bool) (st : ECDSAAdd.State) (m : List Bool) (h : CellValid st.basis) :
-    CellValid (ECDSAAdd.run (OneBankCell5.half divide base (base 2409)) m st).basis := by
-  obtain ⟨hc, X, Y, hr, hy⟩ := h
-  have hf := OneBankCell5.half_frame divide base (base 2409) cellLayout_nodup st.basis hc X Y st m ⟨hr, hy, fun _ _ _ => rfl⟩
-  exact cellValid_of_pair hc hf.2
-
-private theorem cell_zHalf_pres_valid (st : ECDSAAdd.State) (m : List Bool) (h : CellValidZero st.basis) :
-    CellValid (ECDSAAdd.run (FirstZero5.half base (base 2409)) m st).basis := by
-  obtain ⟨hc, X, Y, hz, hr, hy⟩ := h
-  have heq := FirstZero5.half_run_eq base (base 2409) cellLayout_nodup st.basis
-    (OneBankCell5.clean_work base (base 2409) st.basis hc) X Y hz st m ⟨hr, hy, fun _ _ _ => rfl⟩
-  rw [heq]
-  exact cell_half_pres_valid true st m ⟨hc, X, Y, hr, hy⟩
-
-private theorem cell_body_pres_valid (divide : Bool) (st : ECDSAAdd.State) (m : List Bool) (h : CellValid st.basis) :
-    CellValid (ECDSAAdd.run (OneBankCell5.body divide base (base 2409) (base 2410)) m st).basis := by
-  obtain ⟨hc, X, Y, hr, hy⟩ := h
-  have hf := OneBankCell5.body_frame divide base (base 2409) (base 2410) cellLayout_nodup cell_swap_nodup
-    st.basis hc X Y st m ⟨hr, hy, fun _ _ _ => rfl⟩
-  exact cellValid_of_pair hc hf.2
-
-private theorem cell_zBody_pres_valid (st : ECDSAAdd.State) (m : List Bool) (h : CellValidZero st.basis) :
-    CellValid (ECDSAAdd.run (FirstZero5.zBody base (base 2409) (base 2410)) m st).basis := by
-  obtain ⟨hc, X, Y, hz, hr, hy⟩ := h
-  have hf := FirstZero5.zBody_frame base (base 2409) (base 2410) cellLayout_nodup cell_swap_nodup
-    st.basis hc X Y hz st m ⟨hr, hy, fun _ _ _ => rfl⟩
-  exact cellValid_of_pair hc hf.2
-
-private theorem cell_selW_cx_pres_valid (source : Wire) (k : Nat) (hk : 2400 ≤ k) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValid st.basis) : CellValid (ECDSAAdd.run [.CX source (base k)] m st).basis := by
-  simpa [ECDSAAdd.run] using cell_writeBit_pres_valid st.basis (base k) (st.basis (base k) ^^ st.basis source)
-    (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)) (cell_base_not_work k hk) h
-
-private theorem cell_selW_cx_pres_validZero (source : Wire) (k : Nat) (hk : 2400 ≤ k) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValidZero st.basis) : CellValidZero (ECDSAAdd.run [.CX source (base k)] m st).basis := by
-  simpa [ECDSAAdd.run] using cell_writeBit_pres_validZero st.basis (base k) (st.basis (base k) ^^ st.basis source)
-    (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)) (cell_base_not_work k hk) h
-
-private theorem cell_selW_meas_pres_valid (source : Wire) (k : Nat) (hk : 2400 ≤ k) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValid st.basis) :
-    CellValid (ECDSAAdd.run [.measureX (base k) List.nil ([.Z source])] m st).basis := by
-  have hb : (ECDSAAdd.run [.measureX (base k) List.nil ([.Z source])] m st).basis =
-      ECDSAAdd.writeBit st.basis (base k) false := by
-    cases hm : m.headD false <;> simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, hm]
-  rw [hb]
-  exact cell_writeBit_pres_valid st.basis (base k) false
-    (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)) (cell_base_not_work k hk) h
-
-private theorem cell_selW_meas_pres_validZero (source : Wire) (k : Nat) (hk : 2400 ≤ k) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValidZero st.basis) :
-    CellValidZero (ECDSAAdd.run [.measureX (base k) List.nil ([.Z source])] m st).basis := by
-  have hb : (ECDSAAdd.run [.measureX (base k) List.nil ([.Z source])] m st).basis =
-      ECDSAAdd.writeBit st.basis (base k) false := by
-    cases hm : m.headD false <;> simp [ECDSAAdd.run, ECDSAAdd.measureAndCorrect, ECDSAAdd.correct_basis, hm]
-  rw [hb]
-  exact cell_writeBit_pres_validZero st.basis (base k) false
-    (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)) (cell_base_not_work k hk) h
-
-private theorem cell_cellS_pres_valid (divide : Bool) (g sw : Wire) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValid st.basis) : CellValid (ECDSAAdd.run (SW.cellS divide g sw) m st).basis := by
-  simp only [SW.cellS, SW.selW, ECDSAAdd.run_append]
-  exact cell_selW_meas_pres_valid g 2409 (by omega) _ _
-    (cell_selW_meas_pres_valid sw 2410 (by omega) _ _
-      (cell_body_pres_valid divide _ _
-        (cell_selW_cx_pres_valid sw 2410 (by omega) _ _
-          (cell_selW_cx_pres_valid g 2409 (by omega) st _ h))))
-
-private theorem cell_zCellS_pres_valid (g sw : Wire) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValidZero st.basis) : CellValid (ECDSAAdd.run (SW.zCellS g sw) m st).basis := by
-  simp only [SW.zCellS, SW.selW, ECDSAAdd.run_append]
-  exact cell_selW_meas_pres_valid g 2409 (by omega) _ _
-    (cell_selW_meas_pres_valid sw 2410 (by omega) _ _
-      (cell_zBody_pres_valid _ _
-        (cell_selW_cx_pres_validZero sw 2410 (by omega) _ _
-          (cell_selW_cx_pres_validZero g 2409 (by omega) st _ h))))
-
-theorem compiledBody_catLitSim {n : Nat} (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledBody (n := n) divide s).prog.instantiate read h)
-      (OneBankCell5.body divide base (base 2409) (base 2410)) CellValid := by
-  rw [compiledBody]; cases divide
-  · simp only [OneBankCell5.body, Bool.false_eq_true, if_false, swapBody_eq]
-    exact CatFn.seq_catLitSim _ _ (compiledHalf_indep false) SW.swapBody
-      (OneBankCell5.half false base (base 2409)) CellValid CellClean
-      compiledSwapBody_catLitSim (compiledHalf_catLitSim false)
-      (fun st m hv _ => cellValid_clean (cell_swapBody_pres_valid st m hv)) s read h
-  · simp only [OneBankCell5.body, if_true, swapBody_eq]
-    exact CatFn.seq_catLitSim _ _ compiledSwapBody_indep
-      (OneBankCell5.half true base (base 2409)) SW.swapBody CellValid CellValid
-      (fun s' r' h' => catLitSim_weaken (compiledHalf_catLitSim true s' r' h') (fun _ hv => cellValid_clean hv))
-      compiledSwapBody_catLitSim
-      (fun st m hv _ => cell_half_pres_valid true st m hv) s read h
-
-theorem compiledZBody_catLitSim {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledZBody (n := n) s).prog.instantiate read h)
-      (FirstZero5.zBody base (base 2409) (base 2410)) CellValidZero := by
-  rw [compiledZBody, FirstZero5.zBody, swapBody_eq]
-  exact CatFn.seq_catLitSim _ _ compiledSwapBody_indep
-    (FirstZero5.half base (base 2409)) SW.swapBody CellValidZero CellValid
-    (fun s' r' h' => catLitSim_weaken (compiledZHalf_catLitSim s' r' h') (fun _ hv => cellValid_clean (cellValidZero_valid hv)))
-    compiledSwapBody_catLitSim
-    (fun st m hv _ => cell_zHalf_pres_valid st m hv) s read h
-
-private theorem cell_cellS_pres_validQ2 (divide : Bool) (g sw : Wire) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValidQ2 st.basis) : CellValidQ2 (ECDSAAdd.run (SW.cellS divide g sw) m st).basis := by
-  have hcw : SW.cellS divide g sw =
-      SW.selW g (base 2409) (SW.selW sw (base 2410) (OneBankCell5.body divide base (base 2409) (base 2410))) := by
-    rw [SW.cellS, base_eq_mc]
-  have hcl := run_selW2_clears g sw (base 2409) (base 2410) (base_ne 2410 2409 (by omega))
-    (OneBankCell5.body divide base (base 2409) (base 2410)) m st
-  refine ⟨cell_cellS_pres_valid divide g sw st m h.1, ?_, ?_⟩
-  · rw [hcw]; exact hcl.1
-  · rw [hcw]; exact hcl.2
-
-private theorem cell_zCellS_pres_validQ2 (g sw : Wire) (st : ECDSAAdd.State) (m : List Bool)
-    (h : CellValidZeroQ2 st.basis) : CellValidQ2 (ECDSAAdd.run (SW.zCellS g sw) m st).basis := by
-  have hzw : SW.zCellS g sw =
-      SW.selW g (base 2409) (SW.selW sw (base 2410) (FirstZero5.zBody base (base 2409) (base 2410))) := by
-    rw [SW.zCellS, base_eq_mc]
-  have hcl := run_selW2_clears g sw (base 2409) (base 2410) (base_ne 2410 2409 (by omega))
-    (FirstZero5.zBody base (base 2409) (base 2410)) m st
-  refine ⟨cell_zCellS_pres_valid g sw st m h.1, ?_, ?_⟩
-  · rw [hzw]; exact hcl.1
-  · rw [hzw]; exact hcl.2
-
-set_option maxHeartbeats 1200000 in
-theorem compiledCell_catLitSim {n : Nat} (divide : Bool) (g sw : Wire)
-    (hctrl : CellCtrlOk g sw) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledCell (n := n) divide g sw s).prog.instantiate read h)
-      (SW.cellS divide g sw) CellValidQ2 := by
-  have hne := cellCtrlOk_ne hctrl
-  have hev := cellPermQ2_eval g sw hctrl.1 hne.1 hne.2.1
-  have h1026 : cellPermQ2 g sw (base 1026) = base 1026 :=
-    hev.2.2.2.2.2.2 _ hne.2.2.1.symm hne.2.2.2.symm (base_ne 1026 763 (by omega))
-      (base_ne 1026 764 (by omega)) (base_ne 1026 2409 (by omega)) (base_ne 1026 2410 (by omega))
-  have hbody_sub : ECDSAAdd.wires (OneBankCell5.body divide base (base 2409) (base 2410)) ⊆
-      (base 2410 :: cellWires).toFinset :=
-    OneBankCell5.body_support divide base (base 2409) (base 2410) (base 2410 :: cellWires).toFinset
-      (fun _ h => List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_toFinset.mp h))) (by simp)
-  have hgP : g ∉ ECDSAAdd.wires (OneBankCell5.body divide base (base 2409) (base 2410)) :=
-    fun hm => hctrl.2.1 (List.mem_toFinset.mp (hbody_sub hm))
-  have hswP : sw ∉ ECDSAAdd.wires (OneBankCell5.body divide base (base 2409) (base 2410)) :=
-    fun hm => hctrl.2.2 (List.mem_toFinset.mp (hbody_sub hm))
-  have hcw : SW.cellS divide g sw =
-      SW.selW g (base 2409) (SW.selW sw (base 2410) (OneBankCell5.body divide base (base 2409) (base 2410))) := by
-    rw [SW.cellS, base_eq_mc]
-  rw [compiledCell, hcw]
-  have hm := CatFn.map_perm_catLitSim (cellPermQ2 g sw) (base 1026) (compiledBody divide)
-    (OneBankCell5.body divide base (base 2409) (base 2410)) CellValid (compiledBody_catLitSim divide) s read h
-  rw [h1026] at hm
-  have hm' := catLitSim_weaken hm (fun _ hv => cellValidQ2_pull g sw hctrl hv)
-  refine catLitSim_equiv_prog hm' (fun m => m ++ [false, false]) (fun m hml => ?_) (fun m st hml hv => ?_)
-  · rw [(ECDSAAdd.renameProgram_counts _ _).2] at hml
-    simp only [SW.selW, ECDSAAdd.measurementCount_append, List.length_append, List.length_cons, List.length_nil]
-    have h1 : ECDSAAdd.measurementCount [.CX g (base 2409)] = 0 := rfl
-    have h2 : ECDSAAdd.measurementCount [.CX sw (base 2410)] = 0 := rfl
-    have h3 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z sw])] = 1 := rfl
-    have h4 : ECDSAAdd.measurementCount [.measureX (base 2409) List.nil ([.Z g])] = 1 := rfl
-    rw [h1, h2, h3, h4]; omega
-  · have hml' : m.length = ECDSAAdd.measurementCount (OneBankCell5.body divide base (base 2409) (base 2410)) := by
-      simpa only [(ECDSAAdd.renameProgram_counts _ _).2] using hml
-    refine sel2_perm_eq g sw _ hctrl hgP hswP m st hml'
-      ⟨hv.2.1, hv.2.2, hv.1.1 _ (mem_workIds_map 764 (by omega)), hv.1.1 _ (mem_workIds_map 763 (by omega))⟩ ?_
-    dsimp only
-    set stB := ECDSAAdd.run ([.CX g (base 2409)] ++ [.CX sw (base 2410)]) List.nil st
-    have hvB : CellValid stB.basis := by
-      have hstB_eq : stB = ECDSAAdd.run [.CX sw (base 2410)] List.nil (ECDSAAdd.run [.CX g (base 2409)] List.nil st) := by
-        simp [stB, ECDSAAdd.run_append]
-      rw [hstB_eq]
-      exact cell_selW_cx_pres_valid sw 2410 (by omega) _ List.nil
-        (cell_selW_cx_pres_valid g 2409 (by omega) st List.nil hv.1)
-    obtain ⟨hcB, X, Y, hrB, hyB⟩ := hvB
-    have hfr := OneBankCell5.body_frame divide base (base 2409) (base 2410) cellLayout_nodup cell_swap_nodup
-      stB.basis hcB X Y stB m ⟨hrB, hyB, fun _ _ _ => rfl⟩
-    exact ⟨hfr.2.2.2 _ (cell_base_not_r 2409 (by omega)) (cell_base_not_y 2409 (by omega)),
-      hfr.2.2.2 _ (cell_base_not_r 2410 (by omega)) (cell_base_not_y 2410 (by omega)),
-      (hfr.2.2.2 _ (cell_base_not_r 764 (by omega)) (cell_base_not_y 764 (by omega))).trans (hcB _ (mem_workIds_map 764 (by omega))),
-      (hfr.2.2.2 _ (cell_base_not_r 763 (by omega)) (cell_base_not_y 763 (by omega))).trans (hcB _ (mem_workIds_map 763 (by omega)))⟩
-
-set_option maxHeartbeats 1200000 in
-theorem compiledZCell_catLitSim {n : Nat} (g sw : Wire)
-    (hctrl : CellCtrlOk g sw) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledZCell (n := n) g sw s).prog.instantiate read h)
-      (SW.zCellS g sw) CellValidZeroQ2 := by
-  have hne := cellCtrlOk_ne hctrl
-  have hev := cellPermQ2_eval g sw hctrl.1 hne.1 hne.2.1
-  have h1026 : cellPermQ2 g sw (base 1026) = base 1026 :=
-    hev.2.2.2.2.2.2 _ hne.2.2.1.symm hne.2.2.2.symm (base_ne 1026 763 (by omega))
-      (base_ne 1026 764 (by omega)) (base_ne 1026 2409 (by omega)) (base_ne 1026 2410 (by omega))
-  have hzbody_sub : ECDSAAdd.wires (FirstZero5.zBody base (base 2409) (base 2410)) ⊆
-      (base 2410 :: cellWires).toFinset :=
-    (FirstZero5.zBody_wires base (base 2409) (base 2410)).trans
-      (OneBankCell5.body_support true base (base 2409) (base 2410) (base 2410 :: cellWires).toFinset
-        (fun _ h => List.mem_toFinset.mpr (List.mem_cons_of_mem _ (List.mem_toFinset.mp h))) (by simp))
-  have hgP : g ∉ ECDSAAdd.wires (FirstZero5.zBody base (base 2409) (base 2410)) :=
-    fun hm => hctrl.2.1 (List.mem_toFinset.mp (hzbody_sub hm))
-  have hswP : sw ∉ ECDSAAdd.wires (FirstZero5.zBody base (base 2409) (base 2410)) :=
-    fun hm => hctrl.2.2 (List.mem_toFinset.mp (hzbody_sub hm))
-  have hzw : SW.zCellS g sw =
-      SW.selW g (base 2409) (SW.selW sw (base 2410) (FirstZero5.zBody base (base 2409) (base 2410))) := by
-    rw [SW.zCellS, base_eq_mc]
-  rw [compiledZCell, hzw]
-  have hm := CatFn.map_perm_catLitSim (cellPermQ2 g sw) (base 1026) compiledZBody
-    (FirstZero5.zBody base (base 2409) (base 2410)) CellValidZero compiledZBody_catLitSim s read h
-  rw [h1026] at hm
-  have hm' := catLitSim_weaken hm (fun _ hv => cellValidZeroQ2_pull g sw hctrl hv)
-  refine catLitSim_equiv_prog hm' (fun m => m ++ [false, false]) (fun m hml => ?_) (fun m st hml hv => ?_)
-  · rw [(ECDSAAdd.renameProgram_counts _ _).2] at hml
-    simp only [SW.selW, ECDSAAdd.measurementCount_append, List.length_append, List.length_cons, List.length_nil]
-    have h1 : ECDSAAdd.measurementCount [.CX g (base 2409)] = 0 := rfl
-    have h2 : ECDSAAdd.measurementCount [.CX sw (base 2410)] = 0 := rfl
-    have h3 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z sw])] = 1 := rfl
-    have h4 : ECDSAAdd.measurementCount [.measureX (base 2409) List.nil ([.Z g])] = 1 := rfl
-    rw [h1, h2, h3, h4]; omega
-  · have hml' : m.length = ECDSAAdd.measurementCount (FirstZero5.zBody base (base 2409) (base 2410)) := by
-      simpa only [(ECDSAAdd.renameProgram_counts _ _).2] using hml
-    refine sel2_perm_eq g sw _ hctrl hgP hswP m st hml'
-      ⟨hv.2.1, hv.2.2, hv.1.1 _ (mem_workIds_map 764 (by omega)), hv.1.1 _ (mem_workIds_map 763 (by omega))⟩ ?_
-    dsimp only
-    set stB := ECDSAAdd.run ([.CX g (base 2409)] ++ [.CX sw (base 2410)]) List.nil st
-    have hvB : CellValidZero stB.basis := by
-      have hstB_eq : stB = ECDSAAdd.run [.CX sw (base 2410)] List.nil (ECDSAAdd.run [.CX g (base 2409)] List.nil st) := by
-        simp [stB, ECDSAAdd.run_append]
-      rw [hstB_eq]
-      exact cell_selW_cx_pres_validZero sw 2410 (by omega) _ List.nil
-        (cell_selW_cx_pres_validZero g 2409 (by omega) st List.nil hv.1)
-    obtain ⟨hcB, X, Y, hzB, hrB, hyB⟩ := hvB
-    have hfr := FirstZero5.zBody_frame base (base 2409) (base 2410) cellLayout_nodup cell_swap_nodup
-      stB.basis hcB X Y hzB stB m ⟨hrB, hyB, fun _ _ _ => rfl⟩
-    exact ⟨hfr.2.2.2 _ (cell_base_not_r 2409 (by omega)) (cell_base_not_y 2409 (by omega)),
-      hfr.2.2.2 _ (cell_base_not_r 2410 (by omega)) (cell_base_not_y 2410 (by omega)),
-      (hfr.2.2.2 _ (cell_base_not_r 764 (by omega)) (cell_base_not_y 764 (by omega))).trans (hcB _ (mem_workIds_map 764 (by omega))),
-      (hfr.2.2.2 _ (cell_base_not_r 763 (by omega)) (cell_base_not_y 763 (by omega))).trans (hcB _ (mem_workIds_map 763 (by omega)))⟩
-
-/-! #### 4. Raw replay, packets, groups, first/end packets, logical replay, and `replayS` -/
-
-def compiledRawReplay {n : Nat} (divide : Bool) : List MixedTranscriptLetter → CatFn n
-  | [] => CatFn.noT []
-  | l :: ls =>
-    if divide then CatFn.seq (compiledCell true l.1.1 l.1.2) (compiledRawReplay true ls)
-    else CatFn.seq (compiledRawReplay false ls) (compiledCell false l.1.1 l.1.2)
-
-def compiledBasePacket {n : Nat} (divide : Bool) (j : Nat) : CatFn n :=
-  CatFn.seq
-    (CatFn.seq (CatFn.compileProg (base 1541) (base 1026) (History5.decode base (5 * j)))
-      (compiledRawReplay divide (Replay5.letters j)))
-    (CatFn.compileProg (base 1541) (base 1026) (History5.encode base (5 * j)))
-
-def compiledPacket {n : Nat} (divide : Bool) (j : Nat) : CatFn n :=
-  CatFn.map (shifted (Placement5.pi j)) (compiledBasePacket divide j)
-
-def compiledGroups {n : Nat} (divide : Bool) : Nat → Nat → CatFn n
-  | _, 0 => CatFn.noT List.nil
-  | j, m + 1 =>
-    if divide then CatFn.seq (compiledPacket true j) (compiledGroups true (j + 1) m)
-    else CatFn.seq (compiledGroups false (j + 1) m) (compiledPacket false j)
-
-def compiledFirstSwap {n : Nat} : CatFn n :=
-  CatFn.map firstSwapPermQ2 compiledSwapBody
-
-def compiledFirstSwapM {n : Nat} : CatFn n :=
-  CatFn.map firstSwapPermQ2 (CatFn.noT SW.swapBodyM)
-
-def compiledFirstBody {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq compiledFirstSwap
-      (CatFn.seq (compiledZCell (tapeLetter 1).1.1 (tapeLetter 1).1.2)
-        (compiledRawReplay true OneBankReplay5.firstTailLetters))
-  else
-    CatFn.seq (compiledRawReplay false Replay5.restLetters) compiledFirstSwapM
-
-def compiledBaseFirstPacket {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.seq
-    (CatFn.seq (CatFn.compileProg (base 1541) (base 1026) (History5.decode base 0))
-      (compiledFirstBody divide))
-    (CatFn.compileProg (base 1541) (base 1026) (History5.encode base 0))
-
-def compiledFirstPacket {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.map (shifted (Placement5.pi 0)) (compiledBaseFirstPacket divide)
-
-def compiledRawEnd {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.map endPermQ2 (compiledHalfE divide)
-
-def compiledEndPacket {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.map (shifted Placement5.pi0) (compiledRawEnd divide)
-
-def compiledLogicalReplayS {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq (CatFn.seq (compiledFirstPacket true) (compiledGroups true 1 101)) (compiledEndPacket true)
-  else
-    CatFn.seq (CatFn.seq (compiledEndPacket false) (compiledGroups false 1 101)) (compiledFirstPacket false)
-
-def compiledReplayS {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.map (OB5.sig 511) (compiledLogicalReplayS divide)
-
-attribute [local irreducible] compiledBasePacket compiledPacket
-  compiledFirstSwap compiledFirstSwapM compiledFirstBody compiledBaseFirstPacket
-  compiledFirstPacket compiledRawEnd compiledEndPacket compiledLogicalReplayS compiledReplayS
-
--- History5 codec helpers
-private theorem history_codec_avoid_ry_work (start : Nat) (hs : start + 5 ≤ 510)
-    (P : ECDSAAdd.Program) (hP : P = History5.encode base start ∨ P = History5.decode base start) :
-    (∀ q ∈ cellLayout.r, q ∉ ECDSAAdd.wires P) ∧
-    (∀ q ∈ cellLayout.y, q ∉ ECDSAAdd.wires P) ∧
-    (∀ q ∈ OneBankCell5.workIds.map base, q ∉ ECDSAAdd.wires P) ∧
-    base 1541 ∉ ECDSAAdd.wires P ∧ base 1026 ∉ ECDSAAdd.wires P := by
-  have hmem (q : Wire) (hq : q ∈ ECDSAAdd.wires P) : ∃ i, q = base i ∧ (i < 510 ∨ (1028 ≤ i ∧ i < 1538)) := by
-    obtain ⟨u, rfl⟩ := History5.history_gate_mem base start P hP q hq
-    refine ⟨History5.historyId start u, rfl, ?_⟩
-    have hu := u.isLt
-    unfold History5.historyId
-    split <;> omega
-  refine ⟨fun q hqr hqp => ?_, fun q hqy hqp => ?_, fun q hqw hqp => ?_, fun hqp => ?_, fun hqp => ?_⟩
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp; exact cell_base_not_r i (by omega) hqr
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp; exact cell_base_not_y i (by omega) hqy
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp
-    obtain ⟨j, hj, he⟩ := List.mem_map.mp hqw
-    have := MappedCompressed.base_injective he; subst this
-    simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil,
-      List.mem_range'_1, or_false] at hj
-    omega
-  · obtain ⟨i, he, hi⟩ := hmem _ hqp; have := MappedCompressed.base_injective he; omega
-  · obtain ⟨i, he, hi⟩ := hmem _ hqp; have := MappedCompressed.base_injective he; omega
-
--- Indep for replay hierarchy
-theorem compiledRawReplay_indep {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter) (s : Nat) :
-    Indep (compiledRawReplay (n := n) divide ls s).prog := by
-  induction ls generalizing s with
-  | nil => exact CatFn.noT_indep List.nil s
-  | cons l ls ih =>
-    cases divide
-    · exact CatFn.seq_indep _ _ (fun s' => ih s') (compiledCell_indep false l.1.1 l.1.2) s
-    · exact CatFn.seq_indep _ _ (compiledCell_indep true l.1.1 l.1.2) (fun s' => ih s') s
-
-theorem compiledBasePacket_indep {n : Nat} (divide : Bool) (j s : Nat) :
-    Indep (compiledBasePacket (n := n) divide j s).prog := by
-  rw [compiledBasePacket]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _) (compiledRawReplay_indep divide _))
-    (CatFn.compileProg_indep _ _ _) s
-
-theorem compiledPacket_indep {n : Nat} (divide : Bool) (j s : Nat) :
-    Indep (compiledPacket (n := n) divide j s).prog := by
-  rw [compiledPacket]
-  exact CatFn.map_indep _ _ (compiledBasePacket_indep divide j)
-    (fun _ _ _ _ _ e => (shifted (Placement5.pi j)).injective e) s
-
-theorem compiledGroups_indep {n : Nat} (divide : Bool) (j m s : Nat) :
-    Indep (compiledGroups (n := n) divide j m s).prog := by
-  induction m generalizing j s with
-  | zero => exact CatFn.noT_indep List.nil s
-  | succ m ih =>
-    cases divide
-    · exact CatFn.seq_indep _ _ (fun s' => ih (j + 1) s') (compiledPacket_indep false j) s
-    · exact CatFn.seq_indep _ _ (compiledPacket_indep true j) (fun s' => ih (j + 1) s') s
-
-theorem compiledFirstSwap_indep {n : Nat} (s : Nat) : Indep (compiledFirstSwap (n := n) s).prog := by
-  rw [compiledFirstSwap]; exact CatFn.map_indep _ _ compiledSwapBody_indep (fun _ _ _ _ _ e => firstSwapPermQ2.injective e) s
-
-theorem compiledFirstSwapM_indep {n : Nat} (s : Nat) : Indep (compiledFirstSwapM (n := n) s).prog := by
-  rw [compiledFirstSwapM]; exact CatFn.map_indep _ _ (CatFn.noT_indep _) (fun _ _ _ _ _ e => firstSwapPermQ2.injective e) s
-
-theorem compiledFirstBody_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledFirstBody (n := n) divide s).prog := by
-  rw [compiledFirstBody]; cases divide
-  · exact CatFn.seq_indep _ _ (compiledRawReplay_indep false _) compiledFirstSwapM_indep s
-  · exact CatFn.seq_indep _ _ compiledFirstSwap_indep
-      (CatFn.seq_indep _ _ (compiledZCell_indep _ _) (compiledRawReplay_indep true _)) s
-
-theorem compiledBaseFirstPacket_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledBaseFirstPacket (n := n) divide s).prog := by
-  rw [compiledBaseFirstPacket]
-  exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _) (compiledFirstBody_indep divide))
-    (CatFn.compileProg_indep _ _ _) s
-
-theorem compiledFirstPacket_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledFirstPacket (n := n) divide s).prog := by
-  rw [compiledFirstPacket]
-  exact CatFn.map_indep _ _ (compiledBaseFirstPacket_indep divide)
-    (fun _ _ _ _ _ e => (shifted (Placement5.pi 0)).injective e) s
-
-theorem compiledRawEnd_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledRawEnd (n := n) divide s).prog := by
-  rw [compiledRawEnd]; exact CatFn.map_indep _ _ (compiledHalfE_indep divide) (fun _ _ _ _ _ e => endPermQ2.injective e) s
-
-theorem compiledEndPacket_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledEndPacket (n := n) divide s).prog := by
-  rw [compiledEndPacket]
-  exact CatFn.map_indep _ _ (compiledRawEnd_indep divide)
-    (fun _ _ _ _ _ e => (shifted Placement5.pi0).injective e) s
-
-theorem compiledLogicalReplayS_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledLogicalReplayS (n := n) divide s).prog := by
-  rw [compiledLogicalReplayS]; cases divide
-  · exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (compiledEndPacket_indep false) (compiledGroups_indep false 1 101))
-      (compiledFirstPacket_indep false) s
-  · exact CatFn.seq_indep _ _ (CatFn.seq_indep _ _ (compiledFirstPacket_indep true) (compiledGroups_indep true 1 101))
-      (compiledEndPacket_indep true) s
-
-theorem compiledReplayS_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledReplayS (n := n) divide s).prog := by
-  rw [compiledReplayS]
-  exact CatFn.map_indep _ _ (compiledLogicalReplayS_indep divide)
-    (fun _ _ _ _ _ e => OB5.sig_injective 511 (by decide) e) s
-
--- Removed18 for replay hierarchy
-theorem compiledRawReplay_removed18 {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter) (s : Nat) :
-    removed 26 (compiledRawReplay (n := n) divide ls s).prog = 0 := by
-  induction ls generalizing s with
-  | nil => exact CatFn.noT_removed18 List.nil s
-  | cons l ls ih =>
-    cases divide
-    · exact CatFn.seq_removed18 _ _ (fun s' => ih s') (compiledCell_removed18 false l.1.1 l.1.2) s
-    · exact CatFn.seq_removed18 _ _ (compiledCell_removed18 true l.1.1 l.1.2) (fun s' => ih s') s
-
-theorem compiledBasePacket_removed18 {n : Nat} (divide : Bool) (j s : Nat) :
-    removed 26 (compiledBasePacket (n := n) divide j s).prog = 0 := by
-  rw [compiledBasePacket]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-    (compiledRawReplay_removed18 divide _)) (CatFn.compileProg_removed18 _ _ _) s
-
-theorem compiledPacket_removed18 {n : Nat} (divide : Bool) (j s : Nat) :
-    removed 26 (compiledPacket (n := n) divide j s).prog = 0 := by
-  rw [compiledPacket]; exact CatFn.map_removed18 _ _ (compiledBasePacket_removed18 divide j) s
-
-theorem compiledGroups_removed18 {n : Nat} (divide : Bool) (j m s : Nat) :
-    removed 26 (compiledGroups (n := n) divide j m s).prog = 0 := by
-  induction m generalizing j s with
-  | zero => exact CatFn.noT_removed18 List.nil s
-  | succ m ih =>
-    cases divide
-    · exact CatFn.seq_removed18 _ _ (fun s' => ih (j + 1) s') (compiledPacket_removed18 false j) s
-    · exact CatFn.seq_removed18 _ _ (compiledPacket_removed18 true j) (fun s' => ih (j + 1) s') s
-
-theorem compiledFirstSwap_removed18 {n : Nat} (s : Nat) : removed 26 (compiledFirstSwap (n := n) s).prog = 0 := by
-  rw [compiledFirstSwap]; exact CatFn.map_removed18 _ _ compiledSwapBody_removed18 s
-
-theorem compiledFirstSwapM_removed18 {n : Nat} (s : Nat) : removed 26 (compiledFirstSwapM (n := n) s).prog = 0 := by
-  rw [compiledFirstSwapM]; exact CatFn.map_removed18 _ _ (CatFn.noT_removed18 _) s
-
-theorem compiledFirstBody_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledFirstBody (n := n) divide s).prog = 0 := by
-  rw [compiledFirstBody]; cases divide
-  · exact CatFn.seq_removed18 _ _ (compiledRawReplay_removed18 false _) compiledFirstSwapM_removed18 s
-  · exact CatFn.seq_removed18 _ _ compiledFirstSwap_removed18
-      (CatFn.seq_removed18 _ _ (compiledZCell_removed18 _ _) (compiledRawReplay_removed18 true _)) s
-
-theorem compiledBaseFirstPacket_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledBaseFirstPacket (n := n) divide s).prog = 0 := by
-  rw [compiledBaseFirstPacket]
-  exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-    (compiledFirstBody_removed18 divide)) (CatFn.compileProg_removed18 _ _ _) s
-
-theorem compiledFirstPacket_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledFirstPacket (n := n) divide s).prog = 0 := by
-  rw [compiledFirstPacket]; exact CatFn.map_removed18 _ _ (compiledBaseFirstPacket_removed18 divide) s
-
-theorem compiledRawEnd_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledRawEnd (n := n) divide s).prog = 0 := by
-  rw [compiledRawEnd]; exact CatFn.map_removed18 _ _ (compiledHalfE_removed18 divide) s
-
-theorem compiledEndPacket_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledEndPacket (n := n) divide s).prog = 0 := by
-  rw [compiledEndPacket]; exact CatFn.map_removed18 _ _ (compiledRawEnd_removed18 divide) s
-
-theorem compiledLogicalReplayS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledLogicalReplayS (n := n) divide s).prog = 0 := by
-  rw [compiledLogicalReplayS]; cases divide
-  · exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (compiledEndPacket_removed18 false)
-      (compiledGroups_removed18 false 1 101)) (compiledFirstPacket_removed18 false) s
-  · exact CatFn.seq_removed18 _ _ (CatFn.seq_removed18 _ _ (compiledFirstPacket_removed18 true)
-      (compiledGroups_removed18 true 1 101)) (compiledEndPacket_removed18 true) s
-
-theorem compiledReplayS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledReplayS (n := n) divide s).prog = 0 := by
-  rw [compiledReplayS]; exact CatFn.map_removed18 _ _ (compiledLogicalReplayS_removed18 divide) s
-
--- ShiftFin for replay hierarchy (bounded by `measurementCount + toffoliCount`)
-theorem compiledRawReplay_shiftFin {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter) :
-    ShiftFin (compiledRawReplay (n := n) divide ls)
-      (ECDSAAdd.measurementCount (SW.rawReplayS divide ls) + ECDSAAdd.toffoliCount (SW.rawReplayS divide ls)) := by
-  induction ls with
-  | nil =>
-    exact (CatFn.noT_shiftFin List.nil).mono (by simp [SW.rawReplayS])
-  | cons l ls ih =>
-    cases divide
-    · refine (CatFn.seq_shiftFin _ _ ih (compiledCell_shiftFin false l.1.1 l.1.2)).mono ?_
-      simp only [SW.rawReplayS, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append,
-        ECDSAAdd.toffoliCount_append]; omega
-    · refine (CatFn.seq_shiftFin _ _ (compiledCell_shiftFin true l.1.1 l.1.2) ih).mono ?_
-      simp only [SW.rawReplayS, if_true, ECDSAAdd.measurementCount_append,
-        ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledBasePacket_shiftFin {n : Nat} (divide : Bool) (j : Nat) :
-    ShiftFin (compiledBasePacket (n := n) divide j)
-      (ECDSAAdd.measurementCount (SW.basePacketS divide j) + ECDSAAdd.toffoliCount (SW.basePacketS divide j)) := by
-  rw [compiledBasePacket]
-  refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-    (compiledRawReplay_shiftFin divide _)) (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [SW.basePacketS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; rw [base_eq_mc]; omega
-
-theorem compiledPacket_shiftFin {n : Nat} (divide : Bool) (j : Nat) :
-    ShiftFin (compiledPacket (n := n) divide j)
-      (ECDSAAdd.measurementCount (SW.packetS divide j) + ECDSAAdd.toffoliCount (SW.packetS divide j)) := by
-  rw [compiledPacket, SW.packetS]
-  have hc := ECDSAAdd.renameProgram_counts (shifted (Placement5.pi j)) (SW.basePacketS divide j)
-  rw [hc.1, hc.2]
-  exact CatFn.map_shiftFin _ _ (compiledBasePacket_shiftFin divide j)
-
-theorem compiledGroups_shiftFin {n : Nat} (divide : Bool) (j m : Nat) :
-    ShiftFin (compiledGroups (n := n) divide j m)
-      (ECDSAAdd.measurementCount (SW.groupsS divide j m) + ECDSAAdd.toffoliCount (SW.groupsS divide j m)) := by
-  induction m generalizing j with
-  | zero => exact (CatFn.noT_shiftFin List.nil).mono (by simp [SW.groupsS, PacketSequence.program])
-  | succ m ih =>
-    cases divide
-    · refine (CatFn.seq_shiftFin _ _ (ih (j + 1)) (compiledPacket_shiftFin false j)).mono ?_
-      simp only [SW.groupsS, PacketSequence.program, Bool.false_eq_true, if_false,
-        ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-    · refine (CatFn.seq_shiftFin _ _ (compiledPacket_shiftFin true j) (ih (j + 1))).mono ?_
-      simp only [SW.groupsS, PacketSequence.program, if_true,
-        ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledFirstSwap_shiftFin {n : Nat} :
-    ShiftFin (compiledFirstSwap (n := n))
-      (ECDSAAdd.measurementCount SW.firstSwapS + ECDSAAdd.toffoliCount SW.firstSwapS) := by
-  rw [compiledFirstSwap]
-  refine (CatFn.map_shiftFin _ _ compiledSwapBody_shiftFin).mono ?_
-  simp only [SW.firstSwapS, SW.selW, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  have h1 : ECDSAAdd.measurementCount [.CX (base 1028) (base 2410)] = 0 := rfl
-  have h2 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z (base 1028)])] = 1 := rfl
-  rw [h1, h2]; omega
-
-theorem compiledFirstSwapM_shiftFin {n : Nat} :
-    ShiftFin (compiledFirstSwapM (n := n))
-      (ECDSAAdd.measurementCount SW.firstSwapMS + ECDSAAdd.toffoliCount SW.firstSwapMS) := by
-  rw [compiledFirstSwapM]
-  refine (CatFn.map_shiftFin _ _ (CatFn.noT_shiftFin SW.swapBodyM)).mono ?_
-  simp only [SW.firstSwapMS, SW.selW, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  have h1 : ECDSAAdd.measurementCount [.CX (base 1028) (base 2410)] = 0 := rfl
-  have h2 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z (base 1028)])] = 1 := rfl
-  rw [h1, h2]; omega
-
-theorem compiledFirstBody_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledFirstBody (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.firstBodyS divide) + ECDSAAdd.toffoliCount (SW.firstBodyS divide)) := by
-  rw [compiledFirstBody]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ (compiledRawReplay_shiftFin false _) compiledFirstSwapM_shiftFin).mono ?_
-    simp only [SW.firstBodyS, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append,
-      ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_shiftFin _ _ compiledFirstSwap_shiftFin
-      (CatFn.seq_shiftFin _ _ (compiledZCell_shiftFin _ _) (compiledRawReplay_shiftFin true _))).mono ?_
-    simp only [SW.firstBodyS, if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledBaseFirstPacket_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledBaseFirstPacket (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.baseFirstPacketS divide) + ECDSAAdd.toffoliCount (SW.baseFirstPacketS divide)) := by
-  rw [compiledBaseFirstPacket]
-  refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-    (compiledFirstBody_shiftFin divide)) (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [SW.baseFirstPacketS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; rw [base_eq_mc]; omega
-
-theorem compiledFirstPacket_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledFirstPacket (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.firstPacketS divide) + ECDSAAdd.toffoliCount (SW.firstPacketS divide)) := by
-  rw [compiledFirstPacket, SW.firstPacketS]
-  have hc := ECDSAAdd.renameProgram_counts (shifted (Placement5.pi 0)) (SW.baseFirstPacketS divide)
-  rw [hc.1, hc.2]
-  exact CatFn.map_shiftFin _ _ (compiledBaseFirstPacket_shiftFin divide)
-
-theorem compiledRawEnd_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledRawEnd (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.rawEndS divide) + ECDSAAdd.toffoliCount (SW.rawEndS divide)) := by
-  rw [compiledRawEnd]
-  refine (CatFn.map_shiftFin _ _ (compiledHalfE_shiftFin divide)).mono ?_
-  simp only [SW.rawEndS, SW.selW, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.measurementCount [.CX (MappedCompressed.base 510) (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.measurementCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z (MappedCompressed.base 510)])] = 1 := rfl
-  have t1 : ECDSAAdd.toffoliCount [.CX (MappedCompressed.base 510) (MappedCompressed.base 2409)] = 0 := rfl
-  have t2 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z (MappedCompressed.base 510)])] = 0 := rfl
-  rw [h1, h2, t1, t2]; omega
-
-theorem compiledEndPacket_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledEndPacket (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.endPacketS divide) + ECDSAAdd.toffoliCount (SW.endPacketS divide)) := by
-  rw [compiledEndPacket, SW.endPacketS]
-  have hc := ECDSAAdd.renameProgram_counts (shifted Placement5.pi0) (SW.rawEndS divide)
-  rw [hc.1, hc.2]
-  exact CatFn.map_shiftFin _ _ (compiledRawEnd_shiftFin divide)
-
-theorem compiledLogicalReplayS_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledLogicalReplayS (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.logicalReplayS divide) + ECDSAAdd.toffoliCount (SW.logicalReplayS divide)) := by
-  rw [compiledLogicalReplayS]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (compiledEndPacket_shiftFin false)
-      (compiledGroups_shiftFin false 1 101)) (compiledFirstPacket_shiftFin false)).mono ?_
-    simp only [SW.logicalReplayS, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append,
-      ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.seq_shiftFin _ _ (compiledFirstPacket_shiftFin true)
-      (compiledGroups_shiftFin true 1 101)) (compiledEndPacket_shiftFin true)).mono ?_
-    simp only [SW.logicalReplayS, if_true, ECDSAAdd.measurementCount_append,
-      ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledReplayS_shiftFin {n : Nat} (divide : Bool) :
-    ShiftFin (compiledReplayS (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.replayS divide) + ECDSAAdd.toffoliCount (SW.replayS divide)) := by
-  rw [compiledReplayS, SW.replayS]
-  have hc := ECDSAAdd.renameProgram_counts (OB5.sig 511) (SW.logicalReplayS divide)
-  rw [hc.1, hc.2]
-  exact CatFn.map_shiftFin _ _ (compiledLogicalReplayS_shiftFin divide)
-
--- tCount (≤ 4 * toffoliCount) for replay hierarchy
-theorem compiledRawReplay_tCount {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledRawReplay (n := n) divide ls s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.rawReplayS divide ls) := by
-  induction ls generalizing s read h with
-  | nil => exact (CatFn.noT_tCount List.nil rfl s read h).trans (Nat.zero_le _)
-  | cons l ls ih =>
-    cases divide
-    · refine (CatFn.seq_tCount_le _ _ (compiledCell_indep false l.1.1 l.1.2)
-        (fun s' r' h' => ih s' r' h') (compiledCell_tCount false l.1.1 l.1.2) s read h).trans ?_
-      simp only [SW.rawReplayS, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-    · refine (CatFn.seq_tCount_le _ _ (compiledRawReplay_indep true ls)
-        (compiledCell_tCount true l.1.1 l.1.2) (fun s' r' h' => ih s' r' h') s read h).trans ?_
-      simp only [SW.rawReplayS, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledBasePacket_tCount {n : Nat} (divide : Bool) (j s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledBasePacket (n := n) divide j s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.basePacketS divide j) := by
-  rw [compiledBasePacket]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-    (CatFn.seq_tCount_le _ _ (compiledRawReplay_indep divide _)
-      (CatFn.compileProg_tCount _ _ _) (compiledRawReplay_tCount divide _))
-    (CatFn.compileProg_tCount _ _ _) s read h).trans ?_
-  simp only [SW.basePacketS, ECDSAAdd.toffoliCount_append]; rw [base_eq_mc]; omega
-
-theorem compiledPacket_tCount {n : Nat} (divide : Bool) (j s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledPacket (n := n) divide j s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.packetS divide j) := by
-  rw [compiledPacket, SW.packetS, (ECDSAAdd.renameProgram_counts _ _).1]
-  exact CatFn.map_tCount_le _ _ (compiledBasePacket_tCount divide j) s read h
-
-theorem compiledGroups_tCount {n : Nat} (divide : Bool) (j m s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledGroups (n := n) divide j m s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.groupsS divide j m) := by
-  induction m generalizing j s read h with
-  | zero => exact (CatFn.noT_tCount List.nil rfl s read h).trans (Nat.zero_le _)
-  | succ m ih =>
-    cases divide
-    · refine (CatFn.seq_tCount_le _ _ (compiledPacket_indep false j)
-        (fun s' r' h' => ih (j + 1) s' r' h') (compiledPacket_tCount false j) s read h).trans ?_
-      simp only [SW.groupsS, PacketSequence.program, Bool.false_eq_true, if_false,
-        ECDSAAdd.toffoliCount_append]; omega
-    · refine (CatFn.seq_tCount_le _ _ (compiledGroups_indep true (j + 1) m)
-        (compiledPacket_tCount true j) (fun s' r' h' => ih (j + 1) s' r' h') s read h).trans ?_
-      simp only [SW.groupsS, PacketSequence.program, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledFirstSwap_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledFirstSwap (n := n) s).prog.instantiate read h).tCount ≤ 4 * ECDSAAdd.toffoliCount SW.firstSwapS := by
-  rw [compiledFirstSwap]
-  refine (CatFn.map_tCount_le _ _ compiledSwapBody_tCount s read h).trans ?_
-  simp only [SW.firstSwapS, SW.selW, ECDSAAdd.toffoliCount_append]
-  have h1 : ECDSAAdd.toffoliCount [.CX (base 1028) (base 2410)] = 0 := rfl
-  have h2 : ECDSAAdd.toffoliCount [.measureX (base 2410) List.nil ([.Z (base 1028)])] = 0 := rfl
-  rw [h1, h2]; omega
-
-theorem compiledFirstSwapM_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledFirstSwapM (n := n) s).prog.instantiate read h).tCount ≤ 4 * ECDSAAdd.toffoliCount SW.firstSwapMS := by
-  have hm0 : ECDSAAdd.toffoliCount SW.swapBodyM = 0 := by
-    rw [swapBodyM_def]
-    have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-    exact (UncompSwap.mswap_counts _ _ _ (w.2.1.trans w.2.2.1.symm)).1
-  rw [compiledFirstSwapM]
-  exact (CatFn.map_tCount_le _ _ (CatFn.noT_tCount _ hm0) s read h).trans (Nat.zero_le _)
-
-theorem compiledFirstBody_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledFirstBody (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.firstBodyS divide) := by
-  rw [compiledFirstBody]; cases divide
-  · refine (CatFn.seq_tCount_le _ _ compiledFirstSwapM_indep (compiledRawReplay_tCount false _)
-      compiledFirstSwapM_tCount s read h).trans ?_
-    simp only [SW.firstBodyS, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_tCount_le _ _ (CatFn.seq_indep _ _ (compiledZCell_indep _ _) (compiledRawReplay_indep true _))
-      compiledFirstSwap_tCount
-      (CatFn.seq_tCount_le _ _ (compiledRawReplay_indep true _) (compiledZCell_tCount _ _)
-        (compiledRawReplay_tCount true _)) s read h).trans ?_
-    simp only [SW.firstBodyS, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledBaseFirstPacket_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledBaseFirstPacket (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.baseFirstPacketS divide) := by
-  rw [compiledBaseFirstPacket]
-  refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-    (CatFn.seq_tCount_le _ _ (compiledFirstBody_indep divide)
-      (CatFn.compileProg_tCount _ _ _) (compiledFirstBody_tCount divide))
-    (CatFn.compileProg_tCount _ _ _) s read h).trans ?_
-  simp only [SW.baseFirstPacketS, ECDSAAdd.toffoliCount_append]; rw [base_eq_mc]; omega
-
-theorem compiledFirstPacket_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledFirstPacket (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.firstPacketS divide) := by
-  rw [compiledFirstPacket, SW.firstPacketS, (ECDSAAdd.renameProgram_counts _ _).1]
-  exact CatFn.map_tCount_le _ _ (compiledBaseFirstPacket_tCount divide) s read h
-
-theorem compiledRawEnd_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledRawEnd (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.rawEndS divide) := by
-  rw [compiledRawEnd]
-  refine (CatFn.map_tCount_le _ _ (compiledHalfE_tCount divide) s read h).trans ?_
-  simp only [SW.rawEndS, SW.selW, ECDSAAdd.toffoliCount_append]
-  rw [base_eq_mc]
-  have h1 : ECDSAAdd.toffoliCount [.CX (MappedCompressed.base 510) (MappedCompressed.base 2409)] = 0 := rfl
-  have h2 : ECDSAAdd.toffoliCount [.measureX (MappedCompressed.base 2409) List.nil ([.Z (MappedCompressed.base 510)])] = 0 := rfl
-  rw [h1, h2]; omega
-
-theorem compiledEndPacket_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledEndPacket (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.endPacketS divide) := by
-  rw [compiledEndPacket, SW.endPacketS, (ECDSAAdd.renameProgram_counts _ _).1]
-  exact CatFn.map_tCount_le _ _ (compiledRawEnd_tCount divide) s read h
-
-theorem compiledLogicalReplayS_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledLogicalReplayS (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.logicalReplayS divide) := by
-  rw [compiledLogicalReplayS]; cases divide
-  · refine (CatFn.seq_tCount_le _ _ (compiledFirstPacket_indep false)
-      (CatFn.seq_tCount_le _ _ (compiledGroups_indep false 1 101)
-        (compiledEndPacket_tCount false) (compiledGroups_tCount false 1 101))
-      (compiledFirstPacket_tCount false) s read h).trans ?_
-    simp only [SW.logicalReplayS, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_tCount_le _ _ (compiledEndPacket_indep true)
-      (CatFn.seq_tCount_le _ _ (compiledGroups_indep true 1 101)
-        (compiledFirstPacket_tCount true) (compiledGroups_tCount true 1 101))
-      (compiledEndPacket_tCount true) s read h).trans ?_
-    simp only [SW.logicalReplayS, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledReplayS_tCount {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledReplayS (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.replayS divide) := by
-  rw [compiledReplayS, SW.replayS, (ECDSAAdd.renameProgram_counts _ _).1]
-  exact CatFn.map_tCount_le _ _ (compiledLogicalReplayS_tCount divide) s read h
-
--- Slots for replay hierarchy
-private theorem history_codec_compileProg_slots {n : Nat} (start s : Nat) :
-    (CatFn.compileProg (n := n) (base 1541) (base 1026) (History5.decode base start) s).prog.gateSlots ≤ 3000 ∧
-    (CatFn.compileProg (n := n) (base 1541) (base 1026) (History5.encode base start) s).prog.gateSlots ≤ 3000 := by
-  have hs := History5.codec_slots base start
-  have hd := (History5.decode_counts base start).1
-  have he := (History5.encode_counts base start).1
-  exact ⟨(CatFn.compileProg_slots _ _ _ s).trans (by rw [hs.2, hd]; omega),
-    (CatFn.compileProg_slots _ _ _ s).trans (by rw [hs.1, he]; omega)⟩
-
-theorem compiledRawReplay_slots {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter) (s : Nat) :
-    (compiledRawReplay (n := n) divide ls s).prog.gateSlots ≤ ls.length * 932000 := by
-  induction ls generalizing s with
-  | nil => exact (CatFn.noT_slots List.nil s).trans (by decide)
-  | cons l ls ih =>
-    cases divide
-    · exact (CatFn.seq_slots _ _ (fun s' => ih s') (compiledCell_slots false l.1.1 l.1.2) s).trans
-        (by simp only [List.length_cons]; omega)
-    · exact (CatFn.seq_slots _ _ (compiledCell_slots true l.1.1 l.1.2) (fun s' => ih s') s).trans
-        (by simp only [List.length_cons]; omega)
-
-theorem compiledBasePacket_slots {n : Nat} (divide : Bool) (j s : Nat) :
-    (compiledBasePacket (n := n) divide j s).prog.gateSlots ≤ 4700000 := by
-  have hlen : (Replay5.letters j).length = 5 := by simp [Replay5.letters]
-  rw [compiledBasePacket]
-  refine (CatFn.seq_slots _ _
-    (CatFn.seq_slots _ _ (fun s' => (history_codec_compileProg_slots (5 * j) s').1)
-      (compiledRawReplay_slots divide _))
-    (fun s' => (history_codec_compileProg_slots (5 * j) s').2) s).trans ?_
-  rw [hlen]; omega
-
-theorem compiledPacket_slots {n : Nat} (divide : Bool) (j s : Nat) :
-    (compiledPacket (n := n) divide j s).prog.gateSlots ≤ 4700000 := by
-  rw [compiledPacket]; exact CatFn.map_slots _ _ (compiledBasePacket_slots divide j) s
-
-theorem compiledGroups_slots {n : Nat} (divide : Bool) (j m s : Nat) :
-    (compiledGroups (n := n) divide j m s).prog.gateSlots ≤ m * 4700000 := by
-  induction m generalizing j s with
-  | zero => exact (CatFn.noT_slots List.nil s).trans (by decide)
-  | succ m ih =>
-    cases divide
-    · exact (CatFn.seq_slots _ _ (fun s' => ih (j + 1) s') (compiledPacket_slots false j) s).trans (by omega)
-    · exact (CatFn.seq_slots _ _ (compiledPacket_slots true j) (fun s' => ih (j + 1) s') s).trans (by omega)
-
-theorem compiledFirstSwap_slots {n : Nat} (s : Nat) : (compiledFirstSwap (n := n) s).prog.gateSlots ≤ 31000 := by
-  rw [compiledFirstSwap]; exact (CatFn.map_slots _ _ compiledSwapBody_slots s).trans (by omega)
-
-theorem compiledFirstSwapM_slots {n : Nat} (s : Nat) : (compiledFirstSwapM (n := n) s).prog.gateSlots ≤ 31000 := by
-  have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths
-  have hms : ECDSAAdd.Challenge.gateSlots SW.swapBodyM = 4 * 256 := by
-    rw [swapBodyM_def]
-    have h := UncompSwap.mswap_slots (base 2410) cellLayout.r cellLayout.y (w.2.1.trans w.2.2.1.symm)
-    rw [w.2.1] at h; exact h
-  rw [compiledFirstSwapM]
-  exact (CatFn.map_slots _ _ (CatFn.noT_slots SW.swapBodyM) s).trans (by rw [hms]; omega)
-
-theorem compiledFirstBody_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledFirstBody (n := n) divide s).prog.gateSlots ≤ 4600000 := by
-  rw [compiledFirstBody]; cases divide
-  · have hlen : Replay5.restLetters.length = 4 := by simp [Replay5.restLetters]
-    exact (CatFn.seq_slots _ _ (compiledRawReplay_slots false _) compiledFirstSwapM_slots s).trans (by rw [hlen]; omega)
-  · have hlen := OneBankReplay5.firstTailLetters_length
-    exact (CatFn.seq_slots _ _ compiledFirstSwap_slots
-      (CatFn.seq_slots _ _ (compiledZCell_slots _ _) (compiledRawReplay_slots true _)) s).trans (by rw [hlen]; omega)
-
-theorem compiledFirstPacket_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledFirstPacket (n := n) divide s).prog.gateSlots ≤ 4700000 := by
-  rw [compiledFirstPacket]
-  refine CatFn.map_slots _ _ (fun s' => ?_) s
-  rw [compiledBaseFirstPacket]
-  exact (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (fun s'' => (history_codec_compileProg_slots 0 s'').1)
-    (compiledFirstBody_slots divide)) (fun s'' => (history_codec_compileProg_slots 0 s'').2) s').trans (by omega)
-
-theorem compiledEndPacket_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledEndPacket (n := n) divide s).prog.gateSlots ≤ 932000 := by
-  rw [compiledEndPacket]
-  refine CatFn.map_slots _ _ (fun s' => ?_) s
-  rw [compiledRawEnd]
-  exact (CatFn.map_slots _ _ (compiledHalfE_slots divide) s').trans (by omega)
-
-theorem compiledReplayS_slots {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledReplayS (n := n) divide s).prog.gateSlots ≤ 482000000 := by
-  rw [compiledReplayS]
-  refine CatFn.map_slots _ _ (fun s' => ?_) s
-  rw [compiledLogicalReplayS]; cases divide
-  · exact (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (compiledEndPacket_slots false) (compiledGroups_slots false 1 101))
-      (compiledFirstPacket_slots false) s').trans (by omega)
-  · exact (CatFn.seq_slots _ _ (CatFn.seq_slots _ _ (compiledFirstPacket_slots true) (compiledGroups_slots true 1 101))
-      (compiledEndPacket_slots true) s').trans (by omega)
-
--- Wires (`⊆ segNo2400`) & WellFormed for replay hierarchy
 def segNo2400 : Finset Wire := OB5Support.segSites.erase (base 2400)
 def logicalNo2400 : Finset Wire := OB5Support.logicalSites.erase (base 2400)
 
-private def readNo2400 (start : Nat) : Finset Wire :=
-  (OneBankReplay5.readSites start).erase (base 2400)
-
-private theorem cellWires_sub_readNo2400 (start : Nat) : cellWires ⊆ (readNo2400 start).toList := by
-  intro w hw
-  rw [Finset.mem_toList, readNo2400, Finset.mem_erase]
-  refine ⟨?_, cellWires_sub_readSites start w hw⟩
-  intro he; subst he
-  simp only [cellWires, List.mem_cons, List.mem_map] at hw
-  rcases hw with e | ⟨j, hj, e⟩
-  · have := MappedCompressed.base_injective e; omega
-  · have := MappedCompressed.base_injective e; have := OneBankCell5.ids_bound j hj; omega
-
-private theorem base2410_mem_readNo2400 (start : Nat) : base 2410 ∈ (readNo2400 start).toList := by
-  rw [Finset.mem_toList, readNo2400, Finset.mem_erase]
-  exact ⟨base_ne 2410 2400 (by omega), Finset.mem_union_left _ (Finset.mem_union_right _ (by simp))⟩
-
-private theorem history_codec_sub_readNo2400 (start : Nat) (hs : start + 5 ≤ 510)
-    (P : ECDSAAdd.Program) (hP : P = History5.encode base start ∨ P = History5.decode base start) :
-    ECDSAAdd.wires P ⊆ (readNo2400 start).toList.toFinset := by
-  intro q hq
-  rw [List.mem_toFinset, Finset.mem_toList, readNo2400, Finset.mem_erase]
-  obtain ⟨r, rfl⟩ := History5.history_gate_mem base start P hP q hq
-  have hb := History5.historyId_bound start (by omega) r
-  exact ⟨fun e => by have := MappedCompressed.base_injective e; omega,
-    Finset.mem_union_right _ (History5.history_site_mem base start r)⟩
-
-private theorem compiledRawReplay_wires {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter) {S : List Wire}
-    (hcw : cellWires ⊆ S) (h2410 : base 2410 ∈ S)
-    (hl : ∀ l ∈ ls, l.1.1 ∈ S ∧ l.1.2 ∈ S) (s : Nat) :
-    ChallengeMigration.straightWires (compiledRawReplay (n := n) divide ls s).prog ⊆ S := by
-  induction ls generalizing s with
-  | nil => exact CatFn.noT_wires List.nil (by simp [ECDSAAdd.wires]) s
-  | cons l ls ih =>
-    have h0 := hl l (by simp)
-    have hrest : ∀ x ∈ ls, x.1.1 ∈ S ∧ x.1.2 ∈ S := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    cases divide
-    · exact CatFn.seq_wires _ _ (fun s' => ih hrest s') (compiledCell_wires false l.1.1 l.1.2 hcw h2410 h0.1 h0.2) s
-    · exact CatFn.seq_wires _ _ (compiledCell_wires true l.1.1 l.1.2 hcw h2410 h0.1 h0.2) (fun s' => ih hrest s') s
-
-private theorem readNo2400_placed_segNo2400 (j : Nat) (hj : j < 102) (q : Wire)
-    (hq : q ∈ (readNo2400 (5 * j)).toList) :
-    OB5.sig 511 (shifted (Placement5.pi j) q) ∈ segNo2400.toList := by
-  rw [Finset.mem_toList, readNo2400, Finset.mem_erase] at hq
-  rw [Finset.mem_toList, segNo2400, Finset.mem_erase]
-  have hne : OB5.sig 511 (shifted (Placement5.pi j) q) ≠ base 2400 := by
-    intro e
-    have hfix : OB5.sig 511 (shifted (Placement5.pi j) (base 2400)) = base 2400 := by
-      rw [SW.selShift_fix j hj, SW.selSig_2400]
-    exact hq.1 ((shifted (Placement5.pi j)).injective (OB5.sig_injective 511 (by decide) (e.trans hfix.symm)))
-  refine ⟨hne, ?_⟩
-  have hsub : OB5.sig 511 (shifted (Placement5.pi j) q) ∈ OB5Support.segSites := by
-    -- Reuse `OneBankReplay5Support.packet_support` logic directly on `readSites (5 * j)`
-    have h1 : ECDSAAdd.wires [.X q] ⊆ OneBankReplay5.readSites (5 * j) := by
-      intro x hx; simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
-        Finset.mem_singleton, Finset.notMem_empty, or_false] at hx; exact hx ▸ hq.2
-    -- Prove via explicit case split matching `OneBankReplay5Support`
-    have hpi_mem (i : Nat) (hi : (i < 1542 ∧ i ≠ 769 ∧ i ≠ 511 ∧ i ≠ 1539) ∨ i = 1797 ∨ (2056 ≤ i ∧ i ≤ 2312) ∨ i = 2409 ∨ i = 2410)
-        (hhole : ¬Placement5.holeRegion i) : OB5.sig 511 (base (Placement5.pi j i)) ∈ OB5Support.segSites := by
-      have hsafe := Placement5.nonhole_pi_safe j i hj hhole
-      have hfr : (Placement5.pi j i < 1542 ∧ Placement5.pi j i ≠ 769 ∧ Placement5.pi j i ≠ 511 ∧ Placement5.pi j i ≠ 1539) ∨
-          Placement5.pi j i = 1797 ∨ (2056 ≤ Placement5.pi j i ∧ Placement5.pi j i ≤ 2312) ∨
-          Placement5.pi j i = 2409 ∨ Placement5.pi j i = 2410 := by
-        have hout (c : Nat) (hc : ¬Placement5.zeroRegion c) (k : Nat) (hk : k ≠ c) : Placement5.pi j k ≠ c := fun eq =>
-          hk ((Placement5.pi j).injective (eq.trans (Placement5.pi_outside j c hj hc).symm))
-        rcases hi with h | h | h | h | h
-        · refine Or.inl ⟨?_, hout 769 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.1,
-            hout 511 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.2.1,
-            hout 1539 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.2.2⟩
-          by_contra hn
-          have ho : ¬Placement5.zeroRegion (Placement5.pi j i) := by
-            unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-          have := (Placement5.pi j).injective (Placement5.pi_outside j _ hj ho); omega
-        all_goals
-          have ho : ¬Placement5.zeroRegion i := by
-            unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-          rw [Placement5.pi_outside j i hj ho]; omega
-      rw [OB5.sig_base 511 _ (by decide)]
-      apply List.mem_toFinset.mpr; apply List.mem_map.mpr; refine ⟨_, ?_, rfl⟩
-      simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
-      unfold Placement5.omitted at hsafe
-      split_ifs <;> omega
-    simp only [OneBankReplay5.readSites, OneBankReplay5.fieldSites, Finset.mem_union] at hq
-    rcases hq.2 with (h | h) | h
-    · rcases List.mem_cons.mp (List.mem_toFinset.mp h) with rfl | h
-      · rw [shifted_base]; exact hpi_mem 2409 (by omega) (by unfold Placement5.holeRegion; omega)
-      · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp h
-        rw [shifted_base]
-        simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-        exact hpi_mem i (by omega) (by unfold Placement5.holeRegion; omega)
-    · simp only [Finset.mem_insert, Finset.mem_singleton] at h
-      rcases h with rfl | rfl
-      · exact absurd rfl hq.1
-      · rw [shifted_base]; exact hpi_mem 2410 (by omega) (by unfold Placement5.holeRegion; omega)
-    · obtain ⟨r, rfl⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) q h
-      rw [History5.historyMap, shifted_base]
-      have hsig (k : Nat) (hk : (k < 1542 ∧ k ≠ 769 ∧ k ≠ 511 ∧ k ≠ 1539) ∧ ¬Placement5.omitted k) :
-          OB5.sig 511 (base k) ∈ OB5Support.segSites := by
-        rw [OB5.sig_base 511 k (by decide)]
-        apply List.mem_toFinset.mpr; apply List.mem_map.mpr; refine ⟨_, ?_, rfl⟩
-        simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
-        unfold Placement5.omitted at hk; split_ifs <;> omega
-      by_cases hole : Placement5.holeRegion (History5.historyId (5 * j) r)
-      · have h2 : History5.historyId (5 * j) r = Placement5.H (2 * j) ∨
-            History5.historyId (5 * j) r = Placement5.H (2 * j + 1) := by
-          have hr := r.isLt
-          have he : Placement5.H (2 * j) = 1030 + 5 * j := by unfold Placement5.H; omega
-          have ho : Placement5.H (2 * j + 1) = 1032 + 5 * j := by unfold Placement5.H; omega
-          rw [he, ho]; unfold History5.historyId at hole ⊢
-          split_ifs at hole ⊢ <;> unfold Placement5.holeRegion at hole <;> omega
-        rcases h2 with h2 | h2
-        · rw [h2, Placement5.pi_current_even j hj]
-          have hb := Placement5.H_bound (2 * j) (by omega)
-          exact hsig _ ⟨by omega, by unfold Placement5.omitted; omega⟩
-        · rw [h2, Placement5.pi_current_odd j hj]
-          have hb := Placement5.H_bound (2 * j + 1) (by omega)
-          exact hsig _ ⟨by omega, by unfold Placement5.omitted; omega⟩
-      · have hr := r.isLt
-        have hlo : History5.historyId (5 * j) r < 1542 ∧ History5.historyId (5 * j) r ≠ 769 ∧
-            History5.historyId (5 * j) r ≠ 511 ∧ History5.historyId (5 * j) r ≠ 1539 := by
-          unfold History5.historyId; split <;> omega
-        exact hpi_mem _ (Or.inl hlo) hole
-  exact hsub
-
-private theorem compiledBasePacket_wires {n : Nat} (divide : Bool) (j : Nat) (hj : j < 102) (s : Nat) :
-    ChallengeMigration.straightWires (compiledBasePacket (n := n) divide j s).prog ⊆ (readNo2400 (5 * j)).toList := by
-  have hcw := cellWires_sub_readNo2400 (5 * j)
-  have h2410 := base2410_mem_readNo2400 (5 * j)
-  have hl : ∀ l ∈ Replay5.letters j, l.1.1 ∈ (readNo2400 (5 * j)).toList ∧ l.1.2 ∈ (readNo2400 (5 * j)).toList := by
-    intro l hl
-    have hc := Replay5.letters_controls j hj l hl
-    have hnd := SW.selLetters_nodup j hj l hl
-    have h1 : l.1.1 ≠ base 2400 := (nodup3_ab hnd.1).symm
-    have h2 : l.1.2 ≠ base 2400 := (nodup3_ab hnd.2).symm
-    rw [Finset.mem_toList, Finset.mem_toList, readNo2400, Finset.mem_erase, Finset.mem_erase]
-    exact ⟨⟨h1, Finset.mem_union_right _ hc.1⟩, ⟨h2, Finset.mem_union_right _ hc.2⟩⟩
-  rw [compiledBasePacket]
-  exact CatFn.seq_wires _ _
-    (CatFn.seq_wires _ _
-      (CatFn.compileProg_wires _ _ _ (history_codec_sub_readNo2400 (5 * j) (by omega) _ (Or.inr rfl))
-        (hcw (cell_mem_cellWires 1541 (Or.inl rfl))) (hcw (cell_mem_cellWires 1026 (Or.inr (Or.inl rfl)))))
-      (compiledRawReplay_wires divide _ hcw h2410 hl))
-    (CatFn.compileProg_wires _ _ _ (history_codec_sub_readNo2400 (5 * j) (by omega) _ (Or.inl rfl))
-      (hcw (cell_mem_cellWires 1541 (Or.inl rfl))) (hcw (cell_mem_cellWires 1026 (Or.inr (Or.inl rfl))))) s
-
-private theorem compiledBaseFirstPacket_wires {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledBaseFirstPacket (n := n) divide s).prog ⊆ (readNo2400 0).toList := by
-  have hcw := cellWires_sub_readNo2400 0
-  have h2410 := base2410_mem_readNo2400 0
-  have hmem_k (k : Nat) (hk : k < 5) : base k ∈ (readNo2400 0).toList ∧ base (1028 + k) ∈ (readNo2400 0).toList := by
-    have hc := Replay5.history_controls 0 k hk
-    simp only [Nat.zero_add] at hc
-    rw [Finset.mem_toList, Finset.mem_toList, readNo2400, Finset.mem_erase, Finset.mem_erase]
-    exact ⟨⟨base_ne k 2400 (by omega), Finset.mem_union_right _ hc.1⟩,
-      ⟨base_ne (1028 + k) 2400 (by omega), Finset.mem_union_right _ hc.2⟩⟩
-  have h1028 : base 1028 ∈ (readNo2400 0).toList := (hmem_k 0 (by omega)).2
-  have hbody (s' : Nat) : ChallengeMigration.straightWires (compiledFirstBody (n := n) divide s').prog ⊆ (readNo2400 0).toList := by
-    rw [compiledFirstBody]; cases divide
-    · have hl : ∀ l ∈ Replay5.restLetters, l.1.1 ∈ (readNo2400 0).toList ∧ l.1.2 ∈ (readNo2400 0).toList := by
-        intro l hl; obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl
-        have hb := List.mem_range'_1.mp hk
-        have ht := mixedTape_base_getD k (by omega)
-        simpa only [tapeLetter, ht] using hmem_k k (by omega)
-      refine CatFn.seq_wires _ _ (compiledRawReplay_wires false _ hcw h2410 hl) (fun s'' => ?_) s'
-      rw [compiledFirstSwapM]
-      refine CatFn.map_wires _ _ (CatFn.noT_wires (S := (readNo2400 0).toList) _ ?_) (fun u hu => swap_mem_of_mem hu h1028 h2410) s''
-      rw [swapBodyM_def, UncompSwap.mswap_wires, ← swapBody_def]
-      intro q hq
-      have hm := cell_swapBody_wires hq
-      rw [List.mem_toFinset, Finset.mem_toList]; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm
-      rcases hm with rfl | hr | hy
-      · exact Finset.mem_toList.mp h2410
-      · exact Finset.mem_toList.mp (hcw ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-          simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.r,
-            BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hr ⊢; tauto)))
-      · exact Finset.mem_toList.mp (hcw ((OneBankCell5.mem_ports_wires base (base 2409) q).mp (by
-          simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, BalancedCleanup.Layout.y,
-            List.mem_append, List.mem_cons] at hy ⊢; tauto)))
-    · have ht1 : (tapeLetter 1).1.1 = base 1 ∧ (tapeLetter 1).1.2 = base 1029 := by
-        have t1 := mixedTape_base_getD 1 (by decide)
-        rw [tapeLetter, t1]; exact ⟨rfl, rfl⟩
-      have htl : ∀ l ∈ OneBankReplay5.firstTailLetters, l.1.1 ∈ (readNo2400 0).toList ∧ l.1.2 ∈ (readNo2400 0).toList := by
-        intro l hl; obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl
-        have hb := List.mem_range'_1.mp hk
-        have ht := mixedTape_base_getD k (by omega)
-        simpa only [tapeLetter, ht] using hmem_k k (by omega)
-      refine CatFn.seq_wires _ _ (fun s'' => by
-          rw [compiledFirstSwap]
-          exact CatFn.map_wires _ _ (fun s3 => (compiledSwapBody_wires s3).trans (List.cons_subset.mpr ⟨h2410, hcw⟩))
-            (fun u hu => swap_mem_of_mem hu h1028 h2410) s'')
-        (CatFn.seq_wires _ _
-          (compiledZCell_wires _ _ hcw h2410 (ht1.1 ▸ (hmem_k 1 (by omega)).1) (ht1.2 ▸ (hmem_k 1 (by omega)).2))
-          (compiledRawReplay_wires true _ hcw h2410 htl)) s'
-  rw [compiledBaseFirstPacket]
-  exact CatFn.seq_wires _ _
-    (CatFn.seq_wires _ _
-      (CatFn.compileProg_wires _ _ _ (history_codec_sub_readNo2400 0 (by omega) _ (Or.inr rfl))
-        (hcw (cell_mem_cellWires 1541 (Or.inl rfl))) (hcw (cell_mem_cellWires 1026 (Or.inr (Or.inl rfl)))))
-      hbody)
-    (CatFn.compileProg_wires _ _ _ (history_codec_sub_readNo2400 0 (by omega) _ (Or.inl rfl))
-      (hcw (cell_mem_cellWires 1541 (Or.inl rfl))) (hcw (cell_mem_cellWires 1026 (Or.inr (Or.inl rfl))))) s
-
-theorem compiledReplayS_wires {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledReplayS (n := n) divide s).prog ⊆ segNo2400.toList := by
-  have hpkt_pre (j : Nat) (hj : j < 102) (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledPacket (n := n) divide j s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    intro w hw
-    rw [compiledPacket, catFn_map_wires_eq] at hw
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-    exact readNo2400_placed_segNo2400 j hj u (compiledBasePacket_wires divide j hj s' hu)
-  have hgrp_pre (j m : Nat) (hb : j + m ≤ 102) (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledGroups (n := n) divide j m s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    induction m generalizing j s' with
-    | zero =>
-      intro w hw; exact absurd (CatFn.noT_wires (S := List.nil) List.nil (by simp [ECDSAAdd.wires]) s' hw) (by simp)
-    | succ m ih =>
-      cases divide
-      · intro w hw
-        change w ∈ ChallengeMigration.straightWires (CatFn.seq (compiledGroups false (j + 1) m) (compiledPacket false j) s').prog at hw
-        rw [catFn_seq_wires_eq, List.mem_append] at hw
-        rcases hw with h | h
-        · exact ih (j + 1) (by omega) s' w h
-        · exact hpkt_pre j (by omega) _ w h
-      · intro w hw
-        change w ∈ ChallengeMigration.straightWires (CatFn.seq (compiledPacket true j) (compiledGroups true (j + 1) m) s').prog at hw
-        rw [catFn_seq_wires_eq, List.mem_append] at hw
-        rcases hw with h | h
-        · exact hpkt_pre j (by omega) s' w h
-        · exact ih (j + 1) (by omega) _ w h
-  have hfirst_pre (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledFirstPacket (n := n) divide s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    intro w hw
-    rw [compiledFirstPacket, catFn_map_wires_eq] at hw
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-    exact readNo2400_placed_segNo2400 0 (by omega) u (compiledBaseFirstPacket_wires divide s' hu)
-  have hend_pre (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledEndPacket (n := n) divide s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    intro w hw
-    rw [compiledEndPacket, catFn_map_wires_eq] at hw
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-    have hu' : u ∈ base 510 :: base 2410 :: cellWires := by
-      rw [compiledRawEnd] at hu
-      refine CatFn.map_wires _ _ (fun s'' => (compiledHalfE_wires divide s'').trans
-        (List.subset_cons_of_subset _ (List.subset_cons_of_subset _ (List.Subset.refl _))))
-        (fun x hx => by
-          have m510 : base 510 ∈ base 510 :: base 2410 :: cellWires := List.mem_cons_self
-          have m2410 : base 2410 ∈ base 510 :: base 2410 :: cellWires := List.mem_cons_of_mem _ List.mem_cons_self
-          have m2409 : base 2409 ∈ base 510 :: base 2410 :: cellWires :=
-            List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (cell_mem_cellWires_q2 2409 (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
-          have m764 : base 764 ∈ base 510 :: base 2410 :: cellWires :=
-            List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (cell_mem_cellWires_q2 764 (Or.inr (Or.inl rfl))))
-          have m763 : base 763 ∈ base 510 :: base 2410 :: cellWires :=
-            List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (cell_mem_cellWires_q2 763 (Or.inl rfl)))
-          simp only [endPermQ2, Equiv.trans_apply]
-          exact swap_mem_of_mem (swap_mem_of_mem (swap_mem_of_mem hx m764 m2409) m763 m2410) m510 m764) s' hu
-    rw [Finset.mem_toList, segNo2400, Finset.mem_erase]
-    have hpi0_mem (i : Nat) (hi : (i < 1542 ∧ i ≠ 769 ∧ i ≠ 511 ∧ i ≠ 1539) ∨ i = 1797 ∨ (2056 ≤ i ∧ i ≤ 2312) ∨ i = 2409 ∨ i = 2410)
-        (hhole : ¬Placement5.holeRegion i) :
-        OB5.sig 511 (shifted Placement5.pi0 (base i)) ≠ base 2400 ∧
-        OB5.sig 511 (shifted Placement5.pi0 (base i)) ∈ OB5Support.segSites := by
-      have hne : OB5.sig 511 (shifted Placement5.pi0 (base i)) ≠ base 2400 := by
-        intro e
-        have hfix : OB5.sig 511 (shifted Placement5.pi0 (base 2400)) = base 2400 := by
-          rw [SW.selShift0_fix, SW.selSig_2400]
-        have := MappedCompressed.base_injective ((shifted Placement5.pi0).injective (OB5.sig_injective 511 (by decide) (e.trans hfix.symm)))
-        omega
-      refine ⟨hne, ?_⟩
-      rw [shifted_base]
-      have hsafe := Placement5.nonhole_pi0_safe i hhole
-      have hfr : (Placement5.pi0 i < 1542 ∧ Placement5.pi0 i ≠ 769 ∧ Placement5.pi0 i ≠ 511 ∧ Placement5.pi0 i ≠ 1539) ∨
-          Placement5.pi0 i = 1797 ∨ (2056 ≤ Placement5.pi0 i ∧ Placement5.pi0 i ≤ 2312) ∨
-          Placement5.pi0 i = 2409 ∨ Placement5.pi0 i = 2410 := by
-        have hout (c : Nat) (hc : ¬Placement5.zeroRegion c) (k : Nat) (hk : k ≠ c) : Placement5.pi0 k ≠ c := fun eq =>
-          hk (Placement5.pi0.injective (eq.trans (Placement5.pi0_outside c hc).symm))
-        rcases hi with h | h | h | h | h
-        · refine Or.inl ⟨?_, hout 769 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.1,
-            hout 511 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.2.1,
-            hout 1539 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega) i h.2.2.2⟩
-          by_contra hn
-          have ho : ¬Placement5.zeroRegion (Placement5.pi0 i) := by
-            unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-          have := Placement5.pi0.injective (Placement5.pi0_outside _ ho); omega
-        all_goals
-          have ho : ¬Placement5.zeroRegion i := by
-            unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-          rw [Placement5.pi0_outside i ho]; omega
-      rw [OB5.sig_base 511 _ (by decide)]
-      apply List.mem_toFinset.mpr; apply List.mem_map.mpr; refine ⟨_, ?_, rfl⟩
-      simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
-      unfold Placement5.omitted at hsafe; split_ifs <;> omega
-    rcases List.mem_cons.mp hu' with rfl | hu'
-    · exact hpi0_mem 510 (by omega) (by unfold Placement5.holeRegion; omega)
-    · rcases List.mem_cons.mp hu' with rfl | hu'
-      · exact hpi0_mem 2410 (by omega) (by unfold Placement5.holeRegion; omega)
-      · rcases List.mem_cons.mp hu' with rfl | hu'
-        · exact hpi0_mem 2409 (by omega) (by unfold Placement5.holeRegion; omega)
-        · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hu'
-          simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-          exact hpi0_mem i (by omega) (by unfold Placement5.holeRegion; omega)
-  rw [compiledReplayS, catFn_map_wires_eq]
-  intro w hw
-  obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-  rw [compiledLogicalReplayS] at hu
-  cases divide
-  · change u ∈ ChallengeMigration.straightWires
-      (CatFn.seq (CatFn.seq (compiledEndPacket false) (compiledGroups false 1 101)) (compiledFirstPacket false) s).prog at hu
-    rw [catFn_seq_wires_eq, catFn_seq_wires_eq, List.mem_append, List.mem_append] at hu
-    rcases hu with (h | h) | h
-    · exact hend_pre s u h
-    · exact hgrp_pre 1 101 (by decide) _ u h
-    · exact hfirst_pre _ u h
-  · change u ∈ ChallengeMigration.straightWires
-      (CatFn.seq (CatFn.seq (compiledFirstPacket true) (compiledGroups true 1 101)) (compiledEndPacket true) s).prog at hu
-    rw [catFn_seq_wires_eq, catFn_seq_wires_eq, List.mem_append, List.mem_append] at hu
-    rcases hu with (h | h) | h
-    · exact hfirst_pre s u h
-    · exact hgrp_pre 1 101 (by decide) _ u h
-    · exact hend_pre _ u h
-
--- WellFormed for replay hierarchy
-private theorem compiledRawReplay_wellFormed {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter)
-    (hl : ∀ l ∈ ls, l.1.1 ≠ base 2409 ∧ l.1.2 ≠ base 2410) (s : Nat) :
-    (compiledRawReplay (n := n) divide ls s).prog.WellFormed := by
-  induction ls generalizing s with
-  | nil => exact CatFn.noT_wellFormed List.nil (fun _ h => by simp at h) s
-  | cons l ls ih =>
-    have h0 := hl l (by simp)
-    have hrest : ∀ x ∈ ls, x.1.1 ≠ base 2409 ∧ x.1.2 ≠ base 2410 := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    cases divide
-    · exact CatFn.seq_wellFormed _ _ (fun s' => ih hrest s') (compiledCell_wellFormed false l.1.1 l.1.2 h0.1 h0.2) s
-    · exact CatFn.seq_wellFormed _ _ (compiledCell_wellFormed true l.1.1 l.1.2 h0.1 h0.2) (fun s' => ih hrest s') s
-
-theorem compiledPacket_wellFormed {n : Nat} (divide : Bool) (j : Nat) (hj : j < 102) (s : Nat) :
-    (compiledPacket (n := n) divide j s).prog.WellFormed := by
-  have hdec_av := history_codec_avoid_ry_work (5 * j) (by omega) _ (Or.inr rfl)
-  have henc_av := history_codec_avoid_ry_work (5 * j) (by omega) _ (Or.inl rfl)
-  have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
-  have hl : ∀ l ∈ Replay5.letters j, l.1.1 ≠ base 2409 ∧ l.1.2 ≠ base 2410 := fun l hl => by
-    have hnd := SW.selLetters_nodup j hj l hl
-    exact ⟨nodup3_bc hnd.1, nodup3_bc hnd.2⟩
-  rw [compiledPacket]
-  refine CatFn.map_wellFormed _ _ (fun s' => ?_) (fun _ _ _ _ _ e => (shifted (Placement5.pi j)).injective e) s
-  rw [compiledBasePacket]
-  exact CatFn.seq_wellFormed _ _
-    (CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ hdec_av.2.2.2.1 hdec_av.2.2.2.2 (base_ne 1541 1026 (by omega))
-        (History5.decode_physical base hpool (5 * j) (by omega)))
-      (compiledRawReplay_wellFormed divide _ hl))
-    (CatFn.compileProg_wellFormed _ _ _ henc_av.2.2.2.1 henc_av.2.2.2.2 (base_ne 1541 1026 (by omega))
-      (History5.encode_physical base hpool (5 * j) (by omega))) s'
-
-theorem compiledGroups_wellFormed {n : Nat} (divide : Bool) (j m : Nat) (hb : j + m ≤ 102) (s : Nat) :
-    (compiledGroups (n := n) divide j m s).prog.WellFormed := by
-  induction m generalizing j s with
-  | zero => exact CatFn.noT_wellFormed List.nil (fun _ h => by simp at h) s
-  | succ m ih =>
-    cases divide
-    · exact CatFn.seq_wellFormed _ _ (fun s' => ih (j + 1) (by omega) s') (compiledPacket_wellFormed false j (by omega)) s
-    · exact CatFn.seq_wellFormed _ _ (compiledPacket_wellFormed true j (by omega)) (fun s' => ih (j + 1) (by omega) s') s
-
-theorem compiledFirstPacket_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledFirstPacket (n := n) divide s).prog.WellFormed := by
-  have hdec_av := history_codec_avoid_ry_work 0 (by omega) _ (Or.inr rfl)
-  have henc_av := history_codec_avoid_ry_work 0 (by omega) _ (Or.inl rfl)
-  have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
-  have hbody (s' : Nat) : (compiledFirstBody (n := n) divide s').prog.WellFormed := by
-    rw [compiledFirstBody]; cases divide
-    · have hl : ∀ l ∈ Replay5.restLetters, l.1.1 ≠ base 2409 ∧ l.1.2 ≠ base 2410 := fun l hl => by
-        have hnd := SW.selRest_nodup l hl
-        exact ⟨nodup3_bc hnd.1, nodup3_bc hnd.2⟩
-      refine CatFn.seq_wellFormed _ _ (compiledRawReplay_wellFormed false _ hl) (fun s'' => ?_) s'
-      rw [compiledFirstSwapM]
-      exact CatFn.map_wellFormed _ _
-        (CatFn.noT_wellFormed _ (swapBodyM_def.symm ▸ UncompSwap.mswap_physical _ _ _ cell_swap_nodup))
-        (fun _ _ _ _ _ e => firstSwapPermQ2.injective e) s''
-    · have h1 := SW.selRest_nodup _ OneBankReplay5.letter1_mem
-      have htl : ∀ l ∈ OneBankReplay5.firstTailLetters, l.1.1 ≠ base 2409 ∧ l.1.2 ≠ base 2410 := fun l hl => by
-        have hnd := SW.selRest_nodup l (OneBankReplay5.tail_mem_rest l hl)
-        exact ⟨nodup3_bc hnd.1, nodup3_bc hnd.2⟩
-      exact CatFn.seq_wellFormed _ _
-        (fun s'' => by rw [compiledFirstSwap]; exact CatFn.map_wellFormed _ _ compiledSwapBody_wellFormed (fun _ _ _ _ _ e => firstSwapPermQ2.injective e) s'')
-        (CatFn.seq_wellFormed _ _
-          (compiledZCell_wellFormed _ _ (nodup3_bc h1.1) (nodup3_bc h1.2))
-          (compiledRawReplay_wellFormed true _ htl)) s'
-  rw [compiledFirstPacket]
-  refine CatFn.map_wellFormed _ _ (fun s' => ?_) (fun _ _ _ _ _ e => (shifted (Placement5.pi 0)).injective e) s
-  rw [compiledBaseFirstPacket]
-  exact CatFn.seq_wellFormed _ _
-    (CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ hdec_av.2.2.2.1 hdec_av.2.2.2.2 (base_ne 1541 1026 (by omega))
-        (History5.decode_physical base hpool 0 (by omega))) hbody)
-    (CatFn.compileProg_wellFormed _ _ _ henc_av.2.2.2.1 henc_av.2.2.2.2 (base_ne 1541 1026 (by omega))
-      (History5.encode_physical base hpool 0 (by omega))) s'
-
-theorem compiledEndPacket_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledEndPacket (n := n) divide s).prog.WellFormed := by
-  rw [compiledEndPacket]
-  refine CatFn.map_wellFormed _ _ (fun s' => ?_) (fun _ _ _ _ _ e => (shifted Placement5.pi0).injective e) s
-  rw [compiledRawEnd]
-  exact CatFn.map_wellFormed _ _ (compiledHalfE_wellFormed divide) (fun _ _ _ _ _ e => endPermQ2.injective e) s'
-
-theorem compiledReplayS_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledReplayS (n := n) divide s).prog.WellFormed := by
-  rw [compiledReplayS]
-  refine CatFn.map_wellFormed _ _ (fun s' => ?_) (fun _ _ _ _ _ e => OB5.sig_injective 511 (by decide) e) s
-  rw [compiledLogicalReplayS]; cases divide
-  · exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (compiledEndPacket_wellFormed false)
-      (compiledGroups_wellFormed false 1 101 (by decide))) (compiledFirstPacket_wellFormed false) s'
-  · exact CatFn.seq_wellFormed _ _ (CatFn.seq_wellFormed _ _ (compiledFirstPacket_wellFormed true)
-      (compiledGroups_wellFormed true 1 101 (by decide))) (compiledEndPacket_wellFormed true) s'
-
--- CatLitSim (base 1026) for rawReplay, basePacket, packet, firstPacket, endPacket
-private theorem cell_rawReplayS_pres_valid (divide : Bool) (ls : List MixedTranscriptLetter)
-    (st : ECDSAAdd.State) (m : List Bool) (h : CellValid st.basis) :
-    CellValid (ECDSAAdd.run (SW.rawReplayS divide ls) m st).basis := by
-  induction ls generalizing st m with
-  | nil => simpa [SW.rawReplayS, ECDSAAdd.run] using h
-  | cons l ls ih =>
-    cases divide
-    · simp only [SW.rawReplayS, Bool.false_eq_true, if_false, ECDSAAdd.run_append]
-      exact cell_cellS_pres_valid false l.1.1 l.1.2 _ _ (ih st _ h)
-    · simp only [SW.rawReplayS, if_true, ECDSAAdd.run_append]
-      exact ih _ _ (cell_cellS_pres_valid true l.1.1 l.1.2 st _ h)
-
-private theorem cell_rawReplayS_pres_validQ2 (divide : Bool) (ls : List MixedTranscriptLetter)
-    (st : ECDSAAdd.State) (m : List Bool) (h : CellValidQ2 st.basis) :
-    CellValidQ2 (ECDSAAdd.run (SW.rawReplayS divide ls) m st).basis := by
-  induction ls generalizing st m with
-  | nil => simpa [SW.rawReplayS, ECDSAAdd.run] using h
-  | cons l ls ih =>
-    cases divide
-    · simp only [SW.rawReplayS, Bool.false_eq_true, if_false, ECDSAAdd.run_append]
-      exact cell_cellS_pres_validQ2 false l.1.1 l.1.2 _ _ (ih st _ h)
-    · simp only [SW.rawReplayS, if_true, ECDSAAdd.run_append]
-      exact ih _ _ (cell_cellS_pres_validQ2 true l.1.1 l.1.2 st _ h)
-
-theorem compiledRawReplay_catLitSim {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter)
-    (hl : ∀ l ∈ ls, CellCtrlOk l.1.1 l.1.2)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledRawReplay (n := n) divide ls s).prog.instantiate read h)
-      (SW.rawReplayS divide ls) CellValidQ2 := by
-  induction ls generalizing s read h with
-  | nil =>
-    rw [compiledRawReplay, SW.rawReplayS]
-    exact catLitSim_weaken (CatFn.noT_catLitSim (base 1026) List.nil (by simp [ECDSAAdd.wires]) s read h)
-      (fun _ _ => trivial)
-  | cons l ls ih =>
-    have h0 := hl l (by simp)
-    have hrest : ∀ x ∈ ls, CellCtrlOk x.1.1 x.1.2 := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    cases divide
-    · rw [compiledRawReplay, SW.rawReplayS]; simp only [Bool.false_eq_true, if_false]
-      exact CatFn.seq_catLitSim _ _ (compiledCell_indep false l.1.1 l.1.2)
-        (SW.rawReplayS false ls) (SW.cellS false l.1.1 l.1.2) CellValidQ2 CellValidQ2
-        (fun s' r' h' => ih hrest s' r' h') (compiledCell_catLitSim false l.1.1 l.1.2 h0)
-        (fun st m hv _ => cell_rawReplayS_pres_validQ2 false ls st m hv) s read h
-    · rw [compiledRawReplay, SW.rawReplayS]; simp only [if_true]
-      exact CatFn.seq_catLitSim _ _ (compiledRawReplay_indep true ls)
-        (SW.cellS true l.1.1 l.1.2) (SW.rawReplayS true ls) CellValidQ2 CellValidQ2
-        (compiledCell_catLitSim true l.1.1 l.1.2 h0) (fun s' r' h' => ih hrest s' r' h')
-        (fun st m hv _ => cell_cellS_pres_validQ2 true l.1.1 l.1.2 st m hv) s read h
-
-private theorem letters_ctrlOk (i : Nat) (hi : i < 510) :
-    CellCtrlOk (tapeLetter i).1.1 (tapeLetter i).1.2 := by
-  have ht := mixedTape_base_getD i (by omega)
-  simp only [tapeLetter, ht]
-  exact ⟨base_ne i (1028 + i) (by omega),
-    base_not_mem_2410_cellWires i (Or.inl (by omega)),
-    base_not_mem_2410_cellWires (1028 + i) (Or.inr ⟨by omega, by omega⟩)⟩
-
-private theorem history_codec_avoid_2409_2410 (start : Nat) (hs : start + 5 ≤ 510)
-    (P : ECDSAAdd.Program) (hP : P = History5.encode base start ∨ P = History5.decode base start) :
-    base 2409 ∉ ECDSAAdd.wires P ∧ base 2410 ∉ ECDSAAdd.wires P := by
-  have hno (k : Nat) (hk : k = 2409 ∨ k = 2410) : base k ∉ ECDSAAdd.wires P := by
-    intro hm
-    obtain ⟨u, he⟩ := History5.history_gate_mem base start P hP (base k) hm
-    have := MappedCompressed.base_injective he
-    have hu := u.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-  exact ⟨hno 2409 (Or.inl rfl), hno 2410 (Or.inr rfl)⟩
-
-theorem compiledBasePacket_catLitSim {n : Nat} (divide : Bool) (j : Nat) (hj : j < 102)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledBasePacket (n := n) divide j s).prog.instantiate read h)
-      (SW.basePacketS divide j) CellValidQ2 := by
-  have hdec := history_codec_avoid_ry_work (5 * j) (by omega) _ (Or.inr rfl)
-  have hdec2 := history_codec_avoid_2409_2410 (5 * j) (by omega) _ (Or.inr rfl)
-  have henc := history_codec_avoid_ry_work (5 * j) (by omega) _ (Or.inl rfl)
-  have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
-  have hl : ∀ l ∈ Replay5.letters j, CellCtrlOk l.1.1 l.1.2 := fun l hl => by
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range.mp hk
-    exact letters_ctrlOk (5 * j + k) (by omega)
-  have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) (History5.decode base (5 * j)) s').prog.instantiate r' h')
-        (History5.decode base (5 * j)) CellValidQ2 := fun s' r' h' =>
-    catLitSim_weaken (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ hdec.2.2.2.1 hdec.2.2.2.2
-      (base_ne 1541 1026 (by omega)) (History5.decode_physical base hpool (5 * j) (by omega)) s' r' h')
-      (fun _ hv => cellValid_1541_1026 hv.1)
-  have h12 := CatFn.seq_catLitSim _ _ (compiledRawReplay_indep divide _) _ _ CellValidQ2 CellValidQ2 h1
-    (compiledRawReplay_catLitSim divide _ hl)
-    (fun st m hv _ => ⟨cell_run_outside_pres_valid _ st m hdec.1 hdec.2.1 hdec.2.2.1 hv.1,
-      (ECDSAAdd.run_preserves_outside _ m st _ hdec2.1).trans hv.2.1,
-      (ECDSAAdd.run_preserves_outside _ m st _ hdec2.2).trans hv.2.2⟩)
-  rw [compiledBasePacket, SW.basePacketS]
-  exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ _ CellValidQ2 _ h12
-    (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ henc.2.2.2.1 henc.2.2.2.2
-      (base_ne 1541 1026 (by omega)) (History5.encode_physical base hpool (5 * j) (by omega)))
-    (fun st m hv _ => by
-      rw [ECDSAAdd.run_append]
-      exact cellValid_1541_1026 (cell_rawReplayS_pres_valid divide _ _ _
-        (cell_run_outside_pres_valid _ st _ hdec.1 hdec.2.1 hdec.2.2.1 hv.1))) s read h
-
-def ReplayValid (bs : BasisState) : Prop :=
-  CellValidQ2 bs ∧ ∀ q, Placement5.zeroRegion q → bs (base q) = false
-
-def ReplayValidZero (bs : BasisState) : Prop :=
-  CellValidZeroQ2 bs ∧ ∀ q, Placement5.zeroRegion q → bs (base q) = false
-
-def ReplayValidEndQ2 (divide : Bool) (bs : BasisState) : Prop :=
-  CellValidEndQ2 divide bs ∧ ∀ q, Placement5.zeroRegion q → bs (base q) = false
-
-private theorem shifted_pi_zero_id (e : Equiv.Perm Nat)
-    (hout : ∀ q, ¬Placement5.zeroRegion q → e q = q)
-    (bs : BasisState) (hz : ∀ q, Placement5.zeroRegion q → bs (base q) = false) :
-    (fun w => bs (shifted e w)) = bs := by
-  funext w
-  by_cases hbase : ∃ q, w = base q
-  · obtain ⟨q, rfl⟩ := hbase
-    rw [shifted_base]
-    by_cases hq : Placement5.zeroRegion q
-    · have heq : Placement5.zeroRegion (e q) := by
-        by_contra hno
-        have := e.injective (hout (e q) hno); exact hno (this.symm ▸ hq)
-      rw [hz (e q) heq, hz q hq]
-    · rw [hout q hq]
-  · have hsh : shifted e w = w := by
-      change shiftedFn e w = w
-      unfold shiftedFn
-      split_ifs with h
-      · rfl
-      · exfalso; exact hbase ⟨w - 16, by change w = (w - 16) + 16; omega⟩
-    rw [hsh]
-
-theorem compiledPacket_catLitSim {n : Nat} (divide : Bool) (j : Nat) (hj : j < 102)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledPacket (n := n) divide j s).prog.instantiate read h)
-      (SW.packetS divide j) ReplayValid := by
-  have h1026 : shifted (Placement5.pi j) (base 1026) = base 1026 := by
-    rw [shifted_base, Placement5.pi_outside j 1026 hj (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)]
-  rw [compiledPacket, SW.packetS]
-  have hm := CatFn.map_perm_catLitSim (shifted (Placement5.pi j)) (base 1026)
-    (compiledBasePacket divide j) (SW.basePacketS divide j) CellValidQ2 (compiledBasePacket_catLitSim divide j hj) s read h
-  rw [h1026] at hm
-  exact catLitSim_weaken hm (fun bs ⟨hv, hz⟩ => by
-    rw [shifted_pi_zero_id (Placement5.pi j) (fun q hq => Placement5.pi_outside j q hj hq) bs hz]; exact hv)
-
-set_option maxHeartbeats 1200000 in
-theorem compiledFirstPacket_catLitSim {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledFirstPacket (n := n) divide s).prog.instantiate read h)
-      (SW.firstPacketS divide) (if divide then ReplayValidZero else ReplayValid) := by
-  have hdec := history_codec_avoid_ry_work 0 (by omega) _ (Or.inr rfl)
-  have hdec2 := history_codec_avoid_2409_2410 0 (by omega) _ (Or.inr rfl)
-  have henc := history_codec_avoid_ry_work 0 (by omega) _ (Or.inl rfl)
-  have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
-  have h1026 : shifted (Placement5.pi 0) (base 1026) = base 1026 := by
-    rw [shifted_base, Placement5.pi_outside 0 1026 (by omega) (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)]
-  have hfs1026 : firstSwapPermQ2 (base 1026) = base 1026 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 1026 1028 (by omega)) (base_ne 1026 2410 (by omega))
-  have h1028_not_swap : base 1028 ∉ ECDSAAdd.wires SW.swapBody := fun hm => by
-    have h1 := cell_swapBody_wires hm
-    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h1
-    rcases h1 with e | hr | hy
-    · exact base_ne 1028 2410 (by omega) e
-    · exact cell_base_not_r 1028 (by omega) hr
-    · exact cell_base_not_y 1028 (by omega) hy
-  have hbase_sim : ∀ s' r' h',
-      CatLitSim (base 1026) ((compiledBaseFirstPacket (n := n) divide s').prog.instantiate r' h')
-        (SW.baseFirstPacketS divide) (if divide then CellValidZeroQ2 else CellValidQ2) := by
-    intro s' r' h'
-    rw [compiledBaseFirstPacket, SW.baseFirstPacketS]
-    cases divide
-    · simp only [Bool.false_eq_true, if_false]
-      have hl : ∀ l ∈ Replay5.restLetters, CellCtrlOk l.1.1 l.1.2 := fun l hl => by
-        obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range'_1.mp hk
-        exact letters_ctrlOk k (by omega)
-      have hswM_av (k : Nat) (hk : k = 1541 ∨ k = 1026) : base k ∉ ECDSAAdd.wires SW.swapBodyM := by
-        rw [swapBodyM_def, UncompSwap.mswap_wires, ← swapBody_def]; exact cell_swapBody_avoid k hk
-      have h1028_not_swapM : base 1028 ∉ ECDSAAdd.wires SW.swapBodyM := by
-        rw [swapBodyM_def, UncompSwap.mswap_wires, ← swapBody_def]; exact h1028_not_swap
-      have hswM_sim : ∀ s'' r'' h'',
-          CatLitSim (base 1026) ((compiledFirstSwapM (n := n) s'').prog.instantiate r'' h'')
-            SW.firstSwapMS (fun bs => bs (base 2410) = false) := by
-        intro s'' r'' h''
-        have hmsw : SW.firstSwapMS = SW.selW (base 1028) (base 2410) SW.swapBodyM := by
-          rw [SW.firstSwapMS, base_eq_mc]
-        rw [compiledFirstSwapM, hmsw]
-        have hm := CatFn.map_perm_catLitSim firstSwapPermQ2 (base 1026) (CatFn.noT SW.swapBodyM) SW.swapBodyM
-          (fun _ => True) (CatFn.noT_catLitSim (base 1026) SW.swapBodyM (hswM_av 1026 (Or.inr rfl))) s'' r'' h''
-        rw [hfs1026] at hm
-        have hm' := catLitSim_weaken hm (fun (bs : BasisState) (_ : bs (base 2410) = false) => trivial)
-        refine catLitSim_equiv_prog hm' (fun m => m ++ [false]) (fun m hml => ?_) (fun m st hml h2410 => ?_)
-        · rw [(ECDSAAdd.renameProgram_counts _ _).2] at hml
-          simp only [SW.selW, ECDSAAdd.measurementCount_append, List.length_append, List.length_cons, List.length_nil]
-          have h1 : ECDSAAdd.measurementCount [.CX (base 1028) (base 2410)] = 0 := rfl
-          have h2 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z (base 1028)])] = 1 := rfl
-          rw [h1, h2]; omega
-        · have hml' : m.length = ECDSAAdd.measurementCount SW.swapBodyM := by
-            simpa only [(ECDSAAdd.renameProgram_counts _ _).2] using hml
-          exact sel1_swap_eq SW.swapBodyM h1028_not_swapM m st hml' h2410 (mswap_preserves_2410 _ m)
-      have hfb_sim : ∀ s'' r'' h'',
-          CatLitSim (base 1026) ((compiledFirstBody (n := n) false s'').prog.instantiate r'' h'') (SW.firstBodyS false) CellValidQ2 := by
-        intro s'' r'' h''; rw [compiledFirstBody, SW.firstBodyS]; simp only [Bool.false_eq_true, if_false]
-        exact CatFn.seq_catLitSim _ _ compiledFirstSwapM_indep _ _ CellValidQ2 (fun bs => bs (base 2410) = false)
-          (compiledRawReplay_catLitSim false _ hl) hswM_sim
-          (fun st m hv _ => (cell_rawReplayS_pres_validQ2 false _ st m hv).2.2) s'' r'' h''
-      have h1 : ∀ (s'' : Nat) (r'' : ConstantBit n → Bool) (h'' : Fin s'' → Bool),
-          CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) (History5.decode base 0) s'').prog.instantiate r'' h'')
-            (History5.decode base 0) CellValidQ2 := fun s'' r'' h'' =>
-        catLitSim_weaken (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ hdec.2.2.2.1 hdec.2.2.2.2
-          (base_ne 1541 1026 (by omega)) (History5.decode_physical base hpool 0 (by omega)) s'' r'' h'')
-          (fun _ hv => cellValid_1541_1026 hv.1)
-      have h12 := CatFn.seq_catLitSim _ _ (compiledFirstBody_indep false) _ _ CellValidQ2 CellValidQ2 h1 hfb_sim
-        (fun st m hv _ => ⟨cell_run_outside_pres_valid _ st m hdec.1 hdec.2.1 hdec.2.2.1 hv.1,
-          (ECDSAAdd.run_preserves_outside _ m st _ hdec2.1).trans hv.2.1,
-          (ECDSAAdd.run_preserves_outside _ m st _ hdec2.2).trans hv.2.2⟩)
-      have hswM_pres (k : Nat) (hk : k = 1541 ∨ k = 1026) (st : ECDSAAdd.State) (m : List Bool) :
-          (ECDSAAdd.run SW.firstSwapMS m st).basis (base k) = st.basis (base k) := by
-        apply ECDSAAdd.run_preserves_outside
-        intro hm; simp only [SW.firstSwapMS, SW.selW, ECDSAAdd.wires_append, Finset.mem_union] at hm
-        rcases hm with (h' | h') | h'
-        · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
-            Finset.mem_singleton, Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at h'; omega
-        · exact hswM_av k hk h'
-        · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires, Finset.mem_union,
-            Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at h'; omega
-      exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ _ CellValidQ2 _ h12
-        (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ henc.2.2.2.1 henc.2.2.2.2
-          (base_ne 1541 1026 (by omega)) (History5.encode_physical base hpool 0 (by omega)))
-        (fun st m hv _ => by
-          simp only [SW.firstBodyS, Bool.false_eq_true, if_false, ECDSAAdd.run_append]
-          rw [hswM_pres 1541 (Or.inl rfl), hswM_pres 1026 (Or.inr rfl)]
-          exact cellValid_1541_1026 (cell_rawReplayS_pres_valid false _ _ _
-            (cell_run_outside_pres_valid _ st _ hdec.1 hdec.2.1 hdec.2.2.1 hv.1))) s' r' h'
-    · simp only [if_true]
-      have ht1 := letters_ctrlOk 1 (by omega)
-      have htl : ∀ l ∈ OneBankReplay5.firstTailLetters, CellCtrlOk l.1.1 l.1.2 := fun l hl => by
-        obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range'_1.mp hk
-        exact letters_ctrlOk k (by omega)
-      have hfs_pull (bs : BasisState) (hv : CellValidZeroQ2 bs) :
-          CellValid (fun w => bs (firstSwapPermQ2 w)) := by
-        obtain ⟨⟨hc, X, Y, _, hr, hy⟩, _, _⟩ := hv
-        have hfix_r (q : Wire) (hq : q ∈ cellLayout.r) : firstSwapPermQ2 q = q :=
-          Equiv.swap_apply_of_ne_of_ne (fun e => cell_base_not_r 1028 (by omega) (e ▸ hq))
-            (fun e => cell_base_not_r 2410 (by omega) (e ▸ hq))
-        have hfix_y (q : Wire) (hq : q ∈ cellLayout.y) : firstSwapPermQ2 q = q :=
-          Equiv.swap_apply_of_ne_of_ne (fun e => cell_base_not_y 1028 (by omega) (e ▸ hq))
-            (fun e => cell_base_not_y 2410 (by omega) (e ▸ hq))
-        refine ⟨fun q hq => ?_, X, Y,
-          (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_r q hq))).trans hr,
-          (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => congrArg bs (hfix_y q hq))).trans hy⟩
-        obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hq
-        have hj' : j ≠ 1028 ∧ j ≠ 2410 := by
-          simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hj
-          omega
-        dsimp only
-        rw [show firstSwapPermQ2 (base j) = base j from Equiv.swap_apply_of_ne_of_ne (base_ne j 1028 hj'.1) (base_ne j 2410 hj'.2)]
-        exact hc _ (List.mem_map.mpr ⟨j, hj, rfl⟩)
-      have hsw_sim : ∀ s'' r'' h'',
-          CatLitSim (base 1026) ((compiledFirstSwap (n := n) s'').prog.instantiate r'' h'') SW.firstSwapS CellValidZeroQ2 := by
-        intro s'' r'' h''
-        have hsw0 : SW.firstSwapS = SW.selW (base 1028) (base 2410) SW.swapBody := by
-          rw [SW.firstSwapS, base_eq_mc]
-        rw [compiledFirstSwap, hsw0]
-        have hm := CatFn.map_perm_catLitSim firstSwapPermQ2 (base 1026) compiledSwapBody SW.swapBody CellValid
-          compiledSwapBody_catLitSim s'' r'' h''
-        rw [hfs1026] at hm
-        have hm' := catLitSim_weaken hm hfs_pull
-        refine catLitSim_equiv_prog hm' (fun m => m ++ [false]) (fun m hml => ?_) (fun m st hml hv => ?_)
-        · rw [(ECDSAAdd.renameProgram_counts _ _).2] at hml
-          simp only [SW.selW, ECDSAAdd.measurementCount_append, List.length_append, List.length_cons, List.length_nil]
-          have h1 : ECDSAAdd.measurementCount [.CX (base 1028) (base 2410)] = 0 := rfl
-          have h2 : ECDSAAdd.measurementCount [.measureX (base 2410) List.nil ([.Z (base 1028)])] = 1 := rfl
-          rw [h1, h2]; omega
-        · have hml' : m.length = ECDSAAdd.measurementCount SW.swapBody := by
-            simpa only [(ECDSAAdd.renameProgram_counts _ _).2] using hml
-          refine sel1_swap_eq SW.swapBody h1028_not_swap m st hml' hv.2.2 ?_
-          dsimp only
-          have hlen : cellLayout.r.length = cellLayout.y.length := by
-            have w := BalancedCleanup.widths cellLayout.toLayout cellLayout_widths; exact w.2.1.trans w.2.2.1.symm
-          rw [swapBody_def]
-          exact (swapRegisters_correct (base 2410) cellLayout.r cellLayout.y hlen cell_swap_nodup _ m).2.1
-            (base 2410) (cell_base_not_r 2410 (by omega)) (cell_base_not_y 2410 (by omega))
-      have hsw_pres (st : ECDSAAdd.State) (m : List Bool) (hv : CellValidZeroQ2 st.basis) :
-          CellValidZeroQ2 (ECDSAAdd.run SW.firstSwapS m st).basis := by
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [SW.firstSwapS, SW.selW, ECDSAAdd.run_append]
-          exact cell_selW_meas_pres_validZero _ 2410 (by omega) _ _
-            (cell_swapBody_pres_validZero _ _ (cell_selW_cx_pres_validZero _ 2410 (by omega) st _ hv.1))
-        · have h2409_not : base 2409 ∉ ECDSAAdd.wires SW.firstSwapS := by
-            intro hm; simp only [SW.firstSwapS, SW.selW, ECDSAAdd.wires_append, Finset.mem_union] at hm
-            rcases hm with (h' | h') | h'
-            · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert,
-                Finset.mem_singleton, Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at h'; omega
-            · have h1 := cell_swapBody_wires h'
-              simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h1
-              rcases h1 with e | hr | hy
-              · exact base_ne 2409 2410 (by omega) e
-              · exact cell_base_not_r 2409 (by omega) hr
-              · exact cell_base_not_y 2409 (by omega) hy
-            · simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires, Finset.mem_union,
-                Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false, MappedCompressed.base_injective.eq_iff] at h'; omega
-          exact (ECDSAAdd.run_preserves_outside _ m st _ h2409_not).trans hv.2.1
-        · have hsw0 : SW.firstSwapS = SW.selW (base 1028) (base 2410) SW.swapBody := by
-            rw [SW.firstSwapS, base_eq_mc]
-          rw [hsw0]
-          exact run_selW_self (base 1028) (base 2410) SW.swapBody m st
-      have hfb_sim : ∀ s'' r'' h'',
-          CatLitSim (base 1026) ((compiledFirstBody (n := n) true s'').prog.instantiate r'' h'') (SW.firstBodyS true) CellValidZeroQ2 := by
-        intro s'' r'' h''; rw [compiledFirstBody, SW.firstBodyS]; simp only [if_true]
-        exact CatFn.seq_catLitSim _ _ (CatFn.seq_indep _ _ (compiledZCell_indep _ _) (compiledRawReplay_indep true _))
-          _ _ CellValidZeroQ2 CellValidZeroQ2 hsw_sim
-          (CatFn.seq_catLitSim _ _ (compiledRawReplay_indep true _) _ _ CellValidZeroQ2 CellValidQ2
-            (compiledZCell_catLitSim _ _ ht1) (compiledRawReplay_catLitSim true _ htl)
-            (fun st m hv _ => cell_zCellS_pres_validQ2 _ _ st m hv))
-          (fun st m hv _ => hsw_pres st m hv) s'' r'' h''
-      have h1 : ∀ (s'' : Nat) (r'' : ConstantBit n → Bool) (h'' : Fin s'' → Bool),
-          CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) (History5.decode base 0) s'').prog.instantiate r'' h'')
-            (History5.decode base 0) CellValidZeroQ2 := fun s'' r'' h'' =>
-        catLitSim_weaken (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ hdec.2.2.2.1 hdec.2.2.2.2
-          (base_ne 1541 1026 (by omega)) (History5.decode_physical base hpool 0 (by omega)) s'' r'' h'')
-          (fun _ hv => cellValid_1541_1026 (cellValidZero_valid hv.1))
-      have h12 := CatFn.seq_catLitSim _ _ (compiledFirstBody_indep true) _ _ CellValidZeroQ2 CellValidZeroQ2 h1 hfb_sim
-        (fun st m hv _ => ⟨cell_run_outside_pres_validZero _ st m hdec.1 hdec.2.1 hdec.2.2.1 hv.1,
-          (ECDSAAdd.run_preserves_outside _ m st _ hdec2.1).trans hv.2.1,
-          (ECDSAAdd.run_preserves_outside _ m st _ hdec2.2).trans hv.2.2⟩)
-      exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) _ _ CellValidZeroQ2 _ h12
-        (CatFn.compileProg_catLitSim (base 1541) (base 1026) _ henc.2.2.2.1 henc.2.2.2.2
-          (base_ne 1541 1026 (by omega)) (History5.encode_physical base hpool 0 (by omega)))
-        (fun st m hv _ => by
-          simp only [SW.firstBodyS, if_true, ECDSAAdd.run_append]
-          exact cellValid_1541_1026 (cell_rawReplayS_pres_valid true _ _ _
-            (cell_zCellS_pres_valid _ _ _ _ (hsw_pres _ _
-              ⟨cell_run_outside_pres_validZero _ st _ hdec.1 hdec.2.1 hdec.2.2.1 hv.1,
-               (ECDSAAdd.run_preserves_outside _ _ st _ hdec2.1).trans hv.2.1,
-               (ECDSAAdd.run_preserves_outside _ _ st _ hdec2.2).trans hv.2.2⟩).1))) s' r' h'
-  rw [compiledFirstPacket, SW.firstPacketS]
-  have hm := CatFn.map_perm_catLitSim (shifted (Placement5.pi 0)) (base 1026)
-    (compiledBaseFirstPacket divide) (SW.baseFirstPacketS divide) _ hbase_sim s read h
-  rw [h1026] at hm
-  exact catLitSim_weaken hm (fun bs hbv => by
-    cases divide
-    · simp only [Bool.false_eq_true, if_false] at hbv ⊢
-      rw [shifted_pi_zero_id (Placement5.pi 0) (fun q hq => Placement5.pi_outside 0 q (by omega) hq) bs hbv.2]
-      exact hbv.1
-    · simp only [if_true] at hbv ⊢
-      rw [shifted_pi_zero_id (Placement5.pi 0) (fun q hq => Placement5.pi_outside 0 q (by omega) hq) bs hbv.2]
-      exact hbv.1)
-
-set_option maxHeartbeats 1200000 in
-theorem compiledEndPacket_catLitSim {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledEndPacket (n := n) divide s).prog.instantiate read h)
-      (SW.endPacketS divide) (ReplayValidEndQ2 divide) := by
-  have h1026 : shifted Placement5.pi0 (base 1026) = base 1026 := by
-    rw [shifted_base, Placement5.pi0_outside 1026 (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)]
-  have hev := endPermQ2_eval
-  have he1026 : endPermQ2 (base 1026) = base 1026 :=
-    hev.2.2.2.2.2 _ (base_ne 1026 510 (by omega)) (base_ne 1026 763 (by omega)) (base_ne 1026 764 (by omega))
-      (base_ne 1026 2409 (by omega)) (base_ne 1026 2410 (by omega))
-  have hhalfE_sub : ECDSAAdd.wires (OneBankCell5.halfE divide base (base 2409)) ⊆ cellWires.toFinset :=
-    (OneBankCell5.halfE_wires divide base (base 2409)).trans
-      (OneBankCell5.half_support divide base (base 2409) cellWires.toFinset (Finset.Subset.refl _))
-  have h510P : base 510 ∉ ECDSAAdd.wires (OneBankCell5.halfE divide base (base 2409)) := fun hm =>
-    base_not_mem_2410_cellWires 510 (Or.inl (by omega)) (List.mem_cons_of_mem _ (List.mem_toFinset.mp (hhalfE_sub hm)))
-  have h2410P : base 2410 ∉ ECDSAAdd.wires (OneBankCell5.halfE divide base (base 2409)) := fun hm => by
-    have hmem := List.mem_toFinset.mp (hhalfE_sub hm)
-    simp only [cellWires, List.mem_cons, List.mem_map] at hmem
-    rcases hmem with e | ⟨j, hj, e⟩
-    · exact base_ne 2410 2409 (by omega) e
-    · have := MappedCompressed.base_injective e
-      simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hj; omega
-  have hraw : ∀ s' r' h',
-      CatLitSim (base 1026) ((compiledRawEnd (n := n) divide s').prog.instantiate r' h')
-        (SW.rawEndS divide) (CellValidEndQ2 divide) := by
-    intro s' r' h'
-    have hrw : SW.rawEndS divide = SW.selW (base 510) (base 2409) (OneBankCell5.halfE divide base (base 2409)) := by
-      rw [SW.rawEndS, base_eq_mc]
-    rw [compiledRawEnd, hrw]
-    have hm := CatFn.map_perm_catLitSim endPermQ2 (base 1026) (compiledHalfE divide)
-      (OneBankCell5.halfE divide base (base 2409)) CellClean (compiledHalfE_catLitSim divide) s' r' h'
-    rw [he1026] at hm
-    have hm' : CatLitSim (base 1026) ((CatFn.map endPermQ2 (compiledHalfE divide) s').prog.instantiate r' h')
-        (ECDSAAdd.renameProgram endPermQ2 (OneBankCell5.halfE divide base (base 2409))) (CellValidEndQ2 divide) := by
-      refine catLitSim_weaken hm (fun bs hv => ?_)
-      obtain ⟨hc, h2409, h2410, _⟩ := hv
-      refine ⟨?_, ?_, fun w hw => ?_⟩
-      · change bs (endPermQ2 (base 1797)) = false
-        rw [hev.2.2.2.2.2 _ (base_ne 1797 510 (by omega)) (base_ne 1797 763 (by omega)) (base_ne 1797 764 (by omega))
-          (base_ne 1797 2409 (by omega)) (base_ne 1797 2410 (by omega))]
-        exact hc _ (mem_workIds_map 1797 (by omega))
-      · change bs (endPermQ2 (base 1027)) = false
-        rw [hev.2.2.2.2.2 _ (base_ne 1027 510 (by omega)) (base_ne 1027 763 (by omega)) (base_ne 1027 764 (by omega))
-          (base_ne 1027 2409 (by omega)) (base_ne 1027 2410 (by omega))]
-        exact hc _ (mem_workIds_map 1027 (by omega))
-      · change w ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hw
-        simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map,
-          List.mem_range'_1] at hw
-        change bs (endPermQ2 w) = false
-        rcases hw with ⟨i, hi, rfl⟩ | rfl | rfl | rfl
-        · by_cases h763 : i = 763
-          · subst h763; rw [hev.2.2.2.1]; exact h2410
-          · by_cases h764 : i = 764
-            · subst h764; rw [hev.2.1]; exact h2409
-            · rw [hev.2.2.2.2.2 _ (base_ne i 510 (by omega)) (base_ne i 763 h763) (base_ne i 764 h764)
-                (base_ne i 2409 (by omega)) (base_ne i 2410 (by omega))]
-              exact hc _ (mem_workIds_map i (by omega))
-        · rw [hev.2.2.2.2.2 _ (base_ne 1540 510 (by omega)) (base_ne 1540 763 (by omega)) (base_ne 1540 764 (by omega))
-            (base_ne 1540 2409 (by omega)) (base_ne 1540 2410 (by omega))]; exact hc _ (mem_workIds_map 1540 (by omega))
-        · rw [hev.2.2.2.2.2 _ (base_ne 1541 510 (by omega)) (base_ne 1541 763 (by omega)) (base_ne 1541 764 (by omega))
-            (base_ne 1541 2409 (by omega)) (base_ne 1541 2410 (by omega))]; exact hc _ (mem_workIds_map 1541 (by omega))
-        · rw [he1026]; exact hc _ (mem_workIds_map 1026 (by omega))
-    refine catLitSim_equiv_prog hm' (fun m => m ++ [false]) (fun m hml => ?_) (fun m st hml hv => ?_)
-    · rw [(ECDSAAdd.renameProgram_counts _ _).2] at hml
-      simp only [SW.selW, ECDSAAdd.measurementCount_append, List.length_append, List.length_cons, List.length_nil]
-      have h1 : ECDSAAdd.measurementCount [.CX (base 510) (base 2409)] = 0 := rfl
-      have h2 : ECDSAAdd.measurementCount [.measureX (base 2409) List.nil ([.Z (base 510)])] = 1 := rfl
-      rw [h1, h2]; omega
-    · have hml' : m.length = ECDSAAdd.measurementCount (OneBankCell5.halfE divide base (base 2409)) := by
-        simpa only [(ECDSAAdd.renameProgram_counts _ _).2] using hml
-      obtain ⟨hc, h2409, h2410, X, Y, hr, hy, hend⟩ := hv
-      refine sel1_perm3_eq (OneBankCell5.halfE divide base (base 2409)) h510P h2410P m st hml'
-        ⟨h2409, h2410, hc _ (mem_workIds_map 764 (by omega)), hc _ (mem_workIds_map 763 (by omega))⟩ ?_
-      dsimp only
-      set stB := ECDSAAdd.run [.CX (base 510) (base 2409)] List.nil st
-      have hvB : CellValid stB.basis := cell_selW_cx_pres_valid (base 510) 2409 (by omega) st List.nil ⟨hc, X, Y, hr, hy⟩
-      have hstB_2409 : stB.basis (base 2409) = st.basis (base 510) := by
-        simp [stB, ECDSAAdd.run, ECDSAAdd.writeBit, h2409]
-      have hstB_r : ECDSAAdd.regValue cellLayout.r stB.basis = BalancedField.centerWord X := by
-        refine (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ?_)).trans hr
-        have hne : q ≠ base 2409 := fun e => cell_base_not_r 2409 (by omega) (e ▸ hq)
-        simp [stB, ECDSAAdd.run, ECDSAAdd.writeBit, Function.update_of_ne hne]
-      have hstB_y : ECDSAAdd.regValue cellLayout.y stB.basis = BalancedField.centerWord Y := by
-        refine (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => ?_)).trans hy
-        have hne : q ≠ base 2409 := fun e => cell_base_not_y 2409 (by omega) (e ▸ hq)
-        simp [stB, ECDSAAdd.run, ECDSAAdd.writeBit, Function.update_of_ne hne]
-      have hfr := OneBankCell5.halfE_frame divide base (base 2409) cellLayout_nodup stB.basis hvB.1 X Y
-        (by rw [hstB_2409]; exact hend) stB m ⟨hstB_r, hstB_y, fun _ _ _ => rfl⟩
-      exact ⟨hfr.2.2.2 _ (cell_base_not_r 2409 (by omega)) (cell_base_not_y 2409 (by omega)),
-        (hfr.2.2.2 _ (cell_base_not_r 764 (by omega)) (cell_base_not_y 764 (by omega))).trans (hvB.1 _ (mem_workIds_map 764 (by omega))),
-        (hfr.2.2.2 _ (cell_base_not_r 763 (by omega)) (cell_base_not_y 763 (by omega))).trans (hvB.1 _ (mem_workIds_map 763 (by omega)))⟩
-  rw [compiledEndPacket, SW.endPacketS]
-  have hm := CatFn.map_perm_catLitSim (shifted Placement5.pi0) (base 1026)
-    (compiledRawEnd divide) (SW.rawEndS divide) (CellValidEndQ2 divide) hraw s read h
-  rw [h1026] at hm
-  exact catLitSim_weaken hm (fun bs ⟨hv, hz⟩ => by
-    rw [shifted_pi_zero_id Placement5.pi0 Placement5.pi0_outside bs hz]; exact hv)
-
--- Phase independence of `ECDSAAdd.run`'s `.basis`
 private theorem ecdsa_run_basis_indep_phase (P : ECDSAAdd.Program) :
     ∀ (m : List Bool) (p1 p2 : Bool) (b : BasisState),
       (ECDSAAdd.run P m ⟨p1, b⟩).basis = (ECDSAAdd.run P m ⟨p2, b⟩).basis := by
@@ -11004,25 +5528,9 @@ private theorem ecdsa_run_basis_indep_phase (P : ECDSAAdd.Program) :
       rcases s1 with ⟨q1, b1⟩; rcases s2 with ⟨q2, b2⟩; dsimp only at h1; subst h1
       exact ih m.tail q1 q2 b1
 
--- Existential frame predicates for uniform `CatLitSim` (independent of input `origin, x, Y`)
-private def AnyEncField (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (X Y : Fp),
-    bs (base 2400) = true ∧ History5.EncodedFieldFrame5 base (base 2409) origin X Y ⟨false, bs⟩
-
-private def AnyEncFieldY0 (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (Y : Fp),
-    bs (base 2400) = true ∧ History5.EncodedFieldFrame5 base (base 2409) origin Y 0 ⟨false, bs⟩
-
-private def AnyEncFieldY0End (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : Fp),
-    0 < x ∧ x < p ∧
-    skywalkTapeControls origin (skywalkSharedTape base) =
-      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
-    bs (base 2400) = true ∧ History5.EncodedFieldFrame5 base (base 2409) origin Y 0 ⟨false, bs⟩
-
-private theorem encFieldFrame_of_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
-    (h : History5.EncodedFieldFrame5 base (base 2409) origin X Y ⟨false, s.basis⟩) :
-    History5.EncodedFieldFrame5 base (base 2409) origin X Y s := by
+private theorem encodedWordFrame_of_basis (wR wY : Nat) (origin : BasisState) (s : ECDSAAdd.State)
+    (h : OddSegment.EncodedWordFrame wR wY origin ⟨false, s.basis⟩) :
+    OddSegment.EncodedWordFrame wR wY origin s := by
   obtain ⟨raw, _, hp, he⟩ := h
   refine ⟨⟨s.phase, raw.basis⟩, rfl, hp, ?_⟩
   have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
@@ -11030,9 +5538,9 @@ private theorem encFieldFrame_of_basis (origin : BasisState) (X Y : Fp) (s : ECD
   · exact (History5.allEncode_zero_phase base hpool 102 (by decide) ⟨s.phase, raw.basis⟩).symm
   · exact (congrArg ECDSAAdd.State.basis he).trans (ecdsa_run_basis_indep_phase _ List.nil raw.phase s.phase raw.basis)
 
-private theorem encFieldFrame_to_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
-    (h : History5.EncodedFieldFrame5 base (base 2409) origin X Y s) :
-    History5.EncodedFieldFrame5 base (base 2409) origin X Y ⟨false, s.basis⟩ := by
+private theorem encodedWordFrame_to_basis (wR wY : Nat) (origin : BasisState) (s : ECDSAAdd.State)
+    (h : OddSegment.EncodedWordFrame wR wY origin s) :
+    OddSegment.EncodedWordFrame wR wY origin ⟨false, s.basis⟩ := by
   obtain ⟨raw, _, hp, he⟩ := h
   refine ⟨⟨false, raw.basis⟩, rfl, hp, ?_⟩
   have hpool := skywalkShared_integer_nodup base MappedCompressed.LaneA.laneLogical_config.1
@@ -11040,574 +5548,24 @@ private theorem encFieldFrame_to_basis (origin : BasisState) (X Y : Fp) (s : ECD
   · exact (History5.allEncode_zero_phase base hpool 102 (by decide) ⟨false, raw.basis⟩).symm
   · exact (congrArg ECDSAAdd.State.basis he).trans (ecdsa_run_basis_indep_phase _ List.nil raw.phase false raw.basis)
 
-private theorem allEncode_avoid_ry_work :
-    (∀ q ∈ cellLayout.r, q ∉ ECDSAAdd.wires (History5.allEncode base 102)) ∧
-    (∀ q ∈ cellLayout.y, q ∉ ECDSAAdd.wires (History5.allEncode base 102)) ∧
-    (∀ q ∈ OneBankCell5.workIds.map base, q ∉ ECDSAAdd.wires (History5.allEncode base 102)) := by
-  have hmem (q : Wire) (hq : q ∈ ECDSAAdd.wires (History5.allEncode base 102)) :
-      ∃ i, q = base i ∧ (i < 512 ∨ (1028 ≤ i ∧ i < 1540)) := by
-    have hs := History5.allEncode_history_support base 102 (by omega) hq
-    simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1] at hs
-    rcases hs with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
-    · exact ⟨i, rfl, Or.inl (by omega)⟩
-    · exact ⟨i, rfl, Or.inr ⟨by omega, by omega⟩⟩
-  refine ⟨fun q hqr hqp => ?_, fun q hqy hqp => ?_, fun q hqw hqp => ?_⟩
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp; exact cell_base_not_r i (by omega) hqr
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp; exact cell_base_not_y i (by omega) hqy
-  · obtain ⟨i, rfl, hi⟩ := hmem q hqp
-    obtain ⟨j, hj, he⟩ := List.mem_map.mp hqw
-    have := MappedCompressed.base_injective he; subst this
-    simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil,
-      List.mem_range'_1, or_false] at hj
-    omega
+/-! #### 5. `compiledSegmentOdd`, `compiledSegmentS`, `compiledSegHS`, and `compiledKernelS` -/
 
-private theorem allEncode_avoid_site (k : Nat) (hk : k = 510 ∨ k = 2400 ∨ k = 2409 ∨ k = 2410) :
-    base k ∉ ECDSAAdd.wires (History5.allEncode base 102) := by
-  intro hm
-  obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base 102 (base k) hm
-  obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) (base k) hmem
-  have := MappedCompressed.base_injective he
-  have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-
-private theorem encFieldFrame5_at_site (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
-    (h : History5.EncodedFieldFrame5 base (base 2409) origin X Y s)
-    (k : Nat) (hk : k = 510 ∨ k = 2400 ∨ k = 2409 ∨ k = 2410) :
-    s.basis (base k) = origin (base k) := by
-  obtain ⟨raw, _, hpair, heq⟩ := h
-  have hb : s.basis = (ECDSAAdd.run (History5.allEncode base 102) List.nil raw).basis := congrArg ECDSAAdd.State.basis heq
-  rw [hb]
-  exact (ECDSAAdd.run_preserves_outside _ List.nil raw _ (allEncode_avoid_site k hk)).trans
-    (hpair.2.2 _ (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)))
-
-private theorem anyEncField_replayValid {bs : BasisState} (h : AnyEncField bs) : ReplayValid bs := by
-  obtain ⟨origin, ctx, X, Y, _, raw, hph, hpair, heq⟩ := h
-  have hclean := OneBankCell5.clean_of_env base origin ctx.env ctx.parity
-  have hraw : CellValid raw.basis := cellValid_of_pair hclean hpair
-  have hcv : CellValid bs := by
-    have hb : bs = (ECDSAAdd.run (History5.allEncode base 102) List.nil raw).basis := congrArg ECDSAAdd.State.basis heq
-    rw [hb]
-    exact cell_run_outside_pres_valid _ raw List.nil allEncode_avoid_ry_work.1 allEncode_avoid_ry_work.2.1
-      allEncode_avoid_ry_work.2.2 hraw
-  have hf : History5.EncodedFieldFrame5 base (base 2409) origin X Y ⟨false, bs⟩ := ⟨raw, hph, hpair, heq⟩
-  have h2409 : bs (base 2409) = false :=
-    (encFieldFrame5_at_site origin X Y ⟨false, bs⟩ hf 2409 (Or.inr (Or.inr (Or.inl rfl)))).trans ctx.hg0
-  have h2410 : bs (base 2410) = false :=
-    (encFieldFrame5_at_site origin X Y ⟨false, bs⟩ hf 2410 (Or.inr (Or.inr (Or.inr rfl)))).trans ctx.hs0
-  have hz : ∀ q, Placement5.zeroRegion q → bs (base q) = false :=
-    History5.encoded_zero_region base (base 2409) ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal X Y ⟨false, bs⟩ hf
-  exact ⟨⟨hcv, h2409, h2410⟩, hz⟩
-
-private theorem anyEncFieldY0_replayValidZero {bs : BasisState} (h : AnyEncFieldY0 bs) : ReplayValidZero bs := by
-  obtain ⟨origin, ctx, Y, h24, hf⟩ := h
-  have hrv := anyEncField_replayValid ⟨origin, ctx, Y, 0, h24, hf⟩
-  obtain ⟨raw, _, hpair, heq⟩ := hf
-  have hclean := OneBankCell5.clean_of_env base origin ctx.env ctx.parity
-  have hraw : CellValidZero raw.basis := ⟨(cellValid_of_pair hclean hpair).1, Y, 0, Or.inr rfl, hpair.1, hpair.2.1⟩
-  have hcv : CellValidZero bs := by
-    have hb : bs = (ECDSAAdd.run (History5.allEncode base 102) List.nil raw).basis := congrArg ECDSAAdd.State.basis heq
-    rw [hb]
-    exact cell_run_outside_pres_validZero _ raw List.nil allEncode_avoid_ry_work.1 allEncode_avoid_ry_work.2.1
-      allEncode_avoid_ry_work.2.2 hraw
-  exact ⟨⟨hcv, hrv.1.2⟩, hrv.2⟩
-
-theorem compiledGroups_catLitSim {n : Nat} (divide : Bool) (j m : Nat) (hb : j + m ≤ 102)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledGroups (n := n) divide j m s).prog.instantiate read h)
-      (SW.groupsS divide j m) AnyEncField := by
-  induction m generalizing j s read h with
-  | zero =>
-    simp only [compiledGroups, SW.groupsS, PacketSequence.program]
-    exact catLitSim_weaken (CatFn.noT_catLitSim (base 1026) List.nil (by simp [ECDSAAdd.wires]) s read h)
-      (fun _ _ => trivial)
-  | succ m ih =>
-    cases divide
-    · rw [compiledGroups, SW.groupsS]; dsimp only [PacketSequence.program]; rw [← SW.groupsS]
-      change CatLitSim (base 1026)
-        ((CatFn.seq (compiledGroups false (j + 1) m) (compiledPacket false j) s).prog.instantiate read h)
-        (SW.groupsS false (j + 1) m ++ SW.packetS false j) AnyEncField
-      exact CatFn.seq_catLitSim _ _ (compiledPacket_indep false j)
-        (SW.groupsS false (j + 1) m) (SW.packetS false j) AnyEncField ReplayValid
-        (fun s' r' h' => ih (j + 1) (by omega) s' r' h')
-        (compiledPacket_catLitSim false j (by omega))
-        (fun st m' ⟨origin, ctx, X, Y, h24, hfr0⟩ _ => by
-          obtain ⟨heq, h2400⟩ := (SW.selGroups_sel false (j + 1) m (by omega)).eq m' st h24
-          rw [heq]
-          have hfr := OneBankReplay5.groups_frame false (j + 1) m (by omega) origin ctx X Y st m'
-            (encFieldFrame_of_basis origin X Y st hfr0)
-          exact anyEncField_replayValid ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩) s read h
-    · rw [compiledGroups, SW.groupsS]; dsimp only [PacketSequence.program]; rw [← SW.groupsS]
-      change CatLitSim (base 1026)
-        ((CatFn.seq (compiledPacket true j) (compiledGroups true (j + 1) m) s).prog.instantiate read h)
-        (SW.packetS true j ++ SW.groupsS true (j + 1) m) AnyEncField
-      exact CatFn.seq_catLitSim _ _ (compiledGroups_indep true (j + 1) m)
-        (SW.packetS true j) (SW.groupsS true (j + 1) m) AnyEncField AnyEncField
-        (fun s' r' h' => catLitSim_weaken (compiledPacket_catLitSim true j (by omega) s' r' h')
-          (fun _ hv => anyEncField_replayValid hv))
-        (fun s' r' h' => ih (j + 1) (by omega) s' r' h')
-        (fun st m' ⟨origin, ctx, X, Y, h24, hfr0⟩ _ => by
-          obtain ⟨heq, h2400⟩ := (SW.selPacket_sel true j (by omega)).eq m' st h24
-          rw [heq]
-          have hfr := OneBankReplay5.packet_frame true j (by omega) origin ctx X Y st m'
-            (encFieldFrame_of_basis origin X Y st hfr0)
-          exact ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩) s read h
-
-private theorem logicalReplayS_mid_false (k : Nat) (hk : k ≤ 101) (st : ECDSAAdd.State) (m : List Bool)
-    (hv : AnyEncField st.basis) :
-    ReplayValid (ECDSAAdd.run (SW.endPacketS false ++ SW.groupsS false 1 k) m st).basis := by
-  obtain ⟨origin, ctx, X, Y, h24, hfr0⟩ := hv
-  rw [ECDSAAdd.run_append]
-  generalize m.take (ECDSAAdd.measurementCount (SW.endPacketS false)) = m1
-  generalize m.drop (ECDSAAdd.measurementCount (SW.endPacketS false)) = m2
-  obtain ⟨heq1, hb1⟩ := (SW.selEnd_sel false).eq m1 st h24
-  rw [heq1]
-  have hfr1 := OneBankReplay5.endPacket_frame false origin ctx X Y (fun e => absurd e (by decide)) st m1
-    (encFieldFrame_of_basis origin X Y st hfr0)
-  generalize ECDSAAdd.run (OneBankReplay5.endPacket false) m1 st = st1 at hb1 hfr1 ⊢
-  obtain ⟨heq2, hb2⟩ := (SW.selGroups_sel false 1 k (by omega)).eq m2 st1 hb1
-  rw [heq2]
-  have hfr2 := OneBankReplay5.groups_frame false 1 k (by omega) origin ctx _ _ st1 m2 hfr1.2
-  generalize ECDSAAdd.run (OneBankReplay5.groups false 1 k) m2 st1 = st2 at hb2 hfr2 ⊢
-  exact anyEncField_replayValid ⟨origin, ctx, _, _, hb2, encFieldFrame_to_basis origin _ _ st2 hfr2.2⟩
-
-private theorem logicalReplayS_mid_true_step (k : Nat) (hk : k ≤ 101) (st : ECDSAAdd.State) (m : List Bool)
-    (origin : BasisState) (ctx : OneBankReplay5.Context origin) (Y : Fp)
-    (h24 : st.basis (base 2400) = true)
-    (hfr0 : History5.EncodedFieldFrame5 base (base 2409) origin Y 0 ⟨false, st.basis⟩) :
-    (ECDSAAdd.run (SW.firstPacketS true ++ SW.groupsS true 1 k) m st).basis (base 2400) = true ∧
-    History5.EncodedFieldFrame5 base (base 2409) origin
-      (Replay5.groupsPayload true origin 1 k (Replay5.firstPayload true origin (Y, 0))).1
-      (Replay5.groupsPayload true origin 1 k (Replay5.firstPayload true origin (Y, 0))).2
-      (ECDSAAdd.run (SW.firstPacketS true ++ SW.groupsS true 1 k) m st) := by
-  rw [ECDSAAdd.run_append]
-  generalize m.take (ECDSAAdd.measurementCount (SW.firstPacketS true)) = m1
-  generalize m.drop (ECDSAAdd.measurementCount (SW.firstPacketS true)) = m2
-  obtain ⟨heq1, hb1⟩ := (SW.selFirstPacket_sel true).eq m1 st h24
-  rw [heq1]
-  have hfr1 := OneBankReplay5.firstPacket_frame true origin ctx Y 0 st m1
-    (encFieldFrame_of_basis origin Y 0 st hfr0) ⟨fun e => absurd e (by decide), fun _ => rfl⟩
-  generalize ECDSAAdd.run (OneBankReplay5.firstPacket true) m1 st = st1 at hb1 hfr1 ⊢
-  obtain ⟨heq2, hb2⟩ := (SW.selGroups_sel true 1 k (by omega)).eq m2 st1 hb1
-  rw [heq2]
-  have hfr2 := OneBankReplay5.groups_frame true 1 k (by omega) origin ctx _ _ st1 m2 hfr1.2
-  generalize ECDSAAdd.run (OneBankReplay5.groups true 1 k) m2 st1 = st2 at hb2 hfr2 ⊢
-  exact ⟨hb2, hfr2.2⟩
-
-private theorem logicalReplayS_mid_true_end (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (x : Nat) (Y : Fp) (hx0 : 0 < x) (hx : x < p)
-    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
-      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)))
-    (st2 : ECDSAAdd.State) (hb2 : st2.basis (base 2400) = true)
-    (Q : Fp × Fp) (hQ : Q = Replay5.groupsPayload true origin 1 101 (Replay5.firstPayload true origin (Y, 0)))
-    (hfr2 : History5.EncodedFieldFrame5 base (base 2409) origin Q.1 Q.2 st2) :
-    ReplayValidEndQ2 true st2.basis := by
-  have hfr2b : History5.EncodedFieldFrame5 base (base 2409) origin Q.1 Q.2 ⟨false, st2.basis⟩ :=
-    encFieldFrame_to_basis origin Q.1 Q.2 st2 hfr2
-  have hrv := anyEncField_replayValid ⟨origin, ctx, Q.1, Q.2, hb2, hfr2b⟩
-  obtain ⟨raw, _, hpair, heq⟩ := hfr2b
-  have hb_eq : st2.basis = (ECDSAAdd.run (History5.allEncode base 102) List.nil raw).basis := by
-    have h := congrArg ECDSAAdd.State.basis heq; exact h
-  have hr_st2 : ECDSAAdd.regValue cellLayout.r st2.basis = BalancedField.centerWord Q.1 := by
-    rw [hb_eq]
-    exact (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq =>
-      ECDSAAdd.run_preserves_outside _ List.nil raw q (allEncode_avoid_ry_work.1 q hq))).trans hpair.1
-  have hy_st2 : ECDSAAdd.regValue cellLayout.y st2.basis = BalancedField.centerWord Q.2 := by
-    rw [hb_eq]
-    exact (ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq =>
-      ECDSAAdd.run_preserves_outside _ List.nil raw q (allEncode_avoid_ry_work.2.1 q hq))).trans hpair.2.1
-  have h510 : st2.basis (base 510) = origin (base 510) :=
-    encFieldFrame5_at_site origin Q.1 Q.2 st2 hfr2 510 (Or.inl rfl)
-  have h2400_o : origin (base 2400) = true :=
-    (encFieldFrame5_at_site origin Q.1 Q.2 st2 hfr2 2400 (Or.inr (Or.inl rfl))).symm.trans hb2
-  have hfp : ((Q.1 + (if mixedTranscriptBit origin (base 2400) (base 510)
-      (mixedTranscriptUnitTrace.getD 510 (false, false)).1 then Q.2 else -Q.2)) / 2, Q.2) =
-      (if origin (base 2400) then Y / (x : Fp) else Y,
-       if origin (base 2400) then Y / (x : Fp) else Y) := by
-    rw [hQ]
-    have h := Replay5.forward_payload origin x Y hx0 hx trace
-    simp only [Replay5.endPayload, if_true] at h
-    rw [base_eq_mc]
-    exact h
-  have h1eq := (Prod.mk.inj hfp).1
-  have h2eq := (Prod.mk.inj hfp).2
-  have hG : mixedTranscriptBit origin (base 2400) (base 510)
-      (mixedTranscriptUnitTrace.getD 510 (false, false)).1 = st2.basis (base 510) := by
-    rw [mixedTranscriptBit, h2400_o, if_pos rfl, h510]
-  rw [hG] at h1eq
-  exact ⟨⟨hrv.1.1.1, hrv.1.2.1, hrv.1.2.2, Q.1, Q.2, hr_st2, hy_st2, fun _ => h1eq.trans h2eq.symm⟩, hrv.2⟩
-
-set_option maxHeartbeats 1200000 in
-theorem compiledLogicalReplayS_catLitSim {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledLogicalReplayS (n := n) divide s).prog.instantiate read h)
-      (SW.logicalReplayS divide) (if divide then AnyEncFieldY0End else AnyEncField) := by
-  rw [compiledLogicalReplayS, SW.logicalReplayS]
-  cases divide
-  · simp only [Bool.false_eq_true, if_false]
-    have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 1026) ((compiledEndPacket (n := n) false s').prog.instantiate r' h')
-          (SW.endPacketS false) AnyEncField := fun s' r' h' =>
-      catLitSim_weaken (compiledEndPacket_catLitSim false s' r' h') (fun _ hv => by
-        have hrv := anyEncField_replayValid hv
-        obtain ⟨⟨⟨hc, X, Y, hr, hy⟩, h2409, h2410⟩, hz⟩ := hrv
-        exact ⟨⟨hc, h2409, h2410, X, Y, hr, hy, fun e => absurd e (by decide)⟩, hz⟩)
-    have h12 := CatFn.seq_catLitSim _ _ (compiledGroups_indep false 1 101)
-      (SW.endPacketS false) (SW.groupsS false 1 101) AnyEncField AnyEncField
-      h1 (compiledGroups_catLitSim false 1 101 (by decide))
-      (fun st m ⟨origin, ctx, X, Y, h24, hfr0⟩ _ => by
-        obtain ⟨heq, h2400⟩ := (SW.selEnd_sel false).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.endPacket_frame false origin ctx X Y (fun e => absurd e (by decide)) st m
-          (encFieldFrame_of_basis origin X Y st hfr0)
-        exact ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _ (compiledFirstPacket_indep false)
-      (SW.endPacketS false ++ SW.groupsS false 1 101) (SW.firstPacketS false) AnyEncField ReplayValid
-      h12 (fun s' r' h' => by simpa only [Bool.false_eq_true, if_false] using compiledFirstPacket_catLitSim false s' r' h')
-      (fun st m hv _ => logicalReplayS_mid_false 101 (le_refl 101) st m hv) s read h
-  · simp only [if_true]
-    have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 1026) ((compiledFirstPacket (n := n) true s').prog.instantiate r' h')
-          (SW.firstPacketS true) AnyEncFieldY0End := fun s' r' h' =>
-      catLitSim_weaken (by simpa only [if_true] using compiledFirstPacket_catLitSim true s' r' h')
-        (fun _ ⟨origin, ctx, _, Y, _, _, _, h24, hfr⟩ => anyEncFieldY0_replayValidZero ⟨origin, ctx, Y, h24, hfr⟩)
-    have h12 := CatFn.seq_catLitSim _ _ (compiledGroups_indep true 1 101)
-      (SW.firstPacketS true) (SW.groupsS true 1 101) AnyEncFieldY0End AnyEncField
-      h1 (compiledGroups_catLitSim true 1 101 (by decide))
-      (fun st m ⟨origin, ctx, _, Y, _, _, _, h24, hfr0⟩ _ => by
-        obtain ⟨heq, h2400⟩ := (SW.selFirstPacket_sel true).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.firstPacket_frame true origin ctx Y 0 st m
-          (encFieldFrame_of_basis origin Y 0 st hfr0) ⟨fun e => absurd e (by decide), fun _ => rfl⟩
-        exact ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _ (compiledEndPacket_indep true)
-      (SW.firstPacketS true ++ SW.groupsS true 1 101) (SW.endPacketS true) AnyEncFieldY0End (ReplayValidEndQ2 true)
-      h12 (compiledEndPacket_catLitSim true)
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, trace, h24, hfr0⟩ _ =>
-        let hstep := logicalReplayS_mid_true_step 101 (le_refl 101) st m origin ctx Y h24 hfr0
-        logicalReplayS_mid_true_end origin ctx x Y hx0 hx trace _ hstep.1 _ rfl hstep.2) s read h
-
-private def sig511Perm : Wire ≃ Wire :=
-  ⟨OB5.sig 511, OB5.sig 511, OB5.sig_invol 511 (by decide), OB5.sig_invol 511 (by decide)⟩
-
-private def AnyPlacedField (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (X Y : Fp),
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin X Y ⟨false, bs⟩
-
-private def AnyPlacedFieldY0 (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (Y : Fp),
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Y 0 ⟨false, bs⟩
-
-private def AnyPlacedFieldY0End (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : Fp),
-    0 < x ∧ x < p ∧
-    skywalkTapeControls origin (skywalkSharedTape base) =
-      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Y 0 ⟨false, bs⟩
-
-theorem compiledReplayS_catLitSim {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledReplayS (n := n) divide s).prog.instantiate read h)
-      (SW.replayS divide) (if divide then AnyPlacedFieldY0End else AnyPlacedField) := by
-  have h1026 : sig511Perm (base 1026) = base 1026 := by
-    change OB5.sig 511 (base 1026) = base 1026; decide +kernel
-  have h2400 : sig511Perm (base 2400) = base 2400 := SW.selSig_2400
-  rw [compiledReplayS, SW.replayS]
-  have hm := CatFn.map_perm_catLitSim sig511Perm (base 1026)
-    (compiledLogicalReplayS divide) (SW.logicalReplayS divide)
-    (if divide then AnyEncFieldY0End else AnyEncField) (compiledLogicalReplayS_catLitSim divide) s read h
-  rw [h1026] at hm
-  exact catLitSim_weaken hm (fun bs hv => by
-    cases divide
-    · obtain ⟨origin, ctx, X, Y, h24, hfr⟩ := hv
-      exact ⟨origin, ctx, X, Y, by dsimp only; rw [h2400]; exact h24, hfr⟩
-    · obtain ⟨origin, ctx, x, Y, hx0, hx, trace, h24, hfr⟩ := hv
-      exact ⟨origin, ctx, x, Y, hx0, hx, trace, by dsimp only; rw [h2400]; exact h24, hfr⟩)
-
-/-! #### 5. `compiledSegmentS`, `compiledSegHS`, and `compiledKernelS` -/
-
-/-- Q2 endpoint permutation: swaps carry wires `(763, 764)` onto free slots `(1540, 1541)`. -/
-def eqPermQ2 : Equiv.Perm Wire :=
-  (Equiv.swap (base 763) (base 1540)).trans (Equiv.swap (base 764) (base 1541))
-
-def endpointCenterQ2 : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram eqPermQ2 OwnQ4Endpoint.centerT
-
-def endpointCanonQ2 : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram eqPermQ2 OwnQ4Endpoint.canonT
-
-theorem eqPermQ2_eval :
-    eqPermQ2 (base 763) = base 1540 ∧
-    eqPermQ2 (base 1540) = base 763 ∧
-    eqPermQ2 (base 764) = base 1541 ∧
-    eqPermQ2 (base 1541) = base 764 ∧
-    (∀ u, u ≠ base 763 → u ≠ base 764 → u ≠ base 1540 → u ≠ base 1541 → eqPermQ2 u = u) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simp only [eqPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_left (base 763) (base 1540),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 1540 764 (by omega)) (base_ne 1540 1541 (by omega))]
-  · simp only [eqPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_right (base 763) (base 1540),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 763 764 (by omega)) (base_ne 763 1541 (by omega))]
-  · simp only [eqPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 764 763 (by omega)) (base_ne 764 1540 (by omega)),
-        Equiv.swap_apply_left (base 764) (base 1541)]
-  · simp only [eqPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 1541 763 (by omega)) (base_ne 1541 1540 (by omega)),
-        Equiv.swap_apply_right (base 764) (base 1541)]
-  · intro u h763 h764 h1540 h1541
-    simp only [eqPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne h763 h1540,
-        Equiv.swap_apply_of_ne_of_ne h764 h1541]
-
-private theorem rename_avoid_img (f : Wire ≃ Wire) (P : ECDSAAdd.Program) (u v : Wire)
-    (hf : f u = v) (hu : u ∉ ECDSAAdd.wires P) : v ∉ ECDSAAdd.wires (ECDSAAdd.renameProgram f P) := by
-  rw [ECDSAAdd.renameProgram_support]
-  intro hm
-  obtain ⟨x, hx, he⟩ := Finset.mem_image.mp hm
-  exact hu ((f.injective (he.trans hf.symm)) ▸ hx)
-
-private theorem ownQ4_avoid_1540_1541 (q : Nat) (hq : q = 1540 ∨ q = 1541) :
-    base q ∉ ECDSAAdd.wires OwnQ4Endpoint.centerT ∧ base q ∉ ECDSAAdd.wires OwnQ4Endpoint.canonT := by
-  have no (k : Nat) (hk : k = 512 ∨ k = 513) : base k ∉ (HalfField.ids.map base).toFinset := by
-    intro h; obtain ⟨i, hi, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-    have := MappedCompressed.base_injective e
-    simp only [HalfField.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-    omega
-  have f1 : OwnPlusEndpoint.swap (base q) = base q :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne q 766 (by omega)) (base_ne q 768 (by omega))
-  have f2 : OwnGuardEndpoint.swap (base q) = base q :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne q 765 (by omega)) (base_ne q 767 (by omega))
-  have f3 : OwnQ4Endpoint.swap (base q) = base q :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne q 767 (by omega)) (base_ne q 1026 (by omega))
-  rcases hq with rfl | rfl
-  · have f0 : HalfFieldOB5.endpointMap (base 512) = base 1540 := by
-      have hbank : HalfFieldOB5.bank 512 = 1540 := by decide
-      have hpi : Placement5.pi 51 1540 = 1540 :=
-        Placement5.pi_outside 51 1540 (by decide) (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)
-      have hsw : Equiv.swap (base 1796) (base 1285) (base 1540) = base 1540 :=
-        Equiv.swap_apply_of_ne_of_ne (base_ne 1540 1796 (by omega)) (base_ne 1540 1285 (by omega))
-      have hsig : OB5.sig 511 (base 1540) = base 1540 := by
-        rw [OB5.sig_base 511 1540 (by decide)]
-        have h : ¬((1285 ≤ 1540 ∧ 1540 ≤ 1028 + 511) ∨ (2053 ≤ 1540 + 511 ∧ 1540 ≤ 1796)) := by omega
-        rw [if_neg h]
-      simp only [HalfFieldOB5.endpointMap, HalfFieldOB5.relocate, Equiv.trans_apply,
-        MappedCompressed.shifted_base, hbank, hpi, hsw]
-      exact hsig
-    have a0 := rename_avoid_img HalfFieldOB5.endpointMap HalfField5.centerT (base 512) (base 1540) f0
-      (fun h => no 512 (Or.inl rfl) (@HalfField.centerT_sites (base 512) h))
-    have b0 := rename_avoid_img HalfFieldOB5.endpointMap HalfField5.canonT (base 512) (base 1540) f0
-      (fun h => no 512 (Or.inl rfl) (@HalfField.canonT_sites (base 512) h))
-    exact ⟨OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2 (OwnPlusHost.rename_avoid _ _ _ f1 a0)),
-      OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2 (OwnPlusHost.rename_avoid _ _ _ f1 b0))⟩
-  · have f0 : HalfFieldOB5.endpointMap (base 513) = base 1541 := by
-      have hbank : HalfFieldOB5.bank 513 = 1541 := by decide
-      have hpi : Placement5.pi 51 1541 = 1541 :=
-        Placement5.pi_outside 51 1541 (by decide) (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)
-      have hsw : Equiv.swap (base 1796) (base 1285) (base 1541) = base 1541 :=
-        Equiv.swap_apply_of_ne_of_ne (base_ne 1541 1796 (by omega)) (base_ne 1541 1285 (by omega))
-      have hsig : OB5.sig 511 (base 1541) = base 1541 := by
-        rw [OB5.sig_base 511 1541 (by decide)]
-        have h : ¬((1285 ≤ 1541 ∧ 1541 ≤ 1028 + 511) ∨ (2053 ≤ 1541 + 511 ∧ 1541 ≤ 1796)) := by omega
-        rw [if_neg h]
-      simp only [HalfFieldOB5.endpointMap, HalfFieldOB5.relocate, Equiv.trans_apply,
-        MappedCompressed.shifted_base, hbank, hpi, hsw]
-      exact hsig
-    have a0 := rename_avoid_img HalfFieldOB5.endpointMap HalfField5.centerT (base 513) (base 1541) f0
-      (fun h => no 513 (Or.inr rfl) (@HalfField.centerT_sites (base 513) h))
-    have b0 := rename_avoid_img HalfFieldOB5.endpointMap HalfField5.canonT (base 513) (base 1541) f0
-      (fun h => no 513 (Or.inr rfl) (@HalfField.canonT_sites (base 513) h))
-    exact ⟨OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2 (OwnPlusHost.rename_avoid _ _ _ f1 a0)),
-      OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2 (OwnPlusHost.rename_avoid _ _ _ f1 b0))⟩
-
-theorem endpointQ2_avoid_763_764 (q : Nat) (hq : q = 763 ∨ q = 764) :
-    base q ∉ ECDSAAdd.wires endpointCenterQ2 ∧ base q ∉ ECDSAAdd.wires endpointCanonQ2 := by
-  rcases hq with rfl | rfl
-  · exact ⟨rename_avoid_img eqPermQ2 OwnQ4Endpoint.centerT (base 1540) (base 763) eqPermQ2_eval.2.1 (ownQ4_avoid_1540_1541 1540 (Or.inl rfl)).1,
-      rename_avoid_img eqPermQ2 OwnQ4Endpoint.canonT (base 1540) (base 763) eqPermQ2_eval.2.1 (ownQ4_avoid_1540_1541 1540 (Or.inl rfl)).2⟩
-  · exact ⟨rename_avoid_img eqPermQ2 OwnQ4Endpoint.centerT (base 1541) (base 764) eqPermQ2_eval.2.2.2.1 (ownQ4_avoid_1540_1541 1541 (Or.inr rfl)).1,
-      rename_avoid_img eqPermQ2 OwnQ4Endpoint.canonT (base 1541) (base 764) eqPermQ2_eval.2.2.2.1 (ownQ4_avoid_1540_1541 1541 (Or.inr rfl)).2⟩
-
-theorem endpointQ2_avoid_4 (q : Nat) (hq : q = 765 ∨ q = 766 ∨ q = 767 ∨ q = 2312) :
-    base q ∉ ECDSAAdd.wires endpointCenterQ2 ∧ base q ∉ ECDSAAdd.wires endpointCanonQ2 := by
-  have hfix : eqPermQ2 (base q) = base q :=
-    eqPermQ2_eval.2.2.2.2 (base q) (base_ne q 763 (by omega)) (base_ne q 764 (by omega))
-      (base_ne q 1540 (by omega)) (base_ne q 1541 (by omega))
-  rcases hq with rfl | rfl | rfl | rfl
-  · exact ⟨rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.prior_free765.1,
-      rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.prior_free765.2⟩
-  · exact ⟨rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.prior_free766.1,
-      rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.prior_free766.2⟩
-  · exact ⟨rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.plus_free.1,
-      rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.plus_free.2⟩
-  · exact ⟨rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.parity_free.1,
-      rename_avoid_img eqPermQ2 _ _ _ hfix OwnQ4Endpoint.parity_free.2⟩
-
-theorem endpointQ2_avoid_510 :
-    base 510 ∉ ECDSAAdd.wires endpointCenterQ2 ∧ base 510 ∉ ECDSAAdd.wires endpointCanonQ2 := by
-  have no : base 510 ∉ (HalfField.ids.map base).toFinset := by
-    intro h; obtain ⟨i, hi, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-    have := MappedCompressed.base_injective e
-    simp only [HalfField.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-    omega
-  have a : base 510 ∉ ECDSAAdd.wires HalfField5.centerT := fun h => no (@HalfField.centerT_sites (base 510) h)
-  have b : base 510 ∉ ECDSAAdd.wires HalfField5.canonT := fun h => no (@HalfField.canonT_sites (base 510) h)
-  have f0 : HalfFieldOB5.endpointMap (base 510) = base 510 := by
-    have hbank : HalfFieldOB5.bank 510 = 510 := by decide
-    have hpi : Placement5.pi 51 510 = 510 :=
-      Placement5.pi_outside 51 510 (by decide) (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)
-    have hsw : Equiv.swap (base 1796) (base 1285) (base 510) = base 510 :=
-      Equiv.swap_apply_of_ne_of_ne (base_ne 510 1796 (by omega)) (base_ne 510 1285 (by omega))
-    have hsig : OB5.sig 511 (base 510) = base 510 := by
-      rw [OB5.sig_base 511 510 (by decide)]
-      have h : ¬((1285 ≤ 510 ∧ 510 ≤ 1028 + 511) ∨ (2053 ≤ 510 + 511 ∧ 510 ≤ 1796)) := by omega
-      rw [if_neg h]
-    simp only [HalfFieldOB5.endpointMap, HalfFieldOB5.relocate, Equiv.trans_apply,
-      MappedCompressed.shifted_base, hbank, hpi, hsw]
-    exact hsig
-  have f1 : OwnPlusEndpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 766 (by omega)) (base_ne 510 768 (by omega))
-  have f2 : OwnGuardEndpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 765 (by omega)) (base_ne 510 767 (by omega))
-  have f3 : OwnQ4Endpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 767 (by omega)) (base_ne 510 1026 (by omega))
-  have f4 : eqPermQ2 (base 510) = base 510 :=
-    eqPermQ2_eval.2.2.2.2 (base 510) (base_ne 510 763 (by omega)) (base_ne 510 764 (by omega))
-      (base_ne 510 1540 (by omega)) (base_ne 510 1541 (by omega))
-  exact ⟨rename_avoid_img eqPermQ2 _ _ _ f4 (OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 a)))),
-    rename_avoid_img eqPermQ2 _ _ _ f4 (OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 b))))⟩
-
-private theorem endpointQ2_counts :
-    ECDSAAdd.toffoliCount endpointCenterQ2 = ECDSAAdd.toffoliCount OwnQ4Endpoint.centerT ∧
-    ECDSAAdd.measurementCount endpointCenterQ2 = ECDSAAdd.measurementCount OwnQ4Endpoint.centerT ∧
-    ECDSAAdd.toffoliCount endpointCanonQ2 = ECDSAAdd.toffoliCount OwnQ4Endpoint.canonT ∧
-    ECDSAAdd.measurementCount endpointCanonQ2 = ECDSAAdd.measurementCount OwnQ4Endpoint.canonT :=
-  ⟨(ECDSAAdd.renameProgram_counts eqPermQ2 OwnQ4Endpoint.centerT).1,
-   (ECDSAAdd.renameProgram_counts eqPermQ2 OwnQ4Endpoint.centerT).2,
-   (ECDSAAdd.renameProgram_counts eqPermQ2 OwnQ4Endpoint.canonT).1,
-   (ECDSAAdd.renameProgram_counts eqPermQ2 OwnQ4Endpoint.canonT).2⟩
-
-private theorem endpointQ2_slots :
-    ECDSAAdd.Challenge.gateSlots endpointCenterQ2 = ECDSAAdd.Challenge.gateSlots OwnQ4Endpoint.centerT ∧
-    ECDSAAdd.Challenge.gateSlots endpointCanonQ2 = ECDSAAdd.Challenge.gateSlots OwnQ4Endpoint.canonT :=
-  ⟨ECDSAAdd.Baselines.rename_gateSlots eqPermQ2 OwnQ4Endpoint.centerT,
-   ECDSAAdd.Baselines.rename_gateSlots eqPermQ2 OwnQ4Endpoint.canonT⟩
-
-private theorem endpointQ2_physical (hn : (skywalkSharedWires base).Nodup) :
-    ECDSAAdd.Arithmetic.GatePhysical endpointCenterQ2 ∧ ECDSAAdd.Arithmetic.GatePhysical endpointCanonQ2 := by
-  have hph := OwnQ4Endpoint.endpoint_physical hn
-  exact ⟨ECDSAAdd.Arithmetic.gatePhysical_rename eqPermQ2 eqPermQ2.injective _ hph.1,
-    ECDSAAdd.Arithmetic.gatePhysical_rename eqPermQ2 eqPermQ2.injective _ hph.2.1⟩
-
-private theorem placedCanonical_at_q2 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (X : Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedCanonicalFrame origin X 0 s)
-    (q : Nat) (hq : q = 763 ∨ q = 764 ∨ q = 1540 ∨ q = 1541) :
-    s.basis (base q) = false := by
-  obtain ⟨raw, _, hpair, heq⟩ := h
-  have hsig : OB5.sig 511 (base q) = base q := by
-    rw [OB5.sig_base 511 q (by decide)]
-    have h : ¬((1285 ≤ q ∧ q ≤ 1028 + 511) ∨ (2053 ≤ q + 511 ∧ q ≤ 1796)) := by omega
-    rw [if_neg h]
-  have hnot : base q ∉ ECDSAAdd.wires (History5.allEncode base 102) := by
-    intro hm; have hs := History5.allEncode_history_support base 102 (by omega) hm
-    simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1,
-      MappedCompressed.base_injective.eq_iff] at hs; omega
-  have hnz : base q ∉ (skywalkSharedField base).z := by
-    intro hm; rw [show (skywalkSharedField base).z = wireBlock base 2056 257 from skywalkShared_field_z base] at hm
-    simp only [wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-  have hna : base q ∉ (skywalkSharedField base).a := by
-    intro hm; simp only [skywalkSharedField, wireBlock, List.mem_map, List.mem_range'_1,
-      MappedCompressed.base_injective.eq_iff] at hm; omega
-  have hpull : (ECDSAAdd.pullState (OB5.sig 511) s).basis (base q) = origin (base q) := by
-    rw [heq]; exact (ECDSAAdd.run_preserves_outside _ List.nil raw _ hnot).trans (hpair.2.2 _ hnz hna)
-  have hwork : origin (base q) = false :=
-    OneBankCell5.clean_of_env base origin ctx.env ctx.parity _ (mem_workIds_map q (by omega))
-  exact (by simpa only [ECDSAAdd.pullState, hsig] using hpull : s.basis (base q) = origin (base q)).trans hwork
-
-private theorem placedField_at_q2 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (X Y : Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedFieldFrame origin X Y s)
-    (q : Nat) (hq : q = 763 ∨ q = 764 ∨ q = 1540 ∨ q = 1541) :
-    s.basis (base q) = false := by
-  obtain ⟨raw, _, hpair, heq⟩ := h
-  have hsig : OB5.sig 511 (base q) = base q := by
-    rw [OB5.sig_base 511 q (by decide)]
-    have h : ¬((1285 ≤ q ∧ q ≤ 1028 + 511) ∨ (2053 ≤ q + 511 ∧ q ≤ 1796)) := by omega
-    rw [if_neg h]
-  have hnot : base q ∉ ECDSAAdd.wires (History5.allEncode base 102) := by
-    intro hm; have hs := History5.allEncode_history_support base 102 (by omega) hm
-    simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1,
-      MappedCompressed.base_injective.eq_iff] at hs; omega
-  have hpull : (ECDSAAdd.pullState (OB5.sig 511) s).basis (base q) = origin (base q) := by
-    rw [heq]
-    exact (ECDSAAdd.run_preserves_outside _ List.nil raw _ hnot).trans
-      (hpair.2.2 _ (cell_base_not_r q (by omega)) (cell_base_not_y q (by omega)))
-  have hwork : origin (base q) = false :=
-    OneBankCell5.clean_of_env base origin ctx.env ctx.parity _ (mem_workIds_map q (by omega))
-  exact (by simpa only [ECDSAAdd.pullState, hsig] using hpull : s.basis (base q) = origin (base q)).trans hwork
-
-private theorem endpointCenterQ2_run_eq (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (ha : ECDSAAdd.regValue (skywalkSharedField base).a origin = 0)
-    (Y : Fp) (s : ECDSAAdd.State) (m : List Bool)
-    (h : FieldFrameOB5.EncodedCanonicalFrame origin Y 0 s) :
-    ECDSAAdd.run endpointCenterQ2 m s = ECDSAAdd.run OwnQ4Endpoint.centerT m s := by
-  have hout := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-    ctx.parity ha Y s m h
-  have h1 := FieldFrameOB5.rebind_swap_run (base 763) (base 1540) OwnQ4Endpoint.centerT s m
-    (placedCanonical_at_q2 origin ctx Y s h 763 (Or.inl rfl))
-    (placedCanonical_at_q2 origin ctx Y s h 1540 (Or.inr (Or.inr (Or.inl rfl))))
-    (placedField_at_q2 origin ctx (Y / 2) 0 _ hout.2 763 (Or.inl rfl))
-    (placedField_at_q2 origin ctx (Y / 2) 0 _ hout.2 1540 (Or.inr (Or.inr (Or.inl rfl))))
-  have h2 := FieldFrameOB5.rebind_swap_run (base 764) (base 1541)
-    (ECDSAAdd.renameProgram (Equiv.swap (base 763) (base 1540)) OwnQ4Endpoint.centerT) s m
-    (placedCanonical_at_q2 origin ctx Y s h 764 (Or.inr (Or.inl rfl)))
-    (placedCanonical_at_q2 origin ctx Y s h 1541 (Or.inr (Or.inr (Or.inr rfl))))
-    (by rw [h1]; exact placedField_at_q2 origin ctx (Y / 2) 0 _ hout.2 764 (Or.inr (Or.inl rfl)))
-    (by rw [h1]; exact placedField_at_q2 origin ctx (Y / 2) 0 _ hout.2 1541 (Or.inr (Or.inr (Or.inr rfl))))
-  have hcomp : endpointCenterQ2 = ECDSAAdd.renameProgram (Equiv.swap (base 764) (base 1541))
-      (ECDSAAdd.renameProgram (Equiv.swap (base 763) (base 1540)) OwnQ4Endpoint.centerT) := by
-    rw [endpointCenterQ2, eqPermQ2, ECDSAAdd.renameProgram_comp]
-    exact congrArg (fun f => ECDSAAdd.renameProgram f OwnQ4Endpoint.centerT)
-      (funext fun x => Equiv.trans_apply (Equiv.swap (base 763) (base 1540)) (Equiv.swap (base 764) (base 1541)) x)
-  rw [hcomp]
-  exact h2.trans h1
-
-private theorem endpointCanonQ2_run_eq (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (ha : ECDSAAdd.regValue (skywalkSharedField base).a origin = 0)
-    (X : Fp) (s : ECDSAAdd.State) (m : List Bool)
-    (h : FieldFrameOB5.EncodedFieldFrame origin X 0 s) :
-    ECDSAAdd.run endpointCanonQ2 m s = ECDSAAdd.run OwnQ4Endpoint.canonT m s := by
-  have hout := OwnQ4Endpoint.canon_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-    ctx.parity ha X s m h
-  have h1 := FieldFrameOB5.rebind_swap_run (base 763) (base 1540) OwnQ4Endpoint.canonT s m
-    (placedField_at_q2 origin ctx X 0 s h 763 (Or.inl rfl))
-    (placedField_at_q2 origin ctx X 0 s h 1540 (Or.inr (Or.inr (Or.inl rfl))))
-    (placedCanonical_at_q2 origin ctx (2 * X) _ hout.2 763 (Or.inl rfl))
-    (placedCanonical_at_q2 origin ctx (2 * X) _ hout.2 1540 (Or.inr (Or.inr (Or.inl rfl))))
-  have h2 := FieldFrameOB5.rebind_swap_run (base 764) (base 1541)
-    (ECDSAAdd.renameProgram (Equiv.swap (base 763) (base 1540)) OwnQ4Endpoint.canonT) s m
-    (placedField_at_q2 origin ctx X 0 s h 764 (Or.inr (Or.inl rfl)))
-    (placedField_at_q2 origin ctx X 0 s h 1541 (Or.inr (Or.inr (Or.inr rfl))))
-    (by rw [h1]; exact placedCanonical_at_q2 origin ctx (2 * X) _ hout.2 764 (Or.inr (Or.inl rfl)))
-    (by rw [h1]; exact placedCanonical_at_q2 origin ctx (2 * X) _ hout.2 1541 (Or.inr (Or.inr (Or.inr rfl))))
-  have hcomp : endpointCanonQ2 = ECDSAAdd.renameProgram (Equiv.swap (base 764) (base 1541))
-      (ECDSAAdd.renameProgram (Equiv.swap (base 763) (base 1540)) OwnQ4Endpoint.canonT) := by
-    rw [endpointCanonQ2, eqPermQ2, ECDSAAdd.renameProgram_comp]
-    exact congrArg (fun f => ECDSAAdd.renameProgram f OwnQ4Endpoint.canonT)
-      (funext fun x => Equiv.trans_apply (Equiv.swap (base 763) (base 1540)) (Equiv.swap (base 764) (base 1541)) x)
-  rw [hcomp]
-  exact h2.trans h1
+def compiledSegmentOdd {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) : CatFn n :=
+  if divide then
+    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced)
+      (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026)
+          (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups true)))
+        (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
+          (CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced)))
+  else
+    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced)
+      (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
+        (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups false)))
+          (CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced)))
 
 def compiledSegmentS {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-      (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplayS true))
-        (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-          (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2)))
-  else
-    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-      (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-        (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplayS false))
-          (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2)))
+  compiledSegmentOdd true 101 divide
 
 def compiledSegHS {n : Nat} (divide : Bool) : CatFn n :=
   CatFn.seq (CatFn.noT [.X (base 511)])
@@ -11626,68 +5584,9 @@ def compiledKernelS {n : Nat} (divide : Bool) : CatFn n :=
       (CatFn.swapSurround (base 718) (base 1542) (compiledSegHS divide)))
     (CatFn.compileProg (base 717) (base 718) kernelSuf)
 
-attribute [local irreducible] compiledSegmentS compiledSegHS compiledKernelS kernelPre kernelSuf
+attribute [local irreducible] compiledSegmentOdd compiledSegmentS compiledSegHS compiledKernelS kernelPre kernelSuf
 
--- Avoid helpers for endpoints & kernelPre/Suf
-private theorem ownQ4_avoid_2409_2410_2400 (q : Nat) (hq : q = 2400 ∨ q = 2409 ∨ q = 2410) :
-    base q ∉ ECDSAAdd.wires OwnQ4Endpoint.centerT ∧ base q ∉ ECDSAAdd.wires OwnQ4Endpoint.canonT := by
-  have no : base q ∉ (HalfField.ids.map base).toFinset := by
-    intro h; obtain ⟨i, hi, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-    have := MappedCompressed.base_injective e
-    simp only [HalfField.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-    omega
-  have a : base q ∉ ECDSAAdd.wires HalfField5.centerT := fun h => no (@HalfField.centerT_sites (base q) h)
-  have b : base q ∉ ECDSAAdd.wires HalfField5.canonT := fun h => no (@HalfField.canonT_sites (base q) h)
-  have f0 : HalfFieldOB5.endpointMap (base q) = base q := by rcases hq with rfl | rfl | rfl <;> decide +kernel
-  have f1 : OwnPlusEndpoint.swap (base q) = base q := by rcases hq with rfl | rfl | rfl <;> decide +kernel
-  have f2 : OwnGuardEndpoint.swap (base q) = base q := by rcases hq with rfl | rfl | rfl <;> decide +kernel
-  have f3 : OwnQ4Endpoint.swap (base q) = base q := by rcases hq with rfl | rfl | rfl <;> decide +kernel
-  exact ⟨OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 a))),
-    OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 b)))⟩
-
-private theorem endpointQ2_avoid_2409_2410_2400 (q : Nat) (hq : q = 2400 ∨ q = 2409 ∨ q = 2410) :
-    base q ∉ ECDSAAdd.wires endpointCenterQ2 ∧ base q ∉ ECDSAAdd.wires endpointCanonQ2 := by
-  have hfix : eqPermQ2 (base q) = base q :=
-    eqPermQ2_eval.2.2.2.2 (base q) (base_ne q 763 (by omega)) (base_ne q 764 (by omega))
-      (base_ne q 1540 (by omega)) (base_ne q 1541 (by omega))
-  have ho := ownQ4_avoid_2409_2410_2400 q hq
-  exact ⟨rename_avoid_img eqPermQ2 _ _ _ hfix ho.1, rename_avoid_img eqPermQ2 _ _ _ hfix ho.2⟩
-
-private theorem endpointQ2_wires_segNo2400 :
-    ECDSAAdd.wires endpointCenterQ2 ⊆ segNo2400.toList.toFinset ∧
-    ECDSAAdd.wires endpointCanonQ2 ⊆ segNo2400.toList.toFinset := by
-  have hstep (P : ECDSAAdd.Program) (hs : ECDSAAdd.wires P ⊆ OB5Support.segSites)
-      (h24 : base 2400 ∉ ECDSAAdd.wires P) :
-      ECDSAAdd.wires (ECDSAAdd.renameProgram eqPermQ2 P) ⊆ segNo2400.toList.toFinset := by
-    intro q hq
-    rw [ECDSAAdd.renameProgram_support] at hq
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
-    rw [List.mem_toFinset, Finset.mem_toList, segNo2400, Finset.mem_erase]
-    have hfix24 : eqPermQ2 (base 2400) = base 2400 :=
-      eqPermQ2_eval.2.2.2.2 (base 2400) (base_ne 2400 763 (by omega)) (base_ne 2400 764 (by omega))
-        (base_ne 2400 1540 (by omega)) (base_ne 2400 1541 (by omega))
-    refine ⟨fun e => h24 ((eqPermQ2.injective (e.trans hfix24.symm)) ▸ hu), ?_⟩
-    have hmem_seg (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 1540 ∨ k = 1541) : base k ∈ OB5Support.segSites := by
-      apply List.mem_toFinset.mpr; apply List.mem_map.mpr; refine ⟨k, ?_, rfl⟩
-      simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
-      omega
-    by_cases h1 : u = base 763
-    · subst h1; rw [eqPermQ2_eval.1]; exact hmem_seg 1540 (Or.inr (Or.inr (Or.inl rfl)))
-    · by_cases h2 : u = base 764
-      · subst h2; rw [eqPermQ2_eval.2.2.1]; exact hmem_seg 1541 (Or.inr (Or.inr (Or.inr rfl)))
-      · by_cases h3 : u = base 1540
-        · subst h3; rw [eqPermQ2_eval.2.1]; exact hmem_seg 763 (Or.inl rfl)
-        · by_cases h4 : u = base 1541
-          · subst h4; rw [eqPermQ2_eval.2.2.2.1]; exact hmem_seg 764 (Or.inr (Or.inl rfl))
-          · rw [eqPermQ2_eval.2.2.2.2 u h1 h2 h3 h4]; exact hs hu
-  exact ⟨hstep _ OwnQ4Endpoint.support.1 (ownQ4_avoid_2409_2410_2400 2400 (Or.inl rfl)).1,
-    hstep _ OwnQ4Endpoint.support.2 (ownQ4_avoid_2409_2410_2400 2400 (Or.inl rfl)).2⟩
-
-attribute [local irreducible] endpointCenterQ2 endpointCanonQ2
-
-theorem copyN_avoid_2400_2410 (q : Nat) (hq : q = 2400 ∨ q = 2410 ∨ q = 763 ∨ q = 764) :
+theorem copyN_avoid_2400_2410 (q : Nat) (hq : q = 2400 ∨ q = 2410 ∨ q = 763 ∨ q = 764 ∨ q = 760 ∨ q = 768) :
     base q ∉ ECDSAAdd.wires HalfFieldOB5.copyN := by
   intro hm
   have h := copyRegister_wires_subset none HalfField.ports.r HalfField.ports.y (by
@@ -11699,7 +5598,7 @@ theorem copyN_avoid_2400_2410 (q : Nat) (hq : q = 2400 ∨ q = 2410 ∨ q = 763 
     List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at h
   omega
 
-theorem kernelPreSuf_avoid (q : Nat) (hq : q = 717 ∨ q = 718 ∨ q = 2400 ∨ q = 763 ∨ q = 764) :
+theorem kernelPreSuf_avoid (q : Nat) (hq : q = 717 ∨ q = 718 ∨ q = 2400 ∨ q = 763 ∨ q = 764 ∨ q = 760 ∨ q = 768) :
     base q ∉ ECDSAAdd.wires kernelPre ∧ base q ∉ ECDSAAdd.wires kernelSuf := by
   have hpre : base q ∉ (NativeFirstDirect.prefixSites base).toFinset := by
     intro hm
@@ -11728,17 +5627,189 @@ theorem kernelPreSuf_avoid (q : Nat) (hq : q = 717 ∨ q = 718 ∨ q = 2400 ∨ 
     · exact hint (StackOB5.reverse_support (stackReverseT_subset h))
     · exact hpre (hk h)
 
--- Indep for segmentS, segHS, kernelS
-theorem compiledSegmentS_indep {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledSegmentS (n := n) divide s).prog := by
-  rw [compiledSegmentS]; cases divide
+-- Unified static properties for `compiledSegmentOdd`
+private theorem copyN_counts_zero :
+    ECDSAAdd.toffoliCount HalfFieldOB5.copyN = 0 ∧ ECDSAAdd.measurementCount HalfFieldOB5.copyN = 0 := by
+  have len : (balancedSharedPorts base (base 2409)).r.length =
+      (balancedSharedPorts base (base 2409)).y.length := by
+    rw [balancedSharedPorts_r, balancedSharedPorts_y]; simp [wireBlock_length]
+  have k := copyRegister_counts none (balancedSharedPorts base (base 2409)).r
+    (balancedSharedPorts base (base 2409)).y len
+  simpa only [HalfFieldOB5.copyN, HalfField5.copyN, HalfField.copyN, HalfField.ports,
+    Option.isSome_none, Bool.false_eq_true, if_false] using k
+
+theorem compiledSegmentOdd_indep {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) (s : Nat) :
+    Indep (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog := by
+  rw [compiledSegmentOdd]; cases divide
   · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
       (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep false))
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
           (CatFn.compileProg_indep _ _ _))) s
   · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep true))
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
         (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))) s
+
+theorem compiledSegmentOdd_removed18 {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) (s : Nat) :
+    removed 26 (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog = 0 := by
+  rw [compiledSegmentOdd]; cases divide
+  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
+      (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _)
+        (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (CatFn.compileProg_removed18 _ _ _))
+          (CatFn.compileProg_removed18 _ _ _))) s
+  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
+      (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (CatFn.compileProg_removed18 _ _ _))
+        (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (CatFn.compileProg_removed18 _ _ _))) s
+
+theorem compiledSegmentOdd_shiftFin {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) :
+    ShiftFin (compiledSegmentOdd (n := n) withEnd nGroups divide)
+      (9464 + 11476 * nGroups + (if withEnd then 2034 else 0)) := by
+  have hce := OddSegment.centerOddPlaced_counts
+  have hca := OddSegment.canonOddPlaced_counts
+  have hrep := OddSegment.replayOdd_counts withEnd nGroups divide
+  have hcp := copyN_counts_zero
+  rw [compiledSegmentOdd]; cases divide
+  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
+      (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
+        (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (CatFn.compileProg_shiftFin _ _ _))
+          (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
+    cases withEnd <;> simp only [Bool.false_eq_true, if_false, if_true] at hrep ⊢ <;> omega
+  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
+      (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (CatFn.compileProg_shiftFin _ _ _))
+        (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
+    cases withEnd <;> simp only [Bool.false_eq_true, if_false, if_true] at hrep ⊢ <;> omega
+
+theorem compiledSegmentOdd_tCount {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) (s : Nat)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((compiledSegmentOdd (n := n) withEnd nGroups divide s).prog.instantiate read h).tCount ≤
+      4 * ((if divide then 5387 else 5131) + 6385 * nGroups + (if withEnd then 1017 else 0)) := by
+  have hce := OddSegment.centerOddPlaced_counts.1
+  have hca := OddSegment.canonOddPlaced_counts.1
+  have hrep := (OddSegment.replayOdd_counts withEnd nGroups divide).1
+  have hcp0 := copyN_counts_zero.1
+  rw [compiledSegmentOdd]; cases divide
+  · refine (CatFn.seq_tCount_le _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _)))
+      (CatFn.compileProg_tCount _ _ _)
+      (CatFn.seq_tCount_le _ _
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _))
+        (CatFn.noT_tCount _ hcp0)
+        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
+          (CatFn.swapSurround_tCount_le _ _ _ (CatFn.compileProg_indep _ _ _) (CatFn.compileProg_tCount _ _ _))
+          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
+    simp only [Bool.false_eq_true, if_false] at hrep ⊢; omega
+  · refine (CatFn.seq_tCount_le _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
+      (CatFn.compileProg_tCount _ _ _)
+      (CatFn.seq_tCount_le _ _
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
+        (CatFn.swapSurround_tCount_le _ _ _ (CatFn.compileProg_indep _ _ _) (CatFn.compileProg_tCount _ _ _))
+        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _) (CatFn.noT_tCount _ hcp0)
+          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
+    simp only [if_true] at hrep ⊢; omega
+
+theorem compiledSegmentOdd_slots {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101)
+    (divide : Bool) (s : Nat) :
+    (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog.gateSlots ≤ 483000000 := by
+  have hce_c := OddSegment.centerOddPlaced_counts.1
+  have hca_c := OddSegment.canonOddPlaced_counts.1
+  have hce_s := OddSegment.centerOddPlaced_slots
+  have hca_s := OddSegment.canonOddPlaced_slots
+  have hrep_c := (OddSegment.replayOdd_counts withEnd nGroups divide).1
+  have hrep_s := OddSegment.replayOdd_slots withEnd nGroups hn divide
+  have hes := OwnQ4Endpoint.endpoint_gateSlots_le
+  have h1 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) OddSegment.centerOddPlaced s').prog.gateSlots ≤ 100000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by omega)
+  have h2 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) OddSegment.canonOddPlaced s').prog.gateSlots ≤ 100000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by omega)
+  have hr (s' : Nat) : (CatFn.compileProg (n := n) (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups divide) s').prog.gateSlots ≤ 482000000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by split_ifs at hrep_c <;> omega)
+  have hcp (s' : Nat) : (CatFn.noT (n := n) HalfFieldOB5.copyN s').prog.gateSlots ≤ 1000 :=
+    (CatFn.noT_slots _ s').trans (by omega)
+  rw [compiledSegmentOdd]; cases divide
+  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _ hcp
+      (CatFn.seq_slots _ _ (CatFn.swapSurround_slots _ _ _ hr) h2)) s).trans (by omega)
+  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _
+      (CatFn.swapSurround_slots _ _ _ hr) (CatFn.seq_slots _ _ hcp h2)) s).trans (by omega)
+
+private theorem segNo2400_mem (i : Nat)
+    (hi : i = 2409 ∨ i = 2410 ∨ i = 1026 ∨ i = 1541) : base i ∈ segNo2400.toList := by
+  rw [Finset.mem_toList, segNo2400, Finset.mem_erase]
+  refine ⟨base_ne i 2400 (by omega), List.mem_toFinset.mpr (List.mem_map.mpr ⟨i, ?_, rfl⟩)⟩
+  simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
+  omega
+
+theorem compiledSegmentOdd_wires {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101)
+    (divide : Bool) (s : Nat) :
+    ChallengeMigration.straightWires (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog ⊆ segNo2400.toList := by
+  have hce : ECDSAAdd.wires OddSegment.centerOddPlaced ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.endpointOddPlaced_wires.1 q hq).1)
+  have hca : ECDSAAdd.wires OddSegment.canonOddPlaced ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.endpointOddPlaced_wires.2 q hq).1)
+  have hrep : ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.replayOdd_wires_ok withEnd nGroups hn divide q hq).1)
+  have hcp : ECDSAAdd.wires HalfFieldOB5.copyN ⊆ segNo2400.toList.toFinset := by
+    intro q hq; rw [List.mem_toFinset, Finset.mem_toList, segNo2400, Finset.mem_erase]
+    exact ⟨fun e => copyN_avoid_2400_2410 2400 (Or.inl rfl) (e ▸ hq), HalfFieldOB5Support.copy_support hq⟩
+  have m2409 := segNo2400_mem 2409 (Or.inl rfl)
+  have m2410 := segNo2400_mem 2410 (Or.inr (Or.inl rfl))
+  have m1026 := segNo2400_mem 1026 (Or.inr (Or.inr (Or.inl rfl)))
+  have m1541 := segNo2400_mem 1541 (Or.inr (Or.inr (Or.inr rfl)))
+  rw [compiledSegmentOdd]; cases divide
+  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
+      (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp)
+        (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (CatFn.compileProg_wires _ _ _ hrep m1541 m1026))
+          (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
+      (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (CatFn.compileProg_wires _ _ _ hrep m1541 m1026))
+        (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp) (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+
+theorem compiledSegmentOdd_wellFormed {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101)
+    (divide : Bool) (s : Nat) :
+    (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog.WellFormed := by
+  have hph := OwnQ4Endpoint.endpoint_physical MappedCompressed.LaneA.laneLogical_config.1
+  have hce_w := OddSegment.endpointOddPlaced_wires.1
+  have hca_w := OddSegment.endpointOddPlaced_wires.2
+  have hrep_w := OddSegment.replayOdd_wires_ok withEnd nGroups hn divide
+  have hce9 : base 2409 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.1 rfl
+  have hce10 : base 2410 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.2.1 rfl
+  have hca9 : base 2409 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.1 rfl
+  have hca10 : base 2410 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.2.1 rfl
+  have hrep1541 : base 1541 ∉ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) := fun hm => (hrep_w _ hm).2.2.1 rfl
+  have hrep1026 : base 1026 ∉ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) := fun hm => (hrep_w _ hm).2.2.2.1 rfl
+  have hrep_ph := OddSegment.replayOdd_physical withEnd nGroups hn divide
+  rw [compiledSegmentOdd]; cases divide
+  · exact CatFn.seq_wellFormed _ _
+      (CatFn.compileProg_wellFormed _ _ _ hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical)
+      (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
+        (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
+          (CatFn.compileProg_wellFormed _ _ _ hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) hrep_ph))
+          (CatFn.compileProg_wellFormed _ _ _ hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical))) s
+  · exact CatFn.seq_wellFormed _ _
+      (CatFn.compileProg_wellFormed _ _ _ hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical)
+      (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
+        (CatFn.compileProg_wellFormed _ _ _ hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) hrep_ph))
+        (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
+          (CatFn.compileProg_wellFormed _ _ _ hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical))) s
+
+-- Exact reference counts for `SW.segmentS`
+private theorem sw_segmentS_counts (divide : Bool) :
+    ECDSAAdd.toffoliCount (SW.segmentS divide) = (if divide then 652799 else 653052) ∧
+    ECDSAAdd.measurementCount (SW.segmentS divide) = (if divide then 522850 else 523106) := by
+  have cfg := MappedCompressed.LaneA.laneLogical_config
+  have ho10 : base 2410 ∉ skywalkSharedWires base := cfg.2.1 _ (by simp)
+  have hseg := SegmentOB5.program_counts divide cfg.1 ho10
+  have hsel := SW.selSegment_sel divide
+  have ht := hsel.tc; have hm := hsel.mc
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hseg ⊢ <;> omega
+
+-- `compiledSegmentS`, `compiledSegHS`, and `compiledKernelS` static theorems
+theorem compiledSegmentS_indep {n : Nat} (divide : Bool) (s : Nat) :
+    Indep (compiledSegmentS (n := n) divide s).prog := by
+  rw [compiledSegmentS]; exact compiledSegmentOdd_indep true 101 divide s
 
 theorem compiledSegHS_indep {n : Nat} (divide : Bool) (s : Nat) :
     Indep (compiledSegHS (n := n) divide s).prog := by
@@ -11747,18 +5818,9 @@ theorem compiledSegHS_indep {n : Nat} (divide : Bool) (s : Nat) :
     (CatFn.seq_indep _ _ (CatFn.map_indep _ _ (compiledSegmentS_indep divide)
       (fun _ _ _ _ _ e => HostOB5.hostSwap_injective e)) (CatFn.noT_indep _)) s
 
-
--- Removed18 for segmentS, segHS, kernelS
 theorem compiledSegmentS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegmentS (n := n) divide s).prog = 0 := by
-  rw [compiledSegmentS]; cases divide
-  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-      (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _)
-        (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (compiledReplayS_removed18 false))
-          (CatFn.compileProg_removed18 _ _ _))) s
-  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-      (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (compiledReplayS_removed18 true))
-        (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (CatFn.compileProg_removed18 _ _ _))) s
+  rw [compiledSegmentS]; exact compiledSegmentOdd_removed18 true 101 divide s
 
 theorem compiledSegHS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegHS (n := n) divide s).prog = 0 := by
@@ -11775,90 +5837,65 @@ theorem compiledKernelS_removed18 {n : Nat} (divide : Bool) (s : Nat) :
       (CatFn.swapSurround_removed18 _ _ _ (compiledSegHS_removed18 divide)))
     (CatFn.compileProg_removed18 _ _ _) s
 
--- ShiftFin for segmentS, segHS, kernelS
 theorem compiledSegmentS_shiftFin {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegmentS (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.segmentS divide) + ECDSAAdd.toffoliCount (SW.segmentS divide)) := by
-  have hc := endpointQ2_counts
-  rw [compiledSegmentS]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-      (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
-        (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (compiledReplayS_shiftFin false))
-          (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
-    simp only [SW.segmentS, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append,
-      ECDSAAdd.toffoliCount_append, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2]; omega
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-      (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (compiledReplayS_shiftFin true))
-        (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
-    simp only [SW.segmentS, if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append,
-      hc.1, hc.2.1, hc.2.2.1, hc.2.2.2]; omega
+      (ECDSAAdd.measurementCount (SW.segmentS divide) + ECDSAAdd.toffoliCount (SW.segmentS divide) -
+        (if divide then 5075 else 5584)) := by
+  have hc := sw_segmentS_counts divide
+  rw [compiledSegmentS]
+  refine (compiledSegmentOdd_shiftFin true 101 divide).mono ?_
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHS_shiftFin {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegHS (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.segHS divide) + ECDSAAdd.toffoliCount (SW.segHS divide)) := by
+      (ECDSAAdd.measurementCount (SW.segHS divide) + ECDSAAdd.toffoliCount (SW.segHS divide) -
+        (if divide then 5075 else 5584)) := by
+  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)
+  have hx : ECDSAAdd.measurementCount [.X (base 511)] = 0 ∧ ECDSAAdd.toffoliCount [.X (base 511)] = 0 := ⟨rfl, rfl⟩
+  have hs := sw_segmentS_counts divide
   rw [compiledSegHS]
   refine (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
     (CatFn.seq_shiftFin _ _ (CatFn.map_shiftFin _ _ (compiledSegmentS_shiftFin divide))
       (CatFn.noT_shiftFin _))).mono ?_
-  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)
-  have hx : ECDSAAdd.measurementCount [.X (base 511)] = 0 := rfl
-  simp only [SW.segHS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append, hc.1, hc.2, hx]; omega
+  simp only [SW.segHS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append, hc.1, hc.2, hx.1, hx.2]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledKernelS_shiftFin {n : Nat} (divide : Bool) :
     ShiftFin (compiledKernelS (n := n) divide)
-      (ECDSAAdd.measurementCount (SW.kernelS divide) + ECDSAAdd.toffoliCount (SW.kernelS divide)) := by
+      (ECDSAAdd.measurementCount (SW.kernelS divide) + ECDSAAdd.toffoliCount (SW.kernelS divide) -
+        (if divide then 5075 else 5584)) := by
   have hk : SW.kernelS divide = (kernelPre ++ SW.segHS divide) ++ kernelSuf := by
     simp only [SW.kernelS, kernelPre, kernelSuf, List.append_assoc]
+  have hs := sw_segmentS_counts divide
+  have hsh : ECDSAAdd.measurementCount (SW.segHS divide) + ECDSAAdd.toffoliCount (SW.segHS divide) =
+      ECDSAAdd.measurementCount (SW.segmentS divide) + ECDSAAdd.toffoliCount (SW.segmentS divide) := by
+    have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)
+    have hx : ECDSAAdd.measurementCount [.X (base 511)] = 0 ∧ ECDSAAdd.toffoliCount [.X (base 511)] = 0 := ⟨rfl, rfl⟩
+    simp only [SW.segHS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append, hc.1, hc.2, hx.1, hx.2]; omega
   rw [compiledKernelS, hk]
   refine (CatFn.seq_shiftFin _ _
     (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
       (CatFn.swapSurround_shiftFin _ _ _ (compiledSegHS_shiftFin divide)))
     (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
+  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
--- tCount for segmentS, segHS, kernelS
 theorem compiledSegmentS_tCount {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegmentS (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.segmentS divide) := by
-  have hcp0 : ECDSAAdd.toffoliCount HalfFieldOB5.copyN = 0 := by
-    have len : (balancedSharedPorts base (base 2409)).r.length =
-        (balancedSharedPorts base (base 2409)).y.length := by
-      rw [balancedSharedPorts_r, balancedSharedPorts_y]; simp [wireBlock_length]
-    have k := copyRegister_counts none (balancedSharedPorts base (base 2409)).r
-      (balancedSharedPorts base (base 2409)).y len
-    simpa only [HalfFieldOB5.copyN, HalfField5.copyN, HalfField.copyN, HalfField.ports,
-      Option.isSome_none, Bool.false_eq_true, if_false] using k.1
-  have hc := endpointQ2_counts
-  rw [compiledSegmentS]; cases divide
-  · refine (CatFn.seq_tCount_le _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep false))
-          (CatFn.compileProg_indep _ _ _)))
-      (CatFn.compileProg_tCount _ _ _)
-      (CatFn.seq_tCount_le _ _
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep false))
-          (CatFn.compileProg_indep _ _ _))
-        (CatFn.noT_tCount _ hcp0)
-        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-          (CatFn.swapSurround_tCount_le _ _ _ (compiledReplayS_indep false) (compiledReplayS_tCount false))
-          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
-    simp only [SW.segmentS, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append, hcp0, hc.1, hc.2.2.1]; omega
-  · refine (CatFn.seq_tCount_le _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep true))
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
-      (CatFn.compileProg_tCount _ _ _)
-      (CatFn.seq_tCount_le _ _
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
-        (CatFn.swapSurround_tCount_le _ _ _ (compiledReplayS_indep true) (compiledReplayS_tCount true))
-        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _) (CatFn.noT_tCount _ hcp0)
-          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
-    simp only [SW.segmentS, if_true, ECDSAAdd.toffoliCount_append, hcp0, hc.1, hc.2.2.1]; omega
+      4 * (ECDSAAdd.toffoliCount (SW.segmentS divide) - (if divide then 1510 else 2019)) := by
+  have hc := sw_segmentS_counts divide
+  rw [compiledSegmentS]
+  refine (compiledSegmentOdd_tCount true 101 divide s read h).trans ?_
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHS_tCount {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegHS (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.segHS divide) := by
+      4 * (ECDSAAdd.toffoliCount (SW.segHS divide) - (if divide then 1510 else 2019)) := by
+  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)).1
+  have hx : ECDSAAdd.toffoliCount [.X (base 511)] = 0 := rfl
+  have hs := sw_segmentS_counts divide
   rw [compiledSegHS]
   refine (CatFn.seq_tCount_le _ _
     (CatFn.seq_indep _ _ (CatFn.map_indep _ _ (compiledSegmentS_indep divide)
@@ -11867,42 +5904,32 @@ theorem compiledSegHS_tCount {n : Nat} (divide : Bool) (s : Nat)
     (CatFn.seq_tCount_le _ _ (CatFn.noT_indep _)
       (CatFn.map_tCount_le _ _ (compiledSegmentS_tCount divide))
       (CatFn.noT_tCount [.X (base 511)] rfl)) s read h).trans ?_
-  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)).1
-  have hx : ECDSAAdd.toffoliCount [.X (base 511)] = 0 := rfl
-  simp only [SW.segHS, ECDSAAdd.toffoliCount_append, hc, hx]; omega
+  simp only [SW.segHS, ECDSAAdd.toffoliCount_append, hc, hx]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledKernelS_tCount {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledKernelS (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (SW.kernelS divide) := by
+      4 * (ECDSAAdd.toffoliCount (SW.kernelS divide) - (if divide then 1510 else 2019)) := by
   have hk : SW.kernelS divide = (kernelPre ++ SW.segHS divide) ++ kernelSuf := by
     simp only [SW.kernelS, kernelPre, kernelSuf, List.append_assoc]
+  have hs := sw_segmentS_counts divide
+  have hsh : ECDSAAdd.toffoliCount (SW.segHS divide) = ECDSAAdd.toffoliCount (SW.segmentS divide) := by
+    have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)).1
+    have hx : ECDSAAdd.toffoliCount [.X (base 511)] = 0 := rfl
+    simp only [SW.segHS, ECDSAAdd.toffoliCount_append, hc, hx]; omega
   rw [compiledKernelS, hk]
   refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
     (CatFn.seq_tCount_le _ _ (CatFn.swapSurround_indep _ _ _ (compiledSegHS_indep divide))
       (CatFn.compileProg_tCount _ _ _)
       (CatFn.swapSurround_tCount_le _ _ _ (compiledSegHS_indep divide) (compiledSegHS_tCount divide)))
     (CatFn.compileProg_tCount _ _ _) s read h).trans ?_
-  simp only [ECDSAAdd.toffoliCount_append]; omega
+  simp only [ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
--- Slots for segmentS, segHS, kernelS
 theorem compiledSegmentS_slots {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentS (n := n) divide s).prog.gateSlots ≤ 483000000 := by
-  have hec := OwnQ4Endpoint.endpoint_counts
-  have hes := OwnQ4Endpoint.endpoint_gateSlots_le
-  have hqc := endpointQ2_counts
-  have hqs := endpointQ2_slots
-  have h1 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) endpointCenterQ2 s').prog.gateSlots ≤ 100000 :=
-    (CatFn.compileProg_slots _ _ _ s').trans (by rw [hqs.1, hqc.1]; omega)
-  have h2 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) endpointCanonQ2 s').prog.gateSlots ≤ 100000 :=
-    (CatFn.compileProg_slots _ _ _ s').trans (by rw [hqs.2, hqc.2.2.1]; omega)
-  have hcp (s' : Nat) : (CatFn.noT (n := n) HalfFieldOB5.copyN s').prog.gateSlots ≤ 1000 :=
-    (CatFn.noT_slots _ s').trans (by omega)
-  rw [compiledSegmentS]; cases divide
-  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _ hcp
-      (CatFn.seq_slots _ _ (CatFn.swapSurround_slots _ _ _ (compiledReplayS_slots false)) h2)) s).trans (by omega)
-  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _
-      (CatFn.swapSurround_slots _ _ _ (compiledReplayS_slots true)) (CatFn.seq_slots _ _ hcp h2)) s).trans (by omega)
+  rw [compiledSegmentS]; exact compiledSegmentOdd_slots true 101 (le_refl 101) divide s
 
 theorem compiledSegHS_slots {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHS (n := n) divide s).prog.gateSlots ≤ 483000010 := by
@@ -11930,32 +5957,9 @@ theorem compiledKernelS_slots {n : Nat} (divide : Bool) (s : Nat) :
     (CatFn.compileProg_slots _ _ _) s).trans ?_
   omega
 
--- Wires (`⊆ logicalNo2400`) & WellFormed for segmentS, segHS, kernelS
-private theorem segNo2400_mem (i : Nat)
-    (hi : i = 2409 ∨ i = 2410 ∨ i = 1026) : base i ∈ segNo2400.toList := by
-  rw [Finset.mem_toList, segNo2400, Finset.mem_erase]
-  refine ⟨base_ne i 2400 (by omega), List.mem_toFinset.mpr (List.mem_map.mpr ⟨i, ?_, rfl⟩)⟩
-  simp only [OB5Support.segIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
-  omega
-
 theorem compiledSegmentS_wires {n : Nat} (divide : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledSegmentS (n := n) divide s).prog ⊆ segNo2400.toList := by
-  have hce : ECDSAAdd.wires endpointCenterQ2 ⊆ segNo2400.toList.toFinset := endpointQ2_wires_segNo2400.1
-  have hca : ECDSAAdd.wires endpointCanonQ2 ⊆ segNo2400.toList.toFinset := endpointQ2_wires_segNo2400.2
-  have hcp : ECDSAAdd.wires HalfFieldOB5.copyN ⊆ segNo2400.toList.toFinset := by
-    intro q hq; rw [List.mem_toFinset, Finset.mem_toList, segNo2400, Finset.mem_erase]
-    exact ⟨fun e => copyN_avoid_2400_2410 2400 (Or.inl rfl) (e ▸ hq), HalfFieldOB5Support.copy_support hq⟩
-  have m2409 := segNo2400_mem 2409 (Or.inl rfl)
-  have m2410 := segNo2400_mem 2410 (Or.inr (Or.inl rfl))
-  have m1026 := segNo2400_mem 1026 (Or.inr (Or.inr rfl))
-  rw [compiledSegmentS]; cases divide
-  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
-      (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp)
-        (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (compiledReplayS_wires false))
-          (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
-  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
-      (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (compiledReplayS_wires true))
-        (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp) (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+  rw [compiledSegmentS]; exact compiledSegmentOdd_wires true 101 (le_refl 101) divide s
 
 private theorem logicalNo2400_mem (i : Nat)
     (hi : i = 511 ∨ i = 717 ∨ i = 718 ∨ i = 1542) : base i ∈ logicalNo2400.toList := by
@@ -12024,23 +6028,7 @@ theorem compiledKernelS_wires {n : Nat} (divide : Bool) (s : Nat) :
 
 theorem compiledSegmentS_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentS (n := n) divide s).prog.WellFormed := by
-  have hph := OwnQ4Endpoint.endpoint_physical MappedCompressed.LaneA.laneLogical_config.1
-  have hphQ := endpointQ2_physical MappedCompressed.LaneA.laneLogical_config.1
-  have ha9 := endpointQ2_avoid_2409_2410_2400 2409 (Or.inr (Or.inl rfl))
-  have ha10 := endpointQ2_avoid_2409_2410_2400 2410 (Or.inr (Or.inr rfl))
-  rw [compiledSegmentS]; cases divide
-  · exact CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1)
-      (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
-        (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
-          (compiledReplayS_wellFormed false))
-          (CatFn.compileProg_wellFormed _ _ _ ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2))) s
-  · exact CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1)
-      (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
-        (compiledReplayS_wellFormed true))
-        (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
-          (CatFn.compileProg_wellFormed _ _ _ ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2))) s
+  rw [compiledSegmentS]; exact compiledSegmentOdd_wellFormed true 101 (le_refl 101) divide s
 
 theorem compiledSegHS_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHS (n := n) divide s).prog.WellFormed := by
@@ -12065,8 +6053,8 @@ theorem compiledKernelS_wellFormed {n : Nat} (divide : Bool) (s : Nat) :
       (CatFn.swapSurround_wellFormed _ _ _ (base_ne 718 1542 (by omega)) (compiledSegHS_wellFormed divide)))
     (CatFn.compileProg_wellFormed _ _ _ ha7.2 ha8.2 (base_ne 717 718 (by omega)) hkph.2) s
 
--- `CatLitSim` for `compiledSegmentS`, `compiledSegHS`, and `compiledKernelS`
-private theorem placedCanonical_of_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
+-- `CatLitSim` for `compiledSegmentOdd`, `compiledSegmentS`, `compiledSegHS`, and `compiledKernelS`
+private theorem placedCanonical_of_basis (origin : BasisState) (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State)
     (h : FieldFrameOB5.EncodedCanonicalFrame origin X Y ⟨false, s.basis⟩) :
     FieldFrameOB5.EncodedCanonicalFrame origin X Y s := by
   obtain ⟨raw, _, hp, he⟩ := h
@@ -12076,7 +6064,7 @@ private theorem placedCanonical_of_basis (origin : BasisState) (X Y : Fp) (s : E
   · exact (History5.allEncode_zero_phase base hpool 102 (by decide) ⟨s.phase, raw.basis⟩).symm
   · exact (congrArg ECDSAAdd.State.basis he).trans (ecdsa_run_basis_indep_phase _ List.nil raw.phase s.phase raw.basis)
 
-private theorem placedCanonical_to_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
+private theorem placedCanonical_to_basis (origin : BasisState) (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State)
     (h : FieldFrameOB5.EncodedCanonicalFrame origin X Y s) :
     FieldFrameOB5.EncodedCanonicalFrame origin X Y ⟨false, s.basis⟩ := by
   obtain ⟨raw, _, hp, he⟩ := h
@@ -12086,220 +6074,270 @@ private theorem placedCanonical_to_basis (origin : BasisState) (X Y : Fp) (s : E
   · exact (History5.allEncode_zero_phase base hpool 102 (by decide) ⟨false, raw.basis⟩).symm
   · exact (congrArg ECDSAAdd.State.basis he).trans (ecdsa_run_basis_indep_phase _ List.nil raw.phase false raw.basis)
 
-private theorem placedField_of_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
-    (h : FieldFrameOB5.EncodedFieldFrame origin X Y ⟨false, s.basis⟩) :
-    FieldFrameOB5.EncodedFieldFrame origin X Y s :=
-  encFieldFrame_of_basis origin X Y (ECDSAAdd.pullState (OB5.sig 511) s) h
-
-private theorem placedField_to_basis (origin : BasisState) (X Y : Fp) (s : ECDSAAdd.State)
-    (h : FieldFrameOB5.EncodedFieldFrame origin X Y s) :
-    FieldFrameOB5.EncodedFieldFrame origin X Y ⟨false, s.basis⟩ :=
-  encFieldFrame_to_basis origin X Y (ECDSAAdd.pullState (OB5.sig 511) s) h
-
-private theorem placedField_at_2409_2410 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
-    (X Y : Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedFieldFrame origin X Y s) :
-    s.basis (base 2409) = false ∧ s.basis (base 2410) = false := by
-  obtain ⟨raw, _, hpair, heq⟩ := h
-  have hfn (k : Nat) (hk : k = 2409 ∨ k = 2410) : s.basis (base k) = origin (base k) := by
-    have hsig : OB5.sig 511 (base k) = base k := by rcases hk with rfl | rfl <;> decide +kernel
-    have hnot : base k ∉ ECDSAAdd.wires (History5.allEncode base 102) := by
-      intro hm; have hs := History5.allEncode_history_support base 102 (by omega) hm
-      simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1,
-        MappedCompressed.base_injective.eq_iff] at hs; omega
-    have hpull : (ECDSAAdd.pullState (OB5.sig 511) s).basis (base k) = origin (base k) := by
-      rw [heq]
-      exact (ECDSAAdd.run_preserves_outside _ List.nil raw _ hnot).trans
-        (hpair.2.2 _ (cell_base_not_r k (by omega)) (cell_base_not_y k (by omega)))
-    simpa only [ECDSAAdd.pullState, hsig] using hpull
-  exact ⟨(hfn 2409 (Or.inl rfl)).trans ctx.hg0, (hfn 2410 (Or.inr rfl)).trans ctx.hs0⟩
-
-private theorem placedCanonical_at_2409_2410 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
+private theorem placedCanonical_at_2400_2409_2410 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
     (ha : ECDSAAdd.regValue (skywalkSharedField base).a origin = 0)
-    (X : Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedCanonicalFrame origin X 0 s) :
+    (X : ECDSAAdd.Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedCanonicalFrame origin X 0 s) :
+    s.basis (base 2400) = origin (base 2400) ∧
     s.basis (base 2409) = false ∧ s.basis (base 2410) = false := by
   have inF := HalfField5.encodedCanonical_caller_frame5 ctx.hn origin ha X _ h
-  have zAway (i : Nat) (hi : i = 2409 ∨ i = 2410) : base i ∉ (skywalkSharedField base).z := by
+  have zAway (i : Nat) (hi : i = 2400 ∨ i = 2409 ∨ i = 2410) : base i ∉ (skywalkSharedField base).z := by
     intro hm
     rw [show (skywalkSharedField base).z = wireBlock base 2056 257 from skywalkShared_field_z base] at hm
     obtain ⟨j, hj, he⟩ := List.mem_map.mp hm
     have := MappedCompressed.base_injective he; simp only [List.mem_range'_1] at hj; omega
+  have hsig0 : OB5.sig 511 (base 2400) = base 2400 := SW.selSig_2400
   have hsig9 : OB5.sig 511 (base 2409) = base 2409 := by decide +kernel
   have hsig10 : OB5.sig 511 (base 2410) = base 2410 := by decide +kernel
-  have h9 := inF.2 (base 2409) (zAway 2409 (Or.inl rfl)) (ctx.hp _ (by simp))
-  have h10 := inF.2 (base 2410) (zAway 2410 (Or.inr rfl)) (ctx.hp _ (by simp))
+  have h0 := inF.2 (base 2400) (zAway 2400 (Or.inl rfl)) (ctx.hp _ (by simp))
+  have h9 := inF.2 (base 2409) (zAway 2409 (Or.inr (Or.inl rfl))) (ctx.hp _ (by simp))
+  have h10 := inF.2 (base 2410) (zAway 2410 (Or.inr (Or.inr rfl))) (ctx.hp _ (by simp))
+  change s.basis (OB5.sig 511 (base 2400)) = _ at h0
   change s.basis (OB5.sig 511 (base 2409)) = _ at h9
   change s.basis (OB5.sig 511 (base 2410)) = _ at h10
-  rw [hsig9] at h9; rw [hsig10] at h10
-  exact ⟨h9.trans ctx.hg0, h10.trans ctx.hs0⟩
+  rw [hsig0] at h0; rw [hsig9] at h9; rw [hsig10] at h10
+  exact ⟨h0, h9.trans ctx.hg0, h10.trans ctx.hs0⟩
+
+private theorem placedCanonical_at_2409_2410 (origin : BasisState) (ctx : OneBankReplay5.Context origin)
+    (ha : ECDSAAdd.regValue (skywalkSharedField base).a origin = 0)
+    (X : ECDSAAdd.Fp) (s : ECDSAAdd.State) (h : FieldFrameOB5.EncodedCanonicalFrame origin X 0 s) :
+    s.basis (base 2409) = false ∧ s.basis (base 2410) = false :=
+  let h3 := placedCanonical_at_2400_2409_2410 origin ctx ha X s h
+  ⟨h3.2.1, h3.2.2⟩
+
+private def OddSegPay (withEnd : Bool) (nGroups : Nat) (divide : Bool)
+    (origin : BasisState) (Y Z : ECDSAAdd.Fp) : Prop :=
+  if divide then
+    (if withEnd then
+        Replay5.endPayload true origin (Replay5.groupsPayload true origin 1 nGroups (Replay5.firstPayload true origin (Y / 2, 0)))
+     else
+        Replay5.groupsPayload true origin 1 nGroups (Replay5.firstPayload true origin (Y / 2, 0))) = (Z / 2, Z / 2)
+  else
+    Replay5.firstPayload false origin
+      (Replay5.groupsPayload false origin 1 nGroups
+        (if withEnd then Replay5.endPayload false origin (Y / 2, Y / 2) else (Y / 2, Y / 2))) = (Z / 2, 0)
+
+private def OddSegValid (withEnd : Bool) (nGroups : Nat) (divide : Bool) (bs : BasisState) : Prop :=
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y Z : ECDSAAdd.Fp),
+    0 < x ∧ x < p ∧
+    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
+    origin (base 2400) = true ∧
+    skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
+    OddSegPay withEnd nGroups divide origin Y Z ∧
+    FieldFrameOB5.EncodedCanonicalFrame origin Y 0 ⟨false, bs⟩
+
+private def OddWordValid (withEnd : Bool) (nGroups : Nat) (divide : Bool) (eqPair : Bool) (bs : BasisState) : Prop :=
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y Z : ECDSAAdd.Fp),
+    0 < x ∧ x < p ∧
+    origin (base 2400) = true ∧
+    skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
+    OddSegPay withEnd nGroups divide origin Y Z ∧
+    if eqPair then
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2))
+        (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) origin ⟨false, bs⟩
+    else
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) 0 origin ⟨false, bs⟩
+
+private def OddCanonValid (eqPair : Bool) (bs : BasisState) : Prop :=
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (Z : ECDSAAdd.Fp),
+    if eqPair then
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2))
+        (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2)) origin ⟨false, bs⟩
+    else
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2)) 0 origin ⟨false, bs⟩
+
+private theorem compiledSegmentOdd_catLitSim {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101)
+    (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatLitSim (base 2410) ((compiledSegmentOdd (n := n) withEnd nGroups divide s).prog.instantiate read h)
+      (OddSegment.segmentOddCore withEnd nGroups divide) (OddSegValid withEnd nGroups divide) := by
+  have hce_w := OddSegment.endpointOddPlaced_wires.1
+  have hca_w := OddSegment.endpointOddPlaced_wires.2
+  have hrep_w := OddSegment.replayOdd_wires_ok withEnd nGroups hn divide
+  have hce9 : base 2409 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.1 rfl
+  have hce10 : base 2410 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.2.1 rfl
+  have hca9 : base 2409 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.1 rfl
+  have hca10 : base 2410 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.2.1 rfl
+  have hrep1541 : base 1541 ∉ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) := fun hm => (hrep_w _ hm).2.2.1 rfl
+  have hrep1026 : base 1026 ∉ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) := fun hm => (hrep_w _ hm).2.2.2.1 rfl
+  have hcp10 := copyN_avoid_2400_2410 2410 (Or.inr (Or.inl rfl))
+  have hce_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced s').prog.instantiate r' h')
+        OddSegment.centerOddPlaced (OddSegValid withEnd nGroups divide) := fun s' r' h' =>
+    catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) OddSegment.centerOddPlaced
+      hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical s' r' h')
+      (fun bs ⟨origin, ctx, _, Y, _, _, _, ha, _, _, _, hfr⟩ =>
+        placedCanonical_at_2409_2410 origin ctx ha Y ⟨false, bs⟩ hfr)
+  have hca_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced s').prog.instantiate r' h')
+        OddSegment.canonOddPlaced (OddCanonValid false) := fun s' r' h' =>
+    catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) OddSegment.canonOddPlaced
+      hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical s' r' h')
+      (fun bs ⟨origin, ctx, Z, hfr⟩ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+        exact ⟨hc.1, hc.2.1⟩)
+  have hrep_raw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups divide) s').prog.instantiate r' h')
+        (OddSegment.replayOdd withEnd nGroups divide) (fun bs => bs (base 1541) = false ∧ bs (base 1026) = false) := fun s' r' h' =>
+    CatFn.compileProg_catLitSim (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups divide)
+      hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) (OddSegment.replayOdd_physical withEnd nGroups hn divide) s' r' h'
+  rw [compiledSegmentOdd, OddSegment.segmentOddCore]
+  cases divide
+  · simp only [Bool.false_eq_true, if_false]
+    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups false)) s').prog.instantiate r' h')
+          (OddSegment.replayOdd withEnd nGroups false) (OddWordValid withEnd nGroups false true) :=
+      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) _ (CatFn.compileProg_indep _ _ _)
+        (OddSegment.replayOdd withEnd nGroups false) (OddWordValid withEnd nGroups false true)
+        (fun s' r' h' => catLitSim_weaken (hrep_raw s' r' h') (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [if_true] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.2.2, hc.2.2.1⟩))
+        (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [if_true] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+        (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+          simp only [if_true] at hfr
+          have hout := OddSegment.replayOdd_frame withEnd nGroups hn false origin ctx x hx0 hx h24o trace Y Z hpay
+            st m (encodedWordFrame_of_basis _ _ origin st hfr)
+          simp only [Bool.false_eq_true, if_false] at hout
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx _ hout.2
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+    have hrep_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
+      (OddSegment.replayOdd withEnd nGroups false) OddSegment.canonOddPlaced
+      (OddWordValid withEnd nGroups false true) (OddCanonValid false) hsw hca_sim
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [if_true] at hfr
+        have hout := OddSegment.replayOdd_frame withEnd nGroups hn false origin ctx x hx0 hx h24o trace Y Z hpay
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        simp only [Bool.false_eq_true, if_false] at hout
+        exact ⟨origin, ctx, Z, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    have hcp_tail := CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _)) (CatFn.compileProg_indep _ _ _))
+      HalfFieldOB5.copyN (OddSegment.replayOdd withEnd nGroups false ++ OddSegment.canonOddPlaced)
+      (OddWordValid withEnd nGroups false false) (OddWordValid withEnd nGroups false true)
+      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
+      hrep_ca
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hout := OddSegment.copyN_word_frame origin ctx (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) 0 st m
+          (encodedWordFrame_of_basis _ _ origin st hfr)
+        rw [Nat.zero_xor] at hout
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [if_true]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    exact CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _)))
+      OddSegment.centerOddPlaced _ (OddSegValid withEnd nGroups false) (OddWordValid withEnd nGroups false false)
+      hce_sim hcp_tail
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, _, h24o, trace, hpay, hfr⟩ _ => by
+        have hout := OddSegment.centerOddPlaced_frame origin ctx Y st m (placedCanonical_of_basis origin Y 0 st hfr)
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩) s read h
+  · simp only [if_true]
+    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups true)) s').prog.instantiate r' h')
+          (OddSegment.replayOdd withEnd nGroups true) (OddWordValid withEnd nGroups true false) :=
+      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) _ (CatFn.compileProg_indep _ _ _)
+        (OddSegment.replayOdd withEnd nGroups true) (OddWordValid withEnd nGroups true false)
+        (fun s' r' h' => catLitSim_weaken (hrep_raw s' r' h') (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.2.2, hc.2.2.1⟩))
+        (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+        (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hout := OddSegment.replayOdd_frame withEnd nGroups hn true origin ctx x hx0 hx h24o trace Y Z hpay
+            st m (encodedWordFrame_of_basis _ _ origin st hfr)
+          simp only [if_true] at hout
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx _ hout.2
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+    have hcp_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
+      HalfFieldOB5.copyN OddSegment.canonOddPlaced (OddCanonValid true) (OddCanonValid false)
+      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
+      hca_sim
+      (fun st m ⟨origin, ctx, Z, hfr⟩ _ => by
+        simp only [if_true] at hfr
+        have hout := OddSegment.copyN_word_frame origin ctx (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2))
+          (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2))
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        rw [Nat.xor_self] at hout
+        exact ⟨origin, ctx, Z, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    have hrep_tail := CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
+      (OddSegment.replayOdd withEnd nGroups true) (HalfFieldOB5.copyN ++ OddSegment.canonOddPlaced)
+      (OddWordValid withEnd nGroups true false) (OddCanonValid true) hsw hcp_ca
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hout := OddSegment.replayOdd_frame withEnd nGroups hn true origin ctx x hx0 hx h24o trace Y Z hpay
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        simp only [if_true] at hout
+        exact ⟨origin, ctx, Z, by simp only [if_true]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    exact CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
+      OddSegment.centerOddPlaced _ (OddSegValid withEnd nGroups true) (OddWordValid withEnd nGroups true false)
+      hce_sim hrep_tail
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, _, h24o, trace, hpay, hfr⟩ _ => by
+        have hout := OddSegment.centerOddPlaced_frame origin ctx Y st m (placedCanonical_of_basis origin Y 0 st hfr)
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩) s read h
 
 private def AnySegInput (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : Fp),
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : ECDSAAdd.Fp),
     0 < x ∧ x < p ∧
     ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
     skywalkTapeControls origin (skywalkSharedTape base) =
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
     bs (base 2400) = true ∧ FieldFrameOB5.EncodedCanonicalFrame origin Y 0 ⟨false, bs⟩
 
-private def AnySegMid0 (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : Fp),
-    0 < x ∧ x < p ∧
-    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
-    skywalkTapeControls origin (skywalkSharedTape base) =
-      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Y 0 ⟨false, bs⟩
+private theorem full_oddSegPay (divide : Bool) (origin : BasisState) (x : Nat) (Y : ECDSAAdd.Fp)
+    (hx0 : 0 < x) (hx : x < p) (h24o : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int))) :
+    OddSegPay true 101 divide origin Y (MappedCompressed.fieldResult divide origin x Y) := by
+  have h2ne : (2 : ECDSAAdd.Fp) ≠ 0 := by decide
+  have h24m : origin (MappedCompressed.base 2400) = true := h24o
+  cases divide
+  · have h := Replay5.inverse_payload origin x (Y / 2) hx0 hx trace
+    have hZ : MappedCompressed.fieldResult false origin x Y / 2 = Y / 2 * (x : ECDSAAdd.Fp) := by
+      simp only [MappedCompressed.fieldResult, Bool.false_eq_true, if_false, h24o, if_true]; ring
+    simpa only [OddSegPay, Bool.false_eq_true, if_false, if_true, h24m, hZ] using h
+  · have h := Replay5.forward_payload origin x (Y / 2) hx0 hx trace
+    have hZ : MappedCompressed.fieldResult true origin x Y / 2 = Y / 2 / (x : ECDSAAdd.Fp) := by
+      simp only [MappedCompressed.fieldResult, if_true, h24o]; field_simp [h2ne]
+    simpa only [OddSegPay, if_true, h24m, hZ] using h
 
-private def AnySegMidEq (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : Fp),
-    0 < x ∧ x < p ∧
-    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
-    skywalkTapeControls origin (skywalkSharedTape base) =
-      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Y Y ⟨false, bs⟩
-
-private def AnyPlacedFieldEq (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (Z : Fp),
-    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Z Z ⟨false, bs⟩
-
-private def AnyPlacedFieldCanon (bs : BasisState) : Prop :=
-  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (X : Fp),
-    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
-    bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin X 0 ⟨false, bs⟩
-
-set_option maxHeartbeats 1200000 in
 theorem compiledSegmentS_catLitSim {n : Nat} (divide : Bool)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     CatLitSim (base 2410) ((compiledSegmentS (n := n) divide s).prog.instantiate read h)
       (SW.segmentS divide) AnySegInput := by
-  have cfg := MappedCompressed.LaneA.laneLogical_config
-  have hphQ := endpointQ2_physical cfg.1
-  have ha9 := endpointQ2_avoid_2409_2410_2400 2409 (Or.inr (Or.inl rfl))
-  have ha10 := endpointQ2_avoid_2409_2410_2400 2410 (Or.inr (Or.inr rfl))
-  have ha0 := ownQ4_avoid_2409_2410_2400 2400 (Or.inl rfl)
-  have hcp0 := copyN_avoid_2400_2410 2400 (Or.inl rfl)
-  have hcp10 := copyN_avoid_2400_2410 2410 (Or.inr (Or.inl rfl))
-  have hce_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2 s').prog.instantiate r' h')
-        OwnQ4Endpoint.centerT AnySegInput := fun s' r' h' =>
-    catLitSim_equiv_prog
-      (catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) endpointCenterQ2
-        ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1 s' r' h')
-        (fun bs ⟨origin, ctx, _, Y, _, _, ha, _, _, hfr⟩ => placedCanonical_at_2409_2410 origin ctx ha Y ⟨false, bs⟩ hfr))
-      id (fun m hml => by simpa only [id_eq, endpointQ2_counts.2.1] using hml)
-      (fun m st _ ⟨origin, ctx, _, Y, _, _, ha, _, _, hfr⟩ =>
-        endpointCenterQ2_run_eq origin ctx ha Y st m (placedCanonical_of_basis origin Y 0 st hfr))
-  have hca_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2 s').prog.instantiate r' h')
-        OwnQ4Endpoint.canonT AnyPlacedFieldCanon := fun s' r' h' =>
-    catLitSim_equiv_prog
-      (catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) endpointCanonQ2
-        ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2 s' r' h')
-        (fun bs ⟨origin, ctx, X, _, _, hfr⟩ => placedField_at_2409_2410 origin ctx X 0 ⟨false, bs⟩ hfr))
-      id (fun m hml => by simpa only [id_eq, endpointQ2_counts.2.2.2] using hml)
-      (fun m st _ ⟨origin, ctx, X, ha, _, hfr⟩ =>
-        endpointCanonQ2_run_eq origin ctx ha X st m (placedField_of_basis origin X 0 st hfr))
-  have hfield_clean (origin : BasisState) (ctx : OneBankReplay5.Context origin) (A B : Fp)
-      (bs : BasisState) (hf : FieldFrameOB5.EncodedFieldFrame origin A B ⟨false, bs⟩) :
-      bs (base 2410) = false ∧ bs (base 1026) = false :=
-    ⟨(placedField_at_2409_2410 origin ctx A B ⟨false, bs⟩ hf).2,
-     (OwnQ4Endpoint.field_at origin A B ⟨false, bs⟩ 1026 (Or.inr rfl) hf).trans ctx.env.2.2⟩
-  rw [compiledSegmentS, SW.segmentS]
-  cases divide
-  · simp only [Bool.false_eq_true, if_false]
-    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026) (compiledReplayS false) s').prog.instantiate r' h')
-          (SW.replayS false) AnySegMidEq :=
-      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) (compiledReplayS false)
-        (compiledReplayS_indep false) (SW.replayS false) AnySegMidEq
-        (fun s' r' h' => catLitSim_weaken
-          (by simpa only [Bool.false_eq_true, if_false] using compiledReplayS_catLitSim false s' r' h')
-          (fun bs (hv : AnySegMidEq bs) => by
-            obtain ⟨origin, ctx, _, Y, _, _, _, _, h24, hfr⟩ := hv
-            exact ⟨origin, ctx, Y, Y, h24, hfr⟩))
-        (fun bs ⟨origin, ctx, _, Y, _, _, _, _, _, hfr⟩ => hfield_clean origin ctx Y Y bs hfr)
-        (fun st m ⟨origin, ctx, x, Y, hx0, hx, _, trace, h24, hfr0⟩ _ => by
-          obtain ⟨heq, _⟩ := (SW.selReplay_sel false).eq m st h24
-          rw [heq]
-          have hfr := OneBankReplay5.inverse_frame origin ctx x hx0 hx trace Y st m
-            (placedField_of_basis origin Y Y st hfr0)
-          exact hfield_clean origin ctx _ _ _ (placedField_to_basis origin _ _ _ hfr.2))
-    have hrep_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
-      (SW.replayS false) OwnQ4Endpoint.canonT AnySegMidEq AnyPlacedFieldCanon hsw hca_sim
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr0⟩ _ => by
-        obtain ⟨heq, hb⟩ := (SW.selReplay_sel false).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.inverse_frame origin ctx x hx0 hx trace Y st m
-          (placedField_of_basis origin Y Y st hfr0)
-        exact ⟨origin, ctx, _, ha, hb, placedField_to_basis origin _ 0 _ hfr.2⟩)
-    have hcp_tail := CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep false)) (CatFn.compileProg_indep _ _ _))
-      HalfFieldOB5.copyN (SW.replayS false ++ OwnQ4Endpoint.canonT) AnySegMid0 AnySegMidEq
-      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h')
-        (fun _ _ => trivial))
-      hrep_ca
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run HalfFieldOB5.copyN m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ hcp0).trans h24
-        have hfr := HalfFieldOB5.copy_fill ctx.hn origin Y st m (placedField_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24', placedField_to_basis origin Y Y _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep false))
-          (CatFn.compileProg_indep _ _ _)))
-      OwnQ4Endpoint.centerT _ AnySegInput AnySegMid0 hce_sim hcp_tail
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run OwnQ4Endpoint.centerT m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ ha0.1).trans h24
-        have hfr := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-          ctx.parity ha Y st m (placedCanonical_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y / 2, hx0, hx, ha, trace, h24', placedField_to_basis origin (Y / 2) 0 _ hfr.2⟩) s read h
-  · simp only [if_true]
-    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026) (compiledReplayS true) s').prog.instantiate r' h')
-          (SW.replayS true) AnySegMid0 :=
-      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) (compiledReplayS true)
-        (compiledReplayS_indep true) (SW.replayS true) AnySegMid0
-        (fun s' r' h' => catLitSim_weaken
-          (by simpa only [if_true] using compiledReplayS_catLitSim true s' r' h')
-          (fun bs (hv : AnySegMid0 bs) => by
-            obtain ⟨origin, ctx, x, Y, hx0, hx, _, trace, h24, hfr⟩ := hv
-            exact ⟨origin, ctx, x, Y, hx0, hx, trace, h24, hfr⟩))
-        (fun bs ⟨origin, ctx, _, Y, _, _, _, _, _, hfr⟩ => hfield_clean origin ctx Y 0 bs hfr)
-        (fun st m ⟨origin, ctx, x, Y, hx0, hx, _, trace, h24, hfr0⟩ _ => by
-          obtain ⟨heq, _⟩ := (SW.selReplay_sel true).eq m st h24
-          rw [heq]
-          have hfr := OneBankReplay5.forward_frame origin ctx x hx0 hx trace Y st m
-            (placedField_of_basis origin Y 0 st hfr0)
-          exact hfield_clean origin ctx _ _ _ (placedField_to_basis origin _ _ _ hfr.2))
-    have hcp_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
-      HalfFieldOB5.copyN OwnQ4Endpoint.canonT AnyPlacedFieldEq AnyPlacedFieldCanon
-      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h')
-        (fun _ _ => trivial))
-      hca_sim
-      (fun st m ⟨origin, ctx, Z, ha, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run HalfFieldOB5.copyN m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ hcp0).trans h24
-        have hfr := HalfFieldOB5.copy_clear ctx.hn origin Z st m (placedField_of_basis origin Z Z st hfr0)
-        exact ⟨origin, ctx, Z, ha, h24', placedField_to_basis origin Z 0 _ hfr.2⟩)
-    have hrep_tail := CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
-      (SW.replayS true) (HalfFieldOB5.copyN ++ OwnQ4Endpoint.canonT) AnySegMid0 AnyPlacedFieldEq hsw hcp_ca
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr0⟩ _ => by
-        obtain ⟨heq, hb⟩ := (SW.selReplay_sel true).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.forward_frame origin ctx x hx0 hx trace Y st m
-          (placedField_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, _, ha, hb, placedField_to_basis origin _ _ _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplayS_indep true))
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
-      OwnQ4Endpoint.centerT _ AnySegInput AnySegMid0 hce_sim hrep_tail
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run OwnQ4Endpoint.centerT m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ ha0.1).trans h24
-        have hfr := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-          ctx.parity ha Y st m (placedCanonical_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y / 2, hx0, hx, ha, trace, h24', placedField_to_basis origin (Y / 2) 0 _ hfr.2⟩) s read h
+  rw [compiledSegmentS]
+  have hsim := catLitSim_weaken (compiledSegmentOdd_catLitSim true 101 (le_refl 101) divide s read h)
+    (fun bs (hbs : AnySegInput bs) => by
+      obtain ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr⟩ := hbs
+      have h24o : origin (base 2400) = true :=
+        (placedCanonical_at_2400_2409_2410 origin ctx ha Y ⟨false, bs⟩ hfr).1.symm.trans h24
+      exact ⟨origin, ctx, x, Y, MappedCompressed.fieldResult divide origin x Y, hx0, hx, ha, h24o, trace,
+        full_oddSegPay divide origin x Y hx0 hx h24o trace, hfr⟩)
+  refine catLitSim_equiv_prog hsim (fun _ => List.replicate (ECDSAAdd.measurementCount (SW.segmentS divide)) false)
+    (fun _ _ => List.length_replicate) (fun m st _ ⟨origin, ctx, x, Y, hx0, hx, ha, trace, h24, hfr⟩ => ?_)
+  have h24o : origin (base 2400) = true :=
+    (placedCanonical_at_2400_2409_2410 origin ctx ha Y ⟨false, st.basis⟩ hfr).1.symm.trans h24
+  have hst := placedCanonical_of_basis origin Y 0 st hfr
+  have h1 := OddSegment.segmentOddCore_spec true 101 (le_refl 101) divide origin ctx x hx0 hx h24o trace Y
+    (MappedCompressed.fieldResult divide origin x Y) (full_oddSegPay divide origin x Y hx0 hx h24o trace) st m hst
+  have hsel := (SW.selSegment_sel divide).eq (List.replicate (ECDSAAdd.measurementCount (SW.segmentS divide)) false) st h24
+  have h2 := SegmentOB5.program_spec divide ctx.hn ctx.ho ctx.hp ctx.hf origin ctx.hg0 ctx.hs0 ctx.env ctx.legal
+    ctx.parity ha x hx0 hx trace Y st (List.replicate (ECDSAAdd.measurementCount (SW.segmentS divide)) false) hst
+  rw [hsel.1]
+  exact OddSegment.encodedCanonical_state_eq origin (MappedCompressed.fieldResult divide origin x Y) _ _ h1.2 h2.2
+    (h1.1.trans h2.1.symm)
 
 private def hostSwapPerm : Wire ≃ Wire :=
   ⟨HostOB5.hostSwap, HostOB5.hostSwap, HostOB5.hostSwap_invol, HostOB5.hostSwap_invol⟩
@@ -14502,7 +8540,7 @@ theorem kernelPreSufEnv_sites (E : EnvSchedule) :
     · exact htoLog q (hst.2.1 q h)
     · exact OB5Support.prefixSites_sub_logical (NativeFirstKnown.inverse_support base h)
 
-theorem kernelPreSufEnv_avoid (E : EnvSchedule) (i : Nat) (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764) :
+theorem kernelPreSufEnv_avoid (E : EnvSchedule) (i : Nat) (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768) :
     base i ∉ ECDSAAdd.wires (kernelPreEnv E) ∧ base i ∉ ECDSAAdd.wires (kernelSufEnv E) := by
   have hst := envStack_wires_pool E
   have hno_st (h : ∃ k, base i = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) : False := by
@@ -16112,60 +10150,60 @@ def envTickRTofFn (pw : Nat → Nat) (i : Nat) : Nat :=
 def envTickRMeasFn (pw : Nat → Nat) (i : Nat) : Nat := pw i - 1
 
 theorem arithSEnv_env460_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env460 L false) = 868794 ∧
-    ECDSAAdd.measurementCount (arithSEnv env460 L false) = 611622 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env460 L true) = 868793 ∧
-    ECDSAAdd.measurementCount (arithSEnv env460 L true) = 611878 := by
+    ECDSAAdd.toffoliCount (arithSEnv env460 L false) = 869362 ∧
+    ECDSAAdd.measurementCount (arithSEnv env460 L false) = 611906 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env460 L true) = 869361 ∧
+    ECDSAAdd.measurementCount (arithSEnv env460 L true) = 612162 := by
   have hf := arithSEnv_counts_formula env460 L
-  have h1 : envSumRange (envTickFTofFn env460PostW) 1 459 = 139180 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env460PostW) 1 459 = 69846 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env460PostW) 1 459 = 138977 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env460PostW) 1 459 = 69590 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env460PostW) 1 459 = 139464 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env460PostW) 1 459 = 69988 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env460PostW) 1 459 = 139261 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env460PostW) 1 459 = 69732 := by decide +kernel
   have h5 : envPackCount 1 459 = 91 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env460) 1 (env460.S - 1) = 139180 := h1
-  have e2 : envSumRange (envTickFMeas env460) 1 (env460.S - 1) = 69846 := h2
-  have e3 : envSumRange (envTickRTof env460) 1 (env460.S - 1) = 138977 := h3
-  have e4 : envSumRange (envTickRMeas env460) 1 (env460.S - 1) = 69590 := h4
+  have e1 : envSumRange (envTickFTof env460) 1 (env460.S - 1) = 139464 := h1
+  have e2 : envSumRange (envTickFMeas env460) 1 (env460.S - 1) = 69988 := h2
+  have e3 : envSumRange (envTickRTof env460) 1 (env460.S - 1) = 139261 := h3
+  have e4 : envSumRange (envTickRMeas env460) 1 (env460.S - 1) = 69732 := h4
   have e5 : envPackCount 1 (env460.S - 1) = 91 := h5
   have h6 : env460.nGroups = 91 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env465_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env465 L false) = 858803 ∧
-    ECDSAAdd.measurementCount (arithSEnv env465 L false) = 604707 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env465 L true) = 858802 ∧
-    ECDSAAdd.measurementCount (arithSEnv env465 L true) = 604963 := by
+    ECDSAAdd.toffoliCount (arithSEnv env465 L false) = 858879 ∧
+    ECDSAAdd.measurementCount (arithSEnv env465 L false) = 604745 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env465 L true) = 858878 ∧
+    ECDSAAdd.measurementCount (arithSEnv env465 L true) = 605001 := by
   have hf := arithSEnv_counts_formula env465 L
-  have h1 : envSumRange (envTickFTofFn env465PostW) 1 454 = 137392 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env465PostW) 1 454 = 68952 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env465PostW) 1 454 = 137194 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env465PostW) 1 454 = 68696 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env465PostW) 1 454 = 137430 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env465PostW) 1 454 = 68971 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env465PostW) 1 454 = 137232 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env465PostW) 1 454 = 68715 := by decide +kernel
   have h5 : envPackCount 1 454 = 90 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env465) 1 (env465.S - 1) = 137392 := h1
-  have e2 : envSumRange (envTickFMeas env465) 1 (env465.S - 1) = 68952 := h2
-  have e3 : envSumRange (envTickRTof env465) 1 (env465.S - 1) = 137194 := h3
-  have e4 : envSumRange (envTickRMeas env465) 1 (env465.S - 1) = 68696 := h4
+  have e1 : envSumRange (envTickFTof env465) 1 (env465.S - 1) = 137430 := h1
+  have e2 : envSumRange (envTickFMeas env465) 1 (env465.S - 1) = 68971 := h2
+  have e3 : envSumRange (envTickRTof env465) 1 (env465.S - 1) = 137232 := h3
+  have e4 : envSumRange (envTickRMeas env465) 1 (env465.S - 1) = 68715 := h4
   have e5 : envPackCount 1 (env465.S - 1) = 90 := h5
   have h6 : env465.nGroups = 90 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env485_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 918682 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 644244 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 918681 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 644500 := by
+    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 918738 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 644272 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 918737 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 644528 := by
   have hf := arithSEnv_counts_formula env485 L
-  have h1 : envSumRange (envTickFTofFn env485PostW) 1 479 = 151294 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 479 = 75903 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env485PostW) 1 479 = 151071 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 479 = 75647 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env485PostW) 1 479 = 151322 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 479 = 75917 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env485PostW) 1 479 = 151099 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 479 = 75661 := by decide +kernel
   have h5 : envPackCount 1 479 = 95 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 151294 := h1
-  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 75903 := h2
-  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 151071 := h3
-  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 75647 := h4
+  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 151322 := h1
+  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 75917 := h2
+  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 151099 := h3
+  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 75661 := h4
   have e5 : envPackCount 1 (env485.S - 1) = 95 := h5
   have h6 : env485.nGroups = 95 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
@@ -16180,40 +10218,40 @@ theorem env500_nGroups_le : env500.nGroups ≤ 100 := by
   omega
 
 theorem arithSEnv_env500_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 959707 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 670515 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 959706 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 670771 := by
+    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 959783 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 670553 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 959782 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 670809 := by
   have hf := arithSEnv_counts_formula env500 L
-  have h1 : envSumRange (envTickFTofFn env500PostW) 1 494 = 162184 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 494 = 81348 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env500PostW) 1 494 = 161946 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 494 = 81092 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env500PostW) 1 494 = 162222 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 494 = 81367 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env500PostW) 1 494 = 161984 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 494 = 81111 := by decide +kernel
   have h5 : envPackCount 1 494 = 98 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 162184 := h1
-  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 81348 := h2
-  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 161946 := h3
-  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 81092 := h4
+  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 162222 := h1
+  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 81367 := h2
+  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 161984 := h3
+  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 81111 := h4
   have e5 : envPackCount 1 (env500.S - 1) = 98 := h5
   have h6 : env500.nGroups = 98 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env510_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 988997 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 688999 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 988996 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 689255 := by
+    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 989501 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 689251 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 989500 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 689507 := by
   have hf := arithSEnv_counts_formula env510 L
-  have h1 : envSumRange (envTickFTofFn env510PostW) 1 504 = 170414 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 504 = 85463 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env510PostW) 1 504 = 170166 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 504 = 85207 := by decide +kernel
+  have h1 : envSumRange (envTickFTofFn env510PostW) 1 504 = 170666 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 504 = 85589 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env510PostW) 1 504 = 170418 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 504 = 85333 := by decide +kernel
   have h5 : envPackCount 1 504 = 100 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 170414 := h1
-  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 85463 := h2
-  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 170166 := h3
-  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 85207 := h4
+  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 170666 := h1
+  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 85589 := h2
+  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 170418 := h3
+  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 85333 := h4
   have e5 : envPackCount 1 (env510.S - 1) = 100 := h5
   have h6 : env510.nGroups = 100 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
@@ -16221,26 +10259,8 @@ theorem arithSEnv_env510_counts (L : ControlledPointLayout) :
 
 /-! ### 9. Compiled 4-T catalyst kernel (`compiledKernelSEnv`) using `catLitSim_agree_list` -/
 
-def compiledLogicalReplaySEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq (compiledFirstPacket true) (compiledGroups true 1 E.nGroups)
-  else
-    CatFn.seq (compiledGroups false 1 E.nGroups) (compiledFirstPacket false)
-
-def compiledReplaySEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
-  CatFn.map (OB5.sig 511) (compiledLogicalReplaySEnv E divide)
-
 def compiledSegmentSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
-  if divide then
-    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-      (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E true))
-        (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-          (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2)))
-  else
-    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-      (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-        (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E false))
-          (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2)))
+  compiledSegmentOdd false E.nGroups divide
 
 def compiledSegHSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
   CatFn.map HostOB5.hostSwap (compiledSegmentSEnv E divide)
@@ -16251,31 +10271,50 @@ def compiledKernelSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
       (CatFn.swapSurround (base 718) (base 1542) (compiledSegHSEnv E divide)))
     (CatFn.compileProg (base 717) (base 718) (kernelSufEnv E))
 
-attribute [local irreducible] compiledLogicalReplaySEnv compiledReplaySEnv
-  compiledSegmentSEnv compiledSegHSEnv compiledKernelSEnv
+attribute [local irreducible] compiledSegmentSEnv compiledSegHSEnv compiledKernelSEnv
 
-theorem compiledLogicalReplaySEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledLogicalReplaySEnv E (n := n) divide s).prog := by
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · exact CatFn.seq_indep _ _ (compiledGroups_indep false 1 E.nGroups) (compiledFirstPacket_indep false) s
-  · exact CatFn.seq_indep _ _ (compiledFirstPacket_indep true) (compiledGroups_indep true 1 E.nGroups) s
-
-theorem compiledReplaySEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    Indep (compiledReplaySEnv E (n := n) divide s).prog := by
-  rw [compiledReplaySEnv]
-  exact CatFn.map_indep _ _ (compiledLogicalReplaySEnv_indep E divide)
-    (fun _ _ _ _ _ e => OB5.sig_injective 511 (by decide) e) s
+private theorem segmentSTrunc_counts (E : EnvSchedule) (divide : Bool) :
+    ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) =
+      (if divide then 5633 else 5632) + 6400 * E.nGroups ∧
+    ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) =
+      (if divide then 4607 else 4863) + 5121 * E.nGroups := by
+  have cfg := MappedCompressed.LaneA.laneLogical_config
+  have ho10 : base 2410 ∉ skywalkSharedWires base := cfg.2.1 _ (by simp)
+  have hle := E.hGroups_le
+  have hgN := OneBankReplay5.groups_counts divide 1 E.nGroups cfg.1 ho10
+  have hg101 := OneBankReplay5.groups_counts divide 1 101 cfg.1 ho10
+  have hend := OneBankReplay5.endPacket_counts divide
+  have hseg := SegmentOB5.program_counts divide cfg.1 ho10
+  have hsel := selSegmentEnv_sel E divide
+  have ht := hsel.tc; have hm := hsel.mc
+  have hdiff : ECDSAAdd.toffoliCount (segmentOB5Trunc E.nGroups divide) +
+        ((101 - E.nGroups) * 6410 + (if divide then 767 else 1021)) =
+        ECDSAAdd.toffoliCount (SegmentOB5.program divide) ∧
+      ECDSAAdd.measurementCount (segmentOB5Trunc E.nGroups divide) +
+        ((101 - E.nGroups) * 5121 + 1022) =
+        ECDSAAdd.measurementCount (SegmentOB5.program divide) := by
+    cases divide
+    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.nGroups false)
+      have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (OneBankReplay5.logicalReplay false)
+      simp only [segmentOB5Trunc, SegmentOB5.program, replayOB5Trunc, OneBankReplay5.replay,
+        Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+        hr1.1, hr1.2, hr2.1, hr2.2]
+      simp only [logicalReplayOB5Trunc, OneBankReplay5.logicalReplay, Bool.false_eq_true, if_false,
+        ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at hend ⊢
+      omega
+    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.nGroups true)
+      have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (OneBankReplay5.logicalReplay true)
+      simp only [segmentOB5Trunc, SegmentOB5.program, replayOB5Trunc, OneBankReplay5.replay,
+        if_true, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+        hr1.1, hr1.2, hr2.1, hr2.2]
+      simp only [logicalReplayOB5Trunc, OneBankReplay5.logicalReplay, if_true,
+        ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at hend ⊢
+      omega
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hseg hdiff ⊢ <;> omega
 
 theorem compiledSegmentSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     Indep (compiledSegmentSEnv E (n := n) divide s).prog := by
-  rw [compiledSegmentSEnv]; cases divide
-  · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E false))
-          (CatFn.compileProg_indep _ _ _))) s
-  · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E true))
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))) s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_indep false E.nGroups divide s
 
 theorem compiledSegHSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     Indep (compiledSegHSEnv E (n := n) divide s).prog := by
@@ -16283,27 +10322,9 @@ theorem compiledSegHSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : 
   exact CatFn.map_indep _ _ (compiledSegmentSEnv_indep E divide)
     (fun _ _ _ _ _ e => HostOB5.hostSwap_injective e) s
 
-
-theorem compiledLogicalReplaySEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledLogicalReplaySEnv E (n := n) divide s).prog = 0 := by
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · exact CatFn.seq_removed18 _ _ (compiledGroups_removed18 false 1 E.nGroups) (compiledFirstPacket_removed18 false) s
-  · exact CatFn.seq_removed18 _ _ (compiledFirstPacket_removed18 true) (compiledGroups_removed18 true 1 E.nGroups) s
-
-theorem compiledReplaySEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    removed 26 (compiledReplaySEnv E (n := n) divide s).prog = 0 := by
-  rw [compiledReplaySEnv]; exact CatFn.map_removed18 _ _ (compiledLogicalReplaySEnv_removed18 E divide) s
-
 theorem compiledSegmentSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegmentSEnv E (n := n) divide s).prog = 0 := by
-  rw [compiledSegmentSEnv]; cases divide
-  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-      (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _)
-        (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (compiledReplaySEnv_removed18 E false))
-          (CatFn.compileProg_removed18 _ _ _))) s
-  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
-      (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (compiledReplaySEnv_removed18 E true))
-        (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (CatFn.compileProg_removed18 _ _ _))) s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_removed18 false E.nGroups divide s
 
 theorem compiledSegHSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegHSEnv E (n := n) divide s).prog = 0 := by
@@ -16317,165 +10338,82 @@ theorem compiledKernelSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool)
       (CatFn.swapSurround_removed18 _ _ _ (compiledSegHSEnv_removed18 E divide)))
     (CatFn.compileProg_removed18 _ _ _) s
 
-theorem compiledLogicalReplaySEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
-    ShiftFin (compiledLogicalReplaySEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (logicalReplaySTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (logicalReplaySTrunc E.nGroups divide)) := by
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ (compiledGroups_shiftFin false 1 E.nGroups) (compiledFirstPacket_shiftFin false)).mono ?_
-    simp only [logicalReplaySTrunc, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_shiftFin _ _ (compiledFirstPacket_shiftFin true) (compiledGroups_shiftFin true 1 E.nGroups)).mono ?_
-    simp only [logicalReplaySTrunc, if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledReplaySEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
-    ShiftFin (compiledReplaySEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (replaySTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (replaySTrunc E.nGroups divide)) := by
-  rw [compiledReplaySEnv]
-  refine (CatFn.map_shiftFin _ _ (compiledLogicalReplaySEnv_shiftFin E divide)).mono ?_
-  have hc := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplaySTrunc E.nGroups divide)
-  simp only [replaySTrunc, hc.1, hc.2]; omega
-
 theorem compiledSegmentSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegmentSEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide)) := by
-  have hc := endpointQ2_counts
-  rw [compiledSegmentSEnv]; cases divide
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-      (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
-        (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (compiledReplaySEnv_shiftFin E false))
-          (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
-    simp only [segmentSTrunc, Bool.false_eq_true, if_false, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append,
-      hc.1, hc.2.1, hc.2.2.1, hc.2.2.2]; omega
-  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
-      (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (compiledReplaySEnv_shiftFin E true))
-        (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
-    simp only [segmentSTrunc, if_true, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append,
-      hc.1, hc.2.1, hc.2.2.1, hc.2.2.2]; omega
+      (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) -
+        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
+  have hc := segmentSTrunc_counts E divide
+  rw [compiledSegmentSEnv]
+  refine (compiledSegmentOdd_shiftFin false E.nGroups divide).mono ?_
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegHSEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (segHSEnv E.nGroups divide) + ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide)) := by
+      (ECDSAAdd.measurementCount (segHSEnv E.nGroups divide) + ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) -
+        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
+  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)
+  have hs := segmentSTrunc_counts E divide
   rw [compiledSegHSEnv]
   refine (CatFn.map_shiftFin _ _ (compiledSegmentSEnv_shiftFin E divide)).mono ?_
-  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)
-  simp only [segHSEnv, hc.1, hc.2]; omega
+  simp only [segHSEnv, hc.1, hc.2]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledKernelSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledKernelSEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (kernelSEnv E divide) + ECDSAAdd.toffoliCount (kernelSEnv E divide)) := by
+      (ECDSAAdd.measurementCount (kernelSEnv E divide) + ECDSAAdd.toffoliCount (kernelSEnv E divide) -
+        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
+  have hs := segmentSTrunc_counts E divide
+  have hsh : ECDSAAdd.measurementCount (segHSEnv E.nGroups divide) + ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) =
+      ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) := by
+    have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)
+    simp only [segHSEnv, hc.1, hc.2]
   rw [compiledKernelSEnv, kernelSEnv]
   refine (CatFn.seq_shiftFin _ _
     (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
       (CatFn.swapSurround_shiftFin _ _ _ (compiledSegHSEnv_shiftFin E divide)))
     (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledLogicalReplaySEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledLogicalReplaySEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (logicalReplaySTrunc E.nGroups divide) := by
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · refine (CatFn.seq_tCount_le _ _ (compiledFirstPacket_indep false)
-      (compiledGroups_tCount false 1 E.nGroups) (compiledFirstPacket_tCount false) s read h).trans ?_
-    simp only [logicalReplaySTrunc, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append]; omega
-  · refine (CatFn.seq_tCount_le _ _ (compiledGroups_indep true 1 E.nGroups)
-      (compiledFirstPacket_tCount true) (compiledGroups_tCount true 1 E.nGroups) s read h).trans ?_
-    simp only [logicalReplaySTrunc, if_true, ECDSAAdd.toffoliCount_append]; omega
-
-theorem compiledReplaySEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
-    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledReplaySEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (replaySTrunc E.nGroups divide) := by
-  rw [compiledReplaySEnv]
-  refine (CatFn.map_tCount_le _ _ (compiledLogicalReplaySEnv_tCount E divide) s read h).trans ?_
-  have hc := (ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplaySTrunc E.nGroups divide)).1
-  simp only [replaySTrunc, hc]; omega
+  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledSegmentSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegmentSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) := by
-  have hcp0 : ECDSAAdd.toffoliCount HalfFieldOB5.copyN = 0 := by
-    have len : (balancedSharedPorts base (base 2409)).r.length =
-        (balancedSharedPorts base (base 2409)).y.length := by
-      rw [balancedSharedPorts_r, balancedSharedPorts_y]; simp [wireBlock_length]
-    have k := copyRegister_counts none (balancedSharedPorts base (base 2409)).r
-      (balancedSharedPorts base (base 2409)).y len
-    simpa only [HalfFieldOB5.copyN, HalfField5.copyN, HalfField.copyN, HalfField.ports,
-      Option.isSome_none, Bool.false_eq_true, if_false] using k.1
-  have hc := endpointQ2_counts
-  rw [compiledSegmentSEnv]; cases divide
-  · refine (CatFn.seq_tCount_le _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E false))
-          (CatFn.compileProg_indep _ _ _)))
-      (CatFn.compileProg_tCount _ _ _)
-      (CatFn.seq_tCount_le _ _
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E false))
-          (CatFn.compileProg_indep _ _ _))
-        (CatFn.noT_tCount _ hcp0)
-        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
-          (CatFn.swapSurround_tCount_le _ _ _ (compiledReplaySEnv_indep E false) (compiledReplaySEnv_tCount E false))
-          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
-    simp only [segmentSTrunc, Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append, hcp0, hc.1, hc.2.2.1]; omega
-  · refine (CatFn.seq_tCount_le _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E true))
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
-      (CatFn.compileProg_tCount _ _ _)
-      (CatFn.seq_tCount_le _ _
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
-        (CatFn.swapSurround_tCount_le _ _ _ (compiledReplaySEnv_indep E true) (compiledReplaySEnv_tCount E true))
-        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _) (CatFn.noT_tCount _ hcp0)
-          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
-    simp only [segmentSTrunc, if_true, ECDSAAdd.toffoliCount_append, hcp0, hc.1, hc.2.2.1]; omega
+      4 * (ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
+  have hc := segmentSTrunc_counts E divide
+  rw [compiledSegmentSEnv]
+  refine (compiledSegmentOdd_tCount false E.nGroups divide s read h).trans ?_
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegHSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) := by
+      4 * (ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
+  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)).1
+  have hs := segmentSTrunc_counts E divide
   rw [compiledSegHSEnv]
   refine (CatFn.map_tCount_le _ _ (compiledSegmentSEnv_tCount E divide) s read h).trans ?_
-  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)).1
-  simp only [segHSEnv, hc]; omega
+  simp only [segHSEnv, hc]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledKernelSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledKernelSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (kernelSEnv E divide) := by
+      4 * (ECDSAAdd.toffoliCount (kernelSEnv E divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
+  have hs := segmentSTrunc_counts E divide
+  have hsh : ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) = ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) := by
+    rw [segHSEnv]; exact (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)).1
   rw [compiledKernelSEnv, kernelSEnv]
   refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
     (CatFn.seq_tCount_le _ _ (CatFn.swapSurround_indep _ _ _ (compiledSegHSEnv_indep E divide))
       (CatFn.compileProg_tCount _ _ _)
       (CatFn.swapSurround_tCount_le _ _ _ (compiledSegHSEnv_indep E divide) (compiledSegHSEnv_tCount E divide)))
     (CatFn.compileProg_tCount _ _ _) s read h).trans ?_
-  simp only [ECDSAAdd.toffoliCount_append]; omega
-
--- Slots
-theorem compiledReplaySEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledReplaySEnv E (n := n) divide s).prog.gateSlots ≤ 482000000 := by
-  have hle := E.hGroups_le
-  rw [compiledReplaySEnv]
-  refine CatFn.map_slots _ _ (fun s' => ?_) s
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · exact (CatFn.seq_slots _ _ (compiledGroups_slots false 1 E.nGroups) (compiledFirstPacket_slots false) s').trans (by omega)
-  · exact (CatFn.seq_slots _ _ (compiledFirstPacket_slots true) (compiledGroups_slots true 1 E.nGroups) s').trans (by omega)
+  simp only [ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledSegmentSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentSEnv E (n := n) divide s).prog.gateSlots ≤ 483000000 := by
-  have hec := OwnQ4Endpoint.endpoint_counts
-  have hes := OwnQ4Endpoint.endpoint_gateSlots_le
-  have hqc := endpointQ2_counts
-  have hqs := endpointQ2_slots
-  have h1 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) endpointCenterQ2 s').prog.gateSlots ≤ 100000 :=
-    (CatFn.compileProg_slots _ _ _ s').trans (by rw [hqs.1, hqc.1]; omega)
-  have h2 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) endpointCanonQ2 s').prog.gateSlots ≤ 100000 :=
-    (CatFn.compileProg_slots _ _ _ s').trans (by rw [hqs.2, hqc.2.2.1]; omega)
-  have hcp (s' : Nat) : (CatFn.noT (n := n) HalfFieldOB5.copyN s').prog.gateSlots ≤ 1000 :=
-    (CatFn.noT_slots _ s').trans (by omega)
-  rw [compiledSegmentSEnv]; cases divide
-  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _ hcp
-      (CatFn.seq_slots _ _ (CatFn.swapSurround_slots _ _ _ (compiledReplaySEnv_slots E false)) h2)) s).trans (by omega)
-  · exact (CatFn.seq_slots _ _ h1 (CatFn.seq_slots _ _
-      (CatFn.swapSurround_slots _ _ _ (compiledReplaySEnv_slots E true)) (CatFn.seq_slots _ _ hcp h2)) s).trans (by omega)
+  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_slots false E.nGroups (E.hGroups_le.trans (by decide)) divide s
 
 theorem compiledSegHSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHSEnv E (n := n) divide s).prog.gateSlots ≤ 483000010 := by
@@ -16567,65 +10505,9 @@ theorem compiledKernelSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s 
     (CatFn.compileProg_slots _ _ _) s).trans ?_
   omega
 
--- Wires
-theorem compiledReplaySEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledReplaySEnv E (n := n) divide s).prog ⊆ segNo2400.toList := by
-  have hle := E.hGroups_le
-  have hpkt_pre (j : Nat) (hj : j < 102) (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledPacket (n := n) divide j s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    intro w hw; rw [compiledPacket, catFn_map_wires_eq] at hw
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-    exact readNo2400_placed_segNo2400 j hj u (compiledBasePacket_wires divide j hj s' hu)
-  have hgrp_pre (j m : Nat) (hb : j + m ≤ 102) (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledGroups (n := n) divide j m s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    induction m generalizing j s' with
-    | zero => intro w hw; exact absurd (CatFn.noT_wires (S := List.nil) List.nil (by simp [ECDSAAdd.wires]) s' hw) (by simp)
-    | succ m ih =>
-      cases divide
-      · intro w hw
-        change w ∈ ChallengeMigration.straightWires (CatFn.seq (compiledGroups false (j + 1) m) (compiledPacket false j) s').prog at hw
-        rw [catFn_seq_wires_eq, List.mem_append] at hw
-        rcases hw with h | h; exact ih (j + 1) (by omega) s' w h; exact hpkt_pre j (by omega) _ w h
-      · intro w hw
-        change w ∈ ChallengeMigration.straightWires (CatFn.seq (compiledPacket true j) (compiledGroups true (j + 1) m) s').prog at hw
-        rw [catFn_seq_wires_eq, List.mem_append] at hw
-        rcases hw with h | h; exact hpkt_pre j (by omega) s' w h; exact ih (j + 1) (by omega) _ w h
-  have hfirst_pre (s' : Nat) :
-      ∀ w ∈ ChallengeMigration.straightWires (compiledFirstPacket (n := n) divide s').prog,
-        OB5.sig 511 w ∈ segNo2400.toList := by
-    intro w hw; rw [compiledFirstPacket, catFn_map_wires_eq] at hw
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-    exact readNo2400_placed_segNo2400 0 (by omega) u (compiledBaseFirstPacket_wires divide s' hu)
-  intro w hw; rw [compiledReplaySEnv, catFn_map_wires_eq] at hw
-  obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hw
-  rw [compiledLogicalReplaySEnv] at hu; cases divide
-  · change u ∈ ChallengeMigration.straightWires (CatFn.seq (compiledGroups false 1 E.nGroups) (compiledFirstPacket false) s).prog at hu
-    rw [catFn_seq_wires_eq, List.mem_append] at hu
-    rcases hu with h | h; exact hgrp_pre 1 E.nGroups (by omega) s u h; exact hfirst_pre _ u h
-  · change u ∈ ChallengeMigration.straightWires (CatFn.seq (compiledFirstPacket true) (compiledGroups true 1 E.nGroups) s).prog at hu
-    rw [catFn_seq_wires_eq, List.mem_append] at hu
-    rcases hu with h | h; exact hfirst_pre s u h; exact hgrp_pre 1 E.nGroups (by omega) _ u h
-
 theorem compiledSegmentSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s).prog ⊆ segNo2400.toList := by
-  have hce : ECDSAAdd.wires endpointCenterQ2 ⊆ segNo2400.toList.toFinset := endpointQ2_wires_segNo2400.1
-  have hca : ECDSAAdd.wires endpointCanonQ2 ⊆ segNo2400.toList.toFinset := endpointQ2_wires_segNo2400.2
-  have hcp : ECDSAAdd.wires HalfFieldOB5.copyN ⊆ segNo2400.toList.toFinset := by
-    intro q hq; rw [List.mem_toFinset, Finset.mem_toList, segNo2400, Finset.mem_erase]
-    exact ⟨fun e => copyN_avoid_2400_2410 2400 (Or.inl rfl) (e ▸ hq), HalfFieldOB5Support.copy_support hq⟩
-  have m2409 := segNo2400_mem 2409 (Or.inl rfl)
-  have m2410 := segNo2400_mem 2410 (Or.inr (Or.inl rfl))
-  have m1026 := segNo2400_mem 1026 (Or.inr (Or.inr rfl))
-  rw [compiledSegmentSEnv]; cases divide
-  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
-      (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp)
-        (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (compiledReplaySEnv_wires E false))
-          (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
-  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
-      (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (compiledReplaySEnv_wires E true))
-        (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp) (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_wires false E.nGroups (E.hGroups_le.trans (by decide)) divide s
 
 theorem compiledSegHSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s).prog ⊆ logicalNo2400.toList := by
@@ -16671,35 +10553,9 @@ theorem compiledKernelSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s 
       (CatFn.swapSurround_wires _ _ _ m718 m1542 (compiledSegHSEnv_wires E divide)))
     (CatFn.compileProg_wires _ _ _ hsuf m717 m718) s
 
--- WellFormed
-theorem compiledReplaySEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    (compiledReplaySEnv E (n := n) divide s).prog.WellFormed := by
-  have hle := E.hGroups_le
-  rw [compiledReplaySEnv]
-  refine CatFn.map_wellFormed _ _ (fun s' => ?_) (fun _ _ _ _ _ e => OB5.sig_injective 511 (by decide) e) s
-  rw [compiledLogicalReplaySEnv]; cases divide
-  · exact CatFn.seq_wellFormed _ _ (compiledGroups_wellFormed false 1 E.nGroups (by omega)) (compiledFirstPacket_wellFormed false) s'
-  · exact CatFn.seq_wellFormed _ _ (compiledFirstPacket_wellFormed true) (compiledGroups_wellFormed true 1 E.nGroups (by omega)) s'
-
 theorem compiledSegmentSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentSEnv E (n := n) divide s).prog.WellFormed := by
-  have hph := OwnQ4Endpoint.endpoint_physical MappedCompressed.LaneA.laneLogical_config.1
-  have hphQ := endpointQ2_physical MappedCompressed.LaneA.laneLogical_config.1
-  have ha9 := endpointQ2_avoid_2409_2410_2400 2409 (Or.inr (Or.inl rfl))
-  have ha10 := endpointQ2_avoid_2409_2410_2400 2410 (Or.inr (Or.inr rfl))
-  rw [compiledSegmentSEnv]; cases divide
-  · exact CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1)
-      (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
-        (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
-          (compiledReplaySEnv_wellFormed E false))
-          (CatFn.compileProg_wellFormed _ _ _ ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2))) s
-  · exact CatFn.seq_wellFormed _ _
-      (CatFn.compileProg_wellFormed _ _ _ ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1)
-      (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
-        (compiledReplaySEnv_wellFormed E true))
-        (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
-          (CatFn.compileProg_wellFormed _ _ _ ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2))) s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_wellFormed false E.nGroups (E.hGroups_le.trans (by decide)) divide s
 
 theorem compiledSegHSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHSEnv E (n := n) divide s).prog.WellFormed := by
@@ -16718,319 +10574,106 @@ theorem compiledKernelSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool
       (CatFn.swapSurround_wellFormed _ _ _ (base_ne 718 1542 (by omega)) (compiledSegHSEnv_wellFormed E divide)))
     (CatFn.compileProg_wellFormed _ _ _ ha7.2 ha8.2 (base_ne 717 718 (by omega)) hph.2) s
 
--- `compiledSegmentSEnv` avoids `envDiffWires E.S`!
 private theorem compiledSegmentSEnv_avoid_envDiff (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     ∀ w ∈ envDiffWires E.S, w ∉ ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s).prog := by
   have hS := E.S_bounds
   have hle := E.hGroups_le
   have hseg_avoid := segmentOB5Trunc_avoid_envDiff E divide
   intro w hw
-  have hce_av0 : w ∉ ECDSAAdd.wires OwnQ4Endpoint.centerT := by
-    intro hm; apply hseg_avoid w hw; rw [segmentOB5Trunc]; cases divide <;> simp [ECDSAAdd.wires_append, hm]
-  have hca_av0 : w ∉ ECDSAAdd.wires OwnQ4Endpoint.canonT := by
-    intro hm; apply hseg_avoid w hw; rw [segmentOB5Trunc]; cases divide <;> simp [ECDSAAdd.wires_append, hm]
   have hcp_av : w ∉ ECDSAAdd.wires HalfFieldOB5.copyN := by
     intro hm; apply hseg_avoid w hw; rw [segmentOB5Trunc]; cases divide <;> simp [ECDSAAdd.wires_append, hm]
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hw
-  have hnz := envDiffIds_not_zeroRegion E.S l (by omega) hS.2 hl
   rw [mem_envDiffIds_iff E.S l (by omega)] at hl
-  have hne_c (c : Nat) (hc : c = 2409 ∨ c = 2410 ∨ c = 1026 ∨ c = 763 ∨ c = 764 ∨ c = 1540 ∨ c = 1541) :
+  have hl' : (5 * (E.nGroups + 1) ≤ l ∧ l < 512) ∨
+      (1028 + 5 * (E.nGroups + 1) ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l) := by
+    unfold EnvSchedule.S at hl; exact hl
+  have hav := OddSegment.replayOdd_avoid_high E.nGroups (by have := E.hGroups_pos; omega) hle divide l hl'
+  have hne_c (c : Nat) (hc : c = 2409 ∨ c = 2410 ∨ c = 1026 ∨ c = 1541) :
       OB5.sig 511 (base l) ≠ base c := by
     rw [OB5.sig_base 511 l (by decide)]; intro he; have := MappedCompressed.base_injective he
-    rcases hl with ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;> split_ifs at this <;> omega
-  have heq_fix : eqPermQ2 (OB5.sig 511 (base l)) = OB5.sig 511 (base l) :=
-    eqPermQ2_eval.2.2.2.2 _ (hne_c 763 (by omega)) (hne_c 764 (by omega))
-      (hne_c 1540 (by omega)) (hne_c 1541 (by omega))
-  have hce_av : OB5.sig 511 (base l) ∉ ECDSAAdd.wires endpointCenterQ2 := by
-    rw [endpointCenterQ2]; exact rename_avoid_img eqPermQ2 _ _ _ heq_fix hce_av0
-  have hca_av : OB5.sig 511 (base l) ∉ ECDSAAdd.wires endpointCanonQ2 := by
-    rw [endpointCanonQ2]; exact rename_avoid_img eqPermQ2 _ _ _ heq_fix hca_av0
-  have hnot_read (j : Nat) (hj : j ≤ E.nGroups) : base l ∉ (readNo2400 (5 * j)).toList := by
-    intro hm; rw [Finset.mem_toList, readNo2400, Finset.mem_erase] at hm
-    simp only [OneBankReplay5.readSites, OneBankReplay5.fieldSites, Finset.mem_union,
-      Finset.mem_insert, Finset.mem_singleton] at hm
-    rcases hm.2 with (h | h) | h
-    · rcases List.mem_cons.mp (List.mem_toFinset.mp h) with he | h
-      · have := MappedCompressed.base_injective he; omega
-      · obtain ⟨m, hm', he⟩ := List.mem_map.mp h; have := MappedCompressed.base_injective he
-        simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hm'; omega
-    · rcases h with he | he <;> have := MappedCompressed.base_injective he <;> omega
-    · obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) (base l) h
-      have := MappedCompressed.base_injective he; have hr := r.isLt; unfold History5.historyId at this
-      unfold EnvSchedule.S at *; split_ifs at this <;> omega
-  have hpkt_no (j : Nat) (hj : j ≤ E.nGroups) (s' : Nat) :
-      base l ∉ ChallengeMigration.straightWires (compiledPacket (n := n) divide j s').prog := by
-    intro hm; rw [compiledPacket, catFn_map_wires_eq] at hm
-    obtain ⟨u, hu, he⟩ := List.mem_map.mp hm
-    have hfix : shifted (Placement5.pi j) (base l) = base l := by
-      rw [shifted_base, Placement5.pi_outside j l (by omega) hnz]
-    have := (shifted (Placement5.pi j)).injective (he.trans hfix.symm); subst this
-    exact hnot_read j hj (compiledBasePacket_wires divide j (by omega) s' hu)
-  have hgrp_no : ∀ m j, j + m ≤ E.nGroups + 1 → ∀ s',
-      base l ∉ ChallengeMigration.straightWires (compiledGroups (n := n) divide j m s').prog := by
-    intro m; induction m with
-    | zero => intro _ _ s' hm; exact absurd (CatFn.noT_wires (S := List.nil) List.nil (by simp [ECDSAAdd.wires]) s' hm) (by simp)
-    | succ m ih =>
-      intro j hb s' hm; cases divide
-      · change _ ∈ ChallengeMigration.straightWires (CatFn.seq (compiledGroups false (j + 1) m) (compiledPacket false j) s').prog at hm
-        rw [catFn_seq_wires_eq, List.mem_append] at hm
-        rcases hm with h | h; exact ih (j + 1) (by omega) s' h; exact hpkt_no j (by omega) _ h
-      · change _ ∈ ChallengeMigration.straightWires (CatFn.seq (compiledPacket true j) (compiledGroups true (j + 1) m) s').prog at hm
-        rw [catFn_seq_wires_eq, List.mem_append] at hm
-        rcases hm with h | h; exact hpkt_no j (by omega) s' h; exact ih (j + 1) (by omega) _ h
-  have hfirst_no (s' : Nat) :
-      base l ∉ ChallengeMigration.straightWires (compiledFirstPacket (n := n) divide s').prog := by
-    intro hm; rw [compiledFirstPacket, catFn_map_wires_eq] at hm
-    obtain ⟨u, hu, he⟩ := List.mem_map.mp hm
-    have hfix : shifted (Placement5.pi 0) (base l) = base l := by
-      rw [shifted_base, Placement5.pi_outside 0 l (by decide) hnz]
-    have := (shifted (Placement5.pi 0)).injective (he.trans hfix.symm); subst this
-    exact hnot_read 0 (by omega) (compiledBaseFirstPacket_wires divide s' hu)
-  have hrep_no (s' : Nat) :
-      OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (compiledReplaySEnv E (n := n) divide s').prog := by
-    intro hm; rw [compiledReplaySEnv, catFn_map_wires_eq] at hm
-    obtain ⟨u, hu, he⟩ := List.mem_map.mp hm
-    have := OB5.sig_injective 511 (by decide) he; subst this
-    rw [compiledLogicalReplaySEnv] at hu; cases divide
-    · change _ ∈ ChallengeMigration.straightWires (CatFn.seq (compiledGroups false 1 E.nGroups) (compiledFirstPacket false) s').prog at hu
-      rw [catFn_seq_wires_eq, List.mem_append] at hu
-      rcases hu with h | h; exact hgrp_no E.nGroups 1 (by omega) s' h; exact hfirst_no _ h
-    · change _ ∈ ChallengeMigration.straightWires (CatFn.seq (compiledFirstPacket true) (compiledGroups true 1 E.nGroups) s').prog at hu
-      rw [catFn_seq_wires_eq, List.mem_append] at hu
-      rcases hu with h | h; exact hfirst_no s' h; exact hgrp_no E.nGroups 1 (by omega) _ h
-  have hcp_prog (P : ECDSAAdd.Program) (hP : OB5.sig 511 (base l) ∉ ECDSAAdd.wires P) (s' : Nat) :
-      OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.compileProg (n := n) (base 2409) (base 2410) P s').prog := by
+    rcases hl' with ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;> split_ifs at this <;> omega
+  have hcp_prog (q y : Wire) (hq : OB5.sig 511 (base l) ≠ q) (hy : OB5.sig 511 (base l) ≠ y)
+      (P : ECDSAAdd.Program) (hP : OB5.sig 511 (base l) ∉ ECDSAAdd.wires P) (s' : Nat) :
+      OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.compileProg (n := n) q y P s').prog := by
     intro hm
-    have hs' := CatFn.compileProg_wires (S := (base 2409 :: base 2410 :: (ECDSAAdd.wires P).toList))
-      (base 2409) (base 2410) P (fun x hx => List.mem_toFinset.mpr (by simp [hx])) (by simp) (by simp) s' hm
+    have hs' := CatFn.compileProg_wires (S := (q :: y :: (ECDSAAdd.wires P).toList))
+      q y P (fun x hx => List.mem_toFinset.mpr (by simp [hx])) (by simp) (by simp) s' hm
     simp only [List.mem_cons, Finset.mem_toList] at hs'
     rcases hs' with he | he | hp
-    · exact hne_c 2409 (Or.inl rfl) he
-    · exact hne_c 2410 (Or.inr (Or.inl rfl)) he
+    · exact hq he
+    · exact hy he
     · exact hP hp
   have hsw_no (s' : Nat) :
-      OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.swapSurround (n := n) (base 2410) (base 1026) (compiledReplaySEnv E divide) s').prog := by
+      OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.swapSurround (n := n) (base 2410) (base 1026)
+        (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd false E.nGroups divide)) s').prog := by
     intro hm; simp only [CatFn.swapSurround, catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with (h | h) | h
     · have h1 := CatFn.lit_wires (swapCircuit (base 2410) (base 1026)) (fun _ hx => hx) s' h
       simp only [swapCircuit, circuitWires, gateWires, List.flatMap_cons, List.flatMap_nil,
         List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc] at h1
-      rcases h1 with he | he | he | he | he | he <;> first | exact hne_c 2410 (Or.inr (Or.inl rfl)) he | exact hne_c 1026 (Or.inr (Or.inr (Or.inl rfl))) he
-    · exact hrep_no _ h
+      rcases h1 with he | he | he | he | he | he <;>
+        first | exact hne_c 2410 (Or.inr (Or.inl rfl)) he | exact hne_c 1026 (Or.inr (Or.inr (Or.inl rfl))) he
+    · exact hcp_prog _ _ (hne_c 1541 (Or.inr (Or.inr (Or.inr rfl)))) (hne_c 1026 (Or.inr (Or.inr (Or.inl rfl)))) _ hav.1 _ h
     · have h1 := CatFn.lit_wires (swapCircuit (base 1026) (base 2410)) (fun _ hx => hx) _ h
       simp only [swapCircuit, circuitWires, gateWires, List.flatMap_cons, List.flatMap_nil,
         List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc] at h1
-      rcases h1 with he | he | he | he | he | he <;> first | exact hne_c 2410 (Or.inr (Or.inl rfl)) he | exact hne_c 1026 (Or.inr (Or.inr (Or.inl rfl))) he
+      rcases h1 with he | he | he | he | he | he <;>
+        first | exact hne_c 2410 (Or.inr (Or.inl rfl)) he | exact hne_c 1026 (Or.inr (Or.inr (Or.inl rfl))) he
   intro hm
   cases divide
-  · rw [show compiledSegmentSEnv E (n := n) false =
-      CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-        (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-          (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E false))
-            (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2))) from by rw [compiledSegmentSEnv]; rfl] at hm
+  · rw [compiledSegmentSEnv, compiledSegmentOdd, if_neg (by decide)] at hm
     simp only [catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with h | h | h | h
-    · exact hcp_prog _ hce_av s h
+    · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.1 s h
     · exact hcp_av (Finset.mem_toList.mp (CatFn.noT_wires (S := (ECDSAAdd.wires HalfFieldOB5.copyN).toList) _ (fun x hx => List.mem_toFinset.mpr (Finset.mem_toList.mpr hx)) _ h))
     · exact hsw_no _ h
-    · exact hcp_prog _ hca_av _ h
-  · rw [show compiledSegmentSEnv E (n := n) true =
-      CatFn.seq (CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2)
-        (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E true))
-          (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
-            (CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2))) from by rw [compiledSegmentSEnv]; rfl] at hm
+    · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.2 _ h
+  · rw [compiledSegmentSEnv, compiledSegmentOdd, if_pos rfl] at hm
     simp only [catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with h | h | h | h
-    · exact hcp_prog _ hce_av s h
+    · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.1 s h
     · exact hsw_no _ h
     · exact hcp_av (Finset.mem_toList.mp (CatFn.noT_wires (S := (ECDSAAdd.wires HalfFieldOB5.copyN).toList) _ (fun x hx => List.mem_toFinset.mpr (Finset.mem_toList.mpr hx)) _ h))
-    · exact hcp_prog _ hca_av _ h
+    · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.2 _ h
 
--- CatLitSim for `compiledLogicalReplaySEnv`..`compiledKernelSEnv`!
-theorem compiledLogicalReplaySEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledLogicalReplaySEnv E (n := n) divide s).prog.instantiate read h)
-      (logicalReplaySTrunc E.nGroups divide) (if divide then AnyEncFieldY0 else AnyEncField) := by
-  have hle := E.hGroups_le
-  rw [compiledLogicalReplaySEnv, logicalReplaySTrunc]
+private theorem env_oddSegPay (E : EnvSchedule) (divide : Bool) (origin : BasisState) (x : Nat) (Y : ECDSAAdd.Fp)
+    (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack E x) (h24o : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
+    OddSegPay false E.nGroups divide origin Y (MappedCompressed.fieldResult divide origin x Y) := by
+  have h2ne : (2 : ECDSAAdd.Fp) ≠ 0 := skywalk_two_ne
   cases divide
-  · simp only [Bool.false_eq_true, if_false]
-    exact CatFn.seq_catLitSim _ _ (compiledFirstPacket_indep false)
-      (SW.groupsS false 1 E.nGroups) (SW.firstPacketS false) AnyEncField ReplayValid
-      (compiledGroups_catLitSim false 1 E.nGroups (by omega))
-      (fun s' r' h' => by simpa only [Bool.false_eq_true, if_false] using compiledFirstPacket_catLitSim false s' r' h')
-      (fun st m ⟨origin, ctx, X, Y, h24, hfr0⟩ _ => by
-        obtain ⟨heq, h2400⟩ := (SW.selGroups_sel false 1 E.nGroups (by omega)).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.groups_frame false 1 E.nGroups (by omega) origin ctx X Y st m
-          (encFieldFrame_of_basis origin X Y st hfr0)
-        exact anyEncField_replayValid ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩) s read h
-  · simp only [if_true]
-    have h1 : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 1026) ((compiledFirstPacket (n := n) true s').prog.instantiate r' h')
-          (SW.firstPacketS true) AnyEncFieldY0 := fun s' r' h' =>
-      catLitSim_weaken (by simpa only [if_true] using compiledFirstPacket_catLitSim true s' r' h')
-        (fun _ hv => anyEncFieldY0_replayValidZero hv)
-    exact CatFn.seq_catLitSim _ _ (compiledGroups_indep true 1 E.nGroups)
-      (SW.firstPacketS true) (SW.groupsS true 1 E.nGroups) AnyEncFieldY0 AnyEncField
-      h1 (compiledGroups_catLitSim true 1 E.nGroups (by omega))
-      (fun st m ⟨origin, ctx, Y, h24, hfr0⟩ _ => by
-        obtain ⟨heq, h2400⟩ := (SW.selFirstPacket_sel true).eq m st h24
-        rw [heq]
-        have hfr := OneBankReplay5.firstPacket_frame true origin ctx Y 0 st m
-          (encFieldFrame_of_basis origin Y 0 st hfr0) ⟨fun e => absurd e (by decide), fun _ => rfl⟩
-        exact ⟨origin, ctx, _, _, h2400, encFieldFrame_to_basis origin _ _ _ hfr.2⟩) s read h
+  · have h := inverse_payload_env E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
+    have hZ : MappedCompressed.fieldResult false origin x Y / (2 : ECDSAAdd.Fp) = Y / (2 : ECDSAAdd.Fp) * (x : ECDSAAdd.Fp) := by
+      simp only [MappedCompressed.fieldResult, Bool.false_eq_true, if_false, h24o, if_true]; ring
+    simpa only [OddSegPay, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
+  · have h := forward_payload_env E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
+    have hZ : MappedCompressed.fieldResult true origin x Y / (2 : ECDSAAdd.Fp) = Y / (2 : ECDSAAdd.Fp) / (x : ECDSAAdd.Fp) := by
+      simp only [MappedCompressed.fieldResult, if_true, h24o]; field_simp [h2ne]
+    simpa only [OddSegPay, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
 
-theorem compiledReplaySEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
-    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    CatLitSim (base 1026) ((compiledReplaySEnv E (n := n) divide s).prog.instantiate read h)
-      (replaySTrunc E.nGroups divide) (if divide then AnyPlacedFieldY0 else AnyPlacedField) := by
-  have h1026 : sig511Perm (base 1026) = base 1026 := by change OB5.sig 511 (base 1026) = base 1026; decide +kernel
-  have h2400 : sig511Perm (base 2400) = base 2400 := SW.selSig_2400
-  rw [compiledReplaySEnv, replaySTrunc]
-  have hm := CatFn.map_perm_catLitSim sig511Perm (base 1026)
-    (compiledLogicalReplaySEnv E divide) (logicalReplaySTrunc E.nGroups divide)
-    (if divide then AnyEncFieldY0 else AnyEncField) (compiledLogicalReplaySEnv_catLitSim E divide) s read h
-  rw [h1026] at hm
-  exact catLitSim_weaken hm (fun bs hv => by
-    cases divide
-    · obtain ⟨origin, ctx, X, Y, h24, hfr⟩ := hv
-      exact ⟨origin, ctx, X, Y, by dsimp only; rw [h2400]; exact h24, hfr⟩
-    · obtain ⟨origin, ctx, Y, h24, hfr⟩ := hv
-      exact ⟨origin, ctx, Y, by dsimp only; rw [h2400]; exact h24, hfr⟩)
-
-set_option maxHeartbeats 1200000 in
 theorem compiledSegmentSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     CatLitSim (base 2410) ((compiledSegmentSEnv E (n := n) divide s).prog.instantiate read h)
       (segmentSTrunc E.nGroups divide) (AnySegInputEnv E) := by
-  have cfg := MappedCompressed.LaneA.laneLogical_config
-  have hphQ := endpointQ2_physical cfg.1
-  have ha9 := endpointQ2_avoid_2409_2410_2400 2409 (Or.inr (Or.inl rfl))
-  have ha10 := endpointQ2_avoid_2409_2410_2400 2410 (Or.inr (Or.inr rfl))
-  have ha0 := ownQ4_avoid_2409_2410_2400 2400 (Or.inl rfl)
-  have hcp0 := copyN_avoid_2400_2410 2400 (Or.inl rfl)
-  have hcp10 := copyN_avoid_2400_2410 2410 (Or.inr (Or.inl rfl))
-  have hce_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) endpointCenterQ2 s').prog.instantiate r' h')
-        OwnQ4Endpoint.centerT (AnySegInputEnv E) := fun s' r' h' =>
-    catLitSim_equiv_prog
-      (catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) endpointCenterQ2
-        ha9.1 ha10.1 (base_ne 2409 2410 (by omega)) hphQ.1 s' r' h')
-        (fun bs ⟨origin, ctx, _, Y, _, _, _, _, ha, _, _, hfr⟩ => placedCanonical_at_2409_2410 origin ctx ha Y ⟨false, bs⟩ hfr))
-      id (fun m hml => by simpa only [id_eq, endpointQ2_counts.2.1] using hml)
-      (fun m st _ ⟨origin, ctx, _, Y, _, _, _, _, ha, _, _, hfr⟩ =>
-        endpointCenterQ2_run_eq origin ctx ha Y st m (placedCanonical_of_basis origin Y 0 st hfr))
-  have hca_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) endpointCanonQ2 s').prog.instantiate r' h')
-        OwnQ4Endpoint.canonT AnyPlacedFieldCanon := fun s' r' h' =>
-    catLitSim_equiv_prog
-      (catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) endpointCanonQ2
-        ha9.2 ha10.2 (base_ne 2409 2410 (by omega)) hphQ.2 s' r' h')
-        (fun bs ⟨origin, ctx, X, _, _, hfr⟩ => placedField_at_2409_2410 origin ctx X 0 ⟨false, bs⟩ hfr))
-      id (fun m hml => by simpa only [id_eq, endpointQ2_counts.2.2.2] using hml)
-      (fun m st _ ⟨origin, ctx, X, ha, _, hfr⟩ =>
-        endpointCanonQ2_run_eq origin ctx ha X st m (placedField_of_basis origin X 0 st hfr))
-  have hfield_clean (origin : BasisState) (ctx : OneBankReplay5.Context origin) (A B : ECDSAAdd.Fp)
-      (bs : BasisState) (hf : FieldFrameOB5.EncodedFieldFrame origin A B ⟨false, bs⟩) :
-      bs (base 2410) = false ∧ bs (base 1026) = false :=
-    ⟨(placedField_at_2409_2410 origin ctx A B ⟨false, bs⟩ hf).2,
-     (OwnQ4Endpoint.field_at origin A B ⟨false, bs⟩ 1026 (Or.inr rfl) hf).trans ctx.env.2.2⟩
-  rw [compiledSegmentSEnv, segmentSTrunc]
-  cases divide
-  · simp only [Bool.false_eq_true, if_false]
-    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E false) s').prog.instantiate r' h')
-          (replaySTrunc E.nGroups false) (AnySegMidEqEnv E) :=
-      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) (compiledReplaySEnv E false)
-        (compiledReplaySEnv_indep E false) (replaySTrunc E.nGroups false) (AnySegMidEqEnv E)
-        (fun s' r' h' => catLitSim_weaken
-          (by simpa only [Bool.false_eq_true, if_false] using compiledReplaySEnv_catLitSim E false s' r' h')
-          (fun bs (hv : AnySegMidEqEnv E bs) => by
-            obtain ⟨origin, ctx, _, Y, _, _, _, _, _, _, h24, hfr⟩ := hv
-            exact ⟨origin, ctx, Y, Y, h24, hfr⟩))
-        (fun bs ⟨origin, ctx, _, Y, _, _, _, _, _, _, _, hfr⟩ => hfield_clean origin ctx Y Y bs hfr)
-        (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, _, trace, h24, hfr0⟩ _ => by
-          obtain ⟨heq, _⟩ := (selReplayEnv_sel E false).eq m st h24
-          rw [heq]
-          have hfr := replayOB5Trunc_inverse_frame E origin ctx x hx0 hx hgood h24o trace Y st m
-            (placedField_of_basis origin Y Y st hfr0)
-          exact hfield_clean origin ctx _ _ _ (placedField_to_basis origin _ _ _ hfr.2))
-    have hrep_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
-      (replaySTrunc E.nGroups false) OwnQ4Endpoint.canonT (AnySegMidEqEnv E) AnyPlacedFieldCanon hsw hca_sim
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩ _ => by
-        obtain ⟨heq, hb⟩ := (selReplayEnv_sel E false).eq m st h24
-        rw [heq]
-        have hfr := replayOB5Trunc_inverse_frame E origin ctx x hx0 hx hgood h24o trace Y st m
-          (placedField_of_basis origin Y Y st hfr0)
-        exact ⟨origin, ctx, _, ha, hb, placedField_to_basis origin _ 0 _ hfr.2⟩)
-    have hcp_tail := CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E false)) (CatFn.compileProg_indep _ _ _))
-      HalfFieldOB5.copyN (replaySTrunc E.nGroups false ++ OwnQ4Endpoint.canonT) (AnySegMid0Env E) (AnySegMidEqEnv E)
-      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
-      hrep_ca
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run HalfFieldOB5.copyN m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ hcp0).trans h24
-        have hfr := HalfFieldOB5.copy_fill ctx.hn origin Y st m (placedField_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24', placedField_to_basis origin Y Y _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
-        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E false))
-          (CatFn.compileProg_indep _ _ _)))
-      OwnQ4Endpoint.centerT _ (AnySegInputEnv E) (AnySegMid0Env E) hce_sim hcp_tail
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run OwnQ4Endpoint.centerT m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ ha0.1).trans h24
-        have hfr := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-          ctx.parity ha Y st m (placedCanonical_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y / (2 : ECDSAAdd.Fp), hx0, hx, hgood, h24o, ha, trace, h24', placedField_to_basis origin (Y / (2 : ECDSAAdd.Fp)) 0 _ hfr.2⟩) s read h
-  · simp only [if_true]
-    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
-        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026) (compiledReplaySEnv E true) s').prog.instantiate r' h')
-          (replaySTrunc E.nGroups true) (AnySegMid0Env E) :=
-      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) (compiledReplaySEnv E true)
-        (compiledReplaySEnv_indep E true) (replaySTrunc E.nGroups true) (AnySegMid0Env E)
-        (fun s' r' h' => catLitSim_weaken
-          (by simpa only [if_true] using compiledReplaySEnv_catLitSim E true s' r' h')
-          (fun bs (hv : AnySegMid0Env E bs) => by
-            obtain ⟨origin, ctx, _, Y, _, _, _, _, _, _, h24, hfr⟩ := hv
-            exact ⟨origin, ctx, Y, h24, hfr⟩))
-        (fun bs ⟨origin, ctx, _, Y, _, _, _, _, _, _, _, hfr⟩ => hfield_clean origin ctx Y 0 bs hfr)
-        (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, _, trace, h24, hfr0⟩ _ => by
-          obtain ⟨heq, _⟩ := (selReplayEnv_sel E true).eq m st h24
-          rw [heq]
-          have hfr := replayOB5Trunc_forward_frame E origin ctx x hx0 hx hgood h24o trace Y st m
-            (placedField_of_basis origin Y 0 st hfr0)
-          exact hfield_clean origin ctx _ _ _ (placedField_to_basis origin _ _ _ hfr.2))
-    have hcp_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
-      HalfFieldOB5.copyN OwnQ4Endpoint.canonT AnyPlacedFieldEq AnyPlacedFieldCanon
-      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
-      hca_sim
-      (fun st m ⟨origin, ctx, Z, ha, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run HalfFieldOB5.copyN m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ hcp0).trans h24
-        have hfr := HalfFieldOB5.copy_clear ctx.hn origin Z st m (placedField_of_basis origin Z Z st hfr0)
-        exact ⟨origin, ctx, Z, ha, h24', placedField_to_basis origin Z 0 _ hfr.2⟩)
-    have hrep_tail := CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
-      (replaySTrunc E.nGroups true) (HalfFieldOB5.copyN ++ OwnQ4Endpoint.canonT) (AnySegMid0Env E) AnyPlacedFieldEq hsw hcp_ca
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩ _ => by
-        obtain ⟨heq, hb⟩ := (selReplayEnv_sel E true).eq m st h24
-        rw [heq]
-        have hfr := replayOB5Trunc_forward_frame E origin ctx x hx0 hx hgood h24o trace Y st m
-          (placedField_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, _, ha, hb, placedField_to_basis origin _ _ _ hfr.2⟩)
-    exact CatFn.seq_catLitSim _ _
-      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (compiledReplaySEnv_indep E true))
-        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
-      OwnQ4Endpoint.centerT _ (AnySegInputEnv E) (AnySegMid0Env E) hce_sim hrep_tail
-      (fun st m ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩ _ => by
-        have h24' : (ECDSAAdd.run OwnQ4Endpoint.centerT m st).basis (base 2400) = true :=
-          (ECDSAAdd.run_preserves_outside _ m st _ ha0.1).trans h24
-        have hfr := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal
-          ctx.parity ha Y st m (placedCanonical_of_basis origin Y 0 st hfr0)
-        exact ⟨origin, ctx, x, Y / (2 : ECDSAAdd.Fp), hx0, hx, hgood, h24o, ha, trace, h24', placedField_to_basis origin (Y / (2 : ECDSAAdd.Fp)) 0 _ hfr.2⟩) s read h
+  rw [compiledSegmentSEnv]
+  have hle := E.hGroups_le
+  have hsim := catLitSim_weaken (compiledSegmentOdd_catLitSim false E.nGroups hle divide s read h)
+    (fun bs (hbs : AnySegInputEnv E bs) => by
+      obtain ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, _, hfr⟩ := hbs
+      exact ⟨origin, ctx, x, Y, MappedCompressed.fieldResult divide origin x Y, hx0, hx, ha, h24o, trace,
+        env_oddSegPay E divide origin x Y hx0 hx hgood h24o trace, hfr⟩)
+  refine catLitSim_equiv_prog hsim (fun _ => List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false)
+    (fun _ _ => List.length_replicate) (fun m st _ ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr⟩ => ?_)
+  have hst := placedCanonical_of_basis origin Y 0 st hfr
+  have h1 := OddSegment.segmentOddCore_spec false E.nGroups hle divide origin ctx x hx0 hx h24o trace Y
+    (MappedCompressed.fieldResult divide origin x Y) (env_oddSegPay E divide origin x Y hx0 hx hgood h24o trace) st m hst
+  have hsel := (selSegmentEnv_sel E divide).eq (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false) st h24
+  have h2 := segmentOB5Trunc_spec E divide origin ctx ha x hx0 hx hgood h24o trace Y st
+    (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false) hst
+  rw [hsel.1]
+  exact OddSegment.encodedCanonical_state_eq origin (MappedCompressed.fieldResult divide origin x Y) _ _ h1.2 h2.2
+    (h1.1.trans h2.1.symm)
 
 theorem compiledSegHSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
@@ -17253,7 +10896,7 @@ theorem kernelPreSufEnv512_sites (E : EnvWidths) (hS : E.S = 512) :
     · exact OB5Support.prefixSites_sub_logical (NativeFirstKnown.inverse_support base h)
 
 theorem kernelPreSufEnv512_avoid (E : EnvWidths) (hS : E.S = 512) (i : Nat)
-    (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764) :
+    (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768) :
     base i ∉ ECDSAAdd.wires (kernelPreEnv512 E) ∧ base i ∉ ECDSAAdd.wires (kernelSufEnv512 E) := by
   have hst := envStack512_wires_pool E hS
   have hno_st (h : ∃ k, base i = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) : False := by
@@ -18041,19 +11684,19 @@ def env512X : EnvWidths where
 theorem env512X_S : env512X.S = 512 := rfl
 
 theorem arithSEnv512_env512X_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1011712 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 702916 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1011965 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 703172 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1012292 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 703206 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1012545 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 703462 := by
   have hf := arithSEnv512_counts_formula env512X env512X_S L
-  have h1 : envSumRange (envTickFTofFn env512XPostW) 1 511 = 178182 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512XPostW) 1 511 = 89347 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512XPostW) 1 511 = 177927 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512XPostW) 1 511 = 89091 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512X) 1 511 = 178182 := h1
-  have e2 : envSumRange (envTickFMeasW env512X) 1 511 = 89347 := h2
-  have e3 : envSumRange (envTickRTofW env512X) 1 511 = 177927 := h3
-  have e4 : envSumRange (envTickRMeasW env512X) 1 511 = 89091 := h4
+  have h1 : envSumRange (envTickFTofFn env512XPostW) 1 511 = 178472 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512XPostW) 1 511 = 89492 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512XPostW) 1 511 = 178217 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512XPostW) 1 511 = 89236 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512X) 1 511 = 178472 := h1
+  have e2 : envSumRange (envTickFMeasW env512X) 1 511 = 89492 := h2
+  have e3 : envSumRange (envTickRTofW env512X) 1 511 = 178217 := h3
+  have e4 : envSumRange (envTickRMeasW env512X) 1 511 = 89236 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18071,19 +11714,19 @@ def env512Y : EnvWidths where
 theorem env512Y_S : env512Y.S = 512 := rfl
 
 theorem arithSEnv512_env512Y_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1020732 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 707426 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1020985 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 707682 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1020872 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 707496 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1021125 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 707752 := by
   have hf := arithSEnv512_counts_formula env512Y env512Y_S L
-  have h1 : envSumRange (envTickFTofFn env512YPostW) 1 511 = 182692 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512YPostW) 1 511 = 91602 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512YPostW) 1 511 = 182437 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512YPostW) 1 511 = 91346 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512Y) 1 511 = 182692 := h1
-  have e2 : envSumRange (envTickFMeasW env512Y) 1 511 = 91602 := h2
-  have e3 : envSumRange (envTickRTofW env512Y) 1 511 = 182437 := h3
-  have e4 : envSumRange (envTickRMeasW env512Y) 1 511 = 91346 := h4
+  have h1 : envSumRange (envTickFTofFn env512YPostW) 1 511 = 182762 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512YPostW) 1 511 = 91637 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512YPostW) 1 511 = 182507 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512YPostW) 1 511 = 91381 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512Y) 1 511 = 182762 := h1
+  have e2 : envSumRange (envTickFMeasW env512Y) 1 511 = 91637 := h2
+  have e3 : envSumRange (envTickRTofW env512Y) 1 511 = 182507 := h3
+  have e4 : envSumRange (envTickRMeasW env512Y) 1 511 = 91381 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18101,19 +11744,19 @@ def env512J7 : EnvWidths where
 theorem env512J7_S : env512J7.S = 512 := rfl
 
 theorem arithSEnv512_env512J7_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1028204 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 711162 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1028457 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 711418 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1028288 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 711204 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1028541 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 711460 := by
   have hf := arithSEnv512_counts_formula env512J7 env512J7_S L
-  have h1 : envSumRange (envTickFTofFn env512J7PostW) 1 511 = 186428 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J7PostW) 1 511 = 93470 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J7PostW) 1 511 = 186173 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J7PostW) 1 511 = 93214 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J7) 1 511 = 186428 := h1
-  have e2 : envSumRange (envTickFMeasW env512J7) 1 511 = 93470 := h2
-  have e3 : envSumRange (envTickRTofW env512J7) 1 511 = 186173 := h3
-  have e4 : envSumRange (envTickRMeasW env512J7) 1 511 = 93214 := h4
+  have h1 : envSumRange (envTickFTofFn env512J7PostW) 1 511 = 186470 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J7PostW) 1 511 = 93491 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J7PostW) 1 511 = 186215 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J7PostW) 1 511 = 93235 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J7) 1 511 = 186470 := h1
+  have e2 : envSumRange (envTickFMeasW env512J7) 1 511 = 93491 := h2
+  have e3 : envSumRange (envTickRTofW env512J7) 1 511 = 186215 := h3
+  have e4 : envSumRange (envTickRMeasW env512J7) 1 511 = 93235 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18131,19 +11774,19 @@ def env512J6 : EnvWidths where
 theorem env512J6_S : env512J6.S = 512 := rfl
 
 theorem arithSEnv512_env512J6_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1034476 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 714298 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1034729 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 714554 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1034864 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 714492 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1035117 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 714748 := by
   have hf := arithSEnv512_counts_formula env512J6 env512J6_S L
-  have h1 : envSumRange (envTickFTofFn env512J6PostW) 1 511 = 189564 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J6PostW) 1 511 = 95038 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J6PostW) 1 511 = 189309 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J6PostW) 1 511 = 94782 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J6) 1 511 = 189564 := h1
-  have e2 : envSumRange (envTickFMeasW env512J6) 1 511 = 95038 := h2
-  have e3 : envSumRange (envTickRTofW env512J6) 1 511 = 189309 := h3
-  have e4 : envSumRange (envTickRMeasW env512J6) 1 511 = 94782 := h4
+  have h1 : envSumRange (envTickFTofFn env512J6PostW) 1 511 = 189758 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J6PostW) 1 511 = 95135 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J6PostW) 1 511 = 189503 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J6PostW) 1 511 = 94879 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J6) 1 511 = 189758 := h1
+  have e2 : envSumRange (envTickFMeasW env512J6) 1 511 = 95135 := h2
+  have e3 : envSumRange (envTickRTofW env512J6) 1 511 = 189503 := h3
+  have e4 : envSumRange (envTickRMeasW env512J6) 1 511 = 94879 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18161,19 +11804,19 @@ def env512J5 : EnvWidths where
 theorem env512J5_S : env512J5.S = 512 := rfl
 
 theorem arithSEnv512_env512J5_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1039704 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 716912 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1039957 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 717168 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1039976 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 717048 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1040229 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 717304 := by
   have hf := arithSEnv512_counts_formula env512J5 env512J5_S L
-  have h1 : envSumRange (envTickFTofFn env512J5PostW) 1 511 = 192178 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J5PostW) 1 511 = 96345 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J5PostW) 1 511 = 191923 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J5PostW) 1 511 = 96089 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J5) 1 511 = 192178 := h1
-  have e2 : envSumRange (envTickFMeasW env512J5) 1 511 = 96345 := h2
-  have e3 : envSumRange (envTickRTofW env512J5) 1 511 = 191923 := h3
-  have e4 : envSumRange (envTickRMeasW env512J5) 1 511 = 96089 := h4
+  have h1 : envSumRange (envTickFTofFn env512J5PostW) 1 511 = 192314 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J5PostW) 1 511 = 96413 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J5PostW) 1 511 = 192059 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J5PostW) 1 511 = 96157 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J5) 1 511 = 192314 := h1
+  have e2 : envSumRange (envTickFMeasW env512J5) 1 511 = 96413 := h2
+  have e3 : envSumRange (envTickRTofW env512J5) 1 511 = 192059 := h3
+  have e4 : envSumRange (envTickRMeasW env512J5) 1 511 = 96157 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18191,19 +11834,19 @@ def env512J4 : EnvWidths where
 theorem env512J4_S : env512J4.S = 512 := rfl
 
 theorem arithSEnv512_env512J4_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1043952 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 719036 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1044205 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 719292 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1043988 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 719054 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1044241 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 719310 := by
   have hf := arithSEnv512_counts_formula env512J4 env512J4_S L
-  have h1 : envSumRange (envTickFTofFn env512J4PostW) 1 511 = 194302 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J4PostW) 1 511 = 97407 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J4PostW) 1 511 = 194047 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J4PostW) 1 511 = 97151 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J4) 1 511 = 194302 := h1
-  have e2 : envSumRange (envTickFMeasW env512J4) 1 511 = 97407 := h2
-  have e3 : envSumRange (envTickRTofW env512J4) 1 511 = 194047 := h3
-  have e4 : envSumRange (envTickRMeasW env512J4) 1 511 = 97151 := h4
+  have h1 : envSumRange (envTickFTofFn env512J4PostW) 1 511 = 194320 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J4PostW) 1 511 = 97416 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J4PostW) 1 511 = 194065 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J4PostW) 1 511 = 97160 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J4) 1 511 = 194320 := h1
+  have e2 : envSumRange (envTickFMeasW env512J4) 1 511 = 97416 := h2
+  have e3 : envSumRange (envTickRTofW env512J4) 1 511 = 194065 := h3
+  have e4 : envSumRange (envTickRMeasW env512J4) 1 511 = 97160 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18221,19 +11864,19 @@ def env512J3 : EnvWidths where
 theorem env512J3_S : env512J3.S = 512 := rfl
 
 theorem arithSEnv512_env512J3_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1046912 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 720516 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1047165 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 720772 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1046944 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 720532 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1047197 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 720788 := by
   have hf := arithSEnv512_counts_formula env512J3 env512J3_S L
-  have h1 : envSumRange (envTickFTofFn env512J3PostW) 1 511 = 195782 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J3PostW) 1 511 = 98147 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J3PostW) 1 511 = 195527 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J3PostW) 1 511 = 97891 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J3) 1 511 = 195782 := h1
-  have e2 : envSumRange (envTickFMeasW env512J3) 1 511 = 98147 := h2
-  have e3 : envSumRange (envTickRTofW env512J3) 1 511 = 195527 := h3
-  have e4 : envSumRange (envTickRMeasW env512J3) 1 511 = 97891 := h4
+  have h1 : envSumRange (envTickFTofFn env512J3PostW) 1 511 = 195798 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J3PostW) 1 511 = 98155 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J3PostW) 1 511 = 195543 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J3PostW) 1 511 = 97899 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J3) 1 511 = 195798 := h1
+  have e2 : envSumRange (envTickFMeasW env512J3) 1 511 = 98155 := h2
+  have e3 : envSumRange (envTickRTofW env512J3) 1 511 = 195543 := h3
+  have e4 : envSumRange (envTickRMeasW env512J3) 1 511 = 97899 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -18263,26 +11906,40 @@ theorem compiledKernelSEnv512_removed18 (E : EnvWidths) {n : Nat} (divide : Bool
 
 theorem compiledKernelSEnv512_shiftFin (E : EnvWidths) {n : Nat} (divide : Bool) :
     ShiftFin (compiledKernelSEnv512 E (n := n) divide)
-      (ECDSAAdd.measurementCount (kernelSEnv512 E divide) + ECDSAAdd.toffoliCount (kernelSEnv512 E divide)) := by
+      (ECDSAAdd.measurementCount (kernelSEnv512 E divide) + ECDSAAdd.toffoliCount (kernelSEnv512 E divide) -
+        (if divide then 5075 else 5584)) := by
+  have hs := sw_segmentS_counts divide
+  have hsh : ECDSAAdd.measurementCount (SW.segHS divide) + ECDSAAdd.toffoliCount (SW.segHS divide) =
+      ECDSAAdd.measurementCount (SW.segmentS divide) + ECDSAAdd.toffoliCount (SW.segmentS divide) := by
+    have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)
+    have hx : ECDSAAdd.measurementCount [.X (base 511)] = 0 ∧ ECDSAAdd.toffoliCount [.X (base 511)] = 0 := by
+      simp [ECDSAAdd.measurementCount, ECDSAAdd.toffoliCount]
+    simp only [SW.segHS, ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append, hc.1, hc.2, hx.1, hx.2]; omega
   rw [compiledKernelSEnv512, kernelSEnv512]
   refine (CatFn.seq_shiftFin _ _
     (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
       (CatFn.swapSurround_shiftFin _ _ _ (compiledSegHS_shiftFin divide)))
     (CatFn.compileProg_shiftFin _ _ _)).mono ?_
-  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]; omega
+  simp only [ECDSAAdd.measurementCount_append, ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 
 theorem compiledKernelSEnv512_tCount (E : EnvWidths) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledKernelSEnv512 E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (kernelSEnv512 E divide) := by
+      4 * (ECDSAAdd.toffoliCount (kernelSEnv512 E divide) - (if divide then 1510 else 2019)) := by
+  have hs := sw_segmentS_counts divide
+  have hsh : ECDSAAdd.toffoliCount (SW.segHS divide) = ECDSAAdd.toffoliCount (SW.segmentS divide) := by
+    have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SW.segmentS divide)).1
+    have hx : ECDSAAdd.toffoliCount [.X (base 511)] = 0 := by simp [ECDSAAdd.toffoliCount]
+    simp only [SW.segHS, ECDSAAdd.toffoliCount_append, hc, hx]; omega
   rw [compiledKernelSEnv512, kernelSEnv512]
   refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
     (CatFn.seq_tCount_le _ _ (CatFn.swapSurround_indep _ _ _ (compiledSegHS_indep divide))
       (CatFn.compileProg_tCount _ _ _)
       (CatFn.swapSurround_tCount_le _ _ _ (compiledSegHS_indep divide) (compiledSegHS_tCount divide)))
     (CatFn.compileProg_tCount _ _ _) s read h).trans ?_
-  simp only [ECDSAAdd.toffoliCount_append]; omega
-
+  simp only [ECDSAAdd.toffoliCount_append]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hs ⊢ <;> omega
 theorem compiledKernelSEnv512_slots (E : EnvWidths) (hS : E.S = 512) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledKernelSEnv512 E (n := n) divide s).prog.gateSlots ≤ 1000000000 := by
   have hfr := envForwardReverse_slots_tof E
@@ -18455,23 +12112,13 @@ attribute [local irreducible] Quantum.run Quantum.applyGate Quantum.ket
   CatFn.lit CatFn.noT CatFn.compileProg CatFn.seq CatFn.map
   CatFn.swapSurround CatFn.flipSwapSurround
   CatProg.noT CatProg.compileProg
-  LocalKernel.compiledKernelS LocalKernel.compiledSegHS LocalKernel.compiledSegmentS
-  LocalKernel.compiledReplayS LocalKernel.compiledLogicalReplayS
+  LocalKernel.compiledKernelS LocalKernel.compiledSegHS LocalKernel.compiledSegmentS LocalKernel.compiledSegmentOdd
   LocalKernel.compiledKernelSEnv LocalKernel.compiledSegHSEnv LocalKernel.compiledSegmentSEnv
-  LocalKernel.compiledReplaySEnv LocalKernel.compiledLogicalReplaySEnv
   LocalKernel.kernelPreEnv LocalKernel.kernelSufEnv LocalKernel.kernelSEnv LocalKernel.arithSEnv
   LocalKernel.compiledKernelSEnv512 LocalKernel.kernelPreEnv512 LocalKernel.kernelSufEnv512
   LocalKernel.kernelSEnv512 LocalKernel.arithSEnv512
   LocalKernel.env460 LocalKernel.env465 LocalKernel.env485 LocalKernel.env500 LocalKernel.env510
   LocalKernel.env512X LocalKernel.env512Y LocalKernel.env512J7 LocalKernel.env512J6 LocalKernel.env512J5 LocalKernel.env512J4 LocalKernel.env512J3
-  LocalKernel.compiledPacket LocalKernel.compiledFirstPacket LocalKernel.compiledEndPacket
-  LocalKernel.compiledBasePacket LocalKernel.compiledBaseFirstPacket LocalKernel.compiledRawEnd
-  LocalKernel.compiledRawReplay LocalKernel.compiledGroups
-  LocalKernel.compiledCell LocalKernel.compiledZCell LocalKernel.compiledBody LocalKernel.compiledZBody
-  LocalKernel.compiledHalf LocalKernel.compiledHalfE LocalKernel.compiledZHalf LocalKernel.compiledSwapBody
-  LocalKernel.compiledForward LocalKernel.compiledForwardE LocalKernel.compiledZForward LocalKernel.compiledInverse
-  LocalKernel.compiledForwardPrefix LocalKernel.compiledCleanup
-  LocalKernel.compiledRawAdd LocalKernel.compiledRawSub
   LocalKernel.kernelPre LocalKernel.kernelSuf
   Placement5.pi Placement5.pi0 OB5.sig HostOB5.hostSwap
   SW.kernelS SW.segHS SW.segmentS SW.replayS KernelOB5.program
@@ -19111,350 +12758,42 @@ theorem CatProg.measureThen_sim {n : Nat}
     · simp only [List.map_append, List.sum_append, map_normSq_scale_local, hscale, m0, m1]; ring
 
 
-private def avoid4 (w : Wire) : Prop :=
-  w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312
+private theorem catFn_seq_pred {n : Nat} (P : Wire → Prop) (a b : CatFn n)
+    (ha : ∀ s u, u ∈ ChallengeMigration.straightWires (a s).prog → P u)
+    (hb : ∀ s u, u ∈ ChallengeMigration.straightWires (b s).prog → P u)
+    (s : Nat) (u : Wire) (hu : u ∈ ChallengeMigration.straightWires (CatFn.seq a b s).prog) : P u := by
+  rw [CatFn.seq, CatProg.append, straightWires_append, List.mem_append] at hu
+  rcases hu with h | h
+  · exact ha s u h
+  · exact hb _ u h
 
-private theorem base_avoid4 (i : Nat) (hi : i ≠ 765 ∧ i ≠ 766 ∧ i ≠ 767 ∧ i ≠ 2312) :
-    avoid4 (base i) :=
-  ⟨fun e => hi.1 (MappedCompressed.base_injective e),
-   fun e => hi.2.1 (MappedCompressed.base_injective e),
-   fun e => hi.2.2.1 (MappedCompressed.base_injective e),
-   fun e => hi.2.2.2 (MappedCompressed.base_injective e)⟩
+private theorem catFn_compileProg_pred {n : Nat} (P : Wire → Prop) (q y : Wire) (prog : ECDSAAdd.Program)
+    (hq : P q) (hy : P y) (hp : ∀ w ∈ ECDSAAdd.wires prog, P w)
+    (s : Nat) (u : Wire) (hu : u ∈ ChallengeMigration.straightWires (CatFn.compileProg (n := n) q y prog s).prog) : P u := by
+  have hsub := CatFn.compileProg_wires (n := n) q y prog (S := q :: y :: (ECDSAAdd.wires prog).toList)
+    (fun x hx => List.mem_toFinset.mpr (by simp [hx])) List.mem_cons_self
+    (List.mem_cons_of_mem _ List.mem_cons_self) s hu
+  simp only [List.mem_cons, Finset.mem_toList] at hsub
+  rcases hsub with rfl | rfl | h
+  · exact hq
+  · exact hy
+  · exact hp u h
 
-private theorem prog_avoid4_of_sub {P Q : ECDSAAdd.Program} (hsub : ECDSAAdd.wires P ⊆ ECDSAAdd.wires Q)
-    (h765 : base 765 ∉ ECDSAAdd.wires Q) (h766 : base 766 ∉ ECDSAAdd.wires Q)
-    (h767 : base 767 ∉ ECDSAAdd.wires Q) (h2312 : base 2312 ∉ ECDSAAdd.wires Q) :
-    ∀ w ∈ ECDSAAdd.wires P, avoid4 w := fun w hw =>
-  ⟨fun e => h765 (hsub (e ▸ hw)), fun e => h766 (hsub (e ▸ hw)),
-   fun e => h767 (hsub (e ▸ hw)), fun e => h2312 (hsub (e ▸ hw))⟩
+private theorem catFn_noT_pred {n : Nat} (P : Wire → Prop) (prog : ECDSAAdd.Program)
+    (hp : ∀ w ∈ ECDSAAdd.wires prog, P w)
+    (s : Nat) (u : Wire) (hu : u ∈ ChallengeMigration.straightWires (CatFn.noT (n := n) prog s).prog) : P u :=
+  hp u (Finset.mem_toList.mp (CatFn.noT_wires (n := n) prog (S := (ECDSAAdd.wires prog).toList) (by simp) s hu))
 
-private def cellWiresNo4 : List Wire :=
-  cellWires.filter (fun w => decide (w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312))
-
-private theorem mem_cellWiresNo4 (w : Wire) : w ∈ cellWiresNo4 ↔ w ∈ cellWires ∧ avoid4 w := by
-  simp only [cellWiresNo4, List.mem_filter, decide_eq_true_eq, avoid4]
-
-private theorem cell_half_avoid4 (divide : Bool) :
-    base 765 ∉ ECDSAAdd.wires (OneBankCell5.half divide base (base 2409)) ∧
-    base 766 ∉ ECDSAAdd.wires (OneBankCell5.half divide base (base 2409)) ∧
-    base 767 ∉ ECDSAAdd.wires (OneBankCell5.half divide base (base 2409)) ∧
-    base 2312 ∉ ECDSAAdd.wires (OneBankCell5.half divide base (base 2409)) :=
-  ⟨OwnGuardHost.half_avoid divide, OwnPlusHost.half_avoid divide,
-   OwnMinusHost.half_avoid divide, OwnParityHost.half_avoid divide⟩
-
-private theorem cell_fwd_avoid4 : ∀ w ∈ ECDSAAdd.wires (TopReuse.forward cellLayout), avoid4 w := by
-  have h := cell_half_avoid4 true
-  have hsub : ECDSAAdd.wires (TopReuse.forward cellLayout) ⊆
-      ECDSAAdd.wires (OneBankCell5.half true base (base 2409)) := by
-    intro q hq
-    rw [OneBankCell5.half_true, ECDSAAdd.wires_append, ECDSAAdd.wires_append]
-    exact Finset.mem_union_left _ (Finset.mem_union_right _ hq)
-  exact prog_avoid4_of_sub hsub h.1 h.2.1 h.2.2.1 h.2.2.2
-
-private theorem cell_inv_avoid4 : ∀ w ∈ ECDSAAdd.wires (TopReuse.inverse cellLayout), avoid4 w := by
-  have h := cell_half_avoid4 false
-  have hsub : ECDSAAdd.wires (TopReuse.inverse cellLayout) ⊆
-      ECDSAAdd.wires (OneBankCell5.half false base (base 2409)) := by
-    intro q hq
-    change q ∈ ECDSAAdd.wires ([.X (base 2409)] ++ TopReuse.inverse cellLayout ++ [.X (base 2409)])
-    rw [ECDSAAdd.wires_append, ECDSAAdd.wires_append]
-    exact Finset.mem_union_left _ (Finset.mem_union_right _ hq)
-  exact prog_avoid4_of_sub hsub h.1 h.2.1 h.2.2.1 h.2.2.2
-
-private theorem cell_sub_no4_of_cell (P : ECDSAAdd.Program)
-    (hc : ECDSAAdd.wires P ⊆ cellWires.toFinset) (h4 : ∀ w ∈ ECDSAAdd.wires P, avoid4 w) :
-    ECDSAAdd.wires P ⊆ cellWiresNo4.toFinset := fun w hw =>
-  List.mem_toFinset.mpr ((mem_cellWiresNo4 w).mpr ⟨List.mem_toFinset.mp (hc hw), h4 w hw⟩)
-
-private theorem cellLayout_mem_cellWires (q : Wire) (hq : q ∈ cellLayout.wires) : q ∈ cellWires :=
-  (OneBankCell5.mem_ports_wires base (base 2409) q).mp hq
-
-private theorem cell_y_no4 : cellLayout.y ⊆ cellWiresNo4 := by
-  intro q hq
-  rw [mem_cellWiresNo4]
-  refine ⟨cellLayout_mem_cellWires q (by simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires,
-    BalancedCleanup.Layout.y, List.mem_append, List.mem_cons] at hq ⊢; tauto), ?_⟩
-  simp only [cellLayout, OneBankCell5.ports, BalancedCleanup.Layout.y, List.mem_append, List.mem_singleton,
-    wireBlock, List.mem_map, List.mem_range'_1] at hq
-  rcases hq with ⟨i, hi, rfl⟩ | rfl <;> exact base_avoid4 _ (by omega)
-
-private theorem cell_r_no4 : cellLayout.r ⊆ cellWiresNo4 := by
-  intro q hq
-  rw [mem_cellWiresNo4]
-  refine ⟨cellLayout_mem_cellWires q (by simp only [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires,
-    BalancedCleanup.Layout.r, BalancedCleanup.Layout.low, List.mem_append, List.mem_cons] at hq ⊢; tauto), ?_⟩
-  simp only [cellLayout, OneBankCell5.ports, BalancedCleanup.Layout.r, BalancedCleanup.Layout.low,
-    List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map, List.mem_range'_1] at hq
-  rcases hq with (rfl | ⟨i, hi, rfl⟩) | rfl <;> exact base_avoid4 _ (by omega)
-
-private theorem cell_carry_no4 : cellLayout.carry ⊆ cellWiresNo4 := by
-  intro q hq
-  rw [mem_cellWiresNo4]
-  refine ⟨cellLayout_mem_cellWires q (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, hq]), ?_⟩
-  change q ∈ wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] at hq
-  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, wireBlock, List.mem_map, List.mem_range'_1] at hq
-  rcases hq with ⟨i, hi, rfl⟩ | rfl | rfl | rfl <;> exact base_avoid4 _ (by omega)
-
-private theorem cell_base_no4_mem (k : Nat) (hk : k = 2409 ∨ k = 1797 ∨ k = 1027 ∨ k = 768 ∨ k = 1541 ∨ k = 1026) :
-    base k ∈ cellWiresNo4 := by
-  rw [mem_cellWiresNo4]
-  refine ⟨?_, base_avoid4 k (by omega)⟩
-  rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact List.mem_cons_self
-  · exact cellLayout_mem_cellWires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, cellLayout_lower])
-  · exact cellLayout_mem_cellWires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, cellLayout_one])
-  · exact cellLayout_mem_cellWires _ (by simp [BalancedCircuit.Layout.wires, BalancedCleanup.Layout.wires, cellLayout_parity])
-  · exact (mem_cellWiresNo4 _).mp (cell_carry_no4 base_1541_mem_carry) |>.1
-  · exact (mem_cellWiresNo4 _).mp (cell_carry_no4 base_1026_mem_carry) |>.1
-
-private theorem compiledRawAdd_wires_no4 {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledRawAdd (n := n) s).prog ⊆ cellWiresNo4 := by
-  have hsc : ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y) ⊆ cellWiresNo4.toFinset := fun q hq => by
-    have h := signComplement_wires_subset cellLayout.sign cellLayout.y hq
-    simp only [List.mem_toFinset, List.mem_cons, cellLayout_sign] at h ⊢
-    rcases h with rfl | h
-    · exact cell_base_no4_mem 2409 (Or.inl rfl)
-    · exact cell_y_no4 h
-  have hsrc : GuardCompression.source cellLayout ⊆ cellWiresNo4 := fun q hq => by
-    simp only [GuardCompression.source, List.mem_append, List.mem_singleton] at hq
-    rcases hq with hq | rfl
-    · exact cell_y_no4 hq
-    · exact cell_y_no4 (by simp [BalancedCleanup.Layout.y])
-  have hrt : BalancedCircuit.rawTarget cellLayout ⊆ cellWiresNo4 := fun q hq => by
-    simp only [BalancedCircuit.rawTarget, List.mem_append, List.mem_singleton, cellLayout_one] at hq
-    rcases hq with hq | rfl
-    · exact cell_r_no4 hq
-    · exact cell_base_no4_mem 1027 (Or.inr (Or.inr (Or.inl rfl)))
-  rw [compiledRawAdd]
-  exact CatFn.swapSurround_wires _ _ _ (cell_base_no4_mem 1026 (by omega)) (cell_base_no4_mem 1797 (by omega))
-    (CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hsc)
-      (fun s' => compileAddInPlace_wires _ _ _ _ _ s' cellWiresNo4
-        (cell_base_no4_mem 1797 (by omega)) (cellLayout_sign ▸ cell_base_no4_mem 2409 (by omega))
-        hsrc hrt cell_carry_no4))
-      (CatFn.noT_wires _ hsc)) s
-
-private theorem compiledRawSub_wires_no4 {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledRawSub (n := n) s).prog ⊆ cellWiresNo4 := by
-  have hsc : ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y) ⊆ cellWiresNo4.toFinset := fun q hq => by
-    have h := signComplement_wires_subset cellLayout.sign cellLayout.y hq
-    simp only [List.mem_toFinset, List.mem_cons, cellLayout_sign] at h ⊢
-    rcases h with rfl | h
-    · exact cell_base_no4_mem 2409 (Or.inl rfl)
-    · exact cell_y_no4 h
-  have hrt : BalancedCircuit.rawTarget cellLayout ⊆ cellWiresNo4 := fun q hq => by
-    simp only [BalancedCircuit.rawTarget, List.mem_append, List.mem_singleton, cellLayout_one] at hq
-    rcases hq with hq | rfl
-    · exact cell_r_no4 hq
-    · exact cell_base_no4_mem 1027 (Or.inr (Or.inr (Or.inl rfl)))
-  have hnr : ECDSAAdd.wires (ECDSAAdd.Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) ⊆ cellWiresNo4.toFinset := by
-    rw [notRegister_wires]; intro q hq; exact List.mem_toFinset.mpr (hrt (List.mem_toFinset.mp hq))
-  have hsrc : GuardCompression.source cellLayout ⊆ cellWiresNo4 := fun q hq => by
-    simp only [GuardCompression.source, List.mem_append, List.mem_singleton] at hq
-    rcases hq with hq | rfl
-    · exact cell_y_no4 hq
-    · exact cell_y_no4 (by simp [BalancedCleanup.Layout.y])
-  have hpre : ECDSAAdd.wires (signComplement cellLayout.sign cellLayout.y ++
-      ECDSAAdd.Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout)) ⊆ cellWiresNo4.toFinset := by
-    rw [ECDSAAdd.wires_append]; exact Finset.union_subset hsc hnr
-  have hpost : ECDSAAdd.wires (ECDSAAdd.Arithmetic.notRegister (BalancedCircuit.rawTarget cellLayout) ++
-      signComplement cellLayout.sign cellLayout.y) ⊆ cellWiresNo4.toFinset := by
-    rw [ECDSAAdd.wires_append]; exact Finset.union_subset hnr hsc
-  rw [compiledRawSub]
-  exact CatFn.swapSurround_wires _ _ _ (cell_base_no4_mem 1026 (by omega)) (cell_base_no4_mem 1797 (by omega))
-    (CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hpre)
-      (fun s' => compileAddInPlaceTop_wires _ _ _ _ _ s' cellWiresNo4
-        (cell_base_no4_mem 1797 (by omega)) (cellLayout_sign ▸ cell_base_no4_mem 2409 (by omega))
-        hsrc hrt cell_carry_no4))
-      (CatFn.noT_wires _ hpost)) s
-
-private theorem cell_cmp_wires_no4 {n : Nat} (top : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compileCompareLt (n := n) top (base 1026) cellLayout.y cellLayout.r cellLayout.carry
-      cellLayout.one cellLayout.parity s).prog ⊆ cellWiresNo4 := by
-  have hy_eq : cellLayout.y = base 770 :: (wireBlock base 771 254 ++ [base 1025]) := by
-    change wireBlock base 770 255 ++ [base 1025] = _
-    simp only [wireBlock, List.range'_succ, List.map_cons, List.cons_append]
-  have hr_eq : cellLayout.r = base 2056 :: (wireBlock base 2057 254 ++ [base 2311]) := rfl
-  have hc_eq : cellLayout.carry = base 512 :: (wireBlock base 513 252 ++ [base 1540, base 1541, base 1026]) := by
-    change wireBlock base 512 253 ++ [base 1540, base 1541, base 1026] = _
-    simp only [wireBlock, List.range'_succ, List.map_cons, List.cons_append]
-  have hy := cell_y_no4; have hr := cell_r_no4; have hc := cell_carry_no4
-  rw [hy_eq] at hy ⊢; rw [hr_eq] at hr ⊢; rw [hc_eq] at hc ⊢
-  exact compileCompareLt_wires top (base 1026) _ _ _ _ _ _ _ _ _ cellWiresNo4
-    (cell_base_no4_mem 1026 (by omega)) (cellLayout_one ▸ cell_base_no4_mem 1027 (by omega))
-    (cellLayout_parity ▸ cell_base_no4_mem 768 (by omega)) hy hr hc
-
-private theorem cell_fwd_sub_no4 :
-    ECDSAAdd.wires (GuardCompression.seed cellLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (OneReuse.remainder cellLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.prepareCompare cellLayout.toLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.unnormalize cellLayout.toLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (TopReuse.unnormalizeE cellLayout.toLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (FirstZero5.tail cellLayout) ⊆ cellWiresNo4.toFinset := by
-  have hfc : ECDSAAdd.wires (TopReuse.forward cellLayout) ⊆ cellWiresNo4.toFinset :=
-    cell_sub_no4_of_cell _ ((TopReuse.forward_support cellLayout cellLayout_widths).trans
-      (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _))) cell_fwd_avoid4
-  have hfe : ECDSAAdd.wires (TopReuse.forwardE cellLayout) ⊆ cellWiresNo4.toFinset :=
-    (TopReuse.forwardE_wires cellLayout cellLayout_widths).trans hfc
-  have hfz : ECDSAAdd.wires (FirstZero5.forward cellLayout) ⊆ cellWiresNo4.toFinset :=
-    (FirstZero5.forward_wires cellLayout cellLayout_widths).trans hfc
-  simp only [TopReuse.forward, TopReuse.forwardPrefix, TopReuse.cleanup,
-    ECDSAAdd.wires_append, Finset.union_subset_iff] at hfc
-  simp only [TopReuse.forwardE, TopReuse.cleanupE, ECDSAAdd.wires_append, Finset.union_subset_iff] at hfe
-  simp only [FirstZero5.forward, ECDSAAdd.wires_append, Finset.union_subset_iff] at hfz
-  exact ⟨hfc.1.1.1, hfc.1.2, hfc.2.1, hfc.2.2.2.2.1, by simpa [ECDSAAdd.wires_reverse] using hfc.2.2.2.2.2,
-    hfe.2.2.2.2.1, hfz.2⟩
-
-private theorem cell_inv_sub_no4 :
-    ECDSAAdd.wires (BalancedCleanup.normalize cellLayout.toLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (BiasedInverse.unbiasView cellLayout) ⊆ cellWiresNo4.toFinset ∧
-    ECDSAAdd.wires (OneReuse.restoreRaw cellLayout) ⊆ cellWiresNo4.toFinset := by
-  have hic : ECDSAAdd.wires (TopReuse.inverse cellLayout) ⊆ cellWiresNo4.toFinset :=
-    cell_sub_no4_of_cell _ ((TopReuse.inverse_support cellLayout cellLayout_widths).trans
-      (OneBankCell5.ports_wires_sub base (base 2409) cellWires.toFinset (Finset.Subset.refl _))) cell_inv_avoid4
-  simp only [TopReuse.inverse, BiasedInverse.recoverPrefix, ECDSAAdd.wires_append, Finset.union_subset_iff] at hic
-  exact ⟨hic.1.1.1.1.1.1.1.2, hic.1.1.1.2, hic.1.1.2⟩
-
-private theorem compiledHalf_wires_no4 {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledHalf (n := n) divide s).prog ⊆ cellWiresNo4 := by
-  have hf := cell_fwd_sub_no4
-  have hi := cell_inv_sub_no4
-  have m1541 := cell_base_no4_mem 1541 (by omega)
-  have m1026 := cell_base_no4_mem 1026 (by omega)
-  have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWiresNo4.toFinset := by
-    intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at hq
-    subst hq; exact List.mem_toFinset.mpr (cell_base_no4_mem 2409 (Or.inl rfl))
-  have hfp (s' : Nat) : ChallengeMigration.straightWires (compiledForwardPrefix (n := n) s').prog ⊆ cellWiresNo4 := by
-    rw [compiledForwardPrefix]
-    exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hf.1) compiledRawAdd_wires_no4)
-      (CatFn.compileProg_wires _ _ _ hf.2.1 m1541 m1026) s'
-  have hcl (isE : Bool) (s' : Nat) : ChallengeMigration.straightWires (compiledCleanup (n := n) isE s').prog ⊆ cellWiresNo4 := by
-    have htail : ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-        ((if isE then TopReuse.unnormalizeE cellLayout.toLayout else BalancedCleanup.unnormalize cellLayout.toLayout) ++
-          (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)) ⊆ cellWiresNo4.toFinset := by
-      simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.union_subset_iff]
-      refine ⟨hf.2.2.1, ?_, hf.2.2.2.2.1⟩
-      cases isE
-      · exact hf.2.2.2.1
-      · exact hf.2.2.2.2.2.1
-    rw [compiledCleanup]
-    exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hf.2.2.1) (cell_cmp_wires_no4 true))
-      (CatFn.compileProg_wires _ _ _ htail m1541 m1026) s'
-  have hinv (s' : Nat) : ChallengeMigration.straightWires (compiledInverse (n := n) s').prog ⊆ cellWiresNo4 := by
-    have h1 : ECDSAAdd.wires (BalancedCleanup.prepareSign cellLayout.toLayout ++
-        BalancedCleanup.normalize cellLayout.toLayout ++ BalancedCleanup.prepareCompare cellLayout.toLayout) ⊆ cellWiresNo4.toFinset := by
-      simp only [ECDSAAdd.wires_append, Finset.union_subset_iff]
-      exact ⟨⟨hf.2.2.2.2.1, hi.1⟩, hf.2.2.1⟩
-    have h3 : ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-        BiasedInverse.unbiasView cellLayout ++ OneReuse.restoreRaw cellLayout) ⊆ cellWiresNo4.toFinset := by
-      simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.union_subset_iff]
-      exact ⟨⟨hf.2.2.1, hi.2.1⟩, hi.2.2⟩
-    have h5 : ECDSAAdd.wires (GuardCompression.seed cellLayout).reverse ⊆ cellWiresNo4.toFinset := by
-      rw [ECDSAAdd.wires_reverse]; exact hf.1
-    rw [compiledInverse]
-    exact CatFn.seq_wires _ _
-      (CatFn.seq_wires _ _
-        (CatFn.seq_wires _ _
-          (CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ h1 m1541 m1026) (cell_cmp_wires_no4 false))
-          (CatFn.compileProg_wires _ _ _ h3 m1541 m1026))
-        compiledRawSub_wires_no4)
-      (CatFn.noT_wires _ h5) s'
-  rw [compiledHalf]
-  refine CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx) (fun s' => ?_)) (CatFn.noT_wires _ hx) s
-  cases divide
-  · exact hinv s'
-  · rw [compiledForward]; exact CatFn.seq_wires _ _ hfp (hcl false) s'
-
-private theorem compiledHalfE_wires_no4 {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledHalfE (n := n) divide s).prog ⊆ cellWiresNo4 := by
-  rw [compiledHalfE]; cases divide
-  · exact compiledHalf_wires_no4 false s
-  · have hf := cell_fwd_sub_no4
-    have m1541 := cell_base_no4_mem 1541 (by omega)
-    have m1026 := cell_base_no4_mem 1026 (by omega)
-    have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWiresNo4.toFinset := by
-      intro q hq
-      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hq
-      subst hq; exact List.mem_toFinset.mpr (cell_base_no4_mem 2409 (Or.inl rfl))
-    have hfp (s' : Nat) : ChallengeMigration.straightWires (compiledForwardPrefix (n := n) s').prog ⊆ cellWiresNo4 := by
-      rw [compiledForwardPrefix]
-      exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hf.1) compiledRawAdd_wires_no4)
-        (CatFn.compileProg_wires _ _ _ hf.2.1 m1541 m1026) s'
-    have hcl (s' : Nat) : ChallengeMigration.straightWires (compiledCleanup (n := n) true s').prog ⊆ cellWiresNo4 := by
-      have htail : ECDSAAdd.wires ((BalancedCleanup.prepareCompare cellLayout.toLayout).reverse ++
-          (TopReuse.unnormalizeE cellLayout.toLayout ++
-            (BalancedCleanup.prepareSign cellLayout.toLayout).reverse)) ⊆ cellWiresNo4.toFinset := by
-        simp only [ECDSAAdd.wires_append, ECDSAAdd.wires_reverse, Finset.union_subset_iff]
-        exact ⟨hf.2.2.1, hf.2.2.2.2.2.1, hf.2.2.2.2.1⟩
-      rw [compiledCleanup]
-      exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hf.2.2.1) (cell_cmp_wires_no4 true))
-        (CatFn.compileProg_wires _ _ _ htail m1541 m1026) s'
-    exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx)
-      (fun s' => by rw [compiledForwardE]; exact CatFn.seq_wires _ _ hfp hcl s')) (CatFn.noT_wires _ hx) s
-
-private theorem compiledZHalf_wires_no4 {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledZHalf (n := n) s).prog ⊆ cellWiresNo4 := by
-  have hf := cell_fwd_sub_no4
-  have m1541 := cell_base_no4_mem 1541 (by omega)
-  have m1026 := cell_base_no4_mem 1026 (by omega)
-  have hx : ECDSAAdd.wires [.X (base 2409)] ⊆ cellWiresNo4.toFinset := by
-    intro q hq
-    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-      Finset.notMem_empty, or_false] at hq
-    subst hq; exact List.mem_toFinset.mpr (cell_base_no4_mem 2409 (Or.inl rfl))
-  have hfp (s' : Nat) : ChallengeMigration.straightWires (compiledForwardPrefix (n := n) s').prog ⊆ cellWiresNo4 := by
-    rw [compiledForwardPrefix]
-    exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hf.1) compiledRawAdd_wires_no4)
-      (CatFn.compileProg_wires _ _ _ hf.2.1 m1541 m1026) s'
-  have hzf (s' : Nat) : ChallengeMigration.straightWires (compiledZForward (n := n) s').prog ⊆ cellWiresNo4 := by
-    rw [compiledZForward]
-    exact CatFn.seq_wires _ _ hfp (CatFn.compileProg_wires _ _ _ hf.2.2.2.2.2.2 m1541 m1026) s'
-  rw [compiledZHalf]
-  exact CatFn.seq_wires _ _ (CatFn.seq_wires _ _ (CatFn.noT_wires _ hx) hzf) (CatFn.noT_wires _ hx) s
-
-private theorem swapBody_wires_no4 : ECDSAAdd.wires SW.swapBody ⊆ (base 2410 :: cellWiresNo4).toFinset := by
-  intro q hq
-  have hlen : cellLayout.r.length = cellLayout.y.length := by
-    rw [OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y]
-    simp [wireBlock_length]
-  have hsub := swapRegisters_wires (base 2410) cellLayout.r cellLayout.y hlen
-  have hq' : q ∈ ECDSAAdd.wires (swapRegisters (base 2410) cellLayout.r cellLayout.y) := hq
-  have hm := hsub hq'
-  simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
-  rcases hm with rfl | hr | hy
-  · exact Or.inl rfl
-  · exact Or.inr (cell_r_no4 hr)
-  · exact Or.inr (cell_y_no4 hy)
-
-private theorem compiledSwapBody_wires_no4 {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledSwapBody (n := n) s).prog ⊆ base 2410 :: cellWiresNo4 := by
-  rw [compiledSwapBody]
-  exact CatFn.compileProg_wires _ _ _ swapBody_wires_no4
-    (List.mem_cons_of_mem _ (cell_base_no4_mem 1541 (by omega)))
-    (List.mem_cons_of_mem _ (cell_base_no4_mem 1026 (by omega))) s
-
-private def avoid6 (w : Wire) : Prop :=
-  avoid4 w ∧ w ≠ base 763 ∧ w ≠ base 764
-
-private theorem base_avoid6 (k : Nat)
-    (hk : k ≠ 763 ∧ k ≠ 764 ∧ k ≠ 765 ∧ k ≠ 766 ∧ k ≠ 767 ∧ k ≠ 2312) : avoid6 (base k) :=
-  ⟨base_avoid4 k ⟨hk.2.2.1, hk.2.2.2.1, hk.2.2.2.2.1, hk.2.2.2.2.2⟩,
-   base_ne k 763 hk.1, base_ne k 764 hk.2.1⟩
-
-private theorem map_avoid6_of_fix {f : Wire → Wire} (hinj : Function.Injective f)
-    (h763 : f (base 763) = base 763) (h764 : f (base 764) = base 764)
-    (h765 : f (base 765) = base 765) (h766 : f (base 766) = base 766)
-    (h767 : f (base 767) = base 767) (h2312 : f (base 2312) = base 2312)
-    {u : Wire} (hu : avoid6 u) : avoid6 (f u) :=
-  ⟨⟨fun e => hu.1.1 (hinj (e.trans h765.symm)),
-    fun e => hu.1.2.1 (hinj (e.trans h766.symm)),
-    fun e => hu.1.2.2.1 (hinj (e.trans h767.symm)),
-    fun e => hu.1.2.2.2 (hinj (e.trans h2312.symm))⟩,
-   fun e => hu.2.1 (hinj (e.trans h763.symm)),
-   fun e => hu.2.2 (hinj (e.trans h764.symm))⟩
+private theorem catFn_swapSurround_pred {n : Nat} (P : Wire → Prop) (y₁ y₂ : Wire) (body : CatFn n)
+    (h1 : P y₁) (h2 : P y₂) (hb : ∀ s u, u ∈ ChallengeMigration.straightWires (body s).prog → P u)
+    (s : Nat) (u : Wire) (hu : u ∈ ChallengeMigration.straightWires (CatFn.swapSurround y₁ y₂ body s).prog) : P u := by
+  have hsw (a b : Wire) (ha : P a) (hb' : P b) (s' : Nat) (v : Wire)
+      (hv : v ∈ ChallengeMigration.straightWires (CatFn.lit (n := n) (swapCircuit a b) s').prog) : P v := by
+    have hm := swapCircuit_wires a b (by simpa [CatFn.lit, CatProg.lit_wires] using hv)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl <;> assumption
+  rw [CatFn.swapSurround] at hu
+  exact catFn_seq_pred P _ _ (catFn_seq_pred P _ _ (hsw y₁ y₂ h1 h2) hb) (hsw y₂ y₁ h2 h1) s u hu
 
 private theorem catFn_map_mem {n : Nat} (f : Wire → Wire) (a : CatFn n) (s : Nat) {w : Wire}
     (hw : w ∈ ChallengeMigration.straightWires (CatFn.map f a s).prog) :
@@ -19462,783 +12801,192 @@ private theorem catFn_map_mem {n : Nat} (f : Wire → Wire) (a : CatFn n) (s : N
   rw [CatFn.map, CatProg.map, mapStraight_wires] at hw
   exact List.mem_map.mp hw
 
-private theorem catFn_seq_avoid6 {n : Nat} (a b : CatFn n)
-    (ha : ∀ s w, w ∈ ChallengeMigration.straightWires (a s).prog → avoid6 w)
-    (hb : ∀ s w, w ∈ ChallengeMigration.straightWires (b s).prog → avoid6 w)
-    (s : Nat) (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (CatFn.seq a b s).prog) : avoid6 w := by
-  rw [CatFn.seq, CatProg.append, straightWires_append, List.mem_append] at hw
-  rcases hw with h | h
-  · exact ha s w h
-  · exact hb _ w h
-
-private theorem catFn_compileProg_avoid6 {n : Nat} (q y : Wire) (P : ECDSAAdd.Program)
-    (hq : avoid6 q) (hy : avoid6 y) (hP : ∀ w ∈ ECDSAAdd.wires P, avoid6 w)
-    (s : Nat) (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (CatFn.compileProg (n := n) q y P s).prog) :
-    avoid6 w := by
-  have hsub := CatFn.compileProg_wires (n := n) q y P (S := q :: y :: (ECDSAAdd.wires P).toList)
-    (fun u hu => List.mem_toFinset.mpr (by simp [hu])) List.mem_cons_self
-    (List.mem_cons_of_mem _ List.mem_cons_self) s hw
-  simp only [List.mem_cons, Finset.mem_toList] at hsub
-  rcases hsub with rfl | rfl | h
-  · exact hq
-  · exact hy
-  · exact hP w h
-
-private theorem catFn_noT_avoid6 {n : Nat} (P : ECDSAAdd.Program)
-    (hP : ∀ w ∈ ECDSAAdd.wires P, avoid6 w)
-    (s : Nat) (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (CatFn.noT (n := n) P s).prog) :
-    avoid6 w := by
-  have hsub := CatFn.noT_wires (n := n) P (S := (ECDSAAdd.wires P).toList) (by simp) s hw
-  exact hP w (Finset.mem_toList.mp hsub)
-
-private theorem catFn_swapSurround_avoid6 {n : Nat} (y₁ y₂ : Wire) (body : CatFn n)
-    (h1 : avoid6 y₁) (h2 : avoid6 y₂)
-    (hb : ∀ s w, w ∈ ChallengeMigration.straightWires (body s).prog → avoid6 w)
-    (s : Nat) (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (CatFn.swapSurround y₁ y₂ body s).prog) :
-    avoid6 w := by
-  rw [CatFn.swapSurround] at hw
-  have hsw (a b : Wire) (ha : avoid6 a) (hb' : avoid6 b) (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (CatFn.lit (n := n) (swapCircuit a b) s').prog) : avoid6 u := by
-    have hm := swapCircuit_wires a b (by simpa [CatFn.lit, CatProg.lit_wires] using hu)
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with rfl | rfl <;> assumption
-  exact catFn_seq_avoid6 _ _ (catFn_seq_avoid6 _ _ (hsw y₁ y₂ h1 h2) hb) (hsw y₂ y₁ h2 h1) s w hw
-
-private theorem cellWires_no_base (k : Nat) (hk : k < 512 ∨ (1028 ≤ k ∧ k < 1540) ∨ k = 2410) :
-    base k ∉ cellWires := by
-  intro hm
-  simp only [cellWires, List.mem_cons, List.mem_map] at hm
-  rcases hm with e | ⟨j, hj, e⟩
-  · have := MappedCompressed.base_injective e; omega
-  · have := MappedCompressed.base_injective e
-    simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hj
-    omega
-
-private theorem cellPermQ2_avoid6 (g sw : Wire) (hgw : g ≠ sw)
-    (hg : avoid6 g ∧ g ≠ base 2409 ∧ g ≠ base 2410 ∧ g ∉ base 2410 :: cellWires)
-    (hsw : avoid6 sw ∧ sw ≠ base 2409 ∧ sw ≠ base 2410 ∧ sw ∉ base 2410 :: cellWires)
-    {u : Wire} (hu4 : avoid4 u) (hu_mem : u ∈ base 2410 :: cellWires) :
-    avoid6 (cellPermQ2 g sw u) := by
-  have hev := cellPermQ2_eval g sw hgw
-    ⟨hg.1.2.1, hg.1.2.2, hg.2.1, hg.2.2.1⟩ ⟨hsw.1.2.1, hsw.1.2.2, hsw.2.1, hsw.2.2.1⟩
-  have hfix (k : Nat) (hk : k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
-      cellPermQ2 g sw (base k) = base k := by
-    rcases hk with rfl | rfl | rfl | rfl
-    · exact hev.2.2.2.2.2.2 _ hg.1.1.1.symm hsw.1.1.1.symm (base_ne 765 763 (by omega)) (base_ne 765 764 (by omega))
-        (base_ne 765 2409 (by omega)) (base_ne 765 2410 (by omega))
-    · exact hev.2.2.2.2.2.2 _ hg.1.1.2.1.symm hsw.1.1.2.1.symm (base_ne 766 763 (by omega)) (base_ne 766 764 (by omega))
-        (base_ne 766 2409 (by omega)) (base_ne 766 2410 (by omega))
-    · exact hev.2.2.2.2.2.2 _ hg.1.1.2.2.1.symm hsw.1.1.2.2.1.symm (base_ne 767 763 (by omega)) (base_ne 767 764 (by omega))
-        (base_ne 767 2409 (by omega)) (base_ne 767 2410 (by omega))
-    · exact hev.2.2.2.2.2.2 _ hg.1.1.2.2.2.symm hsw.1.1.2.2.2.symm (base_ne 2312 763 (by omega)) (base_ne 2312 764 (by omega))
-        (base_ne 2312 2409 (by omega)) (base_ne 2312 2410 (by omega))
-  refine ⟨⟨fun e => hu4.1 ((cellPermQ2 g sw).injective (e.trans (hfix 765 (Or.inl rfl)).symm)),
-    fun e => hu4.2.1 ((cellPermQ2 g sw).injective (e.trans (hfix 766 (Or.inr (Or.inl rfl))).symm)),
-    fun e => hu4.2.2.1 ((cellPermQ2 g sw).injective (e.trans (hfix 767 (Or.inr (Or.inr (Or.inl rfl)))).symm)),
-    fun e => hu4.2.2.2 ((cellPermQ2 g sw).injective (e.trans (hfix 2312 (Or.inr (Or.inr (Or.inr rfl)))).symm))⟩,
-   fun e => hsw.2.2.2 (((cellPermQ2 g sw).injective (e.trans hev.2.2.2.2.2.1.symm)) ▸ hu_mem),
-   fun e => hg.2.2.2 (((cellPermQ2 g sw).injective (e.trans hev.2.2.2.2.1.symm)) ▸ hu_mem)⟩
-
-private theorem compiledBody_wires_no4 {n : Nat} (divide : Bool) (s : Nat) :
-    ChallengeMigration.straightWires (compiledBody (n := n) divide s).prog ⊆ base 2410 :: cellWiresNo4 := by
-  rw [compiledBody]; cases divide
-  · exact CatFn.seq_wires _ _ compiledSwapBody_wires_no4
-      (fun s' => (compiledHalf_wires_no4 false s').trans (List.subset_cons_of_subset _ (List.Subset.refl _))) s
-  · exact CatFn.seq_wires _ _
-      (fun s' => (compiledHalf_wires_no4 true s').trans (List.subset_cons_of_subset _ (List.Subset.refl _)))
-      compiledSwapBody_wires_no4 s
-
-private theorem compiledZBody_wires_no4 {n : Nat} (s : Nat) :
-    ChallengeMigration.straightWires (compiledZBody (n := n) s).prog ⊆ base 2410 :: cellWiresNo4 := by
-  rw [compiledZBody]
-  exact CatFn.seq_wires _ _
-    (fun s' => (compiledZHalf_wires_no4 s').trans (List.subset_cons_of_subset _ (List.Subset.refl _)))
-    compiledSwapBody_wires_no4 s
-
-private theorem compiledCell_avoid6 {n : Nat} (divide : Bool) (g sw : Wire) (hgw : g ≠ sw)
-    (hg : avoid6 g ∧ g ≠ base 2409 ∧ g ≠ base 2410 ∧ g ∉ base 2410 :: cellWires)
-    (hsw : avoid6 sw ∧ sw ≠ base 2409 ∧ sw ≠ base 2410 ∧ sw ∉ base 2410 :: cellWires) (s : Nat) :
-    ∀ w ∈ ChallengeMigration.straightWires (compiledCell (n := n) divide g sw s).prog, avoid6 w := by
-  intro w hw
-  rw [compiledCell] at hw
-  obtain ⟨u, hu, rfl⟩ := catFn_map_mem _ _ s hw
-  have hm := compiledBody_wires_no4 divide s hu
-  rcases List.mem_cons.mp hm with rfl | hm'
-  · exact cellPermQ2_avoid6 g sw hgw hg hsw (base_avoid4 2410 (by omega)) List.mem_cons_self
-  · have hp := (mem_cellWiresNo4 u).mp hm'
-    exact cellPermQ2_avoid6 g sw hgw hg hsw hp.2 (List.mem_cons_of_mem _ hp.1)
-
-private theorem compiledZCell_avoid6 {n : Nat} (g sw : Wire) (hgw : g ≠ sw)
-    (hg : avoid6 g ∧ g ≠ base 2409 ∧ g ≠ base 2410 ∧ g ∉ base 2410 :: cellWires)
-    (hsw : avoid6 sw ∧ sw ≠ base 2409 ∧ sw ≠ base 2410 ∧ sw ∉ base 2410 :: cellWires) (s : Nat) :
-    ∀ w ∈ ChallengeMigration.straightWires (compiledZCell (n := n) g sw s).prog, avoid6 w := by
-  intro w hw
-  rw [compiledZCell] at hw
-  obtain ⟨u, hu, rfl⟩ := catFn_map_mem _ _ s hw
-  have hm := compiledZBody_wires_no4 s hu
-  rcases List.mem_cons.mp hm with rfl | hm'
-  · exact cellPermQ2_avoid6 g sw hgw hg hsw (base_avoid4 2410 (by omega)) List.mem_cons_self
-  · have hp := (mem_cellWiresNo4 u).mp hm'
-    exact cellPermQ2_avoid6 g sw hgw hg hsw hp.2 (List.mem_cons_of_mem _ hp.1)
-
-private theorem swapBody_avoid6 : ∀ w ∈ ECDSAAdd.wires SW.swapBody, avoid6 w := by
-  intro w hw
-  have h1 := swapBody_wires_no4 hw
-  simp only [List.mem_toFinset, List.mem_cons] at h1
-  have h4 : avoid4 w := by
-    rcases h1 with rfl | h1'
-    · exact base_avoid4 2410 (by omega)
-    · exact ((mem_cellWiresNo4 w).mp h1').2
-  have hne63 : w ≠ base 763 := by
-    intro rfl
-    simp only [SW.swapBody, swapRegisters, ECDSAAdd.wires_append, Finset.mem_union] at hw
-    rcases hw with (h | h) | h
-    · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-      simp only [Option.toList, List.nil_append, List.mem_toFinset, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-    · have hm := copyRegister_wires_subset (some (base 2410)) cellLayout.r cellLayout.y h
-      simp only [Option.toList, List.cons_append, List.nil_append, List.mem_toFinset, List.mem_cons, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-    · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-      simp only [Option.toList, List.nil_append, List.mem_toFinset, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-  have hne64 : w ≠ base 764 := by
-    intro rfl
-    simp only [SW.swapBody, swapRegisters, ECDSAAdd.wires_append, Finset.mem_union] at hw
-    rcases hw with (h | h) | h
-    · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-      simp only [Option.toList, List.nil_append, List.mem_toFinset, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-    · have hm := copyRegister_wires_subset (some (base 2410)) cellLayout.r cellLayout.y h
-      simp only [Option.toList, List.cons_append, List.nil_append, List.mem_toFinset, List.mem_cons, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-    · have hm := copyRegister_wires_subset none cellLayout.y cellLayout.r h
-      simp only [Option.toList, List.nil_append, List.mem_toFinset, List.mem_append,
-        OneBankCell5.ports_r, OneBankCell5.ports_y, balancedSharedPorts_r, balancedSharedPorts_y,
-        wireBlock, List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at hm; omega
-  exact ⟨h4, hne63, hne64⟩
-
-private theorem history_codec_avoid6 (start : Nat) (hs : start + 5 ≤ 510)
-    (P : ECDSAAdd.Program) (hP : P = History5.encode base start ∨ P = History5.decode base start) :
-    ∀ w ∈ ECDSAAdd.wires P, avoid6 w := by
-  intro w hw
-  obtain ⟨r, rfl⟩ := History5.history_gate_mem base start P hP w hw
-  have hr := r.isLt
-  have hne : History5.historyId start r ≠ 763 ∧ History5.historyId start r ≠ 764 ∧
-      History5.historyId start r ≠ 765 ∧ History5.historyId start r ≠ 766 ∧
-      History5.historyId start r ≠ 767 ∧ History5.historyId start r ≠ 2312 := by
-    unfold History5.historyId; split <;> omega
-  exact base_avoid6 _ hne
-
-private theorem tapeLetter_ok6 (k : Nat) (hk : k < 510) :
-    (MappedCompressed.tapeLetter k).1.1 ≠ (MappedCompressed.tapeLetter k).1.2 ∧
-    (avoid6 (MappedCompressed.tapeLetter k).1.1 ∧ (MappedCompressed.tapeLetter k).1.1 ≠ base 2409 ∧
-     (MappedCompressed.tapeLetter k).1.1 ≠ base 2410 ∧ (MappedCompressed.tapeLetter k).1.1 ∉ base 2410 :: cellWires) ∧
-    (avoid6 (MappedCompressed.tapeLetter k).1.2 ∧ (MappedCompressed.tapeLetter k).1.2 ≠ base 2409 ∧
-     (MappedCompressed.tapeLetter k).1.2 ≠ base 2410 ∧ (MappedCompressed.tapeLetter k).1.2 ∉ base 2410 :: cellWires) := by
-  have hlen1 : (skywalkSharedTape base).length = 512 := by simp [skywalkSharedTape]
-  have hlen2 : mixedTranscriptUnitTrace.length = 512 := by decide
-  have ht : (mixedTranscriptTape base).getD k ((0, 0), false, false) =
-      ((base k, base (1028 + k)), mixedTranscriptUnitTrace[k]'(by omega)) := by
-    rw [mixedTranscriptTape, List.getD_eq_getElem _ _ (by simp [List.length_zip, hlen1, hlen2]; omega),
-      List.getElem_zip]
-    simp [skywalkSharedTape]
-  simp only [MappedCompressed.tapeLetter, ht]
-  refine ⟨base_ne k (1028 + k) (by omega),
-    ⟨base_avoid6 k (by omega), base_ne k 2409 (by omega), base_ne k 2410 (by omega), fun hm => by
-      rcases List.mem_cons.mp hm with e | hm'
-      · exact base_ne k 2410 (by omega) e
-      · exact cellWires_no_base k (Or.inl (by omega)) hm'⟩,
-    ⟨base_avoid6 (1028 + k) (by omega), base_ne (1028 + k) 2409 (by omega), base_ne (1028 + k) 2410 (by omega), fun hm => by
-      rcases List.mem_cons.mp hm with e | hm'
-      · exact base_ne (1028 + k) 2410 (by omega) e
-      · exact cellWires_no_base (1028 + k) (Or.inr (Or.inl ⟨by omega, by omega⟩)) hm'⟩⟩
-
-private theorem compiledRawReplay_avoid6 {n : Nat} (divide : Bool) (ls : List MixedTranscriptLetter)
-    (hl : ∀ l ∈ ls, l.1.1 ≠ l.1.2 ∧
-      (avoid6 l.1.1 ∧ l.1.1 ≠ base 2409 ∧ l.1.1 ≠ base 2410 ∧ l.1.1 ∉ base 2410 :: cellWires) ∧
-      (avoid6 l.1.2 ∧ l.1.2 ≠ base 2409 ∧ l.1.2 ≠ base 2410 ∧ l.1.2 ∉ base 2410 :: cellWires))
-    (s : Nat) (w : Wire)
-    (hw : w ∈ ChallengeMigration.straightWires (compiledRawReplay (n := n) divide ls s).prog) : avoid6 w := by
-  induction ls generalizing s w with
-  | nil =>
-    rw [compiledRawReplay] at hw
-    exact catFn_noT_avoid6 [] (fun _ h => by simp [ECDSAAdd.wires] at h) s w hw
-  | cons l ls ih =>
-    rw [compiledRawReplay] at hw
-    have h0 := hl l (by simp)
-    have hrest := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    cases divide
-    · exact catFn_seq_avoid6 _ _ (fun s' u hu => ih hrest s' u hu)
-        (fun s' => compiledCell_avoid6 false l.1.1 l.1.2 h0.1 h0.2.1 h0.2.2 s') s w hw
-    · exact catFn_seq_avoid6 _ _ (fun s' => compiledCell_avoid6 true l.1.1 l.1.2 h0.1 h0.2.1 h0.2.2 s')
-        (fun s' u hu => ih hrest s' u hu) s w hw
-
-set_option maxHeartbeats 3200000 in
-private theorem compiledKernelS_avoid6_both {n : Nat} (divide : Bool) :
-    (∀ (s : Nat) (w : Wire), w ∈ ChallengeMigration.straightWires (compiledKernelS (n := n) divide s).prog →
-      avoid6 w) ∧
-    (∀ (E : EnvSchedule) (s : Nat) (w : Wire), w ∈ ChallengeMigration.straightWires (compiledKernelSEnv E (n := n) divide s).prog →
-      avoid6 w) ∧
-    (∀ (E : EnvWidths) (hS : E.S = 512) (s : Nat) (w : Wire),
-      w ∈ ChallengeMigration.straightWires (compiledKernelSEnv512 E (n := n) divide s).prog →
-      avoid6 w) := by
-  have hpi_fix (j : Nat) (hj : j < 102) (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
-      MappedCompressed.shifted (Placement5.pi j) (base k) = base k := by
-    rw [MappedCompressed.shifted_base, Placement5.pi_outside j k hj]
-    unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-  have hpi0_fix (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
-      MappedCompressed.shifted Placement5.pi0 (base k) = base k := by
-    rw [MappedCompressed.shifted_base, Placement5.pi0_outside k]
-    unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-  have hsig_fix (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
-      OB5.sig 511 (base k) = base k := by
-    rw [OB5.sig_base 511 k (by decide)]
-    have h : ¬((1285 ≤ k ∧ k ≤ 1028 + 511) ∨ (2053 ≤ k + 511 ∧ k ≤ 1796)) := by omega
-    rw [if_neg h]
-  have hhost_fix (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
+private theorem hostSwap_avoid8 {w : Wire} (hw : OddSegment.Avoid8 w) : OddSegment.Avoid8 (HostOB5.hostSwap w) := by
+  have hfix (k : Nat) (hk : k = 760 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312) :
       HostOB5.hostSwap (base k) = base k := by
-    unfold HostOB5.hostSwap
-    rw [if_neg (base_ne k 2409 (by omega)), if_neg (base_ne k 511 (by omega)),
-        if_neg (base_ne k 2410 (by omega)), if_neg (base_ne k 1542 (by omega))]
-  have hfs_fix (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) :
-      firstSwapPermQ2 (base k) = base k :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne k 1028 (by omega)) (base_ne k 2410 (by omega))
-  have hpkt (j : Nat) (hj : j < 102) (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledPacket (n := n) divide j s').prog) : avoid6 u := by
-    rw [compiledPacket] at hu
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem _ _ s' hu
-    refine map_avoid6_of_fix (MappedCompressed.shifted (Placement5.pi j)).injective
-      (hpi_fix j hj 763 (by omega)) (hpi_fix j hj 764 (by omega))
-      (hpi_fix j hj 765 (by omega)) (hpi_fix j hj 766 (by omega))
-      (hpi_fix j hj 767 (by omega)) (hpi_fix j hj 2312 (by omega)) ?_
-    rw [compiledBasePacket] at hv
-    have hl : ∀ l ∈ Replay5.letters j, l.1.1 ≠ l.1.2 ∧
-        (avoid6 l.1.1 ∧ l.1.1 ≠ base 2409 ∧ l.1.1 ≠ base 2410 ∧ l.1.1 ∉ base 2410 :: cellWires) ∧
-        (avoid6 l.1.2 ∧ l.1.2 ≠ base 2409 ∧ l.1.2 ≠ base 2410 ∧ l.1.2 ∉ base 2410 :: cellWires) :=
-      fun l hl' => by
-        obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl'; have := List.mem_range.mp hk
-        exact tapeLetter_ok6 (5 * j + k) (by omega)
-    exact catFn_seq_avoid6 _ _
-      (catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 1541 (by omega)) (base_avoid6 1026 (by omega))
-          (history_codec_avoid6 (5 * j) (by omega) _ (Or.inr rfl)))
-        (compiledRawReplay_avoid6 divide _ hl))
-      (catFn_compileProg_avoid6 _ _ _ (base_avoid6 1541 (by omega)) (base_avoid6 1026 (by omega))
-        (history_codec_avoid6 (5 * j) (by omega) _ (Or.inl rfl))) s' v hv
-  have hgrp (j m : Nat) (hb : j + m ≤ 102) : ∀ s' u,
-      u ∈ ChallengeMigration.straightWires (compiledGroups (n := n) divide j m s').prog → avoid6 u := by
-    induction m generalizing j with
-    | zero =>
-      intro s' u hu; rw [compiledGroups] at hu
-      exact catFn_noT_avoid6 [] (fun _ h => by simp [ECDSAAdd.wires] at h) s' u hu
-    | succ m ih =>
-      intro s' u hu; rw [compiledGroups] at hu; cases divide
-      · exact catFn_seq_avoid6 _ _ (ih (j + 1) (by omega)) (hpkt j (by omega)) s' u hu
-      · exact catFn_seq_avoid6 _ _ (hpkt j (by omega)) (ih (j + 1) (by omega)) s' u hu
-  have hfirst (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledFirstPacket (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledFirstPacket] at hu
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem _ _ s' hu
-    refine map_avoid6_of_fix (MappedCompressed.shifted (Placement5.pi 0)).injective
-      (hpi_fix 0 (by omega) 763 (by omega)) (hpi_fix 0 (by omega) 764 (by omega))
-      (hpi_fix 0 (by omega) 765 (by omega)) (hpi_fix 0 (by omega) 766 (by omega))
-      (hpi_fix 0 (by omega) 767 (by omega)) (hpi_fix 0 (by omega) 2312 (by omega)) ?_
-    have hfb (s'' : Nat) (x : Wire)
-        (hx : x ∈ ChallengeMigration.straightWires (compiledFirstBody (n := n) divide s'').prog) : avoid6 x := by
-      rw [compiledFirstBody] at hx; cases divide
-      · have hl : ∀ l ∈ Replay5.restLetters, l.1.1 ≠ l.1.2 ∧
-            (avoid6 l.1.1 ∧ l.1.1 ≠ base 2409 ∧ l.1.1 ≠ base 2410 ∧ l.1.1 ∉ base 2410 :: cellWires) ∧
-            (avoid6 l.1.2 ∧ l.1.2 ≠ base 2409 ∧ l.1.2 ≠ base 2410 ∧ l.1.2 ∉ base 2410 :: cellWires) :=
-          fun l hl' => by
-            obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl'; have := List.mem_range'_1.mp hk
-            exact tapeLetter_ok6 k (by omega)
-        have hswm (s3 : Nat) (z : Wire)
-            (hz : z ∈ ChallengeMigration.straightWires (compiledFirstSwapM (n := n) s3).prog) : avoid6 z := by
-          rw [compiledFirstSwapM] at hz
-          obtain ⟨y, hy, rfl⟩ := catFn_map_mem _ _ s3 hz
-          refine map_avoid6_of_fix firstSwapPermQ2.injective
-            (hfs_fix 763 (by omega)) (hfs_fix 764 (by omega)) (hfs_fix 765 (by omega))
-            (hfs_fix 766 (by omega)) (hfs_fix 767 (by omega)) (hfs_fix 2312 (by omega)) ?_
-          have hsub : ∀ q ∈ ECDSAAdd.wires SW.swapBodyM, avoid6 q := fun q hq => by
-            have heq : ECDSAAdd.wires SW.swapBodyM = ECDSAAdd.wires SW.swapBody := UncompSwap.mswap_wires _ _ _
-            exact swapBody_avoid6 q (heq ▸ hq)
-          exact catFn_noT_avoid6 _ hsub s3 y hy
-        exact catFn_seq_avoid6 _ _ (compiledRawReplay_avoid6 false _ hl) hswm s'' x hx
-      · have ht1 := tapeLetter_ok6 1 (by omega)
-        have htl : ∀ l ∈ OneBankReplay5.firstTailLetters, l.1.1 ≠ l.1.2 ∧
-            (avoid6 l.1.1 ∧ l.1.1 ≠ base 2409 ∧ l.1.1 ≠ base 2410 ∧ l.1.1 ∉ base 2410 :: cellWires) ∧
-            (avoid6 l.1.2 ∧ l.1.2 ≠ base 2409 ∧ l.1.2 ≠ base 2410 ∧ l.1.2 ∉ base 2410 :: cellWires) :=
-          fun l hl' => by
-            obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl'; have := List.mem_range'_1.mp hk
-            exact tapeLetter_ok6 k (by omega)
-        have hsw (s3 : Nat) (z : Wire)
-            (hz : z ∈ ChallengeMigration.straightWires (compiledFirstSwap (n := n) s3).prog) : avoid6 z := by
-          rw [compiledFirstSwap] at hz
-          obtain ⟨y, hy, rfl⟩ := catFn_map_mem _ _ s3 hz
-          refine map_avoid6_of_fix firstSwapPermQ2.injective
-            (hfs_fix 763 (by omega)) (hfs_fix 764 (by omega)) (hfs_fix 765 (by omega))
-            (hfs_fix 766 (by omega)) (hfs_fix 767 (by omega)) (hfs_fix 2312 (by omega)) ?_
-          rw [compiledSwapBody] at hy
-          exact catFn_compileProg_avoid6 _ _ _ (base_avoid6 1541 (by omega)) (base_avoid6 1026 (by omega))
-            swapBody_avoid6 s3 y hy
-        exact catFn_seq_avoid6 _ _ hsw
-          (catFn_seq_avoid6 _ _ (compiledZCell_avoid6 _ _ ht1.1 ht1.2.1 ht1.2.2) (compiledRawReplay_avoid6 true _ htl)) s'' x hx
-    rw [compiledBaseFirstPacket] at hv
-    exact catFn_seq_avoid6 _ _
-      (catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 1541 (by omega)) (base_avoid6 1026 (by omega))
-          (history_codec_avoid6 0 (by omega) _ (Or.inr rfl))) hfb)
-      (catFn_compileProg_avoid6 _ _ _ (base_avoid6 1541 (by omega)) (base_avoid6 1026 (by omega))
-        (history_codec_avoid6 0 (by omega) _ (Or.inl rfl))) s' v hv
-  have hend (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledEndPacket (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledEndPacket] at hu
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem _ _ s' hu
-    refine map_avoid6_of_fix (MappedCompressed.shifted Placement5.pi0).injective
-      (hpi0_fix 763 (by omega)) (hpi0_fix 764 (by omega))
-      (hpi0_fix 765 (by omega)) (hpi0_fix 766 (by omega))
-      (hpi0_fix 767 (by omega)) (hpi0_fix 2312 (by omega)) ?_
-    rw [compiledRawEnd] at hv
-    obtain ⟨y, hy, rfl⟩ := catFn_map_mem _ _ s' hv
-    have hy' := (mem_cellWiresNo4 y).mp (compiledHalfE_wires_no4 divide s' hy)
-    have hev := endPermQ2_eval
-    have hend_fix (k : Nat) (hk : k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 2312) : endPermQ2 (base k) = base k :=
-      hev.2.2.2.2.2 _ (base_ne k 510 (by omega)) (base_ne k 763 (by omega)) (base_ne k 764 (by omega))
-        (base_ne k 2409 (by omega)) (base_ne k 2410 (by omega))
-    refine ⟨⟨fun e => hy'.2.1 (endPermQ2.injective (e.trans (hend_fix 765 (by omega)).symm)),
-      fun e => hy'.2.2.1 (endPermQ2.injective (e.trans (hend_fix 766 (by omega)).symm)),
-      fun e => hy'.2.2.2.1 (endPermQ2.injective (e.trans (hend_fix 767 (by omega)).symm)),
-      fun e => hy'.2.2.2.2 (endPermQ2.injective (e.trans (hend_fix 2312 (by omega)).symm))⟩,
-     fun e => cellWires_no_base 2410 (Or.inr (Or.inr rfl)) ((endPermQ2.injective (e.trans hev.2.2.2.2.1.symm)) ▸ hy'.1),
-     fun e => cellWires_no_base 510 (Or.inl (by omega)) ((endPermQ2.injective (e.trans hev.2.2.1.symm)) ▸ hy'.1)⟩
-  have hrep (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledReplayS (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledReplayS] at hu
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem _ _ s' hu
-    refine map_avoid6_of_fix (OB5.sig_injective 511 (by decide))
-      (hsig_fix 763 (by omega)) (hsig_fix 764 (by omega))
-      (hsig_fix 765 (by omega)) (hsig_fix 766 (by omega))
-      (hsig_fix 767 (by omega)) (hsig_fix 2312 (by omega)) ?_
-    rw [compiledLogicalReplayS] at hv; cases divide
-    · exact catFn_seq_avoid6 _ _ (catFn_seq_avoid6 _ _ hend (hgrp 1 101 (by decide))) hfirst s' v hv
-    · exact catFn_seq_avoid6 _ _ (catFn_seq_avoid6 _ _ hfirst (hgrp 1 101 (by decide))) hend s' v hv
-  have hrepEnv (E : EnvSchedule) (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledReplaySEnv E (n := n) divide s').prog) : avoid6 u := by
-    have hle := E.hGroups_le
-    rw [compiledReplaySEnv] at hu
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem _ _ s' hu
-    refine map_avoid6_of_fix (OB5.sig_injective 511 (by decide))
-      (hsig_fix 763 (by omega)) (hsig_fix 764 (by omega))
-      (hsig_fix 765 (by omega)) (hsig_fix 766 (by omega))
-      (hsig_fix 767 (by omega)) (hsig_fix 2312 (by omega)) ?_
-    rw [compiledLogicalReplaySEnv] at hv; cases divide
-    · exact catFn_seq_avoid6 _ _ (hgrp 1 E.nGroups (by omega)) hfirst s' v hv
-    · exact catFn_seq_avoid6 _ _ hfirst (hgrp 1 E.nGroups (by omega)) s' v hv
-  have hce : ∀ q ∈ ECDSAAdd.wires endpointCenterQ2, avoid6 q := fun q hq =>
-    ⟨⟨fun e => (endpointQ2_avoid_4 765 (Or.inl rfl)).1 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 766 (Or.inr (Or.inl rfl))).1 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 767 (Or.inr (Or.inr (Or.inl rfl)))).1 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 2312 (Or.inr (Or.inr (Or.inr rfl)))).1 (by subst e; exact hq)⟩,
-     fun e => (endpointQ2_avoid_763_764 763 (Or.inl rfl)).1 (by subst e; exact hq),
-     fun e => (endpointQ2_avoid_763_764 764 (Or.inr rfl)).1 (by subst e; exact hq)⟩
-  have hca : ∀ q ∈ ECDSAAdd.wires endpointCanonQ2, avoid6 q := fun q hq =>
-    ⟨⟨fun e => (endpointQ2_avoid_4 765 (Or.inl rfl)).2 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 766 (Or.inr (Or.inl rfl))).2 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 767 (Or.inr (Or.inr (Or.inl rfl)))).2 (by subst e; exact hq),
-      fun e => (endpointQ2_avoid_4 2312 (Or.inr (Or.inr (Or.inr rfl)))).2 (by subst e; exact hq)⟩,
-     fun e => (endpointQ2_avoid_763_764 763 (Or.inl rfl)).2 (by subst e; exact hq),
-     fun e => (endpointQ2_avoid_763_764 764 (Or.inr rfl)).2 (by subst e; exact hq)⟩
-  have hcp : ∀ q ∈ ECDSAAdd.wires HalfFieldOB5.copyN, avoid6 q := fun q hq =>
-    ⟨⟨fun e => OwnGuardHost.copy_avoid (by subst e; exact hq),
-      fun e => OwnPlusHost.copy_avoid (by subst e; exact hq),
-      fun e => OwnMinusHost.copy_avoid (by subst e; exact hq),
-      fun e => OwnParityHost.copy_avoid (by subst e; exact hq)⟩,
-     fun e => copyN_avoid_2400_2410 763 (Or.inr (Or.inr (Or.inl rfl))) (by subst e; exact hq),
-     fun e => copyN_avoid_2400_2410 764 (Or.inr (Or.inr (Or.inr rfl))) (by subst e; exact hq)⟩
-  have hseg (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledSegmentS (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledSegmentS] at hu; cases divide
-    · exact catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hce)
-        (catFn_seq_avoid6 _ _ (catFn_noT_avoid6 _ hcp)
-          (catFn_seq_avoid6 _ _
-            (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 2410 (by omega)) (base_avoid6 1026 (by omega)) hrep)
-            (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hca))) s' u hu
-    · exact catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hce)
-        (catFn_seq_avoid6 _ _
-          (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 2410 (by omega)) (base_avoid6 1026 (by omega)) hrep)
-          (catFn_seq_avoid6 _ _ (catFn_noT_avoid6 _ hcp)
-            (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hca))) s' u hu
-  have hsegEnv (E : EnvSchedule) (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledSegmentSEnv] at hu; cases divide
-    · exact catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hce)
-        (catFn_seq_avoid6 _ _ (catFn_noT_avoid6 _ hcp)
-          (catFn_seq_avoid6 _ _
-            (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 2410 (by omega)) (base_avoid6 1026 (by omega)) (hrepEnv E))
-            (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hca))) s' u hu
-    · exact catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hce)
-        (catFn_seq_avoid6 _ _
-          (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 2410 (by omega)) (base_avoid6 1026 (by omega)) (hrepEnv E))
-          (catFn_seq_avoid6 _ _ (catFn_noT_avoid6 _ hcp)
-            (catFn_compileProg_avoid6 _ _ _ (base_avoid6 2409 (by omega)) (base_avoid6 2410 (by omega)) hca))) s' u hu
-  have hsegH (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledSegHS (n := n) divide s').prog) : avoid6 u := by
-    have hx511 : ∀ q ∈ ECDSAAdd.wires [.X (base 511)], avoid6 q := fun q hq => by
-      simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
-        Finset.notMem_empty, or_false] at hq
-      subst hq; exact base_avoid6 511 (by omega)
-    rw [compiledSegHS] at hu
-    exact catFn_seq_avoid6 _ _ (catFn_noT_avoid6 _ hx511)
-      (catFn_seq_avoid6 _ _
-        (fun s'' v hv => by
-          obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s'' hv
-          exact map_avoid6_of_fix HostOB5.hostSwap_injective
-            (hhost_fix 763 (by omega)) (hhost_fix 764 (by omega))
-            (hhost_fix 765 (by omega)) (hhost_fix 766 (by omega))
-            (hhost_fix 767 (by omega)) (hhost_fix 2312 (by omega)) (hseg s'' z hz))
-        (catFn_noT_avoid6 _ hx511)) s' u hu
-  have hsegHEnv (E : EnvSchedule) (s' : Nat) (u : Wire)
-      (hu : u ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog) : avoid6 u := by
-    rw [compiledSegHSEnv] at hu
-    obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hu
-    exact map_avoid6_of_fix HostOB5.hostSwap_injective
-      (hhost_fix 763 (by omega)) (hhost_fix 764 (by omega))
-      (hhost_fix 765 (by omega)) (hhost_fix 766 (by omega))
-      (hhost_fix 767 (by omega)) (hhost_fix 2312 (by omega)) (hsegEnv E s' z hz)
+    simp only [HostOB5.hostSwap,
+      show base k ≠ base 2409 from base_ne k 2409 (by omega),
+      show base k ≠ base 511 from base_ne k 511 (by omega),
+      show base k ≠ base 2410 from base_ne k 2410 (by omega),
+      show base k ≠ base 1542 from base_ne k 1542 (by omega), if_false]
+  have ne_k (k : Nat) (hk : k = 760 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312)
+      (hne : w ≠ base k) : HostOB5.hostSwap w ≠ base k := fun e =>
+    hne (HostOB5.hostSwap_injective (e.trans (hfix k hk).symm))
+  exact ⟨⟨ne_k 765 (by omega) hw.1.1, ne_k 766 (by omega) hw.1.2.1, ne_k 767 (by omega) hw.1.2.2.1,
+    ne_k 2312 (by omega) hw.1.2.2.2⟩, ne_k 763 (by omega) hw.2.1, ne_k 764 (by omega) hw.2.2.1,
+    ne_k 760 (by omega) hw.2.2.2.1, ne_k 768 (by omega) hw.2.2.2.2⟩
+
+private theorem copyN_avoid8_510 : ∀ q ∈ ECDSAAdd.wires HalfFieldOB5.copyN, OddSegment.Avoid8 q ∧ q ≠ base 510 := by
+  intro q hq
+  have h := copyRegister_wires_subset none HalfField.ports.r HalfField.ports.y (by
+    simpa only [HalfFieldOB5.copyN, HalfField5.copyN, HalfField.copyN] using hq)
+  rw [balancedSharedPorts_r, balancedSharedPorts_y] at h
+  simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append, wireBlock,
+    List.mem_map, List.mem_range'_1] at h
+  rcases h with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;>
+    exact ⟨OddSegment.base_avoid8 k (by omega), base_ne k 510 (by omega)⟩
+
+private theorem compiledSegmentOdd_avoid8 {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101)
+    (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledSegmentOdd (n := n) withEnd nGroups divide s).prog) :
+    OddSegment.Avoid8 w ∧ (withEnd = false → w ≠ base 510) := by
+  let P : Wire → Prop := fun u => OddSegment.Avoid8 u ∧ (withEnd = false → u ≠ base 510)
+  have hbase (k : Nat) (hk : k = 2409 ∨ k = 2410 ∨ k = 1026 ∨ k = 1541) : P (base k) :=
+    ⟨OddSegment.base_avoid8 k (by omega), fun _ => base_ne k 510 (by omega)⟩
+  have hce : ∀ q ∈ ECDSAAdd.wires OddSegment.centerOddPlaced, P q := fun q hq =>
+    let a := OddSegment.endpointOddPlaced_wires.1 q hq; ⟨a.2.1, fun _ => a.2.2.2.2⟩
+  have hca : ∀ q ∈ ECDSAAdd.wires OddSegment.canonOddPlaced, P q := fun q hq =>
+    let a := OddSegment.endpointOddPlaced_wires.2 q hq; ⟨a.2.1, fun _ => a.2.2.2.2⟩
+  have hrep : ∀ q ∈ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide), P q := fun q hq =>
+    let a := OddSegment.replayOdd_wires_ok withEnd nGroups hn divide q hq; ⟨a.2.1, a.2.2.2.2⟩
+  have hcp : ∀ q ∈ ECDSAAdd.wires HalfFieldOB5.copyN, P q := fun q hq =>
+    let a := copyN_avoid8_510 q hq; ⟨a.1, fun _ => a.2⟩
+  rw [compiledSegmentOdd] at hw; cases divide
+  · exact catFn_seq_pred P _ _ (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hce)
+      (catFn_seq_pred P _ _ (catFn_noT_pred P _ hcp)
+        (catFn_seq_pred P _ _
+          (catFn_swapSurround_pred P _ _ _ (hbase 2410 (by omega)) (hbase 1026 (by omega))
+            (catFn_compileProg_pred P _ _ _ (hbase 1541 (by omega)) (hbase 1026 (by omega)) hrep))
+          (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hca))) s w hw
+  · exact catFn_seq_pred P _ _ (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hce)
+      (catFn_seq_pred P _ _
+        (catFn_swapSurround_pred P _ _ _ (hbase 2410 (by omega)) (hbase 1026 (by omega))
+          (catFn_compileProg_pred P _ _ _ (hbase 1541 (by omega)) (hbase 1026 (by omega)) hrep))
+        (catFn_seq_pred P _ _ (catFn_noT_pred P _ hcp)
+          (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hca))) s w hw
+
+private theorem compiledSegHS_avoid8 {n : Nat} (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledSegHS (n := n) divide s).prog) :
+    OddSegment.Avoid8 w := by
+  have hx511 : ∀ q ∈ ECDSAAdd.wires [.X (base 511)], OddSegment.Avoid8 q := fun q hq => by
+    simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_singleton,
+      Finset.notMem_empty, or_false] at hq
+    subst hq; exact OddSegment.base_avoid8 511 (by omega)
+  rw [compiledSegHS] at hw
+  exact catFn_seq_pred OddSegment.Avoid8 _ _ (catFn_noT_pred _ _ hx511)
+    (catFn_seq_pred OddSegment.Avoid8 _ _
+      (fun s' v hv => by
+        obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hv
+        rw [compiledSegmentS] at hz
+        exact hostSwap_avoid8 (compiledSegmentOdd_avoid8 true 101 (le_refl 101) divide s' z hz).1)
+      (catFn_noT_pred _ _ hx511)) s w hw
+
+theorem compiledKernelS_avoid8 {n : Nat} (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledKernelS (n := n) divide s).prog) :
+    OddSegment.Avoid8 w := by
   have hk_eq : KernelOB5.program divide = (kernelPre ++ KernelOB5.segH divide) ++ kernelSuf := by
     simp only [KernelOB5.program, kernelPre, kernelSuf, List.append_assoc]
   have hpre_sub : ECDSAAdd.wires kernelPre ⊆ ECDSAAdd.wires (KernelOB5.program divide) := by
     rw [hk_eq, ECDSAAdd.wires_append, ECDSAAdd.wires_append]
     exact Finset.subset_union_left.trans Finset.subset_union_left
   have hsuf_sub : ECDSAAdd.wires kernelSuf ⊆ ECDSAAdd.wires (KernelOB5.program divide) := by
-    rw [hk_eq, ECDSAAdd.wires_append]
-    exact Finset.subset_union_right
-  have hpre6 : ∀ q ∈ ECDSAAdd.wires kernelPre, avoid6 q := fun q hq =>
-    ⟨prog_avoid4_of_sub hpre_sub (OwnGuardFinal.kernel_free divide) (OwnPlusFinal.kernel_free divide)
-      (OwnMinusFinal.kernel_free divide) (OwnParityHost.kernel_parity_free divide) q hq,
-     fun e => (kernelPreSuf_avoid 763 (Or.inr (Or.inr (Or.inr (Or.inl rfl))))).1 (e ▸ hq),
-     fun e => (kernelPreSuf_avoid 764 (Or.inr (Or.inr (Or.inr (Or.inr rfl))))).1 (e ▸ hq)⟩
-  have hsuf6 : ∀ q ∈ ECDSAAdd.wires kernelSuf, avoid6 q := fun q hq =>
-    ⟨prog_avoid4_of_sub hsuf_sub (OwnGuardFinal.kernel_free divide) (OwnPlusFinal.kernel_free divide)
-      (OwnMinusFinal.kernel_free divide) (OwnParityHost.kernel_parity_free divide) q hq,
-     fun e => (kernelPreSuf_avoid 763 (Or.inr (Or.inr (Or.inr (Or.inl rfl))))).2 (e ▸ hq),
-     fun e => (kernelPreSuf_avoid 764 (Or.inr (Or.inr (Or.inr (Or.inr rfl))))).2 (e ▸ hq)⟩
-  have hpreEnv6 (E : EnvSchedule) : ∀ q ∈ ECDSAAdd.wires (kernelPreEnv E), avoid6 q := fun q hq =>
-    ⟨⟨fun e => (kernelPreSufEnv_avoid E 765 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 766 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 767 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 2312 (by omega)).1 (e ▸ hq)⟩,
-     fun e => (kernelPreSufEnv_avoid E 763 (by omega)).1 (e ▸ hq),
-     fun e => (kernelPreSufEnv_avoid E 764 (by omega)).1 (e ▸ hq)⟩
-  have hsufEnv6 (E : EnvSchedule) : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv E), avoid6 q := fun q hq =>
-    ⟨⟨fun e => (kernelPreSufEnv_avoid E 765 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 766 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 767 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv_avoid E 2312 (by omega)).2 (e ▸ hq)⟩,
-     fun e => (kernelPreSufEnv_avoid E 763 (by omega)).2 (e ▸ hq),
-     fun e => (kernelPreSufEnv_avoid E 764 (by omega)).2 (e ▸ hq)⟩
-  have hpreEnv512_6 (E : EnvWidths) (hS : E.S = 512) : ∀ q ∈ ECDSAAdd.wires (kernelPreEnv512 E), avoid6 q := fun q hq =>
-    ⟨⟨fun e => (kernelPreSufEnv512_avoid E hS 765 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 766 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 767 (by omega)).1 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 2312 (by omega)).1 (e ▸ hq)⟩,
-     fun e => (kernelPreSufEnv512_avoid E hS 763 (by omega)).1 (e ▸ hq),
-     fun e => (kernelPreSufEnv512_avoid E hS 764 (by omega)).1 (e ▸ hq)⟩
-  have hsufEnv512_6 (E : EnvWidths) (hS : E.S = 512) : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv512 E), avoid6 q := fun q hq =>
-    ⟨⟨fun e => (kernelPreSufEnv512_avoid E hS 765 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 766 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 767 (by omega)).2 (e ▸ hq),
-      fun e => (kernelPreSufEnv512_avoid E hS 2312 (by omega)).2 (e ▸ hq)⟩,
-     fun e => (kernelPreSufEnv512_avoid E hS 763 (by omega)).2 (e ▸ hq),
-     fun e => (kernelPreSufEnv512_avoid E hS 764 (by omega)).2 (e ▸ hq)⟩
-  exact ⟨fun s w hw => by
-    rw [compiledKernelS] at hw
-    exact catFn_seq_avoid6 _ _
-      (catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) hpre6)
-        (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 718 (by omega)) (base_avoid6 1542 (by omega)) hsegH))
-      (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) hsuf6) s w hw,
-    fun E s w hw => by
-    rw [compiledKernelSEnv] at hw
-    exact catFn_seq_avoid6 _ _
-      (catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) (hpreEnv6 E))
-        (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 718 (by omega)) (base_avoid6 1542 (by omega)) (hsegHEnv E)))
-      (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) (hsufEnv6 E)) s w hw,
-    fun E hS s w hw => by
-    rw [compiledKernelSEnv512] at hw
-    exact catFn_seq_avoid6 _ _
-      (catFn_seq_avoid6 _ _
-        (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) (hpreEnv512_6 E hS))
-        (catFn_swapSurround_avoid6 _ _ _ (base_avoid6 718 (by omega)) (base_avoid6 1542 (by omega)) hsegH))
-      (catFn_compileProg_avoid6 _ _ _ (base_avoid6 717 (by omega)) (base_avoid6 718 (by omega)) (hsufEnv512_6 E hS)) s w hw⟩
+    rw [hk_eq, ECDSAAdd.wires_append]; exact Finset.subset_union_right
+  have hpre8 : ∀ q ∈ ECDSAAdd.wires kernelPre, OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => OwnGuardFinal.kernel_free divide (hpre_sub (by subst e; exact hq)),
+      fun e => OwnPlusFinal.kernel_free divide (hpre_sub (by subst e; exact hq)),
+      fun e => OwnMinusFinal.kernel_free divide (hpre_sub (by subst e; exact hq)),
+      fun e => OwnParityHost.kernel_parity_free divide (hpre_sub (by subst e; exact hq))⟩,
+     fun e => (kernelPreSuf_avoid 763 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 764 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 760 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 768 (by omega)).1 (by subst e; exact hq)⟩
+  have hsuf8 : ∀ q ∈ ECDSAAdd.wires kernelSuf, OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => OwnGuardFinal.kernel_free divide (hsuf_sub (by subst e; exact hq)),
+      fun e => OwnPlusFinal.kernel_free divide (hsuf_sub (by subst e; exact hq)),
+      fun e => OwnMinusFinal.kernel_free divide (hsuf_sub (by subst e; exact hq)),
+      fun e => OwnParityHost.kernel_parity_free divide (hsuf_sub (by subst e; exact hq))⟩,
+     fun e => (kernelPreSuf_avoid 763 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 764 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 760 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSuf_avoid 768 (by omega)).2 (by subst e; exact hq)⟩
+  rw [compiledKernelS] at hw
+  exact catFn_seq_pred OddSegment.Avoid8 _ _
+    (catFn_seq_pred OddSegment.Avoid8 _ _
+      (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hpre8)
+      (catFn_swapSurround_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 718 (by omega)) (OddSegment.base_avoid8 1542 (by omega)) (compiledSegHS_avoid8 divide)))
+    (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hsuf8) s w hw
 
-theorem compiledKernelS_avoid6 {n : Nat} (divide : Bool) (s : Nat)
-    (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (compiledKernelS (n := n) divide s).prog) :
-    (w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312) ∧ w ≠ base 763 ∧ w ≠ base 764 :=
-  (compiledKernelS_avoid6_both (n := n) divide).1 s w hw
+theorem compiledKernelSEnv_avoid8 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv E (n := n) divide s).prog) :
+    OddSegment.Avoid8 w := by
+  have hpre8 : ∀ q ∈ ECDSAAdd.wires (kernelPreEnv E), OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => (kernelPreSufEnv_avoid E 765 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 766 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 767 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 2312 (by omega)).1 (by subst e; exact hq)⟩,
+     fun e => (kernelPreSufEnv_avoid E 763 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 764 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 760 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 768 (by omega)).1 (by subst e; exact hq)⟩
+  have hsuf8 : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv E), OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => (kernelPreSufEnv_avoid E 765 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 766 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 767 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv_avoid E 2312 (by omega)).2 (by subst e; exact hq)⟩,
+     fun e => (kernelPreSufEnv_avoid E 763 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 764 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 760 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 768 (by omega)).2 (by subst e; exact hq)⟩
+  have hsegH : ∀ s' v, v ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → OddSegment.Avoid8 v := by
+    intro s' v hv; rw [compiledSegHSEnv] at hv
+    obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hv
+    rw [compiledSegmentSEnv] at hz
+    exact hostSwap_avoid8 (compiledSegmentOdd_avoid8 false E.nGroups E.hGroups_le divide s' z hz).1
+  rw [compiledKernelSEnv] at hw
+  exact catFn_seq_pred OddSegment.Avoid8 _ _
+    (catFn_seq_pred OddSegment.Avoid8 _ _
+      (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hpre8)
+      (catFn_swapSurround_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 718 (by omega)) (OddSegment.base_avoid8 1542 (by omega)) hsegH))
+    (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hsuf8) s w hw
 
-theorem compiledKernelSEnv_avoid6 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
-    (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv E (n := n) divide s).prog) :
-    (w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312) ∧ w ≠ base 763 ∧ w ≠ base 764 :=
-  (compiledKernelS_avoid6_both (n := n) divide).2.1 E s w hw
-
-
-private theorem cellWires_no510 : ∀ w ∈ cellWires, w ≠ base 510 := by
-  intro w hw he
-  simp only [cellWires, List.mem_cons, List.mem_map] at hw
-  rcases hw with rfl | ⟨k, hk, rfl⟩
-  · exact base_ne 2409 510 (by omega) he
-  · have h510 := MappedCompressed.base_injective he
-    simp only [OneBankCell5.ids, List.mem_append, List.mem_cons, List.not_mem_nil,
-      List.mem_range'_1, or_false] at hk
-    omega
-
-private theorem ownQ4_avoid_510 :
-    base 510 ∉ ECDSAAdd.wires OwnQ4Endpoint.centerT ∧
-    base 510 ∉ ECDSAAdd.wires OwnQ4Endpoint.canonT := by
-  have no : base 510 ∉ (HalfField.ids.map base).toFinset := by
-    intro h; obtain ⟨i, hi, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-    have := MappedCompressed.base_injective e
-    simp only [HalfField.ids, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hi
-    omega
-  have a : base 510 ∉ ECDSAAdd.wires HalfField5.centerT := fun h => no (@HalfField.centerT_sites (base 510) h)
-  have b : base 510 ∉ ECDSAAdd.wires HalfField5.canonT := fun h => no (@HalfField.canonT_sites (base 510) h)
-  have f0 : HalfFieldOB5.endpointMap (base 510) = base 510 := by
-    have hbank : HalfFieldOB5.bank 510 = 510 := by decide
-    have hpi : Placement5.pi 51 510 = 510 :=
-      Placement5.pi_outside 51 510 (by decide) (by unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega)
-    have hsw : Equiv.swap (base 1796) (base 1285) (base 510) = base 510 :=
-      Equiv.swap_apply_of_ne_of_ne (base_ne 510 1796 (by omega)) (base_ne 510 1285 (by omega))
-    have hsig : OB5.sig 511 (base 510) = base 510 := by rw [OB5.sig_base 511 510 (by decide)]; simp
-    simp only [HalfFieldOB5.endpointMap, HalfFieldOB5.relocate, Equiv.trans_apply,
-      MappedCompressed.shifted_base, hbank, hpi, hsw]
-    exact hsig
-  have f1 : OwnPlusEndpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 766 (by omega)) (base_ne 510 768 (by omega))
-  have f2 : OwnGuardEndpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 765 (by omega)) (base_ne 510 767 (by omega))
-  have f3 : OwnQ4Endpoint.swap (base 510) = base 510 :=
-    Equiv.swap_apply_of_ne_of_ne (base_ne 510 767 (by omega)) (base_ne 510 1026 (by omega))
-  exact ⟨OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 a))),
-    OwnPlusHost.rename_avoid _ _ _ f3 (OwnPlusHost.rename_avoid _ _ _ f2
-      (OwnPlusHost.rename_avoid _ _ _ f1 (OwnPlusHost.rename_avoid _ _ _ f0 b)))⟩
-
-private theorem copyN_avoid_510 : base 510 ∉ ECDSAAdd.wires HalfFieldOB5.copyN := by
-  intro hm
-  have h := copyRegister_wires_subset none HalfField.ports.r HalfField.ports.y (by
-    simpa only [HalfFieldOB5.copyN, HalfField5.copyN, HalfField.copyN] using hm)
-  have pr : HalfField.ports.r = wireBlock base 2056 256 := balancedSharedPorts_r base (base 2409)
-  have py : HalfField.ports.y = wireBlock base 770 256 := balancedSharedPorts_y base (base 2409)
-  rw [pr, py] at h
-  simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append, wireBlock,
-    List.mem_map, List.mem_range'_1, MappedCompressed.base_injective.eq_iff] at h
-  omega
+theorem compiledKernelSEnv512_avoid8 (E : EnvWidths) (hS : E.S = 512) {n : Nat} (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv512 E (n := n) divide s).prog) :
+    OddSegment.Avoid8 w := by
+  have hpre8 : ∀ q ∈ ECDSAAdd.wires (kernelPreEnv512 E), OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => (kernelPreSufEnv512_avoid E hS 765 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 766 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 767 (by omega)).1 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 2312 (by omega)).1 (by subst e; exact hq)⟩,
+     fun e => (kernelPreSufEnv512_avoid E hS 763 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 764 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 760 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 768 (by omega)).1 (by subst e; exact hq)⟩
+  have hsuf8 : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv512 E), OddSegment.Avoid8 q := fun q hq =>
+    ⟨⟨fun e => (kernelPreSufEnv512_avoid E hS 765 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 766 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 767 (by omega)).2 (by subst e; exact hq),
+      fun e => (kernelPreSufEnv512_avoid E hS 2312 (by omega)).2 (by subst e; exact hq)⟩,
+     fun e => (kernelPreSufEnv512_avoid E hS 763 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 764 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 760 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 768 (by omega)).2 (by subst e; exact hq)⟩
+  rw [compiledKernelSEnv512] at hw
+  exact catFn_seq_pred OddSegment.Avoid8 _ _
+    (catFn_seq_pred OddSegment.Avoid8 _ _
+      (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hpre8)
+      (catFn_swapSurround_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 718 (by omega)) (OddSegment.base_avoid8 1542 (by omega)) (compiledSegHS_avoid8 divide)))
+    (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hsuf8) s w hw
 
 theorem compiledKernelSEnv_avoid_510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) {n : Nat}
     (divide : Bool) (s : Nat) (w : Wire)
     (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv E (n := n) divide s).prog) :
     w ≠ base 510 := by
-  have hseq (a b : CatFn n)
-      (ha : ∀ s' u, u ∈ ChallengeMigration.straightWires (a s').prog → u ≠ base 510)
-      (hb : ∀ s' u, u ∈ ChallengeMigration.straightWires (b s').prog → u ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (CatFn.seq a b s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [CatFn.seq, CatProg.append, straightWires_append, List.mem_append] at hu
-    rcases hu with h | h
-    · exact ha s' u h
-    · exact hb _ u h
-  have hcomp (q y : Wire) (P : ECDSAAdd.Program) (hq : q ≠ base 510) (hy : y ≠ base 510)
-      (hP : base 510 ∉ ECDSAAdd.wires P) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (CatFn.compileProg (n := n) q y P s').prog → u ≠ base 510 := by
-    intro s' u hu
-    have hsub := CatFn.compileProg_wires (n := n) q y P (S := q :: y :: (ECDSAAdd.wires P).toList)
-      (fun x hx => List.mem_toFinset.mpr (by simp [hx])) List.mem_cons_self
-      (List.mem_cons_of_mem _ List.mem_cons_self) s' hu
-    simp only [List.mem_cons, Finset.mem_toList] at hsub
-    rcases hsub with rfl | rfl | h
-    · exact hq
-    · exact hy
-    · exact fun e => hP (e ▸ h)
-  have hnoT (P : ECDSAAdd.Program) (hP : base 510 ∉ ECDSAAdd.wires P) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (CatFn.noT (n := n) P s').prog → u ≠ base 510 := by
-    intro s' u hu he
-    exact hP (Finset.mem_toList.mp (CatFn.noT_wires (n := n) P (S := (ECDSAAdd.wires P).toList) (by simp) s' (he ▸ hu)))
-  have hsws (y₁ y₂ : Wire) (body : CatFn n) (h1 : y₁ ≠ base 510) (h2 : y₂ ≠ base 510)
-      (hb : ∀ s' u, u ∈ ChallengeMigration.straightWires (body s').prog → u ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (CatFn.swapSurround y₁ y₂ body s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [CatFn.swapSurround] at hu
-    have hsw (a b : Wire) (ha : a ≠ base 510) (hb' : b ≠ base 510) :
-        ∀ s'' v, v ∈ ChallengeMigration.straightWires (CatFn.lit (n := n) (swapCircuit a b) s'').prog → v ≠ base 510 := by
-      intro s'' v hv
-      have hm := swapCircuit_wires a b (by simpa [CatFn.lit, CatProg.lit_wires] using hv)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-      rcases hm with rfl | rfl <;> assumption
-    exact hseq _ _ (hseq _ _ (hsw y₁ y₂ h1 h2) hb) (hsw y₂ y₁ h2 h1) s' u hu
-  have hmap_fix (f : Wire → Wire) (a : CatFn n) (hinj : Function.Injective f) (hfix : f (base 510) = base 510)
-      (ha : ∀ s' u, u ∈ ChallengeMigration.straightWires (a s').prog → u ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (CatFn.map f a s').prog → u ≠ base 510 := by
-    intro s' u hu he
-    obtain ⟨v, hv, rfl⟩ := catFn_map_mem f a s' hu
-    exact ha s' v hv (hinj (he.trans hfix.symm))
-  have hcell_perm_fix510 (g sw : Wire) (hg : g ≠ base 510) (hsw : sw ≠ base 510) :
-      cellPermQ2 g sw (base 510) = base 510 := by
-    simp only [cellPermQ2, Equiv.trans_apply]
-    rw [Equiv.swap_apply_of_ne_of_ne (base_ne 510 764 (by omega)) (base_ne 510 2409 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne (base_ne 510 763 (by omega)) (base_ne 510 2410 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne hg.symm (base_ne 510 764 (by omega)),
-        Equiv.swap_apply_of_ne_of_ne hsw.symm (base_ne 510 763 (by omega))]
-  have hcell (d : Bool) (g sw : Wire) (hg : g ≠ base 510) (hsw : sw ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledCell (n := n) d g sw s').prog → u ≠ base 510 := by
-    intro s' u hu
-    rw [compiledCell] at hu
-    refine hmap_fix _ _ (cellPermQ2 g sw).injective (hcell_perm_fix510 g sw hg hsw) (fun s'' v hv => ?_) s' u hu
-    rcases List.mem_cons.mp (compiledBody_wires_no4 d s'' hv) with rfl | hm
-    · exact base_ne 2410 510 (by omega)
-    · exact cellWires_no510 v ((mem_cellWiresNo4 v).mp hm).1
-  have hzcell (g sw : Wire) (hg : g ≠ base 510) (hsw : sw ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledZCell (n := n) g sw s').prog → u ≠ base 510 := by
-    intro s' u hu
-    rw [compiledZCell] at hu
-    refine hmap_fix _ _ (cellPermQ2 g sw).injective (hcell_perm_fix510 g sw hg hsw) (fun s'' v hv => ?_) s' u hu
-    rcases List.mem_cons.mp (compiledZBody_wires_no4 s'' hv) with rfl | hm
-    · exact base_ne 2410 510 (by omega)
-    · exact cellWires_no510 v ((mem_cellWiresNo4 v).mp hm).1
-  have hraw (d : Bool) (ls : List MixedTranscriptLetter)
-      (hl : ∀ l ∈ ls, l.1.1 ≠ base 510 ∧ l.1.2 ≠ base 510) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledRawReplay (n := n) d ls s').prog → u ≠ base 510 := by
-    induction ls with
-    | nil => intro s' u hu; rw [compiledRawReplay] at hu; exact hnoT [] (by simp [ECDSAAdd.wires]) s' u hu
-    | cons l ls ih =>
-      intro s' u hu; rw [compiledRawReplay] at hu
-      have h0 := hl l (by simp)
-      have hr := ih (fun x hx => hl x (List.mem_cons_of_mem _ hx))
-      cases d
-      · exact hseq _ _ hr (hcell false l.1.1 l.1.2 h0.1 h0.2) s' u hu
-      · exact hseq _ _ (hcell true l.1.1 l.1.2 h0.1 h0.2) hr s' u hu
-  have htl (k : Nat) (hk : k < 510) :
-      (MappedCompressed.tapeLetter k).1.1 ≠ base 510 ∧ (MappedCompressed.tapeLetter k).1.2 ≠ base 510 := by
-    have hlen1 : (skywalkSharedTape base).length = 512 := by simp [skywalkSharedTape]
-    have hlen2 : mixedTranscriptUnitTrace.length = 512 := by decide
-    have ht : (mixedTranscriptTape base).getD k ((0, 0), false, false) =
-        ((base k, base (1028 + k)), mixedTranscriptUnitTrace[k]'(by omega)) := by
-      rw [mixedTranscriptTape, List.getD_eq_getElem _ _ (by simp [List.length_zip, hlen1, hlen2]; omega),
-        List.getElem_zip]; simp [skywalkSharedTape]
-    simp only [MappedCompressed.tapeLetter, ht]
-    exact ⟨base_ne k 510 (by omega), base_ne (1028 + k) 510 (by omega)⟩
-  have hhist (start : Nat) (hs : start + 5 ≤ 510) (P : ECDSAAdd.Program)
-      (hP : P = History5.encode base start ∨ P = History5.decode base start) :
-      base 510 ∉ ECDSAAdd.wires P := by
-    intro hm
-    obtain ⟨r, he⟩ := History5.history_gate_mem base start P hP (base 510) hm
-    have := MappedCompressed.base_injective he
-    have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-  have hpi_fix (j : Nat) (hj : j < 102) : MappedCompressed.shifted (Placement5.pi j) (base 510) = base 510 := by
-    rw [MappedCompressed.shifted_base, Placement5.pi_outside j 510 hj]
-    unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion; omega
-  have hpkt (j : Nat) (hj : j ≤ 100) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledPacket (n := n) divide j s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [compiledPacket] at hu
-    refine hmap_fix _ _ (MappedCompressed.shifted (Placement5.pi j)).injective (hpi_fix j (by omega)) (fun s'' v hv => ?_) s' u hu
-    rw [compiledBasePacket] at hv
-    have hl : ∀ l ∈ Replay5.letters j, l.1.1 ≠ base 510 ∧ l.1.2 ≠ base 510 := fun l hl => by
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range.mp hk
-      exact htl (5 * j + k) (by omega)
-    exact hseq _ _
-      (hseq _ _ (hcomp _ _ _ (base_ne 1541 510 (by omega)) (base_ne 1026 510 (by omega)) (hhist (5 * j) (by omega) _ (Or.inr rfl)))
-        (hraw divide _ hl))
-      (hcomp _ _ _ (base_ne 1541 510 (by omega)) (base_ne 1026 510 (by omega)) (hhist (5 * j) (by omega) _ (Or.inl rfl))) s'' v hv
-  have hgrp (j m : Nat) (hb : j + m ≤ 101) :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledGroups (n := n) divide j m s').prog → u ≠ base 510 := by
-    induction m generalizing j with
-    | zero => intro s' u hu; rw [compiledGroups] at hu; exact hnoT [] (by simp [ECDSAAdd.wires]) s' u hu
-    | succ m ih =>
-      intro s' u hu; rw [compiledGroups] at hu; cases divide
-      · exact hseq _ _ (ih (j + 1) (by omega)) (hpkt j (by omega)) s' u hu
-      · exact hseq _ _ (hpkt j (by omega)) (ih (j + 1) (by omega)) s' u hu
-  have hfirst :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledFirstPacket (n := n) divide s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [compiledFirstPacket] at hu
-    refine hmap_fix _ _ (MappedCompressed.shifted (Placement5.pi 0)).injective (hpi_fix 0 (by omega)) (fun s'' v hv => ?_) s' u hu
-    have hfb : ∀ s3 x, x ∈ ChallengeMigration.straightWires (compiledFirstBody (n := n) divide s3).prog → x ≠ base 510 := by
-      intro s3 x hx; rw [compiledFirstBody] at hx; cases divide
-      · have hl : ∀ l ∈ Replay5.restLetters, l.1.1 ≠ base 510 ∧ l.1.2 ≠ base 510 := fun l hl => by
-          obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range'_1.mp hk; exact htl k (by omega)
-        have hfs510 : firstSwapPermQ2 (base 510) = base 510 :=
-          Equiv.swap_apply_of_ne_of_ne (base_ne 510 1028 (by omega)) (base_ne 510 2410 (by omega))
-        have hswm : ∀ s4 z, z ∈ ChallengeMigration.straightWires (compiledFirstSwapM (n := n) s4).prog → z ≠ base 510 := by
-          intro s4 z hz; rw [compiledFirstSwapM] at hz
-          refine hmap_fix _ _ firstSwapPermQ2.injective hfs510 (fun s5 v hv => ?_) s4 z hz
-          have hsub : ECDSAAdd.wires SW.swapBodyM ⊆ (base 2410 :: cellWiresNo4).toFinset := by
-            have heq : ECDSAAdd.wires SW.swapBodyM = ECDSAAdd.wires SW.swapBody := UncompSwap.mswap_wires _ _ _
-            rw [heq]; exact swapBody_wires_no4
-          rcases List.mem_cons.mp (CatFn.noT_wires _ hsub s5 hv) with rfl | hm
-          · exact base_ne 2410 510 (by omega)
-          · exact cellWires_no510 v ((mem_cellWiresNo4 v).mp hm).1
-        exact hseq _ _ (hraw false _ hl) hswm s3 x hx
-      · have ht1 := htl 1 (by omega)
-        have htl' : ∀ l ∈ OneBankReplay5.firstTailLetters, l.1.1 ≠ base 510 ∧ l.1.2 ≠ base 510 := fun l hl => by
-          obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl; have := List.mem_range'_1.mp hk; exact htl k (by omega)
-        have hfs510 : firstSwapPermQ2 (base 510) = base 510 :=
-          Equiv.swap_apply_of_ne_of_ne (base_ne 510 1028 (by omega)) (base_ne 510 2410 (by omega))
-        have hsw : ∀ s4 z, z ∈ ChallengeMigration.straightWires (compiledFirstSwap (n := n) s4).prog → z ≠ base 510 := by
-          intro s4 z hz; rw [compiledFirstSwap] at hz
-          refine hmap_fix _ _ firstSwapPermQ2.injective hfs510 (fun s5 v hv => ?_) s4 z hz
-          rcases List.mem_cons.mp (compiledSwapBody_wires_no4 s5 hv) with rfl | hm
-          · exact base_ne 2410 510 (by omega)
-          · exact cellWires_no510 v ((mem_cellWiresNo4 v).mp hm).1
-        exact hseq _ _ hsw (hseq _ _ (hzcell _ _ ht1.1 ht1.2) (hraw true _ htl')) s3 x hx
-    rw [compiledBaseFirstPacket] at hv
-    exact hseq _ _
-      (hseq _ _ (hcomp _ _ _ (base_ne 1541 510 (by omega)) (base_ne 1026 510 (by omega)) (hhist 0 (by omega) _ (Or.inr rfl))) hfb)
-      (hcomp _ _ _ (base_ne 1541 510 (by omega)) (base_ne 1026 510 (by omega)) (hhist 0 (by omega) _ (Or.inl rfl))) s'' v hv
-  have hrepEnv :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledReplaySEnv E (n := n) divide s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [compiledReplaySEnv] at hu
-    have hsig510 : OB5.sig 511 (base 510) = base 510 := by rw [OB5.sig_base 511 510 (by decide)]; simp
-    refine hmap_fix _ _ (OB5.sig_injective 511 (by decide)) hsig510 (fun s'' v hv => ?_) s' u hu
-    rw [compiledLogicalReplaySEnv] at hv; cases divide
-    · exact hseq _ _ (hgrp 1 E.nGroups (by omega)) hfirst s'' v hv
-    · exact hseq _ _ hfirst (hgrp 1 E.nGroups (by omega)) s'' v hv
-  have hsegEnv :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [compiledSegmentSEnv] at hu; cases divide
-    · exact hseq _ _ (hcomp _ _ _ (base_ne 2409 510 (by omega)) (base_ne 2410 510 (by omega)) endpointQ2_avoid_510.1)
-        (hseq _ _ (hnoT _ copyN_avoid_510)
-          (hseq _ _ (hsws _ _ _ (base_ne 2410 510 (by omega)) (base_ne 1026 510 (by omega)) hrepEnv)
-            (hcomp _ _ _ (base_ne 2409 510 (by omega)) (base_ne 2410 510 (by omega)) endpointQ2_avoid_510.2))) s' u hu
-    · exact hseq _ _ (hcomp _ _ _ (base_ne 2409 510 (by omega)) (base_ne 2410 510 (by omega)) endpointQ2_avoid_510.1)
-        (hseq _ _ (hsws _ _ _ (base_ne 2410 510 (by omega)) (base_ne 1026 510 (by omega)) hrepEnv)
-          (hseq _ _ (hnoT _ copyN_avoid_510)
-            (hcomp _ _ _ (base_ne 2409 510 (by omega)) (base_ne 2410 510 (by omega)) endpointQ2_avoid_510.2))) s' u hu
-  have hsegHEnv :
-      ∀ s' u, u ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → u ≠ base 510 := by
-    intro s' u hu; rw [compiledSegHSEnv] at hu
-    have hhost510 : HostOB5.hostSwap (base 510) = base 510 := by
-      simp [HostOB5.hostSwap, base_ne 510 2409 (by omega), base_ne 510 511 (by omega),
-        base_ne 510 2410 (by omega), base_ne 510 1542 (by omega)]
-    exact hmap_fix _ _ HostOB5.hostSwap_injective hhost510 hsegEnv s' u hu
+  have hhost510 : HostOB5.hostSwap (base 510) = base 510 := by
+    simp [HostOB5.hostSwap, base_ne 510 2409 (by omega), base_ne 510 511 (by omega),
+      base_ne 510 2410 (by omega), base_ne 510 1542 (by omega)]
+  have hsegH : ∀ s' v, v ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → v ≠ base 510 := by
+    intro s' v hv he; rw [compiledSegHSEnv] at hv
+    obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hv
+    rw [compiledSegmentSEnv] at hz
+    exact (compiledSegmentOdd_avoid8 false E.nGroups (hE.trans (by decide)) divide s' z hz).2 rfl
+      (HostOB5.hostSwap_injective (he.trans hhost510.symm))
   have hps := kernelPreSufEnv_avoid_510 E hE
   rw [compiledKernelSEnv] at hw
-  exact hseq _ _
-    (hseq _ _ (hcomp _ _ _ (base_ne 717 510 (by omega)) (base_ne 718 510 (by omega)) hps.1)
-      (hsws _ _ _ (base_ne 718 510 (by omega)) (base_ne 1542 510 (by omega)) hsegHEnv))
-    (hcomp _ _ _ (base_ne 717 510 (by omega)) (base_ne 718 510 (by omega)) hps.2) s w hw
-
-theorem compiledKernelSEnv512_avoid6 (E : EnvWidths) (hS : E.S = 512) {n : Nat} (divide : Bool) (s : Nat)
-    (w : Wire) (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv512 E (n := n) divide s).prog) :
-    (w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312) ∧ w ≠ base 763 ∧ w ≠ base 764 :=
-  (compiledKernelS_avoid6_both (n := n) divide).2.2 E hS s w hw
+  exact catFn_seq_pred (· ≠ base 510) _ _
+    (catFn_seq_pred (· ≠ base 510) _ _
+      (catFn_compileProg_pred (· ≠ base 510) _ _ _ (base_ne 717 510 (by omega)) (base_ne 718 510 (by omega)) (fun q hq e => hps.1 (e ▸ hq)))
+      (catFn_swapSurround_pred (· ≠ base 510) _ _ _ (base_ne 718 510 (by omega)) (base_ne 1542 510 (by omega)) hsegH))
+    (catFn_compileProg_pred (· ≠ base 510) _ _ _ (base_ne 717 510 (by omega)) (base_ne 718 510 (by omega)) (fun q hq e => hps.2 (e ▸ hq))) s w hw
 
 
 -- Universal `Straight.append` T-count upper bound (works even when continuation `q` depends on history!)
@@ -20568,7 +13316,7 @@ def rootWire : Wire := 14851
 def guardWire : Wire := 14852
 
 def cxWord : List Wire := List.range' 14374 256
-def cyWord : List Wire := 14883 :: List.range' 15399 255
+def cyWord : List Wire := 14853 :: List.range' 15399 255
 def g1_1 : List Wire := List.range' 14115 256 ++ List.range' 14884 256
 def g4_1 : List Wire := List.range' 14115 256
 def g4_2 : List Wire := List.range' 14884 256
@@ -20576,7 +13324,7 @@ def g4_3 : List Wire := List.range' 15399 256
 def g4 : List Wire := g4_1 ++ g4_2 ++ g4_3
 
 def pool1081 : List Wire :=
-  List.range' 14115 515 ++ List.range' 14832 46 ++ List.range' 14883 261 ++ List.range' 15399 257
+  List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14876 2 ++ List.range' 14884 260 ++ List.range' 15399 257
 
 def support1612 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ bank19 ++ pool1081
@@ -20608,15 +13356,29 @@ theorem mem_bank19 {w : Wire} : w ∈ bank19 ↔ 855 ≤ w ∧ w < 874 := by
 
 theorem mem_pool1081 {w : Wire} :
     w ∈ pool1081 ↔
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878) ∨
-      (14883 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) ∨
+      (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [pool1081, List.mem_append, List.mem_range'_1, or_assoc]
+  constructor
+  · rintro (h | h | h | h | h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)
+    · exact Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr h))
+  · rintro (h | ⟨h1, h2, hne⟩ | h | h)
+    · exact Or.inl h
+    · by_cases hlt : w < 14875
+      · exact Or.inr (Or.inl ⟨h1, hlt⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h2⟩))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
 
 theorem mem_support1612 {w : Wire} :
     w ∈ support1612 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 874) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878) ∨
-      (14883 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) ∨
+      (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [support1612, List.mem_append, List.mem_range'_1, mem_bank19, mem_pool1081, or_assoc]
 
 private theorem mem_support1612_x {w : Wire} (h : 263 ≤ w ∧ w < 519) : w ∈ support1612 :=
@@ -20627,9 +13389,9 @@ private theorem mem_support1612_bank {w : Wire} (h : 855 ≤ w ∧ w < 874) : w 
   mem_support1612.mpr (Or.inr (Or.inr (Or.inl h)))
 private theorem mem_support1612_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_support1612_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14878) : w ∈ support1612 :=
-  mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-private theorem mem_support1612_p3 {w : Wire} (h : 14883 ≤ w ∧ w < 15144) : w ∈ support1612 :=
+private theorem mem_support1612_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14875) : w ∈ support1612 :=
+  mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)))))
+private theorem mem_support1612_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 private theorem mem_support1612_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15656) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
@@ -20639,32 +13401,72 @@ def supportNo873 : List Wire :=
 
 def supportNo15655 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ bank19 ++
-    (List.range' 14115 515 ++ List.range' 14832 46 ++ List.range' 14883 261 ++ List.range' 15399 256)
+    (List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14876 2 ++ List.range' 14884 260 ++ List.range' 15399 256)
 
 def supportCore1610 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ List.range' 855 18 ++
-    (List.range' 14115 515 ++ List.range' 14832 46 ++ List.range' 14883 261 ++ List.range' 15399 256)
+    (List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14876 2 ++ List.range' 14884 260 ++ List.range' 15399 256)
 
 theorem mem_supportNo873 {w : Wire} :
     w ∈ supportNo873 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 873) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878) ∨
-      (14883 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) ∨
+      (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [supportNo873, List.mem_append, List.mem_range'_1, mem_pool1081, or_assoc]
 
 theorem mem_supportNo15655 {w : Wire} :
     w ∈ supportNo15655 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 874) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878) ∨
-      (14883 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) ∨
+      (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
   simp only [supportNo15655, List.mem_append, List.mem_range'_1, mem_bank19, or_assoc]
+  constructor
+  · rintro (h | h | h | h | h | h | h | h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
+  · rintro (h | h | h | h | ⟨h1, h2, hne⟩ | h | h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · by_cases hlt : w < 14875
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, hlt⟩))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h2⟩)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
 theorem mem_supportCore1610 {w : Wire} :
     w ∈ supportCore1610 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 873) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878) ∨
-      (14883 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) ∨
+      (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
   simp only [supportCore1610, List.mem_append, List.mem_range'_1, or_assoc]
+  constructor
+  · rintro (h | h | h | h | h | h | h | h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
+  · rintro (h | h | h | h | ⟨h1, h2, hne⟩ | h | h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · by_cases hlt : w < 14875
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, hlt⟩))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h2⟩)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
 theorem supportCore1610_sub_no873 : supportCore1610 ⊆ supportNo873 := fun w hw => by
   rw [mem_supportCore1610] at hw; rw [mem_supportNo873]
@@ -20714,15 +13516,18 @@ private theorem mem_supportCore1610_x {w : Wire} (h : 263 ≤ w ∧ w < 519) : w
 private theorem mem_supportCore1610_y {w : Wire} (h : 580 ≤ w ∧ w < 836) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inl h))
 private theorem mem_supportCore1610_bank18 {w : Wire} (h : 855 ≤ w ∧ w < 873) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inl h)))
 private theorem mem_supportCore1610_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_supportCore1610_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14878) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-private theorem mem_supportCore1610_p3 {w : Wire} (h : 14883 ≤ w ∧ w < 15144) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+private theorem mem_supportCore1610_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14875) : w ∈ supportCore1610 :=
+  mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)))))
+private theorem mem_supportCore1610_p2b {w : Wire} (h : 14876 ≤ w ∧ w < 14878) : w ∈ supportCore1610 :=
+  mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)))))
+private theorem mem_supportCore1610_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 private theorem mem_supportCore1610_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15655) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
 private theorem mem_supportNo873_x {w : Wire} (h : 263 ≤ w ∧ w < 519) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inl h)
 private theorem mem_supportNo873_y {w : Wire} (h : 580 ≤ w ∧ w < 836) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inl h))
 private theorem mem_supportNo873_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_supportNo873_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14878) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-private theorem mem_supportNo873_p3 {w : Wire} (h : 14883 ≤ w ∧ w < 15144) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+private theorem mem_supportNo873_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14878 ∧ w ≠ 14875) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+private theorem mem_supportNo873_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 private theorem mem_supportNo873_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15656) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
 /-- Involution packing `support1612` (`1,610` wires under Q2) into `List.range 1610`, fixing `pointX`, `pointY`, and `bank19`,
@@ -20941,8 +13746,8 @@ theorem compact1610_bound (w : Wire) (hw : w ∈ support1612) : compact1610 w < 
     by_cases hc : w < 14412
     · rw [c1610_8 (w := w) ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, hc⟩]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
     · rw [c1610_10 (w := w) ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2⟩]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-  · rw [c1610_2 h]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
-  · rw [c1610_12 h]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
+  · rw [c1610_2 ⟨h.1, h.2.1⟩]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
+  · rw [c1610_12 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, h.2⟩]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
   · rw [c1610_14 h]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
 theorem compact1610_outside (w : Wire)
@@ -20957,32 +13762,61 @@ theorem compact1610_outside (w : Wire)
 
 def q1Swap : Wire ≃ Wire := Equiv.swap (14625 : Wire) 15655
 def lowSwap : Wire ≃ Wire := Equiv.swap (873 : Wire) 1609
+def retireSwap : Wire ≃ Wire := (Equiv.swap (43 : Wire) 1607).trans (Equiv.swap (1092 : Wire) 1608)
+def compact1608 : Wire ≃ Wire := compact1610.trans retireSwap
+def compact1607Low : Wire ≃ Wire := compact1608.trans lowSwap
 def compact1609Low : Wire ≃ Wire := compact1610.trans lowSwap
 
 theorem compact1610_15655 : compact1610 15655 = 1609 := by decide
 theorem compact1610_873 : compact1610 873 = 873 := by decide
+theorem compact1610_14875 : compact1610 14875 = 43 := by decide
+theorem compact1610_14883 : compact1610 14883 = 1092 := by decide
 
-theorem compact1610_bound_no15655 (w : Wire) (hw : w ∈ supportNo15655) : compact1610 w < 1609 := by
+theorem compact1608_bound_no15655 (w : Wire) (hw : w ∈ supportNo15655) : compact1608 w < 1607 := by
+  change retireSwap (compact1610 w) < 1607
   have hlt := compact1610_bound w (supportNo15655_sub_1612 hw)
-  have hne : w ≠ 15655 := by
-    intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
-  have hcne : compact1610 w ≠ 1609 := fun he =>
-    hne (compact1610.injective (he.trans compact1610_15655.symm))
-  dsimp only [Wire, ECDSAAdd.Wire] at *; omega
+  have hne15 : w ≠ 15655 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
+  have hne75 : w ≠ 14875 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
+  have hne83 : w ≠ 14883 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
+  have hc1609 : compact1610 w ≠ 1609 := fun he => hne15 (compact1610.injective (he.trans compact1610_15655.symm))
+  have hc43 : compact1610 w ≠ 43 := fun he => hne75 (compact1610.injective (he.trans compact1610_14875.symm))
+  have hc1092 : compact1610 w ≠ 1092 := fun he => hne83 (compact1610.injective (he.trans compact1610_14883.symm))
+  simp only [retireSwap, Equiv.trans_apply]
+  by_cases h7 : compact1610 w = 1607
+  · rw [h7]; decide
+  · by_cases h8 : compact1610 w = 1608
+    · rw [h8]; decide
+    · rw [Equiv.swap_apply_of_ne_of_ne hc43 h7, Equiv.swap_apply_of_ne_of_ne hc1092 h8]
+      dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem compact1609Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1609Low w < 1609 := by
-  change lowSwap (compact1610 w) < 1609
+theorem compact1607Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1607Low w < 1607 := by
+  change lowSwap (retireSwap (compact1610 w)) < 1607
   by_cases h15 : w = 15655
-  · subst h15; rw [compact1610_15655, lowSwap, Equiv.swap_apply_right]; decide
-  · have hlt := compact1610_bound w (supportNo873_sub_1612 hw)
-    have hne1609 : compact1610 w ≠ 1609 := fun he =>
-      h15 (compact1610.injective (he.trans compact1610_15655.symm))
-    have hne873w : w ≠ 873 := by
-      intro rfl; rw [mem_supportNo873] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
-    have hne873 : compact1610 w ≠ 873 := fun he =>
-      hne873w (compact1610.injective (he.trans compact1610_873.symm))
+  · subst h15
+    rw [compact1610_15655]
+    simp only [retireSwap, lowSwap, Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 43) (by decide : (1609 : Wire) ≠ 1607),
+      Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 1092) (by decide : (1609 : Wire) ≠ 1608), Equiv.swap_apply_right]
+    decide
+  · have hmem15 : w ∈ supportNo15655 := by
+      rw [mem_supportNo873] at hw; rw [mem_supportNo15655]
+      rcases hw with h | h | h | h | h | h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr (Or.inl ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩)))))
+    have hlt := compact1608_bound_no15655 w hmem15
+    have hne873w : w ≠ 873 := by intro rfl; rw [mem_supportNo873] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
+    have h873_fix : compact1608 873 = 873 := by
+      change retireSwap (compact1610 873) = 873
+      rw [compact1610_873]; simp [retireSwap, Equiv.swap_apply_of_ne_of_ne]
+    have hne873 : compact1608 w ≠ 873 := fun he => hne873w (compact1608.injective (he.trans h873_fix.symm))
+    have hne1609 : compact1608 w ≠ 1609 := by dsimp only [Wire, ECDSAAdd.Wire] at hlt ⊢; omega
+    change lowSwap (compact1608 w) < 1607
     rw [lowSwap, Equiv.swap_apply_of_ne_of_ne hne873 hne1609]
-    dsimp only [Wire, ECDSAAdd.Wire] at *; omega
+    exact hlt
 
 /-- Every wire outside `pointX (263..518)`, `pointY (580..835)`, and `bank19 (855..873)` is `false`. -/
 def CleanOutsideXYBank (bs : BasisState) : Prop :=
@@ -22172,10 +15006,10 @@ theorem xAddLayout_nodup : xAddLayout.wires.Nodup := by
 
 theorem yAddLayout_nodup : yAddLayout.wires.Nodup := by
   have h1 : yAddLayout.wires =
-      (14883 :: List.range' 15399 255) ++ List.range' 580 256 ++ List.range' 14115 256 ++ [14371, 14372, 14373] := by
+      (14853 :: List.range' 15399 255) ++ List.range' 580 256 ++ List.range' 14115 256 ++ [14371, 14372, 14373] := by
     simp [yAddLayout, MeasuredCanonicalModLayout.wires, cyWord, streamLayout_point_y_eq]
   rw [h1]
-  have hcy : (14883 :: List.range' 15399 255).Nodup :=
+  have hcy : (14853 :: List.range' 15399 255).Nodup :=
     List.nodup_cons.mpr ⟨by simp [List.mem_range'_1], List.nodup_range'⟩
   refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨hcy, List.nodup_range', fun x hx y hy he => ?_⟩,
     List.nodup_range', fun x hx y hy he => ?_⟩, by decide, fun x hx y hy he => ?_⟩
@@ -22219,7 +15053,7 @@ theorem yRSubProg_wires_supportCore1610 : ECDSAAdd.wires yRSubProg ⊆ supportCo
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_range'_1, or_assoc] at hm
   apply List.mem_toFinset.mpr
   rcases hm with rfl | h | h | h | rfl | rfl | rfl
-  · exact mem_supportCore1610_p3 (by decide)
+  · exact mem_supportCore1610_p2 (by decide)
   · exact mem_supportCore1610_p4 ⟨h.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
   · exact mem_supportCore1610_y h
   · exact mem_supportCore1610_p1 ⟨h.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
@@ -22369,14 +15203,14 @@ private theorem wireFn2_inj_logical (a : Wire) (ha : a ∈ logicalNo2400)
     (ArithmeticOB5.logical_sub_old (Finset.mem_erase.mp hb).2) heq
 
 private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
-    (h6 : (w ≠ base 765 ∧ w ≠ base 766 ∧ w ≠ base 767 ∧ w ≠ base 2312) ∧ w ≠ base 763 ∧ w ≠ base 764) :
+    (h8 : OddSegment.Avoid8 w) :
     wireFn2 streamLayout w ∈ supportNo873 := by
   have hlog : w ∈ OB5Support.logicalSites := (Finset.mem_erase.mp hw).2
   have hne2400 : w ≠ base 2400 := (Finset.mem_erase.mp hw).1
   have himg := OwnParityPhysical.wire_image streamLayout streamLayout_widths w
     (OB5Support.logical_sub_slots hlog) (OB5Support.logical_good w hlog)
     (fun e => OB5Support.logical_norepair (e ▸ hlog))
-    (OB5Support.logical_retired w hlog) (OB5Support.logical_nosel w hlog) h6.1.2.2.2
+    (OB5Support.logical_retired w hlog) (OB5Support.logical_nosel w hlog) h8.1.2.2.2
   have hmem : wireFn2 streamLayout w ∈ OwnParityPhysical.sites streamLayout := List.mem_toFinset.mp himg
   have hne_gen : wireFn2 streamLayout w ≠ 14113 := by
     intro eq
@@ -22386,22 +15220,24 @@ private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
     have hf24 : wireFn2 streamLayout (base 2400) = 14113 := rfl
     exact hne2400 ((placement2 streamLayout streamLayout_widths streamLayout_nodup).injectiveOnSlots w
       (ArithmeticOB5.logical_sub_old hlog) (base 2400) (ArithmeticOB5.logical_sub_old hlog24) (eq.trans hf24.symm))
-  have hne_pool (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767) :
+  have hne_pool (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 760 ∨ k = 768) :
       wireFn2 streamLayout w ≠ streamLayout.core.poolWire k := by
     intro eq
     have hlogk : base k ∈ OB5Support.logicalSites := by
       simp only [OB5Support.logicalSites, List.mem_toFinset, List.mem_map]
-      exact ⟨k, by rcases hk with rfl | rfl | rfl | rfl | rfl <;> decide, rfl⟩
+      exact ⟨k, by rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide, rfl⟩
     have hfk : wireFn2 streamLayout (base k) = streamLayout.core.poolWire k := by
-      rcases hk with rfl | rfl | rfl | rfl | rfl <;> rfl
+      rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
     have heq := (placement2 streamLayout streamLayout_widths streamLayout_nodup).injectiveOnSlots w
       (ArithmeticOB5.logical_sub_old hlog) (base k) (ArithmeticOB5.logical_sub_old hlogk) (eq.trans hfk.symm)
-    rcases hk with rfl | rfl | rfl | rfl | rfl
-    · exact h6.2.1 heq
-    · exact h6.2.2 heq
-    · exact h6.1.1 heq
-    · exact h6.1.2.1 heq
-    · exact h6.1.2.2.1 heq
+    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact h8.2.1 heq
+    · exact h8.2.2.1 heq
+    · exact h8.1.1 heq
+    · exact h8.1.2.1 heq
+    · exact h8.1.2.2.1 heq
+    · exact h8.2.2.2.1 heq
+    · exact h8.2.2.2.2 heq
   simp only [OwnParityPhysical.sites, List.mem_cons, List.mem_append] at hmem
   rcases hmem with ((hgen | hx) | hy) | hpool
   · rw [streamLayout_generic_eq] at hgen; exact absurd hgen hne_gen
@@ -22412,13 +15248,15 @@ private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
     have h764 : i ≠ 764 := fun e => hne_pool 764 (Or.inr (Or.inl rfl)) (heq.trans (congrArg _ e))
     have h765 : i ≠ 765 := fun e => hne_pool 765 (Or.inr (Or.inr (Or.inl rfl))) (heq.trans (congrArg _ e))
     have h766 : i ≠ 766 := fun e => hne_pool 766 (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) (heq.trans (congrArg _ e))
-    have h767 : i ≠ 767 := fun e => hne_pool 767 (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (heq.trans (congrArg _ e))
+    have h767 : i ≠ 767 := fun e => hne_pool 767 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (heq.trans (congrArg _ e))
+    have h760 : i ≠ 760 := fun e => hne_pool 760 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) (heq.trans (congrArg _ e))
+    have h768 : i ≠ 768 := fun e => hne_pool 768 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))) (heq.trans (congrArg _ e))
     have hlt : i < 5699 := by rcases hi with h | h | h <;> omega
     rw [heq, streamPool_at i hlt]
     rcases hi with h | h | h
     · exact mem_supportNo873_p1 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
     · by_cases hlt763 : i < 763
-      · exact mem_supportNo873_p2 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
+      · exact mem_supportNo873_p2 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
       · exact mem_supportNo873_p3 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
     · exact mem_supportNo873_p4 ⟨by dsimp only [Wire, ECDSAAdd.Wire] at *; omega, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
 
@@ -22430,7 +15268,7 @@ theorem compiledDirectArith_removed18 {n : Nat} (multiply : Bool) (s : Nat) :
 
 theorem compiledDirectArith_shiftFin {n : Nat} (multiply : Bool) :
     ShiftFin (compiledDirectArith (n := n) multiply)
-      (if multiply then 1769354 else 1768845) := by
+      (if multiply then 1763770 else 1763770) := by
   have hc := arithS_counts streamLayout
   have hren_m : ECDSAAdd.measurementCount (arithS streamLayout multiply) =
       ECDSAAdd.measurementCount (SW.kernelS (!multiply)) := by
@@ -22440,19 +15278,19 @@ theorem compiledDirectArith_shiftFin {n : Nat} (multiply : Bool) :
     rw [arithS]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (SW.kernelS (!multiply))).1
   rw [compiledDirectArith]
   refine (CatFn.map_shiftFin _ _ (compiledKernelS_shiftFin (!multiply))).mono ?_
-  cases multiply <;> simp only [Bool.false_eq_true, if_false, if_true] at hren_m hren_t ⊢ <;> (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_m hren_t ⊢ <;> omega
 
 theorem compiledDirectArith_tCount {n : Nat} (multiply : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArith (n := n) multiply s).prog.instantiate read h).tCount ≤
-      4 * (if multiply then 1048077 else 1047824) := by
+      4 * (if multiply then 1046058 else 1046314) := by
   have hc := arithS_counts streamLayout
   have hren_t : ECDSAAdd.toffoliCount (arithS streamLayout multiply) =
       ECDSAAdd.toffoliCount (SW.kernelS (!multiply)) := by
     rw [arithS]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (SW.kernelS (!multiply))).1
   rw [compiledDirectArith]
   refine (CatFn.map_tCount_le _ _ (compiledKernelS_tCount (!multiply)) s read h).trans ?_
-  cases multiply <;> simp only [Bool.false_eq_true, if_false, if_true] at hren_t ⊢ <;> (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_t ⊢ <;> omega
 
 theorem compiledDirectArith_slots {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArith (n := n) multiply s).prog.gateSlots ≤ 1000000000 := by
@@ -22465,7 +15303,7 @@ theorem compiledDirectArith_wires {n : Nat} (multiply : Bool) (s : Nat) :
   rw [compiledDirectArith] at hw
   obtain ⟨u, hu, rfl⟩ := catFn_map_mem (wireFn2 streamLayout) (compiledKernelS (n := n) (!multiply)) s hw
   exact wireFn2_mem_supportNo873 u (Finset.mem_toList.mp (compiledKernelS_wires (!multiply) s hu))
-    (compiledKernelS_avoid6 (!multiply) s u hu)
+    (compiledKernelS_avoid8 (!multiply) s u hu)
 
 theorem compiledDirectArith_wellFormed {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArith (n := n) multiply s).prog.WellFormed := by
@@ -22553,7 +15391,8 @@ theorem compiledDirectArithEnv_removed18 (E : EnvSchedule) {n : Nat} (multiply :
 theorem compiledDirectArithEnv_shiftFin (E : EnvSchedule) {n : Nat} (multiply : Bool) :
     ShiftFin (compiledDirectArithEnv E (n := n) multiply)
       (ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) +
-       ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply)) := by
+       ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
+       ((if multiply then 1031 else 776) + 45 * E.nGroups)) := by
   have hren_m : ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) =
       ECDSAAdd.measurementCount (kernelSEnv E (!multiply)) := by
     rw [arithSEnv]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv E (!multiply))).2
@@ -22561,17 +15400,20 @@ theorem compiledDirectArithEnv_shiftFin (E : EnvSchedule) {n : Nat} (multiply : 
       ECDSAAdd.toffoliCount (kernelSEnv E (!multiply)) := by
     rw [arithSEnv]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv E (!multiply))).1
   rw [compiledDirectArithEnv]
-  exact (CatFn.map_shiftFin _ _ (compiledKernelSEnv_shiftFin E (!multiply))).mono (by omega)
+  refine (CatFn.map_shiftFin _ _ (compiledKernelSEnv_shiftFin E (!multiply))).mono ?_
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_m hren_t ⊢ <;> omega
 
 theorem compiledDirectArithEnv_tCount (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArithEnv E (n := n) multiply s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) := by
+      4 * (ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
+        ((if multiply then 501 else 246) + 15 * E.nGroups)) := by
   have hren_t : ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) =
       ECDSAAdd.toffoliCount (kernelSEnv E (!multiply)) := by
     rw [arithSEnv]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv E (!multiply))).1
   rw [compiledDirectArithEnv]
-  exact (CatFn.map_tCount_le _ _ (compiledKernelSEnv_tCount E (!multiply)) s read h).trans (by omega)
+  refine (CatFn.map_tCount_le _ _ (compiledKernelSEnv_tCount E (!multiply)) s read h).trans ?_
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_t ⊢ <;> omega
 
 theorem compiledDirectArithEnv_slots (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArithEnv E (n := n) multiply s).prog.gateSlots ≤ 1000000000 := by
@@ -22584,7 +15426,7 @@ theorem compiledDirectArithEnv_wires (E : EnvSchedule) {n : Nat} (multiply : Boo
   rw [compiledDirectArithEnv] at hw
   obtain ⟨u, hu, rfl⟩ := catFn_map_mem (wireFn2 streamLayout) (compiledKernelSEnv E (n := n) (!multiply)) s hw
   exact wireFn2_mem_supportNo873 u (Finset.mem_toList.mp (compiledKernelSEnv_wires E (!multiply) s hu))
-    (compiledKernelSEnv_avoid6 E (!multiply) s u hu)
+    (compiledKernelSEnv_avoid8 E (!multiply) s u hu)
 
 theorem compiledDirectArithEnv_wellFormed (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArithEnv E (n := n) multiply s).prog.WellFormed := by
@@ -22750,13 +15592,15 @@ theorem compiledDirectArithEnvQ1_removed18 (E : EnvSchedule) {n : Nat} (multiply
 theorem compiledDirectArithEnvQ1_shiftFin (E : EnvSchedule) {n : Nat} (multiply : Bool) :
     ShiftFin (compiledDirectArithEnvQ1 E (n := n) multiply)
       (ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) +
-       ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply)) :=
+       ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
+       ((if multiply then 1031 else 776) + 45 * E.nGroups)) :=
   CatFn.map_shiftFin q1Swap _ (compiledDirectArithEnv_shiftFin E multiply)
 
 theorem compiledDirectArithEnvQ1_tCount (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArithEnvQ1 E (n := n) multiply s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) :=
+      4 * (ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
+        ((if multiply then 501 else 246) + 15 * E.nGroups)) :=
   CatFn.map_tCount_le q1Swap _ (compiledDirectArithEnv_tCount E multiply) s read h
 
 theorem compiledDirectArithEnvQ1_slots (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
@@ -22853,7 +15697,8 @@ theorem compiledDirectArithEnv512_removed18 (E : EnvWidths) {n : Nat} (multiply 
 theorem compiledDirectArithEnv512_shiftFin (E : EnvWidths) {n : Nat} (multiply : Bool) :
     ShiftFin (compiledDirectArithEnv512 E (n := n) multiply)
       (ECDSAAdd.measurementCount (arithSEnv512 E streamLayout multiply) +
-       ECDSAAdd.toffoliCount (arithSEnv512 E streamLayout multiply)) := by
+       ECDSAAdd.toffoliCount (arithSEnv512 E streamLayout multiply) -
+       (if multiply then 5584 else 5075)) := by
   have hren_m : ECDSAAdd.measurementCount (arithSEnv512 E streamLayout multiply) =
       ECDSAAdd.measurementCount (kernelSEnv512 E (!multiply)) := by
     rw [arithSEnv512]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv512 E (!multiply))).2
@@ -22861,17 +15706,20 @@ theorem compiledDirectArithEnv512_shiftFin (E : EnvWidths) {n : Nat} (multiply :
       ECDSAAdd.toffoliCount (kernelSEnv512 E (!multiply)) := by
     rw [arithSEnv512]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv512 E (!multiply))).1
   rw [compiledDirectArithEnv512]
-  exact (CatFn.map_shiftFin _ _ (compiledKernelSEnv512_shiftFin E (!multiply))).mono (by omega)
+  refine (CatFn.map_shiftFin _ _ (compiledKernelSEnv512_shiftFin E (!multiply))).mono ?_
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_m hren_t ⊢ <;> omega
 
 theorem compiledDirectArithEnv512_tCount (E : EnvWidths) {n : Nat} (multiply : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArithEnv512 E (n := n) multiply s).prog.instantiate read h).tCount ≤
-      4 * ECDSAAdd.toffoliCount (arithSEnv512 E streamLayout multiply) := by
+      4 * (ECDSAAdd.toffoliCount (arithSEnv512 E streamLayout multiply) -
+        (if multiply then 2019 else 1510)) := by
   have hren_t : ECDSAAdd.toffoliCount (arithSEnv512 E streamLayout multiply) =
       ECDSAAdd.toffoliCount (kernelSEnv512 E (!multiply)) := by
     rw [arithSEnv512]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv512 E (!multiply))).1
   rw [compiledDirectArithEnv512]
-  exact (CatFn.map_tCount_le _ _ (compiledKernelSEnv512_tCount E (!multiply)) s read h).trans (by omega)
+  refine (CatFn.map_tCount_le _ _ (compiledKernelSEnv512_tCount E (!multiply)) s read h).trans ?_
+  cases multiply <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true] at hren_t ⊢ <;> omega
 
 theorem compiledDirectArithEnv512_slots (E : EnvWidths) (hS : E.S = 512) {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArithEnv512 E (n := n) multiply s).prog.gateSlots ≤ 1000000000 := by
@@ -22884,7 +15732,7 @@ theorem compiledDirectArithEnv512_wires (E : EnvWidths) (hS : E.S = 512) {n : Na
   rw [compiledDirectArithEnv512] at hw
   obtain ⟨u, hu, rfl⟩ := catFn_map_mem (wireFn2 streamLayout) (compiledKernelSEnv512 E (n := n) (!multiply)) s hw
   exact wireFn2_mem_supportNo873 u (Finset.mem_toList.mp (compiledKernelSEnv512_wires E hS (!multiply) s hu))
-    (compiledKernelSEnv512_avoid6 E hS (!multiply) s u hu)
+    (compiledKernelSEnv512_avoid8 E hS (!multiply) s u hu)
 
 theorem compiledDirectArithEnv512_wellFormed (E : EnvWidths) (hS : E.S = 512) {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArithEnv512 E (n := n) multiply s).prog.WellFormed := by
@@ -23029,10 +15877,10 @@ def arithSpecFull : ArithSpec where
   prog := fun mul => compiledDirectArith mul
   GoodX := fun X => X ≠ 0
   good_ne_zero := fun _ h => h
-  finDiv := 1768845
-  finMul := 1769354
-  tofDiv := 1047824
-  tofMul := 1048077
+  finDiv := 1763770
+  finMul := 1763770
+  tofDiv := 1046314
+  tofMul := 1046058
   removed18 := fun mul s => compiledDirectArith_removed18 mul s
   shiftFin := fun mul => compiledDirectArith_shiftFin mul
   tCount := fun mul s read h => compiledDirectArith_tCount mul s read h
@@ -23045,19 +15893,21 @@ def arithSpecEnv460 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env460 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env460 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1480416
-  finMul := 1480671
-  tofDiv := 868794
-  tofMul := 868793
+  finDiv := 1476397
+  finMul := 1476397
+  tofDiv := 867751
+  tofMul := 867495
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env460 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env460_counts streamLayout
+    have hng : env460.nGroups = 91 := by rw [env460]
     refine (compiledDirectArithEnv_shiftFin env460 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env460_counts streamLayout
+    have hng : env460.nGroups = 91 := by rw [env460]
     refine (compiledDirectArithEnv_tCount env460 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env460 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env460 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env460 mul s
@@ -23067,19 +15917,21 @@ def arithSpecEnv465 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env465 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env465 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1463510
-  finMul := 1463765
-  tofDiv := 858803
-  tofMul := 858802
+  finDiv := 1458798
+  finMul := 1458798
+  tofDiv := 857283
+  tofMul := 857027
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env465 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env465_counts streamLayout
+    have hng : env465.nGroups = 90 := by rw [env465]
     refine (compiledDirectArithEnv_shiftFin env465 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env465_counts streamLayout
+    have hng : env465.nGroups = 90 := by rw [env465]
     refine (compiledDirectArithEnv_tCount env465 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env465 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env465 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env465 mul s
@@ -23089,19 +15941,21 @@ def arithSpecEnv485 : ArithSpec where
   prog := fun mul => compiledDirectArithEnvQ1 env485 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env485 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1562926
-  finMul := 1563181
-  tofDiv := 918682
-  tofMul := 918681
+  finDiv := 1557959
+  finMul := 1557959
+  tofDiv := 917067
+  tofMul := 916811
   removed18 := fun mul s => compiledDirectArithEnvQ1_removed18 env485 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env485_counts streamLayout
+    have hng : env485.nGroups = 95 := by rw [env485]
     refine (compiledDirectArithEnvQ1_shiftFin env485 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env485_counts streamLayout
+    have hng : env485.nGroups = 95 := by rw [env485]
     refine (compiledDirectArithEnvQ1_tCount env485 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
   slots := fun mul s => compiledDirectArithEnvQ1_slots env485 mul s
   wires := fun mul s => (compiledDirectArithEnvQ1_wires_core env485 env485_nGroups_le mul s).trans supportCore1610_sub_no873
   wellFormed := fun mul s => compiledDirectArithEnvQ1_wellFormed env485 mul s
@@ -23111,19 +15965,21 @@ def arithSpecEnv500 : ArithSpec where
   prog := fun mul => compiledDirectArithEnvQ1 env500 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env500 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1630222
-  finMul := 1630477
-  tofDiv := 959707
-  tofMul := 959706
+  finDiv := 1625150
+  finMul := 1625150
+  tofDiv := 958067
+  tofMul := 957811
   removed18 := fun mul s => compiledDirectArithEnvQ1_removed18 env500 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env500_counts streamLayout
+    have hng : env500.nGroups = 98 := by rw [env500]
     refine (compiledDirectArithEnvQ1_shiftFin env500 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env500_counts streamLayout
+    have hng : env500.nGroups = 98 := by rw [env500]
     refine (compiledDirectArithEnvQ1_tCount env500 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
   slots := fun mul s => compiledDirectArithEnvQ1_slots env500 mul s
   wires := fun mul s => (compiledDirectArithEnvQ1_wires_core env500 env500_nGroups_le mul s).trans supportCore1610_sub_no873
   wellFormed := fun mul s => compiledDirectArithEnvQ1_wellFormed env500 mul s
@@ -23133,19 +15989,21 @@ def arithSpecEnv510 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env510 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env510 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1677996
-  finMul := 1678251
-  tofDiv := 988997
-  tofMul := 988996
+  finDiv := 1673476
+  finMul := 1673476
+  tofDiv := 987755
+  tofMul := 987499
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env510 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env510_counts streamLayout
+    have hng : env510.nGroups = 100 := by rw [env510]
     refine (compiledDirectArithEnv_shiftFin env510 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env510_counts streamLayout
+    have hng : env510.nGroups = 100 := by rw [env510]
     refine (compiledDirectArithEnv_tCount env510 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env510 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env510 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env510 mul s
@@ -23168,10 +16026,10 @@ def arithSpecEnv512 (E : EnvWidths) (hS : E.S = 512)
   prog := fun mul => compiledDirectArithEnv512 E mul
   GoodX := fun X => X ≠ 0 ∧ GoodStackW E X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := measDiv + tofDiv
-  finMul := measMul + tofMul
-  tofDiv := tofDiv
-  tofMul := tofMul
+  finDiv := measDiv + tofDiv - 5075
+  finMul := measMul + tofMul - 5584
+  tofDiv := tofDiv - 1510
+  tofMul := tofMul - 2019
   removed18 := fun mul s => compiledDirectArithEnv512_removed18 E mul s
   shiftFin := fun mul => by
     refine (compiledDirectArithEnv512_shiftFin E mul).mono ?_
@@ -23185,31 +16043,31 @@ def arithSpecEnv512 (E : EnvWidths) (hS : E.S = 512)
   ket_sim := fun mul s read h => compiledDirectArithEnv512_ket_sim E hS mul s read h
 
 def arithSpecEnv512X : ArithSpec :=
-  arithSpecEnv512 env512X env512X_S 1011712 702916 1011965 703172
+  arithSpecEnv512 env512X env512X_S 1012292 703206 1012545 703462
     (arithSEnv512_env512X_counts streamLayout)
 
 def arithSpecEnv512Y : ArithSpec :=
-  arithSpecEnv512 env512Y env512Y_S 1020732 707426 1020985 707682
+  arithSpecEnv512 env512Y env512Y_S 1020872 707496 1021125 707752
     (arithSEnv512_env512Y_counts streamLayout)
 
 def arithSpecEnv512J7 : ArithSpec :=
-  arithSpecEnv512 env512J7 env512J7_S 1028204 711162 1028457 711418
+  arithSpecEnv512 env512J7 env512J7_S 1028288 711204 1028541 711460
     (arithSEnv512_env512J7_counts streamLayout)
 
 def arithSpecEnv512J6 : ArithSpec :=
-  arithSpecEnv512 env512J6 env512J6_S 1034476 714298 1034729 714554
+  arithSpecEnv512 env512J6 env512J6_S 1034864 714492 1035117 714748
     (arithSEnv512_env512J6_counts streamLayout)
 
 def arithSpecEnv512J5 : ArithSpec :=
-  arithSpecEnv512 env512J5 env512J5_S 1039704 716912 1039957 717168
+  arithSpecEnv512 env512J5 env512J5_S 1039976 717048 1040229 717304
     (arithSEnv512_env512J5_counts streamLayout)
 
 def arithSpecEnv512J4 : ArithSpec :=
-  arithSpecEnv512 env512J4 env512J4_S 1043952 719036 1044205 719292
+  arithSpecEnv512 env512J4 env512J4_S 1043988 719054 1044241 719310
     (arithSEnv512_env512J4_counts streamLayout)
 
 def arithSpecEnv512J3 : ArithSpec :=
-  arithSpecEnv512 env512J3 env512J3_S 1046912 720516 1047165 720772
+  arithSpecEnv512 env512J3 env512J3_S 1046944 720532 1047197 720788
     (arithSEnv512_env512J3_counts streamLayout)
 
 def GoodPointA (ax : ArithSpec) (R Δ : ShorECDLP.Secp256k1.Point) : Prop :=
@@ -23325,7 +16183,7 @@ theorem goodW_to_goodWA_full {k : Nat} {coeffs : Fin (2 ^ k) → PointCoeff}
     (by simpa only [dialogExceptionPoint] using hg.2.2.2)
   exact ⟨sub_ne_zero.mpr hden.1.symm, hden.2⟩
 
-/-! #### 5. Direct square (`compiledSquare`, Toom-4 `43,511` Toffolis, negated output `Y * Y - X`) -/
+/-! #### 5. Direct square (`compiledSquare`, Toom-4 `43,521` Toffolis, negated output `Y * Y - X`) -/
 
 def sqSwap : Equiv.Perm Wire := Equiv.swap 14113 15651
 private theorem sqSwap_self (w : Wire) : sqSwap (sqSwap w) = w := Equiv.swap_apply_self _ _ w
@@ -23337,7 +16195,7 @@ def compiledSquare {n : Nat} : CatFn n :=
 
 attribute [local irreducible] sqProg compiledSquare
 
-theorem sqProg_counts : ECDSAAdd.toffoliCount sqProg = 43511 ∧ ECDSAAdd.measurementCount sqProg ≤ 45392 := by
+theorem sqProg_counts : ECDSAAdd.toffoliCount sqProg = 43521 ∧ ECDSAAdd.measurementCount sqProg ≤ 45392 := by
   rw [sqProg]; exact ShorECDLP.Entrant.Toom4SquareOpt.toom4SqProg_counts
 
 theorem sqProg_physical : ECDSAAdd.Arithmetic.GatePhysical sqProg := by
@@ -23363,11 +16221,12 @@ theorem sqProg_wires_supportCore1610 : ECDSAAdd.wires sqProg ⊆ supportCore1610
   rw [sqProg] at hw
   have hb := ShorECDLP.Entrant.Toom4SquareOpt.mem_sqU_bounds
     (ShorECDLP.Entrant.Toom4SquareOpt.toom4SqProg_wires_sub w hw)
-  rcases hb with h | h | h | h | h | h | rfl
+  rcases hb with h | h | h | h | h | h | h | rfl
   · exact mem_supportCore1610_x h
   · exact mem_supportCore1610_y h
   · exact mem_supportCore1610_p1 h
   · exact mem_supportCore1610_p2 h
+  · exact mem_supportCore1610_p2b h
   · exact mem_supportCore1610_p3 h
   · exact mem_supportCore1610_p4 ⟨h.1, by dsimp only [Wire, ECDSAAdd.Wire] at *; omega⟩
   · exact mem_supportCore1610_p4 (by decide)
@@ -23378,7 +16237,7 @@ theorem sqProg_avoid_15652_15653 :
   · rw [sqProg] at hm
     have hb := ShorECDLP.Entrant.Toom4SquareOpt.mem_sqU_bounds
       (ShorECDLP.Entrant.Toom4SquareOpt.toom4SqProg_wires_sub _ hm)
-    rcases hb with h | h | h | h | h | h | h <;>
+    rcases hb with h | h | h | h | h | h | h | h <;>
       (dsimp only [Wire, ECDSAAdd.Wire] at *; omega)
 
 theorem compiledSquare_shiftFin {n : Nat} : ShiftFin (compiledSquare (n := n)) 105176 := by
@@ -23388,7 +16247,7 @@ theorem compiledSquare_shiftFin {n : Nat} : ShiftFin (compiledSquare (n := n)) 1
   omega
 
 theorem compiledSquare_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 43511 := by
+    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 43521 := by
   rw [compiledSquare]
   exact CatFn.swapSurround_tCount_le 14833 15653 _ (CatFn.compileProg_indep _ _ _)
     (fun s' r' h' => (b_catFn_compileProg_tCount 15652 15653 sqProg s' r' h').trans
@@ -23427,13 +16286,13 @@ theorem sqProg_run (X Y : ECDSAAdd.Fp) (st : ECDSAAdd.State) (m : List Bool)
     (∀ w, ¬(263 ≤ w ∧ w < 519) → (ECDSAAdd.run sqProg m st).basis w = st.basis w) := by
   have hD : st.basis ShorECDLP.Entrant.Toom4SquareOpt.sqDoNeg = false :=
     hcl 15654 (by decide) (by decide) (by decide)
-  have hp : ECDSAAdd.Entrant.W4_Toom4_Sem.AllZero ShorECDLP.Entrant.Toom4SquareOpt.sqPool1075 st.basis := by
+  have hp : ECDSAAdd.Entrant.W4_Toom4_Sem.AllZero ShorECDLP.Entrant.Toom4SquareOpt.sqPool1073 st.basis := by
     intro w hw
-    rw [ShorECDLP.Entrant.Toom4SquareOpt.mem_sqPool1075] at hw
+    rw [ShorECDLP.Entrant.Toom4SquareOpt.mem_sqPool1073] at hw
     exact hcl w
-      (fun c => by rcases hw with h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
-      (fun c => by rcases hw with h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
-      (fun c => by rcases hw with h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
+      (fun c => by rcases hw with h | h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
+      (fun c => by rcases hw with h | h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
+      (fun c => by rcases hw with h | h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
   rw [sqProg]
   exact ShorECDLP.Entrant.Toom4SquareOpt.toom4SqProg_run X Y st m hx hy hD hp
 
@@ -24173,7 +17032,7 @@ private theorem ss1_regs_in_ssSup (w : Wire) (hw : w ∈ cxWord ++ cyWord ++ g1_
   simp only [cxWord, cyWord, g1_1, List.mem_append, List.mem_cons, List.mem_range'_1, or_assoc] at hw
   rcases hw with h | rfl | h | h | h
   · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p1 ⟨by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)), by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩) (by unfold rootWire; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p3 (by decide)) (by decide) (by decide) (by decide)
+  · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p2 (by decide)) (by decide) (by decide) (by decide)
   · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p4 ⟨h.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩) (by unfold rootWire; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
   · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p1 ⟨h.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩) (by unfold rootWire; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
   · exact mem_ssSup_of_supportCore1610 (mem_supportCore1610_p3 ⟨by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)), by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩) (by unfold rootWire; (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
@@ -25315,7 +18174,7 @@ theorem compiledGenericCoreW_removed18 {k : Nat} (ax : ArithSpec) (fx : FixupSpe
 theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (s : Nat) (rs : List (Fin s)) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
     ((compiledGenericCoreW ax fx s rs).prog.instantiate read h).tCount ≤
-      4 * (47592 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (47602 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   let t1 := 2 ^ (k - 1) - 1 + 512
   let t2 := 2 ^ (k - 2) - 1 + 768
   have h18 (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep18W fx c r).prog.instantiate read hh).tCount ≤ 4 * fx.tof := by
@@ -25338,19 +18197,19 @@ theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 
     rw [gStep9W]; exact CatProg.measureThen_tCount_le _ _ read h10 _ c r hh
   have h8  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep8W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (2298 + ax.tofMul + t1 + t2 + fx.tof) := by
     rw [gStep8W]; exact (stepCatFn_tCount_le _ (gStep9W ax fx) (4 * t2) _ read (fun s' h' => wrapSS_tCount _ t2 ((ss2TripleW k).loadProg_residue 0) (ss2TripleW_tcount hk_lo hk_hi) s' read h') h9 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (45809 + ax.tofMul + t1 + t2 + fx.tof) := by
-    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 43511) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h6b (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6bW ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46060 + ax.tofMul + t1 + t2 + fx.tof) := by
+  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (45819 + ax.tofMul + t1 + t2 + fx.tof) := by
+    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 43521) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
+  have h6b (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6bW ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46070 + ax.tofMul + t1 + t2 + fx.tof) := by
     rw [gStep6bW]; exact (stepCatFn_tCount_le _ (gStep7W ax fx) (4 * 251) _ read (fun s' h' => compiledNegX_tCount s' read h') h7 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46060 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46070 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep6W]; exact (stepCatFn_tCount_le _ (gStep6bW ax fx) (4 * ax.tofDiv) _ read (fun s' h' => ax.tCount false s' read h') h6b c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46060 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46070 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep5W]; exact CatProg.measureThen_tCount_le _ _ read h6 _ c r hh
-  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46826 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46836 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep4W]; exact (stepCatFn_tCount_le _ (gStep5W ax fx) (4 * 766) _ read (fun s' h' => compiledYRSub_tCount s' read h') h5 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47592 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47602 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep3W]; exact (stepCatFn_tCount_le _ (gStep4W ax fx) (4 * 766) _ read (fun s' h' => compiledXRSub_tCount s' read h') h4 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47592 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47602 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep2W]; exact CatProg.measureThen_tCount_le _ _ read h3 _ c r hh
   rw [compiledGenericCoreW]
   exact (stepCatFn_tCount_le _ (gStep2W ax fx) (4 * t1) _ read
@@ -25387,7 +18246,7 @@ theorem compiledGenericCoreW_wires {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 1
   have hcy : cyWord ⊆ supportCore1610 := fun w hw => by
     simp only [cyWord, List.mem_cons, List.mem_range'_1] at hw
     rcases hw with rfl | h
-    · exact mem_supportCore1610_p3 (by decide)
+    · exact mem_supportCore1610_p2 (by decide)
     · exact mem_supportCore1610_p4 ⟨h.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩
   have hcc : cxCy ⊆ supportCore1610 := List.append_subset.mpr ⟨hcx, hcy⟩
   have hg1 : g1_1 ⊆ supportCore1610 := fun w hw => by
@@ -25523,7 +18382,7 @@ private theorem ports_pair_values {kw : Nat} (coeffs : Fin (2 ^ kw) → PointCoe
   have hcl_y : Clean cyWord bs := fun w hw => by
     simp only [cyWord, List.mem_cons, List.mem_range'_1] at hw
     rcases hw with rfl | hw
-    · exact hcl 14883 (by decide) (by decide) (by decide)
+    · exact hcl 14853 (by decide) (by decide) (by decide)
     · exact hcl w (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
   have hdisj_m : List.Disjoint (portMask (readConstant coeffs Q) (wordPorts (rowsW kw) fx cxWord) a)
       (portMask (readConstant coeffs Q) (wordPorts (rowsW kw) fy cyWord) a) := by
@@ -25837,7 +18696,7 @@ private theorem ss1_rsubXY_clear_sim {kw : Nat} (hk_hi : kw ≤ 18) (coeffs : Fi
       rw [hpt] at hw; simp only [cxCy, cxWord, cyWord, List.mem_append, List.mem_cons, List.mem_range'_1, or_assoc] at hw
       rcases hw with h | rfl | h
       · exact hcl_xy w (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-      · exact hcl_xy 14883 (by decide) (by decide) (by decide)
+      · exact hcl_xy 14853 (by decide) (by decide) (by decide)
       · exact hcl_xy w (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))) (fun c => by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
     have hnd_pt : (portTargets f.ports).Nodup := by rw [hpt]; exact cxCy_nodup
     have hld1 : ∀ q ∈ clearData f.ports, t1 q.target = decide (read (q.ref a) = q.value) :=
@@ -26358,7 +19217,7 @@ theorem compiledW_removed18 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax 
 theorem compiledW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (start : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin start → Bool) :
     ((compiledProgramW hk_lo hk_hi ax fx start).instantiate read h).tCount ≤
-      4 * (48094 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (48104 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   rw [compiledProgramW, castFinish_instantiate, compiledProgramFnW]
   refine (b_seq_tCount_any _ _
     (fun s r hh => le_of_eq ((CatFn.lit_tCount (flipAddrW k) s r hh).trans (flipAddrW_tCount k)))
@@ -26393,27 +19252,27 @@ theorem compiledW_support {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : 
         (CatFn.seq_wires _ _ (CatFn.lit_wires _ (unflipAddrW_wires hBank))
           (compiledSign_wires (signBitW k) hsb hCore hs)))) start
 
-/-- Windows with `k ≤ 17` never touch wire `873`; `compact1609Low` packs them into `List.range 1609`. -/
+/-- Windows with `k ≤ 17` never touch wire `873`; `compact1607Low` packs them into `List.range 1607`. -/
 theorem compiledW_packed_support_low {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 17) (ax : ArithSpec) (fx : FixupSpec k) (start : Nat) :
     ChallengeMigration.straightWires
-      (relabelStraight compact1609Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)) ⊆ List.range 1609 := by
+      (relabelStraight compact1607Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)) ⊆ List.range 1607 := by
   rw [straightWires_relabel]
   intro v hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-  exact List.mem_range.mpr (compact1609Low_bound u
+  exact List.mem_range.mpr (compact1607Low_bound u
     (compiledW_support hk_lo (hk_hi.trans (by decide)) ax fx supportCore1610_sub_no873
       (fun w hw => by
         have hb := mem_bankW.mp hw
         exact mem_supportNo873.mpr (Or.inr (Or.inr (Or.inl ⟨hb.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩))))
       (fun mul s' => ax.wires mul s') start hu))
 
-/-- Windows whose arithmetic avoids wire `15655` are packed into `List.range 1609` by `compact1610` itself. -/
+/-- Windows whose arithmetic avoids wire `15655` are packed into `List.range 1607` by `compact1608`. -/
 theorem compiledW_packed_support_no15655 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (hAx : ∀ (mul : Bool) (s' : Nat), ChallengeMigration.straightWires (ax.prog (n := 2 ^ k) mul s').prog ⊆ supportCore1610)
     (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1610 (compiledProgramW hk_lo hk_hi ax fx start)) ⊆ List.range 1609 := by
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramW hk_lo hk_hi ax fx start)) ⊆ List.range 1607 := by
   rw [straightWires_relabel]
   intro v hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-  exact List.mem_range.mpr (compact1610_bound_no15655 u
+  exact List.mem_range.mpr (compact1608_bound_no15655 u
     (compiledW_support hk_lo hk_hi ax fx supportCore1610_sub_no15655
       (fun w hw => by
         have hb := mem_bankW.mp hw
@@ -26822,17 +19681,93 @@ private theorem relabelStraight_trans {n s e : Nat} (e₁ e₂ : Wire ≃ Wire) 
   | recordGate i v g p ih => simp [relabelStraight, hgate, ih]
   | measure w p ih => simp [relabelStraight, Equiv.trans_apply, ih]
 
+theorem compiledW_packed_coherent_1608 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18)
+    (ax : ArithSpec) (fx : FixupSpec k)
+    (coeffs : Fin (2 ^ k) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
+    (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
+    CatCoherent 1
+      ((relabelStraight compact1608 (compiledProgramW hk_lo hk_hi ax fx start)).instantiate
+        (readConstant coeffs Q) h)
+      (Finsupp.lmapDomain ℂ ℂ (updateW k coeffs Q)) (GoodWA ax k coeffs Q) := by
+  obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent hk_lo hk_hi ax fx coeffs Q hn start h
+  refine ⟨cs, ?_, hm⟩
+  rw [compact1608, relabelStraight_trans, relabelStraight_instantiate, AdaptiveCircuit.run_relabel,
+    List.forall₂_map_left_iff]
+  refine al.imp (fun b c hb bs hgd => ?_)
+  have hlmap (f : BasisState → BasisState) (t : BasisState) :
+      Finsupp.lmapDomain ℂ ℂ f (ket t) = ket (f t) := by
+    unfold ket; rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+  have hret_symm (w : Wire) : retireSwap.symm w = retireSwap w := by
+    simp only [retireSwap, Equiv.symm_trans_apply, Equiv.symm_swap, Equiv.trans_apply]
+    by_cases h1 : w = 43
+    · subst h1; decide
+    · by_cases h2 : w = 1607
+      · subst h2; decide
+      · by_cases h3 : w = 1092
+        · subst h3; decide
+        · by_cases h4 : w = 1608
+          · subst h4; decide
+          · simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h4]
+  have hret_fix (t : BasisState) (h1 : t 43 = false) (h2 : t 1092 = false) (h3 : t 1607 = false) (h4 : t 1608 = false) :
+      relabelBasis retireSwap t = t := by
+    funext w
+    change t (retireSwap.symm w) = t w
+    rw [hret_symm]
+    simp only [retireSwap, Equiv.trans_apply]
+    by_cases hw1 : w = 43
+    · subst hw1; rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne (by decide) (by decide), h3, h1]
+    · by_cases hw2 : w = 1607
+      · subst hw2; rw [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne (by decide) (by decide), h1, h3]
+      · rw [Equiv.swap_apply_of_ne_of_ne hw1 hw2]
+        by_cases hw3 : w = 1092
+        · subst hw3; rw [Equiv.swap_apply_left, h4, h2]
+        · by_cases hw4 : w = 1608
+          · subst hw4; rw [Equiv.swap_apply_right, h2, h4]
+          · rw [Equiv.swap_apply_of_ne_of_ne hw3 hw4]
+  have hret_fix_s (t : BasisState) (h1 : t 43 = false) (h2 : t 1092 = false) (h3 : t 1607 = false) (h4 : t 1608 = false) :
+      relabelBasis retireSwap.symm t = t := by
+    funext w; change t (retireSwap w) = t w
+    have := congrFun (hret_fix t h1 h2 h3 h4) w
+    change t (retireSwap.symm w) = t w at this
+    rwa [hret_symm] at this
+  have hbs43 : bs 43 = false := hgd.1 43 (by decide) (by decide) (by decide)
+  have hbs1092 : bs 1092 = false := hgd.1 1092 (by decide) (by decide) (by decide)
+  have hbs1607 : bs 1607 = false := hgd.1 1607 (by decide) (by decide) (by decide)
+  have hbs1608 : bs 1608 = false := hgd.1 1608 (by decide) (by decide) (by decide)
+  have hret1 : retireSwap 1 = 1 := by simp [retireSwap, Equiv.swap_apply_of_ne_of_ne]
+  have hret1s : retireSwap.symm 1 = 1 := by rw [hret_symm]; exact hret1
+  have hnot_pt (w : Wire) (hw : ¬(263 ≤ w ∧ w < 519) ∧ ¬(580 ≤ w ∧ w < 836) ∧ w ≠ 838) :
+      w ∉ pointLogicalWires := fun hm => by
+    simp only [pointLogicalWires, pointCorrectionX, pointCorrectionYInf, List.mem_append,
+      List.mem_cons, List.not_mem_nil, or_false, List.mem_range'_1, or_assoc] at hm
+    rcases hm with h | h | rfl
+    · exact hw.1 h
+    · exact hw.2.1 h
+    · exact hw.2.2 rfl
+  have hupd_at (w : Wire) (hw : w ∉ pointLogicalWires) : updateW k coeffs Q bs w = bs w := by
+    unfold updateW; split_ifs with hex
+    · exact pointWrite_frame _ bs w hw
+    · rfl
+  have hu43 : updateW k coeffs Q bs 43 = false := (hupd_at 43 (hnot_pt 43 ⟨by decide, by decide, by decide⟩)).trans hbs43
+  have hu1092 : updateW k coeffs Q bs 1092 = false := (hupd_at 1092 (hnot_pt 1092 ⟨by decide, by decide, by decide⟩)).trans hbs1092
+  have hu1607 : updateW k coeffs Q bs 1607 = false := (hupd_at 1607 (hnot_pt 1607 ⟨by decide, by decide, by decide⟩)).trans hbs1607
+  have hu1608 : updateW k coeffs Q bs 1608 = false := (hupd_at 1608 (hnot_pt 1608 ⟨by decide, by decide, by decide⟩)).trans hbs1608
+  change relabelState retireSwap (b.kraus (relabelState retireSwap.symm (Prep 1 (ket bs)))) = _
+  rw [relabelState_prep, hret1s, relabelState_ket, hret_fix_s bs hbs43 hbs1092 hbs1607 hbs1608,
+    hb bs hgd, hlmap _ bs, map_smul, relabelState_prep, hret1, relabelState_ket,
+    hret_fix _ hu43 hu1092 hu1607 hu1608]
+
 theorem compiledW_packed_coherent_low {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 17)
     (ax : ArithSpec) (fx : FixupSpec k)
     (coeffs : Fin (2 ^ k) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
     CatCoherent 1
-      ((relabelStraight compact1609Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)).instantiate
+      ((relabelStraight compact1607Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)).instantiate
         (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW k coeffs Q)) (GoodWA ax k coeffs Q) := by
-  obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent hk_lo (hk_hi.trans (by decide)) ax fx coeffs Q hn start h
+  obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent_1608 hk_lo (hk_hi.trans (by decide)) ax fx coeffs Q hn start h
   refine ⟨cs, ?_, hm⟩
-  rw [compact1609Low, relabelStraight_trans, relabelStraight_instantiate, AdaptiveCircuit.run_relabel,
+  rw [compact1607Low, relabelStraight_trans, relabelStraight_instantiate, AdaptiveCircuit.run_relabel,
     List.forall₂_map_left_iff]
   refine al.imp (fun b c hb bs hgd => ?_)
   have hlmap (f : BasisState → BasisState) (t : BasisState) :
@@ -26890,7 +19825,7 @@ theorem compiledRec17_bound : (compiledProgramFnW arithSpecFull fixupSpec17 0).f
   (compiledRecW_bound (by decide) (by decide) arithSpecFull fixupSpec17).trans (by decide)
 
 theorem compiled17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2310381 :=
+    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2306862 :=
   (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec17 start read h).trans (by decide)
 
 theorem compiled17_slots (start : Nat) : (compiledProgram17 start).gateSlots ≤ 80000000000 :=
@@ -26903,12 +19838,12 @@ theorem compiled17_removed18 (start : Nat) : removed 26 (compiledProgram17 start
   compiledW_removed18 (by decide) (by decide) arithSpecFull fixupSpec17 start
 
 theorem compiled17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgram17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgram17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecFull fixupSpec17 start
 
 theorem compiled17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgram17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgram17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodW 17 coeffs Q) := by
   obtain ⟨cs, al, hm⟩ := compiledW_packed_coherent_low (by decide) (by decide) arithSpecFull fixupSpec17 coeffs Q hn start h
   exact ⟨cs, al.imp (fun b c hb bs hgd => hb bs (goodW_to_goodWA_full hgd)), hm⟩
@@ -26928,7 +19863,7 @@ def compiledProgramEnv510_17 (start : Nat) : Straight (2 ^ 17) start (start + (c
 
 theorem compiledRecEnv460_16_bound : (compiledProgramFnW arithSpecEnv460 fixupSpec16 0).finish ≤ 3310000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv460 fixupSpec16).trans (by decide)
-theorem compiledRecEnv465_16_bound : (compiledProgramFnW arithSpecEnv465 fixupSpec16 0).finish ≤ 3350000 :=
+theorem compiledRecEnv465_16_bound : (compiledProgramFnW arithSpecEnv465 fixupSpec16 0).finish ≤ 3300000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv465 fixupSpec16).trans (by decide)
 theorem compiledRecEnv465_17_bound : (compiledProgramFnW arithSpecEnv465 fixupSpec17 0).finish ≤ 3500000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv465 fixupSpec17).trans (by decide)
@@ -26940,22 +19875,22 @@ theorem compiledRecEnv510_17_bound : (compiledProgramFnW arithSpecEnv510 fixupSp
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv510 fixupSpec17).trans (by decide)
 
 theorem compiledEnv460_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1869892 :=
+    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1867561 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv460 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1849910 :=
+    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1846625 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1932085 :=
+    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1928800 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2215939 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2212464 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2297989 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2294464 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2192473 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2189744 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=
@@ -26998,54 +19933,54 @@ theorem compiledEnv510_17_removed18 (start : Nat) : removed 26 (compiledProgramE
   compiledW_removed18 (by decide) (by decide) arithSpecEnv510 fixupSpec17 start
 
 theorem compiledEnv460_16_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv460_16 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv460_16 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv460 fixupSpec16 start
 theorem compiledEnv465_16_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv465_16 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_16 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv465 fixupSpec16 start
 theorem compiledEnv465_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv465_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv465 fixupSpec17 start
 theorem compiledEnv485_18_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1610 (compiledProgramEnv485_18 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv485_18 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_no15655 (by decide) (by decide) arithSpecEnv485 fixupSpec18
     (fun mul s' => arithSpecEnv485_wires_core mul s') start
 theorem compiledEnv500_18_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1610 (compiledProgramEnv500_18 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv500_18 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_no15655 (by decide) (by decide) arithSpecEnv500 fixupSpec18
     (fun mul s' => arithSpecEnv500_wires_core mul s') start
 theorem compiledEnv510_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv510_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv510_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv510 fixupSpec17 start
 
 theorem compiledEnv460_16_packed_coherent (coeffs : Fin (2 ^ 16) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv460_16 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv460_16 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 16 coeffs Q)) (GoodWEnv460 16 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv460 fixupSpec16 coeffs Q hn start h
 theorem compiledEnv465_16_packed_coherent (coeffs : Fin (2 ^ 16) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv465_16 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv465_16 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 16 coeffs Q)) (GoodWEnv465 16 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv465 fixupSpec16 coeffs Q hn start h
 theorem compiledEnv465_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv465_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv465_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv465 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv465 fixupSpec17 coeffs Q hn start h
 theorem compiledEnv485_18_packed_coherent (coeffs : Fin (2 ^ 18) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1610 (compiledProgramEnv485_18 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1608 (compiledProgramEnv485_18 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 18 coeffs Q)) (GoodWEnv485 18 coeffs Q) :=
-  compiledW_packed_coherent (by decide) (by decide) arithSpecEnv485 fixupSpec18 coeffs Q hn start h
+  compiledW_packed_coherent_1608 (by decide) (by decide) arithSpecEnv485 fixupSpec18 coeffs Q hn start h
 theorem compiledEnv500_18_packed_coherent (coeffs : Fin (2 ^ 18) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1610 (compiledProgramEnv500_18 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1608 (compiledProgramEnv500_18 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 18 coeffs Q)) (GoodWEnv500 18 coeffs Q) :=
-  compiledW_packed_coherent (by decide) (by decide) arithSpecEnv500 fixupSpec18 coeffs Q hn start h
+  compiledW_packed_coherent_1608 (by decide) (by decide) arithSpecEnv500 fixupSpec18 coeffs Q hn start h
 theorem compiledEnv510_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv510_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv510_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv510 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv510 fixupSpec17 coeffs Q hn start h
 
@@ -27054,7 +19989,7 @@ def compiledProgramEnv512X_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512X_17_bound : (compiledProgramFnW arithSpecEnv512X fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512X fixupSpec17).trans (by decide)
 theorem compiledEnv512X_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2238157 :=
+    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2235798 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512X fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512X_17_slots (start : Nat) : (compiledProgramEnv512X_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512X fixupSpec17 start).trans (by decide)
@@ -27063,11 +19998,11 @@ theorem compiledEnv512X_17_wellFormed (start : Nat) : (compiledProgramEnv512X_17
 theorem compiledEnv512X_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512X_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512X fixupSpec17 start
 theorem compiledEnv512X_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512X_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512X_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512X fixupSpec17 start
 theorem compiledEnv512X_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512X_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512X_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512X 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512X fixupSpec17 coeffs Q hn start h
 
@@ -27076,7 +20011,7 @@ def compiledProgramEnv512Y_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512Y_17_bound : (compiledProgramFnW arithSpecEnv512Y fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512Y fixupSpec17).trans (by decide)
 theorem compiledEnv512Y_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2256197 :=
+    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2252958 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512Y_17_slots (start : Nat) : (compiledProgramEnv512Y_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start).trans (by decide)
@@ -27085,11 +20020,11 @@ theorem compiledEnv512Y_17_wellFormed (start : Nat) : (compiledProgramEnv512Y_17
 theorem compiledEnv512Y_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512Y_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start
 theorem compiledEnv512Y_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512Y_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512Y_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start
 theorem compiledEnv512Y_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512Y_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512Y_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512Y 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512Y fixupSpec17 coeffs Q hn start h
 
@@ -27098,7 +20033,7 @@ def compiledProgramEnv512J7_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J7_17_bound : (compiledProgramFnW arithSpecEnv512J7 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J7 fixupSpec17).trans (by decide)
 theorem compiledEnv512J7_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2271141 :=
+    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2267790 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J7_17_slots (start : Nat) : (compiledProgramEnv512J7_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start).trans (by decide)
@@ -27107,11 +20042,11 @@ theorem compiledEnv512J7_17_wellFormed (start : Nat) : (compiledProgramEnv512J7_
 theorem compiledEnv512J7_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J7_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start
 theorem compiledEnv512J7_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512J7_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J7_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start
 theorem compiledEnv512J7_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512J7_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512J7_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512J7 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 coeffs Q hn start h
 
@@ -27120,7 +20055,7 @@ def compiledProgramEnv512J6_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J6_17_bound : (compiledProgramFnW arithSpecEnv512J6 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J6 fixupSpec17).trans (by decide)
 theorem compiledEnv512J6_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2283685 :=
+    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2280942 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J6_17_slots (start : Nat) : (compiledProgramEnv512J6_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start).trans (by decide)
@@ -27129,11 +20064,11 @@ theorem compiledEnv512J6_17_wellFormed (start : Nat) : (compiledProgramEnv512J6_
 theorem compiledEnv512J6_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J6_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start
 theorem compiledEnv512J6_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512J6_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J6_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start
 theorem compiledEnv512J6_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512J6_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512J6_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512J6 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 coeffs Q hn start h
 
@@ -27142,7 +20077,7 @@ def compiledProgramEnv512J5_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J5_17_bound : (compiledProgramFnW arithSpecEnv512J5 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J5 fixupSpec17).trans (by decide)
 theorem compiledEnv512J5_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2294141 :=
+    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2291166 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J5_17_slots (start : Nat) : (compiledProgramEnv512J5_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start).trans (by decide)
@@ -27151,11 +20086,11 @@ theorem compiledEnv512J5_17_wellFormed (start : Nat) : (compiledProgramEnv512J5_
 theorem compiledEnv512J5_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J5_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start
 theorem compiledEnv512J5_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512J5_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J5_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start
 theorem compiledEnv512J5_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512J5_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512J5_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512J5 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 coeffs Q hn start h
 
@@ -27164,7 +20099,7 @@ def compiledProgramEnv512J4_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J4_17_bound : (compiledProgramFnW arithSpecEnv512J4 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J4 fixupSpec17).trans (by decide)
 theorem compiledEnv512J4_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2302637 :=
+    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2299190 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J4_17_slots (start : Nat) : (compiledProgramEnv512J4_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start).trans (by decide)
@@ -27173,11 +20108,11 @@ theorem compiledEnv512J4_17_wellFormed (start : Nat) : (compiledProgramEnv512J4_
 theorem compiledEnv512J4_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J4_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start
 theorem compiledEnv512J4_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512J4_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J4_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start
 theorem compiledEnv512J4_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512J4_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512J4_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512J4 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 coeffs Q hn start h
 
@@ -27186,7 +20121,7 @@ def compiledProgramEnv512J3_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J3_17_bound : (compiledProgramFnW arithSpecEnv512J3 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J3 fixupSpec17).trans (by decide)
 theorem compiledEnv512J3_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2308557 :=
+    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2305102 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J3_17_slots (start : Nat) : (compiledProgramEnv512J3_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start).trans (by decide)
@@ -27195,11 +20130,11 @@ theorem compiledEnv512J3_17_wellFormed (start : Nat) : (compiledProgramEnv512J3_
 theorem compiledEnv512J3_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J3_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start
 theorem compiledEnv512J3_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1609Low (compiledProgramEnv512J3_17 start)) ⊆ List.range 1609 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J3_17 start)) ⊆ List.range 1607 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start
 theorem compiledEnv512J3_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
-    CatCoherent 1 ((relabelStraight compact1609Low (compiledProgramEnv512J3_17 start)).instantiate (readConstant coeffs Q) h)
+    CatCoherent 1 ((relabelStraight compact1607Low (compiledProgramEnv512J3_17 start)).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (updateW 17 coeffs Q)) (GoodWEnv512J3 17 coeffs Q) :=
   compiledW_packed_coherent_low (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 coeffs Q hn start h
 
