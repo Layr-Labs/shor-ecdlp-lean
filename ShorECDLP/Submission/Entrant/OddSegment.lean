@@ -17884,6 +17884,48 @@ def segmentOddCore (withEnd : Bool) (nGroups : Nat) (divide : Bool) : Program :=
   else
     centerOddPlaced ++ (HalfFieldOB5.copyN ++ (replayOdd withEnd nGroups false ++ canonOddPlaced))
 
+/-! #### Partial final packet + last-step `halfOdd` (`segmentOddPartial`) -/
+
+def halfCellOdd (divide : Bool) (g sw : Wire) : Program :=
+  renameProgram (cellPermQ2 g sw) (halfOdd divide)
+
+def rawReplayOddPartial (divide : Bool) (ls : List MixedTranscriptLetter) (last : MixedTranscriptLetter) : Program :=
+  if divide then rawReplayOdd true ls ++ halfCellOdd true last.1.1 last.1.2
+  else halfCellOdd false last.1.1 last.1.2 ++ rawReplayOdd false ls
+
+def baseLastPacketOdd (divide : Bool) (j lastSteps : Nat) : Program :=
+  History5.decode base (5 * j) ++
+    rawReplayOddPartial divide ((Replay5.letters j).take (lastSteps - 1)) (tapeLetter (5 * j + (lastSteps - 1))) ++
+    History5.encode base (5 * j)
+
+def lastPacketOdd (divide : Bool) (j lastSteps : Nat) : Program :=
+  renameProgram (shifted (Placement5.pi j)) (baseLastPacketOdd divide j lastSteps)
+
+def groupsPartialOdd (lastGroup lastSteps : Nat) (divide : Bool) : Program :=
+  if divide then
+    groupsOdd true 1 (lastGroup - 1) ++ lastPacketOdd true lastGroup lastSteps
+  else
+    lastPacketOdd false lastGroup lastSteps ++ groupsOdd false 1 (lastGroup - 1)
+
+def logicalReplayOddPartial (lastGroup lastSteps : Nat) (divide : Bool) : Program :=
+  if divide then
+    firstPacketOdd true ++
+      (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix)) ++
+      fromParity0
+  else
+    toParity0 ++
+      (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps false) ++ fsUnprefix)) ++
+      firstPacketOdd false
+
+def replayOddPartial (lastGroup lastSteps : Nat) (divide : Bool) : Program :=
+  renameProgram (OB5.sig 511) (logicalReplayOddPartial lastGroup lastSteps divide)
+
+def segmentOddPartial (lastGroup lastSteps : Nat) (divide : Bool) : Program :=
+  if divide then
+    centerOddPlaced ++ (replayOddPartial lastGroup lastSteps true ++ (HalfFieldOB5.copyN ++ canonOddPlaced))
+  else
+    centerOddPlaced ++ (HalfFieldOB5.copyN ++ (replayOddPartial lastGroup lastSteps false ++ canonOddPlaced))
+
 private theorem rawCodeOf_congr (a b : BasisState) (h : ∀ q < 10, a q = b q) :
     Prefix1590Codec.rawCodeOf a = Prefix1590Codec.rawCodeOf b := by
   unfold Prefix1590Codec.rawCodeOf
@@ -18951,6 +18993,340 @@ theorem replayOdd_avoid_high (nGroups : Nat) (h1 : 1 ≤ nGroups) (hn : nGroups 
       · exact hnot_par.2 h
   · rw [centerOddPlaced]; exact hnot_conv centerOddQ2 centerOddQ2_wires_ok
   · rw [canonOddPlaced]; exact hnot_conv canonOddQ2 canonOddQ2_wires_ok
+
+/-! ### 6b. Static properties for `replayOddPartial` (`counts`, `slots`, `physical`, `wires_ok`, `avoid_high`) -/
+
+private theorem halfCellOdd_counts (divide : Bool) (g sw : Wire) :
+    toffoliCount (halfCellOdd divide g sw) = 1017 ∧ measurementCount (halfCellOdd divide g sw) = 1017 := by
+  rw [halfCellOdd, (renameProgram_counts _ _).1, (renameProgram_counts _ _).2]; exact halfOdd_counts divide
+
+private theorem halfCellOdd_slots (divide : Bool) (g sw : Wire) :
+    gateSlots (halfCellOdd divide g sw) ≤ 16600 := by
+  rw [halfCellOdd, rename_gateSlots]; exact halfOdd_slots divide
+
+private theorem halfCellOdd_physical (divide : Bool) (g sw : Wire) :
+    GatePhysical (halfCellOdd divide g sw) := by
+  rw [halfCellOdd]; exact gatePhysical_rename _ (cellPermQ2 g sw).injective _ (halfOdd_physical divide)
+
+private theorem halfCellOdd_wires_sub (divide : Bool) (g sw : Wire) :
+    wires (halfCellOdd divide g sw) ⊆ wires (cellOdd divide g sw) := by
+  rw [halfCellOdd, cellOdd, renameProgram_support, renameProgram_support]
+  apply Finset.image_subset_image
+  cases divide <;> simp [bodyOdd, wires_append]
+
+private theorem rawReplayOddPartial_counts (divide : Bool) (ls : List MixedTranscriptLetter) (last : MixedTranscriptLetter) :
+    toffoliCount (rawReplayOddPartial divide ls last) = 1273 * ls.length + 1017 ∧
+    measurementCount (rawReplayOddPartial divide ls last) = 1017 * ls.length + 1017 := by
+  cases divide
+  · have hr := rawReplayOdd_counts false ls
+    have hh := halfCellOdd_counts false last.1.1 last.1.2
+    rw [rawReplayOddPartial, if_neg (by decide), toffoliCount_append, measurementCount_append, hr.1, hr.2, hh.1, hh.2]
+    exact ⟨Nat.add_comm _ _, Nat.add_comm _ _⟩
+  · have hr := rawReplayOdd_counts true ls
+    have hh := halfCellOdd_counts true last.1.1 last.1.2
+    rw [rawReplayOddPartial, if_pos rfl, toffoliCount_append, measurementCount_append, hr.1, hr.2, hh.1, hh.2]
+    exact ⟨rfl, rfl⟩
+
+private theorem rawReplayOddPartial_slots (divide : Bool) (ls : List MixedTranscriptLetter) (last : MixedTranscriptLetter) :
+    gateSlots (rawReplayOddPartial divide ls last) ≤ 18700 * ls.length + 16600 := by
+  have hr := rawReplayOdd_slots divide ls
+  have hh := halfCellOdd_slots divide last.1.1 last.1.2
+  cases divide <;> simp only [rawReplayOddPartial, Bool.false_eq_true, if_false, if_true, gateSlots_append] <;> omega
+
+private theorem rawReplayOddPartial_physical (divide : Bool) (ls : List MixedTranscriptLetter) (last : MixedTranscriptLetter) :
+    GatePhysical (rawReplayOddPartial divide ls last) := by
+  cases divide <;> simp only [rawReplayOddPartial, Bool.false_eq_true, if_false, if_true, gatePhysical_append]
+  · exact ⟨halfCellOdd_physical false _ _, rawReplayOdd_physical false ls⟩
+  · exact ⟨rawReplayOdd_physical true ls, halfCellOdd_physical true _ _⟩
+
+private theorem lastPacketOdd_counts (divide : Bool) (j lastSteps : Nat) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) :
+    toffoliCount (lastPacketOdd divide j lastSteps) = 1037 + 1273 * (lastSteps - 1) ∧
+    measurementCount (lastPacketOdd divide j lastSteps) = 6 + 1017 * lastSteps := by
+  rw [lastPacketOdd, (renameProgram_counts _ _).1, (renameProgram_counts _ _).2, baseLastPacketOdd]
+  have hd := History5.decode_counts base (5 * j)
+  have he := History5.encode_counts base (5 * j)
+  have hr := rawReplayOddPartial_counts divide ((Replay5.letters j).take (lastSteps - 1)) (tapeLetter (5 * j + (lastSteps - 1)))
+  have hl : ((Replay5.letters j).take (lastSteps - 1)).length = lastSteps - 1 := by
+    have hlen : (Replay5.letters j).length = 5 := by simp [Replay5.letters]
+    rw [List.length_take, hlen]; omega
+  simp only [toffoliCount_append, measurementCount_append, hd.1, hd.2, he.1, he.2, hr.1, hr.2, hl]
+  omega
+
+private theorem lastPacketOdd_slots (divide : Bool) (j lastSteps : Nat) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) :
+    gateSlots (lastPacketOdd divide j lastSteps) ≤ 94000 := by
+  rw [lastPacketOdd, rename_gateSlots, baseLastPacketOdd, gateSlots_append, gateSlots_append]
+  have hd : gateSlots (History5.decode base (5 * j)) = 140 := by
+    rw [History5.decode, MeasuredCodec5.decodeAt, rename_gateSlots]; decide +kernel
+  have he : gateSlots (History5.encode base (5 * j)) = 142 := by
+    rw [History5.encode, MeasuredCodec5.encodeAt, rename_gateSlots]; decide +kernel
+  have hr := rawReplayOddPartial_slots divide ((Replay5.letters j).take (lastSteps - 1)) (tapeLetter (5 * j + (lastSteps - 1)))
+  have hl : ((Replay5.letters j).take (lastSteps - 1)).length = lastSteps - 1 := by
+    have hlen : (Replay5.letters j).length = 5 := by simp [Replay5.letters]
+    rw [List.length_take, hlen]; omega
+  rw [hl] at hr; rw [hd, he]; omega
+
+private theorem lastPacketOdd_physical (divide : Bool) (j lastSteps : Nat) (hj : j < 102) :
+    GatePhysical (lastPacketOdd divide j lastSteps) := by
+  rw [lastPacketOdd]; apply gatePhysical_rename _ (shifted (Placement5.pi j)).injective
+  rw [baseLastPacketOdd, gatePhysical_append, gatePhysical_append]
+  exact ⟨⟨History5.decode_physical base base_pool_nodup (5 * j) (by omega),
+          rawReplayOddPartial_physical divide _ _⟩,
+         History5.encode_physical base base_pool_nodup (5 * j) (by omega)⟩
+
+private theorem baseLastPacketOdd_wires_pkt (divide : Bool) (j lastSteps : Nat) (hj : j < 102)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) :
+    ∀ w ∈ wires (baseLastPacketOdd divide j lastSteps), PacketOutWire j w := by
+  have hcodec (P : Program) (hP : P = History5.encode base (5 * j) ∨ P = History5.decode base (5 * j))
+      (w : Wire) (hw : w ∈ wires P) : PacketOutWire j w := by
+    obtain ⟨r, rfl⟩ := History5.history_gate_mem base (5 * j) P hP w hw
+    have hr := r.isLt
+    refine ⟨History5.historyId (5 * j) r, rfl, ?_⟩
+    unfold History5.historyId; split_ifs <;> omega
+  intro w hw
+  rw [baseLastPacketOdd, wires_append, wires_append] at hw
+  simp only [Finset.mem_union] at hw
+  rcases hw with (h | h) | h
+  · exact hcodec _ (Or.inr rfl) w h
+  · have hsub : w ∈ wires (rawReplayOdd divide ((Replay5.letters j).take (lastSteps - 1))) ∨
+        w ∈ wires (halfCellOdd divide (tapeLetter (5 * j + (lastSteps - 1))).1.1 (tapeLetter (5 * j + (lastSteps - 1))).1.2) := by
+      cases divide <;> simp only [rawReplayOddPartial, Bool.false_eq_true, if_false, if_true, wires_append, Finset.mem_union] at h <;> tauto
+    rcases hsub with h | h
+    · refine rawReplayOdd_wires_pkt divide j hj ((Replay5.letters j).take (lastSteps - 1)) ?_ w h
+      intro l hl
+      have hmem := List.mem_of_mem_take hl
+      obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hmem
+      have ht' := List.mem_range.mp ht
+      exact ⟨5 * j + t, by omega, by omega, tapeLetter_pair (5 * j + t) (by omega)⟩
+    · have hp := tapeLetter_pair (5 * j + (lastSteps - 1)) (by omega)
+      rw [congrArg Prod.fst hp, congrArg Prod.snd hp] at h
+      exact cellOdd_wires_pkt divide j (5 * j + (lastSteps - 1)) hj (by omega) (by omega) w
+        (halfCellOdd_wires_sub divide _ _ h)
+  · exact hcodec _ (Or.inl rfl) w h
+
+private theorem lastPacketOdd_wires_ok (divide : Bool) (j lastSteps : Nat) (hj1 : 1 ≤ j) (hj : j < 102)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) :
+    ∀ w ∈ wires (lastPacketOdd divide j lastSteps),
+      (PreSigOk w ∨ w = base 768) ∧ w ≠ base 510 ∧ (∀ i : Fin 8, w ≠ payload0 i) := by
+  intro w hw
+  rw [lastPacketOdd, renameProgram_support] at hw
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hw
+  have h := pi_pkt_ok j hj (baseLastPacketOdd_wires_pkt divide j lastSteps hj h1 h5 u hu)
+  exact ⟨h.1, h.2.1, h.2.2 hj1⟩
+
+theorem groupsPartialOdd_wires_ok (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) :
+    ∀ w ∈ wires (groupsPartialOdd lastGroup lastSteps divide),
+      (PreSigOk w ∨ w = base 768) ∧ w ≠ base 510 ∧ (∀ i : Fin 8, w ≠ payload0 i) := by
+  intro w hw
+  have hsub : w ∈ wires (groupsOdd divide 1 (lastGroup - 1)) ∨ w ∈ wires (lastPacketOdd divide lastGroup lastSteps) := by
+    cases divide <;> simp only [groupsPartialOdd, Bool.false_eq_true, if_false, if_true, wires_append, Finset.mem_union] at hw <;> tauto
+  rcases hsub with h | h
+  · exact groupsOdd_wires_ok divide 1 (lastGroup - 1) (le_refl 1) (by omega) w h
+  · exact lastPacketOdd_wires_ok divide lastGroup lastSteps hg1 (by omega) h1 h5 w h
+
+theorem replayOddPartial_counts (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) :
+    toffoliCount (replayOddPartial lastGroup lastSteps divide) =
+      (if divide then 4885 else 4629) + 6385 * (lastGroup - 1) + 1037 + 1273 * (lastSteps - 1) ∧
+    measurementCount (replayOddPartial lastGroup lastSteps divide) =
+      (if divide then 3575 else 3831) + 5091 * (lastGroup - 1) + 6 + 1017 * lastSteps := by
+  have hfp := firstPacketOdd_counts divide
+  have hgr := groupsOdd_counts divide 1 (lastGroup - 1)
+  have hlp := lastPacketOdd_counts divide lastGroup lastSteps h1 h5
+  have hfs := fs_counts
+  have hp0 := parity0_counts
+  have hge : toffoliCount (groupsPartialOdd lastGroup lastSteps divide) =
+      6385 * (lastGroup - 1) + 1037 + 1273 * (lastSteps - 1) ∧
+      measurementCount (groupsPartialOdd lastGroup lastSteps divide) =
+      5091 * (lastGroup - 1) + 6 + 1017 * lastSteps := by
+    rw [groupsPartialOdd]
+    cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, toffoliCount_append, measurementCount_append,
+      hgr.1, hgr.2, hlp.1, hlp.2] <;> omega
+  rw [replayOddPartial, (renameProgram_counts _ _).1, (renameProgram_counts _ _).2, logicalReplayOddPartial]
+  cases divide
+  · simp only [Bool.false_eq_true, if_false] at hfp
+    simp only [Bool.false_eq_true, if_false, toffoliCount_append, measurementCount_append,
+      renameProgram_counts, hfp.1, hfp.2, hge.1, hge.2, hfs.2.1, hfs.2.2.1, hfs.2.2.2.2.1, hfs.2.2.2.2.2,
+      hp0.2.2.2.2.1, hp0.2.2.2.2.2.1, hp0.2.2.2.2.2.2.1, hp0.2.2.2.2.2.2.2]; exact ⟨by omega, by omega⟩
+  · simp only [if_true] at hfp
+    simp only [if_true, toffoliCount_append, measurementCount_append,
+      renameProgram_counts, hfp.1, hfp.2, hge.1, hge.2, hfs.2.1, hfs.2.2.1, hfs.2.2.2.2.1, hfs.2.2.2.2.2,
+      hp0.2.2.2.2.1, hp0.2.2.2.2.2.1, hp0.2.2.2.2.2.2.1, hp0.2.2.2.2.2.2.2]; exact ⟨by omega, by omega⟩
+
+theorem replayOddPartial_slots (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) :
+    gateSlots (replayOddPartial lastGroup lastSteps divide) ≤ 10000000 := by
+  have hfp := firstPacketOdd_slots divide
+  have hgr := groupsOdd_slots divide 1 (lastGroup - 1)
+  have hlp := lastPacketOdd_slots divide lastGroup lastSteps h1 h5
+  have hfs := fs_slots
+  have hps := parity0_slots
+  have hge : gateSlots (groupsPartialOdd lastGroup lastSteps divide) ≤ 94000 * lastGroup := by
+    rw [groupsPartialOdd]
+    cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, gateSlots_append] <;> omega
+  rw [replayOddPartial, rename_gateSlots, logicalReplayOddPartial]
+  cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, gateSlots_append, rename_gateSlots,
+    hps.2.2.1, hps.2.2.2] <;> omega
+
+theorem replayOddPartial_physical (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (divide : Bool) :
+    GatePhysical (replayOddPartial lastGroup lastSteps divide) := by
+  have hge : GatePhysical (groupsPartialOdd lastGroup lastSteps divide) := by
+    have hg := groupsOdd_physical divide 1 (lastGroup - 1) (by omega)
+    have hl := lastPacketOdd_physical divide lastGroup lastSteps (by omega)
+    cases divide <;> simp only [groupsPartialOdd, Bool.false_eq_true, if_false, if_true, gatePhysical_append]
+    · exact ⟨hl, hg⟩
+    · exact ⟨hg, hl⟩
+  have hbr : GatePhysical (renameProgram borrow (groupsPartialOdd lastGroup lastSteps divide)) :=
+    gatePhysical_rename borrow borrow.injective _ hge
+  rw [replayOddPartial]
+  apply gatePhysical_rename _ (OB5.sig_injective 511 (by decide))
+  cases divide <;> simp only [logicalReplayOddPartial, Bool.false_eq_true, if_false, if_true, gatePhysical_append]
+  · exact ⟨⟨parity0_physical.2.2.1, fs_physical.2.1, hbr, fs_physical.2.2⟩, firstPacketOdd_physical false⟩
+  · exact ⟨⟨firstPacketOdd_physical true, fs_physical.2.1, hbr, fs_physical.2.2⟩, parity0_physical.2.2.2⟩
+
+theorem replayOddPartial_wires_ok (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) :
+    ∀ w ∈ wires (replayOddPartial lastGroup lastSteps divide),
+      w ∈ segNo2400 ∧ Avoid8 w ∧ w ≠ base 1541 ∧ w ≠ base 1026 ∧ w ≠ base 510 := by
+  have hbor (u : Wire) (hu : u ∈ wires (renameProgram borrow (groupsPartialOdd lastGroup lastSteps divide))) :
+      PreSigOk u ∧ u ≠ base 510 := by
+    rw [renameProgram_support] at hu
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hu
+    have h := groupsPartialOdd_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide v hv
+    have hne0 : v ≠ base 0 := h.2.2 0
+    rcases h.1 with hok | rfl
+    · by_cases h768 : v = base 768
+      · subst h768; rw [borrow, Equiv.swap_apply_left]; exact ⟨⟨0, rfl, by omega⟩, base_ne 0 510 (by omega)⟩
+      · rw [borrow, Equiv.swap_apply_of_ne_of_ne h768 hne0]; exact ⟨hok, h.2.1⟩
+    · rw [borrow, Equiv.swap_apply_left]; exact ⟨⟨0, rfl, by omega⟩, base_ne 0 510 (by omega)⟩
+  intro w hw
+  rw [replayOddPartial, renameProgram_support] at hw
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hw
+  have hlog : PreSigOk u ∧ u ≠ base 510 := by
+    cases divide <;> simp only [logicalReplayOddPartial, Bool.false_eq_true, if_false, if_true, wires_append, Finset.mem_union] at hu
+    · rcases hu with (h | (h | (h | h))) | h
+      · exact parity0_wires_preSigOk.1 u h
+      · exact fs_wires_preSigOk.1 u h
+      · exact hbor u h
+      · exact fs_wires_preSigOk.2 u h
+      · exact firstPacketOdd_wires_ok false u h
+    · rcases hu with (h | (h | (h | h))) | h
+      · exact firstPacketOdd_wires_ok true u h
+      · exact fs_wires_preSigOk.1 u h
+      · exact hbor u h
+      · exact fs_wires_preSigOk.2 u h
+      · exact parity0_wires_preSigOk.2 u h
+  have hs := sig511_preSigOk hlog.1
+  exact ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2, sig511_preSigOk_no510 hlog.1 hlog.2⟩
+
+theorem replayOddPartial_avoid_high (lastGroup lastSteps : Nat) (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101)
+    (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool)
+    (l : Nat) (hl : (5 * (lastGroup + 1) ≤ l ∧ l < 512) ∨ (1028 + 5 * (lastGroup + 1) ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l)) :
+    OB5.sig 511 (base l) ∉ wires (replayOddPartial lastGroup lastSteps divide) ∧
+    OB5.sig 511 (base l) ∉ wires centerOddPlaced ∧
+    OB5.sig 511 (base l) ∉ wires canonOddPlaced := by
+  have hav := replayOdd_avoid_high lastGroup hg1 hgn divide l hl
+  refine ⟨?_, hav.2.1, hav.2.2⟩
+  have hsub_lp : wires (lastPacketOdd divide lastGroup lastSteps) ⊆ wires (packetOdd divide lastGroup) := by
+    rw [lastPacketOdd, packetOdd, renameProgram_support, renameProgram_support]
+    apply Finset.image_subset_image
+    intro u hu
+    rw [baseLastPacketOdd, wires_append, wires_append, Finset.mem_union, Finset.mem_union] at hu
+    rw [basePacketOdd, wires_append, wires_append, Finset.mem_union, Finset.mem_union]
+    rcases hu with (h | h) | h
+    · exact Or.inl (Or.inl h)
+    · apply Or.inl; apply Or.inr
+      have hraw_sub : ∀ (ls : List MixedTranscriptLetter),
+          (∀ x ∈ ls, x ∈ Replay5.letters lastGroup) →
+          wires (rawReplayOdd divide ls) ⊆ wires (rawReplayOdd divide (Replay5.letters lastGroup)) := by
+        intro ls hls
+        induction ls with
+        | nil => simp [rawReplayOdd, wires]
+        | cons x xs ih =>
+          have hmem_cell : ∀ (ys : List MixedTranscriptLetter), x ∈ ys →
+              wires (cellOdd divide x.1.1 x.1.2) ⊆ wires (rawReplayOdd divide ys) := by
+            intro ys hys; induction ys with
+            | nil => cases hys
+            | cons y ys' ihy =>
+              rcases List.mem_cons.mp hys with rfl | hys'
+              · cases divide <;> simp [rawReplayOdd, wires_append]
+              · have := ihy hys'
+                cases divide <;> simp only [rawReplayOdd, Bool.false_eq_true, if_false, if_true, wires_append]
+                · exact Finset.Subset.trans this Finset.subset_union_left
+                · exact Finset.Subset.trans this Finset.subset_union_right
+          have h1' := hmem_cell (Replay5.letters lastGroup) (hls x List.mem_cons_self)
+          have h2' := ih (fun y hy => hls y (List.mem_cons_of_mem _ hy))
+          cases divide <;> simp only [rawReplayOdd, Bool.false_eq_true, if_false, if_true, wires_append, Finset.union_subset_iff]
+          · exact ⟨h2', h1'⟩
+          · exact ⟨h1', h2'⟩
+      have hsub_part : u ∈ wires (rawReplayOdd divide ((Replay5.letters lastGroup).take (lastSteps - 1))) ∨
+          u ∈ wires (halfCellOdd divide (tapeLetter (5 * lastGroup + (lastSteps - 1))).1.1 (tapeLetter (5 * lastGroup + (lastSteps - 1))).1.2) := by
+        cases divide <;> simp only [rawReplayOddPartial, Bool.false_eq_true, if_false, if_true, wires_append, Finset.mem_union] at h <;> tauto
+      rcases hsub_part with h | h
+      · exact hraw_sub _ (fun x hx => List.mem_of_mem_take hx) h
+      · have hmem_last : tapeLetter (5 * lastGroup + (lastSteps - 1)) ∈ Replay5.letters lastGroup :=
+          List.mem_map.mpr ⟨lastSteps - 1, List.mem_range.mpr (by omega), rfl⟩
+        have h1' := hraw_sub [tapeLetter (5 * lastGroup + (lastSteps - 1))] (fun x hx => by
+          rw [List.mem_singleton.mp hx]; exact hmem_last)
+        apply h1'
+        cases divide <;> simp only [rawReplayOdd, Bool.false_eq_true, if_false, if_true, wires_append, wires_nil,
+          Finset.union_empty, Finset.empty_union]
+        · exact halfCellOdd_wires_sub false _ _ h
+        · exact halfCellOdd_wires_sub true _ _ h
+    · exact Or.inr h
+  have hsub_ge : wires (groupsPartialOdd lastGroup lastSteps divide) ⊆ wires (groupsEndOdd false lastGroup divide) := by
+    have hsplit : ∀ (j n : Nat), wires (groupsOdd divide j (n + 1)) =
+        wires (groupsOdd divide j n) ∪ wires (packetOdd divide (j + n)) := by
+      intro j n; induction n generalizing j with
+      | zero =>
+        cases divide <;> simp [groupsOdd, wires, wires_append]
+      | succ n ih =>
+        have h1' := ih (j + 1)
+        rw [show j + 1 + n = j + (n + 1) by omega] at h1'
+        cases divide
+        · have hL : groupsOdd false j (n + 2) = groupsOdd false (j + 1) (n + 1) ++ packetOdd false j := by
+            rw [groupsOdd]; exact if_neg (by decide)
+          have hR : groupsOdd false j (n + 1) = groupsOdd false (j + 1) n ++ packetOdd false j := by
+            rw [groupsOdd]; exact if_neg (by decide)
+          rw [hL, hR, wires_append, wires_append, h1']; ext w; simp only [Finset.mem_union]; tauto
+        · have hL : groupsOdd true j (n + 2) = packetOdd true j ++ groupsOdd true (j + 1) (n + 1) := by
+            rw [groupsOdd]; exact if_pos rfl
+          have hR : groupsOdd true j (n + 1) = packetOdd true j ++ groupsOdd true (j + 1) n := by
+            rw [groupsOdd]; exact if_pos rfl
+          rw [hL, hR, wires_append, wires_append, h1']; ext w; simp only [Finset.mem_union]; tauto
+    have hgr_eq : wires (groupsOdd divide 1 lastGroup) =
+        wires (groupsOdd divide 1 (lastGroup - 1)) ∪ wires (packetOdd divide lastGroup) := by
+      have := hsplit 1 (lastGroup - 1)
+      rw [show lastGroup - 1 + 1 = lastGroup by omega, show 1 + (lastGroup - 1) = lastGroup by omega] at this
+      exact this
+    intro u hu
+    rw [groupsEndOdd]
+    have hu' : u ∈ wires (groupsOdd divide 1 (lastGroup - 1)) ∨ u ∈ wires (lastPacketOdd divide lastGroup lastSteps) := by
+      cases divide <;> simp only [groupsPartialOdd, Bool.false_eq_true, if_false, if_true, wires_append, Finset.mem_union] at hu <;> tauto
+    have hu_in : u ∈ wires (groupsOdd divide 1 lastGroup) := by
+      rw [hgr_eq, Finset.mem_union]
+      exact hu'.elim Or.inl (fun h => Or.inr (hsub_lp h))
+    cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, wires_append, wires_nil,
+      Finset.union_empty, Finset.empty_union] <;> exact hu_in
+  intro hm
+  apply hav.1
+  rw [replayOddPartial, renameProgram_support] at hm
+  rw [replayOdd, renameProgram_support]
+  obtain ⟨u, hu, he⟩ := Finset.mem_image.mp hm
+  refine Finset.mem_image.mpr ⟨u, ?_, he⟩
+  cases divide <;> simp only [logicalReplayOddPartial, logicalReplayOdd, Bool.false_eq_true, if_false, if_true,
+    wires_append, Finset.mem_union] at hu ⊢
+  · rcases hu with (h | (h | (h | h))) | h
+    · exact Or.inl (Or.inl h)
+    · exact Or.inl (Or.inr (Or.inl h))
+    · exact Or.inl (Or.inr (Or.inr (Or.inl (by rw [renameProgram_support] at h ⊢; exact Finset.image_subset_image hsub_ge h))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr h)))
+    · exact Or.inr h
+  · rcases hu with (h | (h | (h | h))) | h
+    · exact Or.inl (Or.inl h)
+    · exact Or.inl (Or.inr (Or.inl h))
+    · exact Or.inl (Or.inr (Or.inr (Or.inl (by rw [renameProgram_support] at h ⊢; exact Finset.image_subset_image hsub_ge h))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr h)))
+    · exact Or.inr h
 
 /-! ### 7. Semantic frame theorems (`segmentOddCore_spec_full` & `segmentOddCore_spec_env`) -/
 
@@ -20802,6 +21178,559 @@ theorem encodedCanonical_state_eq (origin : BasisState) (Z : Fp) (s₁ s₂ : St
   have h1' := OB5.pull_invol 511 (by decide) s₁
   have h2' := OB5.pull_invol 511 (by decide) s₂
   rw [← h1', ← h2', hp]
+
+/-! ### 8. Semantic specification for `replayOddPartial` and `segmentOddPartial` -/
+
+private theorem halfCellOdd_frame (divide : Bool) (idx : Nat) (hidx : idx < 510)
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin) (X Y : Fp)
+    (hdup : if divide then
+        (skywalkPayloadCell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)).1 =
+          (skywalkPayloadCell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)).2
+      else X = Y) :
+    let out := if divide then skywalkPayloadCell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)
+               else skywalkPayloadUncell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)
+    Triple (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+      origin (oddWord X) (oddWord Y)) (halfCellOdd divide (base idx) (base (1028 + idx)))
+      (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+        origin (oddWord out.1) (oddWord out.2)) := by
+  let g := base idx
+  let sw := base (1028 + idx)
+  let perm := cellPermQ2 g sw
+  have hev := cellPermQ2_eval g sw (base_ne idx (1028 + idx) (by omega))
+    ⟨base_ne idx 763 (by omega), base_ne idx 764 (by omega), base_ne idx 2409 (by omega), base_ne idx 2410 (by omega)⟩
+    ⟨base_ne (1028 + idx) 763 (by omega), base_ne (1028 + idx) 764 (by omega),
+     base_ne (1028 + idx) 2409 (by omega), base_ne (1028 + idx) 2410 (by omega)⟩
+  have hfix_r (q : Wire) (hq : q ∈ (balancedSharedPorts base (base 2409)).r) : perm q = q := by
+    rw [balancedSharedPorts_r] at hq
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq; simp only [List.mem_range'_1] at hk
+    exact hev.2.2.2.2.2.2 (base k) (base_ne k idx (by omega)) (base_ne k (1028 + idx) (by omega))
+      (base_ne k 763 (by omega)) (base_ne k 764 (by omega)) (base_ne k 2409 (by omega)) (base_ne k 2410 (by omega))
+  have hfix_y (q : Wire) (hq : q ∈ (balancedSharedPorts base (base 2409)).y) : perm q = q := by
+    rw [balancedSharedPorts_y] at hq
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq; simp only [List.mem_range'_1] at hk
+    exact hev.2.2.2.2.2.2 (base k) (base_ne k idx (by omega)) (base_ne k (1028 + idx) (by omega))
+      (base_ne k 763 (by omega)) (base_ne k 764 (by omega)) (base_ne k 2409 (by omega)) (base_ne k 2410 (by omega))
+  let origin' : BasisState := fun q => origin (perm q)
+  have hclean' : OneBankCell5.Clean base origin' := by
+    intro q hq
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq
+    simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false] at hk
+    change origin (perm (base k)) = false
+    by_cases h763 : k = 763
+    · subst h763; rw [hev.2.2.2.1]; exact ctx.hs0
+    by_cases h764 : k = 764
+    · subst h764; rw [hev.2.2.1]; exact ctx.hg0
+    · rw [hev.2.2.2.2.2.2 (base k) (base_ne k idx (by omega)) (base_ne k (1028 + idx) (by omega))
+        (base_ne k 763 h763) (base_ne k 764 h764) (base_ne k 2409 (by omega)) (base_ne k 2410 (by omega))]
+      exact OneBankCell5.clean_of_env base origin ctx.env ctx.parity _ (List.mem_map.mpr ⟨k, by
+        simp only [OneBankCell5.workIds, List.mem_append, List.mem_cons, List.not_mem_nil, List.mem_range'_1, or_false]; exact hk, rfl⟩)
+  have ho_g : origin' (base 2409) = origin g := hev.1 ▸ rfl
+  have hhalf := P1Life.half_frame (base 760) divide base (base 2409) p1CellLayout_nodup
+    (by
+      have htake : (Q6EndpointCell.ports base (base 2409)).carry.take 254 = wireBlock base 512 253 ++ [base 1540] := by
+        have hlen : (wireBlock base 512 253).length = 253 := by simp [wireBlock]
+        change (wireBlock base 512 253 ++ [base 1540, base 1541, base 1026]).take 254 = _
+        rw [List.take_append, List.take_of_length_le (by rw [hlen]; omega), hlen]; rfl
+      rw [htake]
+      have hdrop : (wireBlock base 512 253 ++ [base 1540]).drop 1 = wireBlock base 513 252 ++ [base 1540] := by
+        rw [List.drop_append_of_le_length (by simp [wireBlock])]; simp only [wireBlock, ← List.map_drop, List.drop_range']
+      rw [hdrop]; exact List.mem_append_left _ (List.mem_map.mpr ⟨760, by simp [List.mem_range'_1], rfl⟩))
+    origin' hclean' X Y
+  have hr_eq : (Q6EndpointCell.ports base (base 2409)).r = (balancedSharedPorts base (base 2409)).r :=
+    OneBankCell5.ports_r base (base 2409)
+  have hy_eq : (Q6EndpointCell.ports base (base 2409)).y = (balancedSharedPorts base (base 2409)).y :=
+    OneBankCell5.ports_y base (base 2409)
+  rw [hr_eq, hy_eq, ← halfOdd_def, ho_g] at hhalf
+  have hbody :
+      let out := if divide then skywalkPayloadCell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)
+                 else skywalkPayloadUncell (origin (base idx)) (origin (base (1028 + idx))) (X, Y)
+      Triple (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+        origin' (oddWord X) (oddWord Y)) (halfOdd divide)
+        (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+          origin' (oddWord out.1) (oddWord out.2)) := by
+    cases divide
+    · simp only [Bool.false_eq_true, if_false] at hdup hhalf ⊢
+      cases hsw : origin (base (1028 + idx))
+      · simpa only [skywalkPayloadUncell, Bool.false_eq_true, if_false] using hhalf
+      · subst hdup
+        simpa only [skywalkPayloadUncell, if_true] using hhalf
+    · simp only [if_true] at hdup hhalf ⊢
+      cases hsw : origin (base (1028 + idx))
+      · simpa only [skywalkPayloadCell, Bool.false_eq_true, if_false] using hhalf
+      · simp only [skywalkPayloadCell, hsw, if_true] at hdup ⊢
+        rw [← hdup] at hhalf ⊢
+        exact hhalf
+  exact triple_rename_pairFrame (halfOdd divide) perm _ _ origin _ _ _ _ hfix_r hfix_y hbody
+
+private theorem replay_append_odd (a b : List (Bool × Bool)) (Q : Fp × Fp) :
+    skywalkPayloadReplay (a ++ b) Q = skywalkPayloadReplay b (skywalkPayloadReplay a Q) := by
+  induction a generalizing Q with
+  | nil => rfl
+  | cons c cs ih => rcases c with ⟨g, s⟩; simp only [List.cons_append, skywalkPayloadReplay, ih]
+
+private theorem replayInverse_append_odd (a b : List (Bool × Bool)) (Q : Fp × Fp) :
+    skywalkPayloadReplayInverse (a ++ b) Q = skywalkPayloadReplayInverse a (skywalkPayloadReplayInverse b Q) := by
+  induction a with
+  | nil => rfl
+  | cons c cs ih => rcases c with ⟨g, s⟩; simp only [List.cons_append, skywalkPayloadReplayInverse, ih]
+
+private theorem rawReplayOddPartial_frame (divide : Bool) (ls : List MixedTranscriptLetter) (last : MixedTranscriptLetter)
+    (hl : ∀ l ∈ ls, ∃ idx, idx < 510 ∧ l.1 = (base idx, base (1028 + idx)))
+    (idxLast : Nat) (hidxLast : idxLast < 510) (hlast : last.1 = (base idxLast, base (1028 + idxLast)))
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin) (h24 : origin (base 2400) = true) (X Y : Fp)
+    (hdup : if divide then
+        (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (ls ++ [last])) (X, Y)).1 =
+          (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (ls ++ [last])) (X, Y)).2
+      else X = Y) :
+    let out := directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (ls ++ [last])) (X, Y)
+    Triple (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+      origin (oddWord X) (oddWord Y)) (rawReplayOddPartial divide ls last)
+      (PairFrame (balancedSharedPorts base (base 2409)).r (balancedSharedPorts base (base 2409)).y
+        origin (oddWord out.1) (oddWord out.2)) := by
+  have h1 : last.1.1 = base idxLast := congrArg Prod.fst hlast
+  have h2 : last.1.2 = base (1028 + idxLast) := congrArg Prod.snd hlast
+  have hmb1 : mixedTranscriptBit origin (base 2400) last.1.1 last.2.1 = origin (base idxLast) := by
+    simp only [mixedTranscriptBit, h24, if_true, h1]
+  have hmb2 : mixedTranscriptBit origin (base 2400) last.1.2 last.2.2 = origin (base (1028 + idxLast)) := by
+    simp only [mixedTranscriptBit, h24, if_true, h2]
+  have hctrl_app : mixedTranscriptControls origin (base 2400) (ls ++ [last]) =
+      mixedTranscriptControls origin (base 2400) ls ++ [(origin (base idxLast), origin (base (1028 + idxLast)))] := by
+    simp only [mixedTranscriptControls, List.map_append, List.map_cons, List.map_nil, hmb1, hmb2]
+  cases divide
+  · simp only [Bool.false_eq_true, if_false] at hdup
+    simp only [rawReplayOddPartial, Bool.false_eq_true, if_false, Bool.not_false,
+      directionalPayload, hctrl_app, replayInverse_append_odd, skywalkPayloadReplayInverse]
+    have hh := halfCellOdd_frame false idxLast hidxLast origin ctx X Y (by simp only [Bool.false_eq_true, if_false]; exact hdup)
+    simp only [Bool.false_eq_true, if_false] at hh
+    have hr := rawReplayOdd_frame false ls hl origin ctx h24
+      (skywalkPayloadUncell (origin (base idxLast)) (origin (base (1028 + idxLast))) (X, Y)).1
+      (skywalkPayloadUncell (origin (base idxLast)) (origin (base (1028 + idxLast))) (X, Y)).2
+    simp only [Bool.not_false, directionalPayload, if_true] at hr
+    rw [h1, h2]
+    simpa only [Prod.mk.eta] using hh.seq hr
+  · simp only [if_true, Bool.not_true, directionalPayload, Bool.false_eq_true, if_false, hctrl_app,
+      replay_append_odd, skywalkPayloadReplay] at hdup
+    simp only [rawReplayOddPartial, if_true, Bool.not_true, Bool.false_eq_true, if_false,
+      directionalPayload, hctrl_app, replay_append_odd, skywalkPayloadReplay]
+    have hr := rawReplayOdd_frame true ls hl origin ctx h24 X Y
+    simp only [Bool.not_true, directionalPayload, Bool.false_eq_true, if_false] at hr
+    have hh := halfCellOdd_frame true idxLast hidxLast origin ctx
+      (skywalkPayloadReplay (mixedTranscriptControls origin (base 2400) ls) (X, Y)).1
+      (skywalkPayloadReplay (mixedTranscriptControls origin (base 2400) ls) (X, Y)).2
+      (by simpa only [if_true, Prod.mk.eta] using hdup)
+    simp only [if_true] at hh
+    rw [h1, h2]
+    simpa only [Prod.mk.eta] using hr.seq hh
+
+private theorem letters_take_append (j lastSteps : Nat) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) :
+    (Replay5.letters j).take (lastSteps - 1) ++ [tapeLetter (5 * j + (lastSteps - 1))] =
+      indexedLetters (5 * j) lastSteps := by
+  have htake : (Replay5.letters j).take (lastSteps - 1) = indexedLetters (5 * j) (lastSteps - 1) := by
+    simp only [Replay5.letters, indexedLetters]
+    rw [← List.map_take]
+    congr 1
+    have hlt : lastSteps - 1 ≤ 5 := by omega
+    have hr : (List.range 5).take (lastSteps - 1) = List.range (lastSteps - 1) := by
+      apply List.ext_getElem (by simp; omega)
+      intro i hi1 hi2
+      simp only [List.getElem_take, List.getElem_range]
+    exact hr
+  rw [htake]
+  have happ := indexedLetters_append (5 * j) (lastSteps - 1) 1
+  rw [show lastSteps - 1 + 1 = lastSteps by omega] at happ
+  rw [happ]; rfl
+
+private theorem lastPacketOdd_frame_parity (divide : Bool) (j lastSteps : Nat)
+    (hj1 : 1 ≤ j) (hj : j < 102) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin) (h24 : origin (base 2400) = true)
+    (x : Nat) (hx0 : 0 < x) (hx : x < p)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)))
+    (X Y : Fp)
+    (hdup : if divide then
+        (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * j) lastSteps)) (X, Y)).1 =
+          (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * j) lastSteps)) (X, Y)).2
+      else X = Y)
+    (s : State) (m : List Bool)
+    (input : EncodedWordFrameParity5 (oddWord X) (oddWord Y) origin s) :
+    let out := directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * j) lastSteps)) (X, Y)
+    (run (lastPacketOdd divide j lastSteps) m s).phase = s.phase ∧
+    EncodedWordFrameParity5 (oddWord out.1) (oddWord out.2) origin (run (lastPacketOdd divide j lastSteps) m s) := by
+  obtain ⟨raw, hph, hfr, henc⟩ := input
+  have hraw_in := raw_words_of_pairFrame _ _ origin ctx x hx0 hx trace raw hfr
+  have hleg := raw_legal_of_pairFrame _ _ origin ctx raw hfr
+  let encOther0j : Nat → Program := fun n =>
+    Nat.rec [] (fun k acc => if k = 0 ∨ k = j then acc else acc ++ History5.encode base (5 * k)) n
+  have hencOther_sub : ∀ n, wires (encOther0j n) ⊆ wires (History5.otherEncode base j n) := by
+    intro n; induction n with
+    | zero => exact Finset.Subset.refl _
+    | succ n ih =>
+      intro q hq
+      change q ∈ wires (if n = 0 ∨ n = j then encOther0j n else encOther0j n ++ History5.encode base (5 * n)) at hq
+      rw [History5.otherEncode]
+      split_ifs at hq with h0j
+      · split_ifs with hnj
+        · exact ih hq
+        · rw [wires_append, Finset.mem_union]; exact Or.inl (ih hq)
+      · have hnj : n ≠ j := fun e => h0j (Or.inr e)
+        rw [if_neg hnj, wires_append, Finset.mem_union]
+        rw [wires_append, Finset.mem_union] at hq
+        exact hq.elim (fun a => Or.inl (ih a)) Or.inr
+  have hoth_fac : ∀ n, 5 * n ≤ 512 → j < n → ∀ st : State,
+      run (History5.otherEncode base 0 n) [] st =
+        run (encOther0j n) [] (run (History5.encode base (5 * j)) [] st) := by
+    intro n; induction n with
+    | zero => intro _ hc; omega
+    | succ n ih =>
+      intro hb hjn st
+      by_cases he : j = n
+      · subst he
+        have hn0 : j ≠ 0 := by omega
+        have heq_enc : encOther0j j = History5.otherEncode base 0 j := by
+          have haux : ∀ m, m ≤ j → encOther0j m = History5.otherEncode base 0 m := by
+            intro m; induction m with
+            | zero => intro _; rfl
+            | succ m ihm =>
+              intro hm
+              change (if m = 0 ∨ m = j then encOther0j m else encOther0j m ++ History5.encode base (5 * m)) = _
+              rw [History5.otherEncode]
+              have hmj : m ≠ j := by omega
+              simp only [hmj, or_false]
+              split_ifs <;> simp [ihm (by omega)]
+          exact haux j (le_refl j)
+        have hdisj_j : Disjoint (wires (History5.otherEncode base 0 j)) (wires (History5.encode base (5 * j))) := by
+          have hsub : wires (History5.otherEncode base 0 j) ⊆ wires (History5.allEncode base j) := by
+            intro q hq; obtain ⟨k, hk, _, hm⟩ := History5.otherEncode_member base j 0 q hq
+            have hmem : ∀ m, k < m → q ∈ wires (History5.encode base (5 * k)) → q ∈ wires (History5.allEncode base m) := by
+              intro m; induction m with
+              | zero => intro hc; omega
+              | succ m ihm =>
+                intro hkm hq'; rw [History5.allEncode, wires_append, Finset.mem_union]
+                by_cases he' : k = m
+                · subst he'; exact Or.inr hq'
+                · exact Or.inl (ihm (by omega) hq')
+            exact hmem j hk hm
+          exact Finset.disjoint_of_subset_left hsub (History5.allEncode_disjoint base base_pool_nodup j j (by omega) (le_refl j) (by omega))
+        rw [History5.otherEncode, if_neg hn0, run_append]; simp only [List.take_nil, List.drop_nil]
+        change _ = run (if j = 0 ∨ j = j then encOther0j j else encOther0j j ++ History5.encode base (5 * j)) [] _
+        rw [if_pos (Or.inr rfl), heq_enc]
+        exact (run_disjoint_commute (History5.otherEncode base 0 j) (History5.encode base (5 * j)) hdisj_j [] [] st).symm
+      · have hjlt : j < n := by omega
+        have hn0 : n ≠ 0 := by omega
+        rw [History5.otherEncode, if_neg hn0, run_append]; simp only [List.take_nil, List.drop_nil]
+        change _ = run (if n = 0 ∨ n = j then encOther0j n else encOther0j n ++ History5.encode base (5 * n)) [] _
+        rw [if_neg (by omega), run_append]; simp only [List.take_nil, List.drop_nil]
+        rw [ih (by omega) hjlt st]
+  let restEnc : Program := encOther0j 102 ++ firstEncodeParity
+  have hrest_sub : wires restEnc ⊆ wires (History5.otherEncode base j 102) := by
+    intro q hq
+    rw [wires_append, Finset.mem_union] at hq
+    rcases hq with h | h
+    · exact hencOther_sub 102 h
+    · rw [parity0_wires_eq.1] at h
+      have hmem : ∀ n, 0 < n → j ≠ 0 → q ∈ wires (History5.encode base 0) → q ∈ wires (History5.otherEncode base j n) := by
+        intro n; induction n with
+        | zero => intro hc; omega
+        | succ n ih =>
+          intro hn hj0 hq'; rw [History5.otherEncode]
+          cases n with
+          | zero => rw [if_neg hj0.symm, wires_append, Finset.mem_union]; exact Or.inr hq'
+          | succ n =>
+            split_ifs
+            · exact ih (by omega) hj0 hq'
+            · rw [wires_append, Finset.mem_union]; exact Or.inl (ih (by omega) hj0 hq')
+      exact hmem 102 (by decide) (by omega) h
+  have hdisj_j : Disjoint (wires restEnc) (wires (History5.encode base (5 * j))) :=
+    Finset.disjoint_of_subset_left hrest_sub (History5.otherEncode_disjoint base base_pool_nodup 102 j (by decide) hj)
+  let body := rawReplayOddPartial divide ((Replay5.letters j).take (lastSteps - 1)) (tapeLetter (5 * j + (lastSteps - 1)))
+  have hbody_sub : wires body ⊆ History5.groupReadSites base (base 2400) (base 2409) (base 2410) (5 * j) := by
+    intro q hq
+    have hp : PacketOutWire j q := by
+      have hmem : q ∈ wires (baseLastPacketOdd divide j lastSteps) := by
+        rw [baseLastPacketOdd, wires_append, wires_append, Finset.mem_union, Finset.mem_union]
+        exact Or.inl (Or.inr hq)
+      exact baseLastPacketOdd_wires_pkt divide j lastSteps hj h1 h5 q hmem
+    obtain ⟨k, rfl, hk⟩ := hp
+    by_cases hhist : (5 * j ≤ k ∧ k < 5 * j + 5) ∨ (1028 + 5 * j ≤ k ∧ k < 1028 + 5 * j + 5)
+    · apply Finset.mem_union_right
+      rcases hhist with h | h
+      · have : History5.historyMap base (5 * j) ⟨2 * (k - 5 * j), by omega⟩ = base k := by
+          unfold History5.historyMap History5.historyId; simp; congr 1; omega
+        rw [← this]; exact History5.history_site_mem base (5 * j) _
+      · have : History5.historyMap base (5 * j) ⟨2 * (k - 1028 - 5 * j) + 1, by omega⟩ = base k := by
+          unfold History5.historyMap History5.historyId; simp; congr 1; omega
+        rw [← this]; exact History5.history_site_mem base (5 * j) _
+    by_cases h2410 : k = 2410
+    · subst h2410; simp [History5.groupReadSites]
+    · apply Finset.mem_union_left; apply Finset.mem_union_left
+      exact List.mem_toFinset.mpr (base_mem_sharedSites k (by omega))
+  have hdisj_body : Disjoint (wires restEnc) (wires body) :=
+    Finset.disjoint_of_subset_left hrest_sub
+      (History5.otherEncode_body_disjoint base (base 2400) (base 2409) (base 2410)
+        ctx.hn (ctx.hp _ (by simp)) (ctx.hp _ (by simp)) (ctx.hp _ (by simp)) 102 j (by decide) hj _ hbody_sub)
+  have hraw_frame := rawReplayOddPartial_frame divide ((Replay5.letters j).take (lastSteps - 1))
+    (tapeLetter (5 * j + (lastSteps - 1)))
+    (fun l hl => by
+      have hm := List.mem_of_mem_take hl
+      obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hm; have ht' := List.mem_range.mp ht
+      exact ⟨5 * j + t, by omega, tapeLetter_pair (5 * j + t) (by omega)⟩)
+    (5 * j + (lastSteps - 1)) (by omega) (tapeLetter_pair (5 * j + (lastSteps - 1)) (by omega))
+    origin ctx h24 X Y (by rw [letters_take_append j lastSteps h1 h5]; exact hdup)
+  rw [letters_take_append j lastSteps h1 h5] at hraw_frame
+  have hfac_st (st : State) : run allEncodeParity0 [] st = run restEnc [] (run (History5.encode base (5 * j)) [] st) := by
+    rw [allEncodeParity0, run_append]; simp only [List.take_nil, List.drop_nil]
+    rw [hoth_fac 102 (by decide) hj st]
+    rw [show restEnc = encOther0j 102 ++ firstEncodeParity from rfl, run_append]; simp only [List.take_nil, List.drop_nil]
+  let m1 := m.take (measurementCount (History5.decode base (5 * j)))
+  let m2 := (m.drop (measurementCount (History5.decode base (5 * j)))).take (measurementCount body)
+  let m3 := (m.drop (measurementCount (History5.decode base (5 * j)))).drop (measurementCount body)
+  let rawOut := run body m2 raw
+  have hres := hraw_frame raw m2 hfr
+  have hrawOut := raw_words_of_pairFrame _ _ origin ctx x hx0 hx trace _ hres.2
+  have hlegOut := raw_legal_of_pairFrame _ _ origin ctx _ hres.2
+  have hbase_act : run (baseLastPacketOdd divide j lastSteps) m s = run allEncodeParity0 [] rawOut := by
+    have htr := History5.window_transport_other base (5 * j) base_pool_nodup (by omega) restEnc
+      body hdisj_j hdisj_body raw [] [] m1 m2 m3 (hleg j hj)
+    have hsplit : run (baseLastPacketOdd divide j lastSteps) m s =
+        run (History5.encode base (5 * j)) m3 (run body m2 (run (History5.decode base (5 * j)) m1 s)) := by
+      have hre : baseLastPacketOdd divide j lastSteps =
+          History5.decode base (5 * j) ++ (body ++ History5.encode base (5 * j)) := by
+        simp [baseLastPacketOdd, body, List.append_assoc]
+      rw [hre, run_append, run_append]
+    rw [hsplit, henc, hfac_st raw, htr,
+        History5.encode, MeasuredCodec5.encodeAt_independent _ (History5.historyMap_injective base base_pool_nodup (5 * j) (by omega))
+          rawOut m3 [] (hlegOut j hj),
+        ← History5.encode, ← hfac_st rawOut]
+  let out := directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * j) lastSteps)) (X, Y)
+  have hbase_out : (run (baseLastPacketOdd divide j lastSteps) m s).phase = s.phase ∧
+      EncodedWordFrameParity5 (oddWord out.1) (oddWord out.2) origin (run (baseLastPacketOdd divide j lastSteps) m s) := by
+    rw [hbase_act]
+    have hpout := allEncodeParity0_zero_phase rawOut hrawOut
+    exact ⟨hpout.trans (hres.1.trans hph), rawOut, hpout.symm, hres.2, rfl⟩
+  have heq := Replay5.placed_eq (Placement5.pi j) (baseLastPacketOdd divide j lastSteps)
+    (fun q hq => Placement5.pi_outside j q hj hq) s m
+    (allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace s ⟨raw, hph, hfr, henc⟩).1
+    (allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace _ hbase_out.2).1
+  rw [lastPacketOdd, heq]; exact hbase_out
+
+private theorem groupsPartialOdd_frame_parity (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool)
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin) (h24o : origin (base 2400) = true)
+    (x : Nat) (hx0 : 0 < x) (hx : x < p)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)))
+    (X Y : Fp)
+    (hdup : if divide then
+        (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps))) (X, Y)).1 =
+          (directionalPayload (!divide) (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps))) (X, Y)).2
+      else X = Y)
+    (s : State) (m' : List Bool)
+    (input : EncodedWordFrameParity5 (oddWord X) (oddWord Y) origin s) :
+    let out := directionalPayload (!divide)
+      (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps))) (X, Y)
+    (run (groupsPartialOdd lastGroup lastSteps divide) m' s).phase = s.phase ∧
+    EncodedWordFrameParity5 (oddWord out.1) (oddWord out.2) origin (run (groupsPartialOdd lastGroup lastSteps divide) m' s) := by
+  have hidx : indexedLetters 5 (5 * (lastGroup - 1) + lastSteps) =
+      indexedLetters 5 (5 * (lastGroup - 1)) ++ indexedLetters (5 * lastGroup) lastSteps := by
+    have h := indexedLetters_append 5 (5 * (lastGroup - 1)) lastSteps
+    rwa [show 5 + 5 * (lastGroup - 1) = 5 * lastGroup by omega] at h
+  have hctrl : mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)) =
+      mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1))) ++
+      mixedTranscriptControls origin (base 2400) (indexedLetters (5 * lastGroup) lastSteps) := by
+    rw [hidx]; exact List.map_append
+  cases divide
+  · simp only [Bool.false_eq_true, if_false] at hdup
+    simp only [groupsPartialOdd, Bool.false_eq_true, if_false, run_append, Bool.not_false,
+      directionalPayload, if_true, hctrl, replayInverse_append_odd]
+    have hl := lastPacketOdd_frame_parity false lastGroup lastSteps hg1 (by omega) h1 h5
+      origin ctx h24o x hx0 hx trace X Y (by simp only [Bool.false_eq_true, if_false]; exact hdup)
+      s (m'.take (measurementCount (lastPacketOdd false lastGroup lastSteps))) input
+    simp only [Bool.not_false, directionalPayload, if_true] at hl
+    have hg := groupsOdd_frame_parity false 1 (lastGroup - 1) (le_refl 1) (by omega) origin ctx h24o x hx0 hx trace
+      _ _ _ (m'.drop (measurementCount (lastPacketOdd false lastGroup lastSteps))) hl.2
+    rw [Replay5.inverse_groups_payload] at hg
+    exact ⟨hg.1.trans hl.1, by simpa only [Nat.mul_one, Prod.mk.eta] using hg.2⟩
+  · simp only [if_true, Bool.not_true, directionalPayload, Bool.false_eq_true, if_false, hctrl, replay_append_odd] at hdup
+    simp only [groupsPartialOdd, if_true, run_append, Bool.not_true, Bool.false_eq_true, if_false,
+      directionalPayload, hctrl, replay_append_odd]
+    have hg := groupsOdd_frame_parity true 1 (lastGroup - 1) (le_refl 1) (by omega) origin ctx h24o x hx0 hx trace
+      X Y s (m'.take (measurementCount (groupsOdd true 1 (lastGroup - 1)))) input
+    rw [Replay5.forward_groups_payload] at hg
+    have hl := lastPacketOdd_frame_parity true lastGroup lastSteps hg1 (by omega) h1 h5
+      origin ctx h24o x hx0 hx trace
+      (skywalkPayloadReplay (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * 1) (5 * (lastGroup - 1)))) (X, Y)).1
+      (skywalkPayloadReplay (mixedTranscriptControls origin (base 2400) (indexedLetters (5 * 1) (5 * (lastGroup - 1)))) (X, Y)).2
+      (by simpa only [if_true, Bool.not_true, directionalPayload, Bool.false_eq_true, if_false, Nat.mul_one, Prod.mk.eta] using hdup)
+      _ (m'.drop (measurementCount (groupsOdd true 1 (lastGroup - 1)))) hg.2
+    simp only [Bool.not_true, directionalPayload, Bool.false_eq_true, if_false] at hl
+    exact ⟨hl.1.trans hg.1, by simpa only [Nat.mul_one, Prod.mk.eta] using hl.2⟩
+
+private theorem logicalReplayOddPartial_true (lastGroup lastSteps : Nat) :
+    logicalReplayOddPartial lastGroup lastSteps true =
+      (firstPacketOdd true ++ (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix))) ++
+        fromParity0 := by
+  rw [logicalReplayOddPartial]; exact if_pos (rfl : (true : Bool) = true)
+
+private theorem logicalReplayOddPartial_false (lastGroup lastSteps : Nat) :
+    logicalReplayOddPartial lastGroup lastSteps false =
+      (toParity0 ++ (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps false) ++ fsUnprefix))) ++
+        firstPacketOdd false := by
+  rw [logicalReplayOddPartial]; exact if_neg (by decide)
+
+theorem replayOddPartial_frame (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool)
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin)
+    (x : Nat) (hx0 : 0 < x) (hx : x < p) (h24o : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)))
+    (Y Z : Fp)
+    (hpay :
+      if divide then
+        skywalkPayloadReplay
+          (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+          (Replay5.firstPayload true origin (Y / 2, 0)) = (Z / 2, Z / 2)
+      else
+        Replay5.firstPayload false origin
+          (skywalkPayloadReplayInverse
+            (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+            (Y / 2, Y / 2)) = (Z / 2, 0))
+    (s : State) (m : List Bool)
+    (input : if divide then EncodedWordFrame (oddWord (Y / 2)) 0 origin s
+             else EncodedWordFrame (oddWord (Y / 2)) (oddWord (Y / 2)) origin s) :
+    (run (replayOddPartial lastGroup lastSteps divide) m s).phase = s.phase ∧
+    (if divide then EncodedWordFrame (oddWord (Z / 2)) (oddWord (Z / 2)) origin (run (replayOddPartial lastGroup lastSteps true) m s)
+     else EncodedWordFrame (oddWord (Z / 2)) 0 origin (run (replayOddPartial lastGroup lastSteps false) m s)) := by
+  have hge_free : ∀ i : Fin 8, payload0 i ∉ wires (groupsPartialOdd lastGroup lastSteps divide) :=
+    fun i hm => (groupsPartialOdd_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide _ hm).2.2 i rfl
+  have hpull : pullState (OB5.sig 511) (run (replayOddPartial lastGroup lastSteps divide) m s) =
+      run (logicalReplayOddPartial lastGroup lastSteps divide) m (pullState (OB5.sig 511) s) := by
+    have h := OB5.run_rename 511 (by decide) (logicalReplayOddPartial lastGroup lastSteps divide) m (pullState (OB5.sig 511) s)
+    rw [OB5.pull_invol 511 (by decide)] at h
+    rw [replayOddPartial, h, OB5.pull_invol 511 (by decide)]
+  cases divide
+  · simp only [Bool.false_eq_true, if_false] at hpay input ⊢
+    have hstepA : (run (logicalReplayOddPartial lastGroup lastSteps false) m (pullState (OB5.sig 511) s)).phase =
+          (pullState (OB5.sig 511) s).phase ∧
+        EncodedWordFrame5 (oddWord (Z / 2)) 0 origin
+          (run (logicalReplayOddPartial lastGroup lastSteps false) m (pullState (OB5.sig 511) s)) := by
+      let mA := m.take (measurementCount toParity0)
+      have hpA := toParity0_frame _ _ origin ctx x hx0 hx trace (pullState (OB5.sig 511) s) mA input
+      let mW := (m.drop (measurementCount toParity0)).take
+        (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps false) ++ fsUnprefix)))
+      let mL := (m.drop (measurementCount toParity0)).drop
+        (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps false) ++ fsUnprefix)))
+      have hge_run := groupsPartialOdd_frame_parity lastGroup lastSteps hg1 hgn h1 h5 false origin ctx h24o x hx0 hx trace
+        (Y / 2) (Y / 2) (by simp only [Bool.false_eq_true, if_false]) _ (mW.drop 6) hpA.2
+      simp only [Bool.not_false, directionalPayload, if_true] at hge_run
+      have hholA := allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace _ hpA.2
+      have hholB := allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace _ hge_run.2
+      have hwin := replay_window_run_eq toParity0 (groupsPartialOdd lastGroup lastSteps false) (firstPacketOdd false)
+        hge_free (pullState (OB5.sig 511) s) m hholA.2.2.1 hholB.2.2.1 hholA.2.1 hholB.2.1 hholA.2.2.2
+      rw [logicalReplayOddPartial_false, hwin]
+      have hlast := firstPacketOdd_frame false origin ctx h24o x hx0 hx trace _ _
+        ⟨fun hc => absurd hc (by decide), fun _ => by simpa only [Prod.mk.eta] using congrArg Prod.snd hpay⟩
+        _ mL hge_run.2
+      refine ⟨hlast.1.trans (hge_run.1.trans hpA.1), ?_⟩
+      simpa only [Bool.false_eq_true, if_false, Prod.mk.eta, hpay] using hlast.2
+    exact replayOdd_lift (replayOddPartial lastGroup lastSteps false) (logicalReplayOddPartial lastGroup lastSteps false)
+      (oddWord (Z / 2)) 0 origin m s hpull hstepA
+  · simp only [if_true] at hpay input ⊢
+    have hstepA : (run (logicalReplayOddPartial lastGroup lastSteps true) m (pullState (OB5.sig 511) s)).phase =
+          (pullState (OB5.sig 511) s).phase ∧
+        EncodedWordFrame5 (oddWord (Z / 2)) (oddWord (Z / 2)) origin
+          (run (logicalReplayOddPartial lastGroup lastSteps true) m (pullState (OB5.sig 511) s)) := by
+      have hf1 := firstPacketOdd_frame true origin ctx h24o x hx0 hx trace (Y / 2) 0
+        ⟨fun _ => rfl, fun hc => absurd hc (by decide)⟩ (pullState (OB5.sig 511) s)
+        (m.take (measurementCount (firstPacketOdd true))) input
+      simp only [if_true] at hf1
+      have hge_raw := groupsPartialOdd_frame_parity lastGroup lastSteps hg1 hgn h1 h5 true origin ctx h24o x hx0 hx trace
+        (Replay5.firstPayload true origin (Y / 2, 0)).1 (Replay5.firstPayload true origin (Y / 2, 0)).2
+        (by simp only [if_true, Bool.not_true, directionalPayload, Bool.false_eq_true, if_false, Prod.mk.eta, hpay]) _
+        (((m.drop (measurementCount (firstPacketOdd true))).take
+          (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix)))).drop 6)
+        hf1.2
+      have hge_run :
+          (run (groupsPartialOdd lastGroup lastSteps true)
+            (((m.drop (measurementCount (firstPacketOdd true))).take
+              (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix)))).drop 6)
+            (run (firstPacketOdd true) (m.take (measurementCount (firstPacketOdd true))) (pullState (OB5.sig 511) s))).phase =
+            (run (firstPacketOdd true) (m.take (measurementCount (firstPacketOdd true))) (pullState (OB5.sig 511) s)).phase ∧
+          EncodedWordFrameParity5 (oddWord (Z / 2)) (oddWord (Z / 2)) origin
+            (run (groupsPartialOdd lastGroup lastSteps true)
+              (((m.drop (measurementCount (firstPacketOdd true))).take
+                (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix)))).drop 6)
+              (run (firstPacketOdd true) (m.take (measurementCount (firstPacketOdd true))) (pullState (OB5.sig 511) s))) := by
+        simpa only [Bool.not_true, directionalPayload, Bool.false_eq_true, if_false, Prod.mk.eta, hpay] using hge_raw
+      have hfp0 := fromParity0_frame (oddWord (Z / 2)) (oddWord (Z / 2)) origin ctx x hx0 hx trace _
+        ((m.drop (measurementCount (firstPacketOdd true))).drop
+          (measurementCount (fsClear ++ (renameProgram borrow (groupsPartialOdd lastGroup lastSteps true) ++ fsUnprefix))))
+        hge_run.2
+      have hholA := allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace _ hf1.2
+      have hholB := allEncodeParity0_holes_zero _ _ origin ctx x hx0 hx trace _ hge_run.2
+      have hwin := replay_window_run_eq (firstPacketOdd true) (groupsPartialOdd lastGroup lastSteps true) fromParity0
+        hge_free (pullState (OB5.sig 511) s) m hholA.2.2.1 hholB.2.2.1 hholA.2.1 hholB.2.1 hholA.2.2.2
+      rw [logicalReplayOddPartial_true, hwin]
+      exact ⟨hfp0.1.trans (hge_run.1.trans hf1.1), hfp0.2⟩
+    exact replayOdd_lift (replayOddPartial lastGroup lastSteps true) (logicalReplayOddPartial lastGroup lastSteps true)
+      (oddWord (Z / 2)) (oddWord (Z / 2)) origin m s hpull hstepA
+
+theorem segmentOddPartial_spec (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool)
+    (origin : BasisState) (ctx : OneBankReplay5.Context origin)
+    (x : Nat) (hx0 : 0 < x) (hx : x < p) (h24o : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)))
+    (Y Z : Fp)
+    (hpay :
+      if divide then
+        skywalkPayloadReplay
+          (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+          (Replay5.firstPayload true origin (Y / 2, 0)) = (Z / 2, Z / 2)
+      else
+        Replay5.firstPayload false origin
+          (skywalkPayloadReplayInverse
+            (mixedTranscriptControls origin (base 2400) (indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+            (Y / 2, Y / 2)) = (Z / 2, 0))
+    (s : State) (m : List Bool) (input : FieldFrameOB5.EncodedCanonicalFrame origin Y 0 s) :
+    (run (segmentOddPartial lastGroup lastSteps divide) m s).phase = s.phase ∧
+    FieldFrameOB5.EncodedCanonicalFrame origin Z 0 (run (segmentOddPartial lastGroup lastSteps divide) m s) := by
+  have h2ne : (2 : Fp) ≠ 0 := two_ne_zero_fp
+  have h2mul : 2 * (Z / 2) = Z := mul_div_cancel₀ Z h2ne
+  cases divide
+  · have hdef : segmentOddPartial lastGroup lastSteps false =
+        centerOddPlaced ++ (HalfFieldOB5.copyN ++ (replayOddPartial lastGroup lastSteps false ++ canonOddPlaced)) := rfl
+    rw [hdef, run_append, run_append, run_append]
+    let m1 := m.take (measurementCount centerOddPlaced)
+    let m2 := (m.drop (measurementCount centerOddPlaced)).take (measurementCount HalfFieldOB5.copyN)
+    let m3 := ((m.drop (measurementCount centerOddPlaced)).drop (measurementCount HalfFieldOB5.copyN)).take
+      (measurementCount (replayOddPartial lastGroup lastSteps false))
+    let m4 := ((m.drop (measurementCount centerOddPlaced)).drop (measurementCount HalfFieldOB5.copyN)).drop
+      (measurementCount (replayOddPartial lastGroup lastSteps false))
+    have hc1 := centerOddPlaced_frame origin ctx Y s m1 input
+    have h2 := copyN_word_frame origin ctx (oddWord (Y / 2)) 0 _ m2 hc1.2
+    rw [Nat.zero_xor] at h2
+    have hrep := replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 false origin ctx x hx0 hx h24o trace Y Z hpay _ m3 h2.2
+    simp only [Bool.false_eq_true, if_false] at hrep
+    have h4 := canonOddPlaced_frame origin ctx (Z / 2) _ m4 hrep.2
+    rw [h2mul] at h4
+    exact ⟨h4.1.trans (hrep.1.trans (h2.1.trans hc1.1)), h4.2⟩
+  · have hdef : segmentOddPartial lastGroup lastSteps true =
+        centerOddPlaced ++ (replayOddPartial lastGroup lastSteps true ++ (HalfFieldOB5.copyN ++ canonOddPlaced)) := rfl
+    rw [hdef, run_append, run_append, run_append]
+    let m1 := m.take (measurementCount centerOddPlaced)
+    let m2 := (m.drop (measurementCount centerOddPlaced)).take (measurementCount (replayOddPartial lastGroup lastSteps true))
+    let m3 := ((m.drop (measurementCount centerOddPlaced)).drop (measurementCount (replayOddPartial lastGroup lastSteps true))).take
+      (measurementCount HalfFieldOB5.copyN)
+    let m4 := ((m.drop (measurementCount centerOddPlaced)).drop (measurementCount (replayOddPartial lastGroup lastSteps true))).drop
+      (measurementCount HalfFieldOB5.copyN)
+    have hc1 := centerOddPlaced_frame origin ctx Y s m1 input
+    have hrep := replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 true origin ctx x hx0 hx h24o trace Y Z hpay _ m2 hc1.2
+    simp only [if_true] at hrep
+    have h3 := copyN_word_frame origin ctx (oddWord (Z / 2)) (oddWord (Z / 2)) _ m3 hrep.2
+    rw [Nat.xor_self] at h3
+    have h4 := canonOddPlaced_frame origin ctx (Z / 2) _ m4 h3.2
+    rw [h2mul] at h4
+    exact ⟨h4.1.trans (h3.1.trans (hrep.1.trans hc1.1)), h4.2⟩
 
 end Semantics
 

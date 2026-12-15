@@ -14,53 +14,53 @@ namespace ShorECDLP.Entrant.LocalKernel
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
-  if 460 ≤ i then 2 else
-  (if i < 331 then (if i < 136 then (if i < 86 then (if i < 61 then (if i < 49 then (if i < 43 then (if i < 40 then (if i < 39 then 258 else 257) else (if i < 41 then 256 else 255)) else (if i < 46 then (if i < 44 then 254 else 253) else (if i < 47 then 252 else 251))) else (if i < 55 then (if i < 52 then (if i < 51 then 250 else 249) else (if i < 54 then 248 else 247)) else (if i < 58 then (if i < 57 then 246 else 245) else (if i < 60 then 244 else 243)))) else (if i < 74 then (if i < 68 then (if i < 65 then (if i < 63 then 242 else 241) else (if i < 66 then 240 else 239)) else (if i < 71 then (if i < 69 then 238 else 237) else (if i < 72 then 236 else 235))) else (if i < 80 then (if i < 77 then (if i < 76 then 234 else 233) else (if i < 79 then 232 else 231)) else (if i < 83 then (if i < 82 then 230 else 229) else (if i < 85 then 228 else 227))))) else (if i < 111 then (if i < 99 then (if i < 93 then (if i < 90 then (if i < 88 then 226 else 225) else (if i < 91 then 224 else 223)) else (if i < 96 then (if i < 94 then 222 else 221) else (if i < 97 then 220 else 219))) else (if i < 105 then (if i < 102 then (if i < 100 then 218 else 217) else (if i < 104 then 216 else 215)) else (if i < 108 then (if i < 107 then 214 else 213) else (if i < 110 then 212 else 211)))) else (if i < 124 then (if i < 118 then (if i < 114 then (if i < 113 then 210 else 209) else (if i < 116 then 208 else 207)) else (if i < 121 then (if i < 119 then 206 else 205) else (if i < 122 then 204 else 203))) else (if i < 130 then (if i < 127 then (if i < 125 then 202 else 201) else (if i < 128 then 200 else 199)) else (if i < 133 then (if i < 132 then 198 else 197) else (if i < 135 then 196 else 195)))))) else (if i < 185 then (if i < 161 then (if i < 149 then (if i < 142 then (if i < 139 then (if i < 138 then 194 else 193) else (if i < 141 then 192 else 191)) else (if i < 146 then (if i < 144 then 190 else 189) else (if i < 147 then 188 else 187))) else (if i < 155 then (if i < 152 then (if i < 150 then 186 else 185) else (if i < 153 then 184 else 183)) else (if i < 158 then (if i < 156 then 182 else 181) else (if i < 160 then 180 else 179)))) else (if i < 173 then (if i < 167 then (if i < 164 then (if i < 163 then 178 else 177) else (if i < 166 then 176 else 175)) else (if i < 170 then (if i < 168 then 174 else 173) else (if i < 171 then 172 else 171))) else (if i < 179 then (if i < 176 then (if i < 175 then 170 else 169) else (if i < 178 then 168 else 167)) else (if i < 182 then (if i < 181 then 166 else 165) else (if i < 184 then 164 else 163))))) else (if i < 212 then (if i < 198 then (if i < 192 then (if i < 188 then (if i < 187 then 162 else 161) else (if i < 190 then 160 else 159)) else (if i < 195 then (if i < 193 then 158 else 157) else (if i < 196 then 156 else 155))) else (if i < 204 then (if i < 201 then (if i < 199 then 154 else 153) else (if i < 202 then 152 else 151)) else (if i < 207 then (if i < 206 then 150 else 149) else (if i < 210 then 148 else 147)))) else (if i < 323 then (if i < 319 then (if i < 215 then (if i < 213 then 146 else 145) else (if i < 318 then 144 else 143)) else (if i < 321 then (if i < 320 then 142 else 141) else (if i < 322 then 140 else 139))) else (if i < 327 then (if i < 325 then (if i < 324 then 138 else 137) else (if i < 326 then 136 else 135)) else (if i < 329 then (if i < 328 then 134 else 133) else (if i < 330 then 132 else 131))))))) else (if i < 395 then (if i < 363 then (if i < 347 then (if i < 339 then (if i < 335 then (if i < 333 then (if i < 332 then 130 else 129) else (if i < 334 then 128 else 127)) else (if i < 337 then (if i < 336 then 126 else 125) else (if i < 338 then 124 else 123))) else (if i < 343 then (if i < 341 then (if i < 340 then 122 else 121) else (if i < 342 then 120 else 119)) else (if i < 345 then (if i < 344 then 118 else 117) else (if i < 346 then 116 else 115)))) else (if i < 355 then (if i < 351 then (if i < 349 then (if i < 348 then 114 else 113) else (if i < 350 then 112 else 111)) else (if i < 353 then (if i < 352 then 110 else 109) else (if i < 354 then 108 else 107))) else (if i < 359 then (if i < 357 then (if i < 356 then 106 else 105) else (if i < 358 then 104 else 103)) else (if i < 361 then (if i < 360 then 102 else 101) else (if i < 362 then 100 else 99))))) else (if i < 379 then (if i < 371 then (if i < 367 then (if i < 365 then (if i < 364 then 98 else 97) else (if i < 366 then 96 else 95)) else (if i < 369 then (if i < 368 then 94 else 93) else (if i < 370 then 92 else 91))) else (if i < 375 then (if i < 373 then (if i < 372 then 90 else 89) else (if i < 374 then 88 else 87)) else (if i < 377 then (if i < 376 then 86 else 85) else (if i < 378 then 84 else 83)))) else (if i < 387 then (if i < 383 then (if i < 381 then (if i < 380 then 82 else 81) else (if i < 382 then 80 else 79)) else (if i < 385 then (if i < 384 then 78 else 77) else (if i < 386 then 76 else 75))) else (if i < 391 then (if i < 389 then (if i < 388 then 74 else 73) else (if i < 390 then 72 else 71)) else (if i < 393 then (if i < 392 then 70 else 69) else (if i < 394 then 68 else 67)))))) else (if i < 427 then (if i < 411 then (if i < 403 then (if i < 399 then (if i < 397 then (if i < 396 then 66 else 65) else (if i < 398 then 64 else 63)) else (if i < 401 then (if i < 400 then 62 else 61) else (if i < 402 then 60 else 59))) else (if i < 407 then (if i < 405 then (if i < 404 then 58 else 57) else (if i < 406 then 56 else 55)) else (if i < 409 then (if i < 408 then 54 else 53) else (if i < 410 then 52 else 51)))) else (if i < 419 then (if i < 415 then (if i < 413 then (if i < 412 then 50 else 49) else (if i < 414 then 48 else 47)) else (if i < 417 then (if i < 416 then 46 else 45) else (if i < 418 then 44 else 43))) else (if i < 423 then (if i < 421 then (if i < 420 then 42 else 41) else (if i < 422 then 40 else 39)) else (if i < 425 then (if i < 424 then 38 else 37) else (if i < 426 then 36 else 35))))) else (if i < 443 then (if i < 435 then (if i < 431 then (if i < 429 then (if i < 428 then 34 else 33) else (if i < 430 then 32 else 31)) else (if i < 433 then (if i < 432 then 30 else 29) else (if i < 434 then 28 else 27))) else (if i < 439 then (if i < 437 then (if i < 436 then 26 else 25) else (if i < 438 then 24 else 23)) else (if i < 441 then (if i < 440 then 22 else 21) else (if i < 442 then 20 else 19)))) else (if i < 451 then (if i < 447 then (if i < 445 then (if i < 444 then 18 else 17) else (if i < 446 then 16 else 15)) else (if i < 449 then (if i < 448 then 14 else 13) else (if i < 450 then 12 else 11))) else (if i < 455 then (if i < 453 then (if i < 452 then 10 else 9) else (if i < 454 then 8 else 7)) else (if i < 457 then (if i < 456 then 6 else 5) else (if i < 458 then 4 else (if i < 459 then 3 else 2)))))))))
+  if 456 ≤ i then 2 else
+  (if i < 327 then (if i < 134 then (if i < 84 then (if i < 59 then (if i < 46 then (if i < 40 then (if i < 38 then (if i < 37 then 258 else 257) else (if i < 39 then 256 else 255)) else (if i < 43 then (if i < 42 then 254 else 253) else (if i < 45 then 252 else 251))) else (if i < 53 then (if i < 49 then (if i < 48 then 250 else 249) else (if i < 51 then 248 else 247)) else (if i < 56 then (if i < 54 then 246 else 245) else (if i < 57 then 244 else 243)))) else (if i < 71 then (if i < 65 then (if i < 62 then (if i < 60 then 242 else 241) else (if i < 63 then 240 else 239)) else (if i < 68 then (if i < 67 then 238 else 237) else (if i < 70 then 236 else 235))) else (if i < 78 then (if i < 74 then (if i < 73 then 234 else 233) else (if i < 76 then 232 else 231)) else (if i < 81 then (if i < 79 then 230 else 229) else (if i < 82 then 228 else 227))))) else (if i < 109 then (if i < 96 then (if i < 90 then (if i < 87 then (if i < 85 then 226 else 225) else (if i < 88 then 224 else 223)) else (if i < 93 then (if i < 92 then 222 else 221) else (if i < 95 then 220 else 219))) else (if i < 102 then (if i < 99 then (if i < 98 then 218 else 217) else (if i < 101 then 216 else 215)) else (if i < 106 then (if i < 104 then 214 else 213) else (if i < 107 then 212 else 211)))) else (if i < 121 then (if i < 115 then (if i < 112 then (if i < 110 then 210 else 209) else (if i < 113 then 208 else 207)) else (if i < 118 then (if i < 116 then 206 else 205) else (if i < 120 then 204 else 203))) else (if i < 127 then (if i < 124 then (if i < 123 then 202 else 201) else (if i < 126 then 200 else 199)) else (if i < 130 then (if i < 129 then 198 else 197) else (if i < 132 then 196 else 195)))))) else (if i < 184 then (if i < 158 then (if i < 146 then (if i < 140 then (if i < 137 then (if i < 135 then 194 else 193) else (if i < 138 then 192 else 191)) else (if i < 143 then (if i < 141 then 190 else 189) else (if i < 144 then 188 else 187))) else (if i < 152 then (if i < 149 then (if i < 148 then 186 else 185) else (if i < 151 then 184 else 183)) else (if i < 155 then (if i < 154 then 182 else 181) else (if i < 157 then 180 else 179)))) else (if i < 171 then (if i < 165 then (if i < 161 then (if i < 160 then 178 else 177) else (if i < 163 then 176 else 175)) else (if i < 168 then (if i < 166 then 174 else 173) else (if i < 170 then 172 else 171))) else (if i < 178 then (if i < 174 then (if i < 173 then 170 else 169) else (if i < 176 then 168 else 167)) else (if i < 181 then (if i < 179 then 166 else 165) else (if i < 182 then 164 else 163))))) else (if i < 209 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 185 then 162 else 161) else (if i < 188 then 160 else 159)) else (if i < 193 then (if i < 191 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 202 then (if i < 199 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 204 then 150 else 149) else (if i < 207 then 148 else 147)))) else (if i < 319 then (if i < 215 then (if i < 212 then (if i < 210 then 146 else 145) else (if i < 213 then 144 else 143)) else (if i < 317 then (if i < 316 then 142 else 141) else (if i < 318 then 140 else 139))) else (if i < 323 then (if i < 321 then (if i < 320 then 138 else 137) else (if i < 322 then 136 else 135)) else (if i < 325 then (if i < 324 then 134 else 133) else (if i < 326 then 132 else 131))))))) else (if i < 391 then (if i < 359 then (if i < 343 then (if i < 335 then (if i < 331 then (if i < 329 then (if i < 328 then 130 else 129) else (if i < 330 then 128 else 127)) else (if i < 333 then (if i < 332 then 126 else 125) else (if i < 334 then 124 else 123))) else (if i < 339 then (if i < 337 then (if i < 336 then 122 else 121) else (if i < 338 then 120 else 119)) else (if i < 341 then (if i < 340 then 118 else 117) else (if i < 342 then 116 else 115)))) else (if i < 351 then (if i < 347 then (if i < 345 then (if i < 344 then 114 else 113) else (if i < 346 then 112 else 111)) else (if i < 349 then (if i < 348 then 110 else 109) else (if i < 350 then 108 else 107))) else (if i < 355 then (if i < 353 then (if i < 352 then 106 else 105) else (if i < 354 then 104 else 103)) else (if i < 357 then (if i < 356 then 102 else 101) else (if i < 358 then 100 else 99))))) else (if i < 375 then (if i < 367 then (if i < 363 then (if i < 361 then (if i < 360 then 98 else 97) else (if i < 362 then 96 else 95)) else (if i < 365 then (if i < 364 then 94 else 93) else (if i < 366 then 92 else 91))) else (if i < 371 then (if i < 369 then (if i < 368 then 90 else 89) else (if i < 370 then 88 else 87)) else (if i < 373 then (if i < 372 then 86 else 85) else (if i < 374 then 84 else 83)))) else (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 82 else 81) else (if i < 378 then 80 else 79)) else (if i < 381 then (if i < 380 then 78 else 77) else (if i < 382 then 76 else 75))) else (if i < 387 then (if i < 385 then (if i < 384 then 74 else 73) else (if i < 386 then 72 else 71)) else (if i < 389 then (if i < 388 then 70 else 69) else (if i < 390 then 68 else 67)))))) else (if i < 423 then (if i < 407 then (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 66 else 65) else (if i < 394 then 64 else 63)) else (if i < 397 then (if i < 396 then 62 else 61) else (if i < 398 then 60 else 59))) else (if i < 403 then (if i < 401 then (if i < 400 then 58 else 57) else (if i < 402 then 56 else 55)) else (if i < 405 then (if i < 404 then 54 else 53) else (if i < 406 then 52 else 51)))) else (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 50 else 49) else (if i < 410 then 48 else 47)) else (if i < 413 then (if i < 412 then 46 else 45) else (if i < 414 then 44 else 43))) else (if i < 419 then (if i < 417 then (if i < 416 then 42 else 41) else (if i < 418 then 40 else 39)) else (if i < 421 then (if i < 420 then 38 else 37) else (if i < 422 then 36 else 35))))) else (if i < 439 then (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 34 else 33) else (if i < 426 then 32 else 31)) else (if i < 429 then (if i < 428 then 30 else 29) else (if i < 430 then 28 else 27))) else (if i < 435 then (if i < 433 then (if i < 432 then 26 else 25) else (if i < 434 then 24 else 23)) else (if i < 437 then (if i < 436 then 22 else 21) else (if i < 438 then 20 else 19)))) else (if i < 447 then (if i < 443 then (if i < 441 then (if i < 440 then 18 else 17) else (if i < 442 then 16 else 15)) else (if i < 445 then (if i < 444 then 14 else 13) else (if i < 446 then 12 else 11))) else (if i < 451 then (if i < 449 then (if i < 448 then 10 else 9) else (if i < 450 then 8 else 7)) else (if i < 453 then (if i < 452 then 6 else 5) else (if i < 454 then 4 else (if i < 455 then 3 else 2)))))))))
 
-theorem env460PostW_inner : ∀ i < 459, 3 ≤ env460PostW i := by decide +kernel
-theorem env460PostW_bounds : ∀ i < 460, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 460 - i + 1 := by decide +kernel
-theorem env460PostW_step : ∀ i < 460, 1 ≤ i → env460PostW i ≤ env460PostW (i - 1) ∧ env460PostW (i - 1) ≤ env460PostW i + 1 := by decide +kernel
+theorem env460PostW_inner : ∀ i < 455, 3 ≤ env460PostW i := by decide +kernel
+theorem env460PostW_bounds : ∀ i < 456, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 456 - i + 1 := by decide +kernel
+theorem env460PostW_step : ∀ i < 456, 1 ≤ i → env460PostW i ≤ env460PostW (i - 1) ∧ env460PostW (i - 1) ≤ env460PostW i + 1 := by decide +kernel
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env465PostW (i : Nat) : Nat :=
-  if 455 ≤ i then 2 else
-  (if i < 326 then (if i < 134 then (if i < 85 then (if i < 60 then (if i < 47 then (if i < 41 then (if i < 38 then (if i < 37 then 258 else 257) else (if i < 39 then 256 else 255)) else (if i < 44 then (if i < 43 then 254 else 253) else (if i < 46 then 252 else 251))) else (if i < 53 then (if i < 50 then (if i < 49 then 250 else 249) else (if i < 52 then 248 else 247)) else (if i < 57 then (if i < 55 then 246 else 245) else (if i < 58 then 244 else 243)))) else (if i < 72 then (if i < 66 then (if i < 63 then (if i < 61 then 242 else 241) else (if i < 64 then 240 else 239)) else (if i < 69 then (if i < 67 then 238 else 237) else (if i < 71 then 236 else 235))) else (if i < 78 then (if i < 75 then (if i < 74 then 234 else 233) else (if i < 77 then 232 else 231)) else (if i < 81 then (if i < 80 then 230 else 229) else (if i < 83 then 228 else 227))))) else (if i < 110 then (if i < 97 then (if i < 91 then (if i < 88 then (if i < 86 then 226 else 225) else (if i < 89 then 224 else 223)) else (if i < 94 then (if i < 92 then 222 else 221) else (if i < 96 then 220 else 219))) else (if i < 103 then (if i < 100 then (if i < 99 then 218 else 217) else (if i < 102 then 216 else 215)) else (if i < 106 then (if i < 105 then 214 else 213) else (if i < 108 then 212 else 211)))) else (if i < 122 then (if i < 116 then (if i < 113 then (if i < 111 then 210 else 209) else (if i < 114 then 208 else 207)) else (if i < 119 then (if i < 117 then 206 else 205) else (if i < 120 then 204 else 203))) else (if i < 128 then (if i < 125 then (if i < 124 then 202 else 201) else (if i < 127 then 200 else 199)) else (if i < 131 then (if i < 130 then 198 else 197) else (if i < 133 then 196 else 195)))))) else (if i < 184 then (if i < 159 then (if i < 147 then (if i < 141 then (if i < 138 then (if i < 136 then 194 else 193) else (if i < 139 then 192 else 191)) else (if i < 144 then (if i < 142 then 190 else 189) else (if i < 145 then 188 else 187))) else (if i < 153 then (if i < 150 then (if i < 148 then 186 else 185) else (if i < 152 then 184 else 183)) else (if i < 156 then (if i < 155 then 182 else 181) else (if i < 158 then 180 else 179)))) else (if i < 171 then (if i < 165 then (if i < 162 then (if i < 161 then 178 else 177) else (if i < 164 then 176 else 175)) else (if i < 168 then (if i < 167 then 174 else 173) else (if i < 170 then 172 else 171))) else (if i < 178 then (if i < 174 then (if i < 173 then 170 else 169) else (if i < 176 then 168 else 167)) else (if i < 181 then (if i < 179 then 166 else 165) else (if i < 182 then 164 else 163))))) else (if i < 210 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 185 then 162 else 161) else (if i < 188 then 160 else 159)) else (if i < 193 then (if i < 191 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 202 then (if i < 199 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 204 then 150 else 149) else (if i < 207 then 148 else 147)))) else (if i < 318 then (if i < 314 then (if i < 213 then (if i < 211 then 146 else 145) else (if i < 214 then 144 else 143)) else (if i < 316 then (if i < 315 then 142 else 141) else (if i < 317 then 140 else 139))) else (if i < 322 then (if i < 320 then (if i < 319 then 138 else 137) else (if i < 321 then 136 else 135)) else (if i < 324 then (if i < 323 then 134 else 133) else (if i < 325 then 132 else 131))))))) else (if i < 390 then (if i < 358 then (if i < 342 then (if i < 334 then (if i < 330 then (if i < 328 then (if i < 327 then 130 else 129) else (if i < 329 then 128 else 127)) else (if i < 332 then (if i < 331 then 126 else 125) else (if i < 333 then 124 else 123))) else (if i < 338 then (if i < 336 then (if i < 335 then 122 else 121) else (if i < 337 then 120 else 119)) else (if i < 340 then (if i < 339 then 118 else 117) else (if i < 341 then 116 else 115)))) else (if i < 350 then (if i < 346 then (if i < 344 then (if i < 343 then 114 else 113) else (if i < 345 then 112 else 111)) else (if i < 348 then (if i < 347 then 110 else 109) else (if i < 349 then 108 else 107))) else (if i < 354 then (if i < 352 then (if i < 351 then 106 else 105) else (if i < 353 then 104 else 103)) else (if i < 356 then (if i < 355 then 102 else 101) else (if i < 357 then 100 else 99))))) else (if i < 374 then (if i < 366 then (if i < 362 then (if i < 360 then (if i < 359 then 98 else 97) else (if i < 361 then 96 else 95)) else (if i < 364 then (if i < 363 then 94 else 93) else (if i < 365 then 92 else 91))) else (if i < 370 then (if i < 368 then (if i < 367 then 90 else 89) else (if i < 369 then 88 else 87)) else (if i < 372 then (if i < 371 then 86 else 85) else (if i < 373 then 84 else 83)))) else (if i < 382 then (if i < 378 then (if i < 376 then (if i < 375 then 82 else 81) else (if i < 377 then 80 else 79)) else (if i < 380 then (if i < 379 then 78 else 77) else (if i < 381 then 76 else 75))) else (if i < 386 then (if i < 384 then (if i < 383 then 74 else 73) else (if i < 385 then 72 else 71)) else (if i < 388 then (if i < 387 then 70 else 69) else (if i < 389 then 68 else 67)))))) else (if i < 422 then (if i < 406 then (if i < 398 then (if i < 394 then (if i < 392 then (if i < 391 then 66 else 65) else (if i < 393 then 64 else 63)) else (if i < 396 then (if i < 395 then 62 else 61) else (if i < 397 then 60 else 59))) else (if i < 402 then (if i < 400 then (if i < 399 then 58 else 57) else (if i < 401 then 56 else 55)) else (if i < 404 then (if i < 403 then 54 else 53) else (if i < 405 then 52 else 51)))) else (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 50 else 49) else (if i < 409 then 48 else 47)) else (if i < 412 then (if i < 411 then 46 else 45) else (if i < 413 then 44 else 43))) else (if i < 418 then (if i < 416 then (if i < 415 then 42 else 41) else (if i < 417 then 40 else 39)) else (if i < 420 then (if i < 419 then 38 else 37) else (if i < 421 then 36 else 35))))) else (if i < 438 then (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 34 else 33) else (if i < 425 then 32 else 31)) else (if i < 428 then (if i < 427 then 30 else 29) else (if i < 429 then 28 else 27))) else (if i < 434 then (if i < 432 then (if i < 431 then 26 else 25) else (if i < 433 then 24 else 23)) else (if i < 436 then (if i < 435 then 22 else 21) else (if i < 437 then 20 else 19)))) else (if i < 446 then (if i < 442 then (if i < 440 then (if i < 439 then 18 else 17) else (if i < 441 then 16 else 15)) else (if i < 444 then (if i < 443 then 14 else 13) else (if i < 445 then 12 else 11))) else (if i < 450 then (if i < 448 then (if i < 447 then 10 else 9) else (if i < 449 then 8 else 7)) else (if i < 452 then (if i < 451 then 6 else 5) else (if i < 453 then 4 else (if i < 454 then 3 else 2)))))))))
+  if 456 ≤ i then 2 else
+  (if i < 327 then (if i < 134 then (if i < 84 then (if i < 59 then (if i < 47 then (if i < 40 then (if i < 38 then (if i < 37 then 258 else 257) else (if i < 39 then 256 else 255)) else (if i < 44 then (if i < 42 then 254 else 253) else (if i < 45 then 252 else 251))) else (if i < 53 then (if i < 50 then (if i < 48 then 250 else 249) else (if i < 51 then 248 else 247)) else (if i < 56 then (if i < 54 then 246 else 245) else (if i < 58 then 244 else 243)))) else (if i < 72 then (if i < 65 then (if i < 62 then (if i < 61 then 242 else 241) else (if i < 64 then 240 else 239)) else (if i < 69 then (if i < 67 then 238 else 237) else (if i < 70 then 236 else 235))) else (if i < 78 then (if i < 75 then (if i < 73 then 234 else 233) else (if i < 76 then 232 else 231)) else (if i < 81 then (if i < 79 then 230 else 229) else (if i < 83 then 228 else 227))))) else (if i < 109 then (if i < 97 then (if i < 90 then (if i < 87 then (if i < 86 then 226 else 225) else (if i < 89 then 224 else 223)) else (if i < 93 then (if i < 92 then 222 else 221) else (if i < 95 then 220 else 219))) else (if i < 103 then (if i < 100 then (if i < 98 then 218 else 217) else (if i < 101 then 216 else 215)) else (if i < 106 then (if i < 104 then 214 else 213) else (if i < 107 then 212 else 211)))) else (if i < 121 then (if i < 115 then (if i < 112 then (if i < 111 then 210 else 209) else (if i < 114 then 208 else 207)) else (if i < 118 then (if i < 117 then 206 else 205) else (if i < 120 then 204 else 203))) else (if i < 128 then (if i < 125 then (if i < 123 then 202 else 201) else (if i < 126 then 200 else 199)) else (if i < 131 then (if i < 129 then 198 else 197) else (if i < 132 then 196 else 195)))))) else (if i < 184 then (if i < 159 then (if i < 146 then (if i < 140 then (if i < 137 then (if i < 135 then 194 else 193) else (if i < 139 then 192 else 191)) else (if i < 143 then (if i < 142 then 190 else 189) else (if i < 145 then 188 else 187))) else (if i < 153 then (if i < 149 then (if i < 148 then 186 else 185) else (if i < 151 then 184 else 183)) else (if i < 156 then (if i < 154 then 182 else 181) else (if i < 157 then 180 else 179)))) else (if i < 171 then (if i < 165 then (if i < 162 then (if i < 160 then 178 else 177) else (if i < 163 then 176 else 175)) else (if i < 168 then (if i < 167 then 174 else 173) else (if i < 170 then 172 else 171))) else (if i < 178 then (if i < 174 then (if i < 173 then 170 else 169) else (if i < 176 then 168 else 167)) else (if i < 181 then (if i < 179 then 166 else 165) else (if i < 182 then 164 else 163))))) else (if i < 209 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 185 then 162 else 161) else (if i < 188 then 160 else 159)) else (if i < 193 then (if i < 191 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 202 then (if i < 199 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 204 then 150 else 149) else (if i < 207 then 148 else 147)))) else (if i < 319 then (if i < 315 then (if i < 212 then (if i < 211 then 146 else 145) else (if i < 214 then 144 else 143)) else (if i < 317 then (if i < 316 then 142 else 141) else (if i < 318 then 140 else 139))) else (if i < 323 then (if i < 321 then (if i < 320 then 138 else 137) else (if i < 322 then 136 else 135)) else (if i < 325 then (if i < 324 then 134 else 133) else (if i < 326 then 132 else 131))))))) else (if i < 391 then (if i < 359 then (if i < 343 then (if i < 335 then (if i < 331 then (if i < 329 then (if i < 328 then 130 else 129) else (if i < 330 then 128 else 127)) else (if i < 333 then (if i < 332 then 126 else 125) else (if i < 334 then 124 else 123))) else (if i < 339 then (if i < 337 then (if i < 336 then 122 else 121) else (if i < 338 then 120 else 119)) else (if i < 341 then (if i < 340 then 118 else 117) else (if i < 342 then 116 else 115)))) else (if i < 351 then (if i < 347 then (if i < 345 then (if i < 344 then 114 else 113) else (if i < 346 then 112 else 111)) else (if i < 349 then (if i < 348 then 110 else 109) else (if i < 350 then 108 else 107))) else (if i < 355 then (if i < 353 then (if i < 352 then 106 else 105) else (if i < 354 then 104 else 103)) else (if i < 357 then (if i < 356 then 102 else 101) else (if i < 358 then 100 else 99))))) else (if i < 375 then (if i < 367 then (if i < 363 then (if i < 361 then (if i < 360 then 98 else 97) else (if i < 362 then 96 else 95)) else (if i < 365 then (if i < 364 then 94 else 93) else (if i < 366 then 92 else 91))) else (if i < 371 then (if i < 369 then (if i < 368 then 90 else 89) else (if i < 370 then 88 else 87)) else (if i < 373 then (if i < 372 then 86 else 85) else (if i < 374 then 84 else 83)))) else (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 82 else 81) else (if i < 378 then 80 else 79)) else (if i < 381 then (if i < 380 then 78 else 77) else (if i < 382 then 76 else 75))) else (if i < 387 then (if i < 385 then (if i < 384 then 74 else 73) else (if i < 386 then 72 else 71)) else (if i < 389 then (if i < 388 then 70 else 69) else (if i < 390 then 68 else 67)))))) else (if i < 423 then (if i < 407 then (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 66 else 65) else (if i < 394 then 64 else 63)) else (if i < 397 then (if i < 396 then 62 else 61) else (if i < 398 then 60 else 59))) else (if i < 403 then (if i < 401 then (if i < 400 then 58 else 57) else (if i < 402 then 56 else 55)) else (if i < 405 then (if i < 404 then 54 else 53) else (if i < 406 then 52 else 51)))) else (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 50 else 49) else (if i < 410 then 48 else 47)) else (if i < 413 then (if i < 412 then 46 else 45) else (if i < 414 then 44 else 43))) else (if i < 419 then (if i < 417 then (if i < 416 then 42 else 41) else (if i < 418 then 40 else 39)) else (if i < 421 then (if i < 420 then 38 else 37) else (if i < 422 then 36 else 35))))) else (if i < 439 then (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 34 else 33) else (if i < 426 then 32 else 31)) else (if i < 429 then (if i < 428 then 30 else 29) else (if i < 430 then 28 else 27))) else (if i < 435 then (if i < 433 then (if i < 432 then 26 else 25) else (if i < 434 then 24 else 23)) else (if i < 437 then (if i < 436 then 22 else 21) else (if i < 438 then 20 else 19)))) else (if i < 447 then (if i < 443 then (if i < 441 then (if i < 440 then 18 else 17) else (if i < 442 then 16 else 15)) else (if i < 445 then (if i < 444 then 14 else 13) else (if i < 446 then 12 else 11))) else (if i < 451 then (if i < 449 then (if i < 448 then 10 else 9) else (if i < 450 then 8 else 7)) else (if i < 453 then (if i < 452 then 6 else 5) else (if i < 454 then 4 else (if i < 455 then 3 else 2)))))))))
 
-theorem env465PostW_inner : ∀ i < 454, 3 ≤ env465PostW i := by decide +kernel
-theorem env465PostW_bounds : ∀ i < 455, 2 ≤ env465PostW i ∧ env465PostW i ≤ 258 ∧ env465PostW i ≤ 455 - i + 1 := by decide +kernel
-theorem env465PostW_step : ∀ i < 455, 1 ≤ i → env465PostW i ≤ env465PostW (i - 1) ∧ env465PostW (i - 1) ≤ env465PostW i + 1 := by decide +kernel
+theorem env465PostW_inner : ∀ i < 455, 3 ≤ env465PostW i := by decide +kernel
+theorem env465PostW_bounds : ∀ i < 456, 2 ≤ env465PostW i ∧ env465PostW i ≤ 258 ∧ env465PostW i ≤ 456 - i + 1 := by decide +kernel
+theorem env465PostW_step : ∀ i < 456, 1 ≤ i → env465PostW i ≤ env465PostW (i - 1) ∧ env465PostW (i - 1) ≤ env465PostW i + 1 := by decide +kernel
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env485PostW (i : Nat) : Nat :=
-  if 480 ≤ i then 2 else
-  (if i < 351 then (if i < 155 then (if i < 105 then (if i < 80 then (if i < 67 then (if i < 61 then (if i < 59 then (if i < 58 then 258 else 257) else (if i < 60 then 256 else 255)) else (if i < 64 then (if i < 63 then 254 else 253) else (if i < 66 then 252 else 251))) else (if i < 74 then (if i < 70 then (if i < 69 then 250 else 249) else (if i < 72 then 248 else 247)) else (if i < 77 then (if i < 75 then 246 else 245) else (if i < 78 then 244 else 243)))) else (if i < 92 then (if i < 86 then (if i < 83 then (if i < 81 then 242 else 241) else (if i < 84 then 240 else 239)) else (if i < 89 then (if i < 88 then 238 else 237) else (if i < 91 then 236 else 235))) else (if i < 98 then (if i < 95 then (if i < 94 then 234 else 233) else (if i < 97 then 232 else 231)) else (if i < 102 then (if i < 100 then 230 else 229) else (if i < 103 then 228 else 227))))) else (if i < 130 then (if i < 117 then (if i < 111 then (if i < 108 then (if i < 106 then 226 else 225) else (if i < 109 then 224 else 223)) else (if i < 114 then (if i < 113 then 222 else 221) else (if i < 116 then 220 else 219))) else (if i < 123 then (if i < 120 then (if i < 119 then 218 else 217) else (if i < 122 then 216 else 215)) else (if i < 127 then (if i < 125 then 214 else 213) else (if i < 128 then 212 else 211)))) else (if i < 142 then (if i < 136 then (if i < 133 then (if i < 131 then 210 else 209) else (if i < 134 then 208 else 207)) else (if i < 139 then (if i < 137 then 206 else 205) else (if i < 141 then 204 else 203))) else (if i < 148 then (if i < 145 then (if i < 144 then 202 else 201) else (if i < 147 then 200 else 199)) else (if i < 151 then (if i < 150 then 198 else 197) else (if i < 153 then 196 else 195)))))) else (if i < 204 then (if i < 179 then (if i < 167 then (if i < 161 then (if i < 158 then (if i < 156 then 194 else 193) else (if i < 159 then 192 else 191)) else (if i < 164 then (if i < 162 then 190 else 189) else (if i < 165 then 188 else 187))) else (if i < 173 then (if i < 170 then (if i < 169 then 186 else 185) else (if i < 172 then 184 else 183)) else (if i < 176 then (if i < 175 then 182 else 181) else (if i < 178 then 180 else 179)))) else (if i < 192 then (if i < 186 then (if i < 182 then (if i < 181 then 178 else 177) else (if i < 184 then 176 else 175)) else (if i < 189 then (if i < 187 then 174 else 173) else (if i < 190 then 172 else 171))) else (if i < 198 then (if i < 195 then (if i < 193 then 170 else 169) else (if i < 196 then 168 else 167)) else (if i < 201 then (if i < 200 then 166 else 165) else (if i < 203 then 164 else 163))))) else (if i < 335 then (if i < 218 then (if i < 211 then (if i < 207 then (if i < 206 then 162 else 161) else (if i < 209 then 160 else 159)) else (if i < 215 then (if i < 213 then 158 else 157) else (if i < 216 then 156 else 155))) else (if i < 331 then (if i < 329 then (if i < 219 then 154 else 153) else (if i < 330 then 152 else 151)) else (if i < 333 then (if i < 332 then 150 else 149) else (if i < 334 then 148 else 147)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 146 else 145) else (if i < 338 then 144 else 143)) else (if i < 341 then (if i < 340 then 142 else 141) else (if i < 342 then 140 else 139))) else (if i < 347 then (if i < 345 then (if i < 344 then 138 else 137) else (if i < 346 then 136 else 135)) else (if i < 349 then (if i < 348 then 134 else 133) else (if i < 350 then 132 else 131))))))) else (if i < 415 then (if i < 383 then (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 130 else 129) else (if i < 354 then 128 else 127)) else (if i < 357 then (if i < 356 then 126 else 125) else (if i < 358 then 124 else 123))) else (if i < 363 then (if i < 361 then (if i < 360 then 122 else 121) else (if i < 362 then 120 else 119)) else (if i < 365 then (if i < 364 then 118 else 117) else (if i < 366 then 116 else 115)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 114 else 113) else (if i < 370 then 112 else 111)) else (if i < 373 then (if i < 372 then 110 else 109) else (if i < 374 then 108 else 107))) else (if i < 379 then (if i < 377 then (if i < 376 then 106 else 105) else (if i < 378 then 104 else 103)) else (if i < 381 then (if i < 380 then 102 else 101) else (if i < 382 then 100 else 99))))) else (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 98 else 97) else (if i < 386 then 96 else 95)) else (if i < 389 then (if i < 388 then 94 else 93) else (if i < 390 then 92 else 91))) else (if i < 395 then (if i < 393 then (if i < 392 then 90 else 89) else (if i < 394 then 88 else 87)) else (if i < 397 then (if i < 396 then 86 else 85) else (if i < 398 then 84 else 83)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 82 else 81) else (if i < 402 then 80 else 79)) else (if i < 405 then (if i < 404 then 78 else 77) else (if i < 406 then 76 else 75))) else (if i < 411 then (if i < 409 then (if i < 408 then 74 else 73) else (if i < 410 then 72 else 71)) else (if i < 413 then (if i < 412 then 70 else 69) else (if i < 414 then 68 else 67)))))) else (if i < 447 then (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 66 else 65) else (if i < 418 then 64 else 63)) else (if i < 421 then (if i < 420 then 62 else 61) else (if i < 422 then 60 else 59))) else (if i < 427 then (if i < 425 then (if i < 424 then 58 else 57) else (if i < 426 then 56 else 55)) else (if i < 429 then (if i < 428 then 54 else 53) else (if i < 430 then 52 else 51)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 50 else 49) else (if i < 434 then 48 else 47)) else (if i < 437 then (if i < 436 then 46 else 45) else (if i < 438 then 44 else 43))) else (if i < 443 then (if i < 441 then (if i < 440 then 42 else 41) else (if i < 442 then 40 else 39)) else (if i < 445 then (if i < 444 then 38 else 37) else (if i < 446 then 36 else 35))))) else (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 34 else 33) else (if i < 450 then 32 else 31)) else (if i < 453 then (if i < 452 then 30 else 29) else (if i < 454 then 28 else 27))) else (if i < 459 then (if i < 457 then (if i < 456 then 26 else 25) else (if i < 458 then 24 else 23)) else (if i < 461 then (if i < 460 then 22 else 21) else (if i < 462 then 20 else 19)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 18 else 17) else (if i < 466 then 16 else 15)) else (if i < 469 then (if i < 468 then 14 else 13) else (if i < 470 then 12 else 11))) else (if i < 475 then (if i < 473 then (if i < 472 then 10 else 9) else (if i < 474 then 8 else 7)) else (if i < 477 then (if i < 476 then 6 else 5) else (if i < 478 then 4 else (if i < 479 then 3 else 2)))))))))
+  if 479 ≤ i then 2 else
+  (if i < 350 then (if i < 153 then (if i < 103 then (if i < 78 then (if i < 66 then (if i < 60 then (if i < 57 then (if i < 56 then 258 else 257) else (if i < 58 then 256 else 255)) else (if i < 63 then (if i < 61 then 254 else 253) else (if i < 64 then 252 else 251))) else (if i < 72 then (if i < 69 then (if i < 68 then 250 else 249) else (if i < 71 then 248 else 247)) else (if i < 75 then (if i < 74 then 246 else 245) else (if i < 77 then 244 else 243)))) else (if i < 91 then (if i < 85 then (if i < 82 then (if i < 80 then 242 else 241) else (if i < 83 then 240 else 239)) else (if i < 88 then (if i < 86 then 238 else 237) else (if i < 89 then 236 else 235))) else (if i < 97 then (if i < 94 then (if i < 92 then 234 else 233) else (if i < 96 then 232 else 231)) else (if i < 100 then (if i < 99 then 230 else 229) else (if i < 102 then 228 else 227))))) else (if i < 128 then (if i < 116 then (if i < 110 then (if i < 106 then (if i < 105 then 226 else 225) else (if i < 108 then 224 else 223)) else (if i < 113 then (if i < 111 then 222 else 221) else (if i < 114 then 220 else 219))) else (if i < 122 then (if i < 119 then (if i < 117 then 218 else 217) else (if i < 120 then 216 else 215)) else (if i < 125 then (if i < 124 then 214 else 213) else (if i < 127 then 212 else 211)))) else (if i < 141 then (if i < 135 then (if i < 131 then (if i < 130 then 210 else 209) else (if i < 133 then 208 else 207)) else (if i < 138 then (if i < 136 then 206 else 205) else (if i < 139 then 204 else 203))) else (if i < 147 then (if i < 144 then (if i < 142 then 202 else 201) else (if i < 145 then 200 else 199)) else (if i < 150 then (if i < 149 then 198 else 197) else (if i < 152 then 196 else 195)))))) else (if i < 204 then (if i < 179 then (if i < 166 then (if i < 159 then (if i < 156 then (if i < 155 then 194 else 193) else (if i < 158 then 192 else 191)) else (if i < 163 then (if i < 161 then 190 else 189) else (if i < 164 then 188 else 187))) else (if i < 172 then (if i < 169 then (if i < 167 then 186 else 185) else (if i < 170 then 184 else 183)) else (if i < 176 then (if i < 173 then 182 else 181) else (if i < 178 then 180 else 179)))) else (if i < 192 then (if i < 186 then (if i < 182 then (if i < 181 then 178 else 177) else (if i < 184 then 176 else 175)) else (if i < 189 then (if i < 187 then 174 else 173) else (if i < 190 then 172 else 171))) else (if i < 198 then (if i < 195 then (if i < 193 then 170 else 169) else (if i < 196 then 168 else 167)) else (if i < 201 then (if i < 200 then 166 else 165) else (if i < 203 then 164 else 163))))) else (if i < 334 then (if i < 217 then (if i < 211 then (if i < 207 then (if i < 206 then 162 else 161) else (if i < 209 then 160 else 159)) else (if i < 213 then (if i < 212 then 158 else 157) else (if i < 215 then 156 else 155))) else (if i < 330 then (if i < 220 then (if i < 218 then 154 else 153) else (if i < 329 then 152 else 151)) else (if i < 332 then (if i < 331 then 150 else 149) else (if i < 333 then 148 else 147)))) else (if i < 342 then (if i < 338 then (if i < 336 then (if i < 335 then 146 else 145) else (if i < 337 then 144 else 143)) else (if i < 340 then (if i < 339 then 142 else 141) else (if i < 341 then 140 else 139))) else (if i < 346 then (if i < 344 then (if i < 343 then 138 else 137) else (if i < 345 then 136 else 135)) else (if i < 348 then (if i < 347 then 134 else 133) else (if i < 349 then 132 else 131))))))) else (if i < 414 then (if i < 382 then (if i < 366 then (if i < 358 then (if i < 354 then (if i < 352 then (if i < 351 then 130 else 129) else (if i < 353 then 128 else 127)) else (if i < 356 then (if i < 355 then 126 else 125) else (if i < 357 then 124 else 123))) else (if i < 362 then (if i < 360 then (if i < 359 then 122 else 121) else (if i < 361 then 120 else 119)) else (if i < 364 then (if i < 363 then 118 else 117) else (if i < 365 then 116 else 115)))) else (if i < 374 then (if i < 370 then (if i < 368 then (if i < 367 then 114 else 113) else (if i < 369 then 112 else 111)) else (if i < 372 then (if i < 371 then 110 else 109) else (if i < 373 then 108 else 107))) else (if i < 378 then (if i < 376 then (if i < 375 then 106 else 105) else (if i < 377 then 104 else 103)) else (if i < 380 then (if i < 379 then 102 else 101) else (if i < 381 then 100 else 99))))) else (if i < 398 then (if i < 390 then (if i < 386 then (if i < 384 then (if i < 383 then 98 else 97) else (if i < 385 then 96 else 95)) else (if i < 388 then (if i < 387 then 94 else 93) else (if i < 389 then 92 else 91))) else (if i < 394 then (if i < 392 then (if i < 391 then 90 else 89) else (if i < 393 then 88 else 87)) else (if i < 396 then (if i < 395 then 86 else 85) else (if i < 397 then 84 else 83)))) else (if i < 406 then (if i < 402 then (if i < 400 then (if i < 399 then 82 else 81) else (if i < 401 then 80 else 79)) else (if i < 404 then (if i < 403 then 78 else 77) else (if i < 405 then 76 else 75))) else (if i < 410 then (if i < 408 then (if i < 407 then 74 else 73) else (if i < 409 then 72 else 71)) else (if i < 412 then (if i < 411 then 70 else 69) else (if i < 413 then 68 else 67)))))) else (if i < 446 then (if i < 430 then (if i < 422 then (if i < 418 then (if i < 416 then (if i < 415 then 66 else 65) else (if i < 417 then 64 else 63)) else (if i < 420 then (if i < 419 then 62 else 61) else (if i < 421 then 60 else 59))) else (if i < 426 then (if i < 424 then (if i < 423 then 58 else 57) else (if i < 425 then 56 else 55)) else (if i < 428 then (if i < 427 then 54 else 53) else (if i < 429 then 52 else 51)))) else (if i < 438 then (if i < 434 then (if i < 432 then (if i < 431 then 50 else 49) else (if i < 433 then 48 else 47)) else (if i < 436 then (if i < 435 then 46 else 45) else (if i < 437 then 44 else 43))) else (if i < 442 then (if i < 440 then (if i < 439 then 42 else 41) else (if i < 441 then 40 else 39)) else (if i < 444 then (if i < 443 then 38 else 37) else (if i < 445 then 36 else 35))))) else (if i < 462 then (if i < 454 then (if i < 450 then (if i < 448 then (if i < 447 then 34 else 33) else (if i < 449 then 32 else 31)) else (if i < 452 then (if i < 451 then 30 else 29) else (if i < 453 then 28 else 27))) else (if i < 458 then (if i < 456 then (if i < 455 then 26 else 25) else (if i < 457 then 24 else 23)) else (if i < 460 then (if i < 459 then 22 else 21) else (if i < 461 then 20 else 19)))) else (if i < 470 then (if i < 466 then (if i < 464 then (if i < 463 then 18 else 17) else (if i < 465 then 16 else 15)) else (if i < 468 then (if i < 467 then 14 else 13) else (if i < 469 then 12 else 11))) else (if i < 474 then (if i < 472 then (if i < 471 then 10 else 9) else (if i < 473 then 8 else 7)) else (if i < 476 then (if i < 475 then 6 else 5) else (if i < 477 then 4 else (if i < 478 then 3 else 2)))))))))
 
-theorem env485PostW_inner : ∀ i < 479, 3 ≤ env485PostW i := by decide +kernel
-theorem env485PostW_bounds : ∀ i < 480, 2 ≤ env485PostW i ∧ env485PostW i ≤ 258 ∧ env485PostW i ≤ 480 - i + 1 := by decide +kernel
-theorem env485PostW_step : ∀ i < 480, 1 ≤ i → env485PostW i ≤ env485PostW (i - 1) ∧ env485PostW (i - 1) ≤ env485PostW i + 1 := by decide +kernel
+theorem env485PostW_inner : ∀ i < 478, 3 ≤ env485PostW i := by decide +kernel
+theorem env485PostW_bounds : ∀ i < 479, 2 ≤ env485PostW i ∧ env485PostW i ≤ 258 ∧ env485PostW i ≤ 479 - i + 1 := by decide +kernel
+theorem env485PostW_step : ∀ i < 479, 1 ≤ i → env485PostW i ≤ env485PostW (i - 1) ∧ env485PostW (i - 1) ≤ env485PostW i + 1 := by decide +kernel
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env500PostW (i : Nat) : Nat :=
-  if 495 ≤ i then 2 else
-  (if i < 366 then (if i < 175 then (if i < 125 then (if i < 100 then (if i < 87 then (if i < 81 then (if i < 79 then (if i < 78 then 258 else 257) else (if i < 80 then 256 else 255)) else (if i < 84 then (if i < 83 then 254 else 253) else (if i < 86 then 252 else 251))) else (if i < 94 then (if i < 90 then (if i < 89 then 250 else 249) else (if i < 92 then 248 else 247)) else (if i < 97 then (if i < 95 then 246 else 245) else (if i < 98 then 244 else 243)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 101 then 242 else 241) else (if i < 104 then 240 else 239)) else (if i < 109 then (if i < 108 then 238 else 237) else (if i < 111 then 236 else 235))) else (if i < 119 then (if i < 115 then (if i < 114 then 234 else 233) else (if i < 117 then 232 else 231)) else (if i < 122 then (if i < 120 then 230 else 229) else (if i < 123 then 228 else 227))))) else (if i < 150 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 226 else 225) else (if i < 129 then 224 else 223)) else (if i < 134 then (if i < 133 then 222 else 221) else (if i < 136 then 220 else 219))) else (if i < 143 then (if i < 140 then (if i < 139 then 218 else 217) else (if i < 142 then 216 else 215)) else (if i < 147 then (if i < 145 then 214 else 213) else (if i < 148 then 212 else 211)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 210 else 209) else (if i < 154 then 208 else 207)) else (if i < 159 then (if i < 157 then 206 else 205) else (if i < 161 then 204 else 203))) else (if i < 168 then (if i < 165 then (if i < 164 then 202 else 201) else (if i < 167 then 200 else 199)) else (if i < 171 then (if i < 170 then 198 else 197) else (if i < 173 then 196 else 195)))))) else (if i < 334 then (if i < 199 then (if i < 187 then (if i < 181 then (if i < 178 then (if i < 176 then 194 else 193) else (if i < 179 then 192 else 191)) else (if i < 184 then (if i < 182 then 190 else 189) else (if i < 185 then 188 else 187))) else (if i < 193 then (if i < 190 then (if i < 188 then 186 else 185) else (if i < 191 then 184 else 183)) else (if i < 196 then (if i < 195 then 182 else 181) else (if i < 198 then 180 else 179)))) else (if i < 212 then (if i < 205 then (if i < 202 then (if i < 201 then 178 else 177) else (if i < 204 then 176 else 175)) else (if i < 209 then (if i < 207 then 174 else 173) else (if i < 210 then 172 else 171))) else (if i < 219 then (if i < 215 then (if i < 213 then 170 else 169) else (if i < 217 then 168 else 167)) else (if i < 222 then (if i < 221 then 166 else 165) else (if i < 224 then 164 else 163))))) else (if i < 350 then (if i < 342 then (if i < 338 then (if i < 336 then (if i < 335 then 162 else 161) else (if i < 337 then 160 else 159)) else (if i < 340 then (if i < 339 then 158 else 157) else (if i < 341 then 156 else 155))) else (if i < 346 then (if i < 344 then (if i < 343 then 154 else 153) else (if i < 345 then 152 else 151)) else (if i < 348 then (if i < 347 then 150 else 149) else (if i < 349 then 148 else 147)))) else (if i < 358 then (if i < 354 then (if i < 352 then (if i < 351 then 146 else 145) else (if i < 353 then 144 else 143)) else (if i < 356 then (if i < 355 then 142 else 141) else (if i < 357 then 140 else 139))) else (if i < 362 then (if i < 360 then (if i < 359 then 138 else 137) else (if i < 361 then 136 else 135)) else (if i < 364 then (if i < 363 then 134 else 133) else (if i < 365 then 132 else 131))))))) else (if i < 430 then (if i < 398 then (if i < 382 then (if i < 374 then (if i < 370 then (if i < 368 then (if i < 367 then 130 else 129) else (if i < 369 then 128 else 127)) else (if i < 372 then (if i < 371 then 126 else 125) else (if i < 373 then 124 else 123))) else (if i < 378 then (if i < 376 then (if i < 375 then 122 else 121) else (if i < 377 then 120 else 119)) else (if i < 380 then (if i < 379 then 118 else 117) else (if i < 381 then 116 else 115)))) else (if i < 390 then (if i < 386 then (if i < 384 then (if i < 383 then 114 else 113) else (if i < 385 then 112 else 111)) else (if i < 388 then (if i < 387 then 110 else 109) else (if i < 389 then 108 else 107))) else (if i < 394 then (if i < 392 then (if i < 391 then 106 else 105) else (if i < 393 then 104 else 103)) else (if i < 396 then (if i < 395 then 102 else 101) else (if i < 397 then 100 else 99))))) else (if i < 414 then (if i < 406 then (if i < 402 then (if i < 400 then (if i < 399 then 98 else 97) else (if i < 401 then 96 else 95)) else (if i < 404 then (if i < 403 then 94 else 93) else (if i < 405 then 92 else 91))) else (if i < 410 then (if i < 408 then (if i < 407 then 90 else 89) else (if i < 409 then 88 else 87)) else (if i < 412 then (if i < 411 then 86 else 85) else (if i < 413 then 84 else 83)))) else (if i < 422 then (if i < 418 then (if i < 416 then (if i < 415 then 82 else 81) else (if i < 417 then 80 else 79)) else (if i < 420 then (if i < 419 then 78 else 77) else (if i < 421 then 76 else 75))) else (if i < 426 then (if i < 424 then (if i < 423 then 74 else 73) else (if i < 425 then 72 else 71)) else (if i < 428 then (if i < 427 then 70 else 69) else (if i < 429 then 68 else 67)))))) else (if i < 462 then (if i < 446 then (if i < 438 then (if i < 434 then (if i < 432 then (if i < 431 then 66 else 65) else (if i < 433 then 64 else 63)) else (if i < 436 then (if i < 435 then 62 else 61) else (if i < 437 then 60 else 59))) else (if i < 442 then (if i < 440 then (if i < 439 then 58 else 57) else (if i < 441 then 56 else 55)) else (if i < 444 then (if i < 443 then 54 else 53) else (if i < 445 then 52 else 51)))) else (if i < 454 then (if i < 450 then (if i < 448 then (if i < 447 then 50 else 49) else (if i < 449 then 48 else 47)) else (if i < 452 then (if i < 451 then 46 else 45) else (if i < 453 then 44 else 43))) else (if i < 458 then (if i < 456 then (if i < 455 then 42 else 41) else (if i < 457 then 40 else 39)) else (if i < 460 then (if i < 459 then 38 else 37) else (if i < 461 then 36 else 35))))) else (if i < 478 then (if i < 470 then (if i < 466 then (if i < 464 then (if i < 463 then 34 else 33) else (if i < 465 then 32 else 31)) else (if i < 468 then (if i < 467 then 30 else 29) else (if i < 469 then 28 else 27))) else (if i < 474 then (if i < 472 then (if i < 471 then 26 else 25) else (if i < 473 then 24 else 23)) else (if i < 476 then (if i < 475 then 22 else 21) else (if i < 477 then 20 else 19)))) else (if i < 486 then (if i < 482 then (if i < 480 then (if i < 479 then 18 else 17) else (if i < 481 then 16 else 15)) else (if i < 484 then (if i < 483 then 14 else 13) else (if i < 485 then 12 else 11))) else (if i < 490 then (if i < 488 then (if i < 487 then 10 else 9) else (if i < 489 then 8 else 7)) else (if i < 492 then (if i < 491 then 6 else 5) else (if i < 493 then 4 else (if i < 494 then 3 else 2)))))))))
+  if 494 ≤ i then 2 else
+  (if i < 365 then (if i < 173 then (if i < 123 then (if i < 98 then (if i < 86 then (if i < 80 then (if i < 77 then (if i < 76 then 258 else 257) else (if i < 78 then 256 else 255)) else (if i < 83 then (if i < 81 then 254 else 253) else (if i < 84 then 252 else 251))) else (if i < 92 then (if i < 89 then (if i < 87 then 250 else 249) else (if i < 91 then 248 else 247)) else (if i < 95 then (if i < 94 then 246 else 245) else (if i < 97 then 244 else 243)))) else (if i < 111 then (if i < 105 then (if i < 101 then (if i < 100 then 242 else 241) else (if i < 103 then 240 else 239)) else (if i < 108 then (if i < 106 then 238 else 237) else (if i < 109 then 236 else 235))) else (if i < 117 then (if i < 114 then (if i < 112 then 234 else 233) else (if i < 115 then 232 else 231)) else (if i < 120 then (if i < 119 then 230 else 229) else (if i < 122 then 228 else 227))))) else (if i < 148 then (if i < 136 then (if i < 130 then (if i < 126 then (if i < 125 then 226 else 225) else (if i < 128 then 224 else 223)) else (if i < 133 then (if i < 131 then 222 else 221) else (if i < 134 then 220 else 219))) else (if i < 142 then (if i < 139 then (if i < 137 then 218 else 217) else (if i < 140 then 216 else 215)) else (if i < 145 then (if i < 144 then 214 else 213) else (if i < 147 then 212 else 211)))) else (if i < 161 then (if i < 154 then (if i < 151 then (if i < 150 then 210 else 209) else (if i < 153 then 208 else 207)) else (if i < 158 then (if i < 156 then 206 else 205) else (if i < 159 then 204 else 203))) else (if i < 167 then (if i < 164 then (if i < 162 then 202 else 201) else (if i < 165 then 200 else 199)) else (if i < 170 then (if i < 168 then 198 else 197) else (if i < 172 then 196 else 195)))))) else (if i < 224 then (if i < 199 then (if i < 187 then (if i < 179 then (if i < 176 then (if i < 175 then 194 else 193) else (if i < 178 then 192 else 191)) else (if i < 184 then (if i < 181 then 190 else 189) else (if i < 185 then 188 else 187))) else (if i < 193 then (if i < 190 then (if i < 188 then 186 else 185) else (if i < 191 then 184 else 183)) else (if i < 196 then (if i < 195 then 182 else 181) else (if i < 198 then 180 else 179)))) else (if i < 212 then (if i < 205 then (if i < 202 then (if i < 201 then 178 else 177) else (if i < 204 then 176 else 175)) else (if i < 209 then (if i < 207 then 174 else 173) else (if i < 210 then 172 else 171))) else (if i < 218 then (if i < 215 then (if i < 213 then 170 else 169) else (if i < 216 then 168 else 167)) else (if i < 221 then (if i < 219 then 166 else 165) else (if i < 222 then 164 else 163))))) else (if i < 349 then (if i < 341 then (if i < 337 then (if i < 335 then (if i < 334 then 162 else 161) else (if i < 336 then 160 else 159)) else (if i < 339 then (if i < 338 then 158 else 157) else (if i < 340 then 156 else 155))) else (if i < 345 then (if i < 343 then (if i < 342 then 154 else 153) else (if i < 344 then 152 else 151)) else (if i < 347 then (if i < 346 then 150 else 149) else (if i < 348 then 148 else 147)))) else (if i < 357 then (if i < 353 then (if i < 351 then (if i < 350 then 146 else 145) else (if i < 352 then 144 else 143)) else (if i < 355 then (if i < 354 then 142 else 141) else (if i < 356 then 140 else 139))) else (if i < 361 then (if i < 359 then (if i < 358 then 138 else 137) else (if i < 360 then 136 else 135)) else (if i < 363 then (if i < 362 then 134 else 133) else (if i < 364 then 132 else 131))))))) else (if i < 429 then (if i < 397 then (if i < 381 then (if i < 373 then (if i < 369 then (if i < 367 then (if i < 366 then 130 else 129) else (if i < 368 then 128 else 127)) else (if i < 371 then (if i < 370 then 126 else 125) else (if i < 372 then 124 else 123))) else (if i < 377 then (if i < 375 then (if i < 374 then 122 else 121) else (if i < 376 then 120 else 119)) else (if i < 379 then (if i < 378 then 118 else 117) else (if i < 380 then 116 else 115)))) else (if i < 389 then (if i < 385 then (if i < 383 then (if i < 382 then 114 else 113) else (if i < 384 then 112 else 111)) else (if i < 387 then (if i < 386 then 110 else 109) else (if i < 388 then 108 else 107))) else (if i < 393 then (if i < 391 then (if i < 390 then 106 else 105) else (if i < 392 then 104 else 103)) else (if i < 395 then (if i < 394 then 102 else 101) else (if i < 396 then 100 else 99))))) else (if i < 413 then (if i < 405 then (if i < 401 then (if i < 399 then (if i < 398 then 98 else 97) else (if i < 400 then 96 else 95)) else (if i < 403 then (if i < 402 then 94 else 93) else (if i < 404 then 92 else 91))) else (if i < 409 then (if i < 407 then (if i < 406 then 90 else 89) else (if i < 408 then 88 else 87)) else (if i < 411 then (if i < 410 then 86 else 85) else (if i < 412 then 84 else 83)))) else (if i < 421 then (if i < 417 then (if i < 415 then (if i < 414 then 82 else 81) else (if i < 416 then 80 else 79)) else (if i < 419 then (if i < 418 then 78 else 77) else (if i < 420 then 76 else 75))) else (if i < 425 then (if i < 423 then (if i < 422 then 74 else 73) else (if i < 424 then 72 else 71)) else (if i < 427 then (if i < 426 then 70 else 69) else (if i < 428 then 68 else 67)))))) else (if i < 461 then (if i < 445 then (if i < 437 then (if i < 433 then (if i < 431 then (if i < 430 then 66 else 65) else (if i < 432 then 64 else 63)) else (if i < 435 then (if i < 434 then 62 else 61) else (if i < 436 then 60 else 59))) else (if i < 441 then (if i < 439 then (if i < 438 then 58 else 57) else (if i < 440 then 56 else 55)) else (if i < 443 then (if i < 442 then 54 else 53) else (if i < 444 then 52 else 51)))) else (if i < 453 then (if i < 449 then (if i < 447 then (if i < 446 then 50 else 49) else (if i < 448 then 48 else 47)) else (if i < 451 then (if i < 450 then 46 else 45) else (if i < 452 then 44 else 43))) else (if i < 457 then (if i < 455 then (if i < 454 then 42 else 41) else (if i < 456 then 40 else 39)) else (if i < 459 then (if i < 458 then 38 else 37) else (if i < 460 then 36 else 35))))) else (if i < 477 then (if i < 469 then (if i < 465 then (if i < 463 then (if i < 462 then 34 else 33) else (if i < 464 then 32 else 31)) else (if i < 467 then (if i < 466 then 30 else 29) else (if i < 468 then 28 else 27))) else (if i < 473 then (if i < 471 then (if i < 470 then 26 else 25) else (if i < 472 then 24 else 23)) else (if i < 475 then (if i < 474 then 22 else 21) else (if i < 476 then 20 else 19)))) else (if i < 485 then (if i < 481 then (if i < 479 then (if i < 478 then 18 else 17) else (if i < 480 then 16 else 15)) else (if i < 483 then (if i < 482 then 14 else 13) else (if i < 484 then 12 else 11))) else (if i < 489 then (if i < 487 then (if i < 486 then 10 else 9) else (if i < 488 then 8 else 7)) else (if i < 491 then (if i < 490 then 6 else 5) else (if i < 492 then 4 else (if i < 493 then 3 else 2)))))))))
 
-theorem env500PostW_inner : ∀ i < 494, 3 ≤ env500PostW i := by decide +kernel
-theorem env500PostW_bounds : ∀ i < 495, 2 ≤ env500PostW i ∧ env500PostW i ≤ 258 ∧ env500PostW i ≤ 495 - i + 1 := by decide +kernel
-theorem env500PostW_step : ∀ i < 495, 1 ≤ i → env500PostW i ≤ env500PostW (i - 1) ∧ env500PostW (i - 1) ≤ env500PostW i + 1 := by decide +kernel
+theorem env500PostW_inner : ∀ i < 493, 3 ≤ env500PostW i := by decide +kernel
+theorem env500PostW_bounds : ∀ i < 494, 2 ≤ env500PostW i ∧ env500PostW i ≤ 258 ∧ env500PostW i ≤ 494 - i + 1 := by decide +kernel
+theorem env500PostW_step : ∀ i < 494, 1 ≤ i → env500PostW i ≤ env500PostW (i - 1) ∧ env500PostW (i - 1) ≤ env500PostW i + 1 := by decide +kernel
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env510PostW (i : Nat) : Nat :=
-  if 505 ≤ i then 2 else
-  (if i < 376 then (if i < 192 then (if i < 142 then (if i < 117 then (if i < 105 then (if i < 99 then (if i < 96 then (if i < 95 then 258 else 257) else (if i < 97 then 256 else 255)) else (if i < 102 then (if i < 100 then 254 else 253) else (if i < 103 then 252 else 251))) else (if i < 111 then (if i < 108 then (if i < 106 then 250 else 249) else (if i < 109 then 248 else 247)) else (if i < 114 then (if i < 113 then 246 else 245) else (if i < 116 then 244 else 243)))) else (if i < 130 then (if i < 124 then (if i < 120 then (if i < 119 then 242 else 241) else (if i < 122 then 240 else 239)) else (if i < 127 then (if i < 125 then 238 else 237) else (if i < 128 then 236 else 235))) else (if i < 136 then (if i < 133 then (if i < 131 then 234 else 233) else (if i < 134 then 232 else 231)) else (if i < 139 then (if i < 138 then 230 else 229) else (if i < 141 then 228 else 227))))) else (if i < 167 then (if i < 155 then (if i < 148 then (if i < 145 then (if i < 144 then 226 else 225) else (if i < 147 then 224 else 223)) else (if i < 152 then (if i < 150 then 222 else 221) else (if i < 153 then 220 else 219))) else (if i < 161 then (if i < 158 then (if i < 156 then 218 else 217) else (if i < 159 then 216 else 215)) else (if i < 164 then (if i < 162 then 214 else 213) else (if i < 166 then 212 else 211)))) else (if i < 180 then (if i < 173 then (if i < 170 then (if i < 169 then 210 else 209) else (if i < 172 then 208 else 207)) else (if i < 176 then (if i < 175 then 206 else 205) else (if i < 178 then 204 else 203))) else (if i < 186 then (if i < 183 then (if i < 181 then 202 else 201) else (if i < 184 then 200 else 199)) else (if i < 189 then (if i < 187 then 198 else 197) else (if i < 190 then 196 else 195)))))) else (if i < 344 then (if i < 217 then (if i < 204 then (if i < 198 then (if i < 195 then (if i < 193 then 194 else 193) else (if i < 196 then 192 else 191)) else (if i < 201 then (if i < 200 then 190 else 189) else (if i < 203 then 188 else 187))) else (if i < 210 then (if i < 207 then (if i < 206 then 186 else 185) else (if i < 209 then 184 else 183)) else (if i < 214 then (if i < 212 then 182 else 181) else (if i < 215 then 180 else 179)))) else (if i < 336 then (if i < 224 then (if i < 220 then (if i < 218 then 178 else 177) else (if i < 223 then 176 else 175)) else (if i < 227 then (if i < 226 then 174 else 173) else (if i < 335 then 172 else 171))) else (if i < 340 then (if i < 338 then (if i < 337 then 170 else 169) else (if i < 339 then 168 else 167)) else (if i < 342 then (if i < 341 then 166 else 165) else (if i < 343 then 164 else 163))))) else (if i < 360 then (if i < 352 then (if i < 348 then (if i < 346 then (if i < 345 then 162 else 161) else (if i < 347 then 160 else 159)) else (if i < 350 then (if i < 349 then 158 else 157) else (if i < 351 then 156 else 155))) else (if i < 356 then (if i < 354 then (if i < 353 then 154 else 153) else (if i < 355 then 152 else 151)) else (if i < 358 then (if i < 357 then 150 else 149) else (if i < 359 then 148 else 147)))) else (if i < 368 then (if i < 364 then (if i < 362 then (if i < 361 then 146 else 145) else (if i < 363 then 144 else 143)) else (if i < 366 then (if i < 365 then 142 else 141) else (if i < 367 then 140 else 139))) else (if i < 372 then (if i < 370 then (if i < 369 then 138 else 137) else (if i < 371 then 136 else 135)) else (if i < 374 then (if i < 373 then 134 else 133) else (if i < 375 then 132 else 131))))))) else (if i < 440 then (if i < 408 then (if i < 392 then (if i < 384 then (if i < 380 then (if i < 378 then (if i < 377 then 130 else 129) else (if i < 379 then 128 else 127)) else (if i < 382 then (if i < 381 then 126 else 125) else (if i < 383 then 124 else 123))) else (if i < 388 then (if i < 386 then (if i < 385 then 122 else 121) else (if i < 387 then 120 else 119)) else (if i < 390 then (if i < 389 then 118 else 117) else (if i < 391 then 116 else 115)))) else (if i < 400 then (if i < 396 then (if i < 394 then (if i < 393 then 114 else 113) else (if i < 395 then 112 else 111)) else (if i < 398 then (if i < 397 then 110 else 109) else (if i < 399 then 108 else 107))) else (if i < 404 then (if i < 402 then (if i < 401 then 106 else 105) else (if i < 403 then 104 else 103)) else (if i < 406 then (if i < 405 then 102 else 101) else (if i < 407 then 100 else 99))))) else (if i < 424 then (if i < 416 then (if i < 412 then (if i < 410 then (if i < 409 then 98 else 97) else (if i < 411 then 96 else 95)) else (if i < 414 then (if i < 413 then 94 else 93) else (if i < 415 then 92 else 91))) else (if i < 420 then (if i < 418 then (if i < 417 then 90 else 89) else (if i < 419 then 88 else 87)) else (if i < 422 then (if i < 421 then 86 else 85) else (if i < 423 then 84 else 83)))) else (if i < 432 then (if i < 428 then (if i < 426 then (if i < 425 then 82 else 81) else (if i < 427 then 80 else 79)) else (if i < 430 then (if i < 429 then 78 else 77) else (if i < 431 then 76 else 75))) else (if i < 436 then (if i < 434 then (if i < 433 then 74 else 73) else (if i < 435 then 72 else 71)) else (if i < 438 then (if i < 437 then 70 else 69) else (if i < 439 then 68 else 67)))))) else (if i < 472 then (if i < 456 then (if i < 448 then (if i < 444 then (if i < 442 then (if i < 441 then 66 else 65) else (if i < 443 then 64 else 63)) else (if i < 446 then (if i < 445 then 62 else 61) else (if i < 447 then 60 else 59))) else (if i < 452 then (if i < 450 then (if i < 449 then 58 else 57) else (if i < 451 then 56 else 55)) else (if i < 454 then (if i < 453 then 54 else 53) else (if i < 455 then 52 else 51)))) else (if i < 464 then (if i < 460 then (if i < 458 then (if i < 457 then 50 else 49) else (if i < 459 then 48 else 47)) else (if i < 462 then (if i < 461 then 46 else 45) else (if i < 463 then 44 else 43))) else (if i < 468 then (if i < 466 then (if i < 465 then 42 else 41) else (if i < 467 then 40 else 39)) else (if i < 470 then (if i < 469 then 38 else 37) else (if i < 471 then 36 else 35))))) else (if i < 488 then (if i < 480 then (if i < 476 then (if i < 474 then (if i < 473 then 34 else 33) else (if i < 475 then 32 else 31)) else (if i < 478 then (if i < 477 then 30 else 29) else (if i < 479 then 28 else 27))) else (if i < 484 then (if i < 482 then (if i < 481 then 26 else 25) else (if i < 483 then 24 else 23)) else (if i < 486 then (if i < 485 then 22 else 21) else (if i < 487 then 20 else 19)))) else (if i < 496 then (if i < 492 then (if i < 490 then (if i < 489 then 18 else 17) else (if i < 491 then 16 else 15)) else (if i < 494 then (if i < 493 then 14 else 13) else (if i < 495 then 12 else 11))) else (if i < 500 then (if i < 498 then (if i < 497 then 10 else 9) else (if i < 499 then 8 else 7)) else (if i < 502 then (if i < 501 then 6 else 5) else (if i < 503 then 4 else (if i < 504 then 3 else 2)))))))))
+  if 504 ≤ i then 2 else
+  (if i < 375 then (if i < 192 then (if i < 141 then (if i < 116 then (if i < 103 then (if i < 97 then (if i < 94 then (if i < 93 then 258 else 257) else (if i < 95 then 256 else 255)) else (if i < 100 then (if i < 99 then 254 else 253) else (if i < 102 then 252 else 251))) else (if i < 109 then (if i < 106 then (if i < 105 then 250 else 249) else (if i < 108 then 248 else 247)) else (if i < 113 then (if i < 111 then 246 else 245) else (if i < 114 then 244 else 243)))) else (if i < 128 then (if i < 122 then (if i < 119 then (if i < 117 then 242 else 241) else (if i < 120 then 240 else 239)) else (if i < 125 then (if i < 123 then 238 else 237) else (if i < 127 then 236 else 235))) else (if i < 134 then (if i < 131 then (if i < 130 then 234 else 233) else (if i < 133 then 232 else 231)) else (if i < 137 then (if i < 136 then 230 else 229) else (if i < 139 then 228 else 227))))) else (if i < 165 then (if i < 153 then (if i < 147 then (if i < 144 then (if i < 142 then 226 else 225) else (if i < 145 then 224 else 223)) else (if i < 150 then (if i < 148 then 222 else 221) else (if i < 151 then 220 else 219))) else (if i < 159 then (if i < 156 then (if i < 155 then 218 else 217) else (if i < 158 then 216 else 215)) else (if i < 162 then (if i < 161 then 214 else 213) else (if i < 164 then 212 else 211)))) else (if i < 178 then (if i < 172 then (if i < 169 then (if i < 167 then 210 else 209) else (if i < 170 then 208 else 207)) else (if i < 175 then (if i < 173 then 206 else 205) else (if i < 176 then 204 else 203))) else (if i < 184 then (if i < 181 then (if i < 179 then 202 else 201) else (if i < 183 then 200 else 199)) else (if i < 187 then (if i < 186 then 198 else 197) else (if i < 190 then 196 else 195)))))) else (if i < 343 then (if i < 217 then (if i < 204 then (if i < 198 then (if i < 195 then (if i < 193 then 194 else 193) else (if i < 196 then 192 else 191)) else (if i < 201 then (if i < 200 then 190 else 189) else (if i < 203 then 188 else 187))) else (if i < 210 then (if i < 207 then (if i < 206 then 186 else 185) else (if i < 209 then 184 else 183)) else (if i < 214 then (if i < 212 then 182 else 181) else (if i < 215 then 180 else 179)))) else (if i < 335 then (if i < 223 then (if i < 220 then (if i < 218 then 178 else 177) else (if i < 221 then 176 else 175)) else (if i < 226 then (if i < 224 then 174 else 173) else (if i < 227 then 172 else 171))) else (if i < 339 then (if i < 337 then (if i < 336 then 170 else 169) else (if i < 338 then 168 else 167)) else (if i < 341 then (if i < 340 then 166 else 165) else (if i < 342 then 164 else 163))))) else (if i < 359 then (if i < 351 then (if i < 347 then (if i < 345 then (if i < 344 then 162 else 161) else (if i < 346 then 160 else 159)) else (if i < 349 then (if i < 348 then 158 else 157) else (if i < 350 then 156 else 155))) else (if i < 355 then (if i < 353 then (if i < 352 then 154 else 153) else (if i < 354 then 152 else 151)) else (if i < 357 then (if i < 356 then 150 else 149) else (if i < 358 then 148 else 147)))) else (if i < 367 then (if i < 363 then (if i < 361 then (if i < 360 then 146 else 145) else (if i < 362 then 144 else 143)) else (if i < 365 then (if i < 364 then 142 else 141) else (if i < 366 then 140 else 139))) else (if i < 371 then (if i < 369 then (if i < 368 then 138 else 137) else (if i < 370 then 136 else 135)) else (if i < 373 then (if i < 372 then 134 else 133) else (if i < 374 then 132 else 131))))))) else (if i < 439 then (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 130 else 129) else (if i < 378 then 128 else 127)) else (if i < 381 then (if i < 380 then 126 else 125) else (if i < 382 then 124 else 123))) else (if i < 387 then (if i < 385 then (if i < 384 then 122 else 121) else (if i < 386 then 120 else 119)) else (if i < 389 then (if i < 388 then 118 else 117) else (if i < 390 then 116 else 115)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 114 else 113) else (if i < 394 then 112 else 111)) else (if i < 397 then (if i < 396 then 110 else 109) else (if i < 398 then 108 else 107))) else (if i < 403 then (if i < 401 then (if i < 400 then 106 else 105) else (if i < 402 then 104 else 103)) else (if i < 405 then (if i < 404 then 102 else 101) else (if i < 406 then 100 else 99))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 98 else 97) else (if i < 410 then 96 else 95)) else (if i < 413 then (if i < 412 then 94 else 93) else (if i < 414 then 92 else 91))) else (if i < 419 then (if i < 417 then (if i < 416 then 90 else 89) else (if i < 418 then 88 else 87)) else (if i < 421 then (if i < 420 then 86 else 85) else (if i < 422 then 84 else 83)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 82 else 81) else (if i < 426 then 80 else 79)) else (if i < 429 then (if i < 428 then 78 else 77) else (if i < 430 then 76 else 75))) else (if i < 435 then (if i < 433 then (if i < 432 then 74 else 73) else (if i < 434 then 72 else 71)) else (if i < 437 then (if i < 436 then 70 else 69) else (if i < 438 then 68 else 67)))))) else (if i < 471 then (if i < 455 then (if i < 447 then (if i < 443 then (if i < 441 then (if i < 440 then 66 else 65) else (if i < 442 then 64 else 63)) else (if i < 445 then (if i < 444 then 62 else 61) else (if i < 446 then 60 else 59))) else (if i < 451 then (if i < 449 then (if i < 448 then 58 else 57) else (if i < 450 then 56 else 55)) else (if i < 453 then (if i < 452 then 54 else 53) else (if i < 454 then 52 else 51)))) else (if i < 463 then (if i < 459 then (if i < 457 then (if i < 456 then 50 else 49) else (if i < 458 then 48 else 47)) else (if i < 461 then (if i < 460 then 46 else 45) else (if i < 462 then 44 else 43))) else (if i < 467 then (if i < 465 then (if i < 464 then 42 else 41) else (if i < 466 then 40 else 39)) else (if i < 469 then (if i < 468 then 38 else 37) else (if i < 470 then 36 else 35))))) else (if i < 487 then (if i < 479 then (if i < 475 then (if i < 473 then (if i < 472 then 34 else 33) else (if i < 474 then 32 else 31)) else (if i < 477 then (if i < 476 then 30 else 29) else (if i < 478 then 28 else 27))) else (if i < 483 then (if i < 481 then (if i < 480 then 26 else 25) else (if i < 482 then 24 else 23)) else (if i < 485 then (if i < 484 then 22 else 21) else (if i < 486 then 20 else 19)))) else (if i < 495 then (if i < 491 then (if i < 489 then (if i < 488 then 18 else 17) else (if i < 490 then 16 else 15)) else (if i < 493 then (if i < 492 then 14 else 13) else (if i < 494 then 12 else 11))) else (if i < 499 then (if i < 497 then (if i < 496 then 10 else 9) else (if i < 498 then 8 else 7)) else (if i < 501 then (if i < 500 then 6 else 5) else (if i < 502 then 4 else (if i < 503 then 3 else 2)))))))))
 
-theorem env510PostW_inner : ∀ i < 504, 3 ≤ env510PostW i := by decide +kernel
-theorem env510PostW_bounds : ∀ i < 505, 2 ≤ env510PostW i ∧ env510PostW i ≤ 258 ∧ env510PostW i ≤ 505 - i + 1 := by decide +kernel
-theorem env510PostW_step : ∀ i < 505, 1 ≤ i → env510PostW i ≤ env510PostW (i - 1) ∧ env510PostW (i - 1) ≤ env510PostW i + 1 := by decide +kernel
+theorem env510PostW_inner : ∀ i < 503, 3 ≤ env510PostW i := by decide +kernel
+theorem env510PostW_bounds : ∀ i < 504, 2 ≤ env510PostW i ∧ env510PostW i ≤ 258 ∧ env510PostW i ≤ 504 - i + 1 := by decide +kernel
+theorem env510PostW_step : ∀ i < 504, 1 ≤ i → env510PostW i ≤ env510PostW (i - 1) ∧ env510PostW (i - 1) ≤ env510PostW i + 1 := by decide +kernel
 
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512XPostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 212 then (if i < 162 then (if i < 138 then (if i < 125 then (if i < 119 then (if i < 116 then (if i < 115 then 258 else 257) else (if i < 117 then 256 else 255)) else (if i < 122 then (if i < 120 then 254 else 253) else (if i < 124 then 252 else 251))) else (if i < 131 then (if i < 128 then (if i < 127 then 250 else 249) else (if i < 130 then 248 else 247)) else (if i < 134 then (if i < 133 then 246 else 245) else (if i < 136 then 244 else 243)))) else (if i < 150 then (if i < 144 then (if i < 141 then (if i < 139 then 242 else 241) else (if i < 142 then 240 else 239)) else (if i < 147 then (if i < 145 then 238 else 237) else (if i < 148 then 236 else 235))) else (if i < 156 then (if i < 153 then (if i < 152 then 234 else 233) else (if i < 155 then 232 else 231)) else (if i < 159 then (if i < 158 then 230 else 229) else (if i < 161 then 228 else 227))))) else (if i < 187 then (if i < 175 then (if i < 169 then (if i < 166 then (if i < 164 then 226 else 225) else (if i < 167 then 224 else 223)) else (if i < 172 then (if i < 170 then 222 else 221) else (if i < 173 then 220 else 219))) else (if i < 181 then (if i < 178 then (if i < 177 then 218 else 217) else (if i < 180 then 216 else 215)) else (if i < 184 then (if i < 183 then 214 else 213) else (if i < 186 then 212 else 211)))) else (if i < 199 then (if i < 194 then (if i < 191 then (if i < 189 then 210 else 209) else (if i < 192 then 208 else 207)) else (if i < 196 then (if i < 195 then 206 else 205) else (if i < 198 then 204 else 203))) else (if i < 205 then (if i < 202 then (if i < 201 then 202 else 201) else (if i < 204 then 200 else 199)) else (if i < 208 then (if i < 207 then 198 else 197) else (if i < 210 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 226 then (if i < 218 then (if i < 215 then (if i < 213 then 194 else 193) else (if i < 216 then 192 else 191)) else (if i < 221 then (if i < 219 then 190 else 189) else (if i < 223 then 188 else 187))) else (if i < 232 then (if i < 229 then (if i < 227 then 186 else 185) else (if i < 230 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 212 then (if i < 160 then (if i < 136 then (if i < 123 then (if i < 117 then (if i < 114 then (if i < 113 then 258 else 257) else (if i < 115 then 256 else 255)) else (if i < 120 then (if i < 118 then 254 else 253) else (if i < 122 then 252 else 251))) else (if i < 129 then (if i < 126 then (if i < 125 then 250 else 249) else (if i < 128 then 248 else 247)) else (if i < 132 then (if i < 131 then 246 else 245) else (if i < 134 then 244 else 243)))) else (if i < 148 then (if i < 142 then (if i < 139 then (if i < 137 then 242 else 241) else (if i < 140 then 240 else 239)) else (if i < 145 then (if i < 143 then 238 else 237) else (if i < 146 then 236 else 235))) else (if i < 154 then (if i < 151 then (if i < 150 then 234 else 233) else (if i < 153 then 232 else 231)) else (if i < 157 then (if i < 156 then 230 else 229) else (if i < 159 then 228 else 227))))) else (if i < 185 then (if i < 173 then (if i < 167 then (if i < 164 then (if i < 162 then 226 else 225) else (if i < 165 then 224 else 223)) else (if i < 170 then (if i < 168 then 222 else 221) else (if i < 171 then 220 else 219))) else (if i < 179 then (if i < 176 then (if i < 175 then 218 else 217) else (if i < 178 then 216 else 215)) else (if i < 182 then (if i < 181 then 214 else 213) else (if i < 184 then 212 else 211)))) else (if i < 199 then (if i < 192 then (if i < 189 then (if i < 187 then 210 else 209) else (if i < 190 then 208 else 207)) else (if i < 195 then (if i < 193 then 206 else 205) else (if i < 196 then 204 else 203))) else (if i < 205 then (if i < 202 then (if i < 201 then 202 else 201) else (if i < 204 then 200 else 199)) else (if i < 208 then (if i < 207 then 198 else 197) else (if i < 210 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 224 then (if i < 218 then (if i < 215 then (if i < 213 then 194 else 193) else (if i < 216 then 192 else 191)) else (if i < 221 then (if i < 219 then 190 else 189) else (if i < 223 then 188 else 187))) else (if i < 230 then (if i < 227 then (if i < 225 then 186 else 185) else (if i < 228 then 184 else 183)) else (if i < 333 then (if i < 232 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512XPostW_inner : ∀ i < 511, 3 ≤ env512XPostW i := by decide +kernel
 theorem env512XPostW_bounds : ∀ i < 512, 2 ≤ env512XPostW i ∧ env512XPostW i ≤ 258 ∧ env512XPostW i ≤ 512 - i + 1 := by decide +kernel
@@ -69,7 +69,7 @@ theorem env512XPostW_step : ∀ i < 512, 1 ≤ i → env512XPostW i ≤ env512XP
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512YPostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 232 then (if i < 181 then (if i < 156 then (if i < 143 then (if i < 137 then (if i < 135 then (if i < 134 then 258 else 257) else (if i < 136 then 256 else 255)) else (if i < 140 then (if i < 139 then 254 else 253) else (if i < 142 then 252 else 251))) else (if i < 150 then (if i < 146 then (if i < 145 then 250 else 249) else (if i < 148 then 248 else 247)) else (if i < 153 then (if i < 151 then 246 else 245) else (if i < 154 then 244 else 243)))) else (if i < 168 then (if i < 162 then (if i < 159 then (if i < 157 then 242 else 241) else (if i < 160 then 240 else 239)) else (if i < 165 then (if i < 164 then 238 else 237) else (if i < 167 then 236 else 235))) else (if i < 174 then (if i < 171 then (if i < 170 then 234 else 233) else (if i < 173 then 232 else 231)) else (if i < 178 then (if i < 176 then 230 else 229) else (if i < 179 then 228 else 227))))) else (if i < 205 then (if i < 193 then (if i < 187 then (if i < 184 then (if i < 182 then 226 else 225) else (if i < 185 then 224 else 223)) else (if i < 190 then (if i < 188 then 222 else 221) else (if i < 192 then 220 else 219))) else (if i < 199 then (if i < 196 then (if i < 195 then 218 else 217) else (if i < 198 then 216 else 215)) else (if i < 202 then (if i < 201 then 214 else 213) else (if i < 204 then 212 else 211)))) else (if i < 217 then (if i < 211 then (if i < 208 then (if i < 207 then 210 else 209) else (if i < 210 then 208 else 207)) else (if i < 214 then (if i < 213 then 206 else 205) else (if i < 216 then 204 else 203))) else (if i < 224 then (if i < 221 then (if i < 219 then 202 else 201) else (if i < 222 then 200 else 199)) else (if i < 227 then (if i < 225 then 198 else 197) else (if i < 229 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 235 then (if i < 233 then 194 else 193) else (if i < 236 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 230 then (if i < 179 then (if i < 154 then (if i < 142 then (if i < 136 then (if i < 133 then (if i < 132 then 258 else 257) else (if i < 134 then 256 else 255)) else (if i < 139 then (if i < 137 then 254 else 253) else (if i < 140 then 252 else 251))) else (if i < 148 then (if i < 145 then (if i < 143 then 250 else 249) else (if i < 147 then 248 else 247)) else (if i < 151 then (if i < 150 then 246 else 245) else (if i < 153 then 244 else 243)))) else (if i < 167 then (if i < 161 then (if i < 158 then (if i < 156 then 242 else 241) else (if i < 159 then 240 else 239)) else (if i < 164 then (if i < 162 then 238 else 237) else (if i < 165 then 236 else 235))) else (if i < 173 then (if i < 170 then (if i < 168 then 234 else 233) else (if i < 172 then 232 else 231)) else (if i < 176 then (if i < 175 then 230 else 229) else (if i < 178 then 228 else 227))))) else (if i < 205 then (if i < 192 then (if i < 186 then (if i < 182 then (if i < 181 then 226 else 225) else (if i < 184 then 224 else 223)) else (if i < 189 then (if i < 187 then 222 else 221) else (if i < 190 then 220 else 219))) else (if i < 198 then (if i < 195 then (if i < 193 then 218 else 217) else (if i < 196 then 216 else 215)) else (if i < 201 then (if i < 200 then 214 else 213) else (if i < 203 then 212 else 211)))) else (if i < 217 then (if i < 211 then (if i < 208 then (if i < 207 then 210 else 209) else (if i < 210 then 208 else 207)) else (if i < 214 then (if i < 213 then 206 else 205) else (if i < 216 then 204 else 203))) else (if i < 224 then (if i < 221 then (if i < 219 then 202 else 201) else (if i < 222 then 200 else 199)) else (if i < 227 then (if i < 225 then 198 else 197) else (if i < 229 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 236 then (if i < 233 then (if i < 232 then 194 else 193) else (if i < 235 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512YPostW_inner : ∀ i < 511, 3 ≤ env512YPostW i := by decide +kernel
 theorem env512YPostW_bounds : ∀ i < 512, 2 ≤ env512YPostW i ∧ env512YPostW i ≤ 258 ∧ env512YPostW i ≤ 512 - i + 1 := by decide +kernel
@@ -78,7 +78,7 @@ theorem env512YPostW_step : ∀ i < 512, 1 ≤ i → env512YPostW i ≤ env512YP
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J7PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 199 then (if i < 174 then (if i < 161 then (if i < 155 then (if i < 153 then (if i < 152 then 258 else 257) else (if i < 154 then 256 else 255)) else (if i < 158 then (if i < 157 then 254 else 253) else (if i < 160 then 252 else 251))) else (if i < 168 then (if i < 165 then (if i < 163 then 250 else 249) else (if i < 166 then 248 else 247)) else (if i < 171 then (if i < 169 then 246 else 245) else (if i < 172 then 244 else 243)))) else (if i < 186 then (if i < 180 then (if i < 177 then (if i < 175 then 242 else 241) else (if i < 179 then 240 else 239)) else (if i < 183 then (if i < 182 then 238 else 237) else (if i < 185 then 236 else 235))) else (if i < 193 then (if i < 189 then (if i < 188 then 234 else 233) else (if i < 191 then 232 else 231)) else (if i < 196 then (if i < 194 then 230 else 229) else (if i < 197 then 228 else 227))))) else (if i < 223 then (if i < 211 then (if i < 205 then (if i < 202 then (if i < 200 then 226 else 225) else (if i < 203 then 224 else 223)) else (if i < 208 then (if i < 207 then 222 else 221) else (if i < 210 then 220 else 219))) else (if i < 217 then (if i < 214 then (if i < 212 then 218 else 217) else (if i < 215 then 216 else 215)) else (if i < 220 then (if i < 219 then 214 else 213) else (if i < 222 then 212 else 211)))) else (if i < 237 then (if i < 230 then (if i < 226 then (if i < 225 then 210 else 209) else (if i < 228 then 208 else 207)) else (if i < 233 then (if i < 231 then 206 else 205) else (if i < 236 then 204 else 203))) else (if i < 315 then (if i < 240 then (if i < 239 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 196 then (if i < 171 then (if i < 159 then (if i < 152 then (if i < 150 then (if i < 149 then 258 else 257) else (if i < 151 then 256 else 255)) else (if i < 155 then (if i < 154 then 254 else 253) else (if i < 157 then 252 else 251))) else (if i < 165 then (if i < 162 then (if i < 160 then 250 else 249) else (if i < 163 then 248 else 247)) else (if i < 168 then (if i < 166 then 246 else 245) else (if i < 169 then 244 else 243)))) else (if i < 183 then (if i < 177 then (if i < 174 then (if i < 173 then 242 else 241) else (if i < 176 then 240 else 239)) else (if i < 180 then (if i < 179 then 238 else 237) else (if i < 182 then 236 else 235))) else (if i < 190 then (if i < 187 then (if i < 185 then 234 else 233) else (if i < 188 then 232 else 231)) else (if i < 193 then (if i < 191 then 230 else 229) else (if i < 194 then 228 else 227))))) else (if i < 222 then (if i < 208 then (if i < 202 then (if i < 199 then (if i < 197 then 226 else 225) else (if i < 201 then 224 else 223)) else (if i < 205 then (if i < 204 then 222 else 221) else (if i < 207 then 220 else 219))) else (if i < 216 then (if i < 211 then (if i < 210 then 218 else 217) else (if i < 214 then 216 else 215)) else (if i < 219 then (if i < 217 then 214 else 213) else (if i < 220 then 212 else 211)))) else (if i < 234 then (if i < 228 then (if i < 225 then (if i < 223 then 210 else 209) else (if i < 227 then 208 else 207)) else (if i < 231 then (if i < 230 then 206 else 205) else (if i < 233 then 204 else 203))) else (if i < 315 then (if i < 237 then (if i < 236 then 202 else 201) else (if i < 239 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J7PostW_inner : ∀ i < 511, 3 ≤ env512J7PostW i := by decide +kernel
 theorem env512J7PostW_bounds : ∀ i < 512, 2 ≤ env512J7PostW i ∧ env512J7PostW i ≤ 258 ∧ env512J7PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -87,7 +87,7 @@ theorem env512J7PostW_step : ∀ i < 512, 1 ≤ i → env512J7PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J6PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 217 then (if i < 192 then (if i < 180 then (if i < 174 then (if i < 171 then (if i < 170 then 258 else 257) else (if i < 172 then 256 else 255)) else (if i < 177 then (if i < 175 then 254 else 253) else (if i < 178 then 252 else 251))) else (if i < 186 then (if i < 183 then (if i < 181 then 250 else 249) else (if i < 185 then 248 else 247)) else (if i < 189 then (if i < 188 then 246 else 245) else (if i < 191 then 244 else 243)))) else (if i < 205 then (if i < 199 then (if i < 195 then (if i < 194 then 242 else 241) else (if i < 197 then 240 else 239)) else (if i < 202 then (if i < 200 then 238 else 237) else (if i < 203 then 236 else 235))) else (if i < 211 then (if i < 208 then (if i < 206 then 234 else 233) else (if i < 209 then 232 else 231)) else (if i < 214 then (if i < 213 then 230 else 229) else (if i < 216 then 228 else 227))))) else (if i < 243 then (if i < 229 then (if i < 223 then (if i < 219 then (if i < 218 then 226 else 225) else (if i < 221 then 224 else 223)) else (if i < 226 then (if i < 224 then 222 else 221) else (if i < 227 then 220 else 219))) else (if i < 237 then (if i < 232 then (if i < 230 then 218 else 217) else (if i < 234 then 216 else 215)) else (if i < 240 then (if i < 238 then 214 else 213) else (if i < 242 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 215 then (if i < 190 then (if i < 177 then (if i < 171 then (if i < 169 then (if i < 168 then 258 else 257) else (if i < 170 then 256 else 255)) else (if i < 174 then (if i < 173 then 254 else 253) else (if i < 176 then 252 else 251))) else (if i < 184 then (if i < 180 then (if i < 179 then 250 else 249) else (if i < 182 then 248 else 247)) else (if i < 187 then (if i < 185 then 246 else 245) else (if i < 188 then 244 else 243)))) else (if i < 202 then (if i < 196 then (if i < 193 then (if i < 191 then 242 else 241) else (if i < 194 then 240 else 239)) else (if i < 199 then (if i < 198 then 238 else 237) else (if i < 201 then 236 else 235))) else (if i < 209 then (if i < 205 then (if i < 204 then 234 else 233) else (if i < 207 then 232 else 231)) else (if i < 212 then (if i < 210 then 230 else 229) else (if i < 213 then 228 else 227))))) else (if i < 241 then (if i < 229 then (if i < 223 then (if i < 218 then (if i < 216 then 226 else 225) else (if i < 219 then 224 else 223)) else (if i < 226 then (if i < 224 then 222 else 221) else (if i < 227 then 220 else 219))) else (if i < 235 then (if i < 232 then (if i < 230 then 218 else 217) else (if i < 234 then 216 else 215)) else (if i < 238 then (if i < 236 then 214 else 213) else (if i < 239 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 244 then (if i < 242 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J6PostW_inner : ∀ i < 511, 3 ≤ env512J6PostW i := by decide +kernel
 theorem env512J6PostW_bounds : ∀ i < 512, 2 ≤ env512J6PostW i ∧ env512J6PostW i ≤ 258 ∧ env512J6PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -96,7 +96,7 @@ theorem env512J6PostW_step : ∀ i < 512, 1 ≤ i → env512J6PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J5PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 235 then (if i < 211 then (if i < 198 then (if i < 192 then (if i < 189 then (if i < 188 then 258 else 257) else (if i < 190 then 256 else 255)) else (if i < 195 then (if i < 193 then 254 else 253) else (if i < 197 then 252 else 251))) else (if i < 204 then (if i < 201 then (if i < 200 then 250 else 249) else (if i < 203 then 248 else 247)) else (if i < 207 then (if i < 206 then 246 else 245) else (if i < 209 then 244 else 243)))) else (if i < 223 then (if i < 217 then (if i < 214 then (if i < 212 then 242 else 241) else (if i < 215 then 240 else 239)) else (if i < 220 then (if i < 218 then 238 else 237) else (if i < 221 then 236 else 235))) else (if i < 228 then (if i < 225 then (if i < 224 then 234 else 233) else (if i < 227 then 232 else 231)) else (if i < 232 then (if i < 230 then 230 else 229) else (if i < 233 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 243 then (if i < 238 then (if i < 236 then 226 else 225) else (if i < 240 then 224 else 223)) else (if i < 246 then (if i < 244 then 222 else 221) else (if i < 247 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 235 then (if i < 209 then (if i < 196 then (if i < 190 then (if i < 187 then (if i < 186 then 258 else 257) else (if i < 188 then 256 else 255)) else (if i < 193 then (if i < 192 then 254 else 253) else (if i < 195 then 252 else 251))) else (if i < 202 then (if i < 199 then (if i < 198 then 250 else 249) else (if i < 201 then 248 else 247)) else (if i < 206 then (if i < 204 then 246 else 245) else (if i < 207 then 244 else 243)))) else (if i < 221 then (if i < 215 then (if i < 212 then (if i < 210 then 242 else 241) else (if i < 213 then 240 else 239)) else (if i < 218 then (if i < 216 then 238 else 237) else (if i < 220 then 236 else 235))) else (if i < 228 then (if i < 224 then (if i < 223 then 234 else 233) else (if i < 227 then 232 else 231)) else (if i < 232 then (if i < 230 then 230 else 229) else (if i < 233 then 228 else 227))))) else (if i < 303 then (if i < 247 then (if i < 241 then (if i < 238 then (if i < 236 then 226 else 225) else (if i < 240 then 224 else 223)) else (if i < 244 then (if i < 242 then 222 else 221) else (if i < 245 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J5PostW_inner : ∀ i < 511, 3 ≤ env512J5PostW i := by decide +kernel
 theorem env512J5PostW_bounds : ∀ i < 512, 2 ≤ env512J5PostW i ∧ env512J5PostW i ≤ 258 ∧ env512J5PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -105,7 +105,7 @@ theorem env512J5PostW_step : ∀ i < 512, 1 ≤ i → env512J5PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J4PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 229 then (if i < 216 then (if i < 210 then (if i < 208 then (if i < 207 then 258 else 257) else (if i < 209 then 256 else 255)) else (if i < 213 then (if i < 212 then 254 else 253) else (if i < 215 then 252 else 251))) else (if i < 223 then (if i < 219 then (if i < 218 then 250 else 249) else (if i < 221 then 248 else 247)) else (if i < 226 then (if i < 224 then 246 else 245) else (if i < 227 then 244 else 243)))) else (if i < 241 then (if i < 235 then (if i < 232 then (if i < 230 then 242 else 241) else (if i < 233 then 240 else 239)) else (if i < 238 then (if i < 236 then 238 else 237) else (if i < 239 then 236 else 235))) else (if i < 248 then (if i < 244 then (if i < 243 then 234 else 233) else (if i < 246 then 232 else 231)) else (if i < 252 then (if i < 250 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 226 then (if i < 214 then (if i < 208 then (if i < 205 then (if i < 204 then 258 else 257) else (if i < 206 then 256 else 255)) else (if i < 211 then (if i < 209 then 254 else 253) else (if i < 212 then 252 else 251))) else (if i < 220 then (if i < 217 then (if i < 215 then 250 else 249) else (if i < 219 then 248 else 247)) else (if i < 223 then (if i < 222 then 246 else 245) else (if i < 225 then 244 else 243)))) else (if i < 240 then (if i < 233 then (if i < 229 then (if i < 228 then 242 else 241) else (if i < 231 then 240 else 239)) else (if i < 237 then (if i < 234 then 238 else 237) else (if i < 238 then 236 else 235))) else (if i < 246 then (if i < 243 then (if i < 241 then 234 else 233) else (if i < 244 then 232 else 231)) else (if i < 249 then (if i < 248 then 230 else 229) else (if i < 251 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J4PostW_inner : ∀ i < 511, 3 ≤ env512J4PostW i := by decide +kernel
 theorem env512J4PostW_bounds : ∀ i < 512, 2 ≤ env512J4PostW i ∧ env512J4PostW i ≤ 258 ∧ env512J4PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -114,7 +114,7 @@ theorem env512J4PostW_step : ∀ i < 512, 1 ≤ i → env512J4PostW i ≤ env512
 /-- Free-form DP envelope for the unconditional `S = 512` kernel (balanced `if` tree). -/
 def env512J3PostW (i : Nat) : Nat :=
   if 512 ≤ i then 2 else
-  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 247 then (if i < 235 then (if i < 229 then (if i < 226 then (if i < 225 then 258 else 257) else (if i < 227 then 256 else 255)) else (if i < 232 then (if i < 230 then 254 else 253) else (if i < 233 then 252 else 251))) else (if i < 241 then (if i < 238 then (if i < 236 then 250 else 249) else (if i < 239 then 248 else 247)) else (if i < 244 then (if i < 242 then 246 else 245) else (if i < 245 then 244 else 243)))) else (if i < 279 then (if i < 255 then (if i < 252 then (if i < 249 then 242 else 241) else (if i < 253 then 240 else 239)) else (if i < 277 then (if i < 276 then 238 else 237) else (if i < 278 then 236 else 235))) else (if i < 283 then (if i < 281 then (if i < 280 then 234 else 233) else (if i < 282 then 232 else 231)) else (if i < 285 then (if i < 284 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
+  (if i < 383 then (if i < 319 then (if i < 287 then (if i < 247 then (if i < 234 then (if i < 228 then (if i < 225 then (if i < 224 then 258 else 257) else (if i < 226 then 256 else 255)) else (if i < 231 then (if i < 229 then 254 else 253) else (if i < 232 then 252 else 251))) else (if i < 241 then (if i < 237 then (if i < 235 then 250 else 249) else (if i < 239 then 248 else 247)) else (if i < 244 then (if i < 242 then 246 else 245) else (if i < 245 then 244 else 243)))) else (if i < 279 then (if i < 254 then (if i < 250 then (if i < 249 then 242 else 241) else (if i < 252 then 240 else 239)) else (if i < 277 then (if i < 255 then 238 else 237) else (if i < 278 then 236 else 235))) else (if i < 283 then (if i < 281 then (if i < 280 then 234 else 233) else (if i < 282 then 232 else 231)) else (if i < 285 then (if i < 284 then 230 else 229) else (if i < 286 then 228 else 227))))) else (if i < 303 then (if i < 295 then (if i < 291 then (if i < 289 then (if i < 288 then 226 else 225) else (if i < 290 then 224 else 223)) else (if i < 293 then (if i < 292 then 222 else 221) else (if i < 294 then 220 else 219))) else (if i < 299 then (if i < 297 then (if i < 296 then 218 else 217) else (if i < 298 then 216 else 215)) else (if i < 301 then (if i < 300 then 214 else 213) else (if i < 302 then 212 else 211)))) else (if i < 311 then (if i < 307 then (if i < 305 then (if i < 304 then 210 else 209) else (if i < 306 then 208 else 207)) else (if i < 309 then (if i < 308 then 206 else 205) else (if i < 310 then 204 else 203))) else (if i < 315 then (if i < 313 then (if i < 312 then 202 else 201) else (if i < 314 then 200 else 199)) else (if i < 317 then (if i < 316 then 198 else 197) else (if i < 318 then 196 else 195)))))) else (if i < 351 then (if i < 335 then (if i < 327 then (if i < 323 then (if i < 321 then (if i < 320 then 194 else 193) else (if i < 322 then 192 else 191)) else (if i < 325 then (if i < 324 then 190 else 189) else (if i < 326 then 188 else 187))) else (if i < 331 then (if i < 329 then (if i < 328 then 186 else 185) else (if i < 330 then 184 else 183)) else (if i < 333 then (if i < 332 then 182 else 181) else (if i < 334 then 180 else 179)))) else (if i < 343 then (if i < 339 then (if i < 337 then (if i < 336 then 178 else 177) else (if i < 338 then 176 else 175)) else (if i < 341 then (if i < 340 then 174 else 173) else (if i < 342 then 172 else 171))) else (if i < 347 then (if i < 345 then (if i < 344 then 170 else 169) else (if i < 346 then 168 else 167)) else (if i < 349 then (if i < 348 then 166 else 165) else (if i < 350 then 164 else 163))))) else (if i < 367 then (if i < 359 then (if i < 355 then (if i < 353 then (if i < 352 then 162 else 161) else (if i < 354 then 160 else 159)) else (if i < 357 then (if i < 356 then 158 else 157) else (if i < 358 then 156 else 155))) else (if i < 363 then (if i < 361 then (if i < 360 then 154 else 153) else (if i < 362 then 152 else 151)) else (if i < 365 then (if i < 364 then 150 else 149) else (if i < 366 then 148 else 147)))) else (if i < 375 then (if i < 371 then (if i < 369 then (if i < 368 then 146 else 145) else (if i < 370 then 144 else 143)) else (if i < 373 then (if i < 372 then 142 else 141) else (if i < 374 then 140 else 139))) else (if i < 379 then (if i < 377 then (if i < 376 then 138 else 137) else (if i < 378 then 136 else 135)) else (if i < 381 then (if i < 380 then 134 else 133) else (if i < 382 then 132 else 131))))))) else (if i < 447 then (if i < 415 then (if i < 399 then (if i < 391 then (if i < 387 then (if i < 385 then (if i < 384 then 130 else 129) else (if i < 386 then 128 else 127)) else (if i < 389 then (if i < 388 then 126 else 125) else (if i < 390 then 124 else 123))) else (if i < 395 then (if i < 393 then (if i < 392 then 122 else 121) else (if i < 394 then 120 else 119)) else (if i < 397 then (if i < 396 then 118 else 117) else (if i < 398 then 116 else 115)))) else (if i < 407 then (if i < 403 then (if i < 401 then (if i < 400 then 114 else 113) else (if i < 402 then 112 else 111)) else (if i < 405 then (if i < 404 then 110 else 109) else (if i < 406 then 108 else 107))) else (if i < 411 then (if i < 409 then (if i < 408 then 106 else 105) else (if i < 410 then 104 else 103)) else (if i < 413 then (if i < 412 then 102 else 101) else (if i < 414 then 100 else 99))))) else (if i < 431 then (if i < 423 then (if i < 419 then (if i < 417 then (if i < 416 then 98 else 97) else (if i < 418 then 96 else 95)) else (if i < 421 then (if i < 420 then 94 else 93) else (if i < 422 then 92 else 91))) else (if i < 427 then (if i < 425 then (if i < 424 then 90 else 89) else (if i < 426 then 88 else 87)) else (if i < 429 then (if i < 428 then 86 else 85) else (if i < 430 then 84 else 83)))) else (if i < 439 then (if i < 435 then (if i < 433 then (if i < 432 then 82 else 81) else (if i < 434 then 80 else 79)) else (if i < 437 then (if i < 436 then 78 else 77) else (if i < 438 then 76 else 75))) else (if i < 443 then (if i < 441 then (if i < 440 then 74 else 73) else (if i < 442 then 72 else 71)) else (if i < 445 then (if i < 444 then 70 else 69) else (if i < 446 then 68 else 67)))))) else (if i < 479 then (if i < 463 then (if i < 455 then (if i < 451 then (if i < 449 then (if i < 448 then 66 else 65) else (if i < 450 then 64 else 63)) else (if i < 453 then (if i < 452 then 62 else 61) else (if i < 454 then 60 else 59))) else (if i < 459 then (if i < 457 then (if i < 456 then 58 else 57) else (if i < 458 then 56 else 55)) else (if i < 461 then (if i < 460 then 54 else 53) else (if i < 462 then 52 else 51)))) else (if i < 471 then (if i < 467 then (if i < 465 then (if i < 464 then 50 else 49) else (if i < 466 then 48 else 47)) else (if i < 469 then (if i < 468 then 46 else 45) else (if i < 470 then 44 else 43))) else (if i < 475 then (if i < 473 then (if i < 472 then 42 else 41) else (if i < 474 then 40 else 39)) else (if i < 477 then (if i < 476 then 38 else 37) else (if i < 478 then 36 else 35))))) else (if i < 495 then (if i < 487 then (if i < 483 then (if i < 481 then (if i < 480 then 34 else 33) else (if i < 482 then 32 else 31)) else (if i < 485 then (if i < 484 then 30 else 29) else (if i < 486 then 28 else 27))) else (if i < 491 then (if i < 489 then (if i < 488 then 26 else 25) else (if i < 490 then 24 else 23)) else (if i < 493 then (if i < 492 then 22 else 21) else (if i < 494 then 20 else 19)))) else (if i < 503 then (if i < 499 then (if i < 497 then (if i < 496 then 18 else 17) else (if i < 498 then 16 else 15)) else (if i < 501 then (if i < 500 then 14 else 13) else (if i < 502 then 12 else 11))) else (if i < 507 then (if i < 505 then (if i < 504 then 10 else 9) else (if i < 506 then 8 else 7)) else (if i < 509 then (if i < 508 then 6 else 5) else (if i < 510 then 4 else (if i < 511 then 3 else 2)))))))))
 
 theorem env512J3PostW_inner : ∀ i < 511, 3 ≤ env512J3PostW i := by decide +kernel
 theorem env512J3PostW_bounds : ∀ i < 512, 2 ≤ env512J3PostW i ∧ env512J3PostW i ≤ 258 ∧ env512J3PostW i ≤ 512 - i + 1 := by decide +kernel
@@ -5564,6 +5564,20 @@ def compiledSegmentOdd {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool
             (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd withEnd nGroups false)))
           (CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced)))
 
+def compiledSegmentOddPartial {n : Nat} (lastGroup lastSteps : Nat) (divide : Bool) : CatFn n :=
+  if divide then
+    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced)
+      (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026)
+          (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps true)))
+        (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
+          (CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced)))
+  else
+    CatFn.seq (CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced)
+      (CatFn.seq (CatFn.noT HalfFieldOB5.copyN)
+        (CatFn.seq (CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps false)))
+          (CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced)))
+
 def compiledSegmentS {n : Nat} (divide : Bool) : CatFn n :=
   compiledSegmentOdd true 101 divide
 
@@ -5584,7 +5598,7 @@ def compiledKernelS {n : Nat} (divide : Bool) : CatFn n :=
       (CatFn.swapSurround (base 718) (base 1542) (compiledSegHS divide)))
     (CatFn.compileProg (base 717) (base 718) kernelSuf)
 
-attribute [local irreducible] compiledSegmentOdd compiledSegmentS compiledSegHS compiledKernelS kernelPre kernelSuf
+attribute [local irreducible] compiledSegmentOdd compiledSegmentOddPartial compiledSegmentS compiledSegHS compiledKernelS kernelPre kernelSuf
 
 theorem copyN_avoid_2400_2410 (q : Nat) (hq : q = 2400 ∨ q = 2410 ∨ q = 763 ∨ q = 764 ∨ q = 760 ∨ q = 768) :
     base q ∉ ECDSAAdd.wires HalfFieldOB5.copyN := by
@@ -5782,6 +5796,161 @@ theorem compiledSegmentOdd_wellFormed {n : Nat} (withEnd : Bool) (nGroups : Nat)
   have hrep1026 : base 1026 ∉ ECDSAAdd.wires (OddSegment.replayOdd withEnd nGroups divide) := fun hm => (hrep_w _ hm).2.2.2.1 rfl
   have hrep_ph := OddSegment.replayOdd_physical withEnd nGroups hn divide
   rw [compiledSegmentOdd]; cases divide
+  · exact CatFn.seq_wellFormed _ _
+      (CatFn.compileProg_wellFormed _ _ _ hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical)
+      (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
+        (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
+          (CatFn.compileProg_wellFormed _ _ _ hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) hrep_ph))
+          (CatFn.compileProg_wellFormed _ _ _ hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical))) s
+  · exact CatFn.seq_wellFormed _ _
+      (CatFn.compileProg_wellFormed _ _ _ hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical)
+      (CatFn.seq_wellFormed _ _ (CatFn.swapSurround_wellFormed _ _ _ (base_ne 2410 1026 (by omega))
+        (CatFn.compileProg_wellFormed _ _ _ hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) hrep_ph))
+        (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
+          (CatFn.compileProg_wellFormed _ _ _ hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical))) s
+
+theorem compiledSegmentOddPartial_indep {n : Nat} (lastGroup lastSteps : Nat) (divide : Bool) (s : Nat) :
+    Indep (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog := by
+  rw [compiledSegmentOddPartial]; cases divide
+  · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _))) s
+  · exact CatFn.seq_indep _ _ (CatFn.compileProg_indep _ _ _)
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))) s
+
+theorem compiledSegmentOddPartial_removed18 {n : Nat} (lastGroup lastSteps : Nat) (divide : Bool) (s : Nat) :
+    removed 26 (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog = 0 := by
+  rw [compiledSegmentOddPartial]; cases divide
+  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
+      (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _)
+        (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (CatFn.compileProg_removed18 _ _ _))
+          (CatFn.compileProg_removed18 _ _ _))) s
+  · exact CatFn.seq_removed18 _ _ (CatFn.compileProg_removed18 _ _ _)
+      (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (CatFn.compileProg_removed18 _ _ _))
+        (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (CatFn.compileProg_removed18 _ _ _))) s
+
+theorem compiledSegmentOddPartial_shiftFin {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) :
+    ShiftFin (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide)
+      (9464 + 11476 * (lastGroup - 1) + 1043 + 1273 * (lastSteps - 1) + 1017 * lastSteps) := by
+  have hce := OddSegment.centerOddPlaced_counts
+  have hca := OddSegment.canonOddPlaced_counts
+  have hrep := OddSegment.replayOddPartial_counts lastGroup lastSteps hg1 h1 h5 divide
+  have hcp := copyN_counts_zero
+  rw [compiledSegmentOddPartial]; cases divide
+  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
+      (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _)
+        (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (CatFn.compileProg_shiftFin _ _ _))
+          (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
+    simp only [Bool.false_eq_true, if_false] at hrep; omega
+  · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
+      (CatFn.seq_shiftFin _ _ (CatFn.swapSurround_shiftFin _ _ _ (CatFn.compileProg_shiftFin _ _ _))
+        (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
+    simp only [if_true] at hrep; omega
+
+theorem compiledSegmentOddPartial_tCount {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5) (divide : Bool) (s : Nat)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog.instantiate read h).tCount ≤
+      4 * ((if divide then 5387 else 5131) + 6385 * (lastGroup - 1) + 1037 + 1273 * (lastSteps - 1)) := by
+  have hce := OddSegment.centerOddPlaced_counts.1
+  have hca := OddSegment.canonOddPlaced_counts.1
+  have hrep := (OddSegment.replayOddPartial_counts lastGroup lastSteps hg1 h1 h5 divide).1
+  have hcp0 := copyN_counts_zero.1
+  rw [compiledSegmentOddPartial]; cases divide
+  · refine (CatFn.seq_tCount_le _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _)))
+      (CatFn.compileProg_tCount _ _ _)
+      (CatFn.seq_tCount_le _ _
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _))
+        (CatFn.noT_tCount _ hcp0)
+        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
+          (CatFn.swapSurround_tCount_le _ _ _ (CatFn.compileProg_indep _ _ _) (CatFn.compileProg_tCount _ _ _))
+          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
+    simp only [Bool.false_eq_true, if_false] at hrep ⊢; omega
+  · refine (CatFn.seq_tCount_le _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
+      (CatFn.compileProg_tCount _ _ _)
+      (CatFn.seq_tCount_le _ _
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
+        (CatFn.swapSurround_tCount_le _ _ _ (CatFn.compileProg_indep _ _ _) (CatFn.compileProg_tCount _ _ _))
+        (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _) (CatFn.noT_tCount _ hcp0)
+          (CatFn.compileProg_tCount _ _ _))) s read h).trans ?_
+    simp only [if_true] at hrep ⊢; omega
+
+theorem compiledSegmentOddPartial_slots {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (divide : Bool) (s : Nat) :
+    (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog.gateSlots ≤ 483000000 := by
+  have hce_c := OddSegment.centerOddPlaced_counts.1
+  have hca_c := OddSegment.canonOddPlaced_counts.1
+  have hce_s := OddSegment.centerOddPlaced_slots
+  have hca_s := OddSegment.canonOddPlaced_slots
+  have hrep_c := (OddSegment.replayOddPartial_counts lastGroup lastSteps hg1 h1 h5 divide).1
+  have hrep_s := OddSegment.replayOddPartial_slots lastGroup lastSteps hg1 hgn h1 h5 divide
+  have hes := OwnQ4Endpoint.endpoint_gateSlots_le
+  have h1' (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) OddSegment.centerOddPlaced s').prog.gateSlots ≤ 100000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by omega)
+  have h2' (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) OddSegment.canonOddPlaced s').prog.gateSlots ≤ 100000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by omega)
+  have hr (s' : Nat) : (CatFn.compileProg (n := n) (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps divide) s').prog.gateSlots ≤ 482000000 :=
+    (CatFn.compileProg_slots _ _ _ s').trans (by split_ifs at hrep_c <;> omega)
+  have hcp (s' : Nat) : (CatFn.noT (n := n) HalfFieldOB5.copyN s').prog.gateSlots ≤ 1000 :=
+    (CatFn.noT_slots _ s').trans (by omega)
+  rw [compiledSegmentOddPartial]; cases divide
+  · exact (CatFn.seq_slots _ _ h1' (CatFn.seq_slots _ _ hcp
+      (CatFn.seq_slots _ _ (CatFn.swapSurround_slots _ _ _ hr) h2')) s).trans (by omega)
+  · exact (CatFn.seq_slots _ _ h1' (CatFn.seq_slots _ _
+      (CatFn.swapSurround_slots _ _ _ hr) (CatFn.seq_slots _ _ hcp h2')) s).trans (by omega)
+
+theorem compiledSegmentOddPartial_wires {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (divide : Bool) (s : Nat) :
+    ChallengeMigration.straightWires (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog ⊆ segNo2400.toList := by
+  have hce : ECDSAAdd.wires OddSegment.centerOddPlaced ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.endpointOddPlaced_wires.1 q hq).1)
+  have hca : ECDSAAdd.wires OddSegment.canonOddPlaced ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.endpointOddPlaced_wires.2 q hq).1)
+  have hrep : ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide) ⊆ segNo2400.toList.toFinset := fun q hq =>
+    List.mem_toFinset.mpr (Finset.mem_toList.mpr (OddSegment.replayOddPartial_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide q hq).1)
+  have hcp : ECDSAAdd.wires HalfFieldOB5.copyN ⊆ segNo2400.toList.toFinset := by
+    intro q hq; rw [List.mem_toFinset, Finset.mem_toList, segNo2400, Finset.mem_erase]
+    exact ⟨fun e => copyN_avoid_2400_2410 2400 (Or.inl rfl) (e ▸ hq), HalfFieldOB5Support.copy_support hq⟩
+  have m2409 := segNo2400_mem 2409 (Or.inl rfl)
+  have m2410 := segNo2400_mem 2410 (Or.inr (Or.inl rfl))
+  have m1026 := segNo2400_mem 1026 (Or.inr (Or.inr (Or.inl rfl)))
+  have m1541 := segNo2400_mem 1541 (Or.inr (Or.inr (Or.inr rfl)))
+  rw [compiledSegmentOddPartial]; cases divide
+  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
+      (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp)
+        (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (CatFn.compileProg_wires _ _ _ hrep m1541 m1026))
+          (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+  · exact CatFn.seq_wires _ _ (CatFn.compileProg_wires _ _ _ hce m2409 m2410)
+      (CatFn.seq_wires _ _ (CatFn.swapSurround_wires _ _ _ m2410 m1026 (CatFn.compileProg_wires _ _ _ hrep m1541 m1026))
+        (CatFn.seq_wires _ _ (CatFn.noT_wires _ hcp) (CatFn.compileProg_wires _ _ _ hca m2409 m2410))) s
+
+theorem compiledSegmentOddPartial_wellFormed {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (divide : Bool) (s : Nat) :
+    (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog.WellFormed := by
+  have hph := OwnQ4Endpoint.endpoint_physical MappedCompressed.LaneA.laneLogical_config.1
+  have hce_w := OddSegment.endpointOddPlaced_wires.1
+  have hca_w := OddSegment.endpointOddPlaced_wires.2
+  have hrep_w := OddSegment.replayOddPartial_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide
+  have hce9 : base 2409 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.1 rfl
+  have hce10 : base 2410 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.2.1 rfl
+  have hca9 : base 2409 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.1 rfl
+  have hca10 : base 2410 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.2.1 rfl
+  have hrep1541 : base 1541 ∉ ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide) := fun hm => (hrep_w _ hm).2.2.1 rfl
+  have hrep1026 : base 1026 ∉ ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide) := fun hm => (hrep_w _ hm).2.2.2.1 rfl
+  have hrep_ph := OddSegment.replayOddPartial_physical lastGroup lastSteps hg1 hgn divide
+  rw [compiledSegmentOddPartial]; cases divide
   · exact CatFn.seq_wellFormed _ _
       (CatFn.compileProg_wellFormed _ _ _ hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical)
       (CatFn.seq_wellFormed _ _ (CatFn.noT_wellFormed _ hph.2.2)
@@ -6288,6 +6457,183 @@ private theorem compiledSegmentOdd_catLitSim {n : Nat} (withEnd : Bool) (nGroups
         have hout := OddSegment.centerOddPlaced_frame origin ctx Y st m (placedCanonical_of_basis origin Y 0 st hfr)
         exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩) s read h
 
+private def OddSegPayPartial (lastGroup lastSteps : Nat) (divide : Bool)
+    (origin : BasisState) (Y Z : ECDSAAdd.Fp) : Prop :=
+  if divide then
+    skywalkPayloadReplay
+      (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+      (Replay5.firstPayload true origin (Y / 2, 0)) = (Z / 2, Z / 2)
+  else
+    Replay5.firstPayload false origin
+      (skywalkPayloadReplayInverse
+        (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (lastGroup - 1) + lastSteps)))
+        (Y / 2, Y / 2)) = (Z / 2, 0)
+
+private def OddSegValidPartial (lastGroup lastSteps : Nat) (divide : Bool) (bs : BasisState) : Prop :=
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y Z : ECDSAAdd.Fp),
+    0 < x ∧ x < p ∧
+    ECDSAAdd.regValue (skywalkSharedField base).a origin = 0 ∧
+    origin (base 2400) = true ∧
+    skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
+    OddSegPayPartial lastGroup lastSteps divide origin Y Z ∧
+    FieldFrameOB5.EncodedCanonicalFrame origin Y 0 ⟨false, bs⟩
+
+private def OddWordValidPartial (lastGroup lastSteps : Nat) (divide : Bool) (eqPair : Bool) (bs : BasisState) : Prop :=
+  ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y Z : ECDSAAdd.Fp),
+    0 < x ∧ x < p ∧
+    origin (base 2400) = true ∧
+    skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (p : Int)) ∧
+    OddSegPayPartial lastGroup lastSteps divide origin Y Z ∧
+    if eqPair then
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2))
+        (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) origin ⟨false, bs⟩
+    else
+      OddSegment.EncodedWordFrame (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) 0 origin ⟨false, bs⟩
+
+private theorem compiledSegmentOddPartial_catLitSim {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (divide : Bool) (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatLitSim (base 2410) ((compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog.instantiate read h)
+      (OddSegment.segmentOddPartial lastGroup lastSteps divide) (OddSegValidPartial lastGroup lastSteps divide) := by
+  have hce_w := OddSegment.endpointOddPlaced_wires.1
+  have hca_w := OddSegment.endpointOddPlaced_wires.2
+  have hrep_w := OddSegment.replayOddPartial_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide
+  have hce9 : base 2409 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.1 rfl
+  have hce10 : base 2410 ∉ ECDSAAdd.wires OddSegment.centerOddPlaced := fun hm => (hce_w _ hm).2.2.2.1 rfl
+  have hca9 : base 2409 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.1 rfl
+  have hca10 : base 2410 ∉ ECDSAAdd.wires OddSegment.canonOddPlaced := fun hm => (hca_w _ hm).2.2.2.1 rfl
+  have hrep1541 : base 1541 ∉ ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide) := fun hm => (hrep_w _ hm).2.2.1 rfl
+  have hrep1026 : base 1026 ∉ ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide) := fun hm => (hrep_w _ hm).2.2.2.1 rfl
+  have hcp10 := copyN_avoid_2400_2410 2410 (Or.inr (Or.inl rfl))
+  have hce_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) OddSegment.centerOddPlaced s').prog.instantiate r' h')
+        OddSegment.centerOddPlaced (OddSegValidPartial lastGroup lastSteps divide) := fun s' r' h' =>
+    catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) OddSegment.centerOddPlaced
+      hce9 hce10 (base_ne 2409 2410 (by omega)) OddSegment.centerOddPlaced_physical s' r' h')
+      (fun bs ⟨origin, ctx, _, Y, _, _, _, ha, _, _, _, hfr⟩ =>
+        placedCanonical_at_2409_2410 origin ctx ha Y ⟨false, bs⟩ hfr)
+  have hca_sim : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 2410) ((CatFn.compileProg (base 2409) (base 2410) OddSegment.canonOddPlaced s').prog.instantiate r' h')
+        OddSegment.canonOddPlaced (OddCanonValid false) := fun s' r' h' =>
+    catLitSim_weaken (CatFn.compileProg_catLitSim (base 2409) (base 2410) OddSegment.canonOddPlaced
+      hca9 hca10 (base_ne 2409 2410 (by omega)) OddSegment.canonOddPlaced_physical s' r' h')
+      (fun bs ⟨origin, ctx, Z, hfr⟩ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+        exact ⟨hc.1, hc.2.1⟩)
+  have hrep_raw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+      CatLitSim (base 1026) ((CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps divide) s').prog.instantiate r' h')
+        (OddSegment.replayOddPartial lastGroup lastSteps divide) (fun bs => bs (base 1541) = false ∧ bs (base 1026) = false) := fun s' r' h' =>
+    CatFn.compileProg_catLitSim (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps divide)
+      hrep1541 hrep1026 (base_ne 1541 1026 (by omega)) (OddSegment.replayOddPartial_physical lastGroup lastSteps hg1 hgn divide) s' r' h'
+  rw [compiledSegmentOddPartial, OddSegment.segmentOddPartial]
+  cases divide
+  · simp only [Bool.false_eq_true, if_false]
+    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps false)) s').prog.instantiate r' h')
+          (OddSegment.replayOddPartial lastGroup lastSteps false) (OddWordValidPartial lastGroup lastSteps false true) :=
+      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) _ (CatFn.compileProg_indep _ _ _)
+        (OddSegment.replayOddPartial lastGroup lastSteps false) (OddWordValidPartial lastGroup lastSteps false true)
+        (fun s' r' h' => catLitSim_weaken (hrep_raw s' r' h') (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [if_true] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.2.2, hc.2.2.1⟩))
+        (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [if_true] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+        (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+          simp only [if_true] at hfr
+          have hout := OddSegment.replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 false origin ctx x hx0 hx h24o trace Y Z hpay
+            st m (encodedWordFrame_of_basis _ _ origin st hfr)
+          simp only [Bool.false_eq_true, if_false] at hout
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx _ hout.2
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+    have hrep_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
+      (OddSegment.replayOddPartial lastGroup lastSteps false) OddSegment.canonOddPlaced
+      (OddWordValidPartial lastGroup lastSteps false true) (OddCanonValid false) hsw hca_sim
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [if_true] at hfr
+        have hout := OddSegment.replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 false origin ctx x hx0 hx h24o trace Y Z hpay
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        simp only [Bool.false_eq_true, if_false] at hout
+        exact ⟨origin, ctx, Z, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    have hcp_tail := CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _)) (CatFn.compileProg_indep _ _ _))
+      HalfFieldOB5.copyN (OddSegment.replayOddPartial lastGroup lastSteps false ++ OddSegment.canonOddPlaced)
+      (OddWordValidPartial lastGroup lastSteps false false) (OddWordValidPartial lastGroup lastSteps false true)
+      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
+      hrep_ca
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hout := OddSegment.copyN_word_frame origin ctx (ECDSAAdd.Entrant.JointOdd1588.oddWord (Y / 2)) 0 st m
+          (encodedWordFrame_of_basis _ _ origin st hfr)
+        rw [Nat.zero_xor] at hout
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [if_true]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    exact CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _)
+        (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+          (CatFn.compileProg_indep _ _ _)))
+      OddSegment.centerOddPlaced _ (OddSegValidPartial lastGroup lastSteps false) (OddWordValidPartial lastGroup lastSteps false false)
+      hce_sim hcp_tail
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, _, h24o, trace, hpay, hfr⟩ _ => by
+        have hout := OddSegment.centerOddPlaced_frame origin ctx Y st m (placedCanonical_of_basis origin Y 0 st hfr)
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩) s read h
+  · simp only [if_true]
+    have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
+        CatLitSim (base 2410) ((CatFn.swapSurround (base 2410) (base 1026)
+            (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial lastGroup lastSteps true)) s').prog.instantiate r' h')
+          (OddSegment.replayOddPartial lastGroup lastSteps true) (OddWordValidPartial lastGroup lastSteps true false) :=
+      CatFn.swapSurround_catLitSim (base_ne 2410 1026 (by omega)) _ (CatFn.compileProg_indep _ _ _)
+        (OddSegment.replayOddPartial lastGroup lastSteps true) (OddWordValidPartial lastGroup lastSteps true false)
+        (fun s' r' h' => catLitSim_weaken (hrep_raw s' r' h') (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.2.2, hc.2.2.1⟩))
+        (fun bs ⟨origin, ctx, _, _, _, _, _, _, _, _, hfr⟩ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx ⟨false, bs⟩ hfr
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+        (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+          simp only [Bool.false_eq_true, if_false] at hfr
+          have hout := OddSegment.replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 true origin ctx x hx0 hx h24o trace Y Z hpay
+            st m (encodedWordFrame_of_basis _ _ origin st hfr)
+          simp only [if_true] at hout
+          have hc := OddSegment.encodedWordFrame_clean _ _ origin ctx _ hout.2
+          exact ⟨hc.2.1, hc.2.2.1⟩)
+    have hcp_ca := CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _)
+      HalfFieldOB5.copyN OddSegment.canonOddPlaced (OddCanonValid true) (OddCanonValid false)
+      (fun s' r' h' => catLitSim_weaken (CatFn.noT_catLitSim (base 2410) HalfFieldOB5.copyN hcp10 s' r' h') (fun _ _ => trivial))
+      hca_sim
+      (fun st m ⟨origin, ctx, Z, hfr⟩ _ => by
+        simp only [if_true] at hfr
+        have hout := OddSegment.copyN_word_frame origin ctx (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2))
+          (ECDSAAdd.Entrant.JointOdd1588.oddWord (Z / 2))
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        rw [Nat.xor_self] at hout
+        exact ⟨origin, ctx, Z, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    have hrep_tail := CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _))
+      (OddSegment.replayOddPartial lastGroup lastSteps true) (HalfFieldOB5.copyN ++ OddSegment.canonOddPlaced)
+      (OddWordValidPartial lastGroup lastSteps true false) (OddCanonValid true) hsw hcp_ca
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, hfr⟩ _ => by
+        simp only [Bool.false_eq_true, if_false] at hfr
+        have hout := OddSegment.replayOddPartial_frame lastGroup lastSteps hg1 hgn h1 h5 true origin ctx x hx0 hx h24o trace Y Z hpay
+          st m (encodedWordFrame_of_basis _ _ origin st hfr)
+        simp only [if_true] at hout
+        exact ⟨origin, ctx, Z, by simp only [if_true]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩)
+    exact CatFn.seq_catLitSim _ _
+      (CatFn.seq_indep _ _ (CatFn.swapSurround_indep _ _ _ (CatFn.compileProg_indep _ _ _))
+        (CatFn.seq_indep _ _ (CatFn.noT_indep _) (CatFn.compileProg_indep _ _ _)))
+      OddSegment.centerOddPlaced _ (OddSegValidPartial lastGroup lastSteps true) (OddWordValidPartial lastGroup lastSteps true false)
+      hce_sim hrep_tail
+      (fun st m ⟨origin, ctx, x, Y, Z, hx0, hx, _, h24o, trace, hpay, hfr⟩ _ => by
+        have hout := OddSegment.centerOddPlaced_frame origin ctx Y st m (placedCanonical_of_basis origin Y 0 st hfr)
+        exact ⟨origin, ctx, x, Y, Z, hx0, hx, h24o, trace, hpay, by simp only [Bool.false_eq_true, if_false]; exact encodedWordFrame_to_basis _ _ origin _ hout.2⟩) s read h
+
 private def AnySegInput (bs : BasisState) : Prop :=
   ∃ (origin : BasisState) (_ : OneBankReplay5.Context origin) (x : Nat) (Y : ECDSAAdd.Fp),
     0 < x ∧ x < p ∧
@@ -6702,18 +7048,28 @@ def GoodStackW (E : EnvWidths) (x : Nat) : Prop :=
 
 structure EnvSchedule where
   nGroups : Nat
+  rem : Nat := 0
+  hRem : rem < 5 := by decide
   hGroups_pos : 55 ≤ nGroups
-  hGroups_le : nGroups ≤ 101
+  hGroups_le : nGroups + (if rem = 0 then 0 else 1) ≤ 101
   postW : Nat → Nat
   hPost0 : postW 0 = 258
-  hPostLast : postW (5 * (nGroups + 1) - 1) = 2
-  hPost_inner : ∀ i, i + 1 < 5 * (nGroups + 1) → 3 ≤ postW i
-  hPost_bounds : ∀ i, i < 5 * (nGroups + 1) →
-    2 ≤ postW i ∧ postW i ≤ 258 ∧ postW i ≤ 5 * (nGroups + 1) - i + 1
-  hPost_step : ∀ i, 1 ≤ i → i < 5 * (nGroups + 1) →
+  hPostLast : postW (5 * (nGroups + 1) + rem - 1) = 2
+  hPost_inner : ∀ i, i + 1 < 5 * (nGroups + 1) + rem → 3 ≤ postW i
+  hPost_bounds : ∀ i, i < 5 * (nGroups + 1) + rem →
+    2 ≤ postW i ∧ postW i ≤ 258 ∧ postW i ≤ 5 * (nGroups + 1) + rem - i + 1
+  hPost_step : ∀ i, 1 ≤ i → i < 5 * (nGroups + 1) + rem →
     postW i ≤ postW (i - 1) ∧ postW (i - 1) ≤ postW i + 1
 
-def EnvSchedule.S (E : EnvSchedule) : Nat := 5 * (E.nGroups + 1)
+def EnvSchedule.S (E : EnvSchedule) : Nat := 5 * (E.nGroups + 1) + E.rem
+
+def EnvSchedule.lastGroup (E : EnvSchedule) : Nat :=
+  if E.rem = 0 then E.nGroups else E.nGroups + 1
+
+def EnvSchedule.lastSteps (E : EnvSchedule) : Nat :=
+  if E.rem = 0 then 5 else E.rem
+
+def EnvSchedule.Spack (E : EnvSchedule) : Nat := 5 * (E.lastGroup + 1)
 
 def EnvSchedule.stageW (E : EnvSchedule) (i : Nat) : Nat :=
   if i = 0 then 258 else E.postW (i - 1)
@@ -6721,8 +7077,24 @@ def EnvSchedule.stageW (E : EnvSchedule) (i : Nat) : Nat :=
 def EnvSchedule.preW (E : EnvSchedule) (i : Nat) : Nat := E.stageW i
 
 theorem EnvSchedule.S_bounds (E : EnvSchedule) : 280 ≤ E.S ∧ E.S ≤ 510 := by
+  have h1 := E.hGroups_pos; have h2 := E.hGroups_le; have h3 := E.hRem
+  unfold EnvSchedule.S; split_ifs at h2 <;> omega
+
+theorem EnvSchedule.lastGroup_bounds (E : EnvSchedule) : 55 ≤ E.lastGroup ∧ E.lastGroup ≤ 101 := by
   have h1 := E.hGroups_pos; have h2 := E.hGroups_le
-  unfold EnvSchedule.S; omega
+  unfold EnvSchedule.lastGroup; split_ifs at h2 ⊢ <;> omega
+
+theorem EnvSchedule.lastSteps_bounds (E : EnvSchedule) : 1 ≤ E.lastSteps ∧ E.lastSteps ≤ 5 := by
+  have h3 := E.hRem
+  unfold EnvSchedule.lastSteps; split_ifs <;> omega
+
+theorem EnvSchedule.S_eq_last (E : EnvSchedule) : E.S = 5 * E.lastGroup + E.lastSteps := by
+  unfold EnvSchedule.S EnvSchedule.lastGroup EnvSchedule.lastSteps; split_ifs <;> omega
+
+theorem EnvSchedule.Spack_bounds (E : EnvSchedule) :
+    E.S ≤ E.Spack ∧ E.Spack ≤ 510 ∧ E.Spack - E.S = 5 - E.lastSteps := by
+  have hg := E.lastGroup_bounds; have hs := E.lastSteps_bounds; have hse := E.S_eq_last
+  unfold EnvSchedule.Spack; omega
 
 def EnvSchedule.toWidths (E : EnvSchedule) : EnvWidths where
   S := E.S
@@ -7154,17 +7526,20 @@ def envReverseOB5 (E : EnvWidths) (i : Nat) : Nat → ECDSAAdd.Program
 def envClear (E : EnvSchedule) : ECDSAAdd.Program :=
   skywalkTerminalClear (base (E.S - 1)) (base E.S) (base 770)
 
+def envPadTail (E : EnvSchedule) : ECDSAAdd.Program :=
+  (List.range' E.S (E.Spack - E.S)).map (fun k => ECDSAAdd.Instr.X (base k))
+
 def envPackLast (E : EnvSchedule) : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram (OB5.sig (E.S - 1)) (History5.encode base (5 * E.nGroups))
+  ECDSAAdd.renameProgram (OB5.sig (E.Spack - 1)) (History5.encode base (5 * E.lastGroup))
 
 def envDecodeLast (E : EnvSchedule) : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram (OB5.sig (E.S - 1)) (History5.decode base (5 * E.nGroups))
+  ECDSAAdd.renameProgram (OB5.sig (E.Spack - 1)) (History5.decode base (5 * E.lastGroup))
 
 def kernelPreEnv (E : EnvSchedule) : ECDSAAdd.Program :=
-  ((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E) ++ envPackLast E
+  (((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E) ++ envPadTail E) ++ envPackLast E
 
 def kernelSufEnv (E : EnvSchedule) : ECDSAAdd.Program :=
-  ((envDecodeLast E ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)) ++ NativeFirstKnown.inverse base
+  (((envDecodeLast E ++ envPadTail E) ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)) ++ NativeFirstKnown.inverse base
 
 -- Pure-Nat exact tick count sums (kernel-decidable for concrete `EnvWidths` / `EnvSchedule` instances!)
 def envTickFTofW (E : EnvWidths) (i : Nat) : Nat :=
@@ -8140,16 +8515,23 @@ private theorem envDiffIds_not_zeroRegion (S l : Nat) (hS1 : 10 ≤ S) (hS2 : S 
     · exact hnh hh
 
 private theorem encodePrefix_eq_allEncode (E : EnvSchedule) (w : Nat → Wire) :
-    History5.encodePrefix w E.S = History5.allEncode w E.nGroups := by
-  have heq : E.S = 5 * E.nGroups + 1 + 1 + 1 + 1 + 1 := by unfold EnvSchedule.S; omega
-  rw [heq]
-  simp only [History5.encodePrefix, History5.packAfter]
-  have d1 : History5.packDue (5 * E.nGroups + 1) = false := by simp [History5.packDue, Nat.add_mod]
-  have d2 : History5.packDue (5 * E.nGroups + 1 + 1) = false := by simp [History5.packDue, Nat.add_mod]
-  have d3 : History5.packDue (5 * E.nGroups + 1 + 1 + 1) = false := by simp [History5.packDue, Nat.add_mod]
-  have d4 : History5.packDue (5 * E.nGroups + 1 + 1 + 1 + 1) = false := by simp [History5.packDue, Nat.add_mod]
-  simp only [d1, d2, d3, d4, Bool.false_eq_true, if_false, List.append_nil]
-  exact History5.encodePrefix_index w E.nGroups
+    History5.encodePrefix w E.S = History5.allEncode w E.lastGroup := by
+  have hse := E.S_eq_last
+  have hstep (r : Nat) (hr1 : 1 ≤ r) (hr5 : r ≤ 5) :
+      History5.encodePrefix w (5 * E.lastGroup + r) = History5.allEncode w E.lastGroup := by
+    induction r with
+    | zero => omega
+    | succ r ih =>
+      by_cases hr0 : r = 0
+      · subst hr0; exact History5.encodePrefix_index w E.lastGroup
+      · have hprev := ih (by omega) (by omega)
+        have hpd : History5.packDue (5 * E.lastGroup + r) = false := by
+          simp only [History5.packDue, Bool.and_eq_false_iff, decide_eq_false_iff_not]
+          intro ⟨_, h⟩; omega
+        rw [show 5 * E.lastGroup + (r + 1) = (5 * E.lastGroup + r) + 1 by omega]
+        simp only [History5.encodePrefix, History5.packAfter, hpd, Bool.false_eq_true, ↓reduceIte, List.append_nil, hprev]
+  rw [hse]
+  exact hstep E.lastSteps E.lastSteps_bounds.1 E.lastSteps_bounds.2
 
 private theorem envClear_rename (E : EnvSchedule) :
     ECDSAAdd.renameProgram (OB5.sig (E.S - 1)) (envClear E) = envClear E := by
@@ -8163,6 +8545,119 @@ private theorem envClear_nodup (E : EnvSchedule) : [base (E.S - 1), base E.S, ba
   have hS := E.S_bounds
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_eq_true, and_true, List.nodup_nil]
   exact ⟨⟨base_ne (E.S - 1) E.S (by omega), base_ne (E.S - 1) 770 (by omega)⟩, base_ne E.S 770 (by omega)⟩
+
+private theorem xRange_counts (a len : Nat) :
+    ECDSAAdd.toffoliCount ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k))) = 0 ∧
+    ECDSAAdd.measurementCount ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k))) = 0 := by
+  induction len generalizing a with
+  | zero => simp [List.range', ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount]
+  | succ len ih =>
+    have h := ih (a + 1)
+    simp only [List.range', List.map_cons, ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount] at h ⊢
+    exact ⟨by simpa [ECDSAAdd.toffoliCount] using h.1, by simpa [ECDSAAdd.measurementCount] using h.2⟩
+
+private theorem xRange_slots (a len : Nat) :
+    ECDSAAdd.Challenge.gateSlots ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k))) = len := by
+  induction len generalizing a with
+  | zero => simp [List.range', ECDSAAdd.Challenge.gateSlots]
+  | succ len ih =>
+    have h := ih (a + 1)
+    simp only [List.range', List.map_cons, ECDSAAdd.Challenge.gateSlots, List.sum_cons] at h ⊢
+    change 1 + _ = len + 1; omega
+
+private theorem xRange_wires (a len : Nat) (q : Wire)
+    (hq : q ∈ ECDSAAdd.wires ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k)))) :
+    ∃ k, q = base k ∧ a ≤ k ∧ k < a + len := by
+  induction len generalizing a with
+  | zero => simp [List.range', ECDSAAdd.wires] at hq
+  | succ len ih =>
+    simp only [List.range', List.map_cons, ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union,
+      Finset.mem_singleton] at hq
+    rcases hq with rfl | h
+    · exact ⟨a, rfl, le_refl a, by omega⟩
+    · obtain ⟨k, rfl, h1, h2⟩ := ih (a + 1) h
+      exact ⟨k, rfl, by omega, by omega⟩
+
+private theorem xRange_physical (a len : Nat) :
+    ECDSAAdd.Arithmetic.GatePhysical ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k))) := by
+  intro g hg
+  obtain ⟨k, _, rfl⟩ := List.mem_map.mp hg
+  simp [ECDSAAdd.RecordedQuantum.PhysicalInstr, ProperGate]
+
+private theorem xRange_spec (a len : Nat) (st : ECDSAAdd.State) (m : List Bool) :
+    let out := ECDSAAdd.run ((List.range' a len).map (fun k => ECDSAAdd.Instr.X (base k))) m st
+    out.phase = st.phase ∧
+    (∀ k, a ≤ k → k < a + len → out.basis (base k) = !(st.basis (base k))) ∧
+    (∀ q, (∀ k, a ≤ k → k < a + len → q ≠ base k) → out.basis q = st.basis q) := by
+  induction len generalizing a st with
+  | zero =>
+    dsimp only; simp only [List.range', List.map_nil, ECDSAAdd.run]
+    exact ⟨trivial, fun k h1 h2 => by omega, fun _ _ => trivial⟩
+  | succ len ih =>
+    dsimp only
+    rw [List.range', List.map_cons, ECDSAAdd.run]
+    have h := ih (a + 1) ⟨st.phase, ECDSAAdd.writeBit st.basis (base a) (!(st.basis (base a)))⟩
+    refine ⟨h.1, fun k h1 h2 => ?_, fun q hq => ?_⟩
+    · by_cases hka : k = a
+      · subst hka
+        rw [h.2.2 (base k) (fun j hj1 _ => base_ne k j (by omega))]
+        simp [ECDSAAdd.writeBit]
+      · rw [h.2.1 k (by omega) (by omega)]
+        simp [ECDSAAdd.writeBit, base_ne k a hka]
+    · rw [h.2.2 q (fun j hj1 hj2 => hq j (by omega) (by omega))]
+      simp [ECDSAAdd.writeBit, hq a (le_refl a) (by omega)]
+
+private theorem envPadTail_counts (E : EnvSchedule) :
+    ECDSAAdd.toffoliCount (envPadTail E) = 0 ∧ ECDSAAdd.measurementCount (envPadTail E) = 0 :=
+  xRange_counts E.S (E.Spack - E.S)
+
+private theorem envPadTail_slots (E : EnvSchedule) :
+    ECDSAAdd.Challenge.gateSlots (envPadTail E) ≤ 4 := by
+  have hsp := E.Spack_bounds; have hs := E.lastSteps_bounds
+  rw [envPadTail, xRange_slots]; omega
+
+private theorem envPadTail_wires (E : EnvSchedule) (q : Wire) (hq : q ∈ ECDSAAdd.wires (envPadTail E)) :
+    ∃ k, q = base k ∧ E.S ≤ k ∧ k < E.Spack := by
+  have hsp := E.Spack_bounds
+  obtain ⟨k, rfl, h1, h2⟩ := xRange_wires E.S (E.Spack - E.S) q hq
+  exact ⟨k, rfl, h1, by omega⟩
+
+private theorem envPadTail_physical (E : EnvSchedule) :
+    ECDSAAdd.Arithmetic.GatePhysical (envPadTail E) :=
+  xRange_physical E.S (E.Spack - E.S)
+
+private theorem envPadTail_rename (E : EnvSchedule) :
+    ECDSAAdd.renameProgram (OB5.sig (E.S - 1)) (envPadTail E) = envPadTail E := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds
+  rw [envPadTail, ECDSAAdd.renameProgram, List.map_map]
+  apply List.map_congr_left
+  intro k hk
+  simp only [List.mem_range'_1] at hk
+  simp only [Function.comp_apply, ECDSAAdd.renameInstr]
+  rw [OB5.sig_base (E.S - 1) k (by omega)]
+  congr 2; split_ifs <;> omega
+
+private theorem envPadTail_spec (E : EnvSchedule) (st : ECDSAAdd.State) (m : List Bool) :
+    let out := ECDSAAdd.run (envPadTail E) m st
+    out.phase = st.phase ∧
+    (∀ k, E.S ≤ k → k < E.Spack → out.basis (base k) = !(st.basis (base k))) ∧
+    (∀ q, (∀ k, E.S ≤ k → k < E.Spack → q ≠ base k) → out.basis q = st.basis q) := by
+  have hsp := E.Spack_bounds
+  have h := xRange_spec E.S (E.Spack - E.S) st m
+  exact ⟨h.1, fun k h1 h2 => h.2.1 k h1 (by omega), fun q hq => h.2.2 q (fun k h1 h2 => hq k h1 (by omega))⟩
+
+private theorem envPadTail_twice (E : EnvSchedule) (st : ECDSAAdd.State) (m1 m2 : List Bool) :
+    ECDSAAdd.run (envPadTail E) m2 (ECDSAAdd.run (envPadTail E) m1 st) = st := by
+  have h1 := envPadTail_spec E st m1
+  have h2 := envPadTail_spec E (ECDSAAdd.run (envPadTail E) m1 st) m2
+  apply ECDSAAdd.State.extensionality
+  · exact h2.1.trans h1.1
+  · funext q
+    by_cases hq : ∃ k, E.S ≤ k ∧ k < E.Spack ∧ q = base k
+    · obtain ⟨k, hk1, hk2, rfl⟩ := hq
+      rw [h2.2.1 k hk1 hk2, h1.2.1 k hk1 hk2, Bool.not_not]
+    · push_neg at hq
+      rw [h2.2.2 q hq, h1.2.2 q hq]
 
 private theorem pull_step_range (t : ECDSAAdd.State) (a b : Nat) (hab : a ≤ b) (hb : b ≤ 511)
     (h1 : ∀ j, a < j → j ≤ b → t.basis (base (1028 + j)) = false)
@@ -8267,8 +8762,8 @@ theorem forward_payload_env (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y
     (trace : skywalkTapeControls origin (skywalkSharedTape base) =
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
     let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
-    Replay5.groupsPayload true origin 1 E.nGroups (Replay5.firstPayload true origin (Y, 0)) = (Z, Z) := by
-  have hS := E.S_bounds
+    Replay5.groupsPayload true origin 1 E.lastGroup (Replay5.firstPayload true origin (Y, 0)) = (Z, Z) := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds
   let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
   have hfull := Replay5.forward_payload origin x Y hx0 hx trace
   have h510 := (skywalk_tail_bit_gen (S := E.S) (k := 510) hx0 hx hgood.1 trace (by omega) (by decide)).1
@@ -8280,23 +8775,33 @@ theorem forward_payload_env (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y
     · change (Q.1 + if mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 then Q.2 else -Q.2) / 2 = _
       rw [hG510]; rfl
     · rfl
-  have htail_tf := skywalk_tail_controls_true_false_gen E hx0 hx hgood h24 trace
-  let tail := mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.S (510 - E.S))
+  have htail_tf_all := skywalk_tail_controls_true_false_gen E hx0 hx hgood h24 trace
+  have htail_tf : ∀ c ∈ mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.Spack (510 - E.Spack)), c = (true, false) := by
+    intro c hc
+    have hidx : MappedCompressed.indexedLetters E.S (510 - E.S) =
+        MappedCompressed.indexedLetters E.S (E.Spack - E.S) ++ MappedCompressed.indexedLetters E.Spack (510 - E.Spack) := by
+      have h1 := MappedCompressed.indexedLetters_append E.S (E.Spack - E.S) (510 - E.Spack)
+      rw [show E.S + (E.Spack - E.S) = E.Spack by omega, show (E.Spack - E.S) + (510 - E.Spack) = 510 - E.S by omega] at h1
+      exact h1
+    apply htail_tf_all c
+    rw [hidx, mixedTranscriptControls, List.map_append]
+    exact List.mem_append_right _ hc
+  let tail := mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.Spack (510 - E.Spack))
   have hsplit : Replay5.groupsPayload true origin 1 101 (Replay5.firstPayload true origin (Y, 0)) =
-      skywalkPayloadReplay tail (Replay5.groupsPayload true origin 1 E.nGroups (Replay5.firstPayload true origin (Y, 0))) := by
+      skywalkPayloadReplay tail (Replay5.groupsPayload true origin 1 E.lastGroup (Replay5.firstPayload true origin (Y, 0))) := by
     rw [Replay5.forward_groups_payload, Replay5.forward_groups_payload]
     have hidx : MappedCompressed.indexedLetters (5 * 1) (5 * 101) =
-        MappedCompressed.indexedLetters (5 * 1) (5 * E.nGroups) ++ MappedCompressed.indexedLetters E.S (510 - E.S) := by
-      have h1 := MappedCompressed.indexedLetters_append 5 (5 * E.nGroups) (510 - E.S)
-      rw [show 5 + 5 * E.nGroups = E.S by unfold EnvSchedule.S at *; omega,
-          show 5 * E.nGroups + (510 - E.S) = 5 * 101 by unfold EnvSchedule.S at *; omega] at h1
+        MappedCompressed.indexedLetters (5 * 1) (5 * E.lastGroup) ++ MappedCompressed.indexedLetters E.Spack (510 - E.Spack) := by
+      have h1 := MappedCompressed.indexedLetters_append 5 (5 * E.lastGroup) (510 - E.Spack)
+      rw [show 5 + 5 * E.lastGroup = E.Spack by unfold EnvSchedule.Spack; omega,
+          show 5 * E.lastGroup + (510 - E.Spack) = 5 * 101 by unfold EnvSchedule.Spack at *; omega] at h1
       exact h1
     rw [hidx, show ∀ a b, mixedTranscriptControls origin (base 2400) (a ++ b) =
       mixedTranscriptControls origin (base 2400) a ++ mixedTranscriptControls origin (base 2400) b from fun _ _ => List.map_append,
       replay_append]
   rw [hend_eq, hsplit] at hfull
   have hrep : skywalkPayloadReplay (tail ++ [(true, false)])
-      (Replay5.groupsPayload true origin 1 E.nGroups (Replay5.firstPayload true origin (Y, 0))) = (Z, Z) := by
+      (Replay5.groupsPayload true origin 1 E.lastGroup (Replay5.firstPayload true origin (Y, 0))) = (Z, Z) := by
     simpa only [replay_append, skywalkPayloadReplay] using hfull
   have hrepZ : skywalkPayloadReplay (tail ++ [(true, false)]) (Z, Z) = (Z, Z) :=
     payloadReplay_tf _ (fun c hc => by
@@ -8311,8 +8816,109 @@ theorem inverse_payload_env (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y
     (trace : skywalkTapeControls origin (skywalkSharedTape base) =
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
     let Z := if origin (base 2400) then Y * (x : ECDSAAdd.Fp) else Y
-    Replay5.firstPayload false origin (Replay5.groupsPayload false origin 1 E.nGroups (Y, Y)) = (Z, 0) := by
-  have hS := E.S_bounds
+    Replay5.firstPayload false origin (Replay5.groupsPayload false origin 1 E.lastGroup (Y, Y)) = (Z, 0) := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds
+  have hfull := Replay5.inverse_payload origin x Y hx0 hx trace
+  have h510 := (skywalk_tail_bit_gen (S := E.S) (k := 510) hx0 hx hgood.1 trace (by omega) (by decide)).1
+  have hG510 : mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 = true := by
+    simp only [mixedTranscriptBit, h24, ↓reduceIte, h510]
+  have hend_eq : Replay5.endPayload false origin (Y, Y) = (Y, Y) := by
+    have h1 : Replay5.endPayload false origin (Y, Y) = skywalkPayloadUncell true false (Y, Y) := by
+      simp only [Replay5.endPayload, Bool.false_eq_true, ↓reduceIte, skywalkPayloadUncell]
+      apply Prod.ext
+      · change 2 * Y + (if mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 then -Y else Y) = _
+        rw [hG510]; rfl
+      · rfl
+    exact h1.trans (payloadUncell_tf Y)
+  have htail_tf_all := skywalk_tail_controls_true_false_gen E hx0 hx hgood h24 trace
+  have htail_tf : ∀ c ∈ mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.Spack (510 - E.Spack)), c = (true, false) := by
+    intro c hc
+    have hidx : MappedCompressed.indexedLetters E.S (510 - E.S) =
+        MappedCompressed.indexedLetters E.S (E.Spack - E.S) ++ MappedCompressed.indexedLetters E.Spack (510 - E.Spack) := by
+      have h1 := MappedCompressed.indexedLetters_append E.S (E.Spack - E.S) (510 - E.Spack)
+      rw [show E.S + (E.Spack - E.S) = E.Spack by omega, show (E.Spack - E.S) + (510 - E.Spack) = 510 - E.S by omega] at h1
+      exact h1
+    apply htail_tf_all c
+    rw [hidx, mixedTranscriptControls, List.map_append]
+    exact List.mem_append_right _ hc
+  let tail := mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.Spack (510 - E.Spack))
+  have hsplit : Replay5.groupsPayload false origin 1 101 (Y, Y) =
+      Replay5.groupsPayload false origin 1 E.lastGroup (Y, Y) := by
+    rw [Replay5.inverse_groups_payload, Replay5.inverse_groups_payload]
+    have hidx : MappedCompressed.indexedLetters (5 * 1) (5 * 101) =
+        MappedCompressed.indexedLetters (5 * 1) (5 * E.lastGroup) ++ MappedCompressed.indexedLetters E.Spack (510 - E.Spack) := by
+      have h1 := MappedCompressed.indexedLetters_append 5 (5 * E.lastGroup) (510 - E.Spack)
+      rw [show 5 + 5 * E.lastGroup = E.Spack by unfold EnvSchedule.Spack; omega,
+          show 5 * E.lastGroup + (510 - E.Spack) = 5 * 101 by unfold EnvSchedule.Spack at *; omega] at h1
+      exact h1
+    rw [hidx, show ∀ a b, mixedTranscriptControls origin (base 2400) (a ++ b) =
+      mixedTranscriptControls origin (base 2400) a ++ mixedTranscriptControls origin (base 2400) b from fun _ _ => List.map_append,
+      replayInverse_append]
+    exact congrArg _ (payloadReplayInverse_tf tail htail_tf Y)
+  rw [hend_eq, hsplit] at hfull
+  exact hfull
+
+theorem forward_payload_env_partial (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y : ECDSAAdd.Fp)
+    (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack E x) (h24 : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
+    let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
+    skywalkPayloadReplay
+      (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps)))
+      (Replay5.firstPayload true origin (Y, 0)) = (Z, Z) := by
+  have hS := E.S_bounds; have hse := E.S_eq_last; have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
+  have hfull := Replay5.forward_payload origin x Y hx0 hx trace
+  have h510 := (skywalk_tail_bit_gen (S := E.S) (k := 510) hx0 hx hgood.1 trace (by omega) (by decide)).1
+  have hG510 : mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 = true := by
+    simp only [mixedTranscriptBit, h24, ↓reduceIte, h510]
+  have hend_eq : ∀ Q, Replay5.endPayload true origin Q = skywalkPayloadCell true false Q := fun Q => by
+    simp only [Replay5.endPayload, ↓reduceIte, skywalkPayloadCell, Bool.false_eq_true]
+    apply Prod.ext
+    · change (Q.1 + if mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 then Q.2 else -Q.2) / 2 = _
+      rw [hG510]; rfl
+    · rfl
+  have htail_tf := skywalk_tail_controls_true_false_gen E hx0 hx hgood h24 trace
+  let tail := mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.S (510 - E.S))
+  have hsplit : Replay5.groupsPayload true origin 1 101 (Replay5.firstPayload true origin (Y, 0)) =
+      skywalkPayloadReplay tail
+        (skywalkPayloadReplay
+          (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps)))
+          (Replay5.firstPayload true origin (Y, 0))) := by
+    rw [Replay5.forward_groups_payload]
+    have hidx : MappedCompressed.indexedLetters (5 * 1) (5 * 101) =
+        MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps) ++ MappedCompressed.indexedLetters E.S (510 - E.S) := by
+      have h1 := MappedCompressed.indexedLetters_append 5 (5 * (E.lastGroup - 1) + E.lastSteps) (510 - E.S)
+      rw [show 5 + (5 * (E.lastGroup - 1) + E.lastSteps) = E.S by omega,
+          show 5 * (E.lastGroup - 1) + E.lastSteps + (510 - E.S) = 5 * 101 by omega] at h1
+      exact h1
+    rw [hidx, show ∀ a b, mixedTranscriptControls origin (base 2400) (a ++ b) =
+      mixedTranscriptControls origin (base 2400) a ++ mixedTranscriptControls origin (base 2400) b from fun _ _ => List.map_append,
+      replay_append]
+  rw [hend_eq, hsplit] at hfull
+  have hrep : skywalkPayloadReplay (tail ++ [(true, false)])
+      (skywalkPayloadReplay
+        (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps)))
+        (Replay5.firstPayload true origin (Y, 0))) = (Z, Z) := by
+    simpa only [replay_append, skywalkPayloadReplay] using hfull
+  have hrepZ : skywalkPayloadReplay (tail ++ [(true, false)]) (Z, Z) = (Z, Z) :=
+    payloadReplay_tf _ (fun c hc => by
+      rcases List.mem_append.mp hc with h | h
+      · exact htail_tf c h
+      · exact List.mem_singleton.mp h) Z
+  have hinv := congrArg (skywalkPayloadReplayInverse (tail ++ [(true, false)])) (hrep.trans hrepZ.symm)
+  rwa [skywalkPayloadReplayInverse_replay, skywalkPayloadReplayInverse_replay] at hinv
+
+theorem inverse_payload_env_partial (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y : ECDSAAdd.Fp)
+    (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack E x) (h24 : origin (base 2400) = true)
+    (trace : skywalkTapeControls origin (skywalkSharedTape base) =
+      SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
+    let Z := if origin (base 2400) then Y * (x : ECDSAAdd.Fp) else Y
+    Replay5.firstPayload false origin
+      (skywalkPayloadReplayInverse
+        (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps)))
+        (Y, Y)) = (Z, 0) := by
+  have hS := E.S_bounds; have hse := E.S_eq_last; have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
   have hfull := Replay5.inverse_payload origin x Y hx0 hx trace
   have h510 := (skywalk_tail_bit_gen (S := E.S) (k := 510) hx0 hx hgood.1 trace (by omega) (by decide)).1
   have hG510 : mixedTranscriptBit origin (base 2400) (base 510) (mixedTranscriptUnitTrace.getD 510 (false, false)).1 = true := by
@@ -8328,13 +8934,15 @@ theorem inverse_payload_env (E : EnvSchedule) (origin : BasisState) (x : Nat) (Y
   have htail_tf := skywalk_tail_controls_true_false_gen E hx0 hx hgood h24 trace
   let tail := mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters E.S (510 - E.S))
   have hsplit : Replay5.groupsPayload false origin 1 101 (Y, Y) =
-      Replay5.groupsPayload false origin 1 E.nGroups (Y, Y) := by
-    rw [Replay5.inverse_groups_payload, Replay5.inverse_groups_payload]
+      skywalkPayloadReplayInverse
+        (mixedTranscriptControls origin (base 2400) (MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps)))
+        (Y, Y) := by
+    rw [Replay5.inverse_groups_payload]
     have hidx : MappedCompressed.indexedLetters (5 * 1) (5 * 101) =
-        MappedCompressed.indexedLetters (5 * 1) (5 * E.nGroups) ++ MappedCompressed.indexedLetters E.S (510 - E.S) := by
-      have h1 := MappedCompressed.indexedLetters_append 5 (5 * E.nGroups) (510 - E.S)
-      rw [show 5 + 5 * E.nGroups = E.S by unfold EnvSchedule.S at *; omega,
-          show 5 * E.nGroups + (510 - E.S) = 5 * 101 by unfold EnvSchedule.S at *; omega] at h1
+        MappedCompressed.indexedLetters 5 (5 * (E.lastGroup - 1) + E.lastSteps) ++ MappedCompressed.indexedLetters E.S (510 - E.S) := by
+      have h1 := MappedCompressed.indexedLetters_append 5 (5 * (E.lastGroup - 1) + E.lastSteps) (510 - E.S)
+      rw [show 5 + (5 * (E.lastGroup - 1) + E.lastSteps) = E.S by omega,
+          show 5 * (E.lastGroup - 1) + E.lastSteps + (510 - E.S) = 5 * 101 by omega] at h1
       exact h1
     rw [hidx, show ∀ a b, mixedTranscriptControls origin (base 2400) (a ++ b) =
       mixedTranscriptControls origin (base 2400) a ++ mixedTranscriptControls origin (base 2400) b from fun _ _ => List.map_append,
@@ -8358,7 +8966,7 @@ def segHOB5Env (nGroups : Nat) (divide : Bool) : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram HostOB5.hostSwap (segmentOB5Trunc nGroups divide)
 
 def kernelOB5Env (E : EnvSchedule) (divide : Bool) : ECDSAAdd.Program :=
-  (kernelPreEnv E ++ segHOB5Env E.nGroups divide) ++ kernelSufEnv E
+  (kernelPreEnv E ++ segHOB5Env E.lastGroup divide) ++ kernelSufEnv E
 
 def logicalReplaySTrunc (nGroups : Nat) (divide : Bool) : ECDSAAdd.Program :=
   if divide then SW.firstPacketS true ++ SW.groupsS true 1 nGroups
@@ -8375,7 +8983,7 @@ def segHSEnv (nGroups : Nat) (divide : Bool) : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram HostOB5.hostSwap (segmentSTrunc nGroups divide)
 
 def kernelSEnv (E : EnvSchedule) (divide : Bool) : ECDSAAdd.Program :=
-  (kernelPreEnv E ++ segHSEnv E.nGroups divide) ++ kernelSufEnv E
+  (kernelPreEnv E ++ segHSEnv E.lastGroup divide) ++ kernelSufEnv E
 
 def arithSEnv (E : EnvSchedule) (L : ControlledPointLayout) (multiply : Bool) : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram (wireFn2 L) (kernelSEnv E (!multiply))
@@ -8383,7 +8991,7 @@ def arithSEnv (E : EnvSchedule) (L : ControlledPointLayout) (multiply : Bool) : 
 attribute [local irreducible] logicalReplayOB5Trunc replayOB5Trunc segmentOB5Trunc
   segHOB5Env kernelOB5Env logicalReplaySTrunc replaySTrunc segmentSTrunc
   segHSEnv kernelSEnv arithSEnv kernelPreEnv kernelSufEnv envForwardOB5 envReverseOB5
-  envForwardLogical envClear envPackLast envDecodeLast
+  envForwardLogical envClear envPadTail envPackLast envDecodeLast
   History5.allEncode History5.encodePrefix
 
 private theorem groups_wires_sub (divide : Bool) (j n m : Nat) (hnm : n ≤ m) :
@@ -8489,31 +9097,35 @@ private theorem envStack_wires_pool (E : EnvSchedule) :
     (∀ q ∈ ECDSAAdd.wires (envForwardOB5 E.toWidths 1 (E.S - 1)), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) ∧
     (∀ q ∈ ECDSAAdd.wires (envReverseOB5 E.toWidths 1 (E.S - 1)), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) ∧
     (∀ q ∈ ECDSAAdd.wires (envClear E), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) ∧
+    (∀ q ∈ ECDSAAdd.wires (envPadTail E), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) ∧
     (∀ q ∈ ECDSAAdd.wires (envPackLast E), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) ∧
     (∀ q ∈ ECDSAAdd.wires (envDecodeLast E), ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) := by
-  have hS := E.S_bounds
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hlg := E.lastGroup_bounds
   have hfr := envForwardReverse_wires_pool E.toWidths
   have hsig_pres (m l : Nat) (hm : m ≤ 511) (hl : l < 515 ∨ (770 ≤ l ∧ l ≤ 1028 + m) ∨ (1540 ≤ l ∧ l + m < 2053 ∧ l < 1798)) :
       ∃ k, OB5.sig m (base l) = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798)) := by
     rw [OB5.sig_base m l hm]; refine ⟨_, rfl, ?_⟩; split_ifs <;> omega
-  have hhist_idx (start m : Nat) (hs : start + 5 ≤ m + 1) (hm : m < E.S) (P : ECDSAAdd.Program)
+  have hhist_idx (start m : Nat) (hs : start + 5 ≤ m + 1) (hm : m < 511) (P : ECDSAAdd.Program)
       (hP : P = History5.encode base start ∨ P = History5.decode base start) (q : Wire) (hq : q ∈ ECDSAAdd.wires P) :
       ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k ≤ 1028 + m) ∨ (1540 ≤ k ∧ k + m < 2053 ∧ k < 1798)) := by
     obtain ⟨r, rfl⟩ := History5.history_gate_mem base start P hP q hq
     refine ⟨History5.historyId start r, rfl, ?_⟩
     have hr := r.isLt; unfold History5.historyId; split_ifs <;> omega
-  refine ⟨hfr.1, hfr.2, ?_, ?_, ?_⟩
+  refine ⟨hfr.1, hfr.2, ?_, ?_, ?_, ?_⟩
   · intro q hq; rw [envClear, skywalkTerminalClear_wires] at hq
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl <;> exact ⟨_, rfl, by omega⟩
+  · intro q hq
+    obtain ⟨k, rfl, _, hk2⟩ := envPadTail_wires E q hq
+    exact ⟨k, rfl, Or.inl (by omega)⟩
   · intro q hq; rw [envPackLast, ECDSAAdd.renameProgram_support] at hq
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.nGroups) (E.S - 1) (by unfold EnvSchedule.S at *; omega) (by omega) _ (Or.inl rfl) u hu
-    exact hsig_pres (E.S - 1) l (by omega) hl
+    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.lastGroup) (E.Spack - 1) (by unfold EnvSchedule.Spack; omega) (by omega) _ (Or.inl rfl) u hu
+    exact hsig_pres (E.Spack - 1) l (by omega) hl
   · intro q hq; rw [envDecodeLast, ECDSAAdd.renameProgram_support] at hq
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.nGroups) (E.S - 1) (by unfold EnvSchedule.S at *; omega) (by omega) _ (Or.inr rfl) u hu
-    exact hsig_pres (E.S - 1) l (by omega) hl
+    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.lastGroup) (E.Spack - 1) (by unfold EnvSchedule.Spack; omega) (by omega) _ (Or.inr rfl) u hu
+    exact hsig_pres (E.Spack - 1) l (by omega) hl
 
 theorem kernelPreSufEnv_sites (E : EnvSchedule) :
     ECDSAAdd.wires (kernelPreEnv E) ⊆ OB5Support.logicalSites ∧
@@ -8525,17 +9137,19 @@ theorem kernelPreSufEnv_sites (E : EnvSchedule) :
     apply List.mem_toFinset.mpr; apply List.mem_map.mpr; refine ⟨k, ?_, rfl⟩
     simp only [OB5Support.logicalIndices, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]; omega
   constructor
-  · intro q hq; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
+  · intro q hq; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
     simp only [Finset.mem_union] at hq
-    rcases hq with ((h | h) | h) | h
+    rcases hq with (((h | h) | h) | h) | h
     · exact OB5Support.prefixSites_sub_logical ((NativeFirstDirect.prefix_support base).1 h)
     · exact htoLog q (hst.1 q h)
     · exact htoLog q (hst.2.2.1 q h)
     · exact htoLog q (hst.2.2.2.1 q h)
-  · intro q hq; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
+    · exact htoLog q (hst.2.2.2.2.1 q h)
+  · intro q hq; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
     simp only [Finset.mem_union] at hq
-    rcases hq with ((h | h) | h) | h
-    · exact htoLog q (hst.2.2.2.2 q h)
+    rcases hq with (((h | h) | h) | h) | h
+    · exact htoLog q (hst.2.2.2.2.2 q h)
+    · exact htoLog q (hst.2.2.2.1 q h)
     · exact htoLog q (hst.2.2.1 q h)
     · exact htoLog q (hst.2.1 q h)
     · exact OB5Support.prefixSites_sub_logical (NativeFirstKnown.inverse_support base h)
@@ -8556,28 +9170,33 @@ theorem kernelPreSufEnv_avoid (E : EnvSchedule) (i : Nat) (hi : i = 717 ∨ i = 
     · have := MappedCompressed.base_injective he; omega
     · have := MappedCompressed.base_injective he; omega
   constructor
-  · intro hm; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
+  · intro hm; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
     simp only [Finset.mem_union] at hm
-    rcases hm with ((h | h) | h) | h
+    rcases hm with (((h | h) | h) | h) | h
     · exact hno_pref ((NativeFirstDirect.prefix_support base).1 h)
     · exact hno_st (hst.1 _ h)
     · exact hno_st (hst.2.2.1 _ h)
     · exact hno_st (hst.2.2.2.1 _ h)
-  · intro hm; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
+    · exact hno_st (hst.2.2.2.2.1 _ h)
+  · intro hm; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
     simp only [Finset.mem_union] at hm
-    rcases hm with ((h | h) | h) | h
-    · exact hno_st (hst.2.2.2.2 _ h)
+    rcases hm with (((h | h) | h) | h) | h
+    · exact hno_st (hst.2.2.2.2.2 _ h)
+    · exact hno_st (hst.2.2.2.1 _ h)
     · exact hno_st (hst.2.2.1 _ h)
     · exact hno_st (hst.2.1 _ h)
     · exact hno_pref (NativeFirstKnown.inverse_support base h)
 
-private theorem envStack_wires_no510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) :
+private theorem envStack_wires_no510 (E : EnvSchedule) (hE : E.lastGroup ≤ 100) :
     (∀ q ∈ ECDSAAdd.wires (envForwardOB5 E.toWidths 1 (E.S - 1)), q ≠ base 510) ∧
     (∀ q ∈ ECDSAAdd.wires (envReverseOB5 E.toWidths 1 (E.S - 1)), q ≠ base 510) ∧
     (∀ q ∈ ECDSAAdd.wires (envClear E), q ≠ base 510) ∧
+    (∀ q ∈ ECDSAAdd.wires (envPadTail E), q ≠ base 510) ∧
     (∀ q ∈ ECDSAAdd.wires (envPackLast E), q ≠ base 510) ∧
     (∀ q ∈ ECDSAAdd.wires (envDecodeLast E), q ≠ base 510) := by
-  have hS : E.S ≤ 505 := by unfold EnvSchedule.S; omega
+  have hsp := E.Spack_bounds
+  have hSpack_le : E.Spack ≤ 505 := by unfold EnvSchedule.Spack; omega
+  have hS : E.S ≤ 505 := by omega
   have hSlo := E.S_bounds.1
   have htoS : E.toWidths.S = E.S := rfl
   have hsig_ne (m l : Nat) (hm : m ≤ 511)
@@ -8592,7 +9211,7 @@ private theorem envStack_wires_no510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) 
     have hp : skywalkPoolPreviousId i = i - 1 := by simp [skywalkPoolPreviousId, show i ≠ 0 by omega]
     rw [hp] at hk; have hb := E.toWidths.width_bounds i hi
     exact ⟨k, rfl, by omega⟩
-  have hhist_idx (start m : Nat) (hs : start + 5 ≤ m + 1) (hm : m < E.S) (P : ECDSAAdd.Program)
+  have hhist_idx (start m : Nat) (hs : start + 5 ≤ m + 1) (hm : m < 505) (P : ECDSAAdd.Program)
       (hP : P = History5.encode base start ∨ P = History5.decode base start) (q : Wire) (hq : q ∈ ECDSAAdd.wires P) :
       ∃ l, q = base l ∧ (l ≤ 507 ∨ (770 ≤ l ∧ l ≤ 1028 + m) ∨ (1540 ≤ l ∧ l < 1798)) := by
     obtain ⟨r, rfl⟩ := History5.history_gate_mem base start P hP q hq
@@ -8640,20 +9259,23 @@ private theorem envStack_wires_no510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) 
         · obtain ⟨l, rfl, hl⟩ := htick_idx i h1 (by omega) u
             (List.mem_toFinset.mp ((envTick_support E.toWidths base i (by omega) MappedCompressed.base_pool_nodup).2 hu))
           exact hsig_ne i l (by omega) hl
-  refine ⟨hfwd (E.S - 1) 1 (le_refl 1) (by omega), hrev (E.S - 1) 1 (le_refl 1) (by omega), ?_, ?_, ?_⟩
+  refine ⟨hfwd (E.S - 1) 1 (le_refl 1) (by omega), hrev (E.S - 1) 1 (le_refl 1) (by omega), ?_, ?_, ?_, ?_⟩
   · intro q hq; rw [envClear, skywalkTerminalClear_wires] at hq
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl <;> exact base_ne _ 510 (by omega)
+  · intro q hq
+    obtain ⟨k, rfl, _, hk2⟩ := envPadTail_wires E q hq
+    exact base_ne k 510 (by omega)
   · intro q hq; rw [envPackLast, ECDSAAdd.renameProgram_support] at hq
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.nGroups) (E.S - 1) (by unfold EnvSchedule.S at *; omega) (by omega) _ (Or.inl rfl) u hu
-    exact hsig_ne (E.S - 1) l (by omega) hl
+    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.lastGroup) (E.Spack - 1) (by unfold EnvSchedule.Spack; omega) (by omega) _ (Or.inl rfl) u hu
+    exact hsig_ne (E.Spack - 1) l (by omega) hl
   · intro q hq; rw [envDecodeLast, ECDSAAdd.renameProgram_support] at hq
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.nGroups) (E.S - 1) (by unfold EnvSchedule.S at *; omega) (by omega) _ (Or.inr rfl) u hu
-    exact hsig_ne (E.S - 1) l (by omega) hl
+    obtain ⟨l, rfl, hl⟩ := hhist_idx (5 * E.lastGroup) (E.Spack - 1) (by unfold EnvSchedule.Spack; omega) (by omega) _ (Or.inr rfl) u hu
+    exact hsig_ne (E.Spack - 1) l (by omega) hl
 
-theorem kernelPreSufEnv_avoid_510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) :
+theorem kernelPreSufEnv_avoid_510 (E : EnvSchedule) (hE : E.lastGroup ≤ 100) :
     base 510 ∉ ECDSAAdd.wires (kernelPreEnv E) ∧ base 510 ∉ ECDSAAdd.wires (kernelSufEnv E) := by
   have hst := envStack_wires_no510 E hE
   have hno_pref : base 510 ∉ (NativeFirstDirect.prefixSites base).toFinset := by
@@ -8663,17 +9285,19 @@ theorem kernelPreSufEnv_avoid_510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) :
     rcases hm with ((⟨k, hk, he⟩ | ⟨k, hk, he⟩) | ⟨k, hk, he⟩) | he | he <;>
       (have := MappedCompressed.base_injective he; omega)
   constructor
-  · intro hm; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
+  · intro hm; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
     simp only [Finset.mem_union] at hm
-    rcases hm with ((h | h) | h) | h
+    rcases hm with (((h | h) | h) | h) | h
     · exact hno_pref ((NativeFirstDirect.prefix_support base).1 h)
     · exact hst.1 _ h rfl
     · exact hst.2.2.1 _ h rfl
     · exact hst.2.2.2.1 _ h rfl
-  · intro hm; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
+    · exact hst.2.2.2.2.1 _ h rfl
+  · intro hm; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hm
     simp only [Finset.mem_union] at hm
-    rcases hm with ((h | h) | h) | h
-    · exact hst.2.2.2.2 _ h rfl
+    rcases hm with (((h | h) | h) | h) | h
+    · exact hst.2.2.2.2.2 _ h rfl
+    · exact hst.2.2.2.1 _ h rfl
     · exact hst.2.2.1 _ h rfl
     · exact hst.2.1 _ h rfl
     · exact hno_pref (NativeFirstKnown.inverse_support base h)
@@ -8713,43 +9337,44 @@ private theorem envForwardReverse_physical (E : EnvWidths) :
 theorem kernelPreSufEnv_physical (E : EnvSchedule) :
     ECDSAAdd.Arithmetic.GatePhysical (kernelPreEnv E) ∧
     ECDSAAdd.Arithmetic.GatePhysical (kernelSufEnv E) := by
-  have hS := E.S_bounds
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hlg := E.lastGroup_bounds
   have hfr := envForwardReverse_physical E.toWidths
   have hcl_ph : ECDSAAdd.Arithmetic.GatePhysical (envClear E) := by
     have hnd := envClear_nodup E
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at hnd
     simp [envClear, skywalkTerminalClear, ECDSAAdd.Arithmetic.GatePhysical, ECDSAAdd.RecordedQuantum.PhysicalInstr, ProperGate,
       hnd.1.1, hnd.1.2, hnd.2.1]
+  have hpad_ph := envPadTail_physical E
   have hpack_ph : ECDSAAdd.Arithmetic.GatePhysical (envPackLast E) := by
     rw [envPackLast]
-    exact gatePhysical_rename (OB5.sig (E.S - 1)) (OB5.sig_injective (E.S - 1) (by omega)) _
-      (History5.encode_physical base MappedCompressed.base_pool_nodup (5 * E.nGroups) (by unfold EnvSchedule.S at *; omega))
+    exact gatePhysical_rename (OB5.sig (E.Spack - 1)) (OB5.sig_injective (E.Spack - 1) (by omega)) _
+      (History5.encode_physical base MappedCompressed.base_pool_nodup (5 * E.lastGroup) (by omega))
   have hdec_ph : ECDSAAdd.Arithmetic.GatePhysical (envDecodeLast E) := by
     rw [envDecodeLast]
-    exact gatePhysical_rename (OB5.sig (E.S - 1)) (OB5.sig_injective (E.S - 1) (by omega)) _
-      (History5.decode_physical base MappedCompressed.base_pool_nodup (5 * E.nGroups) (by unfold EnvSchedule.S at *; omega))
+    exact gatePhysical_rename (OB5.sig (E.Spack - 1)) (OB5.sig_injective (E.Spack - 1) (by omega)) _
+      (History5.decode_physical base MappedCompressed.base_pool_nodup (5 * E.lastGroup) (by omega))
   rw [kernelPreEnv, kernelSufEnv]
   simp only [gatePhysical_append]
-  exact ⟨⟨⟨⟨(NativeFirstDirect.programs_physical base MappedCompressed.base_pool_nodup).1, hfr.1⟩, hcl_ph⟩, hpack_ph⟩,
-    ⟨⟨⟨hdec_ph, hcl_ph⟩, hfr.2⟩, NativeFirstKnown.inverse_physical base MappedCompressed.base_pool_nodup⟩⟩
+  exact ⟨⟨⟨⟨⟨(NativeFirstDirect.programs_physical base MappedCompressed.base_pool_nodup).1, hfr.1⟩, hcl_ph⟩, hpad_ph⟩, hpack_ph⟩,
+    ⟨⟨⟨⟨hdec_ph, hpad_ph⟩, hcl_ph⟩, hfr.2⟩, NativeFirstKnown.inverse_physical base MappedCompressed.base_pool_nodup⟩⟩
 
--- `Sel` lifts (`9 + 10 * E.nGroups`)
+-- `Sel` lifts (`9 + 10 * E.lastGroup`)
 theorem selLogicalEnv_sel (E : EnvSchedule) (divide : Bool) :
-    SW.Sel (base 2400) (9 + 10 * E.nGroups) (logicalReplaySTrunc E.nGroups divide) (logicalReplayOB5Trunc E.nGroups divide) := by
-  have hle := E.hGroups_le
-  have g := SW.selGroups_sel divide 1 E.nGroups (by omega)
+    SW.Sel (base 2400) (9 + 10 * E.lastGroup) (logicalReplaySTrunc E.lastGroup divide) (logicalReplayOB5Trunc E.lastGroup divide) := by
+  have hle := E.lastGroup_bounds.2
+  have g := SW.selGroups_sel divide 1 E.lastGroup (by omega)
   have f := SW.selFirstPacket_sel divide
   cases divide
   · exact (g.append f).cast (by omega) (by rw [logicalReplaySTrunc]; rfl) (by rw [logicalReplayOB5Trunc]; rfl)
   · exact (f.append g).cast (by omega) (by rw [logicalReplaySTrunc]; rfl) (by rw [logicalReplayOB5Trunc]; rfl)
 
 theorem selReplayEnv_sel (E : EnvSchedule) (divide : Bool) :
-    SW.Sel (base 2400) (9 + 10 * E.nGroups) (replaySTrunc E.nGroups divide) (replayOB5Trunc E.nGroups divide) := by
+    SW.Sel (base 2400) (9 + 10 * E.lastGroup) (replaySTrunc E.lastGroup divide) (replayOB5Trunc E.lastGroup divide) := by
   rw [replaySTrunc, replayOB5Trunc]
   exact ((selLogicalEnv_sel E divide).rename_inj (OB5.sig 511) (OB5.sig_injective 511 (by decide))).castb SW.selSig_2400
 
 theorem selSegmentEnv_sel (E : EnvSchedule) (divide : Bool) :
-    SW.Sel (base 2400) (9 + 10 * E.nGroups) (segmentSTrunc E.nGroups divide) (segmentOB5Trunc E.nGroups divide) := by
+    SW.Sel (base 2400) (9 + 10 * E.lastGroup) (segmentSTrunc E.lastGroup divide) (segmentOB5Trunc E.lastGroup divide) := by
   have old := SW.selCenter_away
   have fix : OwnPlusEndpoint.swap (base 2400) = base 2400 := by decide +kernel
   have previous := And.intro (OwnPlusHost.rename_avoid _ _ _ fix old.1)
@@ -8772,12 +9397,12 @@ theorem selSegmentEnv_sel (E : EnvSchedule) (divide : Bool) :
       (by rw [segmentOB5Trunc, OwnQ4Endpoint.centerT, OwnQ4Endpoint.canonT]; rfl)
 
 theorem selSegHEnv_sel (E : EnvSchedule) (divide : Bool) :
-    SW.Sel (base 2400) (9 + 10 * E.nGroups) (segHSEnv E.nGroups divide) (segHOB5Env E.nGroups divide) := by
+    SW.Sel (base 2400) (9 + 10 * E.lastGroup) (segHSEnv E.lastGroup divide) (segHOB5Env E.lastGroup divide) := by
   rw [segHSEnv, segHOB5Env]
   exact ((selSegmentEnv_sel E divide).rename_inj HostOB5.hostSwap HostOB5.hostSwap_injective).castb SW.selHost_fix
 
 theorem selKernelEnv_sel (E : EnvSchedule) (divide : Bool) :
-    SW.Sel (base 2400) (9 + 10 * E.nGroups) (kernelSEnv E divide) (kernelOB5Env E divide) := by
+    SW.Sel (base 2400) (9 + 10 * E.lastGroup) (kernelSEnv E divide) (kernelOB5Env E divide) := by
   have hav := kernelPreSufEnv_avoid E 2400 (Or.inr (Or.inr (Or.inl rfl)))
   exact (((SW.Sel.refl _ _ hav.1).append (selSegHEnv_sel E divide)).append (SW.Sel.refl _ _ hav.2)).cast
     (by omega) (by rw [kernelSEnv]) (by rw [kernelOB5Env])
@@ -8785,10 +9410,10 @@ theorem selKernelEnv_sel (E : EnvSchedule) (divide : Bool) :
 theorem arithSEnv_sites (E : EnvSchedule) (multiply : Bool) :
     ECDSAAdd.wires (kernelSEnv E (!multiply)) ⊆ OB5Support.logicalSites := by
   have hps := kernelPreSufEnv_sites E
-  have hseg : ECDSAAdd.wires (segHOB5Env E.nGroups (!multiply)) ⊆ OB5Support.logicalSites := by
-    have hs1 : ECDSAAdd.wires (segHOB5Env E.nGroups (!multiply)) ⊆ ECDSAAdd.wires (KernelOB5.segH (!multiply)) := by
+  have hseg : ECDSAAdd.wires (segHOB5Env E.lastGroup (!multiply)) ⊆ OB5Support.logicalSites := by
+    have hs1 : ECDSAAdd.wires (segHOB5Env E.lastGroup (!multiply)) ⊆ ECDSAAdd.wires (KernelOB5.segH (!multiply)) := by
       simp only [segHOB5Env, KernelOB5.segH, ECDSAAdd.wires_append, ECDSAAdd.renameProgram_support]
-      exact (Finset.image_subset_image (segmentOB5Trunc_wires_sub E.nGroups (by have := E.hGroups_le; omega) (!multiply))).trans
+      exact (Finset.image_subset_image (segmentOB5Trunc_wires_sub E.lastGroup E.lastGroup_bounds.2 (!multiply))).trans
         (Finset.subset_union_left.trans Finset.subset_union_right)
     exact hs1.trans (KernelOB5.segH_support (!multiply))
   have hk : ECDSAAdd.wires (kernelOB5Env E (!multiply)) ⊆ OB5Support.logicalSites := by
@@ -8796,16 +9421,15 @@ theorem arithSEnv_sites (E : EnvSchedule) (multiply : Bool) :
     exact Finset.union_subset (Finset.union_subset hps.1 hseg) hps.2
   exact (selKernelEnv_sel E (!multiply)).sub.wires_sub.trans hk
 
--- Disjointness of `envDiffWires E.S` from `segmentOB5Trunc`, `segmentSTrunc`, and `compiledSegmentSEnv`!
+-- Disjointness of `envDiffWires E.Spack` from `segmentOB5Trunc`, `segmentSTrunc`, and `compiledSegmentSEnv`!
 private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) :
-    ∀ w ∈ envDiffWires E.S, w ∉ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide) := by
-  have hS := E.S_bounds
-  have hle := E.hGroups_le
+    ∀ w ∈ envDiffWires E.Spack, w ∉ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide) := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hle := E.lastGroup_bounds.2
   intro w hw
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hw
-  have hnz := envDiffIds_not_zeroRegion E.S l (by omega) hS.2 hl
-  rw [mem_envDiffIds_iff E.S l (by omega)] at hl
-  have hsig_val : ∃ k, OB5.sig 511 (base l) = base k ∧ ((E.S ≤ k ∧ k < 512) ∨ (1544 ≤ k ∧ k ≤ 2053 - E.S)) := by
+  have hnz := envDiffIds_not_zeroRegion E.Spack l (by omega) hsp.2.1 hl
+  rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
+  have hsig_val : ∃ k, OB5.sig 511 (base l) = base k ∧ ((E.Spack ≤ k ∧ k < 512) ∨ (1544 ≤ k ∧ k ≤ 2053 - E.Spack)) := by
     rw [OB5.sig_base 511 l (by decide)]; refine ⟨_, rfl, ?_⟩
     rcases hl with ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;> split_ifs <;> omega
   obtain ⟨k, hsk, hk⟩ := hsig_val
@@ -8854,8 +9478,8 @@ private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) 
     simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append,
       balancedSharedPorts_r, balancedSharedPorts_y, wireBlock, List.mem_map, List.mem_range'_1] at hmem
     rcases hmem with ⟨j, hj, he⟩ | ⟨j, hj, he⟩ <;> have := MappedCompressed.base_injective he <;> omega
-  -- 3. `replayOB5Trunc E.nGroups divide`:
-  have hnot_read (j : Nat) (hj : j ≤ E.nGroups) : base l ∉ OneBankReplay5.readSites (5 * j) := by
+  -- 3. `replayOB5Trunc E.lastGroup divide`:
+  have hnot_read (j : Nat) (hj : j ≤ E.lastGroup) : base l ∉ OneBankReplay5.readSites (5 * j) := by
     intro hm
     simp only [OneBankReplay5.readSites, OneBankReplay5.fieldSites, Finset.mem_union,
       Finset.mem_insert, Finset.mem_singleton] at hm
@@ -8869,8 +9493,8 @@ private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) 
     · rcases h with he | he <;> have := MappedCompressed.base_injective he <;> omega
     · obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) (base l) h
       have := MappedCompressed.base_injective he
-      have hr := r.isLt; unfold History5.historyId at this; unfold EnvSchedule.S at *; split_ifs at this <;> omega
-  have hpkt_no (j : Nat) (hj : j ≤ E.nGroups) : base l ∉ ECDSAAdd.wires (OneBankReplay5.packet divide j) := by
+      have hr := r.isLt; unfold History5.historyId at this; unfold EnvSchedule.Spack at *; split_ifs at this <;> omega
+  have hpkt_no (j : Nat) (hj : j ≤ E.lastGroup) : base l ∉ ECDSAAdd.wires (OneBankReplay5.packet divide j) := by
     intro hm
     rw [OneBankReplay5.packet, ECDSAAdd.renameProgram_support] at hm
     obtain ⟨u, hu, he⟩ := Finset.mem_image.mp hm
@@ -8888,7 +9512,7 @@ private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) 
       exact ⟨⟨hcodec_read _ _ (Or.inr rfl), OneBankReplay5.body_support divide j (by omega)⟩,
         hcodec_read _ _ (Or.inl rfl)⟩
     exact hnot_read j hj (hbp hu)
-  have hgrp_no : ∀ n j, j + n ≤ E.nGroups + 1 → base l ∉ ECDSAAdd.wires (OneBankReplay5.groups divide j n) := by
+  have hgrp_no : ∀ n j, j + n ≤ E.lastGroup + 1 → base l ∉ ECDSAAdd.wires (OneBankReplay5.groups divide j n) := by
     intro n; induction n with
     | zero => intro _ _ hm; simp [OneBankReplay5.groups, PacketSequence.program, ECDSAAdd.wires] at hm
     | succ n ih =>
@@ -8921,13 +9545,13 @@ private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) 
       exact ⟨⟨hcodec_read _ _ (Or.inr rfl), OneBankReplay5.firstBody_support divide⟩,
         hcodec_read _ _ (Or.inl rfl)⟩
     exact hnot_read 0 (by omega) (hbf hu)
-  have hrep : OB5.sig 511 (base l) ∉ ECDSAAdd.wires (replayOB5Trunc E.nGroups divide) := by
+  have hrep : OB5.sig 511 (base l) ∉ ECDSAAdd.wires (replayOB5Trunc E.lastGroup divide) := by
     rw [replayOB5Trunc, ECDSAAdd.renameProgram_support]
     intro hm; obtain ⟨u, hu, he⟩ := Finset.mem_image.mp hm
     have := OB5.sig_injective 511 (by decide) he; subst this
     rw [logicalReplayOB5Trunc] at hu; cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, ECDSAAdd.wires_append, Finset.mem_union] at hu
-    · rcases hu with h | h; exact hgrp_no E.nGroups 1 (by omega) h; exact hfirst_no h
-    · rcases hu with h | h; exact hfirst_no h; exact hgrp_no E.nGroups 1 (by omega) h
+    · rcases hu with h | h; exact hgrp_no E.lastGroup 1 (by omega) h; exact hfirst_no h
+    · rcases hu with h | h; exact hfirst_no h; exact hgrp_no E.lastGroup 1 (by omega) h
   rw [segmentOB5Trunc]; cases divide <;> simp only [Bool.false_eq_true, if_false, if_true, ECDSAAdd.wires_append, Finset.mem_union, not_or]
   · exact ⟨hce_ca.1, hcopy, hrep, hce_ca.2⟩
   · exact ⟨hce_ca.1, hrep, hcopy, hce_ca.2⟩
@@ -8940,16 +9564,16 @@ theorem logical_forward_frame_env (E : EnvSchedule) (origin : BasisState) (ctx :
     (Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (m : List Bool)
     (input : History5.EncodedFieldFrame5 base (base 2409) origin Y 0 s) :
     let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
-    (ECDSAAdd.run (logicalReplayOB5Trunc E.nGroups true) m s).phase = s.phase ∧
-      History5.EncodedFieldFrame5 base (base 2409) origin Z Z (ECDSAAdd.run (logicalReplayOB5Trunc E.nGroups true) m s) := by
-  have hle := E.hGroups_le
-  have hdef : logicalReplayOB5Trunc E.nGroups true = OneBankReplay5.firstPacket true ++ OneBankReplay5.groups true 1 E.nGroups := by
+    (ECDSAAdd.run (logicalReplayOB5Trunc E.lastGroup true) m s).phase = s.phase ∧
+      History5.EncodedFieldFrame5 base (base 2409) origin Z Z (ECDSAAdd.run (logicalReplayOB5Trunc E.lastGroup true) m s) := by
+  have hle := E.lastGroup_bounds.2
+  have hdef : logicalReplayOB5Trunc E.lastGroup true = OneBankReplay5.firstPacket true ++ OneBankReplay5.groups true 1 E.lastGroup := by
     rw [logicalReplayOB5Trunc]; rfl
   rw [hdef, ECDSAAdd.run_append]
   have first := OneBankReplay5.firstPacket_frame true origin ctx Y 0 s
     (m.take (ECDSAAdd.measurementCount (OneBankReplay5.firstPacket true))) input
     ⟨fun e => absurd e (by decide), fun _ => rfl⟩
-  have mid := OneBankReplay5.groups_frame true 1 E.nGroups (by omega) origin ctx _ _ _
+  have mid := OneBankReplay5.groups_frame true 1 E.lastGroup (by omega) origin ctx _ _ _
     (m.drop (ECDSAAdd.measurementCount (OneBankReplay5.firstPacket true))) first.2
   have fp := forward_payload_env E origin x Y hx0 hx hgood h24 trace
   exact ⟨mid.1.trans first.1, by simpa only [Prod.mk.eta, fp] using mid.2⟩
@@ -8961,17 +9585,17 @@ theorem logical_inverse_frame_env (E : EnvSchedule) (origin : BasisState) (ctx :
     (Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (m : List Bool)
     (input : History5.EncodedFieldFrame5 base (base 2409) origin Y Y s) :
     let Z := if origin (base 2400) then Y * (x : ECDSAAdd.Fp) else Y
-    (ECDSAAdd.run (logicalReplayOB5Trunc E.nGroups false) m s).phase = s.phase ∧
-      History5.EncodedFieldFrame5 base (base 2409) origin Z 0 (ECDSAAdd.run (logicalReplayOB5Trunc E.nGroups false) m s) := by
-  have hle := E.hGroups_le
-  have hdef : logicalReplayOB5Trunc E.nGroups false = OneBankReplay5.groups false 1 E.nGroups ++ OneBankReplay5.firstPacket false := by
+    (ECDSAAdd.run (logicalReplayOB5Trunc E.lastGroup false) m s).phase = s.phase ∧
+      History5.EncodedFieldFrame5 base (base 2409) origin Z 0 (ECDSAAdd.run (logicalReplayOB5Trunc E.lastGroup false) m s) := by
+  have hle := E.lastGroup_bounds.2
+  have hdef : logicalReplayOB5Trunc E.lastGroup false = OneBankReplay5.groups false 1 E.lastGroup ++ OneBankReplay5.firstPacket false := by
     rw [logicalReplayOB5Trunc]; rfl
   rw [hdef, ECDSAAdd.run_append]
-  have mid := OneBankReplay5.groups_frame false 1 E.nGroups (by omega) origin ctx Y Y s
-    (m.take (ECDSAAdd.measurementCount (OneBankReplay5.groups false 1 E.nGroups))) input
+  have mid := OneBankReplay5.groups_frame false 1 E.lastGroup (by omega) origin ctx Y Y s
+    (m.take (ECDSAAdd.measurementCount (OneBankReplay5.groups false 1 E.lastGroup))) input
   have ip := inverse_payload_env E origin x Y hx0 hx hgood h24 trace
   have last := OneBankReplay5.firstPacket_frame false origin ctx _ _ _
-    (m.drop (ECDSAAdd.measurementCount (OneBankReplay5.groups false 1 E.nGroups))) mid.2
+    (m.drop (ECDSAAdd.measurementCount (OneBankReplay5.groups false 1 E.lastGroup))) mid.2
     ⟨fun _ => by simpa only [Prod.mk.eta] using congrArg Prod.snd ip, fun e => absurd e (by decide)⟩
   exact ⟨last.1.trans mid.1, by simpa only [Prod.mk.eta, ip] using last.2⟩
 
@@ -8981,10 +9605,10 @@ theorem replayOB5Trunc_forward_frame (E : EnvSchedule) (origin : BasisState) (ct
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))
     (Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (m : List Bool) (input : FieldFrameOB5.EncodedFieldFrame origin Y 0 s) :
     let Z := if origin (base 2400) then Y / (x : ECDSAAdd.Fp) else Y
-    (ECDSAAdd.run (replayOB5Trunc E.nGroups true) m s).phase = s.phase ∧
-      FieldFrameOB5.EncodedFieldFrame origin Z Z (ECDSAAdd.run (replayOB5Trunc E.nGroups true) m s) := by
+    (ECDSAAdd.run (replayOB5Trunc E.lastGroup true) m s).phase = s.phase ∧
+      FieldFrameOB5.EncodedFieldFrame origin Z Z (ECDSAAdd.run (replayOB5Trunc E.lastGroup true) m s) := by
   rw [replayOB5Trunc]
-  exact FieldFrameOB5.placed_step (logicalReplayOB5Trunc E.nGroups true) origin Y 0 _ _
+  exact FieldFrameOB5.placed_step (logicalReplayOB5Trunc E.lastGroup true) origin Y 0 _ _
     (logical_forward_frame_env E origin ctx x hx0 hx hgood h24 trace Y) s m input
 
 theorem replayOB5Trunc_inverse_frame (E : EnvSchedule) (origin : BasisState) (ctx : OneBankReplay5.Context origin)
@@ -8993,10 +9617,10 @@ theorem replayOB5Trunc_inverse_frame (E : EnvSchedule) (origin : BasisState) (ct
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))
     (Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (m : List Bool) (input : FieldFrameOB5.EncodedFieldFrame origin Y Y s) :
     let Z := if origin (base 2400) then Y * (x : ECDSAAdd.Fp) else Y
-    (ECDSAAdd.run (replayOB5Trunc E.nGroups false) m s).phase = s.phase ∧
-      FieldFrameOB5.EncodedFieldFrame origin Z 0 (ECDSAAdd.run (replayOB5Trunc E.nGroups false) m s) := by
+    (ECDSAAdd.run (replayOB5Trunc E.lastGroup false) m s).phase = s.phase ∧
+      FieldFrameOB5.EncodedFieldFrame origin Z 0 (ECDSAAdd.run (replayOB5Trunc E.lastGroup false) m s) := by
   rw [replayOB5Trunc]
-  exact FieldFrameOB5.placed_step (logicalReplayOB5Trunc E.nGroups false) origin Y Y _ _
+  exact FieldFrameOB5.placed_step (logicalReplayOB5Trunc E.lastGroup false) origin Y Y _ _
     (logical_inverse_frame_env E origin ctx x hx0 hx hgood h24 trace Y) s m input
 
 theorem segmentOB5Trunc_spec (E : EnvSchedule) (divide : Bool) (origin : BasisState) (ctx : OneBankReplay5.Context origin)
@@ -9005,22 +9629,22 @@ theorem segmentOB5Trunc_spec (E : EnvSchedule) (divide : Bool) (origin : BasisSt
     (trace : skywalkTapeControls origin (skywalkSharedTape base) =
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))
     (Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (m : List Bool) (input : FieldFrameOB5.EncodedCanonicalFrame origin Y 0 s) :
-    let out := ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) m s
+    let out := ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) m s
     out.phase = s.phase ∧ FieldFrameOB5.EncodedCanonicalFrame origin (MappedCompressed.fieldResult divide origin x Y) 0 out := by
   have hd2 : ∀ W : ECDSAAdd.Fp, 2 * (Y / 2 * W) = Y * W := fun W => by rw [← mul_assoc, mul_div_cancel₀ Y skywalk_two_ne]
   have hd2d : ∀ W : ECDSAAdd.Fp, 2 * (Y / 2 / W) = Y / W := fun W => by
     rw [div_div, mul_comm (2 : ECDSAAdd.Fp) W, ← div_div, mul_div_cancel₀ _ skywalk_two_ne]
   dsimp only
   cases divide
-  · have hdef : segmentOB5Trunc E.nGroups false = OwnQ4Endpoint.centerT ++ (HalfFieldOB5.copyN ++ (replayOB5Trunc E.nGroups false ++ OwnQ4Endpoint.canonT)) := by
+  · have hdef : segmentOB5Trunc E.lastGroup false = OwnQ4Endpoint.centerT ++ (HalfFieldOB5.copyN ++ (replayOB5Trunc E.lastGroup false ++ OwnQ4Endpoint.canonT)) := by
       rw [segmentOB5Trunc]; rfl
     rw [hdef, ECDSAAdd.run_append, ECDSAAdd.run_append, ECDSAAdd.run_append]
     let m1 := m.take (ECDSAAdd.measurementCount OwnQ4Endpoint.centerT)
     let m234 := m.drop (ECDSAAdd.measurementCount OwnQ4Endpoint.centerT)
     let m2 := m234.take (ECDSAAdd.measurementCount HalfFieldOB5.copyN)
     let m34 := m234.drop (ECDSAAdd.measurementCount HalfFieldOB5.copyN)
-    let m3 := m34.take (ECDSAAdd.measurementCount (replayOB5Trunc E.nGroups false))
-    let m4 := m34.drop (ECDSAAdd.measurementCount (replayOB5Trunc E.nGroups false))
+    let m3 := m34.take (ECDSAAdd.measurementCount (replayOB5Trunc E.lastGroup false))
+    let m4 := m34.drop (ECDSAAdd.measurementCount (replayOB5Trunc E.lastGroup false))
     have c1 := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal ctx.parity ha Y s m1 input
     have c2 := HalfFieldOB5.copy_fill ctx.hn origin (Y / 2) _ m2 c1.2
     have c3 := replayOB5Trunc_inverse_frame E origin ctx x hx0 hx hgood h24 trace (Y / 2) _ m3 c2.2
@@ -9029,13 +9653,13 @@ theorem segmentOB5Trunc_spec (E : EnvSchedule) (divide : Bool) (origin : BasisSt
     have heq : 2 * (if origin (base 2400) then Y / 2 * (x : ECDSAAdd.Fp) else Y / 2) = MappedCompressed.fieldResult false origin x Y := by
       simp only [MappedCompressed.fieldResult, Bool.false_eq_true, if_false, h24, ↓reduceIte, hd2]
     rw [← heq]; exact c4.2
-  · have hdef : segmentOB5Trunc E.nGroups true = OwnQ4Endpoint.centerT ++ (replayOB5Trunc E.nGroups true ++ (HalfFieldOB5.copyN ++ OwnQ4Endpoint.canonT)) := by
+  · have hdef : segmentOB5Trunc E.lastGroup true = OwnQ4Endpoint.centerT ++ (replayOB5Trunc E.lastGroup true ++ (HalfFieldOB5.copyN ++ OwnQ4Endpoint.canonT)) := by
       rw [segmentOB5Trunc]; rfl
     rw [hdef, ECDSAAdd.run_append, ECDSAAdd.run_append, ECDSAAdd.run_append]
     let m1 := m.take (ECDSAAdd.measurementCount OwnQ4Endpoint.centerT)
     let m234 := m.drop (ECDSAAdd.measurementCount OwnQ4Endpoint.centerT)
-    let m2 := m234.take (ECDSAAdd.measurementCount (replayOB5Trunc E.nGroups true))
-    let m34 := m234.drop (ECDSAAdd.measurementCount (replayOB5Trunc E.nGroups true))
+    let m2 := m234.take (ECDSAAdd.measurementCount (replayOB5Trunc E.lastGroup true))
+    let m34 := m234.drop (ECDSAAdd.measurementCount (replayOB5Trunc E.lastGroup true))
     let m3 := m34.take (ECDSAAdd.measurementCount HalfFieldOB5.copyN)
     let m4 := m34.drop (ECDSAAdd.measurementCount HalfFieldOB5.copyN)
     have c1 := OwnQ4Endpoint.center_frame ctx.hn (ctx.hp _ (by simp)) origin ctx.env ctx.legal ctx.parity ha Y s m1 input
@@ -9074,7 +9698,7 @@ private def AnySegMidEqEnv (E : EnvSchedule) (bs : BasisState) : Prop :=
     bs (base 2400) = true ∧ FieldFrameOB5.EncodedFieldFrame origin Y Y ⟨false, bs⟩
 
 private def AnySegHEnvInput (E : EnvSchedule) (bs : BasisState) : Prop :=
-  (∃ bs0, AnySegInputEnv E bs0 ∧ ∀ q, q ∉ envDiffWires E.S → bs q = bs0 q) ∧
+  (∃ bs0, AnySegInputEnv E bs0 ∧ ∀ q, q ∉ envDiffWires E.Spack → bs q = bs0 q) ∧
   bs (base 511) = false ∧ bs (base 1542) = false
 
 def KernelInputEnv (E : EnvSchedule) (bs : BasisState) : Prop :=
@@ -9100,7 +9724,7 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
         SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) ∧
       s3full.basis (base 2400) = true ∧
       FieldFrameOB5.EncodedCanonicalFrame origin Y 0 s3full ∧
-      (∀ q, q ∉ envDiffWires E.S → s3.basis q = s3full.basis q)) ∧
+      (∀ q, q ∉ envDiffWires E.Spack → s3.basis q = s3full.basis q)) ∧
     s3.basis (base 511) = false ∧ s3.basis (base 1542) = false ∧
     s3.basis (base 717) = false ∧ s3.basis (base 718) = false ∧
     (∀ (t : ECDSAAdd.State) (mSuf : List Bool),
@@ -9110,15 +9734,17 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
       (∀ q, q ∉ skywalkPoolWires base → (ECDSAAdd.run (kernelSufEnv E) mSuf t).basis q = t.basis q)) := by
   have cfg := MappedCompressed.LaneA.laneLogical_config
   have hlo : History5.HistoryAbove base := OB5.historyAbove
-  have hS := E.S_bounds
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds; have hse := E.S_eq_last
   have htoS : E.toWidths.S = E.S := rfl
   have h78_in := skywalkInput_at_717_718 x Y.val s.basis hin
   have hav7 := (kernelPreSufEnv_avoid E 717 (Or.inl rfl)).1
   have hav8 := (kernelPreSufEnv_avoid E 718 (Or.inr (Or.inl rfl))).1
   have hav0 := (kernelPreSufEnv_avoid E 2400 (Or.inr (Or.inr (Or.inl rfl)))).1
-  -- Decompose `kernelPreEnv E` into 4 pieces: `first`, `envForwardOB5`, `envClear`, `envPackLast`
-  let m123 := m.take (ECDSAAdd.measurementCount ((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E))
-  let m4 := m.drop (ECDSAAdd.measurementCount ((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E))
+  -- Decompose `kernelPreEnv E` into 5 pieces: `first`, `envForwardOB5`, `envClear`, `envPadTail`, `envPackLast`
+  let m1234 := m.take (ECDSAAdd.measurementCount (((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E) ++ envPadTail E))
+  let m5 := m.drop (ECDSAAdd.measurementCount (((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E) ++ envPadTail E))
+  let m123 := m1234.take (ECDSAAdd.measurementCount ((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E))
+  let m4 := m1234.drop (ECDSAAdd.measurementCount ((NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)) ++ envClear E))
   let m12 := m123.take (ECDSAAdd.measurementCount (NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)))
   let m3 := m123.drop (ECDSAAdd.measurementCount (NativeFirstDirect.forward base ++ envForwardOB5 E.toWidths 1 (E.S - 1)))
   let m1 := m12.take (ECDSAAdd.measurementCount (NativeFirstDirect.forward base))
@@ -9126,7 +9752,8 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
   obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run (NativeFirstDirect.forward base) m1 s = st := ⟨_, rfl⟩
   obtain ⟨t2, ht2⟩ : ∃ st, ECDSAAdd.run (envForwardLogical E.toWidths base 1 (E.S - 1)) m2 s1 = st := ⟨_, rfl⟩
   obtain ⟨t3_cl, ht3_cl⟩ : ∃ st, ECDSAAdd.run (envClear E) m3 t2 = st := ⟨_, rfl⟩
-  obtain ⟨t3, ht3⟩ : ∃ st, ECDSAAdd.run (History5.encode base (5 * E.nGroups)) m4 t3_cl = st := ⟨_, rfl⟩
+  obtain ⟨t3_pad, ht3_pad⟩ : ∃ st, ECDSAAdd.run (envPadTail E) m4 t3_cl = st := ⟨_, rfl⟩
+  obtain ⟨t3, ht3⟩ : ∃ st, ECDSAAdd.run (History5.encode base (5 * E.lastGroup)) m5 t3_pad = st := ⟨_, rfl⟩
   have hfirst_cmp := NativeFirstDirect.caller_first_stage base cfg.1 x Y.val hx0 hx s m1 hin
   rw [hs1] at hfirst_cmp
   have hfirst : SkywalkIntegerStage base (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) 1 s1.basis := by
@@ -9164,16 +9791,6 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
   have hfwd_ob : ECDSAAdd.run (envForwardOB5 E.toWidths 1 (E.S - 1)) m2 s1 =
       ECDSAAdd.pullState (OB5.sig (E.S - 1)) (ECDSAAdd.run (envForwardLogical E.toWidths base 1 (E.S - 1)) m2 s1) :=
     envForwardOB5_run E.toWidths x hx0 hx (goodStack_toWidths hgood) s1 m2 hfirst
-  have hs3_eq_pre : ECDSAAdd.run (kernelPreEnv E) m s = ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3 := by
-    have hsplit : ECDSAAdd.run (kernelPreEnv E) m s =
-        ECDSAAdd.run (envPackLast E) m4 (ECDSAAdd.run (envClear E) m3 (ECDSAAdd.run (envForwardOB5 E.toWidths 1 (E.S - 1)) m2 s1)) := by
-      simp only [kernelPreEnv, ECDSAAdd.run_append, m1, m2, m3, m4, m12, m123]; rw [hs1]
-    rw [hsplit, hfwd_ob, ht2]
-    have hcl_run : ECDSAAdd.run (envClear E) m3 (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t2) =
-        ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl := by
-      have hr := OB5.run_rename (E.S - 1) (by omega) (envClear E) m3 t2
-      rw [envClear_rename E, ht3_cl] at hr; exact hr
-    rw [hcl_run, envPackLast, OB5.run_rename (E.S - 1) (by omega), ht3]
   -- Advance `CompressedEnvStage5` through `envForwardLogical`:
   have hfwd_stage : t2.phase = s1.phase ∧ CompressedEnvStage5 E.toWidths base x E.S t2.basis := by
     have h1c : CompressedEnvStage5 E.toWidths base x 1 s1.basis :=
@@ -9205,63 +9822,49 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
     rw [← ht2]
     simpa only [show 1 + (E.S - 1) = E.S by omega] using hloop (E.S - 1) 1 (le_refl 1) (by omega) s1 m2 h1c
   obtain ⟨rawS, hrawS, ht2_bits⟩ := hfwd_stage.2
-  -- Show `envClear E` commutes with `History5.encodePrefix base E.S = History5.allEncode base E.nGroups`!
+  -- Show `envClear E` and `envPadTail E` commute with `History5.encodePrefix base E.S = History5.allEncode base E.lastGroup`!
   have hcl_disj : Disjoint (ECDSAAdd.wires (History5.encodePrefix base E.S)) (ECDSAAdd.wires (envClear E)) := by
     rw [encodePrefix_eq_allEncode E base]
     apply Finset.disjoint_left.mpr
     intro q hqp hqc
     rw [envClear, skywalkTerminalClear_wires] at hqc
-    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base E.nGroups q hqp
+    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base E.lastGroup q hqp
     obtain ⟨r, rfl⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) q hmem
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hqc
     have hr := r.isLt; unfold History5.historyMap History5.historyId at hqc
-    rcases hqc with he | he | he <;> have := MappedCompressed.base_injective he <;> unfold EnvSchedule.S at * <;> split_ifs at this <;> omega
+    rcases hqc with he | he | he <;> have := MappedCompressed.base_injective he <;> split_ifs at this <;> omega
+  have hpad_disj : Disjoint (ECDSAAdd.wires (History5.encodePrefix base E.S)) (ECDSAAdd.wires (envPadTail E)) := by
+    rw [encodePrefix_eq_allEncode E base]
+    apply Finset.disjoint_left.mpr
+    intro q hqp hqpad
+    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base E.lastGroup q hqp
+    obtain ⟨r, rfl⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) q hmem
+    obtain ⟨k, he, hk1, hk2⟩ := envPadTail_wires E _ hqpad
+    have := MappedCompressed.base_injective he
+    have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
   have hcl_ph : t3_cl.phase = t2.phase := by
     rw [← ht3_cl, envClear]; exact (skywalkTerminalClear_correct _ _ _ (envClear_nodup E) t2 m3).1
+  have hpad_ph : t3_pad.phase = t3_cl.phase := by
+    rw [← ht3_pad]; exact (envPadTail_spec E t3_cl m4).1
   obtain ⟨rawCl, hrawCl⟩ : ∃ st, ECDSAAdd.run (envClear E) List.nil rawS = st := ⟨_, rfl⟩
+  obtain ⟨rawPad, hrawPad⟩ : ∃ st, ECDSAAdd.run (envPadTail E) List.nil rawCl = st := ⟨_, rfl⟩
   have ht3cl_bits : t3_cl.basis = (ECDSAAdd.run (History5.encodePrefix base E.S) List.nil rawCl).basis := by
     rw [← ht3_cl, ← hrawCl]
     have hcomm := ECDSAAdd.Arithmetic.run_disjoint_commute (History5.encodePrefix base E.S) (envClear E) hcl_disj List.nil List.nil rawS
     have hsame := ECDSAAdd.Arithmetic.run_basis_records (envClear E) t2 (ECDSAAdd.run (History5.encodePrefix base E.S) List.nil rawS) m3 List.nil ht2_bits
     exact hsame.trans (congrArg ECDSAAdd.State.basis hcomm.symm)
-  -- `rawCl` has ALL rails cleared (`a`, `b`, `E.S..769`, `770..1027`, `1028+E.S..1539`, `1540..1797` ALL false) and `0..E.S-1` legal!
+  have ht3pad_bits : t3_pad.basis = (ECDSAAdd.run (History5.encodePrefix base E.S) List.nil rawPad).basis := by
+    rw [← ht3_pad, ← hrawPad]
+    have hcomm := ECDSAAdd.Arithmetic.run_disjoint_commute (History5.encodePrefix base E.S) (envPadTail E) hpad_disj List.nil List.nil rawCl
+    have hsame := ECDSAAdd.Arithmetic.run_basis_records (envPadTail E) t3_cl (ECDSAAdd.run (History5.encodePrefix base E.S) List.nil rawCl) m4 List.nil ht3cl_bits
+    exact hsame.trans (congrArg ECDSAAdd.State.basis hcomm.symm)
+  -- `rawCl` has ALL rails cleared (`a`, `b`, `E.S..769`, `770..1027`, `1028+E.S..1539`, `1540..1797` ALL false)!
   have hrawCl_g : ∀ k < E.S, rawCl.basis (base k) = rawS.basis (base k) ∧ rawCl.basis (base (1028 + k)) = rawS.basis (base (1028 + k)) := by
     intro k hk
     rw [← hrawCl, envClear]
     have hcc := (skywalkTerminalClear_correct _ _ _ (envClear_nodup E) rawS List.nil).2.1
     exact ⟨hcc _ (base_ne _ _ (by omega)) (base_ne _ _ (by omega)),
            hcc _ (base_ne _ _ (by omega)) (base_ne _ _ (by omega))⟩
-  have hlast_legal_rawCl : MeasuredCodec5.legalAt (History5.historyMap base (5 * E.nGroups)) rawCl.basis := by
-    have hleg := envStage_group_legal E.toWidths base MappedCompressed.base_pool_nodup x E.S (5 * E.nGroups) (by unfold EnvSchedule.S; omega) (le_refl E.S) rawS.basis hrawS
-    apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
-    have hev : History5.historyId (5 * E.nGroups) ⟨2 * j.val, by omega⟩ = 5 * E.nGroups + j.val := by
-      unfold History5.historyId; dsimp only; split_ifs <;> omega
-    have hod : History5.historyId (5 * E.nGroups) ⟨2 * j.val + 1, by omega⟩ = 1028 + 5 * E.nGroups + j.val := by
-      unfold History5.historyId; dsimp only; split_ifs <;> omega
-    have h0 := (MeasuredCodec5.legalAt_iff _ _).mp hleg j
-    simp only [History5.historyMap, hev, hod, Nat.add_assoc] at h0 ⊢
-    rw [(hrawCl_g (5 * E.nGroups + j.val) (by unfold EnvSchedule.S; omega)).1,
-        (hrawCl_g (5 * E.nGroups + j.val) (by unfold EnvSchedule.S; omega)).2]
-    exact h0
-  have hlast_disj : Disjoint (ECDSAAdd.wires (History5.allEncode base E.nGroups))
-      (ECDSAAdd.wires (History5.encode base (5 * E.nGroups))) :=
-    History5.allEncode_disjoint base MappedCompressed.base_pool_nodup E.nGroups E.nGroups (by have := E.hGroups_le; omega) (le_refl _) (by have := E.hGroups_le; omega)
-  have hlast_legal_t3cl : MeasuredCodec5.legalAt (History5.historyMap base (5 * E.nGroups)) t3_cl.basis := by
-    rw [ht3cl_bits, encodePrefix_eq_allEncode E base]
-    apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
-    have hsame (r : Fin 10) : (ECDSAAdd.run (History5.allEncode base E.nGroups) List.nil rawCl).basis (History5.historyMap base (5 * E.nGroups) r) =
-        rawCl.basis (History5.historyMap base (5 * E.nGroups) r) :=
-      ECDSAAdd.run_preserves_outside _ List.nil rawCl _ (fun hm => Finset.disjoint_left.mp hlast_disj hm (History5.history_site_mem base (5 * E.nGroups) r))
-    rw [hsame, hsame]; exact (MeasuredCodec5.legalAt_iff _ _).mp hlast_legal_rawCl j
-  have ht3_ph : t3.phase = t3_cl.phase := by
-    rw [← ht3]
-    exact History5.encode_phase base MappedCompressed.base_pool_nodup (5 * E.nGroups) (by have := E.hGroups_le; omega) t3_cl m4 hlast_legal_t3cl
-  have ht3_bits : t3.basis = (ECDSAAdd.run (History5.allEncode base (E.nGroups + 1)) List.nil rawCl).basis := by
-    rw [← ht3]
-    have hrec := ECDSAAdd.Arithmetic.run_basis_records (History5.encode base (5 * E.nGroups)) t3_cl
-      (ECDSAAdd.run (History5.allEncode base E.nGroups) List.nil rawCl) m4 List.nil (by rwa [encodePrefix_eq_allEncode E base] at ht3cl_bits)
-    rw [History5.allEncode, ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]; exact hrec
-  -- Show `rawCl` has ALL bits `E.S..769`, `770..1027`, `1028+E.S..1539`, `1540..1797` equal to `false`!
   have hrawCl_zero : ∀ k, (E.S ≤ k ∧ k < 1028) ∨ (1028 + E.S ≤ k ∧ k < 1798) → rawCl.basis (base k) = false := by
     have hp0 : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
     have hpodd : ECDSAAdd.p % 2 = 1 := by norm_num [ECDSAAdd.p]
@@ -9312,21 +9915,99 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
           (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
       · have : k = 1797 := by omega
         subst this; exact hrawS.2.2.2.2.2.2.1
-  -- Show `allEncode (E.nGroups + 1)` only touches `k < E.S` and `1028 ≤ k < 1028 + E.S`:
-  have hall_out (k : Nat) (hk : (E.S ≤ k ∧ k < 1028) ∨ 1028 + E.S ≤ k) :
-      base k ∉ ECDSAAdd.wires (History5.allEncode base (E.nGroups + 1)) := by
+  have hrawPad_zero : ∀ k, (E.Spack ≤ k ∧ k < 1028) ∨ (1028 + E.S ≤ k ∧ k < 1798) → rawPad.basis (base k) = false := by
+    intro k hk
+    rw [← hrawPad, (envPadTail_spec E rawCl List.nil).2.2 (base k) (fun j hj1 hj2 => base_ne k j (by omega))]
+    exact hrawCl_zero k (hk.elim (fun ⟨h1, h2⟩ => Or.inl ⟨by omega, h2⟩) (fun ⟨h1, h2⟩ => Or.inr ⟨h1, h2⟩))
+  have hlast_legal_rawPad : MeasuredCodec5.legalAt (History5.historyMap base (5 * E.lastGroup)) rawPad.basis := by
+    have hp0 : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
+    have hpodd : ECDSAAdd.p % 2 = 1 := by norm_num [ECDSAAdd.p]
+    apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
+    have hev : History5.historyId (5 * E.lastGroup) ⟨2 * j.val, by omega⟩ = 5 * E.lastGroup + j.val := by
+      unfold History5.historyId; dsimp only; split_ifs <;> omega
+    have hod : History5.historyId (5 * E.lastGroup) ⟨2 * j.val + 1, by omega⟩ = 1028 + 5 * E.lastGroup + j.val := by
+      unfold History5.historyId; dsimp only; split_ifs <;> omega
+    simp only [History5.historyMap, hev, hod, Nat.add_assoc]
+    by_cases hj : j.val < E.lastSteps
+    · have hklt : 5 * E.lastGroup + j.val < E.S := by omega
+      have hb1 : rawPad.basis (base (5 * E.lastGroup + j.val)) = rawS.basis (base (5 * E.lastGroup + j.val)) := by
+        rw [← hrawPad, (envPadTail_spec E rawCl List.nil).2.2 _ (fun m hm1 _ => base_ne _ m (by omega))]
+        exact (hrawCl_g _ hklt).1
+      have hb2 : rawPad.basis (base (1028 + (5 * E.lastGroup + j.val))) = rawS.basis (base (1028 + (5 * E.lastGroup + j.val))) := by
+        rw [← hrawPad, (envPadTail_spec E rawCl List.nil).2.2 _ (fun m hm1 hm2 => base_ne _ m (by omega))]
+        exact (hrawCl_g _ hklt).2
+      have htap := hrawS.2.2.2.1 (5 * E.lastGroup + j.val) hklt
+      have hleg := skywalkRecordedSymbol_legal x ECDSAAdd.p (5 * E.lastGroup + j.val) hp0 hpodd
+      rw [hb1, hb2, htap.1, htap.2]
+      exact hleg
+    · have hb2 : rawPad.basis (base (1028 + (5 * E.lastGroup + j.val))) = false :=
+        hrawPad_zero (1028 + (5 * E.lastGroup + j.val)) (Or.inr ⟨by omega, by omega⟩)
+      rw [hb2, Bool.and_false]
+  have hlast_disj : Disjoint (ECDSAAdd.wires (History5.allEncode base E.lastGroup))
+      (ECDSAAdd.wires (History5.encode base (5 * E.lastGroup))) :=
+    History5.allEncode_disjoint base MappedCompressed.base_pool_nodup E.lastGroup E.lastGroup (by omega) (le_refl _) (by omega)
+  have hlast_legal_t3pad : MeasuredCodec5.legalAt (History5.historyMap base (5 * E.lastGroup)) t3_pad.basis := by
+    rw [ht3pad_bits, encodePrefix_eq_allEncode E base]
+    apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
+    have hsame (r : Fin 10) : (ECDSAAdd.run (History5.allEncode base E.lastGroup) List.nil rawPad).basis (History5.historyMap base (5 * E.lastGroup) r) =
+        rawPad.basis (History5.historyMap base (5 * E.lastGroup) r) :=
+      ECDSAAdd.run_preserves_outside _ List.nil rawPad _ (fun hm => Finset.disjoint_left.mp hlast_disj hm (History5.history_site_mem base (5 * E.lastGroup) r))
+    rw [hsame, hsame]; exact (MeasuredCodec5.legalAt_iff _ _).mp hlast_legal_rawPad j
+  have ht3_ph : t3.phase = t3_pad.phase := by
+    rw [← ht3]
+    exact History5.encode_phase base MappedCompressed.base_pool_nodup (5 * E.lastGroup) (by omega) t3_pad m5 hlast_legal_t3pad
+  have ht3_bits : t3.basis = (ECDSAAdd.run (History5.allEncode base (E.lastGroup + 1)) List.nil rawPad).basis := by
+    rw [← ht3]
+    have hrec := ECDSAAdd.Arithmetic.run_basis_records (History5.encode base (5 * E.lastGroup)) t3_pad
+      (ECDSAAdd.run (History5.allEncode base E.lastGroup) List.nil rawPad) m5 List.nil (by rwa [encodePrefix_eq_allEncode E base] at ht3pad_bits)
+    rw [History5.allEncode, ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]; exact hrec
+  -- Pull `t3_pad` from `OB5.sig (E.S - 1)` to `OB5.sig (E.Spack - 1)`!
+  have hall_out_prev (k : Nat) (hk : 1028 + E.S ≤ k) :
+      base k ∉ ECDSAAdd.wires (History5.allEncode base E.lastGroup) := by
     intro hm
-    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base (E.nGroups + 1) (base k) hm
+    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base E.lastGroup (base k) hm
     obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) (base k) hmem
     have := MappedCompressed.base_injective he
-    have hr := r.isLt; unfold History5.historyId at this; unfold EnvSchedule.S at *; split_ifs at this <;> omega
-  have ht3_zero : ∀ k, (E.S ≤ k ∧ k < 1028) ∨ (1028 + E.S ≤ k ∧ k < 1798) → t3.basis (base k) = false := fun k hk => by
-    rw [ht3_bits, ECDSAAdd.run_preserves_outside _ List.nil rawCl (base k) (hall_out k (by omega))]
-    exact hrawCl_zero k hk
-  -- Pull `t3` from `OB5.sig (E.S - 1)` all the way to `OB5.sig 511`!
+    have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
+  have ht3pad_high_zero : ∀ k, 1028 + E.S ≤ k → k < 1798 → t3_pad.basis (base k) = false := fun k hk1 hk2 => by
+    rw [ht3pad_bits, encodePrefix_eq_allEncode E base,
+      ECDSAAdd.run_preserves_outside _ List.nil rawPad (base k) (hall_out_prev k hk1)]
+    exact hrawPad_zero k (Or.inr ⟨hk1, hk2⟩)
+  have hpull_pad : ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_pad = ECDSAAdd.pullState (OB5.sig (E.Spack - 1)) t3_pad :=
+    pull_step_range t3_pad (E.S - 1) (E.Spack - 1) (by omega) (by omega)
+      (fun j h1 h2 => ht3pad_high_zero (1028 + j) (by omega) (by omega))
+      (fun j h1 h2 _ => ht3pad_high_zero (2053 - j) (by omega) (by omega))
+  have hs3_eq_pre : ECDSAAdd.run (kernelPreEnv E) m s = ECDSAAdd.pullState (OB5.sig (E.Spack - 1)) t3 := by
+    have hsplit : ECDSAAdd.run (kernelPreEnv E) m s =
+        ECDSAAdd.run (envPackLast E) m5
+          (ECDSAAdd.run (envPadTail E) m4
+            (ECDSAAdd.run (envClear E) m3 (ECDSAAdd.run (envForwardOB5 E.toWidths 1 (E.S - 1)) m2 s1))) := by
+      simp only [kernelPreEnv, ECDSAAdd.run_append, m1, m2, m3, m4, m5, m12, m123, m1234]; rw [hs1]
+    rw [hsplit, hfwd_ob, ht2]
+    have hcl_run : ECDSAAdd.run (envClear E) m3 (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t2) =
+        ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl := by
+      have hr := OB5.run_rename (E.S - 1) (by omega) (envClear E) m3 t2
+      rw [envClear_rename E, ht3_cl] at hr; exact hr
+    have hpad_run : ECDSAAdd.run (envPadTail E) m4 (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl) =
+        ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_pad := by
+      have hr := OB5.run_rename (E.S - 1) (by omega) (envPadTail E) m4 t3_cl
+      rw [envPadTail_rename E, ht3_pad] at hr; exact hr
+    rw [hcl_run, hpad_run, hpull_pad, envPackLast, OB5.run_rename (E.Spack - 1) (by omega), ht3]
+  -- Show `allEncode (E.lastGroup + 1)` only touches `k < E.Spack` and `1028 ≤ k < 1028 + E.Spack`:
+  have hall_out (k : Nat) (hk : (E.Spack ≤ k ∧ k < 1028) ∨ 1028 + E.Spack ≤ k) :
+      base k ∉ ECDSAAdd.wires (History5.allEncode base (E.lastGroup + 1)) := by
+    intro hm
+    obtain ⟨j, hj, hmem⟩ := History5.allEncode_member base (E.lastGroup + 1) (base k) hm
+    obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) (base k) hmem
+    have := MappedCompressed.base_injective he
+    have hr := r.isLt; unfold History5.historyId at this; unfold EnvSchedule.Spack at *; split_ifs at this <;> omega
+  have ht3_zero : ∀ k, (E.Spack ≤ k ∧ k < 1028) ∨ (1028 + E.Spack ≤ k ∧ k < 1798) → t3.basis (base k) = false := fun k hk => by
+    rw [ht3_bits, ECDSAAdd.run_preserves_outside _ List.nil rawPad (base k) (hall_out k (by omega))]
+    exact hrawPad_zero k (hk.elim (fun ⟨h1, h2⟩ => Or.inl ⟨h1, h2⟩) (fun ⟨h1, h2⟩ => Or.inr ⟨by omega, h2⟩))
+  -- Pull `t3` from `OB5.sig (E.Spack - 1)` all the way to `OB5.sig 511`!
   have hs3_eq_511 : ECDSAAdd.run (kernelPreEnv E) m s = ECDSAAdd.pullState (OB5.sig 511) t3 := by
     rw [hs3_eq_pre]
-    exact pull_step_range t3 (E.S - 1) 511 (by omega) (le_refl 511)
+    exact pull_step_range t3 (E.Spack - 1) 511 (by omega) (le_refl 511)
       (fun j h1 h2 => ht3_zero (1028 + j) (Or.inr ⟨by omega, by omega⟩))
       (fun j h1 h2 _ => ht3_zero (2053 - j) (Or.inr ⟨by omega, by omega⟩))
   -- Now compare `s3` against the full-512 preparation `s3full` via `Kernel5.preparation_facts5`!
@@ -9356,7 +10037,7 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
         simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1] at hs'
         rcases hs' with ⟨j, hj, he⟩ | ⟨j, hj, he⟩ <;> exact List.mem_map.mpr ⟨j, by simp only [List.mem_range'_1]; omega, he⟩))]
     exact h24_o
-  -- Key agreement: `t3.basis q = t3full.basis q` for EVERY `q ∉ (envDiffIds E.S).map base`!
+  -- Key agreement: `rawPad.basis q = origin.basis q` for EVERY `q ∉ (List.range' E.Spack (512 - E.Spack)).map base`!
   have hrawCl_eq_origin_outside : ∀ q, q ∉ (List.range' E.S (512 - E.S)).map base → rawCl.basis q = origin.basis q := by
     intro q hq
     by_cases hpool_q : q ∈ skywalkPoolWires base
@@ -9376,7 +10057,6 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
         rw [hget] at htr; exact htr.symm
       by_cases hk_zero1 : k < 1028
       · rw [hrawCl_zero k (Or.inl ⟨by omega, hk_zero1⟩)]
-        -- `origin.basis (base k) = false` for `512 ≤ k < 1028` from `facts.env` + `facts.sourceZero` + `facts.unusedZero`!
         by_cases hk_b : k < 769
         · exact (OffsetCleanupBorrowedCaller.maskBit_zero base origin.basis facts.env.1 k (by omega) (by omega)).symm
         · by_cases hk769 : k = 769
@@ -9415,8 +10095,7 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
             simp only [skywalkSharedField, ModInPlaceLayout.work, ModAddCoreLayout.work, List.mem_append,
               wireBlock, List.mem_map, List.mem_range'_1]
             left; left; left; left; exact ⟨k, by omega, rfl⟩)).symm
-    · -- `q ∉ skywalkPoolWires base`: untouched by ALL of `envClear`, `envForwardLogical`, `NativeFirstDirect`, and `origin`!
-      have ht3_not_pool : q ∉ ECDSAAdd.wires (History5.allEncode base 102) := fun hm =>
+    · have ht3_not_pool : q ∉ ECDSAAdd.wires (History5.allEncode base 102) := fun hm =>
         hpool_q (by
           have hs' := History5.allEncode_history_support base 102 (by decide) hm
           simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1] at hs'
@@ -9425,7 +10104,7 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
         rw [ht2_bits, encodePrefix_eq_allEncode E base]
         symm; exact ECDSAAdd.run_preserves_outside _ List.nil rawS q (fun hm =>
           hpool_q (by
-            have hs' := History5.allEncode_history_support base E.nGroups (by have := E.hGroups_le; omega) hm
+            have hs' := History5.allEncode_history_support base E.lastGroup (by omega) hm
             simp only [List.mem_toFinset, List.mem_append, wireBlock, List.mem_map, List.mem_range'_1] at hs'
             rcases hs' with ⟨j, hj, he⟩ | ⟨j, hj, he⟩ <;> exact List.mem_map.mpr ⟨j, by simp only [List.mem_range'_1]; omega, he⟩))
       have hcl_out : q ∉ ECDSAAdd.wires (envClear E) := fun hm =>
@@ -9468,17 +10147,29 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
             exact List.mem_map.mpr ⟨j, by simp only [List.mem_range'_1]; omega, rfl⟩)
         rw [← ht3full, ECDSAAdd.run_preserves_outside _ List.nil t2full q hcl511, ← ht2full, ECDSAAdd.run_preserves_outside _ List.nil s1 q hfwd511]
       rw [hrawCl_s1, ← ht3full_s1, encEq, ECDSAAdd.run_preserves_outside _ List.nil origin q ht3_not_pool]
-  -- Lift agreement through `allEncode (E.nGroups + 1)` vs `allEncode 102`!
-  have hs3_agree : ∀ q, q ∉ envDiffWires E.S → (ECDSAAdd.run (kernelPreEnv E) m s).basis q = s3full.basis q := by
+  have hrawPad_eq_origin_outside : ∀ q, q ∉ (List.range' E.Spack (512 - E.Spack)).map base → rawPad.basis q = origin.basis q := by
+    intro q hq
+    by_cases hpad_q : ∃ k, E.S ≤ k ∧ k < E.Spack ∧ q = base k
+    · obtain ⟨k, hk1, hk2, rfl⟩ := hpad_q
+      rw [← hrawPad, (envPadTail_spec E rawCl List.nil).2.1 k hk1 hk2, hrawCl_zero k (Or.inl ⟨hk1, by omega⟩)]
+      exact ((skywalk_tail_bit_gen (S := E.S) (k := k) hx0 hx hgood.1 facts.trace hk1 (by omega)).1).symm
+    · push_neg at hpad_q
+      rw [← hrawPad, (envPadTail_spec E rawCl List.nil).2.2 q hpad_q]
+      refine hrawCl_eq_origin_outside q (fun hm => ?_)
+      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hm; simp only [List.mem_range'_1] at hk
+      by_cases hlt : k < E.Spack
+      · exact hpad_q k hk.1 hlt rfl
+      · exact hq (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
+  -- Lift agreement through `allEncode (E.lastGroup + 1)` vs `allEncode 102`!
+  have hs3_agree : ∀ q, q ∉ envDiffWires E.Spack → (ECDSAAdd.run (kernelPreEnv E) m s).basis q = s3full.basis q := by
     intro q hq
     rw [hs3_eq_511, ← hs3full]
     change t3.basis (OB5.sig 511 q) = t3full.basis (OB5.sig 511 q)
     generalize hu_eq : OB5.sig 511 q = u
-    have hu_not_diff : ∀ l ∈ envDiffIds E.S, u ≠ base l := fun l hl he => by
+    have hu_not_diff : ∀ l ∈ envDiffIds E.Spack, u ≠ base l := fun l hl he => by
       apply hq; rw [envDiffWires]
       exact List.mem_map.mpr ⟨l, hl, by rw [← he, ← hu_eq, OB5.sig_invol 511 (by decide)]⟩
     rw [ht3_bits, encEq]
-    -- Split `allEncode base 102` into `allEncode base (E.nGroups + 1) ++ tailEnc`!
     have hsplit_enc : ∀ n k, History5.allEncode base (n + k) = History5.allEncode base n ++ tailEnc n k := by
       intro n k; induction k generalizing n with
       | zero => simp [tailEnc]
@@ -9496,54 +10187,52 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
           exact ⟨n, le_refl n, by omega, r, rfl⟩
         · obtain ⟨j, hj1, hj2, r, rfl⟩ := ih (n + 1) v h
           exact ⟨j, by omega, by omega, r, rfl⟩
-    have h102 : (102 : Nat) = (E.nGroups + 1) + (101 - E.nGroups) := by have := E.hGroups_le; omega
-    have hu_in_tail_hole : u ∈ ECDSAAdd.wires (tailEnc (E.nGroups + 1) (101 - E.nGroups)) →
+    have h102 : (102 : Nat) = (E.lastGroup + 1) + (101 - E.lastGroup) := by omega
+    have hu_in_tail_hole : u ∈ ECDSAAdd.wires (tailEnc (E.lastGroup + 1) (101 - E.lastGroup)) →
         ∃ l, u = base l ∧ Placement5.holeRegion l := by
       intro hm
-      obtain ⟨j, hj1, hj2, r, rfl⟩ := htail_mem (E.nGroups + 1) (101 - E.nGroups) u hm
+      obtain ⟨j, hj1, hj2, r, rfl⟩ := htail_mem (E.lastGroup + 1) (101 - E.lastGroup) u hm
       refine ⟨History5.historyId (5 * j) r, rfl, ?_⟩
       by_contra hnh
       have hr := r.isLt
-      have hidx_diff : History5.historyId (5 * j) r ∈ envDiffIds E.S := by
-        have := E.hGroups_le
-        rw [mem_envDiffIds_iff E.S _ (by omega)]
+      have hidx_diff : History5.historyId (5 * j) r ∈ envDiffIds E.Spack := by
+        rw [mem_envDiffIds_iff E.Spack _ (by omega)]
         by_cases hev : r.val % 2 = 0
-        · left; unfold History5.historyId EnvSchedule.S at *; simp only [hev, if_true]; omega
-        · right; refine ⟨?_, ?_, hnh⟩ <;> (unfold History5.historyId EnvSchedule.S at *; simp only [hev, if_false]; omega)
+        · left; unfold History5.historyId EnvSchedule.Spack at *; simp only [hev, if_true]; omega
+        · right; refine ⟨?_, ?_, hnh⟩ <;> (unfold History5.historyId EnvSchedule.Spack at *; simp only [hev, if_false]; omega)
       exact hu_not_diff _ hidx_diff rfl
-    by_cases htail_u : u ∈ ECDSAAdd.wires (tailEnc (E.nGroups + 1) (101 - E.nGroups))
+    by_cases htail_u : u ∈ ECDSAAdd.wires (tailEnc (E.lastGroup + 1) (101 - E.lastGroup))
     · obtain ⟨l, rfl, hhole⟩ := hu_in_tail_hole htail_u
       obtain ⟨hidx_lt, hH_eq⟩ := Placement5.hole_recover l hhole
       have hrhs : (ECDSAAdd.run (History5.allEncode base 102) List.nil origin).basis (base l) = false := by
         rw [← hH_eq]; exact History5.allEncode_holes_zero base MappedCompressed.base_pool_nodup origin List.nil legal _ hidx_lt
-      have hlhs : (ECDSAAdd.run (History5.allEncode base (E.nGroups + 1)) List.nil rawCl).basis (base l) = false := by
-        have hl_ge : 1028 + E.S ≤ l ∧ l < 1538 := by
-          obtain ⟨j, hj1, hj2, r, he⟩ := htail_mem (E.nGroups + 1) (101 - E.nGroups) (base l) htail_u
+      have hlhs : (ECDSAAdd.run (History5.allEncode base (E.lastGroup + 1)) List.nil rawPad).basis (base l) = false := by
+        have hl_ge : 1028 + E.Spack ≤ l ∧ l < 1538 := by
+          obtain ⟨j, hj1, hj2, r, he⟩ := htail_mem (E.lastGroup + 1) (101 - E.lastGroup) (base l) htail_u
           have := MappedCompressed.base_injective he
-          have hr := r.isLt; unfold History5.historyId at this; unfold Placement5.holeRegion at hhole; unfold EnvSchedule.S at *; split_ifs at this <;> omega
-        rw [ECDSAAdd.run_preserves_outside _ List.nil rawCl (base l) (hall_out l (Or.inr hl_ge.1))]
-        exact hrawCl_zero l (Or.inr ⟨hl_ge.1, by omega⟩)
+          have hr := r.isLt; unfold History5.historyId at this; unfold Placement5.holeRegion at hhole; unfold EnvSchedule.Spack at *; split_ifs at this <;> omega
+        rw [ECDSAAdd.run_preserves_outside _ List.nil rawPad (base l) (hall_out l (Or.inr hl_ge.1))]
+        exact hrawPad_zero l (Or.inr ⟨by omega, by omega⟩)
       rw [hlhs, hrhs]
-    · -- `u ∉ wires (tailEnc ...)`, so `allEncode 102` agrees with `allEncode (E.nGroups + 1)` at `u`!
-      have h_enc_sub : ∀ v ∈ ECDSAAdd.wires (History5.allEncode base (E.nGroups + 1)),
-          v ∉ (List.range' E.S (512 - E.S)).map base := fun v hv hm => by
+    · have h_enc_sub : ∀ v ∈ ECDSAAdd.wires (History5.allEncode base (E.lastGroup + 1)),
+          v ∉ (List.range' E.Spack (512 - E.Spack)).map base := fun v hv hm => by
         obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hm; simp only [List.mem_range'_1] at hk
         exact hall_out k (Or.inl ⟨hk.1, by omega⟩) hv
-      have hpa := ECDSAAdd.Arithmetic.run_local_increment (History5.allEncode base (E.nGroups + 1))
-        rawCl origin List.nil
-        (fun v hv => hrawCl_eq_origin_outside v (h_enc_sub v hv))
+      have hpa := ECDSAAdd.Arithmetic.run_local_increment (History5.allEncode base (E.lastGroup + 1))
+        rawPad origin List.nil
+        (fun v hv => hrawPad_eq_origin_outside v (h_enc_sub v hv))
       have hrhs_eq : (ECDSAAdd.run (History5.allEncode base 102) List.nil origin).basis u =
-          (ECDSAAdd.run (History5.allEncode base (E.nGroups + 1)) List.nil origin).basis u := by
+          (ECDSAAdd.run (History5.allEncode base (E.lastGroup + 1)) List.nil origin).basis u := by
         rw [h102, hsplit_enc, ECDSAAdd.run_append]
         simp only [List.take_nil, List.drop_nil]
         exact ECDSAAdd.run_preserves_outside _ _ _ u htail_u
       rw [hrhs_eq]
-      by_cases hu_enc : u ∈ ECDSAAdd.wires (History5.allEncode base (E.nGroups + 1))
+      by_cases hu_enc : u ∈ ECDSAAdd.wires (History5.allEncode base (E.lastGroup + 1))
       · exact hpa.2 u hu_enc
-      · rw [ECDSAAdd.run_preserves_outside _ List.nil rawCl u hu_enc, ECDSAAdd.run_preserves_outside _ List.nil origin u hu_enc]
-        refine hrawCl_eq_origin_outside u (fun hm => ?_)
+      · rw [ECDSAAdd.run_preserves_outside _ List.nil rawPad u hu_enc, ECDSAAdd.run_preserves_outside _ List.nil origin u hu_enc]
+        refine hrawPad_eq_origin_outside u (fun hm => ?_)
         obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hm; simp only [List.mem_range'_1] at hl
-        exact hu_not_diff l ((mem_envDiffIds_iff E.S l (by omega)).mpr (Or.inl ⟨hl.1, by omega⟩)) rfl
+        exact hu_not_diff l ((mem_envDiffIds_iff E.Spack l (by omega)).mpr (Or.inl ⟨hl.1, by omega⟩)) rfl
   -- Clean bits `511`, `1542`, `717`, `718` on `s3`:
   have hsig511 : OB5.sig 511 (base 511) = base 511 := by rw [OB5.sig_base 511 511 (by decide)]; rfl
   have hsig1542 : OB5.sig 511 (base 1542) = base 1539 := by rw [OB5.sig_base 511 1542 (by decide)]; rfl
@@ -9558,21 +10247,21 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
   have hs3_718 : (ECDSAAdd.run (kernelPreEnv E) m s).basis (base 718) = false :=
     (ECDSAAdd.run_preserves_outside (kernelPreEnv E) m s (base 718) hav8).trans h78_in.2
   have hs3_ph : (ECDSAAdd.run (kernelPreEnv E) m s).phase = s.phase := by
-    rw [hs3_eq_pre]; exact ht3_ph.trans (hcl_ph.trans (hfwd_stage.1.trans h1_ph))
+    rw [hs3_eq_pre]; exact ht3_ph.trans (hpad_ph.trans (hcl_ph.trans (hfwd_stage.1.trans h1_ph)))
   -- Exact reverse uncomputation for ANY `t` agreeing with `s3` on `skywalkPoolWires base`!
   refine ⟨hs3_ph, ⟨s3full, origin.basis, ctx, h24_o, facts.sourceZero, facts.trace, hs3full_2400, hplaced, hs3_agree⟩,
     hs3_511, hs3_1542, hs3_717, hs3_718, ?_⟩
   intro t mSuf ht_ph ht_pool
-  -- Note: `wires (kernelSufEnv E) ⊆ (skywalkPoolWires base).toFinset`!
   have hsuf_pool : ECDSAAdd.wires (kernelSufEnv E) ⊆ (skywalkPoolWires base).toFinset := by
     have hst := envStack_wires_pool E
     have htoPool (q : Wire) (hq : ∃ k, q = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) :
         q ∈ (skywalkPoolWires base).toFinset := by
       obtain ⟨k, rfl, hk⟩ := hq; exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
-    intro q hq; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
+    intro q hq; rw [kernelSufEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hq
     simp only [Finset.mem_union] at hq
-    rcases hq with ((h | h) | h) | h
-    · exact htoPool q (hst.2.2.2.2 q h)
+    rcases hq with (((h | h) | h) | h) | h
+    · exact htoPool q (hst.2.2.2.2.2 q h)
+    · exact htoPool q (hst.2.2.2.1 q h)
     · exact htoPool q (hst.2.2.1 q h)
     · exact htoPool q (hst.2.1 q h)
     · have hp := NativeFirstKnown.inverse_support base h
@@ -9583,36 +10272,46 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
       all_goals exact List.mem_map.mpr ⟨_, by simp only [List.mem_range'_1]; omega, rfl⟩
   -- First prove exact roundtrip on `s3` itself: `run (kernelSufEnv E) mSuf s3 = s`!
   have hs3_rt : ECDSAAdd.run (kernelSufEnv E) mSuf (ECDSAAdd.run (kernelPreEnv E) m s) = s := by
-    let ma := mSuf.take (ECDSAAdd.measurementCount ((envDecodeLast E ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)))
-    let md := mSuf.drop (ECDSAAdd.measurementCount ((envDecodeLast E ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)))
-    let mab := ma.take (ECDSAAdd.measurementCount (envDecodeLast E ++ envClear E))
-    let mc := ma.drop (ECDSAAdd.measurementCount (envDecodeLast E ++ envClear E))
+    let ma := mSuf.take (ECDSAAdd.measurementCount (((envDecodeLast E ++ envPadTail E) ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)))
+    let md := mSuf.drop (ECDSAAdd.measurementCount (((envDecodeLast E ++ envPadTail E) ++ envClear E) ++ envReverseOB5 E.toWidths 1 (E.S - 1)))
+    let mabc := ma.take (ECDSAAdd.measurementCount ((envDecodeLast E ++ envPadTail E) ++ envClear E))
+    let mc := ma.drop (ECDSAAdd.measurementCount ((envDecodeLast E ++ envPadTail E) ++ envClear E))
+    let mab := mabc.take (ECDSAAdd.measurementCount (envDecodeLast E ++ envPadTail E))
+    let mdb := mabc.drop (ECDSAAdd.measurementCount (envDecodeLast E ++ envPadTail E))
     let mda := mab.take (ECDSAAdd.measurementCount (envDecodeLast E))
-    let mdb := mab.drop (ECDSAAdd.measurementCount (envDecodeLast E))
-    have hsp : ECDSAAdd.run (kernelSufEnv E) mSuf (ECDSAAdd.run (kernelPreEnv E) m s) =
+    let mdp := mab.drop (ECDSAAdd.measurementCount (envDecodeLast E))
+    have hsp' : ECDSAAdd.run (kernelSufEnv E) mSuf (ECDSAAdd.run (kernelPreEnv E) m s) =
         ECDSAAdd.run (NativeFirstKnown.inverse base) md
           (ECDSAAdd.run (envReverseOB5 E.toWidths 1 (E.S - 1)) mc
             (ECDSAAdd.run (envClear E) mdb
-              (ECDSAAdd.run (envDecodeLast E) mda (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3)))) := by
-      rw [hs3_eq_pre]; simp only [kernelSufEnv, ECDSAAdd.run_append, ma, md, mab, mc, mda, mdb]
-    rw [hsp]
-    -- 1. `envDecodeLast E` inverts `History5.encode base (5 * E.nGroups)`!
-    have hdec : ECDSAAdd.run (envDecodeLast E) mda (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3) =
-        ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl := by
-      rw [← ht3, envDecodeLast, OB5.run_rename (E.S - 1) (by omega)]
+              (ECDSAAdd.run (envPadTail E) mdp
+                (ECDSAAdd.run (envDecodeLast E) mda (ECDSAAdd.pullState (OB5.sig (E.Spack - 1)) t3))))) := by
+      rw [hs3_eq_pre]; simp only [kernelSufEnv, ECDSAAdd.run_append, ma, md, mabc, mc, mab, mdb, mda, mdp]
+    rw [hsp']
+    -- 1. `envDecodeLast E` inverts `History5.encode base (5 * E.lastGroup)`!
+    have hdec : ECDSAAdd.run (envDecodeLast E) mda (ECDSAAdd.pullState (OB5.sig (E.Spack - 1)) t3) =
+        ECDSAAdd.pullState (OB5.sig (E.Spack - 1)) t3_pad := by
+      rw [← ht3, envDecodeLast, OB5.run_rename (E.Spack - 1) (by omega)]
       congr 1
       rw [History5.decode, History5.encode]
-      exact MeasuredCodec5.roundtripAt (History5.historyMap base (5 * E.nGroups))
-        (History5.historyMap_injective base MappedCompressed.base_pool_nodup (5 * E.nGroups) (by have := E.hGroups_le; omega))
-        t3_cl m4 mda hlast_legal_t3cl
-    -- 2. `envClear E` inverts `envClear E`!
+      exact MeasuredCodec5.roundtripAt (History5.historyMap base (5 * E.lastGroup))
+        (History5.historyMap_injective base MappedCompressed.base_pool_nodup (5 * E.lastGroup) (by omega))
+        t3_pad m5 mda hlast_legal_t3pad
+    -- 2. `envPadTail E` inverts `envPadTail E` (after pulling back to `OB5.sig (E.S - 1)`)!
+    have hpad_inv : ECDSAAdd.run (envPadTail E) mdp (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_pad) =
+        ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl := by
+      rw [← ht3_pad]
+      have hr := OB5.run_rename (E.S - 1) (by omega) (envPadTail E) mdp (ECDSAAdd.run (envPadTail E) m4 t3_cl)
+      rw [envPadTail_rename E] at hr; rw [hr]; congr 1
+      exact envPadTail_twice E t3_cl m4 mdp
+    -- 3. `envClear E` inverts `envClear E`!
     have hcl : ECDSAAdd.run (envClear E) mdb (ECDSAAdd.pullState (OB5.sig (E.S - 1)) t3_cl) =
         ECDSAAdd.pullState (OB5.sig (E.S - 1)) t2 := by
       rw [← ht3_cl]
       have hr := OB5.run_rename (E.S - 1) (by omega) (envClear E) mdb (ECDSAAdd.run (envClear E) m3 t2)
       rw [envClear_rename E] at hr; rw [hr]; congr 1
       rw [envClear]; exact skywalkTerminalClear_twice _ _ _ (envClear_nodup E) t2 m3 mdb
-    -- 3. `envReverseOB5 E.toWidths 1 (E.S - 1)` inverts `envForwardLogical E.toWidths base 1 (E.S - 1)`!
+    -- 4. `envReverseOB5 E.toWidths 1 (E.S - 1)` inverts `envForwardLogical E.toWidths base 1 (E.S - 1)`!
     have h1c : CompressedEnvStage5 E.toWidths base x 1 s1.basis :=
       ⟨s1, envStage_of_first E.toWidths base _ s1.basis hfirst, by simp [History5.encodePrefix, History5.packAfter, History5.packDue, ECDSAAdd.run]⟩
     have hrev := envReverseOB5_gen E.toWidths x hx0 hx (goodStack_toWidths hgood) (E.S - 1) 1 (le_refl 1) (by omega) s1 t2 m2 mc h1c (fun _ _ => by rw [← ht2])
@@ -9621,8 +10320,8 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
       apply ECDSAAdd.State.extensionality
       · rfl
       · funext q; show st.basis (OB5.sig 0 q) = st.basis q; rw [OB5.sig_zero]
-    rw [hdec, hcl, hrev, hpull0, ← ht2, envReverse_roundtrip_logical E.toWidths x hx0 hx (goodStack_toWidths hgood) (E.S - 1) 1 (le_refl 1) (by omega) s1 m2 mc h1c, ← hs1]
-    -- 4. `NativeFirstKnown.inverse base` inverts `NativeFirstDirect.forward base`!
+    rw [hdec, ← hpull_pad, hpad_inv, hcl, hrev, hpull0, ← ht2, envReverse_roundtrip_logical E.toWidths x hx0 hx (goodStack_toWidths hgood) (E.S - 1) 1 (le_refl 1) (by omega) s1 m2 mc h1c, ← hs1]
+    -- 5. `NativeFirstKnown.inverse base` inverts `NativeFirstDirect.forward base`!
     exact NativeFirstKnown.inverse_roundtrip base MappedCompressed.base_pool_nodup x s m1 md (NativeFirstDirect.caller_ready base cfg.1 x Y.val s.basis hin).1
   -- Transfer roundtrip from `s3` to `t` via `pool_run_agrees` on `skywalkPoolWires base`!
   have hpa := ECDSAAdd.Arithmetic.pool_run_agrees (kernelSufEnv E) (skywalkPoolWires base).toFinset
@@ -9642,7 +10341,7 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
     ∀ q, q ∉ skywalkArithmeticNumerator base →
       (ECDSAAdd.run (kernelSEnv E divide) m s).basis q = s.basis q := by
   have cfg := MappedCompressed.LaneA.laneLogical_config
-  have hle := E.hGroups_le
+  have hle := E.lastGroup_bounds.2; have hsp := E.Spack_bounds; have hS := E.S_bounds
   -- Switch `base 2400` to `true` via `(selKernelEnv_sel E divide).away`!
   let s1 : ECDSAAdd.State := ⟨s.phase, Function.update s.basis (base 2400) true⟩
   have hsel := selKernelEnv_sel E divide
@@ -9671,64 +10370,61 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
   have hs1 : s1.basis (base 2410) = false := by
     simpa [s1, Function.update_of_ne (base_ne 2410 2400 (by omega))] using hs0
   -- Split `kernelOB5Env E divide` into `kernelPreEnv`, `segHOB5Env`, `kernelSufEnv`:
-  let mPreS := m.take (ECDSAAdd.measurementCount (kernelPreEnv E ++ segHOB5Env E.nGroups divide))
+  let mPreS := m.take (ECDSAAdd.measurementCount (kernelPreEnv E ++ segHOB5Env E.lastGroup divide))
   let mPre := mPreS.take (ECDSAAdd.measurementCount (kernelPreEnv E))
   let mSeg := mPreS.drop (ECDSAAdd.measurementCount (kernelPreEnv E))
-  let mSuf := m.drop (ECDSAAdd.measurementCount (kernelPreEnv E ++ segHOB5Env E.nGroups divide))
+  let mSuf := m.drop (ECDSAAdd.measurementCount (kernelPreEnv E ++ segHOB5Env E.lastGroup divide))
   obtain ⟨st3, hst3⟩ : ∃ st, ECDSAAdd.run (kernelPreEnv E) mPre s1 = st := ⟨_, rfl⟩
-  obtain ⟨st4, hst4⟩ : ∃ st, ECDSAAdd.run (segHOB5Env E.nGroups divide) mSeg st3 = st := ⟨_, rfl⟩
+  obtain ⟨st4, hst4⟩ : ∃ st, ECDSAAdd.run (segHOB5Env E.lastGroup divide) mSeg st3 = st := ⟨_, rfl⟩
   obtain ⟨st5, hst5⟩ : ∃ st, ECDSAAdd.run (kernelSufEnv E) mSuf st4 = st := ⟨_, rfl⟩
   have hrun_split : ECDSAAdd.run (kernelOB5Env E divide) m s1 = st5 := by
     simp only [kernelOB5Env, ECDSAAdd.run_append, mPre, mSeg, mSuf, mPreS]; rw [hst3, hst4, hst5]
   obtain ⟨h3_ph, ⟨s3full, origin, ctx, h24o, ha, trace, _, hplaced, hag3⟩, h3_511, h3_1542, _, _, hrt⟩ :=
     envPre_facts E x Y hx0 hx hgood s1 mPre hin1 hg1 hs1 h24_s1
   rw [hst3] at h3_ph hag3 h3_511 h3_1542 hrt
-  -- Evaluate `st4 = run (segHOB5Env E.nGroups divide) mSeg st3` via `HostOB5.host_run` + `pool_run_agrees`!
   have hseg_spec := segmentOB5Trunc_spec E divide origin ctx ha x hx0 hx hgood h24o trace Y s3full mSeg hplaced
   have h910_in := placedCanonical_at_2409_2410 origin ctx ha Y s3full hplaced
   have h910_out := placedCanonical_at_2409_2410 origin ctx ha _ _ hseg_spec.2
-  have h2409_nd : base 2409 ∉ envDiffWires E.S := by
+  have h2409_nd : base 2409 ∉ envDiffWires E.Spack := by
     intro hm; obtain ⟨l, hl, he⟩ := List.mem_map.mp hm
     rw [OB5.sig_base 511 l (by decide)] at he
     have := MappedCompressed.base_injective he
-    rw [mem_envDiffIds_iff E.S l (by have := E.S_bounds; omega)] at hl; split_ifs at this <;> omega
-  have h2410_nd : base 2410 ∉ envDiffWires E.S := by
+    rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
+  have h2410_nd : base 2410 ∉ envDiffWires E.Spack := by
     intro hm; obtain ⟨l, hl, he⟩ := List.mem_map.mp hm
     rw [OB5.sig_base 511 l (by decide)] at he
     have := MappedCompressed.base_injective he
-    rw [mem_envDiffIds_iff E.S l (by have := E.S_bounds; omega)] at hl; split_ifs at this <;> omega
-  have hfree_seg : base 511 ∉ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide) ∧
-      base 1542 ∉ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide) :=
-    ⟨fun h => (KernelOB5.seg_free divide).1 (segmentOB5Trunc_wires_sub E.nGroups (by omega) divide h),
-     fun h => (KernelOB5.seg_free divide).2 (segmentOB5Trunc_wires_sub E.nGroups (by omega) divide h)⟩
-  have hdisj_seg : ∀ q ∈ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide), q ∉ envDiffWires E.S :=
+    rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
+  have hfree_seg : base 511 ∉ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide) ∧
+      base 1542 ∉ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide) :=
+    ⟨fun h => (KernelOB5.seg_free divide).1 (segmentOB5Trunc_wires_sub E.lastGroup hle divide h),
+     fun h => (KernelOB5.seg_free divide).2 (segmentOB5Trunc_wires_sub E.lastGroup hle divide h)⟩
+  have hdisj_seg : ∀ q ∈ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide), q ∉ envDiffWires E.Spack :=
     fun q hq hd => segmentOB5Trunc_avoid_envDiff E divide q hd hq
-  have hpa_seg := ECDSAAdd.Arithmetic.run_local_increment (segmentOB5Trunc E.nGroups divide)
+  have hpa_seg := ECDSAAdd.Arithmetic.run_local_increment (segmentOB5Trunc E.lastGroup divide)
     st3 s3full mSeg (fun q hq => hag3 q (hdisj_seg q hq))
   have hst3_9 : st3.basis (base 2409) = false := (hag3 _ h2409_nd).trans h910_in.1
   have hst3_10 : st3.basis (base 2410) = false := (hag3 _ h2410_nd).trans h910_in.2
-  have hrun_out_eq (q : Wire) (hq : q ∉ envDiffWires E.S) :
-      (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg st3).basis q =
-        (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis q := by
-    by_cases hmem : q ∈ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide)
+  have hrun_out_eq (q : Wire) (hq : q ∉ envDiffWires E.Spack) :
+      (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg st3).basis q =
+        (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis q := by
+    by_cases hmem : q ∈ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide)
     · exact hpa_seg.2 q hmem
     · rw [ECDSAAdd.run_preserves_outside _ mSeg st3 q hmem, ECDSAAdd.run_preserves_outside _ mSeg s3full q hmem]
       exact hag3 q hq
-  have hst4_eq : st4 = ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg st3 := by
+  have hst4_eq : st4 = ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg st3 := by
     rw [← hst4, segHOB5Env]
-    exact HostOB5.host_run (segmentOB5Trunc E.nGroups divide) st3 mSeg hfree_seg.1 hfree_seg.2
+    exact HostOB5.host_run (segmentOB5Trunc E.lastGroup divide) st3 mSeg hfree_seg.1 hfree_seg.2
       hst3_9 h3_511 hst3_10 h3_1542
       ((hrun_out_eq _ h2409_nd).trans h910_out.1) ((hrun_out_eq _ h2410_nd).trans h910_out.2)
-  -- Phase and wire frame of `st4` vs `st3`:
   have h4_ph : st4.phase = st3.phase := by
     rw [hst4_eq]; exact xor_phase_eq hpa_seg.1 hseg_spec.1
-  -- Show `s4full` agrees with `s3full` outside `wireBlock base 2056 257`!
   have hfull_frame_in := HalfField5.encodedCanonical_caller_frame5 ctx.hn origin ha Y _ hplaced
   have hfull_frame_out := HalfField5.encodedCanonical_caller_frame5 ctx.hn origin ha _ _ hseg_spec.2
   have hs4_pool_eq : ∀ q ∈ skywalkPoolWires base, st4.basis q = st3.basis q := by
     intro q hq
     rw [hst4_eq]
-    by_cases hd : q ∈ envDiffWires E.S
+    by_cases hd : q ∈ envDiffWires E.Spack
     · exact ECDSAAdd.run_preserves_outside _ mSeg st3 q (segmentOB5Trunc_avoid_envDiff E divide q hd)
     · rw [hrun_out_eq q hd, hag3 q hd]
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq; simp only [List.mem_range'_1] at hk
@@ -9741,10 +10437,6 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
         have := MappedCompressed.base_injective he; omega
       have hin_pool : OB5.sig 511 (base k) ∈ skywalkPoolWires base := by
         rw [hsk]; exact List.mem_map.mpr ⟨l, by simp only [List.mem_range'_1]; omega, rfl⟩
-      -- Note: `EncodedCanonicalFrame` agrees with `origin` on all `skywalkPoolWires` (via `pullState (sig 511)` + `allEncode 102`!)
-      -- Actually `hfull_frame_out` and `hfull_frame_in` give `pullState (sig 511)` agrees on ALL wires outside `z`, including `skywalkPoolWires`?
-      -- Wait: `hfull_frame_in` gives `(allEncode 102) raw_in` agrees on `q ∉ z ∧ q ∉ skywalkPoolWires`, and `raw_in` agrees with `origin` on `skywalkPoolWires`!
-      -- Use `EncodedCanonicalFrame` directly: `raw_out` and `raw_in` have identical `skywalkPoolWires` because both satisfy `CanonicalFrame`!
       obtain ⟨rIn, _, fIn, eIn⟩ := hplaced
       obtain ⟨rOut, _, fOut, eOut⟩ := hseg_spec.2
       have hraw_pool : ∀ u ∈ skywalkPoolWires base, rOut.basis u = rIn.basis u := by
@@ -9765,7 +10457,7 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
         rcases hs' with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ <;> exact ⟨j, by omega, rfl⟩
       have hpa_enc := ECDSAAdd.Arithmetic.run_local_increment (History5.allEncode base 102)
         rOut rIn List.nil (fun u hu => hraw_pool u (List.mem_toFinset.mp (hall_sub hu)))
-      have hpull_eq : (ECDSAAdd.pullState (OB5.sig 511) (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full)).basis (OB5.sig 511 (base k)) =
+      have hpull_eq : (ECDSAAdd.pullState (OB5.sig 511) (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full)).basis (OB5.sig 511 (base k)) =
           (ECDSAAdd.pullState (OB5.sig 511) s3full).basis (OB5.sig 511 (base k)) := by
         rw [eOut, eIn]
         by_cases hmem : OB5.sig 511 (base k) ∈ ECDSAAdd.wires (History5.allEncode base 102)
@@ -9774,21 +10466,19 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
               ECDSAAdd.run_preserves_outside _ List.nil rIn _ hmem]
           exact hraw_pool _ hin_pool
       simpa only [ECDSAAdd.pullState, OB5.sig_invol 511 (by decide)] using hpull_eq
-  -- Run `kernelSufEnv E` on `st4` using `hrt`!
   obtain ⟨h5_ph, h5_pool, h5_out⟩ := hrt st4 mSuf h4_ph hs4_pool_eq
   rw [hst5] at h5_ph h5_pool h5_out
-  -- Value of `skywalkArithmeticNumerator base` (`2056..2311`) on `st5`:
   have hnum_not_pool (q : Wire) (hq : q ∈ wireBlock base 2056 257) : q ∉ skywalkPoolWires base := by
     intro hp; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq; obtain ⟨j, hj, he⟩ := List.mem_map.mp hp
     simp only [List.mem_range'_1] at hi hj; have := MappedCompressed.base_injective he; omega
-  have hnum_not_diff (q : Wire) (hq : q ∈ wireBlock base 2056 257) : q ∉ envDiffWires E.S := by
+  have hnum_not_diff (q : Wire) (hq : q ∈ wireBlock base 2056 257) : q ∉ envDiffWires E.Spack := by
     intro hd; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq; obtain ⟨l, hl, he⟩ := List.mem_map.mp hd
     rw [OB5.sig_base 511 l (by decide)] at he; have := MappedCompressed.base_injective he
-    simp only [List.mem_range'_1] at hi; rw [mem_envDiffIds_iff E.S l (by have := E.S_bounds; omega)] at hl
+    simp only [List.mem_range'_1] at hi; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
     split_ifs at this <;> omega
   have hst5_num : ECDSAAdd.regValue (skywalkArithmeticNumerator base) st5.basis = (skywalkArithmeticResult divide x Y).val := by
     have hcongr : ECDSAAdd.regValue (skywalkArithmeticNumerator base) st5.basis =
-        ECDSAAdd.regValue (skywalkArithmeticNumerator base) (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis := by
+        ECDSAAdd.regValue (skywalkArithmeticNumerator base) (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis := by
       apply ECDSAAdd.Arithmetic.regValue_congr; intro q hq
       have hq257 : q ∈ wireBlock base 2056 257 := by
         obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq; simp only [List.mem_range'_1] at hi
@@ -9804,10 +10494,10 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq; simp only [List.mem_range'_1] at hi
       rw [OB5.sig_base 511 i (by decide)]; congr 1; split_ifs <;> omega
     have hz_pull : ECDSAAdd.regValue (wireBlock base 2056 257)
-        (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis =
+        (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis =
         (MappedCompressed.fieldResult divide origin x Y).val := by
       rw [← hz_val]; exact ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => by
-        change _ = (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis (OB5.sig 511 q)
+        change _ = (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis (OB5.sig 511 q)
         rw [hsig_z q hq])
     rw [hsplit_z, ECDSAAdd.Arithmetic.regValue_append, show (skywalkArithmeticNumerator base).length = 256 by simp [skywalkArithmeticNumerator, wireBlock_length]] at hz_pull
     have hval_lt : (MappedCompressed.fieldResult divide origin x Y).val < 2 ^ 256 :=
@@ -9816,20 +10506,18 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
       cases divide <;> simp [MappedCompressed.fieldResult, skywalkArithmeticResult, h24o]
     rw [hres_eq] at hz_pull hval_lt
     have h256 : ECDSAAdd.regValue (skywalkArithmeticNumerator base)
-        (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis < 2 ^ 256 := by
+        (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis < 2 ^ 256 := by
       simpa [skywalkArithmeticNumerator, wireBlock_length] using ECDSAAdd.Arithmetic.regValue_lt (skywalkArithmeticNumerator base)
-        (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis
+        (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis
     omega
-  -- Frame of `st5` vs `s1` for EVERY `q ∉ skywalkArithmeticNumerator base`:
   have hst5_frame : ∀ q, q ∉ skywalkArithmeticNumerator base → st5.basis q = s1.basis q := by
     intro q hq
     by_cases hp : q ∈ skywalkPoolWires base
     · exact h5_pool q hp
     · rw [h5_out q hp, hst4_eq]
-      by_cases hd : q ∈ envDiffWires E.S
-      · -- Impossible since `envDiffWires E.S ⊆ skywalkPoolWires base`!
-        exfalso; apply hp; obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hd
-        rw [OB5.sig_base 511 l (by decide)]; rw [mem_envDiffIds_iff E.S l (by have := E.S_bounds; omega)] at hl
+      by_cases hd : q ∈ envDiffWires E.Spack
+      · exfalso; apply hp; obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hd
+        rw [OB5.sig_base 511 l (by decide)]; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
         exact List.mem_map.mpr ⟨_, by simp only [List.mem_range'_1]; split_ifs <;> omega, rfl⟩
       · rw [hrun_out_eq q hd]
         have hq_not_z : q ∉ (skywalkSharedField base).z ∨ q = base 2312 := by
@@ -9853,7 +10541,7 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
             · rfl
           have h1 := hfull_frame_out.2 q hnz hp
           have h2 := hfull_frame_in.2 q hnz hp
-          change (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis (OB5.sig 511 q) = _ at h1
+          change (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis (OB5.sig 511 q) = _ at h1
           change s3full.basis (OB5.sig 511 q) = _ at h2
           rw [hsig_fix] at h1 h2
           rw [h1, ← h2, ← hag3 q hd, ← hst3]
@@ -9862,9 +10550,9 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
             have htoPool (u : Wire) (hu : ∃ k, u = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) :
                 u ∈ (skywalkPoolWires base).toFinset := by
               obtain ⟨k, rfl, hk⟩ := hu; exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
-            intro u hu; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hu
+            intro u hu; rw [kernelPreEnv, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append, ECDSAAdd.wires_append] at hu
             simp only [Finset.mem_union] at hu
-            rcases hu with ((h | h) | h) | h
+            rcases hu with (((h | h) | h) | h) | h
             · have hp' := (NativeFirstDirect.prefix_support base).1 h
               simp only [NativeFirstDirect.prefixSites, wireBlock, List.mem_toFinset, List.mem_append,
                 List.mem_cons, List.mem_map, List.mem_range'_1, List.not_mem_nil, or_false] at hp'
@@ -9874,28 +10562,27 @@ theorem kernelSEnv_spec (E : EnvSchedule) (divide : Bool)
             · exact htoPool u (hst.1 u h)
             · exact htoPool u (hst.2.2.1 u h)
             · exact htoPool u (hst.2.2.2.1 u h)
+            · exact htoPool u (hst.2.2.2.2.1 u h)
           exact ECDSAAdd.run_preserves_outside (kernelPreEnv E) mPre s1 q (fun hm => hp (List.mem_toFinset.mp (hpre_pool hm)))
-        · -- `q = base 2312`: both `s4full` and `s1` have `base 2312 = false`!
-          have hz_out := hfull_frame_out.1
+        · have hz_out := hfull_frame_out.1
           rw [skywalkShared_field_z] at hz_out
           have hsplit_z : wireBlock base 2056 257 = skywalkArithmeticNumerator base ++ [base 2312] := by
             rw [skywalkArithmeticNumerator, show (257 : Nat) = 256 + 1 from rfl, ← wireBlock_append]
             simp [wireBlock, List.range']
           have hsig2312 : OB5.sig 511 (base 2312) = base 2312 := by rw [OB5.sig_base 511 2312 (by decide)]; rfl
-          have h2312_out : (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis (base 2312) = false := by
+          have h2312_out : (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis (base 2312) = false := by
             rw [hsplit_z, ECDSAAdd.Arithmetic.regValue_append, show (skywalkArithmeticNumerator base).length = 256 by simp [skywalkArithmeticNumerator, wireBlock_length]] at hz_out
             have hlt : (MappedCompressed.fieldResult divide origin x Y).val < 2 ^ 256 :=
               (MappedCompressed.fieldResult divide origin x Y).val_lt.trans (by norm_num [ECDSAAdd.p])
-            change _ + 2 ^ 256 * (if (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis (OB5.sig 511 (base 2312)) then 1 else 0 + 2 * 0) = _ at hz_out
+            change _ + 2 ^ 256 * (if (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis (OB5.sig 511 (base 2312)) then 1 else 0 + 2 * 0) = _ at hz_out
             rw [hsig2312] at hz_out
-            cases hb : (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) mSeg s3full).basis (base 2312) <;> simp [hb] at hz_out ⊢
+            cases hb : (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) mSeg s3full).basis (base 2312) <;> simp [hb] at hz_out ⊢
             omega
           have h2312_in : s1.basis (base 2312) = false := hin1.2.2 (base 2312)
             (List.mem_map.mpr ⟨2312, by simp only [List.mem_range'_1]; omega, rfl⟩)
             (fun hm => by obtain ⟨i, hi, he⟩ := List.mem_map.mp hm; simp only [List.mem_range'_1] at hi; have := MappedCompressed.base_injective he; omega)
             (fun hm => by obtain ⟨i, hi, he⟩ := List.mem_map.mp hm; simp only [List.mem_range'_1] at hi; have := MappedCompressed.base_injective he; omega)
           rw [h2312_out, h2312_in]
-  -- Transfer back from `s1` to `s`!
   have hphase : (ECDSAAdd.run (kernelSEnv E divide) m s).phase = s.phase := by
     rw [← hrun_s1.1, hsel_eq, hrun_split]; exact h5_ph
   have hnum : ECDSAAdd.regValue (skywalkArithmeticNumerator base) (ECDSAAdd.run (kernelSEnv E divide) m s).basis =
@@ -9985,17 +10672,17 @@ theorem arithSEnv_counts_formula (E : EnvSchedule) (L : ControlledPointLayout) :
     let fM := envSumRange (envTickFMeas E) 1 (E.S - 1) + 4 * (envPackCount 1 (E.S - 1) + 1)
     let rT := envSumRange (envTickRTof E) 1 (E.S - 1) + 11 * (envPackCount 1 (E.S - 1) + 1)
     let rM := envSumRange (envTickRMeas E) 1 (E.S - 1) + 2 * (envPackCount 1 (E.S - 1) + 1)
-    ECDSAAdd.toffoliCount (arithSEnv E L false) + (197139 + 197122 + (101 - E.nGroups) * 6410 + 767 + (9 + 10 * E.nGroups)) =
+    ECDSAAdd.toffoliCount (arithSEnv E L false) + (197139 + 197122 + (101 - E.lastGroup) * 6410 + 767 + (9 + 10 * E.lastGroup)) =
       1048844 + fT + rT ∧
-    ECDSAAdd.measurementCount (arithSEnv E L false) + (98807 + 98348 + (101 - E.nGroups) * 5121 + 1022) =
+    ECDSAAdd.measurementCount (arithSEnv E L false) + (98807 + 98348 + (101 - E.lastGroup) * 5121 + 1022) =
       721021 + fM + rM ∧
-    ECDSAAdd.toffoliCount (arithSEnv E L true) + (197139 + 197122 + (101 - E.nGroups) * 6410 + 1021 + (9 + 10 * E.nGroups)) =
+    ECDSAAdd.toffoliCount (arithSEnv E L true) + (197139 + 197122 + (101 - E.lastGroup) * 6410 + 1021 + (9 + 10 * E.lastGroup)) =
       1049097 + fT + rT ∧
-    ECDSAAdd.measurementCount (arithSEnv E L true) + (98807 + 98348 + (101 - E.nGroups) * 5121 + 1022) =
+    ECDSAAdd.measurementCount (arithSEnv E L true) + (98807 + 98348 + (101 - E.lastGroup) * 5121 + 1022) =
       721277 + fM + rM := by
   have cfg := MappedCompressed.LaneA.laneLogical_config
   have ho10 : base 2410 ∉ skywalkSharedWires base := cfg.2.1 _ (by simp)
-  have hle := E.hGroups_le
+  have hle := E.lastGroup_bounds.2
   have hst : ECDSAAdd.toffoliCount (envForwardOB5 E.toWidths 1 (E.S - 1)) =
         envSumRange (envTickFTof E) 1 (E.S - 1) + 9 * envPackCount 1 (E.S - 1) ∧
       ECDSAAdd.measurementCount (envForwardOB5 E.toWidths 1 (E.S - 1)) =
@@ -10007,11 +10694,11 @@ theorem arithSEnv_counts_formula (E : EnvSchedule) (L : ControlledPointLayout) :
     envStack_counts E.toWidths
   have hcl := skywalkTerminalClear_counts (base (E.S - 1)) (base E.S) (base 770)
   have hcl0 := skywalkTerminalClear_counts (base 511) (base 512) (base 770)
-  have hpk := History5.encode_counts base (5 * E.nGroups)
-  have hdc := History5.decode_counts base (5 * E.nGroups)
-  have hren_pk := ECDSAAdd.renameProgram_counts (OB5.sig (E.S - 1)) (History5.encode base (5 * E.nGroups))
-  have hren_dc := ECDSAAdd.renameProgram_counts (OB5.sig (E.S - 1)) (History5.decode base (5 * E.nGroups))
-  -- Exact `stackForwardT` and `stackReverseT` counts from `Part4`:
+  have hpad := envPadTail_counts E
+  have hpk := History5.encode_counts base (5 * E.lastGroup)
+  have hdc := History5.decode_counts base (5 * E.lastGroup)
+  have hren_pk := ECDSAAdd.renameProgram_counts (OB5.sig (E.Spack - 1)) (History5.encode base (5 * E.lastGroup))
+  have hren_dc := ECDSAAdd.renameProgram_counts (OB5.sig (E.Spack - 1)) (History5.decode base (5 * E.lastGroup))
   have h5_cf : W.compactSkywalkForwardT 1 511 = 196546 := by decide +kernel
   have h6_cf : W.compactSkywalkForwardM 1 511 = 98145 := by decide +kernel
   have h7_cf : History5.packCount 1 511 = 102 := by decide +kernel
@@ -10031,22 +10718,22 @@ theorem arithSEnv_counts_formula (E : EnvSchedule) (L : ControlledPointLayout) :
     omega
   have hdiff : ∀ divide : Bool,
       ECDSAAdd.toffoliCount (kernelOB5Env E divide) +
-        (197139 + 197122 + (101 - E.nGroups) * 6410 + (if divide then 767 else 1021)) =
+        (197139 + 197122 + (101 - E.lastGroup) * 6410 + (if divide then 767 else 1021)) =
       ECDSAAdd.toffoliCount (KernelOB5.program divide) +
         (envSumRange (envTickFTof E) 1 (E.S - 1) + 9 * (envPackCount 1 (E.S - 1) + 1)) +
         (envSumRange (envTickRTof E) 1 (E.S - 1) + 11 * (envPackCount 1 (E.S - 1) + 1)) ∧
       ECDSAAdd.measurementCount (kernelOB5Env E divide) +
-        (98807 + 98348 + (101 - E.nGroups) * 5121 + 1022) =
+        (98807 + 98348 + (101 - E.lastGroup) * 5121 + 1022) =
       ECDSAAdd.measurementCount (KernelOB5.program divide) +
         (envSumRange (envTickFMeas E) 1 (E.S - 1) + 4 * (envPackCount 1 (E.S - 1) + 1)) +
         (envSumRange (envTickRMeas E) 1 (E.S - 1) + 2 * (envPackCount 1 (E.S - 1) + 1)) := by
     intro divide
-    have hgN := OneBankReplay5.groups_counts divide 1 E.nGroups cfg.1 ho10
+    have hgN := OneBankReplay5.groups_counts divide 1 E.lastGroup cfg.1 ho10
     have hg101 := OneBankReplay5.groups_counts divide 1 101 cfg.1 ho10
     have hend := OneBankReplay5.endPacket_counts divide
-    have hren_s1 := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentOB5Trunc E.nGroups divide)
+    have hren_s1 := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentOB5Trunc E.lastGroup divide)
     have hren_s2 := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (SegmentOB5.program divide)
-    have hren_r1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.nGroups divide)
+    have hren_r1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.lastGroup divide)
     have hren_r2 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (OneBankReplay5.logicalReplay divide)
     have hsh := KernelOB5.segH_counts divide
     have hk : KernelOB5.program divide =
@@ -10058,7 +10745,7 @@ theorem arithSEnv_counts_formula (E : EnvSchedule) (L : ControlledPointLayout) :
     simp only [kernelPreEnv, kernelSufEnv, segHOB5Env, envClear, envPackLast, envDecodeLast,
       skywalkArithmeticClear, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hsh.1, hsh.2, hren_s1.1, hren_s1.2, hren_pk.1, hren_pk.2, hren_dc.1, hren_dc.2,
-      hcl.1, hcl.2, hcl0.1, hcl0.2, hpk.1, hpk.2, hdc.1, hdc.2,
+      hcl.1, hcl.2, hcl0.1, hcl0.2, hpad.1, hpad.2, hpk.1, hpk.2, hdc.1, hdc.2,
       hst.1, hst.2.1, hst.2.2.1, hst.2.2.2, hsfT.1, hsfT.2, hsrT.1, hsrT.2]
     cases divide <;> (
       simp only [segmentOB5Trunc, SegmentOB5.program, replayOB5Trunc, OneBankReplay5.replay,
@@ -10079,10 +10766,12 @@ theorem arithSEnv_counts_formula (E : EnvSchedule) (L : ControlledPointLayout) :
   simp only [arithSEnv, Bool.not_false, Bool.not_true, h1.1, h1.2, h2.1, h2.2]
   exact ⟨by omega, by omega, by omega, by omega⟩
 
--- Concrete Wave 11 schedules (`env460`, `env465`, `env485`, `env500`, `env510`) with 2-piece envelopes!
+-- Concrete schedules (`env460`, `env465`, `env485`, `env500`, `env510`) with arbitrary-`S` partial last groups!
 
 def env460 : EnvSchedule where
-  nGroups := 91
+  nGroups := 90
+  rem := 1
+  hRem := by decide
   hGroups_pos := by decide
   hGroups_le := by decide
   postW := env460PostW
@@ -10095,6 +10784,8 @@ def env460 : EnvSchedule where
 
 def env465 : EnvSchedule where
   nGroups := 90
+  rem := 1
+  hRem := by decide
   hGroups_pos := by decide
   hGroups_le := by decide
   postW := env465PostW
@@ -10106,7 +10797,9 @@ def env465 : EnvSchedule where
 
 
 def env485 : EnvSchedule where
-  nGroups := 95
+  nGroups := 94
+  rem := 4
+  hRem := by decide
   hGroups_pos := by decide
   hGroups_le := by decide
   postW := env485PostW
@@ -10118,7 +10811,9 @@ def env485 : EnvSchedule where
 
 
 def env500 : EnvSchedule where
-  nGroups := 98
+  nGroups := 97
+  rem := 4
+  hRem := by decide
   hGroups_pos := by decide
   hGroups_le := by decide
   postW := env500PostW
@@ -10130,7 +10825,9 @@ def env500 : EnvSchedule where
 
 
 def env510 : EnvSchedule where
-  nGroups := 100
+  nGroups := 99
+  rem := 4
+  hRem := by decide
   hGroups_pos := by decide
   hGroups_le := by decide
   postW := env510PostW
@@ -10150,117 +10847,117 @@ def envTickRTofFn (pw : Nat → Nat) (i : Nat) : Nat :=
 def envTickRMeasFn (pw : Nat → Nat) (i : Nat) : Nat := pw i - 1
 
 theorem arithSEnv_env460_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env460 L false) = 869362 ∧
-    ECDSAAdd.measurementCount (arithSEnv env460 L false) = 611906 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env460 L true) = 869361 ∧
-    ECDSAAdd.measurementCount (arithSEnv env460 L true) = 612162 := by
+    ECDSAAdd.toffoliCount (arithSEnv env460 L false) = 865162 ∧
+    ECDSAAdd.measurementCount (arithSEnv env460 L false) = 609804 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env460 L true) = 865161 ∧
+    ECDSAAdd.measurementCount (arithSEnv env460 L true) = 610060 := by
   have hf := arithSEnv_counts_formula env460 L
-  have h1 : envSumRange (envTickFTofFn env460PostW) 1 459 = 139464 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env460PostW) 1 459 = 69988 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env460PostW) 1 459 = 139261 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env460PostW) 1 459 = 69732 := by decide +kernel
-  have h5 : envPackCount 1 459 = 91 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env460) 1 (env460.S - 1) = 139464 := h1
-  have e2 : envSumRange (envTickFMeas env460) 1 (env460.S - 1) = 69988 := h2
-  have e3 : envSumRange (envTickRTof env460) 1 (env460.S - 1) = 139261 := h3
-  have e4 : envSumRange (envTickRMeas env460) 1 (env460.S - 1) = 69732 := h4
+  have h1 : envSumRange (envTickFTofFn env460PostW) 1 455 = 137362 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env460PostW) 1 455 = 68937 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env460PostW) 1 455 = 137163 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env460PostW) 1 455 = 68681 := by decide +kernel
+  have h5 : envPackCount 1 455 = 91 := by decide +kernel
+  have e1 : envSumRange (envTickFTof env460) 1 (env460.S - 1) = 137362 := h1
+  have e2 : envSumRange (envTickFMeas env460) 1 (env460.S - 1) = 68937 := h2
+  have e3 : envSumRange (envTickRTof env460) 1 (env460.S - 1) = 137163 := h3
+  have e4 : envSumRange (envTickRMeas env460) 1 (env460.S - 1) = 68681 := h4
   have e5 : envPackCount 1 (env460.S - 1) = 91 := h5
-  have h6 : env460.nGroups = 91 := rfl
+  have h6 : env460.lastGroup = 91 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env465_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env465 L false) = 858879 ∧
-    ECDSAAdd.measurementCount (arithSEnv env465 L false) = 604745 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env465 L true) = 858878 ∧
-    ECDSAAdd.measurementCount (arithSEnv env465 L true) = 605001 := by
+    ECDSAAdd.toffoliCount (arithSEnv env465 L false) = 865686 ∧
+    ECDSAAdd.measurementCount (arithSEnv env465 L false) = 610066 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env465 L true) = 865685 ∧
+    ECDSAAdd.measurementCount (arithSEnv env465 L true) = 610322 := by
   have hf := arithSEnv_counts_formula env465 L
-  have h1 : envSumRange (envTickFTofFn env465PostW) 1 454 = 137430 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env465PostW) 1 454 = 68971 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env465PostW) 1 454 = 137232 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env465PostW) 1 454 = 68715 := by decide +kernel
-  have h5 : envPackCount 1 454 = 90 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env465) 1 (env465.S - 1) = 137430 := h1
-  have e2 : envSumRange (envTickFMeas env465) 1 (env465.S - 1) = 68971 := h2
-  have e3 : envSumRange (envTickRTof env465) 1 (env465.S - 1) = 137232 := h3
-  have e4 : envSumRange (envTickRMeas env465) 1 (env465.S - 1) = 68715 := h4
-  have e5 : envPackCount 1 (env465.S - 1) = 90 := h5
-  have h6 : env465.nGroups = 90 := rfl
+  have h1 : envSumRange (envTickFTofFn env465PostW) 1 455 = 137624 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env465PostW) 1 455 = 69068 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env465PostW) 1 455 = 137425 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env465PostW) 1 455 = 68812 := by decide +kernel
+  have h5 : envPackCount 1 455 = 91 := by decide +kernel
+  have e1 : envSumRange (envTickFTof env465) 1 (env465.S - 1) = 137624 := h1
+  have e2 : envSumRange (envTickFMeas env465) 1 (env465.S - 1) = 69068 := h2
+  have e3 : envSumRange (envTickRTof env465) 1 (env465.S - 1) = 137425 := h3
+  have e4 : envSumRange (envTickRMeas env465) 1 (env465.S - 1) = 68812 := h4
+  have e5 : envPackCount 1 (env465.S - 1) = 91 := h5
+  have h6 : env465.lastGroup = 91 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env485_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 918738 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 644272 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 918737 ∧
-    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 644528 := by
+    ECDSAAdd.toffoliCount (arithSEnv env485 L false) = 917247 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L false) = 643526 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env485 L true) = 917246 ∧
+    ECDSAAdd.measurementCount (arithSEnv env485 L true) = 643782 := by
   have hf := arithSEnv_counts_formula env485 L
-  have h1 : envSumRange (envTickFTofFn env485PostW) 1 479 = 151322 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 479 = 75917 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env485PostW) 1 479 = 151099 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 479 = 75661 := by decide +kernel
-  have h5 : envPackCount 1 479 = 95 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 151322 := h1
-  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 75917 := h2
-  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 151099 := h3
-  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 75661 := h4
+  have h1 : envSumRange (envTickFTofFn env485PostW) 1 478 = 150576 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env485PostW) 1 478 = 75544 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env485PostW) 1 478 = 150354 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env485PostW) 1 478 = 75288 := by decide +kernel
+  have h5 : envPackCount 1 478 = 95 := by decide +kernel
+  have e1 : envSumRange (envTickFTof env485) 1 (env485.S - 1) = 150576 := h1
+  have e2 : envSumRange (envTickFMeas env485) 1 (env485.S - 1) = 75544 := h2
+  have e3 : envSumRange (envTickRTof env485) 1 (env485.S - 1) = 150354 := h3
+  have e4 : envSumRange (envTickRMeas env485) 1 (env485.S - 1) = 75288 := h4
   have e5 : envPackCount 1 (env485.S - 1) = 95 := h5
-  have h6 : env485.nGroups = 95 := rfl
+  have h6 : env485.lastGroup = 95 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
-theorem env485_nGroups_le : env485.nGroups ≤ 100 := by
-  have h6 : env485.nGroups = 95 := rfl
+theorem env485_nGroups_le : env485.lastGroup ≤ 100 := by
+  have h6 : env485.lastGroup = 95 := rfl
   omega
 
-theorem env500_nGroups_le : env500.nGroups ≤ 100 := by
-  have h6 : env500.nGroups = 98 := rfl
+theorem env500_nGroups_le : env500.lastGroup ≤ 100 := by
+  have h6 : env500.lastGroup = 98 := rfl
   omega
 
 theorem arithSEnv_env500_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 959783 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 670553 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 959782 ∧
-    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 670809 := by
+    ECDSAAdd.toffoliCount (arithSEnv env500 L false) = 958264 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L false) = 669793 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env500 L true) = 958263 ∧
+    ECDSAAdd.measurementCount (arithSEnv env500 L true) = 670049 := by
   have hf := arithSEnv_counts_formula env500 L
-  have h1 : envSumRange (envTickFTofFn env500PostW) 1 494 = 162222 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 494 = 81367 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env500PostW) 1 494 = 161984 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 494 = 81111 := by decide +kernel
-  have h5 : envPackCount 1 494 = 98 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 162222 := h1
-  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 81367 := h2
-  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 161984 := h3
-  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 81111 := h4
+  have h1 : envSumRange (envTickFTofFn env500PostW) 1 493 = 161462 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env500PostW) 1 493 = 80987 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env500PostW) 1 493 = 161225 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env500PostW) 1 493 = 80731 := by decide +kernel
+  have h5 : envPackCount 1 493 = 98 := by decide +kernel
+  have e1 : envSumRange (envTickFTof env500) 1 (env500.S - 1) = 161462 := h1
+  have e2 : envSumRange (envTickFMeas env500) 1 (env500.S - 1) = 80987 := h2
+  have e3 : envSumRange (envTickRTof env500) 1 (env500.S - 1) = 161225 := h3
+  have e4 : envSumRange (envTickRMeas env500) 1 (env500.S - 1) = 80731 := h4
   have e5 : envPackCount 1 (env500.S - 1) = 98 := h5
-  have h6 : env500.nGroups = 98 := rfl
+  have h6 : env500.lastGroup = 98 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 theorem arithSEnv_env510_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 989501 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 689251 ∧
-    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 989500 ∧
-    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 689507 := by
+    ECDSAAdd.toffoliCount (arithSEnv env510 L false) = 987954 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L false) = 688477 ∧
+    ECDSAAdd.toffoliCount (arithSEnv env510 L true) = 987953 ∧
+    ECDSAAdd.measurementCount (arithSEnv env510 L true) = 688733 := by
   have hf := arithSEnv_counts_formula env510 L
-  have h1 : envSumRange (envTickFTofFn env510PostW) 1 504 = 170666 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 504 = 85589 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env510PostW) 1 504 = 170418 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 504 = 85333 := by decide +kernel
-  have h5 : envPackCount 1 504 = 100 := by decide +kernel
-  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 170666 := h1
-  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 85589 := h2
-  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 170418 := h3
-  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 85333 := h4
+  have h1 : envSumRange (envTickFTofFn env510PostW) 1 503 = 169892 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env510PostW) 1 503 = 85202 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env510PostW) 1 503 = 169645 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env510PostW) 1 503 = 84946 := by decide +kernel
+  have h5 : envPackCount 1 503 = 100 := by decide +kernel
+  have e1 : envSumRange (envTickFTof env510) 1 (env510.S - 1) = 169892 := h1
+  have e2 : envSumRange (envTickFMeas env510) 1 (env510.S - 1) = 85202 := h2
+  have e3 : envSumRange (envTickRTof env510) 1 (env510.S - 1) = 169645 := h3
+  have e4 : envSumRange (envTickRMeas env510) 1 (env510.S - 1) = 84946 := h4
   have e5 : envPackCount 1 (env510.S - 1) = 100 := h5
-  have h6 : env510.nGroups = 100 := rfl
+  have h6 : env510.lastGroup = 100 := rfl
   simp only [e1, e2, e3, e4, e5, h6] at hf
   omega
 
 /-! ### 9. Compiled 4-T catalyst kernel (`compiledKernelSEnv`) using `catLitSim_agree_list` -/
 
 def compiledSegmentSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
-  compiledSegmentOdd false E.nGroups divide
+  compiledSegmentOddPartial E.lastGroup E.lastSteps divide
 
 def compiledSegHSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
   CatFn.map HostOB5.hostSwap (compiledSegmentSEnv E divide)
@@ -10274,27 +10971,27 @@ def compiledKernelSEnv (E : EnvSchedule) {n : Nat} (divide : Bool) : CatFn n :=
 attribute [local irreducible] compiledSegmentSEnv compiledSegHSEnv compiledKernelSEnv
 
 private theorem segmentSTrunc_counts (E : EnvSchedule) (divide : Bool) :
-    ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) =
-      (if divide then 5633 else 5632) + 6400 * E.nGroups ∧
-    ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) =
-      (if divide then 4607 else 4863) + 5121 * E.nGroups := by
+    ECDSAAdd.toffoliCount (segmentSTrunc E.lastGroup divide) =
+      (if divide then 5633 else 5632) + 6400 * E.lastGroup ∧
+    ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide) =
+      (if divide then 4607 else 4863) + 5121 * E.lastGroup := by
   have cfg := MappedCompressed.LaneA.laneLogical_config
   have ho10 : base 2410 ∉ skywalkSharedWires base := cfg.2.1 _ (by simp)
-  have hle := E.hGroups_le
-  have hgN := OneBankReplay5.groups_counts divide 1 E.nGroups cfg.1 ho10
+  have hle := E.lastGroup_bounds.2
+  have hgN := OneBankReplay5.groups_counts divide 1 E.lastGroup cfg.1 ho10
   have hg101 := OneBankReplay5.groups_counts divide 1 101 cfg.1 ho10
   have hend := OneBankReplay5.endPacket_counts divide
   have hseg := SegmentOB5.program_counts divide cfg.1 ho10
   have hsel := selSegmentEnv_sel E divide
   have ht := hsel.tc; have hm := hsel.mc
-  have hdiff : ECDSAAdd.toffoliCount (segmentOB5Trunc E.nGroups divide) +
-        ((101 - E.nGroups) * 6410 + (if divide then 767 else 1021)) =
+  have hdiff : ECDSAAdd.toffoliCount (segmentOB5Trunc E.lastGroup divide) +
+        ((101 - E.lastGroup) * 6410 + (if divide then 767 else 1021)) =
         ECDSAAdd.toffoliCount (SegmentOB5.program divide) ∧
-      ECDSAAdd.measurementCount (segmentOB5Trunc E.nGroups divide) +
-        ((101 - E.nGroups) * 5121 + 1022) =
+      ECDSAAdd.measurementCount (segmentOB5Trunc E.lastGroup divide) +
+        ((101 - E.lastGroup) * 5121 + 1022) =
         ECDSAAdd.measurementCount (SegmentOB5.program divide) := by
     cases divide
-    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.nGroups false)
+    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.lastGroup false)
       have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (OneBankReplay5.logicalReplay false)
       simp only [segmentOB5Trunc, SegmentOB5.program, replayOB5Trunc, OneBankReplay5.replay,
         Bool.false_eq_true, if_false, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
@@ -10302,7 +10999,7 @@ private theorem segmentSTrunc_counts (E : EnvSchedule) (divide : Bool) :
       simp only [logicalReplayOB5Trunc, OneBankReplay5.logicalReplay, Bool.false_eq_true, if_false,
         ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at hend ⊢
       omega
-    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.nGroups true)
+    · have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (logicalReplayOB5Trunc E.lastGroup true)
       have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 511) (OneBankReplay5.logicalReplay true)
       simp only [segmentOB5Trunc, SegmentOB5.program, replayOB5Trunc, OneBankReplay5.replay,
         if_true, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
@@ -10314,7 +11011,7 @@ private theorem segmentSTrunc_counts (E : EnvSchedule) (divide : Bool) :
 
 theorem compiledSegmentSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     Indep (compiledSegmentSEnv E (n := n) divide s).prog := by
-  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_indep false E.nGroups divide s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOddPartial_indep E.lastGroup E.lastSteps divide s
 
 theorem compiledSegHSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     Indep (compiledSegHSEnv E (n := n) divide s).prog := by
@@ -10324,7 +11021,7 @@ theorem compiledSegHSEnv_indep (E : EnvSchedule) {n : Nat} (divide : Bool) (s : 
 
 theorem compiledSegmentSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegmentSEnv E (n := n) divide s).prog = 0 := by
-  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_removed18 false E.nGroups divide s
+  rw [compiledSegmentSEnv]; exact compiledSegmentOddPartial_removed18 E.lastGroup E.lastSteps divide s
 
 theorem compiledSegHSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     removed 26 (compiledSegHSEnv E (n := n) divide s).prog = 0 := by
@@ -10340,18 +11037,19 @@ theorem compiledKernelSEnv_removed18 (E : EnvSchedule) {n : Nat} (divide : Bool)
 
 theorem compiledSegmentSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegmentSEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) -
-        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
+      (ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.lastGroup divide) -
+        ((if divide then 776 else 1031) + 45 * E.lastGroup + 256 + 2290 * (5 - E.lastSteps))) := by
   have hc := segmentSTrunc_counts E divide
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
   rw [compiledSegmentSEnv]
-  refine (compiledSegmentOdd_shiftFin false E.nGroups divide).mono ?_
+  refine (compiledSegmentOddPartial_shiftFin E.lastGroup E.lastSteps (by omega) hls.1 hls.2 divide).mono ?_
   cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledSegHSEnv E (n := n) divide)
-      (ECDSAAdd.measurementCount (segHSEnv E.nGroups divide) + ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) -
-        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
-  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)
+      (ECDSAAdd.measurementCount (segHSEnv E.lastGroup divide) + ECDSAAdd.toffoliCount (segHSEnv E.lastGroup divide) -
+        ((if divide then 776 else 1031) + 45 * E.lastGroup + 256 + 2290 * (5 - E.lastSteps))) := by
+  have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.lastGroup divide)
   have hs := segmentSTrunc_counts E divide
   rw [compiledSegHSEnv]
   refine (CatFn.map_shiftFin _ _ (compiledSegmentSEnv_shiftFin E divide)).mono ?_
@@ -10361,11 +11059,12 @@ theorem compiledSegHSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
 theorem compiledKernelSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) :
     ShiftFin (compiledKernelSEnv E (n := n) divide)
       (ECDSAAdd.measurementCount (kernelSEnv E divide) + ECDSAAdd.toffoliCount (kernelSEnv E divide) -
-        ((if divide then 776 else 1031) + 45 * E.nGroups)) := by
+        ((if divide then 776 else 1031) + 45 * E.lastGroup + 256 + 2290 * (5 - E.lastSteps))) := by
   have hs := segmentSTrunc_counts E divide
-  have hsh : ECDSAAdd.measurementCount (segHSEnv E.nGroups divide) + ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) =
-      ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) := by
-    have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  have hsh : ECDSAAdd.measurementCount (segHSEnv E.lastGroup divide) + ECDSAAdd.toffoliCount (segHSEnv E.lastGroup divide) =
+      ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide) + ECDSAAdd.toffoliCount (segmentSTrunc E.lastGroup divide) := by
+    have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.lastGroup divide)
     simp only [segHSEnv, hc.1, hc.2]
   rw [compiledKernelSEnv, kernelSEnv]
   refine (CatFn.seq_shiftFin _ _
@@ -10378,17 +11077,18 @@ theorem compiledKernelSEnv_shiftFin (E : EnvSchedule) {n : Nat} (divide : Bool) 
 theorem compiledSegmentSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegmentSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * (ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
+      4 * (ECDSAAdd.toffoliCount (segmentSTrunc E.lastGroup divide) - ((if divide then 246 else 501) + 15 * E.lastGroup + 256 + 1273 * (5 - E.lastSteps))) := by
   have hc := segmentSTrunc_counts E divide
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
   rw [compiledSegmentSEnv]
-  refine (compiledSegmentOdd_tCount false E.nGroups divide s read h).trans ?_
+  refine (compiledSegmentOddPartial_tCount E.lastGroup E.lastSteps (by omega) hls.1 hls.2 divide s read h).trans ?_
   cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegHSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * (ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
-  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)).1
+      4 * (ECDSAAdd.toffoliCount (segHSEnv E.lastGroup divide) - ((if divide then 246 else 501) + 15 * E.lastGroup + 256 + 1273 * (5 - E.lastSteps))) := by
+  have hc := (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.lastGroup divide)).1
   have hs := segmentSTrunc_counts E divide
   rw [compiledSegHSEnv]
   refine (CatFn.map_tCount_le _ _ (compiledSegmentSEnv_tCount E divide) s read h).trans ?_
@@ -10398,10 +11098,11 @@ theorem compiledSegHSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s :
 theorem compiledKernelSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledKernelSEnv E (n := n) divide s).prog.instantiate read h).tCount ≤
-      4 * (ECDSAAdd.toffoliCount (kernelSEnv E divide) - ((if divide then 246 else 501) + 15 * E.nGroups)) := by
+      4 * (ECDSAAdd.toffoliCount (kernelSEnv E divide) - ((if divide then 246 else 501) + 15 * E.lastGroup + 256 + 1273 * (5 - E.lastSteps))) := by
   have hs := segmentSTrunc_counts E divide
-  have hsh : ECDSAAdd.toffoliCount (segHSEnv E.nGroups divide) = ECDSAAdd.toffoliCount (segmentSTrunc E.nGroups divide) := by
-    rw [segHSEnv]; exact (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.nGroups divide)).1
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  have hsh : ECDSAAdd.toffoliCount (segHSEnv E.lastGroup divide) = ECDSAAdd.toffoliCount (segmentSTrunc E.lastGroup divide) := by
+    rw [segHSEnv]; exact (ECDSAAdd.renameProgram_counts HostOB5.hostSwap (segmentSTrunc E.lastGroup divide)).1
   rw [compiledKernelSEnv, kernelSEnv]
   refine (CatFn.seq_tCount_le _ _ (CatFn.compileProg_indep _ _ _)
     (CatFn.seq_tCount_le _ _ (CatFn.swapSurround_indep _ _ _ (compiledSegHSEnv_indep E divide))
@@ -10413,7 +11114,8 @@ theorem compiledKernelSEnv_tCount (E : EnvSchedule) {n : Nat} (divide : Bool) (s
 
 theorem compiledSegmentSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentSEnv E (n := n) divide s).prog.gateSlots ≤ 483000000 := by
-  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_slots false E.nGroups (E.hGroups_le.trans (by decide)) divide s
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  rw [compiledSegmentSEnv]; exact compiledSegmentOddPartial_slots E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s
 
 theorem compiledSegHSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHSEnv E (n := n) divide s).prog.gateSlots ≤ 483000010 := by
@@ -10485,18 +11187,20 @@ theorem compiledKernelSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s 
     omega
   have hcl_sl : ECDSAAdd.Challenge.gateSlots (envClear E) = 3 := by rw [envClear]; rfl
   have hcl_t : ECDSAAdd.toffoliCount (envClear E) = 0 := by rw [envClear]; exact (skywalkTerminalClear_counts _ _ _).1
-  have hcod_sl := History5.codec_slots base (5 * E.nGroups)
-  have hpk_t := (History5.encode_counts base (5 * E.nGroups)).1
-  have hdc_t := (History5.decode_counts base (5 * E.nGroups)).1
+  have hpad_sl := envPadTail_slots E
+  have hpad_t := (envPadTail_counts E).1
+  have hcod_sl := History5.codec_slots base (5 * E.lastGroup)
+  have hpk_t := (History5.encode_counts base (5 * E.lastGroup)).1
+  have hdc_t := (History5.decode_counts base (5 * E.lastGroup)).1
   have hpre_b : ECDSAAdd.Challenge.gateSlots (kernelPreEnv E) ≤ 4000000 ∧ ECDSAAdd.toffoliCount (kernelPreEnv E) ≤ 300000 := by
     rw [kernelPreEnv, envPackLast]
     simp only [ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append,
-      ECDSAAdd.Baselines.rename_gateSlots, (ECDSAAdd.renameProgram_counts _ _).1, hcl_sl, hcl_t, hcod_sl.1, hpk_t]
+      ECDSAAdd.Baselines.rename_gateSlots, (ECDSAAdd.renameProgram_counts _ _).1, hcl_sl, hcl_t, hpad_sl, hpad_t, hcod_sl.1, hpk_t]
     omega
   have hsuf_b : ECDSAAdd.Challenge.gateSlots (kernelSufEnv E) ≤ 4000000 ∧ ECDSAAdd.toffoliCount (kernelSufEnv E) ≤ 300000 := by
     rw [kernelSufEnv, envDecodeLast]
     simp only [ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.toffoliCount_append,
-      ECDSAAdd.Baselines.rename_gateSlots, (ECDSAAdd.renameProgram_counts _ _).1, hcl_sl, hcl_t, hcod_sl.2, hdc_t]
+      ECDSAAdd.Baselines.rename_gateSlots, (ECDSAAdd.renameProgram_counts _ _).1, hcl_sl, hcl_t, hpad_sl, hpad_t, hcod_sl.2, hdc_t]
     omega
   rw [compiledKernelSEnv]
   refine (CatFn.seq_slots _ _
@@ -10507,7 +11211,8 @@ theorem compiledKernelSEnv_slots (E : EnvSchedule) {n : Nat} (divide : Bool) (s 
 
 theorem compiledSegmentSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s).prog ⊆ segNo2400.toList := by
-  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_wires false E.nGroups (E.hGroups_le.trans (by decide)) divide s
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  rw [compiledSegmentSEnv]; exact compiledSegmentOddPartial_wires E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s
 
 theorem compiledSegHSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s).prog ⊆ logicalNo2400.toList := by
@@ -10555,7 +11260,8 @@ theorem compiledKernelSEnv_wires (E : EnvSchedule) {n : Nat} (divide : Bool) (s 
 
 theorem compiledSegmentSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegmentSEnv E (n := n) divide s).prog.WellFormed := by
-  rw [compiledSegmentSEnv]; exact compiledSegmentOdd_wellFormed false E.nGroups (E.hGroups_le.trans (by decide)) divide s
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  rw [compiledSegmentSEnv]; exact compiledSegmentOddPartial_wellFormed E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s
 
 theorem compiledSegHSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
     (compiledSegHSEnv E (n := n) divide s).prog.WellFormed := by
@@ -10575,19 +11281,18 @@ theorem compiledKernelSEnv_wellFormed (E : EnvSchedule) {n : Nat} (divide : Bool
     (CatFn.compileProg_wellFormed _ _ _ ha7.2 ha8.2 (base_ne 717 718 (by omega)) hph.2) s
 
 private theorem compiledSegmentSEnv_avoid_envDiff (E : EnvSchedule) {n : Nat} (divide : Bool) (s : Nat) :
-    ∀ w ∈ envDiffWires E.S, w ∉ ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s).prog := by
-  have hS := E.S_bounds
-  have hle := E.hGroups_le
+    ∀ w ∈ envDiffWires E.Spack, w ∉ ChallengeMigration.straightWires (compiledSegmentSEnv E (n := n) divide s).prog := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
   have hseg_avoid := segmentOB5Trunc_avoid_envDiff E divide
   intro w hw
   have hcp_av : w ∉ ECDSAAdd.wires HalfFieldOB5.copyN := by
     intro hm; apply hseg_avoid w hw; rw [segmentOB5Trunc]; cases divide <;> simp [ECDSAAdd.wires_append, hm]
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hw
-  rw [mem_envDiffIds_iff E.S l (by omega)] at hl
-  have hl' : (5 * (E.nGroups + 1) ≤ l ∧ l < 512) ∨
-      (1028 + 5 * (E.nGroups + 1) ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l) := by
-    unfold EnvSchedule.S at hl; exact hl
-  have hav := OddSegment.replayOdd_avoid_high E.nGroups (by have := E.hGroups_pos; omega) hle divide l hl'
+  rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
+  have hl' : (5 * (E.lastGroup + 1) ≤ l ∧ l < 512) ∨
+      (1028 + 5 * (E.lastGroup + 1) ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l) := by
+    unfold EnvSchedule.Spack at hl; exact hl
+  have hav := OddSegment.replayOddPartial_avoid_high E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide l hl'
   have hne_c (c : Nat) (hc : c = 2409 ∨ c = 2410 ∨ c = 1026 ∨ c = 1541) :
       OB5.sig 511 (base l) ≠ base c := by
     rw [OB5.sig_base 511 l (by decide)]; intro he; have := MappedCompressed.base_injective he
@@ -10605,7 +11310,7 @@ private theorem compiledSegmentSEnv_avoid_envDiff (E : EnvSchedule) {n : Nat} (d
     · exact hP hp
   have hsw_no (s' : Nat) :
       OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.swapSurround (n := n) (base 2410) (base 1026)
-        (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOdd false E.nGroups divide)) s').prog := by
+        (CatFn.compileProg (base 1541) (base 1026) (OddSegment.replayOddPartial E.lastGroup E.lastSteps divide)) s').prog := by
     intro hm; simp only [CatFn.swapSurround, catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with (h | h) | h
     · have h1 := CatFn.lit_wires (swapCircuit (base 2410) (base 1026)) (fun _ hx => hx) s' h
@@ -10621,14 +11326,14 @@ private theorem compiledSegmentSEnv_avoid_envDiff (E : EnvSchedule) {n : Nat} (d
         first | exact hne_c 2410 (Or.inr (Or.inl rfl)) he | exact hne_c 1026 (Or.inr (Or.inr (Or.inl rfl))) he
   intro hm
   cases divide
-  · rw [compiledSegmentSEnv, compiledSegmentOdd, if_neg (by decide)] at hm
+  · rw [compiledSegmentSEnv, compiledSegmentOddPartial, if_neg (by decide)] at hm
     simp only [catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with h | h | h | h
     · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.1 s h
     · exact hcp_av (Finset.mem_toList.mp (CatFn.noT_wires (S := (ECDSAAdd.wires HalfFieldOB5.copyN).toList) _ (fun x hx => List.mem_toFinset.mpr (Finset.mem_toList.mpr hx)) _ h))
     · exact hsw_no _ h
     · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.2 _ h
-  · rw [compiledSegmentSEnv, compiledSegmentOdd, if_pos rfl] at hm
+  · rw [compiledSegmentSEnv, compiledSegmentOddPartial, if_pos rfl] at hm
     simp only [catFn_seq_wires_eq, List.mem_append] at hm
     rcases hm with h | h | h | h
     · exact hcp_prog _ _ (hne_c 2409 (Or.inl rfl)) (hne_c 2410 (Or.inr (Or.inl rfl))) _ hav.2.1 s h
@@ -10640,37 +11345,37 @@ private theorem env_oddSegPay (E : EnvSchedule) (divide : Bool) (origin : BasisS
     (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack E x) (h24o : origin (base 2400) = true)
     (trace : skywalkTapeControls origin (skywalkSharedTape base) =
       SkywalkTrace.trace 512 (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int))) :
-    OddSegPay false E.nGroups divide origin Y (MappedCompressed.fieldResult divide origin x Y) := by
+    OddSegPayPartial E.lastGroup E.lastSteps divide origin Y (MappedCompressed.fieldResult divide origin x Y) := by
   have h2ne : (2 : ECDSAAdd.Fp) ≠ 0 := skywalk_two_ne
   cases divide
-  · have h := inverse_payload_env E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
+  · have h := inverse_payload_env_partial E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
     have hZ : MappedCompressed.fieldResult false origin x Y / (2 : ECDSAAdd.Fp) = Y / (2 : ECDSAAdd.Fp) * (x : ECDSAAdd.Fp) := by
       simp only [MappedCompressed.fieldResult, Bool.false_eq_true, if_false, h24o, if_true]; ring
-    simpa only [OddSegPay, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
-  · have h := forward_payload_env E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
+    simpa only [OddSegPayPartial, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
+  · have h := forward_payload_env_partial E origin x (Y / (2 : ECDSAAdd.Fp)) hx0 hx hgood h24o trace
     have hZ : MappedCompressed.fieldResult true origin x Y / (2 : ECDSAAdd.Fp) = Y / (2 : ECDSAAdd.Fp) / (x : ECDSAAdd.Fp) := by
       simp only [MappedCompressed.fieldResult, if_true, h24o]; field_simp [h2ne]
-    simpa only [OddSegPay, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
+    simpa only [OddSegPayPartial, Bool.false_eq_true, if_false, if_true, h24o, hZ] using h
 
 theorem compiledSegmentSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     CatLitSim (base 2410) ((compiledSegmentSEnv E (n := n) divide s).prog.instantiate read h)
-      (segmentSTrunc E.nGroups divide) (AnySegInputEnv E) := by
+      (segmentSTrunc E.lastGroup divide) (AnySegInputEnv E) := by
   rw [compiledSegmentSEnv]
-  have hle := E.hGroups_le
-  have hsim := catLitSim_weaken (compiledSegmentOdd_catLitSim false E.nGroups hle divide s read h)
+  have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
+  have hsim := catLitSim_weaken (compiledSegmentOddPartial_catLitSim E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s read h)
     (fun bs (hbs : AnySegInputEnv E bs) => by
       obtain ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, _, hfr⟩ := hbs
       exact ⟨origin, ctx, x, Y, MappedCompressed.fieldResult divide origin x Y, hx0, hx, ha, h24o, trace,
         env_oddSegPay E divide origin x Y hx0 hx hgood h24o trace, hfr⟩)
-  refine catLitSim_equiv_prog hsim (fun _ => List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false)
+  refine catLitSim_equiv_prog hsim (fun _ => List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide)) false)
     (fun _ _ => List.length_replicate) (fun m st _ ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr⟩ => ?_)
   have hst := placedCanonical_of_basis origin Y 0 st hfr
-  have h1 := OddSegment.segmentOddCore_spec false E.nGroups hle divide origin ctx x hx0 hx h24o trace Y
+  have h1 := OddSegment.segmentOddPartial_spec E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide origin ctx x hx0 hx h24o trace Y
     (MappedCompressed.fieldResult divide origin x Y) (env_oddSegPay E divide origin x Y hx0 hx hgood h24o trace) st m hst
-  have hsel := (selSegmentEnv_sel E divide).eq (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false) st h24
+  have hsel := (selSegmentEnv_sel E divide).eq (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide)) false) st h24
   have h2 := segmentOB5Trunc_spec E divide origin ctx ha x hx0 hx hgood h24o trace Y st
-    (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.nGroups divide)) false) hst
+    (List.replicate (ECDSAAdd.measurementCount (segmentSTrunc E.lastGroup divide)) false) hst
   rw [hsel.1]
   exact OddSegment.encodedCanonical_state_eq origin (MappedCompressed.fieldResult divide origin x Y) _ _ h1.2 h2.2
     (h1.1.trans h2.1.symm)
@@ -10678,18 +11383,18 @@ theorem compiledSegmentSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool
 theorem compiledSegHSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
     (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     CatLitSim (base 1542) ((compiledSegHSEnv E (n := n) divide s).prog.instantiate read h)
-      (segHSEnv E.nGroups divide) (AnySegHEnvInput E) := by
-  have hS := E.S_bounds
-  let Vagree : BasisState → Prop := fun bs => ∃ bs0, AnySegInputEnv E bs0 ∧ ∀ q, q ∉ envDiffWires E.S → bs q = bs0 q
+      (segHSEnv E.lastGroup divide) (AnySegHEnvInput E) := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds
+  let Vagree : BasisState → Prop := fun bs => ∃ bs0, AnySegInputEnv E bs0 ∧ ∀ q, q ∉ envDiffWires E.Spack → bs q = bs0 q
   have hseg_agree : ∀ s' r' h',
       CatLitSim (base 2410) ((compiledSegmentSEnv E (n := n) divide s').prog.instantiate r' h')
-        (segmentSTrunc E.nGroups divide) Vagree := fun s' r' h' =>
-    catLitSim_agree_list (envDiffWires E.S)
+        (segmentSTrunc E.lastGroup divide) Vagree := fun s' r' h' =>
+    catLitSim_agree_list (envDiffWires E.Spack)
       (fun x hx => by
         obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hx
         rw [OB5.sig_base 511 l (by decide)]; intro he; have := MappedCompressed.base_injective he
-        rw [mem_envDiffIds_iff E.S l (by omega)] at hl; split_ifs at this <;> omega)
-      _ (segmentSTrunc E.nGroups divide) (AnySegInputEnv E) Vagree
+        rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega)
+      _ (segmentSTrunc E.lastGroup divide) (AnySegInputEnv E) Vagree
       (fun x hx => fresh_of_not_mem_straightWires x _ (compiledSegmentSEnv_avoid_envDiff E divide s' x hx))
       (fun x hx hm => segmentOB5Trunc_avoid_envDiff E divide x hx ((selSegmentEnv_sel E divide).sub.wires_sub hm))
       (fun _ hv => hv) r' h' (compiledSegmentSEnv_catLitSim E divide s' r' h')
@@ -10697,20 +11402,20 @@ theorem compiledSegHSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
     change HostOB5.hostSwap (base 2410) = base 1542; decide +kernel
   rw [compiledSegHSEnv, segHSEnv]
   have hm := CatFn.map_perm_catLitSim hostSwapPerm (base 2410) (compiledSegmentSEnv E divide)
-    (segmentSTrunc E.nGroups divide) Vagree hseg_agree s read h
+    (segmentSTrunc E.lastGroup divide) Vagree hseg_agree s read h
   rw [hhost_2410] at hm
   refine catLitSim_weaken hm (fun bs ⟨⟨bs0, hbs0, hag⟩, h511, h1542⟩ => ?_)
   have ⟨origin, ctx, _, Y, _, _, _, _, ha, _, _, hfr⟩ := hbs0
   have h910 := placedCanonical_at_2409_2410 origin ctx ha Y ⟨false, bs0⟩ hfr
-  have h2409_nd : base 2409 ∉ envDiffWires E.S := by
+  have h2409_nd : base 2409 ∉ envDiffWires E.Spack := by
     intro h'; obtain ⟨l, hl, he⟩ := List.mem_map.mp h'; rw [OB5.sig_base 511 l (by decide)] at he
-    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.S l (by omega)] at hl; split_ifs at this <;> omega
-  have h2410_nd : base 2410 ∉ envDiffWires E.S := by
+    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
+  have h2410_nd : base 2410 ∉ envDiffWires E.Spack := by
     intro h'; obtain ⟨l, hl, he⟩ := List.mem_map.mp h'; rw [OB5.sig_base 511 l (by decide)] at he
-    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.S l (by omega)] at hl; split_ifs at this <;> omega
-  have h1542_nd : base 1542 ∉ envDiffWires E.S := by
+    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
+  have h1542_nd : base 1542 ∉ envDiffWires E.Spack := by
     intro h'; obtain ⟨l, hl, he⟩ := List.mem_map.mp h'; rw [OB5.sig_base 511 l (by decide)] at he
-    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.S l (by omega)] at hl; split_ifs at this <;> omega
+    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
   have hbs9 : bs (base 2409) = false := (hag _ h2409_nd).trans h910.1
   have hbs10 : bs (base 2410) = false := (hag _ h2410_nd).trans h910.2
   have hpull : (fun w => bs (hostSwapPerm w)) = bs := by
@@ -10727,42 +11432,42 @@ theorem compiledSegHSEnv_catLitSim (E : EnvSchedule) {n : Nat} (divide : Bool)
 
 private theorem segHSEnv_out_clean (E : EnvSchedule) (divide : Bool) (st : ECDSAAdd.State) (m : List Bool)
     (hv : AnySegHEnvInput E st.basis) :
-    (ECDSAAdd.run (segHSEnv E.nGroups divide) m st).basis (base 717) = false ∧
-    (ECDSAAdd.run (segHSEnv E.nGroups divide) m st).basis (base 718) = false ∧
-    (ECDSAAdd.run (segHSEnv E.nGroups divide) m st).basis (base 1542) = false := by
-  have hS := E.S_bounds; have hle := E.hGroups_le
+    (ECDSAAdd.run (segHSEnv E.lastGroup divide) m st).basis (base 717) = false ∧
+    (ECDSAAdd.run (segHSEnv E.lastGroup divide) m st).basis (base 718) = false ∧
+    (ECDSAAdd.run (segHSEnv E.lastGroup divide) m st).basis (base 1542) = false := by
+  have hS := E.S_bounds; have hsp := E.Spack_bounds; have hle := E.lastGroup_bounds.2
   obtain ⟨⟨bs0, ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24, hfr0⟩, hag⟩, h511, h1542⟩ := hv
   have hnd (c : Nat) (hc : c = 2400 ∨ c = 2409 ∨ c = 2410 ∨ c = 717 ∨ c = 718 ∨ c = 1542) :
-      base c ∉ envDiffWires E.S := by
+      base c ∉ envDiffWires E.Spack := by
     intro h'; obtain ⟨l, hl, he⟩ := List.mem_map.mp h'; rw [OB5.sig_base 511 l (by decide)] at he
-    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.S l (by omega)] at hl; split_ifs at this <;> omega
+    have := MappedCompressed.base_injective he; rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl; split_ifs at this <;> omega
   have h24_st : st.basis (base 2400) = true := (hag _ (hnd 2400 (Or.inl rfl))).trans h24
   have hsel := (selSegHEnv_sel E divide).eq m st h24_st
-  have hfree : base 511 ∉ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide) ∧
-      base 1542 ∉ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide) :=
-    ⟨fun h => (KernelOB5.seg_free divide).1 (segmentOB5Trunc_wires_sub E.nGroups (by omega) divide h),
-     fun h => (KernelOB5.seg_free divide).2 (segmentOB5Trunc_wires_sub E.nGroups (by omega) divide h)⟩
+  have hfree : base 511 ∉ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide) ∧
+      base 1542 ∉ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide) :=
+    ⟨fun h => (KernelOB5.seg_free divide).1 (segmentOB5Trunc_wires_sub E.lastGroup hle divide h),
+     fun h => (KernelOB5.seg_free divide).2 (segmentOB5Trunc_wires_sub E.lastGroup hle divide h)⟩
   let st0 : ECDSAAdd.State := ⟨st.phase, bs0⟩
   have hfr_in := placedCanonical_of_basis origin Y 0 st0 hfr0
   have h910_in := placedCanonical_at_2409_2410 origin ctx ha Y st0 hfr_in
   have hspec := segmentOB5Trunc_spec E divide origin ctx ha x hx0 hx hgood h24o trace Y st0 m hfr_in
   have h910_out := placedCanonical_at_2409_2410 origin ctx ha _ _ hspec.2
   have h78_out := placedCanonical_at_717_718 origin ctx _ _ hspec.2
-  have hpa := ECDSAAdd.Arithmetic.pool_run_agrees (segmentOB5Trunc E.nGroups divide)
-    (ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide)) Finset.Subset.rfl m st st0 rfl
+  have hpa := ECDSAAdd.Arithmetic.pool_run_agrees (segmentOB5Trunc E.lastGroup divide)
+    (ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide)) Finset.Subset.rfl m st st0 rfl
     (fun q hq => hag q (fun hd => segmentOB5Trunc_avoid_envDiff E divide q hd hq))
-  have hout_eq (q : Wire) (hq : q ∉ envDiffWires E.S) :
-      (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) m st).basis q =
-        (ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) m st0).basis q := by
-    by_cases hmem : q ∈ ECDSAAdd.wires (segmentOB5Trunc E.nGroups divide)
+  have hout_eq (q : Wire) (hq : q ∉ envDiffWires E.Spack) :
+      (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) m st).basis q =
+        (ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) m st0).basis q := by
+    by_cases hmem : q ∈ ECDSAAdd.wires (segmentOB5Trunc E.lastGroup divide)
     · exact hpa.2 q hmem
     · rw [ECDSAAdd.run_preserves_outside _ m st q hmem, ECDSAAdd.run_preserves_outside _ m st0 q hmem]; exact hag q hq
-  have hhost := HostOB5.host_run (segmentOB5Trunc E.nGroups divide) st m hfree.1 hfree.2
+  have hhost := HostOB5.host_run (segmentOB5Trunc E.lastGroup divide) st m hfree.1 hfree.2
     ((hag _ (hnd 2409 (by omega))).trans h910_in.1) h511
     ((hag _ (hnd 2410 (by omega))).trans h910_in.2) h1542
     ((hout_eq _ (hnd 2409 (by omega))).trans h910_out.1)
     ((hout_eq _ (hnd 2410 (by omega))).trans h910_out.2)
-  have heq : ECDSAAdd.run (segHSEnv E.nGroups divide) m st = ECDSAAdd.run (segmentOB5Trunc E.nGroups divide) m st := by
+  have heq : ECDSAAdd.run (segHSEnv E.lastGroup divide) m st = ECDSAAdd.run (segmentOB5Trunc E.lastGroup divide) m st := by
     rw [hsel.1, segHOB5Env]; exact hhost
   rw [heq]
   exact ⟨(hout_eq _ (hnd 717 (by omega))).trans h78_out.1,
@@ -10785,21 +11490,21 @@ private theorem compiledKernelSEnv_catLitSim_2400 (E : EnvSchedule) {n : Nat} (d
       (fun bs ⟨⟨x, Y, _, _, _, hin, _, _⟩, _⟩ => skywalkInput_at_717_718 x Y.val bs hin)
   have hsw : ∀ (s' : Nat) (r' : ConstantBit n → Bool) (h' : Fin s' → Bool),
       CatLitSim (base 718) ((CatFn.swapSurround (base 718) (base 1542) (compiledSegHSEnv E divide) s').prog.instantiate r' h')
-        (segHSEnv E.nGroups divide) MidPred :=
+        (segHSEnv E.lastGroup divide) MidPred :=
     CatFn.swapSurround_catLitSim (base_ne 718 1542 (by omega)) (compiledSegHSEnv E divide)
-      (compiledSegHSEnv_indep E divide) (segHSEnv E.nGroups divide) MidPred
+      (compiledSegHSEnv_indep E divide) (segHSEnv E.lastGroup divide) MidPred
       (fun s' r' h' => catLitSim_weaken (compiledSegHSEnv_catLitSim E divide s' r' h') (fun _ hv => hv.1))
       (fun bs ⟨⟨_, _, h1542⟩, h718⟩ => ⟨h718, h1542⟩)
       (fun st m hv _ => let ho := segHSEnv_out_clean E divide st m hv.1; ⟨ho.2.1, ho.2.2⟩)
   have h12 := CatFn.seq_catLitSim _ _ (CatFn.swapSurround_indep _ _ _ (compiledSegHSEnv_indep E divide))
-    (kernelPreEnv E) (segHSEnv E.nGroups divide) (fun bs => KernelInputEnv E bs ∧ bs (base 2400) = true) MidPred h1 hsw
+    (kernelPreEnv E) (segHSEnv E.lastGroup divide) (fun bs => KernelInputEnv E bs ∧ bs (base 2400) = true) MidPred h1 hsw
     (fun st m ⟨⟨x, Y, hx0, hx, hgood, hin, hg0, hs0⟩, h24⟩ _ => by
       obtain ⟨_, ⟨s3full, origin, ctx, h24o, ha, trace, h24f, hplaced, hag3⟩, h511, h1542, _, h718, _⟩ :=
         envPre_facts E x Y hx0 hx hgood st m hin hg0 hs0 h24
       exact ⟨⟨⟨s3full.basis, ⟨origin, ctx, x, Y, hx0, hx, hgood, h24o, ha, trace, h24f,
         placedCanonical_to_basis origin Y 0 s3full hplaced⟩, hag3⟩, h511, h1542⟩, h718⟩)
   rw [compiledKernelSEnv, kernelSEnv]
-  exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) (kernelPreEnv E ++ segHSEnv E.nGroups divide) (kernelSufEnv E)
+  exact CatFn.seq_catLitSim _ _ (CatFn.compileProg_indep _ _ _) (kernelPreEnv E ++ segHSEnv E.lastGroup divide) (kernelSufEnv E)
     (fun bs => KernelInputEnv E bs ∧ bs (base 2400) = true) (fun bs => bs (base 717) = false ∧ bs (base 718) = false)
     h12 (CatFn.compileProg_catLitSim (base 717) (base 718) (kernelSufEnv E) ha7.2 ha8.2
       (base_ne 717 718 (by omega)) hph.2)
@@ -11684,19 +12389,19 @@ def env512X : EnvWidths where
 theorem env512X_S : env512X.S = 512 := rfl
 
 theorem arithSEnv512_env512X_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1012292 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 703206 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1012545 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 703462 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1011416 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 702768 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1011669 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 703024 := by
   have hf := arithSEnv512_counts_formula env512X env512X_S L
-  have h1 : envSumRange (envTickFTofFn env512XPostW) 1 511 = 178472 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512XPostW) 1 511 = 89492 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512XPostW) 1 511 = 178217 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512XPostW) 1 511 = 89236 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512X) 1 511 = 178472 := h1
-  have e2 : envSumRange (envTickFMeasW env512X) 1 511 = 89492 := h2
-  have e3 : envSumRange (envTickRTofW env512X) 1 511 = 178217 := h3
-  have e4 : envSumRange (envTickRMeasW env512X) 1 511 = 89236 := h4
+  have h1 : envSumRange (envTickFTofFn env512XPostW) 1 511 = 178034 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512XPostW) 1 511 = 89273 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512XPostW) 1 511 = 177779 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512XPostW) 1 511 = 89017 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512X) 1 511 = 178034 := h1
+  have e2 : envSumRange (envTickFMeasW env512X) 1 511 = 89273 := h2
+  have e3 : envSumRange (envTickRTofW env512X) 1 511 = 177779 := h3
+  have e4 : envSumRange (envTickRMeasW env512X) 1 511 = 89017 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11714,19 +12419,19 @@ def env512Y : EnvWidths where
 theorem env512Y_S : env512Y.S = 512 := rfl
 
 theorem arithSEnv512_env512Y_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1020872 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 707496 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1021125 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 707752 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1020240 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 707180 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1020493 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 707436 := by
   have hf := arithSEnv512_counts_formula env512Y env512Y_S L
-  have h1 : envSumRange (envTickFTofFn env512YPostW) 1 511 = 182762 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512YPostW) 1 511 = 91637 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512YPostW) 1 511 = 182507 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512YPostW) 1 511 = 91381 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512Y) 1 511 = 182762 := h1
-  have e2 : envSumRange (envTickFMeasW env512Y) 1 511 = 91637 := h2
-  have e3 : envSumRange (envTickRTofW env512Y) 1 511 = 182507 := h3
-  have e4 : envSumRange (envTickRMeasW env512Y) 1 511 = 91381 := h4
+  have h1 : envSumRange (envTickFTofFn env512YPostW) 1 511 = 182446 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512YPostW) 1 511 = 91479 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512YPostW) 1 511 = 182191 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512YPostW) 1 511 = 91223 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512Y) 1 511 = 182446 := h1
+  have e2 : envSumRange (envTickFMeasW env512Y) 1 511 = 91479 := h2
+  have e3 : envSumRange (envTickRTofW env512Y) 1 511 = 182191 := h3
+  have e4 : envSumRange (envTickRMeasW env512Y) 1 511 = 91223 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11744,19 +12449,19 @@ def env512J7 : EnvWidths where
 theorem env512J7_S : env512J7.S = 512 := rfl
 
 theorem arithSEnv512_env512J7_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1028288 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 711204 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1028541 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 711460 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1027388 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 710754 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1027641 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 711010 := by
   have hf := arithSEnv512_counts_formula env512J7 env512J7_S L
-  have h1 : envSumRange (envTickFTofFn env512J7PostW) 1 511 = 186470 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J7PostW) 1 511 = 93491 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J7PostW) 1 511 = 186215 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J7PostW) 1 511 = 93235 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J7) 1 511 = 186470 := h1
-  have e2 : envSumRange (envTickFMeasW env512J7) 1 511 = 93491 := h2
-  have e3 : envSumRange (envTickRTofW env512J7) 1 511 = 186215 := h3
-  have e4 : envSumRange (envTickRMeasW env512J7) 1 511 = 93235 := h4
+  have h1 : envSumRange (envTickFTofFn env512J7PostW) 1 511 = 186020 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J7PostW) 1 511 = 93266 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J7PostW) 1 511 = 185765 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J7PostW) 1 511 = 93010 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J7) 1 511 = 186020 := h1
+  have e2 : envSumRange (envTickFMeasW env512J7) 1 511 = 93266 := h2
+  have e3 : envSumRange (envTickRTofW env512J7) 1 511 = 185765 := h3
+  have e4 : envSumRange (envTickRMeasW env512J7) 1 511 = 93010 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11774,19 +12479,19 @@ def env512J6 : EnvWidths where
 theorem env512J6_S : env512J6.S = 512 := rfl
 
 theorem arithSEnv512_env512J6_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1034864 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 714492 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1035117 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 714748 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1033992 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 714056 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1034245 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 714312 := by
   have hf := arithSEnv512_counts_formula env512J6 env512J6_S L
-  have h1 : envSumRange (envTickFTofFn env512J6PostW) 1 511 = 189758 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J6PostW) 1 511 = 95135 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J6PostW) 1 511 = 189503 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J6PostW) 1 511 = 94879 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J6) 1 511 = 189758 := h1
-  have e2 : envSumRange (envTickFMeasW env512J6) 1 511 = 95135 := h2
-  have e3 : envSumRange (envTickRTofW env512J6) 1 511 = 189503 := h3
-  have e4 : envSumRange (envTickRMeasW env512J6) 1 511 = 94879 := h4
+  have h1 : envSumRange (envTickFTofFn env512J6PostW) 1 511 = 189322 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J6PostW) 1 511 = 94917 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J6PostW) 1 511 = 189067 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J6PostW) 1 511 = 94661 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J6) 1 511 = 189322 := h1
+  have e2 : envSumRange (envTickFMeasW env512J6) 1 511 = 94917 := h2
+  have e3 : envSumRange (envTickRTofW env512J6) 1 511 = 189067 := h3
+  have e4 : envSumRange (envTickRMeasW env512J6) 1 511 = 94661 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11804,19 +12509,19 @@ def env512J5 : EnvWidths where
 theorem env512J5_S : env512J5.S = 512 := rfl
 
 theorem arithSEnv512_env512J5_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1039976 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 717048 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1040229 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 717304 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1039564 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 716842 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1039817 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 717098 := by
   have hf := arithSEnv512_counts_formula env512J5 env512J5_S L
-  have h1 : envSumRange (envTickFTofFn env512J5PostW) 1 511 = 192314 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J5PostW) 1 511 = 96413 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J5PostW) 1 511 = 192059 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J5PostW) 1 511 = 96157 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J5) 1 511 = 192314 := h1
-  have e2 : envSumRange (envTickFMeasW env512J5) 1 511 = 96413 := h2
-  have e3 : envSumRange (envTickRTofW env512J5) 1 511 = 192059 := h3
-  have e4 : envSumRange (envTickRMeasW env512J5) 1 511 = 96157 := h4
+  have h1 : envSumRange (envTickFTofFn env512J5PostW) 1 511 = 192108 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J5PostW) 1 511 = 96310 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J5PostW) 1 511 = 191853 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J5PostW) 1 511 = 96054 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J5) 1 511 = 192108 := h1
+  have e2 : envSumRange (envTickFMeasW env512J5) 1 511 = 96310 := h2
+  have e3 : envSumRange (envTickRTofW env512J5) 1 511 = 191853 := h3
+  have e4 : envSumRange (envTickRMeasW env512J5) 1 511 = 96054 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11834,19 +12539,19 @@ def env512J4 : EnvWidths where
 theorem env512J4_S : env512J4.S = 512 := rfl
 
 theorem arithSEnv512_env512J4_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1043988 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 719054 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1044241 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 719310 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1043580 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 718850 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1043833 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 719106 := by
   have hf := arithSEnv512_counts_formula env512J4 env512J4_S L
-  have h1 : envSumRange (envTickFTofFn env512J4PostW) 1 511 = 194320 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J4PostW) 1 511 = 97416 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J4PostW) 1 511 = 194065 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J4PostW) 1 511 = 97160 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J4) 1 511 = 194320 := h1
-  have e2 : envSumRange (envTickFMeasW env512J4) 1 511 = 97416 := h2
-  have e3 : envSumRange (envTickRTofW env512J4) 1 511 = 194065 := h3
-  have e4 : envSumRange (envTickRMeasW env512J4) 1 511 = 97160 := h4
+  have h1 : envSumRange (envTickFTofFn env512J4PostW) 1 511 = 194116 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J4PostW) 1 511 = 97314 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J4PostW) 1 511 = 193861 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J4PostW) 1 511 = 97058 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J4) 1 511 = 194116 := h1
+  have e2 : envSumRange (envTickFMeasW env512J4) 1 511 = 97314 := h2
+  have e3 : envSumRange (envTickRTofW env512J4) 1 511 = 193861 := h3
+  have e4 : envSumRange (envTickRMeasW env512J4) 1 511 = 97058 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -11864,19 +12569,19 @@ def env512J3 : EnvWidths where
 theorem env512J3_S : env512J3.S = 512 := rfl
 
 theorem arithSEnv512_env512J3_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1046944 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 720532 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1047197 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 720788 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1046804 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 720462 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1047057 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 720718 := by
   have hf := arithSEnv512_counts_formula env512J3 env512J3_S L
-  have h1 : envSumRange (envTickFTofFn env512J3PostW) 1 511 = 195798 := by decide +kernel
-  have h2 : envSumRange (envTickFMeasFn env512J3PostW) 1 511 = 98155 := by decide +kernel
-  have h3 : envSumRange (envTickRTofFn env512J3PostW) 1 511 = 195543 := by decide +kernel
-  have h4 : envSumRange (envTickRMeasFn env512J3PostW) 1 511 = 97899 := by decide +kernel
-  have e1 : envSumRange (envTickFTofW env512J3) 1 511 = 195798 := h1
-  have e2 : envSumRange (envTickFMeasW env512J3) 1 511 = 98155 := h2
-  have e3 : envSumRange (envTickRTofW env512J3) 1 511 = 195543 := h3
-  have e4 : envSumRange (envTickRMeasW env512J3) 1 511 = 97899 := h4
+  have h1 : envSumRange (envTickFTofFn env512J3PostW) 1 511 = 195728 := by decide +kernel
+  have h2 : envSumRange (envTickFMeasFn env512J3PostW) 1 511 = 98120 := by decide +kernel
+  have h3 : envSumRange (envTickRTofFn env512J3PostW) 1 511 = 195473 := by decide +kernel
+  have h4 : envSumRange (envTickRMeasFn env512J3PostW) 1 511 = 97864 := by decide +kernel
+  have e1 : envSumRange (envTickFTofW env512J3) 1 511 = 195728 := h1
+  have e2 : envSumRange (envTickFMeasW env512J3) 1 511 = 98120 := h2
+  have e3 : envSumRange (envTickRTofW env512J3) 1 511 = 195473 := h3
+  have e4 : envSumRange (envTickRMeasW env512J3) 1 511 = 97864 := h4
   simp only [e1, e2, e3, e4] at hf
   omega
 
@@ -12855,6 +13560,35 @@ private theorem compiledSegmentOdd_avoid8 {n : Nat} (withEnd : Bool) (nGroups : 
         (catFn_seq_pred P _ _ (catFn_noT_pred P _ hcp)
           (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hca))) s w hw
 
+private theorem compiledSegmentOddPartial_avoid8 {n : Nat} (lastGroup lastSteps : Nat)
+    (hg1 : 1 ≤ lastGroup) (hgn : lastGroup ≤ 101) (h1 : 1 ≤ lastSteps) (h5 : lastSteps ≤ 5)
+    (divide : Bool) (s : Nat) (w : Wire)
+    (hw : w ∈ ChallengeMigration.straightWires (compiledSegmentOddPartial (n := n) lastGroup lastSteps divide s).prog) :
+    OddSegment.Avoid8 w ∧ w ≠ base 510 := by
+  let P : Wire → Prop := fun u => OddSegment.Avoid8 u ∧ u ≠ base 510
+  have hbase (k : Nat) (hk : k = 2409 ∨ k = 2410 ∨ k = 1026 ∨ k = 1541) : P (base k) :=
+    ⟨OddSegment.base_avoid8 k (by omega), base_ne k 510 (by omega)⟩
+  have hce : ∀ q ∈ ECDSAAdd.wires OddSegment.centerOddPlaced, P q := fun q hq =>
+    let a := OddSegment.endpointOddPlaced_wires.1 q hq; ⟨a.2.1, a.2.2.2.2⟩
+  have hca : ∀ q ∈ ECDSAAdd.wires OddSegment.canonOddPlaced, P q := fun q hq =>
+    let a := OddSegment.endpointOddPlaced_wires.2 q hq; ⟨a.2.1, a.2.2.2.2⟩
+  have hrep : ∀ q ∈ ECDSAAdd.wires (OddSegment.replayOddPartial lastGroup lastSteps divide), P q := fun q hq =>
+    let a := OddSegment.replayOddPartial_wires_ok lastGroup lastSteps hg1 hgn h1 h5 divide q hq; ⟨a.2.1, a.2.2.2.2⟩
+  have hcp : ∀ q ∈ ECDSAAdd.wires HalfFieldOB5.copyN, P q := copyN_avoid8_510
+  rw [compiledSegmentOddPartial] at hw; cases divide
+  · exact catFn_seq_pred P _ _ (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hce)
+      (catFn_seq_pred P _ _ (catFn_noT_pred P _ hcp)
+        (catFn_seq_pred P _ _
+          (catFn_swapSurround_pred P _ _ _ (hbase 2410 (by omega)) (hbase 1026 (by omega))
+            (catFn_compileProg_pred P _ _ _ (hbase 1541 (by omega)) (hbase 1026 (by omega)) hrep))
+          (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hca))) s w hw
+  · exact catFn_seq_pred P _ _ (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hce)
+      (catFn_seq_pred P _ _
+        (catFn_swapSurround_pred P _ _ _ (hbase 2410 (by omega)) (hbase 1026 (by omega))
+          (catFn_compileProg_pred P _ _ _ (hbase 1541 (by omega)) (hbase 1026 (by omega)) hrep))
+        (catFn_seq_pred P _ _ (catFn_noT_pred P _ hcp)
+          (catFn_compileProg_pred P _ _ _ (hbase 2409 (by omega)) (hbase 2410 (by omega)) hca))) s w hw
+
 private theorem compiledSegHS_avoid8 {n : Nat} (divide : Bool) (s : Nat) (w : Wire)
     (hw : w ∈ ChallengeMigration.straightWires (compiledSegHS (n := n) divide s).prog) :
     OddSegment.Avoid8 w := by
@@ -12928,10 +13662,11 @@ theorem compiledKernelSEnv_avoid8 (E : EnvSchedule) {n : Nat} (divide : Bool) (s
      fun e => (kernelPreSufEnv_avoid E 760 (by omega)).2 (by subst e; exact hq),
      fun e => (kernelPreSufEnv_avoid E 768 (by omega)).2 (by subst e; exact hq)⟩
   have hsegH : ∀ s' v, v ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → OddSegment.Avoid8 v := by
+    have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
     intro s' v hv; rw [compiledSegHSEnv] at hv
     obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hv
     rw [compiledSegmentSEnv] at hz
-    exact hostSwap_avoid8 (compiledSegmentOdd_avoid8 false E.nGroups E.hGroups_le divide s' z hz).1
+    exact hostSwap_avoid8 (compiledSegmentOddPartial_avoid8 E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s' z hz).1
   rw [compiledKernelSEnv] at hw
   exact catFn_seq_pred OddSegment.Avoid8 _ _
     (catFn_seq_pred OddSegment.Avoid8 _ _
@@ -12967,7 +13702,7 @@ theorem compiledKernelSEnv512_avoid8 (E : EnvWidths) (hS : E.S = 512) {n : Nat} 
       (catFn_swapSurround_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 718 (by omega)) (OddSegment.base_avoid8 1542 (by omega)) (compiledSegHS_avoid8 divide)))
     (catFn_compileProg_pred OddSegment.Avoid8 _ _ _ (OddSegment.base_avoid8 717 (by omega)) (OddSegment.base_avoid8 718 (by omega)) hsuf8) s w hw
 
-theorem compiledKernelSEnv_avoid_510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) {n : Nat}
+theorem compiledKernelSEnv_avoid_510 (E : EnvSchedule) (hE : E.lastGroup ≤ 100) {n : Nat}
     (divide : Bool) (s : Nat) (w : Wire)
     (hw : w ∈ ChallengeMigration.straightWires (compiledKernelSEnv E (n := n) divide s).prog) :
     w ≠ base 510 := by
@@ -12975,10 +13710,11 @@ theorem compiledKernelSEnv_avoid_510 (E : EnvSchedule) (hE : E.nGroups ≤ 100) 
     simp [HostOB5.hostSwap, base_ne 510 2409 (by omega), base_ne 510 511 (by omega),
       base_ne 510 2410 (by omega), base_ne 510 1542 (by omega)]
   have hsegH : ∀ s' v, v ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → v ≠ base 510 := by
+    have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
     intro s' v hv he; rw [compiledSegHSEnv] at hv
     obtain ⟨z, hz, rfl⟩ := catFn_map_mem _ _ s' hv
     rw [compiledSegmentSEnv] at hz
-    exact (compiledSegmentOdd_avoid8 false E.nGroups (hE.trans (by decide)) divide s' z hz).2 rfl
+    exact (compiledSegmentOddPartial_avoid8 E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide s' z hz).2
       (HostOB5.hostSwap_injective (he.trans hhost510.symm))
   have hps := kernelPreSufEnv_avoid_510 E hE
   rw [compiledKernelSEnv] at hw
@@ -15392,7 +16128,7 @@ theorem compiledDirectArithEnv_shiftFin (E : EnvSchedule) {n : Nat} (multiply : 
     ShiftFin (compiledDirectArithEnv E (n := n) multiply)
       (ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) +
        ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
-       ((if multiply then 1031 else 776) + 45 * E.nGroups)) := by
+       ((if multiply then 1031 else 776) + 45 * E.lastGroup + 256 + 2290 * (5 - E.lastSteps))) := by
   have hren_m : ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) =
       ECDSAAdd.measurementCount (kernelSEnv E (!multiply)) := by
     rw [arithSEnv]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv E (!multiply))).2
@@ -15407,7 +16143,7 @@ theorem compiledDirectArithEnv_tCount (E : EnvSchedule) {n : Nat} (multiply : Bo
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArithEnv E (n := n) multiply s).prog.instantiate read h).tCount ≤
       4 * (ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
-        ((if multiply then 501 else 246) + 15 * E.nGroups)) := by
+        ((if multiply then 501 else 246) + 15 * E.lastGroup + 256 + 1273 * (5 - E.lastSteps))) := by
   have hren_t : ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) =
       ECDSAAdd.toffoliCount (kernelSEnv E (!multiply)) := by
     rw [arithSEnv]; exact (ECDSAAdd.renameProgram_counts (wireFn2 streamLayout) (kernelSEnv E (!multiply))).1
@@ -15566,7 +16302,7 @@ private theorem compiledDirectArithEnv_ket_sim (E : EnvSchedule) {n : Nat} (mul 
   exact ⟨by cases mul <;> simpa only [↓reduceIte] using hy1,
     fun w hw => har.2.2 w (by rw [streamLayout_point_y_eq, List.mem_range'_1]; exact hw)⟩
 
-theorem compiledDirectArithEnv_avoid_14625 (E : EnvSchedule) (hE : E.nGroups ≤ 100)
+theorem compiledDirectArithEnv_avoid_14625 (E : EnvSchedule) (hE : E.lastGroup ≤ 100)
     {n : Nat} (multiply : Bool) (s : Nat) :
     (14625 : Wire) ∉ ChallengeMigration.straightWires (compiledDirectArithEnv E (n := n) multiply s).prog := by
   intro hm
@@ -15593,21 +16329,21 @@ theorem compiledDirectArithEnvQ1_shiftFin (E : EnvSchedule) {n : Nat} (multiply 
     ShiftFin (compiledDirectArithEnvQ1 E (n := n) multiply)
       (ECDSAAdd.measurementCount (arithSEnv E streamLayout multiply) +
        ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
-       ((if multiply then 1031 else 776) + 45 * E.nGroups)) :=
+       ((if multiply then 1031 else 776) + 45 * E.lastGroup + 256 + 2290 * (5 - E.lastSteps))) :=
   CatFn.map_shiftFin q1Swap _ (compiledDirectArithEnv_shiftFin E multiply)
 
 theorem compiledDirectArithEnvQ1_tCount (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledDirectArithEnvQ1 E (n := n) multiply s).prog.instantiate read h).tCount ≤
       4 * (ECDSAAdd.toffoliCount (arithSEnv E streamLayout multiply) -
-        ((if multiply then 501 else 246) + 15 * E.nGroups)) :=
+        ((if multiply then 501 else 246) + 15 * E.lastGroup + 256 + 1273 * (5 - E.lastSteps))) :=
   CatFn.map_tCount_le q1Swap _ (compiledDirectArithEnv_tCount E multiply) s read h
 
 theorem compiledDirectArithEnvQ1_slots (E : EnvSchedule) {n : Nat} (multiply : Bool) (s : Nat) :
     (compiledDirectArithEnvQ1 E (n := n) multiply s).prog.gateSlots ≤ 1000000000 :=
   CatFn.map_slots q1Swap _ (compiledDirectArithEnv_slots E multiply) s
 
-theorem compiledDirectArithEnvQ1_wires_core (E : EnvSchedule) (hE : E.nGroups ≤ 100)
+theorem compiledDirectArithEnvQ1_wires_core (E : EnvSchedule) (hE : E.lastGroup ≤ 100)
     {n : Nat} (multiply : Bool) (s : Nat) :
     ChallengeMigration.straightWires (compiledDirectArithEnvQ1 E (n := n) multiply s).prog ⊆ supportCore1610 := by
   intro w hw
@@ -15893,21 +16629,23 @@ def arithSpecEnv460 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env460 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env460 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1476397
-  finMul := 1476397
-  tofDiv := 867751
-  tofMul := 867495
+  finDiv := 1460679
+  finMul := 1460679
+  tofDiv := 858203
+  tofMul := 857947
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env460 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env460_counts streamLayout
-    have hng : env460.nGroups = 91 := by rw [env460]
+    have hng : env460.lastGroup = 91 := by simp [EnvSchedule.lastGroup, env460]
+    have hns : env460.lastSteps = 1 := by simp [EnvSchedule.lastSteps, env460]
     refine (compiledDirectArithEnv_shiftFin env460 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng, hns] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env460_counts streamLayout
-    have hng : env460.nGroups = 91 := by rw [env460]
+    have hng : env460.lastGroup = 91 := by simp [EnvSchedule.lastGroup, env460]
+    have hns : env460.lastSteps = 1 := by simp [EnvSchedule.lastSteps, env460]
     refine (compiledDirectArithEnv_tCount env460 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng, hns] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env460 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env460 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env460 mul s
@@ -15917,21 +16655,23 @@ def arithSpecEnv465 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env465 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env465 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1458798
-  finMul := 1458798
-  tofDiv := 857283
-  tofMul := 857027
+  finDiv := 1461465
+  finMul := 1461465
+  tofDiv := 858727
+  tofMul := 858471
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env465 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env465_counts streamLayout
-    have hng : env465.nGroups = 90 := by rw [env465]
+    have hng : env465.lastGroup = 91 := by simp [EnvSchedule.lastGroup, env465]
+    have hns : env465.lastSteps = 1 := by simp [EnvSchedule.lastSteps, env465]
     refine (compiledDirectArithEnv_shiftFin env465 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng, hns] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env465_counts streamLayout
-    have hng : env465.nGroups = 90 := by rw [env465]
+    have hng : env465.lastGroup = 91 := by simp [EnvSchedule.lastGroup, env465]
+    have hns : env465.lastSteps = 1 := by simp [EnvSchedule.lastSteps, env465]
     refine (compiledDirectArithEnv_tCount env465 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng, hns] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env465 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env465 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env465 mul s
@@ -15941,21 +16681,23 @@ def arithSpecEnv485 : ArithSpec where
   prog := fun mul => compiledDirectArithEnvQ1 env485 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env485 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1557959
-  finMul := 1557959
-  tofDiv := 917067
-  tofMul := 916811
+  finDiv := 1553176
+  finMul := 1553176
+  tofDiv := 914047
+  tofMul := 913791
   removed18 := fun mul s => compiledDirectArithEnvQ1_removed18 env485 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env485_counts streamLayout
-    have hng : env485.nGroups = 95 := by rw [env485]
+    have hng : env485.lastGroup = 95 := by simp [EnvSchedule.lastGroup, env485]
+    have hns : env485.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env485]
     refine (compiledDirectArithEnvQ1_shiftFin env485 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng, hns] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env485_counts streamLayout
-    have hng : env485.nGroups = 95 := by rw [env485]
+    have hng : env485.lastGroup = 95 := by simp [EnvSchedule.lastGroup, env485]
+    have hns : env485.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env485]
     refine (compiledDirectArithEnvQ1_tCount env485 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng, hns] <;> omega
   slots := fun mul s => compiledDirectArithEnvQ1_slots env485 mul s
   wires := fun mul s => (compiledDirectArithEnvQ1_wires_core env485 env485_nGroups_le mul s).trans supportCore1610_sub_no873
   wellFormed := fun mul s => compiledDirectArithEnvQ1_wellFormed env485 mul s
@@ -15965,21 +16707,23 @@ def arithSpecEnv500 : ArithSpec where
   prog := fun mul => compiledDirectArithEnvQ1 env500 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env500 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1625150
-  finMul := 1625150
-  tofDiv := 958067
-  tofMul := 957811
+  finDiv := 1620325
+  finMul := 1620325
+  tofDiv := 955019
+  tofMul := 954763
   removed18 := fun mul s => compiledDirectArithEnvQ1_removed18 env500 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env500_counts streamLayout
-    have hng : env500.nGroups = 98 := by rw [env500]
+    have hng : env500.lastGroup = 98 := by simp [EnvSchedule.lastGroup, env500]
+    have hns : env500.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env500]
     refine (compiledDirectArithEnvQ1_shiftFin env500 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng, hns] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env500_counts streamLayout
-    have hng : env500.nGroups = 98 := by rw [env500]
+    have hng : env500.lastGroup = 98 := by simp [EnvSchedule.lastGroup, env500]
+    have hns : env500.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env500]
     refine (compiledDirectArithEnvQ1_tCount env500 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng, hns] <;> omega
   slots := fun mul s => compiledDirectArithEnvQ1_slots env500 mul s
   wires := fun mul s => (compiledDirectArithEnvQ1_wires_core env500 env500_nGroups_le mul s).trans supportCore1610_sub_no873
   wellFormed := fun mul s => compiledDirectArithEnvQ1_wellFormed env500 mul s
@@ -15989,21 +16733,23 @@ def arithSpecEnv510 : ArithSpec where
   prog := fun mul => compiledDirectArithEnv env510 mul
   GoodX := fun X => X ≠ 0 ∧ GoodStack env510 X.val
   good_ne_zero := fun _ h => h.1
-  finDiv := 1673476
-  finMul := 1673476
-  tofDiv := 987755
-  tofMul := 987499
+  finDiv := 1668609
+  finMul := 1668609
+  tofDiv := 984679
+  tofMul := 984423
   removed18 := fun mul s => compiledDirectArithEnv_removed18 env510 mul s
   shiftFin := fun mul => by
     have hc := arithSEnv_env510_counts streamLayout
-    have hng : env510.nGroups = 100 := by rw [env510]
+    have hng : env510.lastGroup = 100 := by simp [EnvSchedule.lastGroup, env510]
+    have hns : env510.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env510]
     refine (compiledDirectArithEnv_shiftFin env510 mul).mono ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, hng, hns] <;> omega
   tCount := fun mul s read h => by
     have hc := arithSEnv_env510_counts streamLayout
-    have hng : env510.nGroups = 100 := by rw [env510]
+    have hng : env510.lastGroup = 100 := by simp [EnvSchedule.lastGroup, env510]
+    have hns : env510.lastSteps = 4 := by simp [EnvSchedule.lastSteps, env510]
     refine (compiledDirectArithEnv_tCount env510 mul s read h).trans ?_
-    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng] <;> omega
+    cases mul <;> simp only [Bool.false_eq_true, if_false, if_true, hc.1, hc.2.2.1, hng, hns] <;> omega
   slots := fun mul s => compiledDirectArithEnv_slots env510 mul s
   wires := fun mul s => compiledDirectArithEnv_wires env510 mul s
   wellFormed := fun mul s => compiledDirectArithEnv_wellFormed env510 mul s
@@ -16043,31 +16789,31 @@ def arithSpecEnv512 (E : EnvWidths) (hS : E.S = 512)
   ket_sim := fun mul s read h => compiledDirectArithEnv512_ket_sim E hS mul s read h
 
 def arithSpecEnv512X : ArithSpec :=
-  arithSpecEnv512 env512X env512X_S 1012292 703206 1012545 703462
+  arithSpecEnv512 env512X env512X_S 1011416 702768 1011669 703024
     (arithSEnv512_env512X_counts streamLayout)
 
 def arithSpecEnv512Y : ArithSpec :=
-  arithSpecEnv512 env512Y env512Y_S 1020872 707496 1021125 707752
+  arithSpecEnv512 env512Y env512Y_S 1020240 707180 1020493 707436
     (arithSEnv512_env512Y_counts streamLayout)
 
 def arithSpecEnv512J7 : ArithSpec :=
-  arithSpecEnv512 env512J7 env512J7_S 1028288 711204 1028541 711460
+  arithSpecEnv512 env512J7 env512J7_S 1027388 710754 1027641 711010
     (arithSEnv512_env512J7_counts streamLayout)
 
 def arithSpecEnv512J6 : ArithSpec :=
-  arithSpecEnv512 env512J6 env512J6_S 1034864 714492 1035117 714748
+  arithSpecEnv512 env512J6 env512J6_S 1033992 714056 1034245 714312
     (arithSEnv512_env512J6_counts streamLayout)
 
 def arithSpecEnv512J5 : ArithSpec :=
-  arithSpecEnv512 env512J5 env512J5_S 1039976 717048 1040229 717304
+  arithSpecEnv512 env512J5 env512J5_S 1039564 716842 1039817 717098
     (arithSEnv512_env512J5_counts streamLayout)
 
 def arithSpecEnv512J4 : ArithSpec :=
-  arithSpecEnv512 env512J4 env512J4_S 1043988 719054 1044241 719310
+  arithSpecEnv512 env512J4 env512J4_S 1043580 718850 1043833 719106
     (arithSEnv512_env512J4_counts streamLayout)
 
 def arithSpecEnv512J3 : ArithSpec :=
-  arithSpecEnv512 env512J3 env512J3_S 1046944 720532 1047197 720788
+  arithSpecEnv512 env512J3 env512J3_S 1046804 720462 1047057 720718
     (arithSEnv512_env512J3_counts streamLayout)
 
 def GoodPointA (ax : ArithSpec) (R Δ : ShorECDLP.Secp256k1.Point) : Prop :=
@@ -19875,22 +20621,22 @@ theorem compiledRecEnv510_17_bound : (compiledProgramFnW arithSpecEnv510 fixupSp
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv510 fixupSpec17).trans (by decide)
 
 theorem compiledEnv460_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1867561 :=
+    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1848465 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv460 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1846625 :=
+    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1849513 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1928800 :=
+    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1931688 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2212464 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2206424 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2294464 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2288368 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2189744 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2183592 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=
@@ -19989,7 +20735,7 @@ def compiledProgramEnv512X_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512X_17_bound : (compiledProgramFnW arithSpecEnv512X fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512X fixupSpec17).trans (by decide)
 theorem compiledEnv512X_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2235798 :=
+    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2234046 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512X fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512X_17_slots (start : Nat) : (compiledProgramEnv512X_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512X fixupSpec17 start).trans (by decide)
@@ -20011,7 +20757,7 @@ def compiledProgramEnv512Y_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512Y_17_bound : (compiledProgramFnW arithSpecEnv512Y fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512Y fixupSpec17).trans (by decide)
 theorem compiledEnv512Y_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2252958 :=
+    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2251694 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512Y_17_slots (start : Nat) : (compiledProgramEnv512Y_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start).trans (by decide)
@@ -20033,7 +20779,7 @@ def compiledProgramEnv512J7_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J7_17_bound : (compiledProgramFnW arithSpecEnv512J7 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J7 fixupSpec17).trans (by decide)
 theorem compiledEnv512J7_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2267790 :=
+    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2265990 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J7_17_slots (start : Nat) : (compiledProgramEnv512J7_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start).trans (by decide)
@@ -20055,7 +20801,7 @@ def compiledProgramEnv512J6_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J6_17_bound : (compiledProgramFnW arithSpecEnv512J6 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J6 fixupSpec17).trans (by decide)
 theorem compiledEnv512J6_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2280942 :=
+    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2279198 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J6_17_slots (start : Nat) : (compiledProgramEnv512J6_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start).trans (by decide)
@@ -20077,7 +20823,7 @@ def compiledProgramEnv512J5_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J5_17_bound : (compiledProgramFnW arithSpecEnv512J5 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J5 fixupSpec17).trans (by decide)
 theorem compiledEnv512J5_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2291166 :=
+    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2290342 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J5_17_slots (start : Nat) : (compiledProgramEnv512J5_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start).trans (by decide)
@@ -20099,7 +20845,7 @@ def compiledProgramEnv512J4_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J4_17_bound : (compiledProgramFnW arithSpecEnv512J4 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J4 fixupSpec17).trans (by decide)
 theorem compiledEnv512J4_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2299190 :=
+    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2298374 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J4_17_slots (start : Nat) : (compiledProgramEnv512J4_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start).trans (by decide)
@@ -20121,7 +20867,7 @@ def compiledProgramEnv512J3_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J3_17_bound : (compiledProgramFnW arithSpecEnv512J3 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J3 fixupSpec17).trans (by decide)
 theorem compiledEnv512J3_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2305102 :=
+    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2304822 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J3_17_slots (start : Nat) : (compiledProgramEnv512J3_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start).trans (by decide)
