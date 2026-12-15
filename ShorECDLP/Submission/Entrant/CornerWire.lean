@@ -5662,12 +5662,13 @@ theorem compiledSegmentOdd_removed18 {n : Nat} (withEnd : Bool) (nGroups : Nat) 
       (CatFn.seq_removed18 _ _ (CatFn.swapSurround_removed18 _ _ _ (CatFn.compileProg_removed18 _ _ _))
         (CatFn.seq_removed18 _ _ (CatFn.noT_removed18 _) (CatFn.compileProg_removed18 _ _ _))) s
 
-theorem compiledSegmentOdd_shiftFin {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) :
+theorem compiledSegmentOdd_shiftFin {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101) (divide : Bool) :
     ShiftFin (compiledSegmentOdd (n := n) withEnd nGroups divide)
-      (9570 + 11476 * nGroups + (if withEnd then 2033 else 0)) := by
+      (10103 + 11476 * nGroups - 5 * (nGroups - min nGroups 85) +
+        (if nGroups = 101 then 16 else 0) + (if withEnd then 2479 else 0)) := by
   have hce := OddSegment.centerOddPlaced_counts
   have hca := OddSegment.canonOddPlaced_counts
-  have hrep := OddSegment.replayOdd_counts withEnd nGroups divide
+  have hrep := OddSegment.replayOdd_counts withEnd nGroups hn divide
   have hcp := copyN_counts_zero
   rw [compiledSegmentOdd]; cases divide
   · refine (CatFn.seq_shiftFin _ _ (CatFn.compileProg_shiftFin _ _ _)
@@ -5680,13 +5681,14 @@ theorem compiledSegmentOdd_shiftFin {n : Nat} (withEnd : Bool) (nGroups : Nat) (
         (CatFn.seq_shiftFin _ _ (CatFn.noT_shiftFin _) (CatFn.compileProg_shiftFin _ _ _)))).mono ?_
     cases withEnd <;> simp only [Bool.false_eq_true, if_false, if_true] at hrep ⊢ <;> omega
 
-theorem compiledSegmentOdd_tCount {n : Nat} (withEnd : Bool) (nGroups : Nat) (divide : Bool) (s : Nat)
+theorem compiledSegmentOdd_tCount {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn : nGroups ≤ 101) (divide : Bool) (s : Nat)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((compiledSegmentOdd (n := n) withEnd nGroups divide s).prog.instantiate read h).tCount ≤
-      4 * ((if divide then 5499 else 5243) + 6385 * nGroups + (if withEnd then 1019 else 0)) := by
+      4 * ((if divide then 6041 else 5785) + 6385 * nGroups + 10 * (nGroups - min nGroups 85) +
+        (if nGroups = 101 then 16 else 0) + (if withEnd then 1465 else 0)) := by
   have hce := OddSegment.centerOddPlaced_counts.1
   have hca := OddSegment.canonOddPlaced_counts.1
-  have hrep := (OddSegment.replayOdd_counts withEnd nGroups divide).1
+  have hrep := (OddSegment.replayOdd_counts withEnd nGroups hn divide).1
   have hcp0 := copyN_counts_zero.1
   rw [compiledSegmentOdd]; cases divide
   · refine (CatFn.seq_tCount_le _ _
@@ -5720,7 +5722,7 @@ theorem compiledSegmentOdd_slots {n : Nat} (withEnd : Bool) (nGroups : Nat) (hn 
   have hca_c := OddSegment.canonOddPlaced_counts.1
   have hce_s := OddSegment.centerOddPlaced_slots
   have hca_s := OddSegment.canonOddPlaced_slots
-  have hrep_c := (OddSegment.replayOdd_counts withEnd nGroups divide).1
+  have hrep_c := (OddSegment.replayOdd_counts withEnd nGroups hn divide).1
   have hrep_s := OddSegment.replayOdd_slots withEnd nGroups hn divide
   have hes := OwnQ4Endpoint.endpoint_gateSlots_le
   have h1 (s' : Nat) : (CatFn.compileProg (n := n) (base 2409) (base 2410) OddSegment.centerOddPlaced s').prog.gateSlots ≤ 100000 :=
@@ -5954,18 +5956,18 @@ theorem compiledSegmentOddPartial_wellFormed {n : Nat} (lastGroup lastSteps : Na
 
 -- Exact reference counts & support for `OddSegment.segmentOddCore true 101` and `segHSParity`
 theorem segmentOddCore_full_counts (divide : Bool) :
-    ECDSAAdd.toffoliCount (OddSegment.segmentOddCore true 101 divide) = (if divide then 651403 else 651147) ∧
-    ECDSAAdd.measurementCount (OddSegment.segmentOddCore true 101 divide) = (if divide then 519276 else 519532) := by
+    ECDSAAdd.toffoliCount (OddSegment.segmentOddCore true 101 divide) = (if divide then 652567 else 652311) ∧
+    ECDSAAdd.measurementCount (OddSegment.segmentOddCore true 101 divide) = (if divide then 519027 else 519283) := by
   have hce := OddSegment.centerOddPlaced_counts
   have hca := OddSegment.canonOddPlaced_counts
-  have hrep := OddSegment.replayOdd_counts true 101 divide
+  have hrep := OddSegment.replayOdd_counts true 101 (le_refl 101) divide
   have hcp := copyN_counts_zero
   cases divide <;> simp only [OddSegment.segmentOddCore, Bool.false_eq_true, if_false, if_true,
     ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append] at hrep ⊢ <;> omega
 
 theorem segHSParity_counts (divide : Bool) :
-    ECDSAAdd.toffoliCount (segHSParity divide) = (if divide then 651403 else 651147) ∧
-    ECDSAAdd.measurementCount (segHSParity divide) = (if divide then 519276 else 519532) := by
+    ECDSAAdd.toffoliCount (segHSParity divide) = (if divide then 652567 else 652311) ∧
+    ECDSAAdd.measurementCount (segHSParity divide) = (if divide then 519027 else 519283) := by
   have hc := ECDSAAdd.renameProgram_counts HostOB5.hostSwap (OddSegment.segmentOddCore true 101 divide)
   have hx : ECDSAAdd.toffoliCount [.X (base 511)] = 0 ∧ ECDSAAdd.measurementCount [.X (base 511)] = 0 := ⟨rfl, rfl⟩
   have hs := segmentOddCore_full_counts divide
@@ -6022,7 +6024,7 @@ theorem compiledSegmentS_shiftFin {n : Nat} (divide : Bool) :
         ECDSAAdd.toffoliCount (OddSegment.segmentOddCore true 101 divide)) := by
   have hc := segmentOddCore_full_counts divide
   rw [compiledSegmentS]
-  refine (compiledSegmentOdd_shiftFin true 101 divide).mono ?_
+  refine (compiledSegmentOdd_shiftFin true 101 (le_refl 101) divide).mono ?_
   cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHS_shiftFin {n : Nat} (divide : Bool) :
@@ -6044,7 +6046,7 @@ theorem compiledSegmentS_tCount {n : Nat} (divide : Bool) (s : Nat)
       4 * ECDSAAdd.toffoliCount (OddSegment.segmentOddCore true 101 divide) := by
   have hc := segmentOddCore_full_counts divide
   rw [compiledSegmentS]
-  refine (compiledSegmentOdd_tCount true 101 divide s read h).trans ?_
+  refine (compiledSegmentOdd_tCount true 101 (le_refl 101) divide s read h).trans ?_
   cases divide <;> simp only [Bool.false_eq_true, if_false, if_true] at hc ⊢ <;> omega
 
 theorem compiledSegHS_tCount {n : Nat} (divide : Bool) (s : Nat)
@@ -8614,28 +8616,28 @@ private theorem envReverseOB5_gen (E : EnvWidths) (x : Nat) (hx0 : 0 < x) (hx : 
 
 def envDiffIds (S : Nat) : List Nat :=
   (List.range' S (512 - S)).filter (fun l => decide (l ≠ 508)) ++
-    (List.range' (1028 + S) (510 - S)).filter (fun l => !decide (Placement5.holeRegion l))
+    (List.range' (1028 + S) (510 - S)).filter (fun l => decide (l ≠ 1533) && !decide (Placement5.holeRegion l))
 
 def envDiffWires (S : Nat) : List Wire :=
   (envDiffIds S).map (fun l => OB5.sig 511 (base l))
 
 private theorem mem_envDiffIds_iff (S l : Nat) (hS : S ≤ 510) :
-    l ∈ envDiffIds S ↔ (S ≤ l ∧ l < 512 ∧ l ≠ 508) ∨ (1028 + S ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l) := by
-  simp only [envDiffIds, List.mem_append, List.mem_range'_1, List.mem_filter, Bool.not_eq_true',
+    l ∈ envDiffIds S ↔ (S ≤ l ∧ l < 512 ∧ l ≠ 508) ∨ (1028 + S ≤ l ∧ l < 1538 ∧ l ≠ 1533 ∧ ¬Placement5.holeRegion l) := by
+  simp only [envDiffIds, List.mem_append, List.mem_range'_1, List.mem_filter, Bool.and_eq_true, Bool.not_eq_true',
     decide_eq_true_eq, decide_eq_false_iff_not]
   constructor
-  · rintro (⟨⟨h1, h2⟩, hne⟩ | ⟨⟨h1, h2⟩, hnh⟩)
+  · rintro (⟨⟨h1, h2⟩, hne⟩ | ⟨⟨h1, h2⟩, hne, hnh⟩)
     · exact Or.inl ⟨h1, by omega, hne⟩
-    · exact Or.inr ⟨h1, by omega, hnh⟩
-  · rintro (⟨h1, h2, hne⟩ | ⟨h1, h2, hnh⟩)
+    · exact Or.inr ⟨h1, by omega, hne, hnh⟩
+  · rintro (⟨h1, h2, hne⟩ | ⟨h1, h2, hne, hnh⟩)
     · exact Or.inl ⟨⟨h1, by omega⟩, hne⟩
-    · exact Or.inr ⟨⟨h1, by omega⟩, hnh⟩
+    · exact Or.inr ⟨⟨h1, by omega⟩, hne, hnh⟩
 
 private theorem envDiffIds_not_zeroRegion (S l : Nat) (hS1 : 10 ≤ S) (hS2 : S ≤ 510)
     (hl : l ∈ envDiffIds S) : ¬Placement5.zeroRegion l := by
   rw [mem_envDiffIds_iff S l (by omega)] at hl
   unfold Placement5.zeroRegion Placement5.workRegion Placement5.holeRegion
-  rcases hl with ⟨h1, h2, _⟩ | ⟨h1, h2, hnh⟩
+  rcases hl with ⟨h1, h2, _⟩ | ⟨h1, h2, _, hnh⟩
   · omega
   · intro h; rcases h with hw | hh
     · omega
@@ -9289,7 +9291,7 @@ theorem kernelPreSufEnv_sites (E : EnvSchedule) :
     · exact htoLog q (hst.2.1 q h)
     · exact OB5Support.prefixSites_sub_logical (NativeFirstKnown.inverse_support base h)
 
-theorem kernelPreSufEnv_avoid (E : EnvSchedule) (i : Nat) (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768 ∨ i = 762 ∨ i = 761) :
+theorem kernelPreSufEnv_avoid (E : EnvSchedule) (i : Nat) (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768 ∨ i = 762 ∨ i = 761 ∨ i = 759) :
     base i ∉ ECDSAAdd.wires (kernelPreEnv E) ∧ base i ∉ ECDSAAdd.wires (kernelSufEnv E) := by
   have hst := envStack_wires_pool E
   have hno_st (h : ∃ k, base i = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) : False := by
@@ -9566,7 +9568,7 @@ private theorem segmentOB5Trunc_avoid_envDiff (E : EnvSchedule) (divide : Bool) 
   rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
   have hsig_val : ∃ k, OB5.sig 511 (base l) = base k ∧ ((E.Spack ≤ k ∧ k < 512) ∨ (1544 ≤ k ∧ k ≤ 2053 - E.Spack)) := by
     rw [OB5.sig_base 511 l (by decide)]; refine ⟨_, rfl, ?_⟩
-    rcases hl with ⟨h1, h2, _⟩ | ⟨h1, h2, _⟩ <;> split_ifs <;> omega
+    rcases hl with ⟨h1, h2, _⟩ | ⟨h1, h2, _, _⟩ <;> split_ifs <;> omega
   obtain ⟨k, hsk, hk⟩ := hsig_val
   -- 1. `centerT` & `canonT`:
   have hce_ca : OB5.sig 511 (base l) ∉ ECDSAAdd.wires OwnQ4Endpoint.centerT ∧
@@ -10356,6 +10358,57 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
         rw [History5.encode, MeasuredCodec5.encodeAt]
         exact h6.trans ((congrArg (fun st : ECDSAAdd.State => st.basis 6) hmod).trans (by simpa only [MeasuredCodec5.bitsOf] using hsafe341.2))
       rw [hlhs508, hrhs508]
+    by_cases hu1533 : u = base 1533
+    · subst hu1533
+      have hlhs1533 : (ECDSAAdd.run (History5.allEncode base (E.lastGroup + 1)) List.nil rawPad).basis (base 1533) = false := by
+        rw [ECDSAAdd.run_preserves_outside _ List.nil rawPad (base 1533) (hall_out 1533 (Or.inr (by omega)))]
+        exact hrawPad_zero 1533 (Or.inr ⟨by omega, by omega⟩)
+      have hrhs1533 : (ECDSAAdd.run (History5.allEncode base 102) List.nil origin).basis (base 1533) = false := by
+        have hg505 : ∀ t < 5, origin.basis (base (505 + t)) = true ∧ origin.basis (base (1028 + 505 + t)) = false := fun t ht => by
+          have hb := skywalk_tail_bit_gen (S := E.S) (k := 505 + t) hx0 hx hgood.1 facts.trace (by omega) (by omega)
+          exact ⟨hb.1, by simpa only [Nat.add_assoc] using hb.2⟩
+        have h101_bits : ∀ q < 10, origin.basis (MeasuredCodec5.label (History5.historyMap base 505) q) = (341 : Nat).testBit q := by
+          intro q hq
+          simp only [MeasuredCodec5.label, dif_pos hq]
+          interval_cases q
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 0 (by decide)).1.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 0 (by decide)).2.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 1 (by decide)).1.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 1 (by decide)).2.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 2 (by decide)).1.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 2 (by decide)).2.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 3 (by decide)).1.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 3 (by decide)).2.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 4 (by decide)).1.trans (by decide)
+          · simp only [History5.historyMap, History5.historyId]; exact (hg505 4 (by decide)).2.trans (by decide)
+        have hsafe341 : MeasuredCodec5.safe MeasuredCodec5.encode 341 = true ∧
+            (MeasuredCodec5.bitRun MeasuredCodec5.encode 341).testBit 1 = false := by decide +kernel
+        have hdisj101 : Disjoint (ECDSAAdd.wires (History5.otherEncode base 101 102)) (ECDSAAdd.wires (History5.encode base 505)) :=
+          History5.otherEncode_disjoint base MappedCompressed.base_pool_nodup 102 101 (by decide) (by decide)
+        have hmem1533 : base 1533 ∈ ECDSAAdd.wires (History5.encode base 505) := by
+          have h1533 : base 1533 = History5.historyMap base 505 ⟨1, by decide⟩ := rfl
+          rw [h1533]; exact History5.history_site_mem base 505 ⟨1, by decide⟩
+        rw [History5.allEncode_factor base MappedCompressed.base_pool_nodup 102 101 (by decide) (by decide) origin,
+            ECDSAAdd.run_preserves_outside _ List.nil _ _ (Finset.disjoint_right.mp hdisj101 hmem1533)]
+        let ls : ECDSAAdd.State := ⟨origin.phase, MeasuredCodec5.bitsOf 341⟩
+        have hlab_inj : ∀ a ∈ Finset.range 10, ∀ b ∈ Finset.range 10,
+            MeasuredCodec5.label (History5.historyMap base 505) a =
+            MeasuredCodec5.label (History5.historyMap base 505) b → a = b := by
+          intro a ha b hb eq
+          have ha' : a < 10 := Finset.mem_range.mp ha; have hb' : b < 10 := Finset.mem_range.mp hb
+          simp only [MeasuredCodec5.label, dif_pos ha', dif_pos hb'] at eq
+          exact congrArg Fin.val (History5.historyMap_injective base MappedCompressed.base_pool_nodup 505 (by decide) eq)
+        have hmap := ECDSAAdd.run_rename_pool (MeasuredCodec5.label (History5.historyMap base 505)) (Finset.range 10)
+          hlab_inj MeasuredCodec5.encode MeasuredCodec5.support.1 List.nil ls origin rfl
+          (fun q hq => (h101_bits q (Finset.mem_range.mp hq)).symm)
+        have hmod := MeasuredCodec5.run_sim MeasuredCodec5.encode List.nil origin.phase 341
+        rw [MeasuredCodec5.sim_safe MeasuredCodec5.encode 341 hsafe341.1 List.nil origin.phase] at hmod
+        have h1 := hmap.2 1 (by decide)
+        have hlab1 : MeasuredCodec5.label (History5.historyMap base 505) 1 = base 1533 := rfl
+        rw [hlab1] at h1
+        rw [History5.encode, MeasuredCodec5.encodeAt]
+        exact h1.trans ((congrArg (fun st : ECDSAAdd.State => st.basis 1) hmod).trans (by simpa only [MeasuredCodec5.bitsOf] using hsafe341.2))
+      rw [hlhs1533, hrhs1533]
     have hsplit_enc : ∀ n k, History5.allEncode base (n + k) = History5.allEncode base n ++ tailEnc n k := by
       intro n k; induction k generalizing n with
       | zero => simp [tailEnc]
@@ -10382,11 +10435,12 @@ private theorem envPre_facts (E : EnvSchedule) (x : Nat) (Y : ECDSAAdd.Fp)
       by_contra hnh
       have hr := r.isLt
       have hne508 : History5.historyId (5 * j) r ≠ 508 := fun he => hu508 (by rw [History5.historyMap, he])
+      have hne1533 : History5.historyId (5 * j) r ≠ 1533 := fun he => hu1533 (by rw [History5.historyMap, he])
       have hidx_diff : History5.historyId (5 * j) r ∈ envDiffIds E.Spack := by
         rw [mem_envDiffIds_iff E.Spack _ (by omega)]
         by_cases hev : r.val % 2 = 0
         · left; refine ⟨?_, ?_, hne508⟩ <;> (unfold History5.historyId EnvSchedule.Spack at *; simp only [hev, if_true]; omega)
-        · right; refine ⟨?_, ?_, hnh⟩ <;> (unfold History5.historyId EnvSchedule.Spack at *; simp only [hev, if_false]; omega)
+        · right; refine ⟨?_, ?_, hne1533, hnh⟩ <;> (unfold History5.historyId EnvSchedule.Spack at *; simp only [hev, if_false]; omega)
       exact hu_not_diff _ hidx_diff rfl
     by_cases htail_u : u ∈ ECDSAAdd.wires (tailEnc (E.lastGroup + 1) (101 - E.lastGroup))
     · obtain ⟨l, rfl, hhole⟩ := hu_in_tail_hole htail_u
@@ -11484,13 +11538,13 @@ private theorem compiledSegmentSEnv_avoid_envDiff (E : EnvSchedule) {n : Nat} (d
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hw
   rw [mem_envDiffIds_iff E.Spack l (by omega)] at hl
   have hl' : (5 * (E.lastGroup + 1) ≤ l ∧ l < 512 ∧ l ≠ 508) ∨
-      (1028 + 5 * (E.lastGroup + 1) ≤ l ∧ l < 1538 ∧ ¬Placement5.holeRegion l) := by
+      (1028 + 5 * (E.lastGroup + 1) ≤ l ∧ l < 1538 ∧ l ≠ 1533 ∧ ¬Placement5.holeRegion l) := by
     unfold EnvSchedule.Spack at hl; exact hl
   have hav := OddSegment.replayOddPartial_avoid_high E.lastGroup E.lastSteps (by omega) hlg.2 hls.1 hls.2 divide l hl'
   have hne_c (c : Nat) (hc : c = 2409 ∨ c = 2410 ∨ c = 1026 ∨ c = 1541) :
       OB5.sig 511 (base l) ≠ base c := by
     rw [OB5.sig_base 511 l (by decide)]; intro he; have := MappedCompressed.base_injective he
-    rcases hl' with ⟨h1, h2, _⟩ | ⟨h1, h2, _⟩ <;> split_ifs at this <;> omega
+    rcases hl' with ⟨h1, h2, _⟩ | ⟨h1, h2, _, _⟩ <;> split_ifs at this <;> omega
   have hcp_prog (q y : Wire) (hq : OB5.sig 511 (base l) ≠ q) (hy : OB5.sig 511 (base l) ≠ y)
       (P : ECDSAAdd.Program) (hP : OB5.sig 511 (base l) ∉ ECDSAAdd.wires P) (s' : Nat) :
       OB5.sig 511 (base l) ∉ ChallengeMigration.straightWires (CatFn.compileProg (n := n) q y P s').prog := by
@@ -11830,7 +11884,7 @@ theorem kernelPreSufEnv512_sites (E : EnvWidths) (hS : E.S = 512) :
     · exact OB5Support.prefixSites_sub_logical (NativeFirstKnown.inverse_support base h)
 
 theorem kernelPreSufEnv512_avoid (E : EnvWidths) (hS : E.S = 512) (i : Nat)
-    (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768 ∨ i = 762 ∨ i = 761) :
+    (hi : i = 717 ∨ i = 718 ∨ i = 2400 ∨ i = 765 ∨ i = 766 ∨ i = 767 ∨ i = 2312 ∨ i = 763 ∨ i = 764 ∨ i = 760 ∨ i = 768 ∨ i = 762 ∨ i = 761 ∨ i = 759) :
     base i ∉ ECDSAAdd.wires (kernelPreEnv512 E) ∧ base i ∉ ECDSAAdd.wires (kernelSufEnv512 E) := by
   have hst := envStack512_wires_pool E hS
   have hno_st (h : ∃ k, base i = base k ∧ (k < 515 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1798))) : False := by
@@ -12556,10 +12610,10 @@ theorem arithSEnv512_counts_formula (E : EnvWidths) (hS : E.S = 512) (L : Contro
     let fM := envSumRange (envTickFMeasW E) 1 511 + 4 * 102
     let rT := envSumRange (envTickRTofW E) 1 511 + 11 * 102
     let rM := envSumRange (envTickRMeasW E) 1 511 + 2 * 102
-    ECDSAAdd.toffoliCount (arithSEnv512 E L false) = 652167 + fT + rT ∧
-    ECDSAAdd.measurementCount (arithSEnv512 E L false) = 520292 + fM + rM ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 E L true) = 651911 + fT + rT ∧
-    ECDSAAdd.measurementCount (arithSEnv512 E L true) = 520548 + fM + rM := by
+    ECDSAAdd.toffoliCount (arithSEnv512 E L false) = 653331 + fT + rT ∧
+    ECDSAAdd.measurementCount (arithSEnv512 E L false) = 520043 + fM + rM ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 E L true) = 653075 + fT + rT ∧
+    ECDSAAdd.measurementCount (arithSEnv512 E L true) = 520299 + fM + rM := by
   have hst := envStackP_counts true E
   have h511 : E.S - 1 = 511 := by omega
   have hp511 : envPackCount 1 511 = 102 := by decide +kernel
@@ -12594,10 +12648,10 @@ def env512X : EnvWidths where
 theorem env512X_S : env512X.S = 512 := rfl
 
 theorem arithSEnv512_env512X_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1010256 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 699312 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1010000 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 699568 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L false) = 1011420 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L false) = 699063 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512X L true) = 1011164 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512X L true) = 699319 := by
   have hf := arithSEnv512_counts_formula env512X env512X_S L
   have h1 : envSumRange (envTickFTofFn env512XPostW) 1 511 = 178152 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512XPostW) 1 511 = 89332 := by decide +kernel
@@ -12624,10 +12678,10 @@ def env512Y : EnvWidths where
 theorem env512Y_S : env512Y.S = 512 := rfl
 
 theorem arithSEnv512_env512Y_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1018768 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 703568 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1018512 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 703824 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L false) = 1019932 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L false) = 703319 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Y L true) = 1019676 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Y L true) = 703575 := by
   have hf := arithSEnv512_counts_formula env512Y env512Y_S L
   have h1 : envSumRange (envTickFTofFn env512YPostW) 1 511 = 182408 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512YPostW) 1 511 = 91460 := by decide +kernel
@@ -12654,10 +12708,10 @@ def env512J7 : EnvWidths where
 theorem env512J7_S : env512J7.S = 512 := rfl
 
 theorem arithSEnv512_env512J7_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1025924 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 707146 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1025668 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 707402 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L false) = 1027088 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L false) = 706897 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J7 L true) = 1026832 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J7 L true) = 707153 := by
   have hf := arithSEnv512_counts_formula env512J7 env512J7_S L
   have h1 : envSumRange (envTickFTofFn env512J7PostW) 1 511 = 185986 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512J7PostW) 1 511 = 93249 := by decide +kernel
@@ -12684,10 +12738,10 @@ def env512J6 : EnvWidths where
 theorem env512J6_S : env512J6.S = 512 := rfl
 
 theorem arithSEnv512_env512J6_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1033188 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 710778 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1032932 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 711034 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L false) = 1034352 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L false) = 710529 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J6 L true) = 1034096 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J6 L true) = 710785 := by
   have hf := arithSEnv512_counts_formula env512J6 env512J6_S L
   have h1 : envSumRange (envTickFTofFn env512J6PostW) 1 511 = 189618 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512J6PostW) 1 511 = 95065 := by decide +kernel
@@ -12714,10 +12768,10 @@ def env512J5 : EnvWidths where
 theorem env512J5_S : env512J5.S = 512 := rfl
 
 theorem arithSEnv512_env512J5_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1038104 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 713236 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1037848 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 713492 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L false) = 1039268 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L false) = 712987 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J5 L true) = 1039012 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J5 L true) = 713243 := by
   have hf := arithSEnv512_counts_formula env512J5 env512J5_S L
   have h1 : envSumRange (envTickFTofFn env512J5PostW) 1 511 = 192076 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512J5PostW) 1 511 = 96294 := by decide +kernel
@@ -12744,10 +12798,10 @@ def env512J4 : EnvWidths where
 theorem env512J4_S : env512J4.S = 512 := rfl
 
 theorem arithSEnv512_env512J4_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1042280 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 715324 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1042024 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 715580 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L false) = 1043444 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L false) = 715075 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J4 L true) = 1043188 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J4 L true) = 715331 := by
   have hf := arithSEnv512_counts_formula env512J4 env512J4_S L
   have h1 : envSumRange (envTickFTofFn env512J4PostW) 1 511 = 194164 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512J4PostW) 1 511 = 97338 := by decide +kernel
@@ -12774,10 +12828,10 @@ def env512J3 : EnvWidths where
 theorem env512J3_S : env512J3.S = 512 := rfl
 
 theorem arithSEnv512_env512J3_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1045284 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 716826 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1045028 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 717082 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L false) = 1046448 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L false) = 716577 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512J3 L true) = 1046192 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512J3 L true) = 716833 := by
   have hf := arithSEnv512_counts_formula env512J3 env512J3_S L
   have h1 : envSumRange (envTickFTofFn env512J3PostW) 1 511 = 195666 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512J3PostW) 1 511 = 98089 := by decide +kernel
@@ -12826,10 +12880,10 @@ theorem goodStackW512_env512Full (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) :
     exact W.iter_sum_late x ECDSAAdd.p 224 hx0 hpodd hplt hpgap hx (le_refl 224)
 
 theorem arithSEnv512_env512Full_counts (L : ControlledPointLayout) :
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Full L false) = 1046532 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Full L false) = 717450 ∧
-    ECDSAAdd.toffoliCount (arithSEnv512 env512Full L true) = 1046276 ∧
-    ECDSAAdd.measurementCount (arithSEnv512 env512Full L true) = 717706 := by
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Full L false) = 1047696 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Full L false) = 717201 ∧
+    ECDSAAdd.toffoliCount (arithSEnv512 env512Full L true) = 1047440 ∧
+    ECDSAAdd.measurementCount (arithSEnv512 env512Full L true) = 717457 := by
   have hf := arithSEnv512_counts_formula env512Full env512Full_S L
   have h1 : envSumRange (envTickFTofFn env512FullPostW) 1 511 = 196290 := by decide +kernel
   have h2 : envSumRange (envTickFMeasFn env512FullPostW) 1 511 = 98401 := by decide +kernel
@@ -13751,20 +13805,21 @@ private theorem catFn_map_mem {n : Nat} (f : Wire → Wire) (a : CatFn n) (s : N
   exact List.mem_map.mp hw
 
 private theorem hostSwap_avoid8 {w : Wire} (hw : OddSegment.Avoid8 w) : OddSegment.Avoid8 (HostOB5.hostSwap w) := by
-  have hfix (k : Nat) (hk : k = 760 ∨ k = 761 ∨ k = 762 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312) :
+  have hfix (k : Nat) (hk : k = 759 ∨ k = 760 ∨ k = 761 ∨ k = 762 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312) :
       HostOB5.hostSwap (base k) = base k := by
     simp only [HostOB5.hostSwap,
       show base k ≠ base 2409 from base_ne k 2409 (by omega),
       show base k ≠ base 511 from base_ne k 511 (by omega),
       show base k ≠ base 2410 from base_ne k 2410 (by omega),
       show base k ≠ base 1542 from base_ne k 1542 (by omega), if_false]
-  have ne_k (k : Nat) (hk : k = 760 ∨ k = 761 ∨ k = 762 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312)
+  have ne_k (k : Nat) (hk : k = 759 ∨ k = 760 ∨ k = 761 ∨ k = 762 ∨ k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 768 ∨ k = 2312)
       (hne : w ≠ base k) : HostOB5.hostSwap w ≠ base k := fun e =>
     hne (HostOB5.hostSwap_injective (e.trans (hfix k hk).symm))
   exact ⟨⟨ne_k 765 (by omega) hw.1.1, ne_k 766 (by omega) hw.1.2.1, ne_k 767 (by omega) hw.1.2.2.1,
     ne_k 2312 (by omega) hw.1.2.2.2⟩, ne_k 763 (by omega) hw.2.1, ne_k 764 (by omega) hw.2.2.1,
     ne_k 760 (by omega) hw.2.2.2.1, ne_k 761 (by omega) hw.2.2.2.2.1,
-    ne_k 768 (by omega) hw.2.2.2.2.2.1, ne_k 762 (by omega) hw.2.2.2.2.2.2⟩
+    ne_k 768 (by omega) hw.2.2.2.2.2.1, ne_k 762 (by omega) hw.2.2.2.2.2.2.1,
+    ne_k 759 (by omega) hw.2.2.2.2.2.2.2⟩
 
 private theorem copyN_avoid8_510 : ∀ q ∈ ECDSAAdd.wires HalfFieldOB5.copyN, OddSegment.Avoid8 q ∧ q ≠ base 510 := by
   intro q hq
@@ -13863,7 +13918,8 @@ theorem compiledKernelSEnv_avoid8 (E : EnvSchedule) {n : Nat} (divide : Bool) (s
      fun e => (kernelPreSufEnv_avoid E 760 (by omega)).1 (by subst e; exact hq),
      fun e => (kernelPreSufEnv_avoid E 761 (by omega)).1 (by subst e; exact hq),
      fun e => (kernelPreSufEnv_avoid E 768 (by omega)).1 (by subst e; exact hq),
-     fun e => (kernelPreSufEnv_avoid E 762 (by omega)).1 (by subst e; exact hq)⟩
+     fun e => (kernelPreSufEnv_avoid E 762 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 759 (by omega)).1 (by subst e; exact hq)⟩
   have hsuf8 : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv E), OddSegment.Avoid8 q := fun q hq =>
     ⟨⟨fun e => (kernelPreSufEnv_avoid E 765 (by omega)).2 (by subst e; exact hq),
       fun e => (kernelPreSufEnv_avoid E 766 (by omega)).2 (by subst e; exact hq),
@@ -13874,7 +13930,8 @@ theorem compiledKernelSEnv_avoid8 (E : EnvSchedule) {n : Nat} (divide : Bool) (s
      fun e => (kernelPreSufEnv_avoid E 760 (by omega)).2 (by subst e; exact hq),
      fun e => (kernelPreSufEnv_avoid E 761 (by omega)).2 (by subst e; exact hq),
      fun e => (kernelPreSufEnv_avoid E 768 (by omega)).2 (by subst e; exact hq),
-     fun e => (kernelPreSufEnv_avoid E 762 (by omega)).2 (by subst e; exact hq)⟩
+     fun e => (kernelPreSufEnv_avoid E 762 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv_avoid E 759 (by omega)).2 (by subst e; exact hq)⟩
   have hsegH : ∀ s' v, v ∈ ChallengeMigration.straightWires (compiledSegHSEnv E (n := n) divide s').prog → OddSegment.Avoid8 v := by
     have hlg := E.lastGroup_bounds; have hls := E.lastSteps_bounds
     intro s' v hv; rw [compiledSegHSEnv] at hv
@@ -13901,7 +13958,8 @@ theorem compiledKernelSEnv512_avoid8 (E : EnvWidths) (hS : E.S = 512) {n : Nat} 
      fun e => (kernelPreSufEnv512_avoid E hS 760 (by omega)).1 (by subst e; exact hq),
      fun e => (kernelPreSufEnv512_avoid E hS 761 (by omega)).1 (by subst e; exact hq),
      fun e => (kernelPreSufEnv512_avoid E hS 768 (by omega)).1 (by subst e; exact hq),
-     fun e => (kernelPreSufEnv512_avoid E hS 762 (by omega)).1 (by subst e; exact hq)⟩
+     fun e => (kernelPreSufEnv512_avoid E hS 762 (by omega)).1 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 759 (by omega)).1 (by subst e; exact hq)⟩
   have hsuf8 : ∀ q ∈ ECDSAAdd.wires (kernelSufEnv512 E), OddSegment.Avoid8 q := fun q hq =>
     ⟨⟨fun e => (kernelPreSufEnv512_avoid E hS 765 (by omega)).2 (by subst e; exact hq),
       fun e => (kernelPreSufEnv512_avoid E hS 766 (by omega)).2 (by subst e; exact hq),
@@ -13912,7 +13970,8 @@ theorem compiledKernelSEnv512_avoid8 (E : EnvWidths) (hS : E.S = 512) {n : Nat} 
      fun e => (kernelPreSufEnv512_avoid E hS 760 (by omega)).2 (by subst e; exact hq),
      fun e => (kernelPreSufEnv512_avoid E hS 761 (by omega)).2 (by subst e; exact hq),
      fun e => (kernelPreSufEnv512_avoid E hS 768 (by omega)).2 (by subst e; exact hq),
-     fun e => (kernelPreSufEnv512_avoid E hS 762 (by omega)).2 (by subst e; exact hq)⟩
+     fun e => (kernelPreSufEnv512_avoid E hS 762 (by omega)).2 (by subst e; exact hq),
+     fun e => (kernelPreSufEnv512_avoid E hS 759 (by omega)).2 (by subst e; exact hq)⟩
   rw [compiledKernelSEnv512] at hw
   exact catFn_seq_pred OddSegment.Avoid8 _ _
     (catFn_seq_pred OddSegment.Avoid8 _ _
@@ -14278,7 +14337,7 @@ def g4_3 : List Wire := List.range' 15399 256
 def g4 : List Wire := g4_1 ++ g4_2 ++ g4_3
 
 def pool1081 : List Wire :=
-  List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14884 260 ++ List.range' 15399 257
+  List.range' 14115 515 ++ List.range' 14832 42 ++ List.range' 14884 260 ++ List.range' 15399 257
 
 def support1612 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ bank19 ++ pool1081
@@ -14310,14 +14369,14 @@ theorem mem_bank19 {w : Wire} : w ∈ bank19 ↔ 855 ≤ w ∧ w < 874 := by
 
 theorem mem_pool1081 {w : Wire} :
     w ∈ pool1081 ↔
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14874) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [pool1081, List.mem_append, List.mem_range'_1, or_assoc]
 
 theorem mem_support1612 {w : Wire} :
     w ∈ support1612 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 874) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14874) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [support1612, List.mem_append, List.mem_range'_1, mem_bank19, mem_pool1081, or_assoc]
 
@@ -14329,7 +14388,7 @@ private theorem mem_support1612_bank {w : Wire} (h : 855 ≤ w ∧ w < 874) : w 
   mem_support1612.mpr (Or.inr (Or.inr (Or.inl h)))
 private theorem mem_support1612_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_support1612_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14875) : w ∈ support1612 :=
+private theorem mem_support1612_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14874) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
 private theorem mem_support1612_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ support1612 :=
   mem_support1612.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
@@ -14341,30 +14400,30 @@ def supportNo873 : List Wire :=
 
 def supportNo15655 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ bank19 ++
-    (List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14884 260 ++ List.range' 15399 256)
+    (List.range' 14115 515 ++ List.range' 14832 42 ++ List.range' 14884 260 ++ List.range' 15399 256)
 
 def supportCore1610 : List Wire :=
   List.range' 263 256 ++ List.range' 580 256 ++ List.range' 855 18 ++
-    (List.range' 14115 515 ++ List.range' 14832 43 ++ List.range' 14884 260 ++ List.range' 15399 256)
+    (List.range' 14115 515 ++ List.range' 14832 42 ++ List.range' 14884 260 ++ List.range' 15399 256)
 
 theorem mem_supportNo873 {w : Wire} :
     w ∈ supportNo873 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 873) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14874) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15656) := by
   simp only [supportNo873, List.mem_append, List.mem_range'_1, mem_pool1081, or_assoc]
 
 theorem mem_supportNo15655 {w : Wire} :
     w ∈ supportNo15655 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 874) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14874) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
   simp only [supportNo15655, List.mem_append, List.mem_range'_1, mem_bank19, or_assoc]
 
 theorem mem_supportCore1610 {w : Wire} :
     w ∈ supportCore1610 ↔
       (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨ (855 ≤ w ∧ w < 873) ∨
-      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
+      (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14874) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15655) := by
   simp only [supportCore1610, List.mem_append, List.mem_range'_1, or_assoc]
 
@@ -14416,7 +14475,7 @@ private theorem mem_supportCore1610_x {w : Wire} (h : 263 ≤ w ∧ w < 519) : w
 private theorem mem_supportCore1610_y {w : Wire} (h : 580 ≤ w ∧ w < 836) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inl h))
 private theorem mem_supportCore1610_bank18 {w : Wire} (h : 855 ≤ w ∧ w < 873) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inl h)))
 private theorem mem_supportCore1610_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_supportCore1610_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14875) : w ∈ supportCore1610 :=
+private theorem mem_supportCore1610_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14874) : w ∈ supportCore1610 :=
   mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
 private theorem mem_supportCore1610_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 private theorem mem_supportCore1610_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15655) : w ∈ supportCore1610 := mem_supportCore1610.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
@@ -14424,7 +14483,7 @@ private theorem mem_supportCore1610_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15655
 private theorem mem_supportNo873_x {w : Wire} (h : 263 ≤ w ∧ w < 519) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inl h)
 private theorem mem_supportNo873_y {w : Wire} (h : 580 ≤ w ∧ w < 836) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inl h))
 private theorem mem_supportNo873_p1 {w : Wire} (h : 14115 ≤ w ∧ w < 14630) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-private theorem mem_supportNo873_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14875) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+private theorem mem_supportNo873_p2 {w : Wire} (h : 14832 ≤ w ∧ w < 14874) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
 private theorem mem_supportNo873_p3 {w : Wire} (h : 14884 ≤ w ∧ w < 15144) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 private theorem mem_supportNo873_p4 {w : Wire} (h : 15399 ≤ w ∧ w < 15656) : w ∈ supportNo873 := mem_supportNo873.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
@@ -14661,28 +14720,31 @@ theorem compact1610_outside (w : Wire)
 def q1Swap : Wire ≃ Wire := Equiv.swap (14625 : Wire) 15655
 def lowSwap : Wire ≃ Wire := Equiv.swap (873 : Wire) 1609
 def retireSwap : Wire ≃ Wire :=
-  (((Equiv.swap (43 : Wire) 1607).trans (Equiv.swap (1092 : Wire) 1608)).trans
-    (Equiv.swap (45 : Wire) 1606)).trans (Equiv.swap (44 : Wire) 1605)
+  ((((Equiv.swap (43 : Wire) 1607).trans (Equiv.swap (1092 : Wire) 1608)).trans
+    (Equiv.swap (45 : Wire) 1606)).trans (Equiv.swap (44 : Wire) 1605)).trans (Equiv.swap (42 : Wire) 1604)
 def compact1608 : Wire ≃ Wire := compact1610.trans retireSwap
 def compact1607Low : Wire ≃ Wire := compact1608.trans lowSwap
 def compact1609Low : Wire ≃ Wire := compact1610.trans lowSwap
 
 theorem compact1610_15655 : compact1610 15655 = 1609 := by decide
 theorem compact1610_873 : compact1610 873 = 873 := by decide
+theorem compact1610_14874 : compact1610 14874 = 42 := by decide
 theorem compact1610_14875 : compact1610 14875 = 43 := by decide
 theorem compact1610_14876 : compact1610 14876 = 44 := by decide
 theorem compact1610_14877 : compact1610 14877 = 45 := by decide
 theorem compact1610_14883 : compact1610 14883 = 1092 := by decide
 
-theorem compact1608_bound_no15655 (w : Wire) (hw : w ∈ supportNo15655) : compact1608 w < 1605 := by
-  change retireSwap (compact1610 w) < 1605
+theorem compact1608_bound_no15655 (w : Wire) (hw : w ∈ supportNo15655) : compact1608 w < 1604 := by
+  change retireSwap (compact1610 w) < 1604
   have hlt := compact1610_bound w (supportNo15655_sub_1612 hw)
   have hne15 : w ≠ 15655 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
+  have hne74 : w ≠ 14874 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
   have hne75 : w ≠ 14875 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
   have hne76 : w ≠ 14876 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
   have hne77 : w ≠ 14877 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
   have hne83 : w ≠ 14883 := by intro rfl; rw [mem_supportNo15655] at hw; dsimp only [Wire, ECDSAAdd.Wire] at hw; omega
   have hc1609 : compact1610 w ≠ 1609 := fun he => hne15 (compact1610.injective (he.trans compact1610_15655.symm))
+  have hc42 : compact1610 w ≠ 42 := fun he => hne74 (compact1610.injective (he.trans compact1610_14874.symm))
   have hc43 : compact1610 w ≠ 43 := fun he => hne75 (compact1610.injective (he.trans compact1610_14875.symm))
   have hc44 : compact1610 w ≠ 44 := fun he => hne76 (compact1610.injective (he.trans compact1610_14876.symm))
   have hc45 : compact1610 w ≠ 45 := fun he => hne77 (compact1610.injective (he.trans compact1610_14877.symm))
@@ -14696,12 +14758,15 @@ theorem compact1608_bound_no15655 (w : Wire) (hw : w ∈ supportNo15655) : compa
       · rw [h6]; decide
       · by_cases h5 : compact1610 w = 1605
         · rw [h5]; decide
-        · rw [Equiv.swap_apply_of_ne_of_ne hc43 h7, Equiv.swap_apply_of_ne_of_ne hc1092 h8,
-              Equiv.swap_apply_of_ne_of_ne hc45 h6, Equiv.swap_apply_of_ne_of_ne hc44 h5]
-          dsimp only [Wire, ECDSAAdd.Wire] at *; omega
+        · by_cases h4 : compact1610 w = 1604
+          · rw [h4]; decide
+          · rw [Equiv.swap_apply_of_ne_of_ne hc43 h7, Equiv.swap_apply_of_ne_of_ne hc1092 h8,
+                Equiv.swap_apply_of_ne_of_ne hc45 h6, Equiv.swap_apply_of_ne_of_ne hc44 h5,
+                Equiv.swap_apply_of_ne_of_ne hc42 h4]
+            dsimp only [Wire, ECDSAAdd.Wire] at *; omega
 
-theorem compact1607Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1607Low w < 1605 := by
-  change lowSwap (retireSwap (compact1610 w)) < 1605
+theorem compact1607Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1607Low w < 1604 := by
+  change lowSwap (retireSwap (compact1610 w)) < 1604
   by_cases h15 : w = 15655
   · subst h15
     rw [compact1610_15655]
@@ -14710,6 +14775,7 @@ theorem compact1607Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1607L
       Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 1092) (by decide : (1609 : Wire) ≠ 1608),
       Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 45) (by decide : (1609 : Wire) ≠ 1606),
       Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 44) (by decide : (1609 : Wire) ≠ 1605),
+      Equiv.swap_apply_of_ne_of_ne (by decide : (1609 : Wire) ≠ 42) (by decide : (1609 : Wire) ≠ 1604),
       Equiv.swap_apply_right]
     decide
   · have hmem15 : w ∈ supportNo15655 := by
@@ -14729,7 +14795,7 @@ theorem compact1607Low_bound (w : Wire) (hw : w ∈ supportNo873) : compact1607L
       rw [compact1610_873]; simp [retireSwap, Equiv.swap_apply_of_ne_of_ne]
     have hne873 : compact1608 w ≠ 873 := fun he => hne873w (compact1608.injective (he.trans h873_fix.symm))
     have hne1609 : compact1608 w ≠ 1609 := by dsimp only [Wire, ECDSAAdd.Wire] at hlt ⊢; omega
-    change lowSwap (compact1608 w) < 1605
+    change lowSwap (compact1608 w) < 1604
     rw [lowSwap, Equiv.swap_apply_of_ne_of_ne hne873 hne1609]
     exact hlt
 
@@ -16130,17 +16196,17 @@ private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
     have hf24 : wireFn2 streamLayout (base 2400) = 14113 := rfl
     exact hne2400 ((placement2 streamLayout streamLayout_widths streamLayout_nodup).injectiveOnSlots w
       (ArithmeticOB5.logical_sub_old hlog) (base 2400) (ArithmeticOB5.logical_sub_old hlog24) (eq.trans hf24.symm))
-  have hne_pool (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 760 ∨ k = 761 ∨ k = 768 ∨ k = 762) :
+  have hne_pool (k : Nat) (hk : k = 763 ∨ k = 764 ∨ k = 765 ∨ k = 766 ∨ k = 767 ∨ k = 760 ∨ k = 761 ∨ k = 768 ∨ k = 762 ∨ k = 759) :
       wireFn2 streamLayout w ≠ streamLayout.core.poolWire k := by
     intro eq
     have hlogk : base k ∈ OB5Support.logicalSites := by
       simp only [OB5Support.logicalSites, List.mem_toFinset, List.mem_map]
-      exact ⟨k, by rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide, rfl⟩
+      exact ⟨k, by rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide, rfl⟩
     have hfk : wireFn2 streamLayout (base k) = streamLayout.core.poolWire k := by
-      rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+      rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
     have heq := (placement2 streamLayout streamLayout_widths streamLayout_nodup).injectiveOnSlots w
       (ArithmeticOB5.logical_sub_old hlog) (base k) (ArithmeticOB5.logical_sub_old hlogk) (eq.trans hfk.symm)
-    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact h8.2.1 heq
     · exact h8.2.2.1 heq
     · exact h8.1.1 heq
@@ -16149,7 +16215,8 @@ private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
     · exact h8.2.2.2.1 heq
     · exact h8.2.2.2.2.1 heq
     · exact h8.2.2.2.2.2.1 heq
-    · exact h8.2.2.2.2.2.2 heq
+    · exact h8.2.2.2.2.2.2.1 heq
+    · exact h8.2.2.2.2.2.2.2 heq
   simp only [OwnParityPhysical.sites, List.mem_cons, List.mem_append] at hmem
   rcases hmem with ((hgen | hx) | hy) | hpool
   · rw [streamLayout_generic_eq] at hgen; exact absurd hgen hne_gen
@@ -16164,7 +16231,8 @@ private theorem wireFn2_mem_supportNo873 (w : Wire) (hw : w ∈ logicalNo2400)
     have h760 : i ≠ 760 := fun e => hne_pool 760 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) (heq.trans (congrArg _ e))
     have h761 : i ≠ 761 := fun e => hne_pool 761 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))) (heq.trans (congrArg _ e))
     have h768 : i ≠ 768 := fun e => hne_pool 768 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))) (heq.trans (congrArg _ e))
-    have h762 : i ≠ 762 := fun e => hne_pool 762 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))))) (heq.trans (congrArg _ e))
+    have h762 : i ≠ 762 := fun e => hne_pool 762 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))) (heq.trans (congrArg _ e))
+    have h759 : i ≠ 759 := fun e => hne_pool 759 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))))) (heq.trans (congrArg _ e))
     have hlt : i < 5699 := by rcases hi with h | h | h <;> omega
     rw [heq, streamPool_at i hlt]
     rcases hi with h | h | h
@@ -16639,10 +16707,10 @@ def arithSpecFull : ArithSpec where
   prog := fun mul => compiledDirectArithEnv512 env512Full mul
   GoodX := fun X => X ≠ 0
   good_ne_zero := fun _ h => h
-  finDiv := 1763982
-  finMul := 1763982
-  tofDiv := 1046532
-  tofMul := 1046276
+  finDiv := 1764897
+  finMul := 1764897
+  tofDiv := 1047696
+  tofMul := 1047440
   removed18 := fun mul s => compiledDirectArithEnv512_removed18 env512Full mul s
   shiftFin := fun mul => by
     have hc := arithSEnv512_env512Full_counts streamLayout
@@ -16832,31 +16900,31 @@ def arithSpecEnv512 (E : EnvWidths) (hS : E.S = 512)
     exact ⟨t', fun X Y hX => ht' X Y ⟨hX.1, goodStackW_to_512 hX.2⟩, hk⟩
 
 def arithSpecEnv512X : ArithSpec :=
-  arithSpecEnv512 env512X env512X_S 1010256 699312 1010000 699568
+  arithSpecEnv512 env512X env512X_S 1011420 699063 1011164 699319
     (arithSEnv512_env512X_counts streamLayout)
 
 def arithSpecEnv512Y : ArithSpec :=
-  arithSpecEnv512 env512Y env512Y_S 1018768 703568 1018512 703824
+  arithSpecEnv512 env512Y env512Y_S 1019932 703319 1019676 703575
     (arithSEnv512_env512Y_counts streamLayout)
 
 def arithSpecEnv512J7 : ArithSpec :=
-  arithSpecEnv512 env512J7 env512J7_S 1025924 707146 1025668 707402
+  arithSpecEnv512 env512J7 env512J7_S 1027088 706897 1026832 707153
     (arithSEnv512_env512J7_counts streamLayout)
 
 def arithSpecEnv512J6 : ArithSpec :=
-  arithSpecEnv512 env512J6 env512J6_S 1033188 710778 1032932 711034
+  arithSpecEnv512 env512J6 env512J6_S 1034352 710529 1034096 710785
     (arithSEnv512_env512J6_counts streamLayout)
 
 def arithSpecEnv512J5 : ArithSpec :=
-  arithSpecEnv512 env512J5 env512J5_S 1038104 713236 1037848 713492
+  arithSpecEnv512 env512J5 env512J5_S 1039268 712987 1039012 713243
     (arithSEnv512_env512J5_counts streamLayout)
 
 def arithSpecEnv512J4 : ArithSpec :=
-  arithSpecEnv512 env512J4 env512J4_S 1042280 715324 1042024 715580
+  arithSpecEnv512 env512J4 env512J4_S 1043444 715075 1043188 715331
     (arithSEnv512_env512J4_counts streamLayout)
 
 def arithSpecEnv512J3 : ArithSpec :=
-  arithSpecEnv512 env512J3 env512J3_S 1045284 716826 1045028 717082
+  arithSpecEnv512 env512J3 env512J3_S 1046448 716577 1046192 716833
     (arithSEnv512_env512J3_counts streamLayout)
 
 def GoodPointA (ax : ArithSpec) (R Δ : ShorECDLP.Secp256k1.Point) : Prop :=
@@ -16984,7 +17052,7 @@ def compiledSquare {n : Nat} : CatFn n :=
 
 attribute [local irreducible] sqProg compiledSquare
 
-theorem sqProg_counts : ECDSAAdd.toffoliCount sqProg = 43531 ∧ ECDSAAdd.measurementCount sqProg ≤ 45391 := by
+theorem sqProg_counts : ECDSAAdd.toffoliCount sqProg = 43536 ∧ ECDSAAdd.measurementCount sqProg ≤ 45390 := by
   rw [sqProg]; exact ShorECDLP.Entrant.Toom4SquareOpt.toom4SqProg_counts
 
 theorem sqProg_physical : ECDSAAdd.Arithmetic.GatePhysical sqProg := by
@@ -17035,7 +17103,7 @@ theorem compiledSquare_shiftFin {n : Nat} : ShiftFin (compiledSquare (n := n)) 1
   omega
 
 theorem compiledSquare_tCount {n : Nat} (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 43531 := by
+    ((compiledSquare (n := n) s).prog.instantiate read h).tCount ≤ 4 * 43536 := by
   rw [compiledSquare]
   exact CatFn.swapSurround_tCount_le 14833 15653 _ (CatFn.compileProg_indep _ _ _)
     (fun s' r' h' => (b_catFn_compileProg_tCount 15652 15653 sqProg s' r' h').trans
@@ -17074,9 +17142,9 @@ theorem sqProg_run (X Y : ECDSAAdd.Fp) (st : ECDSAAdd.State) (m : List Bool)
     (∀ w, ¬(263 ≤ w ∧ w < 519) → (ECDSAAdd.run sqProg m st).basis w = st.basis w) := by
   have hD : st.basis ShorECDLP.Entrant.Toom4SquareOpt.sqDoNeg = false :=
     hcl 15654 (by decide) (by decide) (by decide)
-  have hp : ECDSAAdd.Entrant.W4_Toom4_Sem.AllZero ShorECDLP.Entrant.Toom4SquareOpt.sqPool1071 st.basis := by
+  have hp : ECDSAAdd.Entrant.W4_Toom4_Sem.AllZero ShorECDLP.Entrant.Toom4SquareOpt.sqPool1070 st.basis := by
     intro w hw
-    rw [ShorECDLP.Entrant.Toom4SquareOpt.mem_sqPool1071] at hw
+    rw [ShorECDLP.Entrant.Toom4SquareOpt.mem_sqPool1070] at hw
     exact hcl w
       (fun c => by rcases hw with h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
       (fun c => by rcases hw with h | h | h | h <;> (dsimp only [Wire, ECDSAAdd.Wire] at *; omega))
@@ -18962,7 +19030,7 @@ theorem compiledGenericCoreW_removed18 {k : Nat} (ax : ArithSpec) (fx : FixupSpe
 theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (s : Nat) (rs : List (Fin s)) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
     ((compiledGenericCoreW ax fx s rs).prog.instantiate read h).tCount ≤
-      4 * (47612 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (47617 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   let t1 := 2 ^ (k - 1) - 1 + 512
   let t2 := 2 ^ (k - 2) - 1 + 768
   have h18 (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep18W fx c r).prog.instantiate read hh).tCount ≤ 4 * fx.tof := by
@@ -18985,19 +19053,19 @@ theorem compiledGenericCoreW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 
     rw [gStep9W]; exact CatProg.measureThen_tCount_le _ _ read h10 _ c r hh
   have h8  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep8W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (2298 + ax.tofMul + t1 + t2 + fx.tof) := by
     rw [gStep8W]; exact (stepCatFn_tCount_le _ (gStep9W ax fx) (4 * t2) _ read (fun s' h' => wrapSS_tCount _ t2 ((ss2TripleW k).loadProg_residue 0) (ss2TripleW_tcount hk_lo hk_hi) s' read h') h9 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (45829 + ax.tofMul + t1 + t2 + fx.tof) := by
-    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 43531) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h6b (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6bW ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46080 + ax.tofMul + t1 + t2 + fx.tof) := by
+  have h7  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep7W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (45834 + ax.tofMul + t1 + t2 + fx.tof) := by
+    rw [gStep7W]; exact (stepCatFn_tCount_le _ (gStep8W ax fx) (4 * 43536) _ read (fun s' h' => compiledSquare_tCount s' read h') h8 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
+  have h6b (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6bW ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46085 + ax.tofMul + t1 + t2 + fx.tof) := by
     rw [gStep6bW]; exact (stepCatFn_tCount_le _ (gStep7W ax fx) (4 * 251) _ read (fun s' h' => compiledNegX_tCount s' read h') h7 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46080 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h6  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep6W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46085 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep6W]; exact (stepCatFn_tCount_le _ (gStep6bW ax fx) (4 * ax.tofDiv) _ read (fun s' h' => ax.tCount false s' read h') h6b c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46080 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h5  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep5W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46085 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep5W]; exact CatProg.measureThen_tCount_le _ _ read h6 _ c r hh
-  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46846 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h4  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep4W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (46851 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep4W]; exact (stepCatFn_tCount_le _ (gStep5W ax fx) (4 * 766) _ read (fun s' h' => compiledYRSub_tCount s' read h') h5 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47612 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h3  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep3W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47617 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep3W]; exact (stepCatFn_tCount_le _ (gStep4W ax fx) (4 * 766) _ read (fun s' h' => compiledXRSub_tCount s' read h') h4 c r hh).trans (by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega)))
-  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47612 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
+  have h2  (c : Nat) (r : List (Fin c)) (hh : Fin c → Bool) : ((gStep2W ax fx c r).prog.instantiate read hh).tCount ≤ 4 * (47617 + ax.tofMul + ax.tofDiv + t1 + t2 + fx.tof) := by
     rw [gStep2W]; exact CatProg.measureThen_tCount_le _ _ read h3 _ c r hh
   rw [compiledGenericCoreW]
   exact (stepCatFn_tCount_le _ (gStep2W ax fx) (4 * t1) _ read
@@ -20005,7 +20073,7 @@ theorem compiledW_removed18 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax 
 theorem compiledW_tCount {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (start : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin start → Bool) :
     ((compiledProgramW hk_lo hk_hi ax fx start).instantiate read h).tCount ≤
-      4 * (48114 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
+      4 * (48119 + ax.tofMul + ax.tofDiv + 2 * (2 ^ (k - 1) - 1 + 512) + (2 ^ (k - 2) - 1 + 768) + fx.tof) := by
   rw [compiledProgramW, castFinish_instantiate, compiledProgramFnW]
   refine (b_seq_tCount_any _ _
     (fun s r hh => le_of_eq ((CatFn.lit_tCount (flipAddrW k) s r hh).trans (flipAddrW_tCount k)))
@@ -20040,10 +20108,10 @@ theorem compiledW_support {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : 
         (CatFn.seq_wires _ _ (CatFn.lit_wires _ (unflipAddrW_wires hBank))
           (compiledSign_wires (signBitW k) hsb hCore hs)))) start
 
-/-- Windows with `k ≤ 17` never touch wire `873`; `compact1607Low` packs them into `List.range 1605`. -/
+/-- Windows with `k ≤ 17` never touch wire `873`; `compact1607Low` packs them into `List.range 1604`. -/
 theorem compiledW_packed_support_low {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 17) (ax : ArithSpec) (fx : FixupSpec k) (start : Nat) :
     ChallengeMigration.straightWires
-      (relabelStraight compact1607Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)) ⊆ List.range 1605 := by
+      (relabelStraight compact1607Low (compiledProgramW hk_lo (hk_hi.trans (by decide)) ax fx start)) ⊆ List.range 1604 := by
   rw [straightWires_relabel]
   intro v hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
   exact List.mem_range.mpr (compact1607Low_bound u
@@ -20053,11 +20121,11 @@ theorem compiledW_packed_support_low {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤
         exact mem_supportNo873.mpr (Or.inr (Or.inr (Or.inl ⟨hb.1, by (first | omega | (dsimp -zeta -zetaDelta -iota -proj only [Wire, ECDSAAdd.Wire] at *; omega))⟩))))
       (fun mul s' => ax.wires mul s') start hu))
 
-/-- Windows whose arithmetic avoids wire `15655` are packed into `List.range 1605` by `compact1608`. -/
+/-- Windows whose arithmetic avoids wire `15655` are packed into `List.range 1604` by `compact1608`. -/
 theorem compiledW_packed_support_no15655 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 18) (ax : ArithSpec) (fx : FixupSpec k)
     (hAx : ∀ (mul : Bool) (s' : Nat), ChallengeMigration.straightWires (ax.prog (n := 2 ^ k) mul s').prog ⊆ supportCore1610)
     (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramW hk_lo hk_hi ax fx start)) ⊆ List.range 1605 := by
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramW hk_lo hk_hi ax fx start)) ⊆ List.range 1604 := by
   rw [straightWires_relabel]
   intro v hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
   exact List.mem_range.mpr (compact1608_bound_no15655 u
@@ -20503,9 +20571,14 @@ theorem compiledW_packed_coherent_1608 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k �
                 · subst h7; decide
                 · by_cases h8 : w = 1605
                   · subst h8; decide
-                  · simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h4, h5, h6, h7, h8]
+                  · by_cases h9 : w = 42
+                    · subst h9; decide
+                    · by_cases h10 : w = 1604
+                      · subst h10; decide
+                      · simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
   have hret_fix (t : BasisState) (h1 : t 43 = false) (h2 : t 1092 = false) (h3 : t 1607 = false) (h4 : t 1608 = false)
-      (h5 : t 45 = false) (h6 : t 1606 = false) (h7 : t 44 = false) (h8 : t 1605 = false) :
+      (h5 : t 45 = false) (h6 : t 1606 = false) (h7 : t 44 = false) (h8 : t 1605 = false)
+      (h9 : t 42 = false) (h10 : t 1604 = false) :
       relabelBasis retireSwap t = t := by
     funext w
     change t (retireSwap.symm w) = t w
@@ -20526,14 +20599,20 @@ theorem compiledW_packed_coherent_1608 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k �
                 · subst hw7; rw [show retireSwap 44 = 1605 from by decide, h8, h7]
                 · by_cases hw8 : w = 1605
                   · subst hw8; rw [show retireSwap 1605 = 44 from by decide, h7, h8]
-                  · simp only [retireSwap, Equiv.trans_apply]
-                    rw [Equiv.swap_apply_of_ne_of_ne hw1 hw2, Equiv.swap_apply_of_ne_of_ne hw3 hw4,
-                      Equiv.swap_apply_of_ne_of_ne hw5 hw6, Equiv.swap_apply_of_ne_of_ne hw7 hw8]
+                  · by_cases hw9 : w = 42
+                    · subst hw9; rw [show retireSwap 42 = 1604 from by decide, h10, h9]
+                    · by_cases hw10 : w = 1604
+                      · subst hw10; rw [show retireSwap 1604 = 42 from by decide, h9, h10]
+                      · simp only [retireSwap, Equiv.trans_apply]
+                        rw [Equiv.swap_apply_of_ne_of_ne hw1 hw2, Equiv.swap_apply_of_ne_of_ne hw3 hw4,
+                          Equiv.swap_apply_of_ne_of_ne hw5 hw6, Equiv.swap_apply_of_ne_of_ne hw7 hw8,
+                          Equiv.swap_apply_of_ne_of_ne hw9 hw10]
   have hret_fix_s (t : BasisState) (h1 : t 43 = false) (h2 : t 1092 = false) (h3 : t 1607 = false) (h4 : t 1608 = false)
-      (h5 : t 45 = false) (h6 : t 1606 = false) (h7 : t 44 = false) (h8 : t 1605 = false) :
+      (h5 : t 45 = false) (h6 : t 1606 = false) (h7 : t 44 = false) (h8 : t 1605 = false)
+      (h9 : t 42 = false) (h10 : t 1604 = false) :
       relabelBasis retireSwap.symm t = t := by
     funext w; change t (retireSwap w) = t w
-    have := congrFun (hret_fix t h1 h2 h3 h4 h5 h6 h7 h8) w
+    have := congrFun (hret_fix t h1 h2 h3 h4 h5 h6 h7 h8 h9 h10) w
     change t (retireSwap.symm w) = t w at this
     rwa [hret_symm] at this
   have hbs43 : bs 43 = false := hgd.1 43 (by decide) (by decide) (by decide)
@@ -20544,6 +20623,8 @@ theorem compiledW_packed_coherent_1608 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k �
   have hbs1606 : bs 1606 = false := hgd.1 1606 (by decide) (by decide) (by decide)
   have hbs44 : bs 44 = false := hgd.1 44 (by decide) (by decide) (by decide)
   have hbs1605 : bs 1605 = false := hgd.1 1605 (by decide) (by decide) (by decide)
+  have hbs42 : bs 42 = false := hgd.1 42 (by decide) (by decide) (by decide)
+  have hbs1604 : bs 1604 = false := hgd.1 1604 (by decide) (by decide) (by decide)
   have hret1 : retireSwap 1 = 1 := by simp [retireSwap, Equiv.swap_apply_of_ne_of_ne]
   have hret1s : retireSwap.symm 1 = 1 := by rw [hret_symm]; exact hret1
   have hnot_pt (w : Wire) (hw : ¬(263 ≤ w ∧ w < 519) ∧ ¬(580 ≤ w ∧ w < 836) ∧ w ≠ 838) :
@@ -20566,10 +20647,12 @@ theorem compiledW_packed_coherent_1608 {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k �
   have hu1606 : updateW k coeffs Q bs 1606 = false := (hupd_at 1606 (hnot_pt 1606 ⟨by decide, by decide, by decide⟩)).trans hbs1606
   have hu44 : updateW k coeffs Q bs 44 = false := (hupd_at 44 (hnot_pt 44 ⟨by decide, by decide, by decide⟩)).trans hbs44
   have hu1605 : updateW k coeffs Q bs 1605 = false := (hupd_at 1605 (hnot_pt 1605 ⟨by decide, by decide, by decide⟩)).trans hbs1605
+  have hu42 : updateW k coeffs Q bs 42 = false := (hupd_at 42 (hnot_pt 42 ⟨by decide, by decide, by decide⟩)).trans hbs42
+  have hu1604 : updateW k coeffs Q bs 1604 = false := (hupd_at 1604 (hnot_pt 1604 ⟨by decide, by decide, by decide⟩)).trans hbs1604
   change relabelState retireSwap (b.kraus (relabelState retireSwap.symm (Prep 1 (ket bs)))) = _
-  rw [relabelState_prep, hret1s, relabelState_ket, hret_fix_s bs hbs43 hbs1092 hbs1607 hbs1608 hbs45 hbs1606 hbs44 hbs1605,
+  rw [relabelState_prep, hret1s, relabelState_ket, hret_fix_s bs hbs43 hbs1092 hbs1607 hbs1608 hbs45 hbs1606 hbs44 hbs1605 hbs42 hbs1604,
     hb bs hgd, hlmap _ bs, map_smul, relabelState_prep, hret1, relabelState_ket,
-    hret_fix _ hu43 hu1092 hu1607 hu1608 hu45 hu1606 hu44 hu1605]
+    hret_fix _ hu43 hu1092 hu1607 hu1608 hu45 hu1606 hu44 hu1605 hu42 hu1604]
 
 theorem compiledW_packed_coherent_low {k : Nat} (hk_lo : 16 ≤ k) (hk_hi : k ≤ 17)
     (ax : ArithSpec) (fx : FixupSpec k)
@@ -20639,7 +20722,7 @@ theorem compiledRec17_bound : (compiledProgramFnW arithSpecFull fixupSpec17 0).f
   (compiledRecW_bound (by decide) (by decide) arithSpecFull fixupSpec17).trans (by decide)
 
 theorem compiled17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2307308 :=
+    ((compiledProgram17 start).instantiate read h).tCount ≤ 4 * 2309641 :=
   (compiledW_tCount (by decide) (by decide) arithSpecFull fixupSpec17 start read h).trans (by decide)
 
 theorem compiled17_slots (start : Nat) : (compiledProgram17 start).gateSlots ≤ 80000000000 :=
@@ -20652,7 +20735,7 @@ theorem compiled17_removed18 (start : Nat) : removed 26 (compiledProgram17 start
   compiledW_removed18 (by decide) (by decide) arithSpecFull fixupSpec17 start
 
 theorem compiled17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgram17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgram17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecFull fixupSpec17 start
 
 theorem compiled17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
@@ -20689,22 +20772,22 @@ theorem compiledRecEnv510_17_bound : (compiledProgramFnW arithSpecEnv510 fixupSp
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv510 fixupSpec17).trans (by decide)
 
 theorem compiledEnv460_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1845971 :=
+    ((compiledProgramEnv460_16 start).instantiate read h).tCount ≤ 4 * 1845976 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv460 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_16_tCount (start : Nat) (read : ConstantBit (2 ^ 16) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1841987 :=
+    ((compiledProgramEnv465_16 start).instantiate read h).tCount ≤ 4 * 1841992 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec16 start read h).trans (by decide)
 theorem compiledEnv465_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1924162 :=
+    ((compiledProgramEnv465_17 start).instantiate read h).tCount ≤ 4 * 1924167 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv465 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv485_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2202970 :=
+    ((compiledProgramEnv485_18 start).instantiate read h).tCount ≤ 4 * 2202975 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv485 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv500_18_tCount (start : Nat) (read : ConstantBit (2 ^ 18) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2284298 :=
+    ((compiledProgramEnv500_18 start).instantiate read h).tCount ≤ 4 * 2284303 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv500 fixupSpec18 start read h).trans (by decide)
 theorem compiledEnv510_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2183346 :=
+    ((compiledProgramEnv510_17 start).instantiate read h).tCount ≤ 4 * 2183351 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv510 fixupSpec17 start read h).trans (by decide)
 
 theorem compiledEnv460_16_slots (start : Nat) : (compiledProgramEnv460_16 start).gateSlots ≤ 80000000000 :=
@@ -20747,24 +20830,24 @@ theorem compiledEnv510_17_removed18 (start : Nat) : removed 26 (compiledProgramE
   compiledW_removed18 (by decide) (by decide) arithSpecEnv510 fixupSpec17 start
 
 theorem compiledEnv460_16_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv460_16 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv460_16 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv460 fixupSpec16 start
 theorem compiledEnv465_16_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_16 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_16 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv465 fixupSpec16 start
 theorem compiledEnv465_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv465_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv465 fixupSpec17 start
 theorem compiledEnv485_18_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv485_18 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv485_18 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_no15655 (by decide) (by decide) arithSpecEnv485 fixupSpec18
     (fun mul s' => arithSpecEnv485_wires_core mul s') start
 theorem compiledEnv500_18_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv500_18 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1608 (compiledProgramEnv500_18 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_no15655 (by decide) (by decide) arithSpecEnv500 fixupSpec18
     (fun mul s' => arithSpecEnv500_wires_core mul s') start
 theorem compiledEnv510_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv510_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv510_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv510 fixupSpec17 start
 
 theorem compiledEnv460_16_packed_coherent (coeffs : Fin (2 ^ 16) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
@@ -20803,7 +20886,7 @@ def compiledProgramEnv512X_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512X_17_bound : (compiledProgramFnW arithSpecEnv512X fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512X fixupSpec17).trans (by decide)
 theorem compiledEnv512X_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2234756 :=
+    ((compiledProgramEnv512X_17 start).instantiate read h).tCount ≤ 4 * 2237089 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512X fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512X_17_slots (start : Nat) : (compiledProgramEnv512X_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512X fixupSpec17 start).trans (by decide)
@@ -20812,7 +20895,7 @@ theorem compiledEnv512X_17_wellFormed (start : Nat) : (compiledProgramEnv512X_17
 theorem compiledEnv512X_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512X_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512X fixupSpec17 start
 theorem compiledEnv512X_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512X_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512X_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512X fixupSpec17 start
 theorem compiledEnv512X_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20825,7 +20908,7 @@ def compiledProgramEnv512Y_17 (start : Nat) : Straight (2 ^ 17) start (start + (
 theorem compiledRecEnv512Y_17_bound : (compiledProgramFnW arithSpecEnv512Y fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512Y fixupSpec17).trans (by decide)
 theorem compiledEnv512Y_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2251780 :=
+    ((compiledProgramEnv512Y_17 start).instantiate read h).tCount ≤ 4 * 2254113 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512Y_17_slots (start : Nat) : (compiledProgramEnv512Y_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start).trans (by decide)
@@ -20834,7 +20917,7 @@ theorem compiledEnv512Y_17_wellFormed (start : Nat) : (compiledProgramEnv512Y_17
 theorem compiledEnv512Y_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512Y_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start
 theorem compiledEnv512Y_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512Y_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512Y_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512Y fixupSpec17 start
 theorem compiledEnv512Y_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20847,7 +20930,7 @@ def compiledProgramEnv512J7_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J7_17_bound : (compiledProgramFnW arithSpecEnv512J7 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J7 fixupSpec17).trans (by decide)
 theorem compiledEnv512J7_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2266092 :=
+    ((compiledProgramEnv512J7_17 start).instantiate read h).tCount ≤ 4 * 2268425 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J7_17_slots (start : Nat) : (compiledProgramEnv512J7_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start).trans (by decide)
@@ -20856,7 +20939,7 @@ theorem compiledEnv512J7_17_wellFormed (start : Nat) : (compiledProgramEnv512J7_
 theorem compiledEnv512J7_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J7_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start
 theorem compiledEnv512J7_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J7_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J7_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J7 fixupSpec17 start
 theorem compiledEnv512J7_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20869,7 +20952,7 @@ def compiledProgramEnv512J6_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J6_17_bound : (compiledProgramFnW arithSpecEnv512J6 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J6 fixupSpec17).trans (by decide)
 theorem compiledEnv512J6_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2280620 :=
+    ((compiledProgramEnv512J6_17 start).instantiate read h).tCount ≤ 4 * 2282953 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J6_17_slots (start : Nat) : (compiledProgramEnv512J6_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start).trans (by decide)
@@ -20878,7 +20961,7 @@ theorem compiledEnv512J6_17_wellFormed (start : Nat) : (compiledProgramEnv512J6_
 theorem compiledEnv512J6_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J6_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start
 theorem compiledEnv512J6_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J6_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J6_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J6 fixupSpec17 start
 theorem compiledEnv512J6_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20891,7 +20974,7 @@ def compiledProgramEnv512J5_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J5_17_bound : (compiledProgramFnW arithSpecEnv512J5 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J5 fixupSpec17).trans (by decide)
 theorem compiledEnv512J5_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2290452 :=
+    ((compiledProgramEnv512J5_17 start).instantiate read h).tCount ≤ 4 * 2292785 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J5_17_slots (start : Nat) : (compiledProgramEnv512J5_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start).trans (by decide)
@@ -20900,7 +20983,7 @@ theorem compiledEnv512J5_17_wellFormed (start : Nat) : (compiledProgramEnv512J5_
 theorem compiledEnv512J5_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J5_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start
 theorem compiledEnv512J5_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J5_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J5_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J5 fixupSpec17 start
 theorem compiledEnv512J5_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20913,7 +20996,7 @@ def compiledProgramEnv512J4_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J4_17_bound : (compiledProgramFnW arithSpecEnv512J4 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J4 fixupSpec17).trans (by decide)
 theorem compiledEnv512J4_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2298804 :=
+    ((compiledProgramEnv512J4_17 start).instantiate read h).tCount ≤ 4 * 2301137 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J4_17_slots (start : Nat) : (compiledProgramEnv512J4_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start).trans (by decide)
@@ -20922,7 +21005,7 @@ theorem compiledEnv512J4_17_wellFormed (start : Nat) : (compiledProgramEnv512J4_
 theorem compiledEnv512J4_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J4_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start
 theorem compiledEnv512J4_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J4_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J4_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J4 fixupSpec17 start
 theorem compiledEnv512J4_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
@@ -20935,7 +21018,7 @@ def compiledProgramEnv512J3_17 (start : Nat) : Straight (2 ^ 17) start (start + 
 theorem compiledRecEnv512J3_17_bound : (compiledProgramFnW arithSpecEnv512J3 fixupSpec17 0).finish ≤ 4000000 :=
   (compiledRecW_bound (by decide) (by decide) arithSpecEnv512J3 fixupSpec17).trans (by decide)
 theorem compiledEnv512J3_17_tCount (start : Nat) (read : ConstantBit (2 ^ 17) → Bool) (h : Fin start → Bool) :
-    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2304812 :=
+    ((compiledProgramEnv512J3_17 start).instantiate read h).tCount ≤ 4 * 2307145 :=
   (compiledW_tCount (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start read h).trans (by decide)
 theorem compiledEnv512J3_17_slots (start : Nat) : (compiledProgramEnv512J3_17 start).gateSlots ≤ 80000000000 :=
   (compiledW_slots (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start).trans (by decide)
@@ -20944,7 +21027,7 @@ theorem compiledEnv512J3_17_wellFormed (start : Nat) : (compiledProgramEnv512J3_
 theorem compiledEnv512J3_17_removed18 (start : Nat) : removed 26 (compiledProgramEnv512J3_17 start) = 0 :=
   compiledW_removed18 (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start
 theorem compiledEnv512J3_17_packed_support (start : Nat) :
-    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J3_17 start)) ⊆ List.range 1605 :=
+    ChallengeMigration.straightWires (relabelStraight compact1607Low (compiledProgramEnv512J3_17 start)) ⊆ List.range 1604 :=
   compiledW_packed_support_low (by decide) (by decide) arithSpecEnv512J3 fixupSpec17 start
 theorem compiledEnv512J3_17_packed_coherent (coeffs : Fin (2 ^ 17) → PointCoeff) (Q : ShorECDLP.Secp256k1.Point)
     (hn : ∀ i, constantPoint Q (coeffs i) ≠ 0) (start : Nat) (h : Fin start → Bool) :
