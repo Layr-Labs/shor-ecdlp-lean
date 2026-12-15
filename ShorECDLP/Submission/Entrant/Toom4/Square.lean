@@ -17953,20 +17953,20 @@ def r1LinearProg (y0r y1 y2 y3 t0 t1 : List Wire) (r5_0 r2_0 : Wire) : Program :
 
 def r1FreeProg (y0r y1 y2 y3 t0 t1 : List Wire) (r5_0 r2_0 : Wire) : Program :=
   r1LinearProg y0r y1 y2 y3 t0 t1 r5_0 r2_0 ++
-    partialUncomputeAddOop0T (y0r.drop 19) (y2.drop 20) (t0.drop 20)
+    partialUncomputeAddOop0T (y0r.drop 18) (y2.drop 19) (t0.drop 19)
 
 def r1RestoreProg (y0r y1 y2 y3 t0 t1 : List Wire) (r5_0 r2_0 : Wire) : Program :=
-  partialRecomputeAddOop (y0r.drop 19) (y2.drop 20) (t0.drop 20) ++
+  partialRecomputeAddOop (y0r.drop 18) (y2.drop 19) (t0.drop 19) ++
     r1LinearProg y0r y1 y2 y3 t0 t1 r5_0 r2_0
 
 def r1PoolOf (sc1Rem t0 t1 : List Wire) (r5_0 r5_1 r2_0 r2_1 : Wire) : List Wire :=
-  sc1Rem ++ [r5_0, r5_1, r2_0, r2_1] ++ t0.take 2 ++ [t1.headD 0] ++ t0.drop 21
+  sc1Rem ++ [r5_0, r5_1, r2_0, r2_1] ++ t0.take 2 ++ [t1.headD 0] ++ t0.drop 20
 
 def r1FreeCnt : W4_Toom4_Square.Counts :=
-  (⟨0, 0, 12⟩ : W4_Toom4_Square.Counts).add (partialUncomputeAddOop0TCnt 44 44 45)
+  (⟨0, 0, 12⟩ : W4_Toom4_Square.Counts).add (partialUncomputeAddOop0TCnt 45 45 46)
 
 def r1RestoreCnt : W4_Toom4_Square.Counts :=
-  (partialRecomputeAddOopCnt 44 44 45).add ⟨0, 0, 12⟩
+  (partialRecomputeAddOopCnt 45 45 46).add ⟨0, 0, 12⟩
 
 private theorem r1Linear_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 : List Wire) (r5_0 r2_0 : Wire)
     (hctx : CtxOK U (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ [r5_0, r2_0]))
@@ -18032,13 +18032,13 @@ private theorem r1Free_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 : List Wire) (r5
     ProgStat U (r1FreeProg y0r y1 y2 y3 t0 t1 r5_0 r2_0) r1FreeCnt := by
   unfold r1FreeProg r1FreeCnt
   have hlin := r1Linear_stat y0r y1 y2 y3 t0 t1 r5_0 r2_0 hctx hy0r hy1 hy2 hy3 ht0 ht1
-  have hc_pu : CtxOK U (y0r.drop 19 ++ y2.drop 20 ++ t0.drop 20) :=
+  have hc_pu : CtxOK U (y0r.drop 18 ++ y2.drop 19 ++ t0.drop 19) :=
     CtxOK.of_count_le hctx (fun w => by
-      have h1 := W4_Toom4_Square.count_drop_le y0r 19 w
-      have h2 := W4_Toom4_Square.count_drop_le y2 20 w
-      have h3 := W4_Toom4_Square.count_drop_le t0 20 w
+      have h1 := W4_Toom4_Square.count_drop_le y0r 18 w
+      have h2 := W4_Toom4_Square.count_drop_le y2 19 w
+      have h3 := W4_Toom4_Square.count_drop_le t0 19 w
       simp only [List.count_append]; omega)
-  have hpu := partialUncomputeAddOop0T_stat (y0r.drop 19) (y2.drop 20) (t0.drop 20) (by simp [ht0]) hc_pu
+  have hpu := partialUncomputeAddOop0T_stat (y0r.drop 18) (y2.drop 19) (t0.drop 19) (by simp [ht0]) hc_pu
   simp only [List.length_drop, hy0r, hy2, ht0] at hpu
   exact hlin.append hpu
 
@@ -18049,13 +18049,13 @@ private theorem r1Restore_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 : List Wire) 
     ProgStat U (r1RestoreProg y0r y1 y2 y3 t0 t1 r5_0 r2_0) r1RestoreCnt := by
   unfold r1RestoreProg r1RestoreCnt
   have hlin := r1Linear_stat y0r y1 y2 y3 t0 t1 r5_0 r2_0 hctx hy0r hy1 hy2 hy3 ht0 ht1
-  have hc_pr : CtxOK U (y0r.drop 19 ++ y2.drop 20 ++ t0.drop 20) :=
+  have hc_pr : CtxOK U (y0r.drop 18 ++ y2.drop 19 ++ t0.drop 19) :=
     CtxOK.of_count_le hctx (fun w => by
-      have h1 := W4_Toom4_Square.count_drop_le y0r 19 w
-      have h2 := W4_Toom4_Square.count_drop_le y2 20 w
-      have h3 := W4_Toom4_Square.count_drop_le t0 20 w
+      have h1 := W4_Toom4_Square.count_drop_le y0r 18 w
+      have h2 := W4_Toom4_Square.count_drop_le y2 19 w
+      have h3 := W4_Toom4_Square.count_drop_le t0 19 w
       simp only [List.count_append]; omega)
-  have hpr := partialRecomputeAddOop_stat (y0r.drop 19) (y2.drop 20) (t0.drop 20) (by simp [ht0]) hc_pr
+  have hpr := partialRecomputeAddOop_stat (y0r.drop 18) (y2.drop 19) (t0.drop 19) (by simp [ht0]) hc_pr
   simp only [List.length_drop, hy0r, hy2, ht0] at hpr
   exact hpr.append hlin
 
@@ -18118,25 +18118,25 @@ private theorem r1Linear_run_spec (y0r y1 y2 y3 t0 t1 : List Wire) (r5_0 r2_0 : 
     obtain ⟨h1, h2, h3, h4, h5⟩ := hq
     simp [run, writeBit_ne _ h1, writeBit_ne _ h2, writeBit_ne _ h3, writeBit_ne _ h4, writeBit_ne _ h5]
 
-private theorem regValue_t0_drop20 (y0r y2 t0 : List Wire) (b : BasisState)
+private theorem regValue_t0_drop19 (y0r y2 t0 : List Wire) (b : BasisState)
     (hy0r : y0r.length = 63) (hy2 : y2.length = 64) (ht0 : t0.length = 65)
     (hv : regValue t0 b = 2 * regValue y0r b + 1 + regValue y2 b) :
-    regValue (t0.drop 20) b =
-      (regValue (y0r.drop 19) b + regValue (y2.drop 20) b +
-        (decide (2 ^ 20 ≤ 2 * (regValue y0r b % 2 ^ 19) + 1 + regValue y2 b % 2 ^ 20)).toNat) %
-        2 ^ (t0.drop 20).length := by
+    regValue (t0.drop 19) b =
+      (regValue (y0r.drop 18) b + regValue (y2.drop 19) b +
+        (decide (2 ^ 19 ≤ 2 * (regValue y0r b % 2 ^ 18) + 1 + regValue y2 b % 2 ^ 19)).toNat) %
+        2 ^ (t0.drop 19).length := by
   rw [regValue_drop_eq, regValue_drop_eq, regValue_drop_eq, hv, List.length_drop, ht0]
   have hy0_lt : regValue y0r b < 2 ^ 63 := by simpa [hy0r] using regValue_lt y0r b
   have hy2_lt : regValue y2 b < 2 ^ 64 := by simpa [hy2] using regValue_lt y2 b
-  have h1 : regValue y0r b = regValue y0r b % 2 ^ 19 + 2 ^ 19 * (regValue y0r b / 2 ^ 19) :=
+  have h1 : regValue y0r b = regValue y0r b % 2 ^ 18 + 2 ^ 18 * (regValue y0r b / 2 ^ 18) :=
     (Nat.mod_add_div _ _).symm
-  have h2 : regValue y2 b = regValue y2 b % 2 ^ 20 + 2 ^ 20 * (regValue y2 b / 2 ^ 20) :=
+  have h2 : regValue y2 b = regValue y2 b % 2 ^ 19 + 2 ^ 19 * (regValue y2 b / 2 ^ 19) :=
     (Nat.mod_add_div _ _).symm
-  have hrem1 : regValue y0r b % 2 ^ 19 < 2 ^ 19 := Nat.mod_lt _ (by decide)
-  have hrem2 : regValue y2 b % 2 ^ 20 < 2 ^ 20 := Nat.mod_lt _ (by decide)
-  have hdiv_lt : regValue y0r b / 2 ^ 19 < 2 ^ 44 := by omega
-  have hdiv2_lt : regValue y2 b / 2 ^ 20 < 2 ^ 44 := by omega
-  by_cases hc : 2 ^ 20 ≤ 2 * (regValue y0r b % 2 ^ 19) + 1 + regValue y2 b % 2 ^ 20
+  have hrem1 : regValue y0r b % 2 ^ 18 < 2 ^ 18 := Nat.mod_lt _ (by decide)
+  have hrem2 : regValue y2 b % 2 ^ 19 < 2 ^ 19 := Nat.mod_lt _ (by decide)
+  have hdiv_lt : regValue y0r b / 2 ^ 18 < 2 ^ 45 := by omega
+  have hdiv2_lt : regValue y2 b / 2 ^ 19 < 2 ^ 45 := by omega
+  by_cases hc : 2 ^ 19 ≤ 2 * (regValue y0r b % 2 ^ 18) + 1 + regValue y2 b % 2 ^ 19
   · rw [decide_eq_true hc, Bool.toNat_true, Nat.mod_eq_of_lt (by omega)]
     omega
   · rw [decide_eq_false hc, Bool.toNat_false, Nat.mod_eq_of_lt (by omega)]
@@ -18155,11 +18155,11 @@ private theorem r1Free_spec (y0r y1 y2 y3 t0 t1 sc1Rem : List Wire) (r5_0 r5_1 r
     (hrem0 : W4_Toom4_Sem.AllZero sc1Rem s.basis) :
     let out := run (r1FreeProg y0r y1 y2 y3 t0 t1 r5_0 r2_0) m s
     let tgts := [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0]
-    let cin := decide (2 ^ 20 ≤ 2 * (regValue y0r s.basis % 2 ^ 19) + 1 + regValue y2 s.basis % 2 ^ 20)
+    let cin := decide (2 ^ 19 ≤ 2 * (regValue y0r s.basis % 2 ^ 18) + 1 + regValue y2 s.basis % 2 ^ 19)
     out.phase = s.phase ∧
     W4_Toom4_Sem.AllZero (r1PoolOf sc1Rem t0 t1 r5_0 r5_1 r2_0 r2_1) out.basis ∧
-    out.basis ((t0.drop 20).headD 0) = cin ∧
-    ∀ q, q ∉ tgts ++ t0.drop 20 → out.basis q = s.basis q := by
+    out.basis ((t0.drop 19).headD 0) = cin ∧
+    ∀ q, q ∉ tgts ++ t0.drop 19 → out.basis q = s.basis q := by
   dsimp only; unfold r1FreeProg
   obtain ⟨m1, m2, hr⟩ := run_append2 _ _ m s; rw [hr]; clear hr
   have hnd_lin : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ [r5_0, r2_0]).Nodup :=
@@ -18173,36 +18173,36 @@ private theorem r1Free_spec (y0r y1 y2 y3 t0 t1 sc1Rem : List Wire) (r5_0 r5_1 r
     rfl
   have htgts_cnt : ∀ w, tgts.count w ≤ ([r5_0, r2_0] : List Wire).count w + (t0.take 2).count w + ([t1.headD 0] : List Wire).count w := by
     intro w; rw [ht0_2]; simp only [tgts, W4_Toom4_Square.count_cons_eq, List.count_nil]; omega
-  have ht0_tk_d23 : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
+  have ht0_tk_d23 : ∀ w, (t0.take 2).count w + (t0.drop 19).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
-      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
+    have h2 : (t0.drop 19).count w ≤ (t0.drop 2).count w := by
+      rw [show (19 : Nat) = 2 + 17 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 17 w
     omega
   have ht10_le : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
-  have hdisj_pu : ∀ q ∈ y0r.drop 19 ++ y2.drop 20 ++ t0.drop 20, q ∉ tgts := fun q hq hm => by
+  have hdisj_pu : ∀ q ∈ y0r.drop 18 ++ y2.drop 19 ++ t0.drop 19, q ∉ tgts := fun q hq hm => by
     have hc := List.nodup_iff_count.mp hnd q; have ht := htgts_cnt q; have hts := ht0_tk_d23 q; have ht1c := ht10_le q
-    have hy0d := W4_Toom4_Square.count_drop_le y0r 19 q; have hy2d := W4_Toom4_Square.count_drop_le y2 20 q
+    have hy0d := W4_Toom4_Square.count_drop_le y0r 18 q; have hy2d := W4_Toom4_Square.count_drop_le y2 19 q
     have hp1' := List.count_pos_iff.mpr hq; have hp2' := List.count_pos_iff.mpr hm
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc ht hts ht1c hy0d hy2d hp1' hp2'
     clear * - hc ht hts ht1c hy0d hy2d hp1' hp2'; omega
-  have hnd_pu : (y0r.drop 19 ++ y2.drop 20 ++ t0.drop 20).Nodup :=
+  have hnd_pu : (y0r.drop 18 ++ y2.drop 19 ++ t0.drop 19).Nodup :=
     nodup_of_count_le hnd (fun w => by
-      have h1 := W4_Toom4_Square.count_drop_le y0r 19 w
-      have h2 := W4_Toom4_Square.count_drop_le y2 20 w
-      have h3 := W4_Toom4_Square.count_drop_le t0 20 w
+      have h1 := W4_Toom4_Square.count_drop_le y0r 18 w
+      have h2 := W4_Toom4_Square.count_drop_le y2 19 w
+      have h3 := W4_Toom4_Square.count_drop_le t0 19 w
       simp only [List.count_append]; omega)
-  have hs1_val : regValue (t0.drop 20) s1.basis =
-      (regValue (y0r.drop 19) s1.basis + regValue (y2.drop 20) s1.basis +
-        (decide (2 ^ 20 ≤ 2 * (regValue y0r s.basis % 2 ^ 19) + 1 + regValue y2 s.basis % 2 ^ 20)).toNat) %
-        2 ^ (t0.drop 20).length := by
-    rw [regValue_congr (t0.drop 20) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq]))),
-        regValue_congr (y0r.drop 19) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq]))),
-        regValue_congr (y2.drop 20) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq])))]
-    exact regValue_t0_drop20 y0r y2 t0 s.basis hy0r hy2 ht0 ht0_v
-  have hpu := partialUncomputeAddOop0T_spec (y0r.drop 19) (y2.drop 20) (t0.drop 20) hnd_pu
+  have hs1_val : regValue (t0.drop 19) s1.basis =
+      (regValue (y0r.drop 18) s1.basis + regValue (y2.drop 19) s1.basis +
+        (decide (2 ^ 19 ≤ 2 * (regValue y0r s.basis % 2 ^ 18) + 1 + regValue y2 s.basis % 2 ^ 19)).toNat) %
+        2 ^ (t0.drop 19).length := by
+    rw [regValue_congr (t0.drop 19) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq]))),
+        regValue_congr (y0r.drop 18) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq]))),
+        regValue_congr (y2.drop 19) _ s.basis (fun q hq => hfr1 q (hdisj_pu q (by simp [hq])))]
+    exact regValue_t0_drop19 y0r y2 t0 s.basis hy0r hy2 ht0 ht0_v
+  have hpu := partialUncomputeAddOop0T_spec (y0r.drop 18) (y2.drop 19) (t0.drop 19) hnd_pu
     (by simp [ht0]) (by simp [hy0r, ht0]) (by simp [hy2, ht0]) s1 m2 _ hs1_val
-  have htl23 : (t0.drop 20).tail = t0.drop 21 := by rw [← List.drop_one, List.drop_drop]
+  have htl23 : (t0.drop 19).tail = t0.drop 20 := by rw [← List.drop_one, List.drop_drop]
   -- Exact bit values in s for t0[0], t0[1], t1[0]
   have hs_t00 : s.basis (t0.headD 0) = !s.basis (y2.headD 0) := by
     have h1 := regValue_bit_at t0 s.basis 0 (by omega)
@@ -18230,7 +18230,7 @@ private theorem r1Free_spec (y0r y1 y2 y3 t0 t1 sc1Rem : List Wire) (r5_0 r5_1 r
     rw [h1, h2, h3, ht1_v, decide_add_mod2]
   refine ⟨hpu.1.trans hp1, ?_, hpu.2.1, fun q hq => ?_⟩
   · intro q hq
-    have hnot_d23 : ∀ u, (u ∈ sc1Rem ∨ u ∈ ([r5_0, r5_1, r2_0, r2_1] : List Wire) ∨ u ∈ t0.take 2 ∨ u = t1.headD 0) → u ∉ t0.drop 20 := by
+    have hnot_d23 : ∀ u, (u ∈ sc1Rem ∨ u ∈ ([r5_0, r5_1, r2_0, r2_1] : List Wire) ∨ u ∈ t0.take 2 ∨ u = t1.headD 0) → u ∉ t0.drop 19 := by
       intro u hu hm
       have hc := List.nodup_iff_count.mp hnd u; have hts := ht0_tk_d23 u; have ht1c := ht10_le u
       have hp2' := List.count_pos_iff.mpr hm
@@ -18282,11 +18282,11 @@ private theorem r1Restore_spec (y0r y1 y2 y3 t0 t1 r1 sc1Rem : List Wire) (r5_0 
     (ht1_v : regValue t1 s.basis = regValue y1 s.basis + regValue y3 s.basis)
     (hr5_0 : s.basis r5_0 = s.basis (y3.headD 0))
     (hr2_0 : s.basis r2_0 = !(s.basis (y1.headD 0) ^^ s.basis (y2.headD 0) ^^ s.basis (y3.headD 0)))
-    (hMid_cin : sMid.basis ((t0.drop 20).headD 0) =
-      decide (2 ^ 20 ≤ 2 * (regValue y0r s.basis % 2 ^ 19) + 1 + regValue y2 s.basis % 2 ^ 20))
-    (hMid_d24 : W4_Toom4_Sem.AllZero (t0.drop 21) sMid.basis)
+    (hMid_cin : sMid.basis ((t0.drop 19).headD 0) =
+      decide (2 ^ 19 ≤ 2 * (regValue y0r s.basis % 2 ^ 18) + 1 + regValue y2 s.basis % 2 ^ 19))
+    (hMid_d24 : W4_Toom4_Sem.AllZero (t0.drop 20) sMid.basis)
     (hMid_tgts : W4_Toom4_Sem.AllZero [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0] sMid.basis)
-    (hMid_out : ∀ q, q ∉ r1 ++ [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0] ++ t0.drop 20 → sMid.basis q = s.basis q) :
+    (hMid_out : ∀ q, q ∉ r1 ++ [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0] ++ t0.drop 19 → sMid.basis q = s.basis q) :
     let out := run (r1RestoreProg y0r y1 y2 y3 t0 t1 r5_0 r2_0) m sMid
     out.phase = sMid.phase ∧
     (∀ q ∈ r1, out.basis q = sMid.basis q) ∧
@@ -18299,37 +18299,37 @@ private theorem r1Restore_spec (y0r y1 y2 y3 t0 t1 r1 sc1Rem : List Wire) (r5_0 
     rfl
   have htgts_cnt : ∀ w, tgts.count w ≤ ([r5_0, r2_0] : List Wire).count w + (t0.take 2).count w + ([t1.headD 0] : List Wire).count w := by
     intro w; rw [ht0_2]; simp only [tgts, W4_Toom4_Square.count_cons_eq, List.count_nil]; omega
-  have ht0_tk_d23 : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
+  have ht0_tk_d23 : ∀ w, (t0.take 2).count w + (t0.drop 19).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
-      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
+    have h2 : (t0.drop 19).count w ≤ (t0.drop 2).count w := by
+      rw [show (19 : Nat) = 2 + 17 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 17 w
     omega
   have ht10_le : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
   have hnd_lin : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ [r5_0, r2_0]).Nodup :=
     nodup_of_count_le hnd (fun w => by simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil]; omega)
-  have hnd_pr : (y0r.drop 19 ++ y2.drop 20 ++ t0.drop 20).Nodup :=
+  have hnd_pr : (y0r.drop 18 ++ y2.drop 19 ++ t0.drop 19).Nodup :=
     nodup_of_count_le hnd (fun w => by
-      have h1 := W4_Toom4_Square.count_drop_le y0r 19 w
-      have h2 := W4_Toom4_Square.count_drop_le y2 20 w
-      have h3 := W4_Toom4_Square.count_drop_le t0 20 w
+      have h1 := W4_Toom4_Square.count_drop_le y0r 18 w
+      have h2 := W4_Toom4_Square.count_drop_le y2 19 w
+      have h3 := W4_Toom4_Square.count_drop_le t0 19 w
       simp only [List.count_append]; omega)
-  have htl23 : (t0.drop 20).tail = t0.drop 21 := by rw [← List.drop_one, List.drop_drop]
-  have hpr := partialRecomputeAddOop_spec (y0r.drop 19) (y2.drop 20) (t0.drop 20) hnd_pr
+  have htl23 : (t0.drop 19).tail = t0.drop 20 := by rw [← List.drop_one, List.drop_drop]
+  have hpr := partialRecomputeAddOop_spec (y0r.drop 18) (y2.drop 19) (t0.drop 19) hnd_pr
     (by simp [ht0]) (by simp [hy0r, ht0]) (by simp [hy2, ht0]) sMid m1 _ hMid_cin (htl23 ▸ hMid_d24)
-  set s1 := run (partialRecomputeAddOop (y0r.drop 19) (y2.drop 20) (t0.drop 20)) m1 sMid
+  set s1 := run (partialRecomputeAddOop (y0r.drop 18) (y2.drop 19) (t0.drop 19)) m1 sMid
   obtain ⟨hp2, hb_r50, hb_r20, hb_t00, hb_t01, hb_t10, hfr2⟩ :=
     r1Linear_run_spec y0r y1 y2 y3 t0 t1 r5_0 r2_0 hnd_lin hy0r hy1 hy2 hy3 ht0 ht1 s1 m2
-  have hdisj_y : ∀ q, (q ∈ y0r ∨ q ∈ y1 ∨ q ∈ y2 ∨ q ∈ y3) → q ∉ r1 ++ tgts ++ t0.drop 20 := fun q hq hm => by
+  have hdisj_y : ∀ q, (q ∈ y0r ∨ q ∈ y1 ∨ q ∈ y2 ∨ q ∈ y3) → q ∉ r1 ++ tgts ++ t0.drop 19 := fun q hq hm => by
     have hc := List.nodup_iff_count.mp hnd q; have ht := htgts_cnt q; have hts := ht0_tk_d23 q; have ht1c := ht10_le q
     have hp2' := List.count_pos_iff.mpr hm
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc ht hts ht1c hp2'
     rcases hq with hq | hq | hq | hq <;> (have hp1' := List.count_pos_iff.mpr hq; clear * - hc ht hts ht1c hp1' hp2'; omega)
-  have hdisj_tgts_d23 : ∀ q ∈ tgts, q ∉ t0.drop 20 := fun q hq hm => by
+  have hdisj_tgts_d23 : ∀ q ∈ tgts, q ∉ t0.drop 19 := fun q hq hm => by
     have hc := List.nodup_iff_count.mp hnd q; have ht := htgts_cnt q; have hts := ht0_tk_d23 q; have ht1c := ht10_le q
     have hp1' := List.count_pos_iff.mpr hq; have hp2' := List.count_pos_iff.mpr hm
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc ht hts ht1c; clear * - hc ht hts ht1c hp1' hp2'; omega
-  have hdisj_r1 : ∀ q ∈ r1, q ∉ tgts ∧ q ∉ t0.drop 20 := fun q hq => by
+  have hdisj_r1 : ∀ q ∈ r1, q ∉ tgts ∧ q ∉ t0.drop 19 := fun q hq => by
     have hc := List.nodup_iff_count.mp hnd q; have ht := htgts_cnt q; have hts := ht0_tk_d23 q; have ht1c := ht10_le q
     have hp1' := List.count_pos_iff.mpr hq
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc ht hts ht1c
@@ -18338,13 +18338,13 @@ private theorem r1Restore_spec (y0r y1 y2 y3 t0 t1 r1 sc1Rem : List Wire) (r5_0 
   have hs1_y : ∀ q, (q ∈ y0r ∨ q ∈ y1 ∨ q ∈ y2 ∨ q ∈ y3) → s1.basis q = s.basis q := fun q hq => by
     have hnd23 := hdisj_y q hq
     rw [hpr.2.2 q (fun hm => hnd23 (by simp [hm])), hMid_out q hnd23]
-  have hs1_d23 : ∀ q ∈ t0.drop 20, s1.basis q = s.basis q := by
-    have hval_eq : regValue (t0.drop 20) s1.basis = regValue (t0.drop 20) s.basis := by
+  have hs1_d23 : ∀ q ∈ t0.drop 19, s1.basis q = s.basis q := by
+    have hval_eq : regValue (t0.drop 19) s1.basis = regValue (t0.drop 19) s.basis := by
       rw [hpr.2.1,
-          regValue_congr (y0r.drop 19) _ s.basis (fun q hq => hMid_out q (hdisj_y q (Or.inl (List.mem_of_mem_drop hq)))),
-          regValue_congr (y2.drop 20) _ s.basis (fun q hq => hMid_out q (hdisj_y q (Or.inr (Or.inr (Or.inl (List.mem_of_mem_drop hq))))))]
-      exact (regValue_t0_drop20 y0r y2 t0 s.basis hy0r hy2 ht0 ht0_v).symm
-    exact OptSquareK2.regValue_inj (t0.drop 20) s1.basis s.basis hval_eq
+          regValue_congr (y0r.drop 18) _ s.basis (fun q hq => hMid_out q (hdisj_y q (Or.inl (List.mem_of_mem_drop hq)))),
+          regValue_congr (y2.drop 19) _ s.basis (fun q hq => hMid_out q (hdisj_y q (Or.inr (Or.inr (Or.inl (List.mem_of_mem_drop hq))))))]
+      exact (regValue_t0_drop19 y0r y2 t0 s.basis hy0r hy2 ht0 ht0_v).symm
+    exact OptSquareK2.regValue_inj (t0.drop 19) s1.basis s.basis hval_eq
   have hs_t00 : s.basis (t0.headD 0) = !s.basis (y2.headD 0) := by
     have h1 := regValue_bit_at t0 s.basis 0 (by omega); have h2 := regValue_bit_at y2 s.basis 0 (by omega)
     simp only [List.drop_zero, Nat.pow_zero, Nat.div_one] at h1 h2; rw [h1, h2, ht0_v]
@@ -18388,7 +18388,7 @@ private theorem r1Restore_spec (y0r y1 y2 y3 t0 t1 r1 sc1Rem : List Wire) (r5_0 
             hs1_y _ (Or.inr (Or.inr (Or.inr (headD_mem_of_pos y3 (by omega))))), hs_t10]
         cases s.basis (y1.headD 0) <;> cases s.basis (y3.headD 0) <;> rfl
     · rw [hfr2 q hqt]
-      by_cases hqd : q ∈ t0.drop 20
+      by_cases hqd : q ∈ t0.drop 19
       · exact hs1_d23 q hqd
       · rw [hpr.2.2 q hqd, hMid_out q (by simp only [List.mem_append, not_or]; exact ⟨⟨hq, hqt⟩, hqd⟩)]
 
@@ -18712,18 +18712,18 @@ def toom4LeavesClearOptCnt (pFreeLen : Nat) : W4_Toom4_Square.Counts :=
     clearR6OptCnt |>.add (clearR12OptCnt (455 + pFreeLen)) |>.add clearR5OptCnt
 
 theorem leavesOpt_tc_savings :
-    (toom4LeavesMakeOptCnt 152).tc + (toom4LeavesClearOptCnt 152).tc + 1938 =
-      (toom4LeavesMakeCnt 1072).2.1.tc + (toom4LeavesClearCnt 152).2.1.tc := by
+    (toom4LeavesMakeOptCnt 151).tc + (toom4LeavesClearOptCnt 151).tc + 1936 =
+      (toom4LeavesMakeCnt 1071).2.1.tc + (toom4LeavesClearCnt 151).2.1.tc := by
   decide
 
 theorem leavesOpt_mc_le :
-    (toom4LeavesMakeOptCnt 152).mc + (toom4LeavesClearOptCnt 152).mc ≤
-      (toom4LeavesMakeCnt 1072).2.1.mc + (toom4LeavesClearCnt 152).2.1.mc := by
+    (toom4LeavesMakeOptCnt 151).mc + (toom4LeavesClearOptCnt 151).mc ≤
+      (toom4LeavesMakeCnt 1071).2.1.mc + (toom4LeavesClearCnt 151).2.1.mc := by
   decide
 
 theorem leavesOpt_sl_le :
-    (toom4LeavesMakeOptCnt 152).sl + (toom4LeavesClearOptCnt 152).sl ≤
-      (toom4LeavesMakeCnt 1072).2.1.sl + (toom4LeavesClearCnt 152).2.1.sl + 100000 := by
+    (toom4LeavesMakeOptCnt 151).sl + (toom4LeavesClearOptCnt 151).sl ≤
+      (toom4LeavesMakeCnt 1071).2.1.sl + (toom4LeavesClearCnt 151).2.1.sl + 100000 := by
   decide
 
 section StatProofs
@@ -18912,7 +18912,7 @@ private theorem clearR6Opt_stat {U : List Wire} (y3 r6Hi sc6 : List Wire)
 private theorem makeR2Opt_stat {U : List Wire} (t0 t1 r2 sc2 : List Wire)
     (hctx : CtxOK U (t0 ++ t1 ++ r2 ++ sc2))
     (ht0 : t0.length = 65) (ht1 : t1.length = 65)
-    (hr2 : r2.length = 130) (hsc : 676 ≤ sc2.length) :
+    (hr2 : r2.length = 130) (hsc : 675 ≤ sc2.length) :
     ProgStat U (makeR2Opt t0 t1 r2 sc2) (makeR2OptCnt (sc2.length - 69)) := by
   unfold makeR2Opt makeR2OptCnt; dsimp only
   set gM1 := sc2.take 65; set s1 := sc2.drop 65; set sgnM1 := s1.headD 0
@@ -18939,7 +18939,7 @@ private theorem makeR2Opt_stat {U : List Wire} (t0 t1 r2 sc2 : List Wire)
   have hdM1_l : dM1.length = 65 := by rw [hB2.2.1, ht0, ht1]; rfl
   have hp9_l : p9.length = (absDiffOopCnt 65 65 65 (sc2.length - 69)).2.2 := by
     simpa [ht0, ht1, hgM1_l, hp2_l] using hB2.2.2.1
-  have hp9_ge : 542 ≤ p9.length := by
+  have hp9_ge : 541 ≤ p9.length := by
     rw [hp9_l]; unfold absDiffOopCnt; dsimp only; rw [if_pos (by omega)]; dsimp only; omega
   have hc_k2 : CtxOK U ((gM1 ++ [gPad]) ++ (r2 ++ [dPad0, dPad1]) ++ p9) :=
     CtxOK.of_count_le hctx (fun w => by
@@ -18961,7 +18961,7 @@ private theorem makeR2Opt_stat {U : List Wire} (t0 t1 r2 sc2 : List Wire)
 private theorem clearR2Opt_stat {U : List Wire} (t0 t1 r2 sc2 : List Wire)
     (hctx : CtxOK U (t0 ++ t1 ++ r2 ++ sc2))
     (ht0 : t0.length = 65) (ht1 : t1.length = 65)
-    (hr2 : r2.length = 130) (hsc : 676 ≤ sc2.length) :
+    (hr2 : r2.length = 130) (hsc : 675 ≤ sc2.length) :
     ProgStat U (clearR2Opt t0 t1 r2 sc2) (clearR2OptCnt (sc2.length - 69)) := by
   unfold clearR2Opt clearR2OptCnt; dsimp only
   set gM1 := sc2.take 65; set s1 := sc2.drop 65; set sgnM1 := s1.headD 0
@@ -18988,7 +18988,7 @@ private theorem clearR2Opt_stat {U : List Wire} (t0 t1 r2 sc2 : List Wire)
   have hdM1_l : dM1.length = 65 := by rw [hB2.2.1, ht0, ht1]; rfl
   have hp9_l : p9.length = (absDiffOopCnt 65 65 65 (sc2.length - 69)).2.2 := by
     simpa [ht0, ht1, hgM1_l, hp2_l] using hB2.2.2.1
-  have hp9_ge : 542 ≤ p9.length := by
+  have hp9_ge : 541 ≤ p9.length := by
     rw [hp9_l]; unfold absDiffOopCnt; dsimp only; rw [if_pos (by omega)]; dsimp only; omega
   have hc_k2 : CtxOK U ((gM1 ++ [gPad]) ++ (r2 ++ [dPad0, dPad1]) ++ p9) :=
     CtxOK.of_count_le hctx (fun w => by
@@ -19011,19 +19011,19 @@ private theorem makeR1Opt_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 r1 sc1 : List
     (r5_0 r5_1 r2_0 r2_1 : Wire)
     (hctx : CtxOK U (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1 ++ [r5_0, r5_1, r2_0, r2_1]))
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 544 ≤ sc1.length) :
+    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 543 ≤ sc1.length) :
     ProgStat U (makeR1Opt y0r y1 y2 y3 t0 t1 r1 sc1 r5_0 r5_1 r2_0 r2_1) makeR1OptCnt := by
   unfold makeR1Opt makeR1OptCnt; dsimp only
   set g1 := sc1.take 66; set sc1Rem := sc1.drop 66
   set pool1 := r1PoolOf sc1Rem t0 t1 r5_0 r5_1 r2_0 r2_1
   have hg1_l : g1.length = 66 := by simp [g1]; omega
-  have hrem_l : 478 ≤ sc1Rem.length := by simp [sc1Rem]; omega
+  have hrem_l : 477 ≤ sc1Rem.length := by simp [sc1Rem]; omega
   have hp1_l : 529 ≤ pool1.length := by simp [pool1, r1PoolOf, ht0]; omega
   have hcnt : ∀ w, g1.count w + sc1Rem.count w = sc1.count w := fun w => count_take_drop sc1 66 w
-  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 21).count w ≤ t0.count w := fun w => by
+  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 21).count w ≤ (t0.drop 2).count w := by
-      rw [show (21 : Nat) = 2 + 19 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 19 w
+    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
+      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
     omega
   have ht1_0 : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
@@ -19047,19 +19047,19 @@ private theorem clearR1Opt_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 r1 sc1 : Lis
     (r5_0 r5_1 r2_0 r2_1 : Wire)
     (hctx : CtxOK U (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1 ++ [r5_0, r5_1, r2_0, r2_1]))
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 544 ≤ sc1.length) :
+    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 543 ≤ sc1.length) :
     ProgStat U (clearR1Opt y0r y1 y2 y3 t0 t1 r1 sc1 r5_0 r5_1 r2_0 r2_1) clearR1OptCnt := by
   unfold clearR1Opt clearR1OptCnt; dsimp only
   set g1 := sc1.take 66; set sc1Rem := sc1.drop 66
   set pool1 := r1PoolOf sc1Rem t0 t1 r5_0 r5_1 r2_0 r2_1
   have hg1_l : g1.length = 66 := by simp [g1]; omega
-  have hrem_l : 478 ≤ sc1Rem.length := by simp [sc1Rem]; omega
+  have hrem_l : 477 ≤ sc1Rem.length := by simp [sc1Rem]; omega
   have hp1_l : 529 ≤ pool1.length := by simp [pool1, r1PoolOf, ht0]; omega
   have hcnt : ∀ w, g1.count w + sc1Rem.count w = sc1.count w := fun w => count_take_drop sc1 66 w
-  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 21).count w ≤ t0.count w := fun w => by
+  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 21).count w ≤ (t0.drop 2).count w := by
-      rw [show (21 : Nat) = 2 + 19 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 19 w
+    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
+      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
     omega
   have ht1_0 : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
@@ -19082,7 +19082,7 @@ private theorem clearR1Opt_stat {U : List Wire} (y0r y1 y2 y3 t0 t1 r1 sc1 : Lis
 private theorem makeR21Opt_stat {U : List Wire} (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1 : Wire)
     (hctx : CtxOK U (y0r ++ y1 ++ y2 ++ y3 ++ r1 ++ r2 ++ sc21 ++ [r5_0, r5_1]))
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 674 ≤ sc21.length) :
+    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 673 ≤ sc21.length) :
     ProgStat U (makeR21Opt y0r y1 y2 y3 r1 r2 sc21 r5_0 r5_1) (makeR21OptCnt (sc21.length - 67)) := by
   unfold makeR21Opt makeR21OptCnt; dsimp only
   set t1 := sc21.take 65; set s1 := sc21.drop 65; set t0 := s1.take 65; set rem := s1.drop 65; set one := rem.headD 0
@@ -19123,7 +19123,7 @@ private theorem makeR21Opt_stat {U : List Wire} (y0r y1 y2 y3 r1 r2 sc21 : List 
 private theorem clearR12Opt_stat {U : List Wire} (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1 : Wire)
     (hctx : CtxOK U (y0r ++ y1 ++ y2 ++ y3 ++ r1 ++ r2 ++ sc21 ++ [r5_0, r5_1]))
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 674 ≤ sc21.length) :
+    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 673 ≤ sc21.length) :
     ProgStat U (clearR12Opt y0r y1 y2 y3 r1 r2 sc21 r5_0 r5_1) (clearR12OptCnt (sc21.length - 67)) := by
   unfold clearR12Opt clearR12OptCnt; dsimp only
   set t1 := sc21.take 65; set s1 := sc21.drop 65; set t0 := s1.take 65; set rem := s1.drop 65; set one := rem.headD 0
@@ -19241,7 +19241,7 @@ private theorem clearR43Opt_stat {U : List Wire} (y0r y1 y2 y3 r3 r4 sc34 : List
 
 theorem toom4LeavesMakeOpt_stat {U : List Wire} (M : List Wire) (L : LeafRegs) (pFree : Pool)
     (hctx : CtxOK U (M ++ W4_Toom4_Sem7a.leafRegsWires L ++ pFree))
-    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 152 ≤ pFree.length) :
+    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 151 ≤ pFree.length) :
     ProgStat U (toom4LeavesMakeOpt M L pFree) (toom4LeavesMakeOptCnt pFree.length) := by
   unfold toom4LeavesMakeOpt toom4LeavesMakeOptCnt; dsimp only
   obtain ⟨hr0, hr1, hr2, hr3, hr4, hr5, hr6⟩ := hL
@@ -19281,7 +19281,7 @@ theorem toom4LeavesMakeOpt_stat {U : List Wire} (M : List Wire) (L : LeafRegs) (
 
 theorem toom4LeavesClearOpt_stat {U : List Wire} (M : List Wire) (L : LeafRegs) (pFree : Pool)
     (hctx : CtxOK U (M ++ W4_Toom4_Sem7a.leafRegsWires L ++ pFree))
-    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 152 ≤ pFree.length) :
+    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 151 ≤ pFree.length) :
     ProgStat U (toom4LeavesClearOpt M L pFree) (toom4LeavesClearOptCnt pFree.length) := by
   unfold toom4LeavesClearOpt toom4LeavesClearOptCnt; dsimp only
   obtain ⟨hr0, hr1, hr2, hr3, hr4, hr5, hr6⟩ := hL
@@ -19978,7 +19978,7 @@ private theorem regValue_append2_lt_split (l : List Wire) (z0 z1 : Wire) (b : Ba
 private theorem makeR2Opt_spec (t0 t1 r2 sc2 : List Wire)
     (hnd : (t0 ++ t1 ++ r2 ++ sc2).Nodup)
     (ht0 : t0.length = 65) (ht1 : t1.length = 65)
-    (hr2 : r2.length = 130) (hsc : 676 ≤ sc2.length)
+    (hr2 : r2.length = 130) (hsc : 675 ≤ sc2.length)
     (s0 : State) (m : List Bool)
     (hr2_0 : W4_Toom4_Sem.AllZero r2 s0.basis) (hsc_0 : W4_Toom4_Sem.AllZero sc2 s0.basis) :
     let out := run (makeR2Opt t0 t1 r2 sc2) m s0
@@ -20002,7 +20002,7 @@ private theorem makeR2Opt_spec (t0 t1 r2 sc2 : List Wire)
     have h4 := count_headD_tail s4l (by simp [s4l, s3l, s2l, s1l]; omega) w
     dsimp only [gM1, s1l, sgnM1, s2l, gPad, s3l, dPad0, s4l, dPad1, pool2] at h0 h1 h2 h3 h4 ⊢; omega
   have hgM1_l : gM1.length = 65 := by simp [gM1]; omega
-  have hp2_l : 607 ≤ pool2.length := by simp [pool2, s4l, s3l, s2l, s1l]; omega
+  have hp2_l : 606 ≤ pool2.length := by simp [pool2, s4l, s3l, s2l, s1l]; omega
   rcases hB2_eq : absDiffOop t0 t1 gM1 sgnM1 pool2 with ⟨eB2, dM1, p9⟩; dsimp only
   rcases hC1_eq : uncomputeAbsDiffOop0T t0 t1 gM1 sgnM1 dM1 p9 with ⟨eC1, p12⟩; dsimp only
   obtain ⟨m12, m3, hr⟩ := run_append2 _ _ m s0; rw [hr]; clear hr
@@ -20111,7 +20111,7 @@ private theorem makeR2Opt_spec (t0 t1 r2 sc2 : List Wire)
 private theorem clearR2Opt_spec (t0 t1 r2 sc2 : List Wire)
     (hnd : (t0 ++ t1 ++ r2 ++ sc2).Nodup)
     (ht0 : t0.length = 65) (ht1 : t1.length = 65)
-    (hr2 : r2.length = 130) (hsc : 676 ≤ sc2.length)
+    (hr2 : r2.length = 130) (hsc : 675 ≤ sc2.length)
     (s0 : State) (m : List Bool)
     (hr2_v : regValue r2 s0.basis =
       Int.natAbs ((regValue t0 s0.basis : Int) - (regValue t1 s0.basis : Int)) *
@@ -20135,7 +20135,7 @@ private theorem clearR2Opt_spec (t0 t1 r2 sc2 : List Wire)
     have h4 := count_headD_tail s4l (by simp [s4l, s3l, s2l, s1l]; omega) w
     dsimp only [gM1, s1l, sgnM1, s2l, gPad, s3l, dPad0, s4l, dPad1, pool2] at h0 h1 h2 h3 h4 ⊢; omega
   have hgM1_l : gM1.length = 65 := by simp [gM1]; omega
-  have hp2_l : 607 ≤ pool2.length := by simp [pool2, s4l, s3l, s2l, s1l]; omega
+  have hp2_l : 606 ≤ pool2.length := by simp [pool2, s4l, s3l, s2l, s1l]; omega
   rcases hB2_eq : absDiffOop t0 t1 gM1 sgnM1 pool2 with ⟨eB2, dM1, p9⟩; dsimp only
   rcases hC1_eq : uncomputeAbsDiffOop0T t0 t1 gM1 sgnM1 dM1 p9 with ⟨eC1, p12⟩; dsimp only
   obtain ⟨m12, m3, hr⟩ := run_append2 _ _ m s0; rw [hr]; clear hr
@@ -20235,7 +20235,7 @@ private theorem clearR2Opt_spec (t0 t1 r2 sc2 : List Wire)
 private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_1 r2_0 r2_1 : Wire)
     (hnd : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1 ++ [r5_0, r5_1, r2_0, r2_1]).Nodup)
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 544 ≤ sc1.length)
+    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 543 ≤ sc1.length)
     (s0 : State) (m : List Bool)
     (ht0_v : regValue t0 s0.basis = 2 * regValue y0r s0.basis + 1 + regValue y2 s0.basis)
     (ht1_v : regValue t1 s0.basis = regValue y1 s0.basis + regValue y3 s0.basis)
@@ -20253,20 +20253,20 @@ private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_
   set pool1 := r1PoolOf sc1Rem t0 t1 r5_0 r5_1 r2_0 r2_1
   set tgts := [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0]
   have hg1_l : g1.length = 66 := by simp [g1]; omega
-  have hrem_l : 478 ≤ sc1Rem.length := by simp [sc1Rem]; omega
+  have hrem_l : 477 ≤ sc1Rem.length := by simp [sc1Rem]; omega
   have hp1_l : OptSquareK2.k2PoolNeed 33 ≤ pool1.length := by
     have hneed : OptSquareK2.k2PoolNeed 33 = 529 := by decide
     simp [pool1, r1PoolOf, ht0]; omega
   have hcnt : ∀ w, g1.count w + sc1Rem.count w = sc1.count w := fun w => count_take_drop sc1 66 w
-  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
+  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 19).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
-      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
+    have h2 : (t0.drop 19).count w ≤ (t0.drop 2).count w := by
+      rw [show (19 : Nat) = 2 + 17 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 17 w
     omega
-  have ht0_sp24 : ∀ w, (t0.take 2).count w + (t0.drop 21).count w ≤ t0.count w := fun w => by
+  have ht0_sp24 : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
     have h1 := ht0_sp w
-    have h2 : (t0.drop 21).count w ≤ (t0.drop 20).count w := by
-      rw [show (21 : Nat) = 20 + 1 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 1 w
+    have h2 : (t0.drop 20).count w ≤ (t0.drop 19).count w := by
+      rw [show (20 : Nat) = 19 + 1 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 1 w
     omega
   have ht1_0 : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
@@ -20318,7 +20318,7 @@ private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_
     nodup_of_count_le hnd (fun w => by
       have _c0 := hcnt w; have _c1 := ht0_sp24 w; have _c2 := ht1_0 w
       simp only [pool1, r1PoolOf, List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at _c0 _c1 _c2 ⊢; clear * - _c0 _c1 _c2; omega)
-  have hdisj_g1r1 : ∀ q ∈ g1 ++ r1, q ∉ tgts ++ t0.drop 20 := fun q hq hm => by
+  have hdisj_g1r1 : ∀ q ∈ g1 ++ r1, q ∉ tgts ++ t0.drop 19 := fun q hq hm => by
     have hc := List.nodup_iff_count.mp hnd q; have _c0 := hcnt q; have _ht := htgts_cnt q; have _hts := ht0_sp q; have _ht1 := ht1_0 q
     have hp1' := List.count_pos_iff.mpr hq; have hp2' := List.count_pos_iff.mpr hm
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc _c0 _ht _hts _ht1 hp1' hp2'; clear * - hc _c0 _ht _hts _ht1 hp1' hp2'; omega
@@ -20330,7 +20330,7 @@ private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_
   -- Step 4: r1RestoreProg
   have hnd_res : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1Rem ++ [r5_0, r5_1, r2_0, r2_1]).Nodup :=
     nodup_of_count_le hnd (fun w => by have _c0 := hcnt w; simp only [List.count_append]; clear * - _c0; omega)
-  have hnot_r1 : ∀ q, (q ∈ tgts ∨ q ∈ t0.drop 20) → q ∉ r1 := fun q hq hm =>
+  have hnot_r1 : ∀ q, (q ∈ tgts ∨ q ∈ t0.drop 19) → q ∉ r1 := fun q hq hm =>
     hdisj_g1r1 q (by simp [hm]) (by rcases hq with h | h <;> simp [h])
   have hres := r1Restore_spec y0r y1 y2 y3 t0 t1 r1 sc1Rem r5_0 r5_1 r2_0 r2_1 hnd_res hy0r hy1 hy2 hy3 ht0 ht1 st1 st3 m4
     (by rw [regValue_congr t0 _ s0.basis (fun q hq => hst1_eq0 q (by simp [hq])),
@@ -20343,7 +20343,7 @@ private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_
     (by rw [hst1_eq0 r2_0 (by simp), hst1_eq0 (y1.headD 0) (by have hm := headD_mem_of_pos y1 (by omega); simp only [List.mem_append]; tauto),
             hst1_eq0 (y2.headD 0) (by have hm := headD_mem_of_pos y2 (by omega); simp only [List.mem_append]; tauto),
             hst1_eq0 (y3.headD 0) (by have hm := headD_mem_of_pos y3 (by omega); simp only [List.mem_append]; tauto)]; exact hr2_0)
-    (by rw [h3_fr _ (hnot_r1 _ (Or.inr (headD_mem_of_pos (t0.drop 20) (by simp [ht0])))), h2_cin])
+    (by rw [h3_fr _ (hnot_r1 _ (Or.inr (headD_mem_of_pos (t0.drop 19) (by simp [ht0])))), h2_cin])
     (fun q hq => h3_p10 q (by simp [pool1, r1PoolOf, hq]))
     (fun q hq => h3_p10 q (by
       simp only [tgts, List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -20387,7 +20387,7 @@ private theorem makeR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_
 private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5_1 r2_0 r2_1 : Wire)
     (hnd : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1 ++ [r5_0, r5_1, r2_0, r2_1]).Nodup)
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 544 ≤ sc1.length)
+    (ht0 : t0.length = 65) (ht1 : t1.length = 65) (hr1 : r1.length = 132) (hsc : 543 ≤ sc1.length)
     (s0 : State) (m : List Bool)
     (ht0_v : regValue t0 s0.basis = 2 * regValue y0r s0.basis + 1 + regValue y2 s0.basis)
     (ht1_v : regValue t1 s0.basis = regValue y1 s0.basis + regValue y3 s0.basis)
@@ -20405,20 +20405,20 @@ private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5
   set pool1 := r1PoolOf sc1Rem t0 t1 r5_0 r5_1 r2_0 r2_1
   set tgts := [r5_0, r2_0, t0.headD 0, (t0.drop 1).headD 0, t1.headD 0]
   have hg1_l : g1.length = 66 := by simp [g1]; omega
-  have hrem_l : 478 ≤ sc1Rem.length := by simp [sc1Rem]; omega
+  have hrem_l : 477 ≤ sc1Rem.length := by simp [sc1Rem]; omega
   have hp1_l : OptSquareK2.k2PoolNeed 33 ≤ pool1.length := by
     have hneed : OptSquareK2.k2PoolNeed 33 = 529 := by decide
     simp [pool1, r1PoolOf, ht0]; omega
   have hcnt : ∀ w, g1.count w + sc1Rem.count w = sc1.count w := fun w => count_take_drop sc1 66 w
-  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
+  have ht0_sp : ∀ w, (t0.take 2).count w + (t0.drop 19).count w ≤ t0.count w := fun w => by
     have h1 := count_take_drop t0 2 w
-    have h2 : (t0.drop 20).count w ≤ (t0.drop 2).count w := by
-      rw [show (20 : Nat) = 2 + 18 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 18 w
+    have h2 : (t0.drop 19).count w ≤ (t0.drop 2).count w := by
+      rw [show (19 : Nat) = 2 + 17 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 17 w
     omega
-  have ht0_sp24 : ∀ w, (t0.take 2).count w + (t0.drop 21).count w ≤ t0.count w := fun w => by
+  have ht0_sp24 : ∀ w, (t0.take 2).count w + (t0.drop 20).count w ≤ t0.count w := fun w => by
     have h1 := ht0_sp w
-    have h2 : (t0.drop 21).count w ≤ (t0.drop 20).count w := by
-      rw [show (21 : Nat) = 20 + 1 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 1 w
+    have h2 : (t0.drop 20).count w ≤ (t0.drop 19).count w := by
+      rw [show (20 : Nat) = 19 + 1 from rfl, ← List.drop_drop]; exact W4_Toom4_Square.count_drop_le _ 1 w
     omega
   have ht1_0 : ∀ w, ([t1.headD 0] : List Wire).count w ≤ t1.count w := fun w => by
     have h := count_headD_tail t1 (by omega) w; omega
@@ -20467,7 +20467,7 @@ private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5
     nodup_of_count_le hnd (fun w => by
       have _c0 := hcnt w; have _c1 := ht0_sp24 w; have _c2 := ht1_0 w
       simp only [pool1, r1PoolOf, List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at _c0 _c1 _c2 ⊢; clear * - _c0 _c1 _c2; omega)
-  have hdisj_g1r1 : ∀ q ∈ g1 ++ r1, q ∉ tgts ++ t0.drop 20 := fun q hq hm => by
+  have hdisj_g1r1 : ∀ q ∈ g1 ++ r1, q ∉ tgts ++ t0.drop 19 := fun q hq hm => by
     have hc := List.nodup_iff_count.mp hnd q; have _c0 := hcnt q; have _ht := htgts_cnt q; have _hts := ht0_sp q; have _ht1 := ht1_0 q
     have hp1' := List.count_pos_iff.mpr hq; have hp2' := List.count_pos_iff.mpr hm
     simp only [List.count_append, W4_Toom4_Square.count_cons_eq, List.count_nil] at hc _c0 _ht _hts _ht1 hp1' hp2'; clear * - hc _c0 _ht _hts _ht1 hp1' hp2'; omega
@@ -20479,7 +20479,7 @@ private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5
   generalize run (OptSquareK2.k2HeldV3Clear g1 r1 pool1) m3 st2 = st3 at *
   have hnd_res : (y0r ++ y1 ++ y2 ++ y3 ++ t0 ++ t1 ++ r1 ++ sc1Rem ++ [r5_0, r5_1, r2_0, r2_1]).Nodup :=
     nodup_of_count_le hnd (fun w => by have _c0 := hcnt w; simp only [List.count_append]; clear * - _c0; omega)
-  have hnot_r1 : ∀ q, (q ∈ tgts ∨ q ∈ t0.drop 20) → q ∉ r1 := fun q hq hm =>
+  have hnot_r1 : ∀ q, (q ∈ tgts ∨ q ∈ t0.drop 19) → q ∉ r1 := fun q hq hm =>
     hdisj_g1r1 q (by simp [hm]) (by rcases hq with h | h <;> simp [h])
   have hres := r1Restore_spec y0r y1 y2 y3 t0 t1 r1 sc1Rem r5_0 r5_1 r2_0 r2_1 hnd_res hy0r hy1 hy2 hy3 ht0 ht1 st1 st3 m4
     (by rw [regValue_congr t0 _ s0.basis (fun q hq => hst1_eq0 q (by simp [hq])),
@@ -20492,7 +20492,7 @@ private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5
     (by rw [hst1_eq0 r2_0 (by simp), hst1_eq0 (y1.headD 0) (by have hm := headD_mem_of_pos y1 (by omega); simp only [List.mem_append]; tauto),
             hst1_eq0 (y2.headD 0) (by have hm := headD_mem_of_pos y2 (by omega); simp only [List.mem_append]; tauto),
             hst1_eq0 (y3.headD 0) (by have hm := headD_mem_of_pos y3 (by omega); simp only [List.mem_append]; tauto)]; exact hr2_0)
-    (by rw [h3_fr _ (hnot_r1 _ (Or.inr (headD_mem_of_pos (t0.drop 20) (by simp [ht0])))), h2_cin])
+    (by rw [h3_fr _ (hnot_r1 _ (Or.inr (headD_mem_of_pos (t0.drop 19) (by simp [ht0])))), h2_cin])
     (fun q hq => h3_p10 q (by simp [pool1, r1PoolOf, hq]))
     (fun q hq => h3_p10 q (by
       simp only [tgts, List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -20535,7 +20535,7 @@ private theorem clearR1Opt_spec (y0r y1 y2 y3 t0 t1 r1 sc1 : List Wire) (r5_0 r5
 private theorem makeR21Opt_spec (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1 : Wire)
     (hnd : (y0r ++ y1 ++ y2 ++ y3 ++ r1 ++ r2 ++ sc21 ++ [r5_0, r5_1]).Nodup)
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 674 ≤ sc21.length)
+    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 673 ≤ sc21.length)
     (s0 : State) (m : List Bool)
     (hr5_0 : s0.basis r5_0 = s0.basis (y3.headD 0)) (hr5_1 : s0.basis r5_1 = false)
     (hr1_0 : W4_Toom4_Sem.AllZero r1 s0.basis) (hr2_0 : W4_Toom4_Sem.AllZero r2 s0.basis)
@@ -20559,7 +20559,7 @@ private theorem makeR21Opt_spec (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1
   set y2V := regValue y2 s0.basis; set y3V := regValue y3 s0.basis
   have ht1_l : t1.length = 65 := by simp [t1]; omega
   have ht0_l : t0.length = 65 := by simp [t0, s1l]; omega
-  have hrem_l : 544 ≤ rem.length := by simp [rem, s1l]; omega
+  have hrem_l : 543 ≤ rem.length := by simp [rem, s1l]; omega
   have hcnt : ∀ w, t1.count w + t0.count w + rem.count w = sc21.count w := fun w => by
     have h0 := count_take_drop sc21 65 w; have h1 := count_take_drop s1l 65 w
     dsimp only [t1, s1l, t0, rem] at h0 h1 ⊢; omega
@@ -20782,7 +20782,7 @@ private theorem makeR21Opt_spec (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1
 private theorem clearR12Opt_spec (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_1 : Wire)
     (hnd : (y0r ++ y1 ++ y2 ++ y3 ++ r1 ++ r2 ++ sc21 ++ [r5_0, r5_1]).Nodup)
     (hy0r : y0r.length = 63) (hy1 : y1.length = 64) (hy2 : y2.length = 64) (hy3 : y3.length = 64)
-    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 674 ≤ sc21.length)
+    (hr1 : r1.length = 132) (hr2 : r2.length = 130) (hsc : 673 ≤ sc21.length)
     (s0 : State) (m : List Bool)
     (hr5_0 : s0.basis r5_0 = s0.basis (y3.headD 0)) (hr5_1 : s0.basis r5_1 = false)
     (hr1_v : regValue r1 s0.basis =
@@ -20803,7 +20803,7 @@ private theorem clearR12Opt_spec (y0r y1 y2 y3 r1 r2 sc21 : List Wire) (r5_0 r5_
   set y2V := regValue y2 s0.basis; set y3V := regValue y3 s0.basis
   have ht1_l : t1.length = 65 := by simp [t1]; omega
   have ht0_l : t0.length = 65 := by simp [t0, s1l]; omega
-  have hrem_l : 544 ≤ rem.length := by simp [rem, s1l]; omega
+  have hrem_l : 543 ≤ rem.length := by simp [rem, s1l]; omega
   have hcnt : ∀ w, t1.count w + t0.count w + rem.count w = sc21.count w := fun w => by
     have h0 := count_take_drop sc21 65 w; have h1 := count_take_drop s1l 65 w
     dsimp only [t1, s1l, t0, rem] at h0 h1 ⊢; omega
@@ -21463,7 +21463,7 @@ private theorem clearR43Opt_spec (y0r y1 y2 y3 r3 r4 sc34 : List Wire)
 /-- Complete Stage 1 specification for `toom4LeavesMakeOpt` (`155 ≤ pFree.length`). -/
 theorem toom4LeavesMakeOpt_spec (M : List Wire) (L : LeafRegs) (pFree : Pool)
     (hnd : (M ++ W4_Toom4_Sem7a.leafRegsWires L ++ pFree).Nodup)
-    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 152 ≤ pFree.length)
+    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 151 ≤ pFree.length)
     (s0 : State) (m : List Bool)
     (hL0 : W4_Toom4_Sem.AllZero (W4_Toom4_Sem7a.leafRegsWires L) s0.basis)
     (hp0 : W4_Toom4_Sem.AllZero pFree s0.basis) :
@@ -21602,7 +21602,7 @@ theorem toom4LeavesMakeOpt_spec (M : List Wire) (L : LeafRegs) (pFree : Pool)
 /-- Complete Stage 9 specification for `toom4LeavesClearOpt` (`155 ≤ pFree.length`). -/
 theorem toom4LeavesClearOpt_spec (M : List Wire) (L : LeafRegs) (pFree : Pool)
     (hnd : (M ++ W4_Toom4_Sem7a.leafRegsWires L ++ pFree).Nodup)
-    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 152 ≤ pFree.length)
+    (hM : M.length = 255) (hL : W4_Toom4_Sem7a.LeafRegsLen L) (hp : 151 ≤ pFree.length)
     (s0 : State) (m : List Bool)
     (hLv : W4_Toom4_Sem7a.LeafValues (W4_Toom4_Sem7a.y0rOf (regValue M s0.basis))
       (W4_Toom4_Sem7a.y1Of (regValue M s0.basis))
@@ -21734,7 +21734,7 @@ end
 section
 /-
 Verified arbitrary-`Y` modular squaring (`X <- (Y * Y - X) mod p`) on `supportCore1610`
-using Toom-4 with held-carry Karatsuba leaves on 1,073 clean pool wires (`sqPool1072`,
+using Toom-4 with held-carry Karatsuba leaves on 1,073 clean pool wires (`sqPool1071`,
 `propBanks = 4`, `sqG = sqY0 = 580`), parity negation (`doNeg = !y_0`),
 pure-symbolic `specializeTrue` (`G = true`), and 34-bit negated-output reduction.
 
@@ -22407,10 +22407,9 @@ def sqG        : Wire      := 580
 def sqF1       : Wire      := 15651
 def sqDoNeg    : Wire      := 15654
 
-def sqPool1072 : List Wire :=
+def sqPool1071 : List Wire :=
   List.range' 14115 515 ++
   List.range' 14832 43 ++
-  List.range' 14876 1 ++
   List.range' 14884 260 ++
   List.range' 15399 253
 
@@ -22418,7 +22417,7 @@ def sqCs33  : List Wire := List.range' 14115 33
 def sqCs251 : List Wire := List.range' 14115 251
 def sqCs255 : List Wire := List.range' 14115 255
 
-def sqU : List Wire := sqOut ++ sqY ++ sqPool1072 ++ [sqDoNeg]
+def sqU : List Wire := sqOut ++ sqY ++ sqPool1071 ++ [sqDoNeg]
 
 abbrev negC : Nat := 2 ^ 28 + 61
 abbrev twoCMinus1 : Nat := 2 * secpC - 1
@@ -22435,7 +22434,7 @@ theorem sqYHi_length : sqYHi.length = 252 := by simp [sqYHi]
 theorem sqCs33_length : sqCs33.length = 33 := by simp [sqCs33]
 theorem sqCs251_length : sqCs251.length = 251 := by simp [sqCs251]
 theorem sqCs255_length : sqCs255.length = 255 := by simp [sqCs255]
-theorem sqPool1072_length : sqPool1072.length = 1072 := by simp [sqPool1072]
+theorem sqPool1071_length : sqPool1071.length = 1071 := by simp [sqPool1071]
 
 theorem sqY_eq_cons : sqY = sqY0 :: sqM := rfl
 
@@ -22451,32 +22450,29 @@ theorem sqOut_eq_lo34_hi222 : sqOut = sqOutLo34 ++ sqOutHi222 := by
   unfold sqOut sqOutLo34 sqOutHi222
   rw [show (256 : Nat) = 34 + 222 from rfl, List.range'_append]
 
-theorem mem_sqPool1072 {w : Wire} :
-    w ∈ sqPool1072 ↔
+theorem mem_sqPool1071 {w : Wire} :
+    w ∈ sqPool1071 ↔
       (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
-      (14876 ≤ w ∧ w < 14877) ∨
       (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15652) := by
-  simp only [sqPool1072, List.mem_append, List.mem_range'_1, or_assoc]
+  simp only [sqPool1071, List.mem_append, List.mem_range'_1, or_assoc]
 
 theorem mem_sqU_bounds {w : Wire} (hw : w ∈ sqU) :
     (263 ≤ w ∧ w < 519) ∨ (580 ≤ w ∧ w < 836) ∨
     (14115 ≤ w ∧ w < 14630) ∨ (14832 ≤ w ∧ w < 14875) ∨
-    (14876 ≤ w ∧ w < 14877) ∨
     (14884 ≤ w ∧ w < 15144) ∨ (15399 ≤ w ∧ w < 15652) ∨
     w = 15654 := by
   simp only [sqU, sqOut, sqY, sqDoNeg, List.mem_append, List.mem_range'_1,
-    List.mem_singleton, mem_sqPool1072] at hw
+    List.mem_singleton, mem_sqPool1071] at hw
   dsimp only [Wire] at *
   rcases hw with (((h | h) | h) | rfl)
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
-  · rcases h with h | h | h | h | h
+  · rcases h with h | h | h | h
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
 
 private theorem pairwise_lt_range' (s n : Nat) : List.Pairwise (· < ·) (List.range' s n) := by
   induction n generalizing s with
@@ -22492,28 +22488,24 @@ private theorem pairwise_lt_append_hi {l1 l2 : List Nat} (hi lo : Nat)
     List.Pairwise (· < ·) (l1 ++ l2) :=
   List.pairwise_append.mpr ⟨h1, h2, fun a ha b hb => by have := hb1 a ha; have := hb2 b hb; omega⟩
 
-theorem sqPool1072_pairwise_lt : List.Pairwise (· < ·) (sqPool1072 : List Nat) := by
-  unfold sqPool1072
+theorem sqPool1071_pairwise_lt : List.Pairwise (· < ·) (sqPool1071 : List Nat) := by
+  unfold sqPool1071
   have h1 := pairwise_lt_range' 14115 515
   have h2 := pairwise_lt_range' 14832 43
-  have h2b := pairwise_lt_range' 14876 1
   have h3 := pairwise_lt_range' 14884 260
   have h4 := pairwise_lt_range' 15399 253
   have h12 := pairwise_lt_append_hi 14630 14832 h1 h2
     (fun x hx => (List.mem_range'_1.mp hx).2)
     (fun x hx => (List.mem_range'_1.mp hx).1) (by decide)
-  have h12b := pairwise_lt_append_hi 14875 14876 h12 h2b
-    (fun x hx => by simp only [List.mem_append, List.mem_range'_1] at hx; omega)
-    (fun x hx => (List.mem_range'_1.mp hx).1) (by decide)
-  have h123 := pairwise_lt_append_hi 14877 14884 h12b h3
+  have h123 := pairwise_lt_append_hi 14875 14884 h12 h3
     (fun x hx => by simp only [List.mem_append, List.mem_range'_1] at hx; omega)
     (fun x hx => (List.mem_range'_1.mp hx).1) (by decide)
   exact pairwise_lt_append_hi 15144 15399 h123 h4
     (fun x hx => by simp only [List.mem_append, List.mem_range'_1] at hx; omega)
     (fun x hx => (List.mem_range'_1.mp hx).1) (by decide)
 
-theorem sqPool1072_nodup : sqPool1072.Nodup :=
-  sqPool1072_pairwise_lt.imp (fun h => Nat.ne_of_lt h)
+theorem sqPool1071_nodup : sqPool1071.Nodup :=
+  sqPool1071_pairwise_lt.imp (fun h => Nat.ne_of_lt h)
 
 theorem sqU_nodup : sqU.Nodup := by
   unfold sqU
@@ -22521,76 +22513,76 @@ theorem sqU_nodup : sqU.Nodup := by
     ⟨List.nodup_range', List.nodup_range', fun a ha b hb h => by
       subst h; simp only [sqOut, sqY, List.mem_range'_1] at ha hb
       omega⟩
-  have h2 : (sqOut ++ sqY ++ sqPool1072).Nodup := List.nodup_append.mpr
-    ⟨h1, sqPool1072_nodup, fun a ha b hb h => by
+  have h2 : (sqOut ++ sqY ++ sqPool1071).Nodup := List.nodup_append.mpr
+    ⟨h1, sqPool1071_nodup, fun a ha b hb h => by
       subst h
       simp only [sqOut, sqY, List.mem_append, List.mem_range'_1] at ha
-      rw [mem_sqPool1072] at hb
+      rw [mem_sqPool1071] at hb
       dsimp only [Wire] at *; omega⟩
   exact List.nodup_append.mpr ⟨h2, by simp, fun a ha b hb h => by
     subst h
     simp only [sqOut, sqY, sqDoNeg, List.mem_append, List.mem_range'_1, List.mem_singleton,
-      mem_sqPool1072] at ha hb
+      mem_sqPool1071] at ha hb
     dsimp only [Wire] at *; omega⟩
 
 theorem sqU_ctxOK : CtxOK sqU sqU := ⟨sqU_nodup, fun _ h => h⟩
 
-private theorem sqCs251_count_le (w : Wire) : sqCs251.count w ≤ sqPool1072.count w := by
+private theorem sqCs251_count_le (w : Wire) : sqCs251.count w ≤ sqPool1071.count w := by
   have hnd : sqCs251.Nodup := List.nodup_range'
   by_cases hm : w ∈ sqCs251
   · have h1 : sqCs251.count w = 1 := List.count_eq_one_of_mem hnd hm
-    have h2 : w ∈ sqPool1072 := by
-      rw [mem_sqPool1072]; simp only [sqCs251, List.mem_range'_1] at hm
+    have h2 : w ∈ sqPool1071 := by
+      rw [mem_sqPool1071]; simp only [sqCs251, List.mem_range'_1] at hm
       dsimp only [Wire] at *; omega
-    have h3 : 1 ≤ sqPool1072.count w := List.count_pos_iff.mpr h2
+    have h3 : 1 ≤ sqPool1071.count w := List.count_pos_iff.mpr h2
     omega
   · rw [List.count_eq_zero.mpr hm]; omega
 
 private theorem sqCs255_f1_count_le (w : Wire) :
-    (sqCs255 ++ [sqF1]).count w ≤ sqPool1072.count w := by
+    (sqCs255 ++ [sqF1]).count w ≤ sqPool1071.count w := by
   have hnd : (sqCs255 ++ [sqF1]).Nodup := List.nodup_append.mpr
     ⟨List.nodup_range', by simp, fun a ha b hb h => by
       subst h; simp only [sqCs255, sqF1, List.mem_range'_1, List.mem_singleton] at ha hb
       dsimp only [Wire] at *; omega⟩
   by_cases hm : w ∈ sqCs255 ++ [sqF1]
   · have h1 : (sqCs255 ++ [sqF1]).count w = 1 := List.count_eq_one_of_mem hnd hm
-    have h2 : w ∈ sqPool1072 := by
-      rw [mem_sqPool1072]
+    have h2 : w ∈ sqPool1071 := by
+      rw [mem_sqPool1071]
       simp only [sqCs255, sqF1, List.mem_append, List.mem_range'_1, List.mem_singleton] at hm
       dsimp only [Wire] at *; omega
-    have h3 : 1 ≤ sqPool1072.count w := List.count_pos_iff.mpr h2
+    have h3 : 1 ≤ sqPool1071.count w := List.count_pos_iff.mpr h2
     omega
   · rw [List.count_eq_zero.mpr hm]; omega
 
 private theorem sqCs251_f1_count_le (w : Wire) :
-    (sqCs251 ++ [sqF1]).count w ≤ sqPool1072.count w := by
+    (sqCs251 ++ [sqF1]).count w ≤ sqPool1071.count w := by
   have hnd : (sqCs251 ++ [sqF1]).Nodup := List.nodup_append.mpr
     ⟨List.nodup_range', by simp, fun a ha b hb h => by
       subst h; simp only [sqCs251, sqF1, List.mem_range'_1, List.mem_singleton] at ha hb
       dsimp only [Wire] at *; omega⟩
   by_cases hm : w ∈ sqCs251 ++ [sqF1]
   · have h1 : (sqCs251 ++ [sqF1]).count w = 1 := List.count_eq_one_of_mem hnd hm
-    have h2 : w ∈ sqPool1072 := by
-      rw [mem_sqPool1072]
+    have h2 : w ∈ sqPool1071 := by
+      rw [mem_sqPool1071]
       simp only [sqCs251, sqF1, List.mem_append, List.mem_range'_1, List.mem_singleton] at hm
       dsimp only [Wire] at *; omega
-    have h3 : 1 ≤ sqPool1072.count w := List.count_pos_iff.mpr h2
+    have h3 : 1 ≤ sqPool1071.count w := List.count_pos_iff.mpr h2
     omega
   · rw [List.count_eq_zero.mpr hm]; omega
 
 private theorem sqCs33_f1_count_le (w : Wire) :
-    (sqCs33 ++ [sqF1]).count w ≤ sqPool1072.count w := by
+    (sqCs33 ++ [sqF1]).count w ≤ sqPool1071.count w := by
   have hnd : (sqCs33 ++ [sqF1]).Nodup := List.nodup_append.mpr
     ⟨List.nodup_range', by simp, fun a ha b hb h => by
       subst h; simp only [sqCs33, sqF1, List.mem_range'_1, List.mem_singleton] at ha hb
       dsimp only [Wire] at *; omega⟩
   by_cases hm : w ∈ sqCs33 ++ [sqF1]
   · have h1 : (sqCs33 ++ [sqF1]).count w = 1 := List.count_eq_one_of_mem hnd hm
-    have h2 : w ∈ sqPool1072 := by
-      rw [mem_sqPool1072]
+    have h2 : w ∈ sqPool1071 := by
+      rw [mem_sqPool1071]
       simp only [sqCs33, sqF1, List.mem_append, List.mem_range'_1, List.mem_singleton] at hm
       dsimp only [Wire] at *; omega
-    have h3 : 1 ≤ sqPool1072.count w := List.count_pos_iff.mpr h2
+    have h3 : 1 ≤ sqPool1071.count w := List.count_pos_iff.mpr h2
     omega
   · rw [List.count_eq_zero.mpr hm]; omega
 
@@ -22612,12 +22604,12 @@ private theorem sqOutHi252_count_le (w : Wire) : sqOutHi252.count w ≤ sqOut.co
 private theorem sqOutLo34_count_le (w : Wire) : sqOutLo34.count w ≤ sqOut.count w := by
   rw [sqOut_eq_lo34_hi222, List.count_append]; omega
 
-private theorem sqCore_ctxOK : CtxOK sqU (sqOut ++ sqM ++ [sqG] ++ sqPool1072) :=
+private theorem sqCore_ctxOK : CtxOK sqU (sqOut ++ sqM ++ [sqG] ++ sqPool1071) :=
   sqU_ctxOK.of_count_le (fun w => by
     have hm := sqM_sqG_count_eq w
     simp only [sqU, List.count_append] at hm ⊢; omega)
 
-private theorem sqCore_nodup : (sqOut ++ sqM ++ [sqG] ++ sqPool1072).Nodup :=
+private theorem sqCore_nodup : (sqOut ++ sqM ++ [sqG] ++ sqPool1071).Nodup :=
   sqCore_ctxOK.nodup
 
 /-! ## 4. Held-Carry Karatsuba + `specializeTrue G` Toom-4 Core (`sqCoreOpt`, `42,480` Toffolis) -/
@@ -22654,7 +22646,7 @@ def sqCoreOptOf (out M : List Wire) (G : Wire) (pool : Pool) : Program :=
     sqMidOptOf out M G pool 4 true ++
     ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOpt M (sqBackTupleOf out M G pool 4 true).1 (sqBackTupleOf out M G pool 4 true).2
 
-def sqCoreOpt : Program := sqCoreOptOf sqOut sqM sqG sqPool1072
+def sqCoreOpt : Program := sqCoreOptOf sqOut sqM sqG sqPool1071
 
 private theorem subFlagC256Cnt_of_qprogTqCtrlCnt {av : Nat}
     (h : (qprogTqCtrlCnt av).1 = true) :
@@ -23025,7 +23017,7 @@ private theorem sqBackTupleOf_props (out M : List Wire) (G : Wire) (pool : Pool)
 
 private theorem sqCoreOptOf_spec_run (out M : List Wire) (G : Wire) (pool : Pool)
     (hnd : (out ++ M ++ [G] ++ pool).Nodup)
-    (hout : out.length = 256) (hM : M.length = 255) (hpoolLen : 1072 ≤ pool.length)
+    (hout : out.length = 256) (hM : M.length = 255) (hpoolLen : 1071 ≤ pool.length)
     (hok : (buildToom4CoreCnt pool.length 4 true).1 = true)
     (s0 : State) (m : List Bool)
     (hG : s0.basis G = true)
@@ -23342,7 +23334,7 @@ private theorem sqCoreOptOf_spec_run (out M : List Wire) (G : Wire) (pool : Pool
   have hPermPool44 : List.Perm (W4_Toom4_Sem7a.leafRegsWires leafRegsBack ++ p44) pool :=
     W4_Toom4_Sem7a.perm_of_count_eq (fun w => by
       have := hPerm44.count_eq (a := w); have := hPermPool43.count_eq (a := w); simp only [List.count_append] at *; omega)
-  have hp44_ge : 152 ≤ p44.length := by
+  have hp44_ge : 151 ≤ p44.length := by
     have hlen := hPermPool44.length_eq
     have hLw_len : (W4_Toom4_Sem7a.leafRegsWires leafRegsBack).length = 920 := by
       obtain ⟨a0, a1, a2, a3, a4, a5, a6⟩ := hLb_len
@@ -23384,34 +23376,34 @@ private theorem sqCoreOptOf_spec_run (out M : List Wire) (G : Wire) (pool : Pool
 
 end CoreOptParam
 
-private theorem buildToom4CoreCnt_1072 :
-    buildToom4CoreCnt 1072 4 true = (true, ⟨44681, 44348, 612548⟩, 1072) := by
+private theorem buildToom4CoreCnt_1071 :
+    buildToom4CoreCnt 1071 4 true = (true, ⟨44684, 44347, 612539⟩, 1071) := by
   decide
 
-private theorem leavesOpt_tc_savings_152 :
-    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 152).tc +
-      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 152).tc + 1938 =
-      (toom4LeavesMakeCnt 1072).2.1.tc + (toom4LeavesClearCnt 152).2.1.tc := by
+private theorem leavesOpt_tc_savings_151 :
+    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 151).tc +
+      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 151).tc + 1936 =
+      (toom4LeavesMakeCnt 1071).2.1.tc + (toom4LeavesClearCnt 151).2.1.tc := by
   decide
 
-private theorem leavesOpt_mc_le_152 :
-    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 152).mc +
-      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 152).mc ≤
-      (toom4LeavesMakeCnt 1072).2.1.mc + (toom4LeavesClearCnt 152).2.1.mc := by
+private theorem leavesOpt_mc_le_151 :
+    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 151).mc +
+      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 151).mc ≤
+      (toom4LeavesMakeCnt 1071).2.1.mc + (toom4LeavesClearCnt 151).2.1.mc := by
   decide
 
-private theorem leavesOpt_sl_le_152 :
-    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 152).sl +
-      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 152).sl ≤
-      (toom4LeavesMakeCnt 1072).2.1.sl + (toom4LeavesClearCnt 152).2.1.sl + 100000 := by
+private theorem leavesOpt_sl_le_151 :
+    (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 151).sl +
+      (ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOptCnt 151).sl ≤
+      (toom4LeavesMakeCnt 1071).2.1.sl + (toom4LeavesClearCnt 151).2.1.sl + 100000 := by
   decide
 
 private theorem sqCoreRaw_stat :
-    ProgStat sqU (buildToom4Core sqOut sqM sqG sqPool1072 4 true).1 ⟨44681, 44348, 612548⟩ := by
-  have h := buildToom4Core_stat sqOut sqM sqG sqPool1072 4 true
+    ProgStat sqU (buildToom4Core sqOut sqM sqG sqPool1071 4 true).1 ⟨44684, 44347, 612539⟩ := by
+  have h := buildToom4Core_stat sqOut sqM sqG sqPool1071 4 true
     sqCore_ctxOK sqOut_length sqM_length
-    (by rw [sqPool1072_length, buildToom4CoreCnt_1072])
-  rw [sqPool1072_length, buildToom4CoreCnt_1072] at h
+    (by rw [sqPool1071_length, buildToom4CoreCnt_1071])
+  rw [sqPool1071_length, buildToom4CoreCnt_1071] at h
   exact h.1
 
 private theorem gatePhysical_of_instrValid {P : Program}
@@ -23424,36 +23416,36 @@ private theorem gatePhysical_of_instrValid {P : Program}
   | CCX a b t => exact ⟨hv.2.1, hv.2.2⟩
 
 section CoreOptStatic
-attribute [local irreducible] sqOut sqM sqPool1072 sqU
+attribute [local irreducible] sqOut sqM sqPool1071 sqU
   toom4LeavesMake toom4LeavesClear toom4InterpFwd toom4CascadeFwd toom4FoldFwd
   qprogTqCtrl toom4FoldRev toom4CascadeRev toom4InterpRev
   ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOpt ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOpt
   sqMidOrigOf sqMidOptOf sqBackTupleOf sqCoreOptOf sqCoreOpt buildToom4Core buildToom4CoreParts
 
 private theorem sqCoreOpt_props :
-    toffoliCount sqCoreOpt = 42485 ∧
-    measurementCount sqCoreOpt ≤ 44348 ∧
-    T4Challenge.gateSlots sqCoreOpt ≤ 712548 ∧
+    toffoliCount sqCoreOpt = 42490 ∧
+    measurementCount sqCoreOpt ≤ 44347 ∧
+    T4Challenge.gateSlots sqCoreOpt ≤ 712539 ∧
     (∀ w ∈ wires sqCoreOpt, w ∈ sqU) ∧
     GatePhysical sqCoreOpt := by
   have hRaw := sqCoreRaw_stat
   rw [buildToom4Core_eq_split_sq] at hRaw
-  have hctx_mp : CtxOK sqU (sqM ++ sqPool1072) :=
+  have hctx_mp : CtxOK sqU (sqM ++ sqPool1071) :=
     sqU_ctxOK.of_count_le (fun w => by
       have hm := sqM_sqG_count_eq w
       simp only [sqU, List.count_append] at hm ⊢; omega)
-  have hMkStock := toom4LeavesMake_stat sqM sqPool1072 hctx_mp sqM_length
-    (by rw [sqPool1072_length]; decide)
-  rw [sqPool1072_length] at hMkStock
-  set leafRegs := (toom4LeavesMake sqM sqPool1072).2.2.1
-  set p37 := (toom4LeavesMake sqM sqPool1072).2.2.2
+  have hMkStock := toom4LeavesMake_stat sqM sqPool1071 hctx_mp sqM_length
+    (by rw [sqPool1071_length]; decide)
+  rw [sqPool1071_length] at hMkStock
+  set leafRegs := (toom4LeavesMake sqM sqPool1071).2.2.1
+  set p37 := (toom4LeavesMake sqM sqPool1071).2.2.2
   have hL_len : W4_Toom4_Square.LeafRegsLen leafRegs := hMkStock.2.1
-  have hp37_l : p37.length = 152 := by
+  have hp37_l : p37.length = 151 := by
     have h := hMkStock.2.2.1
-    change p37.length = (toom4LeavesMakeCnt 1072).2.2 at h
-    have hv : (toom4LeavesMakeCnt 1072).2.2 = 152 := by decide
+    change p37.length = (toom4LeavesMakeCnt 1071).2.2 at h
+    have hv : (toom4LeavesMakeCnt 1071).2.2 = 151 := by decide
     omega
-  have hPerm1_cnt : ∀ w, (W4_Toom4_Square.leafRegsWires leafRegs).count w + p37.count w = sqPool1072.count w :=
+  have hPerm1_cnt : ∀ w, (W4_Toom4_Square.leafRegsWires leafRegs).count w + p37.count w = sqPool1071.count w :=
     hMkStock.2.2.2
   have hctx_mk : CtxOK sqU (sqM ++ W4_Toom4_Square.leafRegsWires leafRegs ++ p37) :=
     sqU_ctxOK.of_count_le (fun w => by
@@ -23462,33 +23454,33 @@ private theorem sqCoreOpt_props :
   have hMkOptStat := ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOpt_stat sqM leafRegs p37 hctx_mk sqM_length hL_len (by omega)
   rw [hp37_l] at hMkOptStat
   -- Back tuple + clear stat
-  have hBack := sqBackTupleOf_props sqOut sqM sqG sqPool1072 sqCore_nodup sqOut_length sqM_length
-    (by rw [sqPool1072_length]; decide)
+  have hBack := sqBackTupleOf_props sqOut sqM sqG sqPool1071 sqCore_nodup sqOut_length sqM_length
+    (by rw [sqPool1071_length]; decide)
   obtain ⟨hLb_len, hp44_l0, hPerm44⟩ := hBack
-  have hp44_l : (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).2.length = 152 := by
-    rw [hp44_l0, sqPool1072_length]
-  have hctx_cl : CtxOK sqU (sqM ++ W4_Toom4_Square.leafRegsWires (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).1 ++
-      (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).2) :=
+  have hp44_l : (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).2.length = 151 := by
+    rw [hp44_l0, sqPool1071_length]
+  have hctx_cl : CtxOK sqU (sqM ++ W4_Toom4_Square.leafRegsWires (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).1 ++
+      (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).2) :=
     sqU_ctxOK.of_count_le (fun w => by
       have h1 := hPerm44.count_eq (a := w); have hm := sqM_sqG_count_eq w
       simp only [sqU, List.count_append] at h1 hm ⊢; omega)
-  have hClStock := toom4LeavesClear_stat sqM (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).1
-    (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).2 hctx_cl sqM_length hLb_len
+  have hClStock := toom4LeavesClear_stat sqM (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).1
+    (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).2 hctx_cl sqM_length hLb_len
     (by rw [hp44_l]; decide)
   rw [hp44_l] at hClStock
   have hClOptStat := ECDSAAdd.Entrant.OptSquare.toom4LeavesClearOpt_stat sqM
-    (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).1
-    (sqBackTupleOf sqOut sqM sqG sqPool1072 4 true).2 hctx_cl sqM_length hLb_len (by omega)
+    (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).1
+    (sqBackTupleOf sqOut sqM sqG sqPool1071 4 true).2 hctx_cl sqM_length hLb_len (by omega)
   rw [hp44_l] at hClOptStat
   -- Identify stock leaves in `hRaw`
-  have hLM_eq := buildToom4CoreParts_leavesMakeFull_sq sqOut sqM sqG sqPool1072 4 true
-  have hLC_eq := buildToom4CoreParts_leavesClearFull_sq sqOut sqM sqG sqPool1072 4 true
+  have hLM_eq := buildToom4CoreParts_leavesMakeFull_sq sqOut sqM sqG sqPool1071 4 true
+  have hLC_eq := buildToom4CoreParts_leavesClearFull_sq sqOut sqM sqG sqPool1071 4 true
   -- Middle properties (`specializeTrue G` on `qprogTq`)
-  have hMidOpt := sqMidOpt_props_gen sqOut sqM sqG sqPool1072 4 true sqCore_nodup sqOut_length sqM_length
-    (by decide) (by rw [sqPool1072_length]; decide) (by rw [sqPool1072_length, buildToom4CoreCnt_1072])
-  have hMidOrig_sub : ∀ w ∈ wires (sqMidOrigOf sqOut sqM sqG sqPool1072 4 true), w ∈ sqU := fun w hw =>
+  have hMidOpt := sqMidOpt_props_gen sqOut sqM sqG sqPool1071 4 true sqCore_nodup sqOut_length sqM_length
+    (by decide) (by rw [sqPool1071_length]; decide) (by rw [sqPool1071_length, buildToom4CoreCnt_1071])
+  have hMidOrig_sub : ∀ w ∈ wires (sqMidOrigOf sqOut sqM sqG sqPool1071 4 true), w ∈ sqU := fun w hw =>
     hRaw.sub w (by simp only [wires_append, Finset.mem_union]; left; right; exact hw)
-  have hMidOrig_gp : GatePhysical (sqMidOrigOf sqOut sqM sqG sqPool1072 4 true) :=
+  have hMidOrig_gp : GatePhysical (sqMidOrigOf sqOut sqM sqG sqPool1071 4 true) :=
     gatePhysical_of_instrValid (fun i hi => hRaw.phys i (by simp only [List.mem_append]; left; right; exact hi))
   have hT_orig := hRaw.tc
   have hM_orig := hRaw.mc
@@ -23496,13 +23488,13 @@ private theorem sqCoreOpt_props :
   simp only [toffoliCount_append, measurementCount_append, T4Challenge.gateSlots_append,
     hLM_eq, hLC_eq, hMkStock.1.tc, hMkStock.1.mc, hMkStock.1.sl,
     hClStock.1.tc, hClStock.1.mc, hClStock.1.sl] at hT_orig hM_orig hS_orig
-  have hTcDiff := leavesOpt_tc_savings_152
-  have hMcLe := leavesOpt_mc_le_152
-  have hSlLe := leavesOpt_sl_le_152
+  have hTcDiff := leavesOpt_tc_savings_151
+  have hMcLe := leavesOpt_mc_le_151
+  have hSlLe := leavesOpt_sl_le_151
   have hMkOptStat' : ProgStat sqU
       (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOpt sqM
-        (toom4LeavesMake sqM sqPool1072).2.2.1 (toom4LeavesMake sqM sqPool1072).2.2.2)
-      (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 152) := hMkOptStat
+        (toom4LeavesMake sqM sqPool1071).2.2.1 (toom4LeavesMake sqM sqPool1071).2.2.2)
+      (ECDSAAdd.Entrant.OptSquare.toom4LeavesMakeOptCnt 151) := hMkOptStat
   rw [sqCoreOpt, sqCoreOptOf]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · simp only [toffoliCount_append, hMkOptStat'.tc, hClOptStat.tc]
@@ -23701,7 +23693,7 @@ attribute [local irreducible] stage1NegY sqCoreOpt addNegCRaw addNegCOpt subNegC
   subC34 co2NegRaw co2NegOpt stage3NegOut stage4RestoreY toom4SqProg notReg
 
 theorem toom4SqProg_counts :
-    toffoliCount toom4SqProg = 43526 ∧ measurementCount toom4SqProg ≤ 45392 := by
+    toffoliCount toom4SqProg = 43531 ∧ measurementCount toom4SqProg ≤ 45391 := by
   have h1t : toffoliCount stage1NegY = 251 := stage1_stat.tc
   have h1m : measurementCount stage1NegY = 251 := stage1_stat.mc
   have hC := sqCoreOpt_props
@@ -23721,7 +23713,7 @@ theorem toom4SqProg_counts :
 
 theorem toom4SqProg_gateSlots_le : T4Challenge.gateSlots toom4SqProg ≤ 800000 := by
   have h1 : T4Challenge.gateSlots stage1NegY = 1797 := stage1_stat.sl
-  have hC : T4Challenge.gateSlots sqCoreOpt ≤ 712548 := sqCoreOpt_props.2.2.1
+  have hC : T4Challenge.gateSlots sqCoreOpt ≤ 712539 := sqCoreOpt_props.2.2.1
   have hN : T4Challenge.gateSlots (notReg sqOutHi252) = 252 := notOutHi252_stat.sl
   have hO1 : T4Challenge.gateSlots addNegCOpt ≤ 3000 := addNegCOpt_props.2.2.1
   have hS : T4Challenge.gateSlots subC34 ≤ 1000 := subC34_stat.sl ▸ subC34_cnt_sl
@@ -23873,14 +23865,14 @@ attribute [local irreducible] subFlagConstK addFlagConstK carryOutFlagConstK fan
 private theorem stage1_spec (Y : ECDSAAdd.Fp) (s0 : State) (m : List Bool)
     (hy : regValue sqY s0.basis = Y.val)
     (hD0 : s0.basis sqDoNeg = false)
-    (hp0 : AllZero sqPool1072 s0.basis) :
+    (hp0 : AllZero sqPool1071 s0.basis) :
     let s1 := run stage1NegY m s0
     s1.phase = s0.phase ∧
     s1.basis sqDoNeg = decide (Y.val % 2 = 0) ∧
     (∀ w, w ∉ sqY → w ≠ sqDoNeg → s1.basis w = s0.basis w) ∧
     regValue sqY s1.basis = (if Y.val % 2 = 0 then ECDSAAdd.p - Y.val else Y.val) ∧
     (2 * regValue sqM s1.basis + 1) = (if Y.val % 2 = 0 then ECDSAAdd.p - Y.val else Y.val) ∧
-    AllZero sqPool1072 s1.basis := by
+    AllZero sqPool1071 s1.basis := by
   dsimp only [stage1NegY]
   obtain ⟨m1, m2, m3, hrun3⟩ := ECDSAAdd.Entrant.W4_Toom4_Sem.run_append3
     [.X sqDoNeg, .CX sqY0 sqDoNeg] (fanOut sqDoNeg sqY)
@@ -23926,8 +23918,8 @@ private theorem stage1_spec (Y : ECDSAAdd.Fp) (s0 : State) (m : List Bool)
   have hzCs : AllZero sqCs251 sB.basis := fun w hw => by
     have hnotY : w ∉ sqY := by simp only [sqCs251, sqY, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
     have hneD : w ≠ sqDoNeg := by simp only [sqCs251, sqDoNeg, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
-    have hmemP : w ∈ sqPool1072 := by
-      rw [mem_sqPool1072]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
+    have hmemP : w ∈ sqPool1071 := by
+      rw [mem_sqPool1071]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
     exact (hB_off w hnotY hneD).trans (hp0 w hmemP)
   have hSub := subFlagConstK_spec sqDoNeg negC sqYHi sqCs251 none
     (by simp [sqYHi_length]) (by simp [sqYHi_length, sqCs251_length]) hndSub sB m3 hzCs
@@ -23992,9 +23984,9 @@ private theorem stage1_spec (Y : ECDSAAdd.Fp) (s0 : State) (m : List Bool)
         | false => simp only [h0, Bool.toNat_false] at hc; omega
         | true => rfl
       rw [hb] at hc; simp only [Bool.toNat_true] at hc; omega
-  have h1_pool : AllZero sqPool1072 s1.basis := fun w hw => by
-    have hnotY : w ∉ sqY := by rw [mem_sqPool1072] at hw; simp only [sqY, List.mem_range'_1]; dsimp only [Wire] at *; omega
-    have hneD : w ≠ sqDoNeg := by rw [mem_sqPool1072] at hw; simp only [sqDoNeg]; dsimp only [Wire] at *; omega
+  have h1_pool : AllZero sqPool1071 s1.basis := fun w hw => by
+    have hnotY : w ∉ sqY := by rw [mem_sqPool1071] at hw; simp only [sqY, List.mem_range'_1]; dsimp only [Wire] at *; omega
+    have hneD : w ≠ sqDoNeg := by rw [mem_sqPool1071] at hw; simp only [sqDoNeg]; dsimp only [Wire] at *; omega
     exact (h1_off w hnotY hneD).trans (hp0 w hw)
   exact ⟨hSub.1.trans hB_ph, (hSub.2.1 sqDoNeg hD_not_Hi).trans hB_D, h1_off, h1_Y, h1_odd, h1_pool⟩
 
@@ -24013,7 +24005,7 @@ private theorem stage4_spec (Y : ECDSAAdd.Fp) (sOrig s3 : State) (m : List Bool)
     (hy0 : regValue sqY sOrig.basis = Y.val)
     (hD3 : s3.basis sqDoNeg = decide (Y.val % 2 = 0))
     (hY3 : regValue sqY s3.basis = (if Y.val % 2 = 0 then ECDSAAdd.p - Y.val else Y.val))
-    (hp3 : AllZero sqPool1072 s3.basis) :
+    (hp3 : AllZero sqPool1071 s3.basis) :
     let s4 := run stage4RestoreY m s3
     s4.phase = s3.phase ∧
     s4.basis sqDoNeg = false ∧
@@ -24031,7 +24023,7 @@ private theorem stage4_spec (Y : ECDSAAdd.Fp) (sOrig s3 : State) (m : List Bool)
       have h1 := sqYHi_count_le w; have h2 := sqCs251_count_le w
       simp only [sqU, ECDSAAdd.Entrant.W4_Toom4_Sem.optL, List.count_append, List.count_cons, List.count_nil]; omega)
   have hzCs : AllZero sqCs251 s3.basis := fun w hw => hp3 w (by
-    rw [mem_sqPool1072]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
+    rw [mem_sqPool1071]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
   have hAdd := addFlagConstK_spec sqDoNeg negC sqYHi sqCs251 none
     (by simp [sqYHi_length]) (by simp [sqYHi_length, sqCs251_length]) hndAdd s3 m1 hzCs
   obtain ⟨sA, hsA⟩ : ∃ z, run (addFlagConstK sqDoNeg negC sqYHi sqCs251 none) m1 s3 = z := ⟨_, rfl⟩
@@ -24135,12 +24127,12 @@ private theorem subNegCOpt_run (s : State) (m : List Bool) (hG : s.basis sqG = t
 private theorem stage3_spec (Z : Nat) (hZ : Z < ECDSAAdd.p) (s2 : State) (m : List Bool)
     (hOut : regValue sqOut s2.basis = (Z + (secpC - 1)) % ECDSAAdd.p)
     (hG : s2.basis sqG = true)
-    (hp2 : AllZero sqPool1072 s2.basis) :
+    (hp2 : AllZero sqPool1071 s2.basis) :
     let s3 := run stage3NegOut m s2
     s3.phase = s2.phase ∧
     regValue sqOut s3.basis = Z ∧
     (∀ w, w ∉ sqOut → s3.basis w = s2.basis w) ∧
-    AllZero sqPool1072 s3.basis := by
+    AllZero sqPool1071 s3.basis := by
   dsimp only [stage3NegOut]
   obtain ⟨m1, m2, m3, hrun3⟩ := ECDSAAdd.Entrant.W4_Toom4_Sem.run_append3
     subNegCOpt subC34 co2NegOpt m s2
@@ -24154,9 +24146,9 @@ private theorem stage3_spec (Z : Nat) (hZ : Z < ECDSAAdd.p) (s2 : State) (m : Li
       simp only [sqU, ECDSAAdd.Entrant.W4_Toom4_Sem.optL, List.count_append, List.count_cons, List.count_nil] at ho hc hg ⊢
       omega)
   have hzCs251 : AllZero sqCs251 s2.basis := fun w hw => hp2 w (by
-    rw [mem_sqPool1072]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
+    rw [mem_sqPool1071]; simp only [sqCs251, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega)
   have hF1_2 : s2.basis sqF1 = false := hp2 sqF1 (by
-    rw [mem_sqPool1072]; exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by decide, by decide⟩))))
+    rw [mem_sqPool1071]; exact Or.inr (Or.inr (Or.inr ⟨by decide, by decide⟩)))
   have hSub1 := subFlagConstK_spec sqG negC sqOutHi252 sqCs251 (some sqF1)
     (by simp [sqOutHi252_length]) (by simp [sqOutHi252_length, sqCs251_length]) hndSub1 s2 m1 hzCs251
   obtain ⟨sA, hsA⟩ : ∃ z, run subNegCOpt m1 s2 = z := ⟨_, rfl⟩
@@ -24200,7 +24192,7 @@ private theorem stage3_spec (Z : Nat) (hZ : Z < ECDSAAdd.p) (s2 : State) (m : Li
   have hzCs33 : AllZero sqCs33 sA.basis := fun w hw => by
     have h1 : w ∉ sqOutHi252 := by simp only [sqCs33, sqOutHi252, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
     have h2 : w ≠ sqF1 := by simp only [sqCs33, sqF1, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
-    have hp : w ∈ sqPool1072 := by rw [mem_sqPool1072]; simp only [sqCs33, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
+    have hp : w ∈ sqPool1071 := by rw [mem_sqPool1071]; simp only [sqCs33, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
     exact (hA_off w h1 h2).trans (hp2 w hp)
   have hSub2 := subFlagConstK_spec sqF1 secpC sqOutLo34 sqCs33 none
     (by simp [sqOutLo34_length]) (by simp [sqOutLo34_length, sqCs33_length]) hndSub2 sA m2 hzCs33
@@ -24243,7 +24235,7 @@ private theorem stage3_spec (Z : Nat) (hZ : Z < ECDSAAdd.p) (s2 : State) (m : Li
     have h1 : w ∉ sqOutLo34 := by simp only [sqCs255, sqOutLo34, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
     have h2 : w ∉ sqOutHi252 := by simp only [sqCs255, sqOutHi252, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
     have h3 : w ≠ sqF1 := by simp only [sqCs255, sqF1, List.mem_range'_1] at hw ⊢; dsimp only [Wire] at *; omega
-    have hp : w ∈ sqPool1072 := by rw [mem_sqPool1072]; simp only [sqCs255, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
+    have hp : w ∈ sqPool1071 := by rw [mem_sqPool1071]; simp only [sqCs255, List.mem_range'_1] at hw; dsimp only [Wire] at *; omega
     exact (hB_off w h1).trans ((hA_off w h2 h3).trans (hp2 w hp))
   have hCo2 := carryOutFlagConstK_spec sqG twoCMinus1 sqOut sqCs255 sqF1
     (by simp [sqOut_length]) (by simp [sqOut_length, sqCs255_length]) hndCo sB m3 hzCsB
@@ -24269,8 +24261,8 @@ private theorem stage3_spec (Z : Nat) (hZ : Z < ECDSAAdd.p) (s2 : State) (m : Li
     · have hnotLo34 : w ∉ sqOutLo34 := fun hm => hw (by rw [sqOut_eq_lo34_hi222]; exact List.mem_append_left _ hm)
       have hnotHi252 : w ∉ sqOutHi252 := fun hm => hw (by rw [sqOut_eq_lo4_hi252]; exact List.mem_append_right _ hm)
       rw [h3_offF1 w hwf, hB_off w hnotLo34, hA_off w hnotHi252 hwf]
-  have h3_pool : AllZero sqPool1072 s3.basis := fun w hw => by
-    have hnotOut : w ∉ sqOut := by rw [mem_sqPool1072] at hw; simp only [sqOut, List.mem_range'_1]; dsimp only [Wire] at *; omega
+  have h3_pool : AllZero sqPool1071 s3.basis := fun w hw => by
+    have hnotOut : w ∉ sqOut := by rw [mem_sqPool1071] at hw; simp only [sqOut, List.mem_range'_1]; dsimp only [Wire] at *; omega
     exact (h3_off w hnotOut).trans (hp2 w hw)
   exact ⟨h3_ph, h3_out, h3_off, h3_pool⟩
 
@@ -24282,7 +24274,7 @@ theorem toom4SqProg_run (X Y : ECDSAAdd.Fp) (st : State) (m : List Bool)
     (hx : regValue sqOut st.basis = X.val)
     (hy : regValue sqY st.basis = Y.val)
     (hD : st.basis sqDoNeg = false)
-    (hp : AllZero sqPool1072 st.basis) :
+    (hp : AllZero sqPool1071 st.basis) :
     let out := run toom4SqProg m st
     out.phase = st.phase ∧
     regValue sqOut out.basis = (Y * Y - X).val ∧
@@ -24311,12 +24303,12 @@ theorem toom4SqProg_run (X Y : ECDSAAdd.Fp) (st : State) (m : List Bool)
     cases h0 : s1.basis sqY0 with
     | false => simp only [h0, Bool.toNat_false] at hc; omega
     | true => rfl
-  have hCore := sqCoreOptOf_spec_run sqOut sqM sqG sqPool1072
-    sqCore_nodup sqOut_length sqM_length (by rw [sqPool1072_length])
-    (by rw [sqPool1072_length, buildToom4CoreCnt_1072])
+  have hCore := sqCoreOptOf_spec_run sqOut sqM sqG sqPool1071
+    sqCore_nodup sqOut_length sqM_length (by rw [sqPool1071_length])
+    (by rw [sqPool1071_length, buildToom4CoreCnt_1071])
     s1 m2 h1_G h1.2.2.2.2.2 (by rw [h1_out]; exact X.isLt)
   obtain ⟨s2, hs2⟩ : ∃ z, run sqCoreOpt m2 s1 = z := ⟨_, rfl⟩
-  have hs2_of : run (sqCoreOptOf sqOut sqM sqG sqPool1072) m2 s1 = s2 := by
+  have hs2_of : run (sqCoreOptOf sqOut sqM sqG sqPool1071) m2 s1 = s2 := by
     rwa [sqCoreOpt] at hs2
   rw [hs2]
   dsimp only at hCore
@@ -24332,7 +24324,7 @@ theorem toom4SqProg_run (X Y : ECDSAAdd.Fp) (st : State) (m : List Bool)
     rw [hsq, sub_sq_secpC_neg_mod X Y]
   have h2_G : s2.basis sqG = true :=
     (h2_off sqG (by simp [sqG, sqOut, List.mem_range'_1])).trans h1_G
-  have h2_pool : AllZero sqPool1072 s2.basis := hCore.2.1
+  have h2_pool : AllZero sqPool1071 s2.basis := hCore.2.1
   have h3 := stage3_spec (Y * Y - X).val (Y * Y - X).isLt s2 m3 h2_out h2_G h2_pool
   obtain ⟨s3, hs3⟩ : ∃ z, run stage3NegOut m3 s2 = z := ⟨_, rfl⟩
   rw [hs3] at h3 ⊢

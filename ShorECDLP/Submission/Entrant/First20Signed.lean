@@ -7363,7 +7363,7 @@ using bit 19 (`signBit`) as sign control and bits `0..18` (`addrBits`) as a 19-b
 - Every table point is non-zero (`infinity` wire `838` stays `false`, freeing `838` into the
   clean ancilla pool during the 4 QROM passes and cutting the payload from 513 to 512 bits).
 - Four-pass SelectSwap (`pass1`..`pass4`, `qromProgram`) over `512` coordinate bits (`x` + `y`)
-  inside `List.range' 2 1604` (subset of `List.range 1606`):
+  inside `List.range' 2 1603` (subset of `List.range 1605`):
   - `pass1` (`k=2`, 391 bits): 17-bit QROM + `3 × 391 = 1,173` swaps
   - `pass2` (`k=4`,  73 bits): 15-bit QROM + `15 × 73 = 1,095` swaps
   - `pass3` (`k=6`,  14 bits): 13-bit QROM + `63 × 14 = 882` swaps
@@ -7375,7 +7375,7 @@ using bit 19 (`signBit`) as sign control and bits `0..18` (`addrBits`) as a 19-b
 
 Total (`program`): `added (program start) = 194,136 + ECDSAAdd.toffoliCount negYNorm ≤ 194,391`
 Toffolis (`program_added_eq`, `program_added`) and `194,405` measurement records (`194,150 + 255`),
-within `List.range 1606`. -/
+within `List.range 1605`. -/
 
 
 namespace ShorECDLP.Entrant.MeasuredClear
@@ -8129,7 +8129,7 @@ theorem addrBits_not_xy (w : Wire) (hb : w ∈ addrBits) (hp : w ∈ xyWires) : 
   have h2 := mem_xyWires.mp hp
   (try dsimp only [Wire] at *); omega
 
-theorem bits_subset_range : bits ⊆ List.range 1606 := by
+theorem bits_subset_range : bits ⊆ List.range 1605 := by
   intro w hw
   have h := mem_bits.mp hw
   rw [List.mem_range]; (try dsimp only [Wire] at *); omega
@@ -8493,7 +8493,7 @@ structure Geo (P : Pass) : Prop where
   hsel_nodup : (836 :: P.selBits ++ P.selPaths).Nodup
   hregs_nodup : (P.out ++ P.garb).Nodup
   hdisj_sel : (836 :: bits ++ P.selPaths).Disjoint (P.out ++ P.garb)
-  hsupp : (836 :: bits ++ P.selPaths ++ P.out ++ P.garb) ⊆ List.range' 2 1604
+  hsupp : (836 :: bits ++ P.selPaths ++ P.out ++ P.garb) ⊆ List.range' 2 1603
 
 theorem regs_length (P : Pass) (g : P.Geo) : P.regs.length = 2 ^ P.k := by
   rw [regs, List.length_cons, chunks_length]
@@ -8663,11 +8663,11 @@ theorem loadProg_wellFormed (P : Pass) (g : P.Geo) (start : Nat) :
     · exact P.regs_nodup g
 
 theorem loadProg_support (P : Pass) (g : P.Geo) (start : Nat) :
-    straightWires (P.loadProg g start) ⊆ List.range' 2 1604 := by
+    straightWires (P.loadProg g start) ⊆ List.range' 2 1603 := by
   rw [loadProg, straightWires_append, straightWires_castFinish, lookupProgram_support, literalProgram_support]
   apply List.append_subset.mpr
   constructor
-  · have hl : ∀ op ∈ P.selOps, lookupOpWires op ⊆ List.range' 2 1604 := by
+  · have hl : ∀ op ∈ P.selOps, lookupOpWires op ⊆ List.range' 2 1603 := by
       rw [selOps]
       apply unaryLookupOps_support
       · exact g.hsupp (by simp)
@@ -8937,13 +8937,13 @@ theorem stepProg_wellFormed (P : Pass) (g : P.Geo) {R : Nat}
 
 theorem stepProg_support (P : Pass) (g : P.Geo) {R : Nat}
     (next : (c : Nat) → List (Fin c) → Straight 524288 c (c + R))
-    (hn : ∀ c rs, straightWires (next c rs) ⊆ List.range' 2 1604)
+    (hn : ∀ c rs, straightWires (next c rs) ⊆ List.range' 2 1603)
     (start : Nat) (refs : List (Fin start)) :
-    straightWires (P.stepProg g next start refs) ⊆ List.range' 2 1604 := by
+    straightWires (P.stepProg g next start refs) ⊆ List.range' 2 1603 := by
   rw [stepProg, straightWires_castFinish, straightWires_append, straightWires_castFinish]
   refine List.append_subset.mpr ⟨P.loadProg_support g start, ?_⟩
   rw [RootPass.straightWires_eq_naive]
-  apply MeasuredClear.measureThen_within next (List.range' 2 1604)
+  apply MeasuredClear.measureThen_within next (List.range' 2 1603)
   · intro c rs; rw [← RootPass.straightWires_eq_naive]; exact hn c rs
   · intro w hw
     have hg := (P.targets_mem_iff g w).mp hw
@@ -9025,18 +9025,18 @@ end Pass
 /-! ### Part 4: Four-pass instantiation `((2, 391), (4, 73), (6, 14), (5, 34))` (wires `0, 1` reserved) -/
 
 def anc17 : List Wire :=
-  List.range' 2 261 ++ List.range' 536 44 ++ List.range' 837 18 ++ List.range' 875 731
+  List.range' 2 261 ++ List.range' 536 44 ++ List.range' 837 18 ++ List.range' 875 730
 
 def anc15 : List Wire := anc17 ++ [534, 535]
 def anc14 : List Wire := anc17 ++ [533, 534, 535]
 def anc13 : List Wire := anc17 ++ [532, 533, 534, 535]
 
 theorem mem_anc17 {w : Wire} : w ∈ anc17 ↔
-    (2 ≤ w ∧ w < 263) ∨ (536 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1606) := by
+    (2 ≤ w ∧ w < 263) ∨ (536 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1605) := by
   simp only [anc17, List.mem_append, List.mem_range'_1]
   (try dsimp only [Wire] at *); omega
 
-theorem anc17_length : anc17.length = 1054 := by simp [anc17]
+theorem anc17_length : anc17.length = 1053 := by simp [anc17]
 
 theorem anc17_nodup : anc17.Nodup := by
   have h1 : (List.range' 2 261 ++ List.range' 536 44).Nodup :=
@@ -9075,17 +9075,17 @@ theorem anc13_nodup : anc13.Nodup :=
     (try dsimp only [Wire] at *); omega⟩
 
 theorem mem_anc15 {w : Wire} : w ∈ anc15 ↔
-    (2 ≤ w ∧ w < 263) ∨ (534 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1606) := by
+    (2 ≤ w ∧ w < 263) ∨ (534 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1605) := by
   simp only [anc15, List.mem_append, mem_anc17, List.mem_cons, List.not_mem_nil, or_false]
   (try dsimp only [Wire] at *); omega
 
 theorem mem_anc14 {w : Wire} : w ∈ anc14 ↔
-    (2 ≤ w ∧ w < 263) ∨ (533 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1606) := by
+    (2 ≤ w ∧ w < 263) ∨ (533 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1605) := by
   simp only [anc14, List.mem_append, mem_anc17, List.mem_cons, List.not_mem_nil, or_false]
   (try dsimp only [Wire] at *); omega
 
 theorem mem_anc13 {w : Wire} : w ∈ anc13 ↔
-    (2 ≤ w ∧ w < 263) ∨ (532 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1606) := by
+    (2 ≤ w ∧ w < 263) ∨ (532 ≤ w ∧ w < 580) ∨ (837 ≤ w ∧ w < 855) ∨ (875 ≤ w ∧ w < 1605) := by
   simp only [anc13, List.mem_append, mem_anc17, List.mem_cons, List.not_mem_nil, or_false]
   (try dsimp only [Wire] at *); omega
 
@@ -9853,8 +9853,8 @@ theorem rawQromProgram_wellFormed (start : Nat) : (rawQromProgram start).WellFor
   rw [rawQromProgram, castFinish_wellFormed]
   exact pass1.stepProg_wellFormed pass1_geo step234 h234 start List.nil
 
-theorem rawQromProgram_support (start : Nat) : straightWires (rawQromProgram start) ⊆ List.range' 2 1604 := by
-  have hFix : ∀ c rs, straightWires (stepFix c rs) ⊆ List.range' 2 1604 := fun c rs => by
+theorem rawQromProgram_support (start : Nat) : straightWires (rawQromProgram start) ⊆ List.range' 2 1603 := by
+  have hFix : ∀ c rs, straightWires (stepFix c rs) ⊆ List.range' 2 1603 := fun c rs => by
     rw [stepFix, straightWires_castFinish, RootPass.straightWires_eq_naive]
     apply MeasuredClear.fixupProgram_within9
     · decide
@@ -9866,11 +9866,11 @@ theorem rawQromProgram_support (start : Nat) : straightWires (rawQromProgram sta
       rw [List.mem_range'_1]; simp only [high, List.mem_range'_1] at hi; (try dsimp only [Wire] at *); omega
     · intro w hw
       rw [List.mem_range'_1]; simp only [clearPaths, List.mem_range'_1] at hw; (try dsimp only [Wire] at *); omega
-  have h4 : ∀ c rs, straightWires (step4 c rs) ⊆ List.range' 2 1604 := fun c rs => by
+  have h4 : ∀ c rs, straightWires (step4 c rs) ⊆ List.range' 2 1603 := fun c rs => by
     rw [step4]; exact pass4.stepProg_support pass4_geo stepFix hFix c rs
-  have h34 : ∀ c rs, straightWires (step34 c rs) ⊆ List.range' 2 1604 := fun c rs => by
+  have h34 : ∀ c rs, straightWires (step34 c rs) ⊆ List.range' 2 1603 := fun c rs => by
     rw [step34]; exact pass3.stepProg_support pass3_geo step4 h4 c rs
-  have h234 : ∀ c rs, straightWires (step234 c rs) ⊆ List.range' 2 1604 := fun c rs => by
+  have h234 : ∀ c rs, straightWires (step234 c rs) ⊆ List.range' 2 1603 := fun c rs => by
     rw [step234]; exact pass2.stepProg_support pass2_geo step34 h34 c rs
   rw [rawQromProgram, straightWires_castFinish]
   exact pass1.stepProg_support pass1_geo step234 h234 start List.nil
@@ -9934,7 +9934,7 @@ theorem qromProgram_slots (start : Nat) : (qromProgram start).gateSlots ≤ 1300
   rw [qromProgram, RootPass.seedProgram_slots]
   exact rawQromProgram_slots start
 
-theorem qromProgram_support (start : Nat) : straightWires (qromProgram start) ⊆ List.range' 2 1604 := by
+theorem qromProgram_support (start : Nat) : straightWires (qromProgram start) ⊆ List.range' 2 1603 := by
   rw [qromProgram]
   exact (RootPass.seedProgram_wires 836 _).trans (rawQromProgram_support start)
 
@@ -10210,8 +10210,8 @@ theorem negYFixed_added_eq (start : Nat) : added (negYFixed start) = ECDSAAdd.to
   unfold negYFixed WEX.literalFixed
   rw [WEXCredit.added_naive_cast, WEXCredit.literal_added]
 
-theorem negYFixed_support (start : Nat) : straightWires (negYFixed start) ⊆ List.range' 2 1604 := by
-  apply WEX.literalFixed_support negYNorm 255 negYNorm_meas (List.range' 2 1604)
+theorem negYFixed_support (start : Nat) : straightWires (negYFixed start) ⊆ List.range' 2 1603 := by
+  apply WEX.literalFixed_support negYNorm 255 negYNorm_meas (List.range' 2 1603)
   intro w hw
   rw [negYNorm_def, ECDSAAdd.Baselines.normalize_wires, negYRaw_def] at hw
   have h2 := negYLayout.reflection_support signBit (ECDSAAdd.p + 1) hw
@@ -10566,19 +10566,19 @@ theorem program_slots (start : Nat) : (program start).gateSlots ≤ 13100000000 
   have h4 := negYFixed_slots (start + 194150)
   omega
 
-theorem bits_subset_drop01 : bits ⊆ List.range' 2 1604 := by
+theorem bits_subset_drop01 : bits ⊆ List.range' 2 1603 := by
   intro w hw
   have h := mem_bits.mp hw
   rw [List.mem_range'_1]; (try dsimp only [Wire] at *); omega
 
-theorem program_support_drop01 (start : Nat) : straightWires (program start) ⊆ List.range' 2 1604 := by
+theorem program_support_drop01 (start : Nat) : straightWires (program start) ⊆ List.range' 2 1603 := by
   rw [program, straightWires_castFinish, straightWires_append, straightWires_append,
     straightWires_append, literalProgram_support, literalProgram_support]
   refine List.append_subset.mpr ⟨fun w hw => bits_subset_drop01 (flipAddr_wires w hw),
     List.append_subset.mpr ⟨qromProgram_support start,
       List.append_subset.mpr ⟨negYFixed_support _, fun w hw => bits_subset_drop01 (unflipAddr_wires w hw)⟩⟩⟩
 
-theorem program_support (start : Nat) : straightWires (program start) ⊆ List.range 1606 := by
+theorem program_support (start : Nat) : straightWires (program start) ⊆ List.range 1605 := by
   intro w hw
   have h := List.mem_range'_1.mp (program_support_drop01 start hw)
   rw [List.mem_range]; (try dsimp only [Wire] at *); omega
@@ -10628,14 +10628,14 @@ theorem window_slots {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
   exact program_slots start
 
 theorem window_support {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
-    straightWires ((windowGeneric rows).program start) ⊆ List.range 1606 := by
+    straightWires ((windowGeneric rows).program start) ⊆ List.range 1605 := by
   unfold windowGeneric
   rw [straightWires_reindex]
   exact program_support start
 
 
 theorem window_support_drop01 {n : Nat} (rows : Fin 524288 → Fin n) (start : Nat) :
-    straightWires ((windowGeneric rows).program start) ⊆ List.range' 2 1604 := by
+    straightWires ((windowGeneric rows).program start) ⊆ List.range' 2 1603 := by
   unfold windowGeneric
   rw [straightWires_reindex]
   exact program_support_drop01 start
