@@ -11472,5 +11472,631 @@ theorem evalBadDropStep_sound (S : Nat) (pw : Nat → Nat) (i d : Nat) (hi2 : 2 
   · exact hc.trans (evalBadDropStepT1_sound i (max d 1) _ _ hi2 hi_lt (by omega) (by omega) (by omega) hg.2)
   · exact hc.trans (evalBadDropStepU1_sound i (max d 1) _ hi2 hi_lt (by omega) (by omega) (by omega) hg.2)
 
+/-! ### 10. Sharp `qL = 1` single-partition `BadS_k0` bound & odd-input `BadDrop_k0(0)` evaluator -/
+
+theorem case3_card_bound_qL1 (B : BackSpec) (S_step : Nat) (hS_le : S_step ≤ 512)
+    (S : Finset Nat) (hS_sub : S ⊆ BadS S_step) (t : Nat) (ht : t ≤ S_step)
+    (T0 cfac : ℝ) (hT0 : 0 < T0) (hcfac : 0 < cfac)
+    (hpar : ∃ b, ∀ x ∈ S, x % 2 = b)
+    (hC_pos : ∀ x ∈ S, 0 < (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1)
+    (hC_even : ∀ x ∈ S, (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 % 2 = 0)
+    (huv_fac : ∀ x ∈ S,
+      let u := (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u
+      let v := (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v
+      (ECDSAAdd.p : ℝ) / (2 * ((u : ℝ) * (v : ℝ))) + 1 ≤ cfac * (2 : ℝ) ^ 256 / ((u : ℝ) * (v : ℝ)))
+    (hPsiB : ∀ x ∈ S,
+      T0 < ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+           ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) *
+           B.psiB ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ)
+                  ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) :
+    (S.card : ℝ) ≤ ((2 : ℝ) ^ 256 / T0) *
+      (cfac * B.psiB 1 1 * B.rhoB ^ (S_step - t) / (1 - B.rhoB)) := by
+  let SL : Nat → Finset Nat := fun j =>
+    S.filter (fun x => SkywalkNat.step^[S_step + j] (SkywalkNat.init x ECDSAAdd.p) = ⟨1, 1⟩)
+  have hcov : S ⊆ (Finset.range (512 - S_step)).biUnion SL := by
+    intro x hx
+    have hbad := Finset.mem_filter.mp (hS_sub hx)
+    obtain ⟨hx0, hxp⟩ := Finset.mem_Ioo.mp hbad.1
+    obtain ⟨L, hL1, hL2, hterm, _⟩ := exists_term_time S_step hS_le hx0 hxp hbad.2
+    refine Finset.mem_biUnion.mpr ⟨L - (S_step + 1), Finset.mem_range.mpr (by omega),
+      Finset.mem_filter.mpr ⟨hx, ?_⟩⟩
+    rwa [show S_step + (L - (S_step + 1)) = L - 1 by omega]
+  have hcard_sum : (S.card : ℝ) ≤ ∑ j ∈ Finset.range (512 - S_step), ((SL j).card : ℝ) := by
+    exact_mod_cast (Finset.card_le_card hcov).trans Finset.card_biUnion_le
+  have hper_j : ∀ j ∈ Finset.range (512 - S_step),
+      ((SL j).card : ℝ) ≤ ((2 : ℝ) ^ 256 / T0) *
+        (cfac * B.psiB 1 1 * B.rhoB ^ (S_step - t) * B.rhoB ^ j) := by
+    intro j hj
+    have hjlt : j < 512 - S_step := Finset.mem_range.mp hj
+    set Lb := (S_step - t) + j
+    let fB : Nat → List StepKind := fun x =>
+      (traceKinds (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)) Lb).reverse
+    have hfib := card_le_list_sum_fiber (SL j) (pathsOf allKinds Lb) fB
+      (fun x _ => mem_pathsOf_all (by simp [fB, traceKinds_length]))
+    have hper_γ : ∀ γ ∈ pathsOf allKinds Lb,
+        (((SL j).filter (fun x => fB x = γ)).card : ℝ) ≤
+          (cfac * (2 : ℝ) ^ 256 / T0) *
+            B.psiB ((runBL (1, 1) γ).1 : ℝ) ((runBL (1, 1) γ).2 : ℝ) := by
+      intro γ _
+      set F := (SL j).filter (fun x => fB x = γ)
+      have huv_pos := runBL_pos γ (by omega : 0 < 1) (by omega : 0 < 1)
+      have huR : (0 : ℝ) < ((runBL (1, 1) γ).1 : ℝ) := by exact_mod_cast huv_pos.1
+      have hvR : (0 : ℝ) < ((runBL (1, 1) γ).2 : ℝ) := by exact_mod_cast huv_pos.2
+      by_cases hFne : F.Nonempty
+      · obtain ⟨x0, hx0F⟩ := hFne
+        have hx0SL : x0 ∈ SL j := (Finset.mem_filter.mp hx0F).1
+        have hx0S : x0 ∈ S := (Finset.mem_filter.mp hx0SL).1
+        obtain ⟨hx0_0, hx0_p⟩ := Finset.mem_Ioo.mp (Finset.mem_filter.mp (hS_sub hx0S)).1
+        set uv := runBL (1, 1) γ
+        have hstate_all : ∀ x ∈ F, SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p) = ⟨uv.1, uv.2⟩ := by
+          intro x hxF
+          have hxSL := (Finset.mem_filter.mp hxF).1
+          have hfx : fB x = γ := (Finset.mem_filter.mp hxF).2
+          have hterm := (Finset.mem_filter.mp hxSL).2
+          have hval := SkywalkNat.iter_valid t (SkywalkNat.init x ECDSAAdd.p) p_pos p_odd
+          have halive : ∀ i < Lb, 0 < (SkywalkNat.step^[i] (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p))).u := by
+            intro i hi; rw [← Function.iterate_add_apply]
+            exact iter_alive_of_u_ne_zero _ (show i + t ≤ S_step + j by omega) (by rw [hterm]; decide)
+          have hB := runB_traceKinds (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)) Lb hval.1 hval.2.1 halive
+          rw [← Function.iterate_add_apply, show Lb + t = S_step + j by omega, hterm] at hB
+          have hrev : runB (1, 1) (traceKinds (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)) Lb) = uv := by
+            dsimp only [uv]; rw [← hfx]; exact (runBL_reverse (1, 1) _).symm
+          rw [hrev] at hB
+          exact SkywalkNat.State.ext (congrArg Prod.fst hB).symm (congrArg Prod.snd hB).symm
+        have hval0 := SkywalkNat.iter_valid t (SkywalkNat.init x0 ECDSAAdd.p) p_pos p_odd
+        have hcop_uv : uv.1.Coprime uv.2 := by
+          have hg0 := hval0.2.2.trans (canonical_coprime_p hx0_0 hx0_p)
+          rw [hstate_all x0 hx0F] at hg0; exact hg0
+        have hv_odd : uv.2 % 2 = 1 := by
+          have ho := hval0.2.1; rw [hstate_all x0 hx0F] at ho; exact ho
+        obtain ⟨bp, hbp⟩ := hpar
+        have hcardF := backward_state_fiber_card_sharp F
+          (fun x hx => Finset.mem_Ioo.mp (Finset.mem_filter.mp (hS_sub (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)).1)
+          ⟨bp, fun x hx => hbp x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1⟩
+          t uv.1 uv.2 huv_pos.1 huv_pos.2 hv_odd hcop_uv
+          (fun x hx => ⟨hstate_all x hx,
+            hC_pos x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1,
+            hC_even x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1⟩)
+        have hfac0 := huv_fac x0 hx0S
+        rw [hstate_all x0 hx0F] at hfac0
+        have hcardF_real : (F.card : ℝ) ≤ cfac * (2 : ℝ) ^ 256 / ((uv.1 : ℝ) * (uv.2 : ℝ)) := by
+          have hcR : (F.card : ℝ) ≤ ((ECDSAAdd.p / (2 * uv.1 * uv.2) + 1 : Nat) : ℝ) := by exact_mod_cast hcardF
+          have hdiv : ((ECDSAAdd.p / (2 * uv.1 * uv.2) : Nat) : ℝ) ≤ (ECDSAAdd.p : ℝ) / (2 * ((uv.1 : ℝ) * (uv.2 : ℝ))) := by
+            have h := Nat.cast_div_le (α := ℝ) (m := ECDSAAdd.p) (n := 2 * uv.1 * uv.2)
+            push_cast at h; exact h.trans_eq (by congr 1; ring)
+          have hcR2 : (F.card : ℝ) ≤ (ECDSAAdd.p : ℝ) / (2 * ((uv.1 : ℝ) * (uv.2 : ℝ))) + 1 := by
+            push_cast at hcR; linarith
+          exact hcR2.trans hfac0
+        have hpsi_gt : T0 < (uv.1 : ℝ) * (uv.2 : ℝ) * B.psiB (uv.1 : ℝ) (uv.2 : ℝ) := by
+          have h1 := hPsiB x0 hx0S
+          rw [hstate_all x0 hx0F] at h1; exact h1
+        have h1le : 1 / ((uv.1 : ℝ) * (uv.2 : ℝ)) ≤ B.psiB (uv.1 : ℝ) (uv.2 : ℝ) / T0 := by
+          rw [div_le_div_iff₀ (by positivity) hT0]; linarith
+        refine hcardF_real.trans ?_
+        calc cfac * (2 : ℝ) ^ 256 / ((uv.1 : ℝ) * (uv.2 : ℝ))
+            = (cfac * (2 : ℝ) ^ 256) * (1 / ((uv.1 : ℝ) * (uv.2 : ℝ))) := by ring
+          _ ≤ (cfac * (2 : ℝ) ^ 256) * (B.psiB (uv.1 : ℝ) (uv.2 : ℝ) / T0) :=
+              mul_le_mul_of_nonneg_left h1le (by positivity)
+          _ = (cfac * (2 : ℝ) ^ 256 / T0) * B.psiB (uv.1 : ℝ) (uv.2 : ℝ) := by ring
+      · rw [Finset.not_nonempty_iff_eq_empty.mp hFne, Finset.card_empty, Nat.cast_zero]
+        have h1 := B.hpsi_pos _ _ huR hvR; positivity
+    have hsum1 := hfib.trans (list_sum_map_le _ _ _ hper_γ)
+    rw [list_sum_mul_left] at hsum1
+    have htree := sum_pathsAll_B B.psiB B.rhoB B.hrhoB_nn B.hpsi_contract Lb 1 1 (by omega) (by omega)
+    have hsum2 := hsum1.trans (mul_le_mul_of_nonneg_left htree (by positivity))
+    refine hsum2.trans_eq ?_
+    dsimp only [Lb]; rw [pow_add B.rhoB]; simp only [Nat.cast_one]
+    field_simp [hT0.ne']
+  have hsum_all := hcard_sum.trans (Finset.sum_le_sum hper_j)
+  rw [← Finset.mul_sum, ← Finset.mul_sum] at hsum_all
+  have hrhoB_lt1 : B.rhoB < 1 := B.hrhoB_lt_qL.trans B.hqL_lt1
+  have hg := geom_sum_le_inv B.hrhoB_nn hrhoB_lt1 (512 - S_step)
+  have hpsi11 : 0 ≤ B.psiB 1 1 := (B.hpsi_pos 1 1 (by norm_num) (by norm_num)).le
+  have hrp : 0 ≤ B.rhoB ^ (S_step - t) := pow_nonneg B.hrhoB_nn _
+  have hcomb := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hg (by positivity : 0 ≤ cfac * B.psiB 1 1 * B.rhoB ^ (S_step - t))) (by positivity : 0 ≤ (2 : ℝ) ^ 256 / T0)
+  exact (hsum_all.trans hcomb).trans_eq (by ring)
+
+theorem badS_k0_zero_qL1 (F1 : FwdSpec) (B2 : BackSpec) (S_step m : Nat) (T0 : ℝ)
+    (hS_le : S_step ≤ 512) (hm : 1 + m ≤ S_step) (hT0 : 0 < T0) :
+    ((BadS_k0 S_step 0).card : ℝ) ≤ (2 : ℝ) ^ 256 * (
+      (2 : ℝ) ^ (64 * (F1.twoA - 4)) * F1.phi 2 1 * F1.rho ^ m +
+      (1 / B2.K) * (2 : ℝ) ^ (128 * (B2.fwd.twoA - 2)) * B2.fwd.phi 2 1 * B2.fwd.rho ^ m * T0 +
+      (3 / 4 : ℝ) * B2.psiB 1 1 * B2.rhoB ^ (S_step - (1 + m)) / (1 - B2.rhoB) / T0) := by
+  set S0 := BadS_k0 S_step 0
+  set t : Nat := 1 + m
+  let c1Pred : Nat → Prop := fun x =>
+    let γ := traceKinds (SkywalkNat.init x ECDSAAdd.p) t
+    (runF (0, 1) γ).1 * (runF (0, 1) γ).2 ≤ ECDSAAdd.p
+  let c3Pred : Nat → Prop := fun x =>
+    T0 < ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+         ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) *
+         B2.psiB ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ)
+                 ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)
+  set S1 := S0.filter c1Pred
+  set S2 := S0.filter (fun x => ¬ c1Pred x ∧ ¬ c3Pred x)
+  set S3 := S0.filter (fun x => ¬ c1Pred x ∧ c3Pred x)
+  have hsplit : (S0.card : ℝ) ≤ (S1.card : ℝ) + (S2.card : ℝ) + (S3.card : ℝ) := by
+    have hsub : S0 ⊆ S1 ∪ (S2 ∪ S3) := by
+      intro x hx
+      by_cases h1 : c1Pred x
+      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hx, h1⟩)
+      · by_cases h3 : c3Pred x
+        · exact Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx, h1, h3⟩))
+        · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hx, h1, h3⟩))
+    have hc := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
+    have hc2 := Finset.card_union_le S2 S3
+    have hnat : S0.card ≤ S1.card + S2.card + S3.card := by omega
+    exact_mod_cast hnat
+  have hx_facts : ∀ x ∈ S0,
+      0 < x ∧ x < ECDSAAdd.p ∧
+      0 < (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u ∧
+      traceKinds (SkywalkNat.init x ECDSAAdd.p) t = .O1 :: traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m ∧
+      0 < (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 ∧
+      (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 % 2 = 0 ∧
+      x % 2 = 1 := by
+    intro x hx
+    have hmem := Finset.mem_filter.mp hx
+    have hbad := Finset.mem_filter.mp hmem.1
+    obtain ⟨hx0, hxp⟩ := Finset.mem_Ioo.mp hbad.1
+    obtain ⟨_, _, htr1, _⟩ := leading_E_steps x 0 (by simp) hmem.2.2 hxp
+    have hu_t : 0 < (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u := iter_alive_of_u_ne_zero _ hm hbad.2
+    have htr_t : traceKinds (SkywalkNat.init x ECDSAAdd.p) t = .O1 :: traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m := by
+      simpa only [htr1, List.replicate_zero, List.nil_append, List.cons_append] using traceKinds_add (SkywalkNat.init x ECDSAAdd.p) 1 m
+    have hCpos : 0 < (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 := by
+      rw [htr_t, runF_cons]; exact (runF_pos _ (by omega : 0 < 2) (by omega : 0 < 1)).1
+    have hCeven : (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 % 2 = 0 := by
+      rw [htr_t, runF_cons]
+      exact (runF_coprime_even_odd _ (by decide : (2 : Nat).Coprime 1) (by decide) (by decide)).2.1
+    have hxodd : x % 2 = 1 := by simpa using hmem.2.2
+    exact ⟨hx0, hxp, hu_t, htr_t, hCpos, hCeven, hxodd⟩
+  -- S1
+  have hS1 : (S1.card : ℝ) ≤ (2 : ℝ) ^ 256 * ((2 : ℝ) ^ (64 * (F1.twoA - 4)) * F1.phi 2 1 * F1.rho ^ m) := by
+    let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m
+    have hfib := card_le_list_sum_fiber S1 (pathsOf allKinds m) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
+    have hper : ∀ γ ∈ pathsOf allKinds m,
+        ((S1.filter (fun x => f1 x = γ)).card : ℝ) ≤
+          (2 : ℝ) ^ 256 * (2 : ℝ) ^ (64 * (F1.twoA - 4)) * F1.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+      intro γ _
+      set F := S1.filter (fun x => f1 x = γ)
+      have hpos := runF_pos γ (by omega : 0 < 2) (by omega : 0 < 1)
+      have hC_R : (0 : ℝ) < ((runF (2, 1) γ).1 : ℝ) := by exact_mod_cast hpos.1
+      have hD_R : (0 : ℝ) < ((runF (2, 1) γ).2 : ℝ) := by exact_mod_cast hpos.2
+      by_cases hne : F.Nonempty
+      · obtain ⟨x0, hx0⟩ := hne
+        have hx0_S1 := (Finset.mem_filter.mp hx0).1
+        have hx0_S0 := (Finset.mem_filter.mp hx0_S1).1
+        have hc1_0 : c1Pred x0 := (Finset.mem_filter.mp hx0_S1).2
+        have hfx0 : f1 x0 = γ := (Finset.mem_filter.mp hx0).2; dsimp only [f1] at hfx0
+        have hf0 := hx_facts x0 hx0_S0
+        have htr0 : traceKinds (SkywalkNat.init x0 ECDSAAdd.p) t = .O1 :: γ := by rw [hf0.2.2.2.1, hfx0]
+        have hF_eq : runF (0, 1) (.O1 :: γ) = runF (2, 1) γ := rfl
+        have hCD_le : (runF (2, 1) γ).1 * (runF (2, 1) γ).2 ≤ ECDSAAdd.p := by
+          dsimp only [c1Pred] at hc1_0; rwa [htr0, hF_eq] at hc1_0
+        have hcop := (runF_coprime_even_odd γ (by decide : (2 : Nat).Coprime 1) (by decide) (by decide)).1
+        have hcF := forward_prefix_fiber_card F
+          (fun x hx => let hf := hx_facts x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1; ⟨hf.1, hf.2.1⟩)
+          t (.O1 :: γ)
+          (fun x hx => by
+            have hxS0 := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
+            have hfx : f1 x = γ := (Finset.mem_filter.mp hx).2; dsimp only [f1] at hfx
+            have hf := hx_facts x hxS0; exact ⟨by rw [hf.2.2.2.1, hfx], hf.2.2.1⟩)
+          hpos.1 hpos.2 hcop
+        rw [hF_eq] at hcF
+        have hdiv : ((ECDSAAdd.p / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2) + 1 : Nat) : ℝ) ≤
+            2 * (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) := by
+          have h1 : ((ECDSAAdd.p / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2) : Nat) : ℝ) ≤
+              (ECDSAAdd.p : ℝ) / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) := by
+            simpa only [Nat.cast_mul] using (Nat.cast_div_le (α := ℝ) (m := ECDSAAdd.p) (n := (runF (2, 1) γ).1 * (runF (2, 1) γ).2))
+          have h2 : (1 : ℝ) ≤ (ECDSAAdd.p : ℝ) / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) := by
+            rw [one_le_div (by positivity)]; exact_mod_cast hCD_le
+          have h3 : (ECDSAAdd.p : ℝ) / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) ≤
+              (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) :=
+            div_le_div_of_nonneg_right (by exact_mod_cast p_lt_256.le) (by positivity)
+          push_cast; linarith [show (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) +
+              (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) =
+              2 * (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) by ring]
+        have hCD_R : ((runF (2, 1) γ).1 : ℝ) * ((runF (2, 1) γ).2 : ℝ) ≤ (2 : ℝ) ^ 256 := by
+          exact_mod_cast hCD_le.trans p_lt_256.le
+        have hq4 : ((2 : ℝ) ^ 256) ^ (F1.twoA - 4) ≤ ((2 : ℝ) ^ (64 * (F1.twoA - 4))) ^ 4 := by
+          rw [← pow_mul, ← pow_mul]; exact le_of_eq (congrArg _ (by ring))
+        have hinv := F1.hinv _ _ ((2 : ℝ) ^ 256) ((2 : ℝ) ^ (64 * (F1.twoA - 4))) hC_R hD_R (by positivity) (by positivity) hCD_R hq4
+        have hcardR : (F.card : ℝ) ≤ 2 * (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) :=
+          (Nat.cast_le.mpr hcF).trans hdiv
+        calc (F.card : ℝ) ≤ 2 * (2 : ℝ) ^ 256 * (1 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ)) := by
+              linarith [show 2 * (2 : ℝ) ^ 256 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ) =
+                2 * (2 : ℝ) ^ 256 * (1 / ((runF (2, 1) γ).1 * (runF (2, 1) γ).2 : ℝ)) by ring]
+          _ ≤ 2 * (2 : ℝ) ^ 256 * (((2 : ℝ) ^ (64 * (F1.twoA - 4)) / 2) * F1.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2) :=
+              mul_le_mul_of_nonneg_left hinv (by positivity)
+          _ = (2 : ℝ) ^ 256 * (2 : ℝ) ^ (64 * (F1.twoA - 4)) * F1.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by ring
+      · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
+        have := F1.hpos _ _ hC_R hD_R; positivity
+    have h1 := hfib.trans (list_sum_map_le _ _ _ hper)
+    rw [list_sum_mul_left] at h1
+    have h2 := h1.trans (mul_le_mul_of_nonneg_left (sum_pathsAll_F F1.phi F1.rho F1.hrho_nn F1.hcontract m 2 1 (by omega) (by omega)) (by positivity))
+    refine h2.trans_eq ?_; simp only [Nat.cast_ofNat, Nat.cast_one]; ring
+  -- S2 (single-partition: NO union over termination time j!)
+  have hS2 : (S2.card : ℝ) ≤ (2 : ℝ) ^ 256 *
+      ((1 / B2.K) * (2 : ℝ) ^ (128 * (B2.fwd.twoA - 2)) * B2.fwd.phi 2 1 * B2.fwd.rho ^ m * T0) := by
+    let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m
+    have hfib := card_le_list_sum_fiber S2 (pathsOf allKinds m) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
+    have hper_γ : ∀ γ ∈ pathsOf allKinds m,
+        ((S2.filter (fun x => f1 x = γ)).card : ℝ) ≤
+          (1 / B2.K) * (2 : ℝ) ^ (128 * B2.fwd.twoA) * T0 * B2.fwd.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+      intro γ _
+      set F := S2.filter (fun x => f1 x = γ)
+      have hpos := runF_pos γ (by omega : 0 < 2) (by omega : 0 < 1)
+      have hC_R : (0 : ℝ) < ((runF (2, 1) γ).1 : ℝ) := by exact_mod_cast hpos.1
+      have hD_R : (0 : ℝ) < ((runF (2, 1) γ).2 : ℝ) := by exact_mod_cast hpos.2
+      by_cases hne : F.Nonempty
+      · obtain ⟨x0, hx0⟩ := hne
+        have hx0_S2 := (Finset.mem_filter.mp hx0).1
+        have hx0_S0 := (Finset.mem_filter.mp hx0_S2).1
+        have hnc1 : ¬ c1Pred x0 := (Finset.mem_filter.mp hx0_S2).2.1
+        have hnc3 : ¬ c3Pred x0 := (Finset.mem_filter.mp hx0_S2).2.2
+        have hpsi_le : ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).v : ℝ) *
+            B2.psiB ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).u : ℝ)
+                    ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).v : ℝ) ≤ T0 := by
+          dsimp only [c3Pred] at hnc3; linarith
+        have hfx0 : f1 x0 = γ := (Finset.mem_filter.mp hx0).2; dsimp only [f1] at hfx0
+        have hf0 := hx_facts x0 hx0_S0
+        have htr0 : traceKinds (SkywalkNat.init x0 ECDSAAdd.p) t = .O1 :: γ := by rw [hf0.2.2.2.1, hfx0]
+        have hF_eq : runF (0, 1) (.O1 :: γ) = runF (2, 1) γ := rfl
+        have hCD_gt : ECDSAAdd.p < (runF (2, 1) γ).1 * (runF (2, 1) γ).2 := by
+          dsimp only [c1Pred] at hnc1; rw [htr0, hF_eq] at hnc1; omega
+        have hcop := (runF_coprime_even_odd γ (by decide : (2 : Nat).Coprime 1) (by decide) (by decide)).1
+        have hcF := forward_prefix_fiber_card F
+          (fun x hx => let hf := hx_facts x (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1; ⟨hf.1, hf.2.1⟩)
+          t (.O1 :: γ)
+          (fun x hx => by
+            have hxS0 := (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
+            have hfx : f1 x = γ := (Finset.mem_filter.mp hx).2; dsimp only [f1] at hfx
+            have hf := hx_facts x hxS0; exact ⟨by rw [hf.2.2.2.1, hfx], hf.2.2.1⟩)
+          hpos.1 hpos.2 hcop
+        rw [hF_eq, Nat.div_eq_of_lt hCD_gt] at hcF
+        have hval0 := SkywalkNat.iter_valid t (SkywalkNat.init x0 ECDSAAdd.p) p_pos p_odd
+        have hB0 := runB_traceKinds (SkywalkNat.init x0 ECDSAAdd.p) t p_pos p_odd
+          (fun i hi => iter_alive_of_u_ne_zero _ hi.le (Nat.ne_of_gt hf0.2.2.1))
+        rw [htr0] at hB0
+        have hdot0 := runF_runB_dot (.O1 :: γ) 0 1
+          (SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).u (SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).v
+        rw [hB0, hF_eq] at hdot0; simp only [SkywalkNat.init, zero_mul, one_mul, zero_add] at hdot0
+        have hcoup := B2.hcoup _ _ _ _ hC_R hD_R (Nat.cast_pos.mpr hf0.2.2.1) (Nat.cast_pos.mpr hval0.1)
+        have hlinR : ((runF (2, 1) γ).1 : ℝ) * ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).u : ℝ) +
+            ((runF (2, 1) γ).2 : ℝ) * ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).v : ℝ) ≤ (2 : ℝ) ^ 256 := by
+          exact_mod_cast hdot0.le.trans p_lt_256.le
+        have hpowa : powHalf (((runF (2, 1) γ).1 : ℝ) * ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).u : ℝ) +
+            ((runF (2, 1) γ).2 : ℝ) * ((SkywalkNat.step^[t] (SkywalkNat.init x0 ECDSAAdd.p)).v : ℝ)) B2.fwd.twoA ≤
+            (2 : ℝ) ^ (128 * B2.fwd.twoA) := by
+          rw [← powHalf_two_256 B2.fwd.twoA]
+          exact powHalf_mono (by positivity) hlinR B2.fwd.twoA
+        have hphiF_pos := B2.fwd.hpos _ _ hC_R hD_R
+        have h1 : B2.K ≤ B2.fwd.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2 * T0 * (2 : ℝ) ^ (128 * B2.fwd.twoA) :=
+          hcoup.trans (mul_le_mul (mul_le_mul_of_nonneg_left hpsi_le hphiF_pos.le) hpowa (powHalf_nonneg (by positivity) _) (by positivity))
+        have hcard1 : (F.card : ℝ) ≤ 1 := by exact_mod_cast hcF
+        have hKpos := B2.hK_pos
+        have h2 : (1 : ℝ) ≤ (1 / B2.K) * (2 : ℝ) ^ (128 * B2.fwd.twoA) * T0 * B2.fwd.phi (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+          have hm := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 1 / B2.K)
+          rw [one_div_mul_cancel hKpos.ne'] at hm; exact hm.trans_eq (by ring)
+        exact hcard1.trans h2
+      · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
+        have := B2.fwd.hpos _ _ hC_R hD_R; have := B2.hK_pos; positivity
+    have h1 := hfib.trans (list_sum_map_le _ _ _ hper_γ)
+    rw [list_sum_mul_left] at h1
+    have := B2.hK_pos
+    have h2 := h1.trans (mul_le_mul_of_nonneg_left
+      (by simpa only [Nat.cast_ofNat, Nat.cast_one] using sum_pathsAll_F B2.fwd.phi B2.fwd.rho B2.fwd.hrho_nn B2.fwd.hcontract m 2 1 (by omega) (by omega))
+      (by positivity))
+    refine h2.trans_eq ?_
+    have hpow : (2 : ℝ) ^ (128 * B2.fwd.twoA) = (2 : ℝ) ^ 256 * (2 : ℝ) ^ (128 * (B2.fwd.twoA - 2)) := by
+      have ha := B2.fwd.htwoA; rw [← pow_add]; congr 1; omega
+    rw [hpow]; ring
+  -- S3 (using qL = 1)
+  have hS3 : (S3.card : ℝ) ≤ (2 : ℝ) ^ 256 *
+      ((3 / 4 : ℝ) * B2.psiB 1 1 * B2.rhoB ^ (S_step - (1 + m)) / (1 - B2.rhoB) / T0) := by
+    have hsub : S3 ⊆ BadS S_step := fun x hx => (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1
+    have h3 := case3_card_bound_qL1 B2 S_step hS_le S3 hsub t hm T0 (3 / 4) hT0 (by norm_num)
+      ⟨1, fun x hx => (hx_facts x (Finset.mem_filter.mp hx).1).2.2.2.2.2.2⟩
+      (fun x hx => (hx_facts x (Finset.mem_filter.mp hx).1).2.2.2.2.1)
+      (fun x hx => (hx_facts x (Finset.mem_filter.mp hx).1).2.2.2.2.2.1)
+      (fun x hx => by
+        have hxS0 := (Finset.mem_filter.mp hx).1
+        have hnc1 : ¬ c1Pred x := (Finset.mem_filter.mp hx).2.1
+        have hf := hx_facts x hxS0
+        have hCD_gt : ECDSAAdd.p < (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+            (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 := by
+          dsimp only [c1Pred] at hnc1; omega
+        have hval := SkywalkNat.iter_valid t (SkywalkNat.init x ECDSAAdd.p) p_pos p_odd
+        have hB := runB_traceKinds (SkywalkNat.init x ECDSAAdd.p) t p_pos p_odd
+          (fun i hi => iter_alive_of_u_ne_zero _ hi.le (Nat.ne_of_gt hf.2.2.1))
+        have hdot := runF_runB_dot (traceKinds (SkywalkNat.init x ECDSAAdd.p) t) 0 1
+          (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v
+        rw [hB] at hdot; simp only [SkywalkNat.init, zero_mul, one_mul, zero_add] at hdot
+        have hdot' : (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+            (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u +
+            (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 *
+            (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v = ECDSAAdd.p := hdot
+        have ham : 4 * ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+            (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+            (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) ≤ ECDSAAdd.p * ECDSAAdd.p := by
+          have : 4 * ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u) *
+              ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) ≤
+              ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u +
+              (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) ^ 2 := by
+            set a := (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 * (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u
+            set b := (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 * (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v
+            have hz : ((a : Int) - (b : Int)) ^ 2 ≥ 0 := sq_nonneg _
+            zify; nlinarith
+          rw [hdot', sq] at this
+          have hmul : 4 * ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+              (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2) *
+              ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) =
+              4 * ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).1 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u) *
+              ((runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) t)).2 *
+              (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) := by ring
+          linarith
+        have huv_lt : 4 * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+            (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) ≤ ECDSAAdd.p := by nlinarith
+        have huv_pos : (0 : ℝ) < ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) := by
+          have := hf.2.2.1; have := hval.1; positivity
+        have hp_le : (ECDSAAdd.p : ℝ) ≤ (2 : ℝ) ^ 256 := by exact_mod_cast p_lt_256.le
+        have h1 : (1 : ℝ) ≤ (1 / 4 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) := by
+          rw [le_div_iff₀ huv_pos]; have h4r : 4 * (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) ≤ (ECDSAAdd.p : ℝ) := by exact_mod_cast huv_lt
+          linarith
+        have h2 : (ECDSAAdd.p : ℝ) / (2 * (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ))) ≤
+            (1 / 2 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) := by
+          rw [show (1 / 2 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+              ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) =
+              (2 : ℝ) ^ 256 / (2 * (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+              ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ))) by ring]
+          exact div_le_div_of_nonneg_right hp_le (by positivity)
+        linarith [show (1 / 2 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) +
+            (1 / 4 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) =
+            (3 / 4 : ℝ) * (2 : ℝ) ^ 256 / (((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
+            ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ)) by ring])
+      (fun x hx => (Finset.mem_filter.mp hx).2.2)
+    exact h3.trans_eq (by dsimp only [t]; ring)
+  linarith
+
+def d_S2facQ1_35 : DyadicHi := DyadicHi.ofRat 100000 2251217
+def d_S3o1Q1_35 : DyadicHi := DyadicHi.ofRat 13871076891 3062400000
+
+def evalK0ZeroQ1 (S m e tNum tDen : Nat) : DyadicHi :=
+  let mb := S - (1 + m)
+  let s1 := ((d_f21_1 7).mul ((d_rhoF1 7).pow m)).shift 192
+  let s2 := ((d_S2facQ1_35.mul (DyadicHi.ofRat tNum tDen)).mul ((d_f21_2 7).mul ((d_rhoF2 7).pow m))).shift (640 - (e : Int))
+  let s3 := ((d_S3o1Q1_35.mul (DyadicHi.ofRat tDen tNum)).mul ((d_rhoB 7).pow mb)).shift (e : Int)
+  (s1.add s2).add s3
+
+theorem evalK0ZeroQ1_sound (S m e tNum tDen : Nat)
+    (hS : S ≤ 512) (hm : 1 + m ≤ S) (htN : 0 < tNum) (htD : 0 < tDen) :
+    ((BadS_k0 S 0).card : ℝ) ≤ (evalK0ZeroQ1 S m e tNum tDen).toReal * (2 : ℝ) ^ 256 := by
+  set T0 : ℝ := ((tNum : ℝ) / (tDen : ℝ)) / (2 : ℝ) ^ e
+  have hT0 : 0 < T0 := by dsimp [T0]; positivity
+  have hb := badS_k0_zero_qL1 fwdSpecG backSpec35 S m T0 hS hm hT0
+  obtain ⟨_, hrF1, _, _, hf21_1⟩ := fwd1_consts_sound 7 (by decide)
+  obtain ⟨_, hrF2, _, _, hf21_2, hrB, _, _, _⟩ := back_consts_sound 7 (by decide)
+  have hm_lt : m < 4096 := by omega
+  have hmb_lt : S - (1 + m) < 4096 := by omega
+  have h1 : (2 : ℝ) ^ (64 * (fwdSpecG.twoA - 4)) * fwdSpecG.phi 2 1 * fwdSpecG.rho ^ m ≤
+      (((d_f21_1 7).mul ((d_rhoF1 7).pow m)).shift 192).toReal := by
+    have h7 : 64 * (fwdSpecG.twoA - 4) = 192 := by decide
+    rw [h7]
+    have hp := (pow_le_pow_left₀ fwdSpecG.hrho_nn hrF1 m).trans (DyadicHi.pow_sound _ m hm_lt)
+    have hmul := (mul_le_mul hf21_1 hp (pow_nonneg fwdSpecG.hrho_nn m) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    rw [mul_assoc, mul_comm ((2 : ℝ) ^ 192)]
+    exact (mul_le_mul_of_nonneg_right hmul (by positivity)).trans
+      (by simpa only [zpow_natCast] using DyadicHi.shift_sound _ 192)
+  have hS2_le : 1 / backSpec35.K ≤ d_S2facQ1_35.toReal := by
+    have hK : backSpec35.K = 2251217 / 100000 := rfl
+    rw [hK]
+    have hs := DyadicHi.ofRat_sound 100000 2251217 (by decide)
+    exact (le_of_eq (by norm_num)).trans hs
+  have hS3_le : (3 / 4 : ℝ) * backSpec35.psiB 1 1 / (1 - backSpec35.rhoB) ≤ d_S3o1Q1_35.toReal := by
+    have hp11 : backSpec35.psiB 1 1 ≤ 4623692297 / 1000000000 := psiB55_11_le
+    have hrb : backSpec35.rhoB = 2344 / 10000 := rfl
+    rw [hrb]
+    have hnum : (3 / 4 : ℝ) * backSpec35.psiB 1 1 / (1 - 2344 / 10000) ≤ (13871076891 : ℝ) / 3062400000 := by
+      calc (3 / 4 : ℝ) * backSpec35.psiB 1 1 / (1 - 2344 / 10000)
+          ≤ (3 / 4 : ℝ) * (4623692297 / 1000000000) / (1 - 2344 / 10000) := by
+            exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hp11 (by norm_num)) (by norm_num)
+        _ = (13871076891 : ℝ) / 3062400000 := by norm_num
+    exact hnum.trans (DyadicHi.ofRat_sound 13871076891 3062400000 (by decide))
+  have h2 : (1 / backSpec35.K) * (2 : ℝ) ^ (128 * (backSpec35.fwd.twoA - 2)) * backSpec35.fwd.phi 2 1 * backSpec35.fwd.rho ^ m * T0 ≤
+      (((d_S2facQ1_35.mul (DyadicHi.ofRat tNum tDen)).mul ((d_f21_2 7).mul ((d_rhoF2 7).pow m))).shift (640 - (e : Int))).toReal := by
+    have h640 : 128 * (backSpec35.fwd.twoA - 2) = 640 := by decide
+    rw [h640]
+    have hp := (pow_le_pow_left₀ backSpec35.fwd.hrho_nn hrF2 m).trans (DyadicHi.pow_sound _ m hm_lt)
+    have h1' := (mul_le_mul hf21_2 hp (pow_nonneg backSpec35.fwd.hrho_nn m) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    have ht_le := DyadicHi.ofRat_sound tNum tDen htD
+    have hfac := (mul_le_mul hS2_le ht_le (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    have h2' := (mul_le_mul hfac h1' (mul_nonneg (backSpec35.fwd.hpos 2 1 (by norm_num) (by norm_num)).le (pow_nonneg backSpec35.fwd.hrho_nn m)) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    have hrew : (1 / backSpec35.K) * (2 : ℝ) ^ 640 * backSpec35.fwd.phi 2 1 * backSpec35.fwd.rho ^ m * T0 =
+        (((1 / backSpec35.K) * ((tNum : ℝ) / (tDen : ℝ))) * (backSpec35.fwd.phi 2 1 * backSpec35.fwd.rho ^ m)) *
+          (2 : ℝ) ^ ((640 : Int) - (e : Int)) := by
+      dsimp only [T0]
+      rw [zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), show ((640 : Int) : Int) = ((640 : Nat) : Int) from rfl, zpow_natCast, zpow_natCast]
+      generalize (2 : ℝ) ^ 640 = P640; ring
+    rw [hrew]
+    exact (mul_le_mul_of_nonneg_right h2' (by positivity)).trans (DyadicHi.shift_sound _ _)
+  have h3 : (3 / 4 : ℝ) * backSpec35.psiB 1 1 * backSpec35.rhoB ^ (S - (1 + m)) / (1 - backSpec35.rhoB) / T0 ≤
+      (((d_S3o1Q1_35.mul (DyadicHi.ofRat tDen tNum)).mul ((d_rhoB 7).pow (S - (1 + m)))).shift (e : Int)).toReal := by
+    have hp := (pow_le_pow_left₀ backSpec35.hrhoB_nn hrB (S - (1 + m))).trans (DyadicHi.pow_sound _ _ hmb_lt)
+    have ht_le := DyadicHi.ofRat_sound tDen tNum htN
+    have hfac := (mul_le_mul hS3_le ht_le (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    have h1' := (mul_le_mul hfac hp (pow_nonneg backSpec35.hrhoB_nn _) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+    have hrew : (3 / 4 : ℝ) * backSpec35.psiB 1 1 * backSpec35.rhoB ^ (S - (1 + m)) / (1 - backSpec35.rhoB) / T0 =
+        ((((3 / 4 : ℝ) * backSpec35.psiB 1 1 / (1 - backSpec35.rhoB)) * ((tDen : ℝ) / (tNum : ℝ))) *
+          backSpec35.rhoB ^ (S - (1 + m))) * (2 : ℝ) ^ (e : Int) := by
+      dsimp only [T0]; rw [zpow_natCast]; field_simp
+    rw [hrew]
+    exact (mul_le_mul_of_nonneg_right h1' (by positivity)).trans (DyadicHi.shift_sound _ _)
+  have hsum : _ ≤ (evalK0ZeroQ1 S m e tNum tDen).toReal :=
+    (add_le_add ((add_le_add h1 h2).trans (DyadicHi.add_sound _ _)) h3).trans (DyadicHi.add_sound _ _)
+  exact hb.trans ((mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (mul_comm _ _))
+
+def d_psiG21 : DyadicHi := DyadicHi.ofRat 31023837 50000000
+
+theorem badDrop_k0_zero_mono {i d d' g : Nat} (h : d ≤ d') : BadDrop_k0 i d g 0 ⊆ BadDrop_k0 i d' g 0 := by
+  intro x hx
+  unfold BadDrop_k0 BadDrop at *
+  simp only [Finset.mem_filter] at hx ⊢
+  exact ⟨⟨hx.1.1, (Nat.pow_le_pow_right (by decide) (by omega)).trans hx.1.2⟩, hx.2⟩
+
+def evalBadDropStepK0ZeroT1 (i d t g : Nat) : DyadicHi :=
+  let c : DyadicHi := d_psiG21.mul ⟨2 ^ t + 1, -(t : Int)⟩
+  let k := min (i - 1 - g) (2 * d)
+  let d1 := ((c.mul (d_powHalfHi d)).mul (d_muG.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
+  let d2 := if i + d + t ≤ 255 then DyadicHi.zero else
+    (DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256 + (t : Int))
+  d1.add d2
+
+def evalBadDropStepK0ZeroU1 (i d g : Nat) : DyadicHi :=
+  let k := min (i - 1 - g) (2 * d)
+  let d1 := ((d_psiG21.mul (d_powHalfHi d)).mul (d_muG.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
+  let d2 := (DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256)
+  d1.add d2
+
+def evalBadDropStepK0Zero (S : Nat) (pw : Nat → Nat) (i d : Nat) : DyadicHi :=
+  let g := dropGap S pw i d
+  let dd := max d 1
+  let u := evalBadDropStepK0ZeroU1 i dd g
+  if i + dd ≤ 255 then
+    let sp := evalBadDropStepK0ZeroT1 i dd (min 32 (255 - (i + dd))) g
+    if DyadicHi.le u sp then u else sp
+  else u
+
+def evalBadDropRangeK0Zero (S : Nat) (pw : Nat → Nat) : Nat → DyadicHi
+  | 0 => DyadicHi.zero
+  | n + 1 =>
+    let acc := evalBadDropRangeK0Zero S pw n
+    if 1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1 then
+      acc.add (evalBadDropStepK0Zero S pw n (257 - pw n))
+    else acc
+
+theorem evalBadDropStepK0ZeroT1_sound (i d t g : Nat) (hi1 : 1 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255) (hd1 : 1 ≤ d)
+    (hg : g + 1 ≤ i) :
+    ((BadDrop_k0 i d g 0).card : ℝ) ≤ (evalBadDropStepK0ZeroT1 i d t g).toReal * (2 : ℝ) ^ 256 := by
+  have hb := badDrop_k0_zero_bound i d t g hi1 hd hg hd1
+  have hmu0 : 0 < muG := by unfold muG; norm_num
+  have hpsi_le : psiG 2 1 ≤ d_psiG21.toReal :=
+    psiG_21_le.trans (DyadicHi.ofRat_sound 31023837 50000000 (by decide))
+  have hpsi_nn : 0 ≤ psiG 2 1 := psiG_nonneg (C := 2) (D := 1) (by norm_num) (by norm_num)
+  have hph : Real.sqrt 2 ^ d ≤ (d_powHalfHi d).toReal := (sqrt_two_pow_le_powHalfHi d).trans (d_powHalfHi_sound d)
+  have hmuD : muG ≤ d_muG.toReal := by unfold muG d_muG DyadicHi.toReal; norm_num
+  set k := min (i - 1 - g) (2 * d)
+  have hp : muG ^ k ≤ (d_muG.pow k).toReal :=
+    (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
+  have hfac_eq : (1 + 1 / (2 : ℝ) ^ t) = (⟨2 ^ t + 1, -(t : Int)⟩ : DyadicHi).toReal := by
+    unfold DyadicHi.toReal; push_cast; rw [zpow_neg, zpow_natCast]; field_simp
+  have hc : psiG 2 1 * (1 + 1 / (2 : ℝ) ^ t) ≤ (d_psiG21.mul ⟨2 ^ t + 1, -(t : Int)⟩).toReal := by
+    rw [hfac_eq]
+    exact (mul_le_mul_of_nonneg_right hpsi_le (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  have h1 := (mul_le_mul hc hph (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  have h2 := (mul_le_mul h1 hp (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  have hrew : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG 2 1 * phM muG (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
+      (psiG 2 1 * (1 + 1 / (2 : ℝ) ^ t) * Real.sqrt 2 ^ d * muG ^ k) *
+        (2 : ℝ) ^ ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)) := by
+    unfold phM; dsimp only [k]
+    rw [zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0),
+      zpow_natCast, zpow_natCast, zpow_natCast, one_div_pow]
+    field_simp
+  have hd1 : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG 2 1 * phM muG (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
+      ((((d_psiG21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG.pow k)).shift
+        ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))).toReal := by
+    rw [hrew]; exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans (DyadicHi.shift_sound _ _)
+  have hd2 : (if i + d + t ≤ 255 then (0 : ℝ) else (29 / 37 : ℝ) * (2 : ℝ) ^ t * (2 : ℝ) ^ (2 * d)) ≤
+      (if i + d + t ≤ 255 then DyadicHi.zero else (DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256 + (t : Int))).toReal * (2 : ℝ) ^ 256 := by
+    split_ifs
+    · simp [DyadicHi.toReal_zero]
+    · have hn := DyadicHi.ofRat_sound 29 37 (by decide)
+      have hrew2 : (29 / 37 : ℝ) * (2 : ℝ) ^ t * (2 : ℝ) ^ (2 * d) =
+          (((29 : Nat) : ℝ) / ((37 : Nat) : ℝ)) * (2 : ℝ) ^ ((2 * d : Int) - 256 + (t : Int)) * (2 : ℝ) ^ 256 := by
+        have he : ((2 * d : Int) - 256 + (t : Int)) = ((2 * d + t : Nat) : Int) - ((256 : Nat) : Int) := by push_cast; omega
+        rw [he, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast]; push_cast; field_simp; ring
+      rw [hrew2]
+      exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hn (by positivity)).trans (DyadicHi.shift_sound _ _)) (by positivity)
+  have htot := hb.trans (add_le_add (mul_le_mul_of_nonneg_left hd1 (by positivity)) hd2)
+  have hsum := DyadicHi.add_sound
+    ((((d_psiG21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG.pow k)).shift
+      ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)))
+    (if i + d + t ≤ 255 then DyadicHi.zero else (DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256 + (t : Int)))
+  have hmul := mul_le_mul_of_nonneg_right hsum (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
+  unfold evalBadDropStepK0ZeroT1; dsimp only [k] at htot hmul ⊢; linarith
+
+theorem evalBadDropStepK0ZeroU1_sound (i d g : Nat) (hi1 : 1 ≤ i) (hi_lt : i < 4096) (hd : d ≤ 255) (hd1 : 1 ≤ d)
+    (hg : g + 1 ≤ i) :
+    ((BadDrop_k0 i d g 0).card : ℝ) ≤ (evalBadDropStepK0ZeroU1 i d g).toReal * (2 : ℝ) ^ 256 := by
+  have hb := badDrop_k0_zero_bound_u i d g hi1 hd hg hd1
+  have hmu0 : 0 < muG := by unfold muG; norm_num
+  have hpsi_le : psiG 2 1 ≤ d_psiG21.toReal :=
+    psiG_21_le.trans (DyadicHi.ofRat_sound 31023837 50000000 (by decide))
+  have hph : Real.sqrt 2 ^ d ≤ (d_powHalfHi d).toReal := (sqrt_two_pow_le_powHalfHi d).trans (d_powHalfHi_sound d)
+  have hmuD : muG ≤ d_muG.toReal := by unfold muG d_muG DyadicHi.toReal; norm_num
+  set k := min (i - 1 - g) (2 * d)
+  have hp : muG ^ k ≤ (d_muG.pow k).toReal :=
+    (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
+  have h1 := (mul_le_mul hpsi_le hph (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  have h2 := (mul_le_mul h1 hp (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  have hrew : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG 2 1 * phM muG (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
+      (psiG 2 1 * Real.sqrt 2 ^ d * muG ^ k) *
+        (2 : ℝ) ^ ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)) := by
+    unfold phM; dsimp only [k]
+    rw [zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0),
+      zpow_natCast, zpow_natCast, zpow_natCast, one_div_pow]
+    field_simp
+  have hd1 : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG 2 1 * phM muG (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
+      (((d_psiG21.mul (d_powHalfHi d)).mul (d_muG.pow k)).shift
+        ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))).toReal := by
+    rw [hrew]; exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans (DyadicHi.shift_sound _ _)
+  have hd2 : (29 / 37 : ℝ) * (2 : ℝ) ^ (2 * d) ≤
+      ((DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256)).toReal * (2 : ℝ) ^ 256 := by
+    have hn := DyadicHi.ofRat_sound 29 37 (by decide)
+    have hrew2 : (29 / 37 : ℝ) * (2 : ℝ) ^ (2 * d) =
+        (((29 : Nat) : ℝ) / ((37 : Nat) : ℝ)) * (2 : ℝ) ^ ((2 * d : Int) - 256) * (2 : ℝ) ^ 256 := by
+      have he : ((2 * d : Int) - 256) = ((2 * d : Nat) : Int) - ((256 : Nat) : Int) := by push_cast; omega
+      rw [he, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast]; push_cast; field_simp
+    rw [hrew2]
+    exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hn (by positivity)).trans (DyadicHi.shift_sound _ _)) (by positivity)
+  have htot := hb.trans (add_le_add (mul_le_mul_of_nonneg_left hd1 (by positivity)) hd2)
+  have hsum := DyadicHi.add_sound
+    (((d_psiG21.mul (d_powHalfHi d)).mul (d_muG.pow k)).shift
+      ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)))
+    ((DyadicHi.ofRat 29 37).shift ((2 * d : Int) - 256))
+  have hmul := mul_le_mul_of_nonneg_right hsum (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
+  unfold evalBadDropStepK0ZeroU1; dsimp only [k] at htot hmul ⊢; linarith
+
+theorem evalBadDropStepK0Zero_sound (S : Nat) (pw : Nat → Nat) (i d : Nat) (hi2 : 2 ≤ i) (hi_lt : i < 4096)
+    (hd : d ≤ 255) :
+    ((BadDrop_k0 i d (dropGap S pw i d) 0).card : ℝ) ≤ (evalBadDropStepK0Zero S pw i d).toReal * (2 : ℝ) ^ 256 := by
+  have hspec := dropGap_spec S pw i d
+  have hg : dropGap S pw i d + 1 ≤ i := by
+    rcases hspec with h0 | h
+    · rw [h0]; omega
+    · have := h.2.1; omega
+  have hsub := badDrop_k0_zero_mono (i := i) (g := dropGap S pw i d) (le_max_left d 1)
+  have hc : ((BadDrop_k0 i d (dropGap S pw i d) 0).card : ℝ) ≤
+      ((BadDrop_k0 i (max d 1) (dropGap S pw i d) 0).card : ℝ) := by
+    exact_mod_cast Finset.card_le_card hsub
+  unfold evalBadDropStepK0Zero; dsimp only
+  split_ifs
+  · exact hc.trans (evalBadDropStepK0ZeroU1_sound i (max d 1) _ (by omega) hi_lt (by omega) (by omega) hg)
+  · exact hc.trans (evalBadDropStepK0ZeroT1_sound i (max d 1) _ _ (by omega) hi_lt (by omega) (by omega) hg)
+  · exact hc.trans (evalBadDropStepK0ZeroU1_sound i (max d 1) _ (by omega) hi_lt (by omega) (by omega) hg)
+
 end
 end ShorECDLP.Entrant.SkywalkTail485

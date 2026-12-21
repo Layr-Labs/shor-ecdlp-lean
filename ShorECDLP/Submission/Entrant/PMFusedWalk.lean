@@ -12,7 +12,7 @@ namespace ShorECDLP.Entrant.Env460Walk
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 450 ≤ i then 2 else
-  (if i < 321 then (if i < 135 then (if i < 85 then (if i < 60 then (if i < 48 then (if i < 41 then (if i < 39 then (if i < 38 then 258 else 257) else (if i < 40 then 256 else 255)) else (if i < 45 then (if i < 43 then 254 else 253) else (if i < 46 then 252 else 251))) else (if i < 54 then (if i < 51 then (if i < 49 then 250 else 249) else (if i < 52 then 248 else 247)) else (if i < 57 then (if i < 55 then 246 else 245) else (if i < 59 then 244 else 243)))) else (if i < 73 then (if i < 66 then (if i < 63 then (if i < 62 then 242 else 241) else (if i < 65 then 240 else 239)) else (if i < 70 then (if i < 68 then 238 else 237) else (if i < 71 then 236 else 235))) else (if i < 79 then (if i < 76 then (if i < 74 then 234 else 233) else (if i < 77 then 232 else 231)) else (if i < 82 then (if i < 80 then 230 else 229) else (if i < 84 then 228 else 227))))) else (if i < 110 then (if i < 98 then (if i < 91 then (if i < 88 then (if i < 87 then 226 else 225) else (if i < 90 then 224 else 223)) else (if i < 94 then (if i < 93 then 222 else 221) else (if i < 96 then 220 else 219))) else (if i < 104 then (if i < 101 then (if i < 99 then 218 else 217) else (if i < 102 then 216 else 215)) else (if i < 107 then (if i < 105 then 214 else 213) else (if i < 108 then 212 else 211)))) else (if i < 122 then (if i < 116 then (if i < 113 then (if i < 112 then 210 else 209) else (if i < 115 then 208 else 207)) else (if i < 119 then (if i < 118 then 206 else 205) else (if i < 121 then 204 else 203))) else (if i < 129 then (if i < 126 then (if i < 124 then 202 else 201) else (if i < 127 then 200 else 199)) else (if i < 132 then (if i < 130 then 198 else 197) else (if i < 133 then 196 else 195)))))) else (if i < 184 then (if i < 160 then (if i < 147 then (if i < 141 then (if i < 138 then (if i < 136 then 194 else 193) else (if i < 140 then 192 else 191)) else (if i < 144 then (if i < 143 then 190 else 189) else (if i < 146 then 188 else 187))) else (if i < 154 then (if i < 150 then (if i < 149 then 186 else 185) else (if i < 152 then 184 else 183)) else (if i < 157 then (if i < 155 then 182 else 181) else (if i < 158 then 180 else 179)))) else (if i < 172 then (if i < 166 then (if i < 163 then (if i < 161 then 178 else 177) else (if i < 164 then 176 else 175)) else (if i < 169 then (if i < 167 then 174 else 173) else (if i < 171 then 172 else 171))) else (if i < 178 then (if i < 175 then (if i < 174 then 170 else 169) else (if i < 177 then 168 else 167)) else (if i < 181 then (if i < 180 then 166 else 165) else (if i < 183 then 164 else 163))))) else (if i < 209 then (if i < 197 then (if i < 191 then (if i < 188 then (if i < 186 then 162 else 161) else (if i < 189 then 160 else 159)) else (if i < 194 then (if i < 192 then 158 else 157) else (if i < 195 then 156 else 155))) else (if i < 203 then (if i < 200 then (if i < 198 then 154 else 153) else (if i < 201 then 152 else 151)) else (if i < 206 then (if i < 205 then 150 else 149) else (if i < 208 then 148 else 147)))) else (if i < 313 then (if i < 309 then (if i < 212 then (if i < 211 then 146 else 145) else (if i < 214 then 144 else 143)) else (if i < 311 then (if i < 310 then 142 else 141) else (if i < 312 then 140 else 139))) else (if i < 317 then (if i < 315 then (if i < 314 then 138 else 137) else (if i < 316 then 136 else 135)) else (if i < 319 then (if i < 318 then 134 else 133) else (if i < 320 then 132 else 131))))))) else (if i < 385 then (if i < 353 then (if i < 337 then (if i < 329 then (if i < 325 then (if i < 323 then (if i < 322 then 130 else 129) else (if i < 324 then 128 else 127)) else (if i < 327 then (if i < 326 then 126 else 125) else (if i < 328 then 124 else 123))) else (if i < 333 then (if i < 331 then (if i < 330 then 122 else 121) else (if i < 332 then 120 else 119)) else (if i < 335 then (if i < 334 then 118 else 117) else (if i < 336 then 116 else 115)))) else (if i < 345 then (if i < 341 then (if i < 339 then (if i < 338 then 114 else 113) else (if i < 340 then 112 else 111)) else (if i < 343 then (if i < 342 then 110 else 109) else (if i < 344 then 108 else 107))) else (if i < 349 then (if i < 347 then (if i < 346 then 106 else 105) else (if i < 348 then 104 else 103)) else (if i < 351 then (if i < 350 then 102 else 101) else (if i < 352 then 100 else 99))))) else (if i < 369 then (if i < 361 then (if i < 357 then (if i < 355 then (if i < 354 then 98 else 97) else (if i < 356 then 96 else 95)) else (if i < 359 then (if i < 358 then 94 else 93) else (if i < 360 then 92 else 91))) else (if i < 365 then (if i < 363 then (if i < 362 then 90 else 89) else (if i < 364 then 88 else 87)) else (if i < 367 then (if i < 366 then 86 else 85) else (if i < 368 then 84 else 83)))) else (if i < 377 then (if i < 373 then (if i < 371 then (if i < 370 then 82 else 81) else (if i < 372 then 80 else 79)) else (if i < 375 then (if i < 374 then 78 else 77) else (if i < 376 then 76 else 75))) else (if i < 381 then (if i < 379 then (if i < 378 then 74 else 73) else (if i < 380 then 72 else 71)) else (if i < 383 then (if i < 382 then 70 else 69) else (if i < 384 then 68 else 67)))))) else (if i < 417 then (if i < 401 then (if i < 393 then (if i < 389 then (if i < 387 then (if i < 386 then 66 else 65) else (if i < 388 then 64 else 63)) else (if i < 391 then (if i < 390 then 62 else 61) else (if i < 392 then 60 else 59))) else (if i < 397 then (if i < 395 then (if i < 394 then 58 else 57) else (if i < 396 then 56 else 55)) else (if i < 399 then (if i < 398 then 54 else 53) else (if i < 400 then 52 else 51)))) else (if i < 409 then (if i < 405 then (if i < 403 then (if i < 402 then 50 else 49) else (if i < 404 then 48 else 47)) else (if i < 407 then (if i < 406 then 46 else 45) else (if i < 408 then 44 else 43))) else (if i < 413 then (if i < 411 then (if i < 410 then 42 else 41) else (if i < 412 then 40 else 39)) else (if i < 415 then (if i < 414 then 38 else 37) else (if i < 416 then 36 else 35))))) else (if i < 433 then (if i < 425 then (if i < 421 then (if i < 419 then (if i < 418 then 34 else 33) else (if i < 420 then 32 else 31)) else (if i < 423 then (if i < 422 then 30 else 29) else (if i < 424 then 28 else 27))) else (if i < 429 then (if i < 427 then (if i < 426 then 26 else 25) else (if i < 428 then 24 else 23)) else (if i < 431 then (if i < 430 then 22 else 21) else (if i < 432 then 20 else 19)))) else (if i < 441 then (if i < 437 then (if i < 435 then (if i < 434 then 18 else 17) else (if i < 436 then 16 else 15)) else (if i < 439 then (if i < 438 then 14 else 13) else (if i < 440 then 12 else 11))) else (if i < 445 then (if i < 443 then (if i < 442 then 10 else 9) else (if i < 444 then 8 else 7)) else (if i < 447 then (if i < 446 then 6 else 5) else (if i < 448 then 4 else (if i < 449 then 3 else 2)))))))))
+  (if i < 321 then (if i < 130 then (if i < 80 then (if i < 56 then (if i < 43 then (if i < 37 then (if i < 34 then (if i < 33 then 258 else 257) else (if i < 35 then 256 else 255)) else (if i < 40 then (if i < 38 then 254 else 253) else (if i < 42 then 252 else 251))) else (if i < 49 then (if i < 46 then (if i < 45 then 250 else 249) else (if i < 48 then 248 else 247)) else (if i < 52 then (if i < 51 then 246 else 245) else (if i < 54 then 244 else 243)))) else (if i < 68 then (if i < 62 then (if i < 59 then (if i < 57 then 242 else 241) else (if i < 60 then 240 else 239)) else (if i < 65 then (if i < 63 then 238 else 237) else (if i < 66 then 236 else 235))) else (if i < 74 then (if i < 71 then (if i < 70 then 234 else 233) else (if i < 73 then 232 else 231)) else (if i < 77 then (if i < 76 then 230 else 229) else (if i < 79 then 228 else 227))))) else (if i < 105 then (if i < 93 then (if i < 87 then (if i < 84 then (if i < 82 then 226 else 225) else (if i < 85 then 224 else 223)) else (if i < 90 then (if i < 88 then 222 else 221) else (if i < 91 then 220 else 219))) else (if i < 99 then (if i < 96 then (if i < 95 then 218 else 217) else (if i < 98 then 216 else 215)) else (if i < 102 then (if i < 101 then 214 else 213) else (if i < 104 then 212 else 211)))) else (if i < 118 then (if i < 112 then (if i < 109 then (if i < 107 then 210 else 209) else (if i < 110 then 208 else 207)) else (if i < 115 then (if i < 113 then 206 else 205) else (if i < 116 then 204 else 203))) else (if i < 124 then (if i < 121 then (if i < 119 then 202 else 201) else (if i < 123 then 200 else 199)) else (if i < 127 then (if i < 126 then 198 else 197) else (if i < 129 then 196 else 195)))))) else (if i < 180 then (if i < 155 then (if i < 143 then (if i < 137 then (if i < 133 then (if i < 132 then 194 else 193) else (if i < 135 then 192 else 191)) else (if i < 140 then (if i < 138 then 190 else 189) else (if i < 141 then 188 else 187))) else (if i < 149 then (if i < 146 then (if i < 144 then 186 else 185) else (if i < 147 then 184 else 183)) else (if i < 152 then (if i < 150 then 182 else 181) else (if i < 154 then 180 else 179)))) else (if i < 167 then (if i < 161 then (if i < 158 then (if i < 157 then 178 else 177) else (if i < 160 then 176 else 175)) else (if i < 164 then (if i < 163 then 174 else 173) else (if i < 166 then 172 else 171))) else (if i < 174 then (if i < 171 then (if i < 169 then 170 else 169) else (if i < 172 then 168 else 167)) else (if i < 177 then (if i < 175 then 166 else 165) else (if i < 178 then 164 else 163))))) else (if i < 205 then (if i < 192 then (if i < 186 then (if i < 183 then (if i < 181 then 162 else 161) else (if i < 184 then 160 else 159)) else (if i < 189 then (if i < 188 then 158 else 157) else (if i < 191 then 156 else 155))) else (if i < 198 then (if i < 195 then (if i < 194 then 154 else 153) else (if i < 197 then 152 else 151)) else (if i < 201 then (if i < 200 then 150 else 149) else (if i < 203 then 148 else 147)))) else (if i < 313 then (if i < 211 then (if i < 208 then (if i < 206 then 146 else 145) else (if i < 209 then 144 else 143)) else (if i < 311 then (if i < 310 then 142 else 141) else (if i < 312 then 140 else 139))) else (if i < 317 then (if i < 315 then (if i < 314 then 138 else 137) else (if i < 316 then 136 else 135)) else (if i < 319 then (if i < 318 then 134 else 133) else (if i < 320 then 132 else 131))))))) else (if i < 385 then (if i < 353 then (if i < 337 then (if i < 329 then (if i < 325 then (if i < 323 then (if i < 322 then 130 else 129) else (if i < 324 then 128 else 127)) else (if i < 327 then (if i < 326 then 126 else 125) else (if i < 328 then 124 else 123))) else (if i < 333 then (if i < 331 then (if i < 330 then 122 else 121) else (if i < 332 then 120 else 119)) else (if i < 335 then (if i < 334 then 118 else 117) else (if i < 336 then 116 else 115)))) else (if i < 345 then (if i < 341 then (if i < 339 then (if i < 338 then 114 else 113) else (if i < 340 then 112 else 111)) else (if i < 343 then (if i < 342 then 110 else 109) else (if i < 344 then 108 else 107))) else (if i < 349 then (if i < 347 then (if i < 346 then 106 else 105) else (if i < 348 then 104 else 103)) else (if i < 351 then (if i < 350 then 102 else 101) else (if i < 352 then 100 else 99))))) else (if i < 369 then (if i < 361 then (if i < 357 then (if i < 355 then (if i < 354 then 98 else 97) else (if i < 356 then 96 else 95)) else (if i < 359 then (if i < 358 then 94 else 93) else (if i < 360 then 92 else 91))) else (if i < 365 then (if i < 363 then (if i < 362 then 90 else 89) else (if i < 364 then 88 else 87)) else (if i < 367 then (if i < 366 then 86 else 85) else (if i < 368 then 84 else 83)))) else (if i < 377 then (if i < 373 then (if i < 371 then (if i < 370 then 82 else 81) else (if i < 372 then 80 else 79)) else (if i < 375 then (if i < 374 then 78 else 77) else (if i < 376 then 76 else 75))) else (if i < 381 then (if i < 379 then (if i < 378 then 74 else 73) else (if i < 380 then 72 else 71)) else (if i < 383 then (if i < 382 then 70 else 69) else (if i < 384 then 68 else 67)))))) else (if i < 417 then (if i < 401 then (if i < 393 then (if i < 389 then (if i < 387 then (if i < 386 then 66 else 65) else (if i < 388 then 64 else 63)) else (if i < 391 then (if i < 390 then 62 else 61) else (if i < 392 then 60 else 59))) else (if i < 397 then (if i < 395 then (if i < 394 then 58 else 57) else (if i < 396 then 56 else 55)) else (if i < 399 then (if i < 398 then 54 else 53) else (if i < 400 then 52 else 51)))) else (if i < 409 then (if i < 405 then (if i < 403 then (if i < 402 then 50 else 49) else (if i < 404 then 48 else 47)) else (if i < 407 then (if i < 406 then 46 else 45) else (if i < 408 then 44 else 43))) else (if i < 413 then (if i < 411 then (if i < 410 then 42 else 41) else (if i < 412 then 40 else 39)) else (if i < 415 then (if i < 414 then 38 else 37) else (if i < 416 then 36 else 35))))) else (if i < 433 then (if i < 425 then (if i < 421 then (if i < 419 then (if i < 418 then 34 else 33) else (if i < 420 then 32 else 31)) else (if i < 423 then (if i < 422 then 30 else 29) else (if i < 424 then 28 else 27))) else (if i < 429 then (if i < 427 then (if i < 426 then 26 else 25) else (if i < 428 then 24 else 23)) else (if i < 431 then (if i < 430 then 22 else 21) else (if i < 432 then 20 else 19)))) else (if i < 441 then (if i < 437 then (if i < 435 then (if i < 434 then 18 else 17) else (if i < 436 then 16 else 15)) else (if i < 439 then (if i < 438 then 14 else 13) else (if i < 440 then 12 else 11))) else (if i < 445 then (if i < 443 then (if i < 442 then 10 else 9) else (if i < 444 then 8 else 7)) else (if i < 447 then (if i < 446 then 6 else 5) else (if i < 448 then 4 else (if i < 449 then 3 else 2)))))))))
 
 theorem env460PostW_inner : ∀ i < 449, 3 ≤ env460PostW i := by decide +kernel
 theorem env460PostW_bounds : ∀ i < 450, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 450 - i + 1 := by decide +kernel
@@ -1934,10 +1934,10 @@ theorem env460_S : env460.S = 450 ∧ env460.lastGroup = 89 ∧ env460.Spack = 4
   exact ⟨rfl, rfl, rfl⟩
 
 theorem env460_counts_exact :
-    envSumRange (envTickFTofW env460.toWidths) 1 449 = 136126 ∧
-    envSumRange (envTickFMeasW env460.toWidths) 1 449 = 68319 ∧
-    envSumRange (envTickRTofW env460.toWidths) 1 449 = 135933 ∧
-    envSumRange (envTickRMeasW env460.toWidths) 1 449 = 68063 ∧
+    envSumRange (envTickFTofW env460.toWidths) 1 449 = 134868 ∧
+    envSumRange (envTickFMeasW env460.toWidths) 1 449 = 67690 ∧
+    envSumRange (envTickRTofW env460.toWidths) 1 449 = 134675 ∧
+    envSumRange (envTickRMeasW env460.toWidths) 1 449 = 67434 ∧
     envPackCount 1 449 = 89 := by
   decide +kernel
 
@@ -8835,8 +8835,8 @@ theorem clean345K_take343_eq :
 
 /-- Decidable check that `env460StageWK` matches checkpoints `t = 35, 65, 98, 132, 171, 182`. -/
 theorem checkCheckpoints :
-    env460StageWK 35 = 258 ∧ env460StageWK 65 = 240 ∧ env460StageWK 98 = 219 ∧
-    env460StageWK 132 = 197 ∧ env460StageWK 171 = 172 ∧ env460StageWK 182 = 164 := by
+    env460StageWK 35 = 256 ∧ env460StageWK 65 = 237 ∧ env460StageWK 98 = 216 ∧
+    env460StageWK 132 = 194 ∧ env460StageWK 171 = 169 ∧ env460StageWK 182 = 161 := by
   decide +kernel
 
 end ShorECDLP.Entrant.PMFusedWalk
@@ -9487,10 +9487,10 @@ theorem envPackCount_split (i a b : Nat) :
 private theorem env460_toWidths_S : env460.toWidths.S = 450 := env460_S.1
 
 theorem pmForwardReverse460_counts :
-    ECDSAAdd.toffoliCount pmForward460 = 137444 ∧
-    ECDSAAdd.measurementCount pmForward460 = 69187 ∧
-    ECDSAAdd.toffoliCount pmReverse460 = 137179 ∧
-    ECDSAAdd.measurementCount pmReverse460 = 68751 := by
+    ECDSAAdd.toffoliCount pmForward460 = 136186 ∧
+    ECDSAAdd.measurementCount pmForward460 = 68558 ∧
+    ECDSAAdd.toffoliCount pmReverse460 = 135921 ∧
+    ECDSAAdd.measurementCount pmReverse460 = 68122 := by
   have hS := env460_toWidths_S
   have hnf := NativeFirstDirect.forward_counts base
   have hni := NativeFirstKnown.inverse_counts base
@@ -9514,25 +9514,25 @@ theorem pmForwardReverse460_counts :
   have hft : envSumRange (envTickFTofW env460.toWidths) 1 34 + envSumRange (envTickFTofW env460.toWidths) 35 30 +
       envSumRange (envTickFTofW env460.toWidths) 65 33 + envSumRange (envTickFTofW env460.toWidths) 98 34 +
       envSumRange (envTickFTofW env460.toWidths) 132 39 + envSumRange (envTickFTofW env460.toWidths) 171 11 +
-      envSumRange (envTickFTofW env460.toWidths) 182 268 = 136126 := by
+      envSumRange (envTickFTofW env460.toWidths) 182 268 = 134868 := by
     rw [← envSumRange_split _ 1 34 30, ← envSumRange_split _ 1 64 33, ← envSumRange_split _ 1 97 34,
         ← envSumRange_split _ 1 131 39, ← envSumRange_split _ 1 170 11, ← envSumRange_split _ 1 181 268]; exact hex.1
   have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 34 + envSumRange (envTickFMeasW env460.toWidths) 35 30 +
       envSumRange (envTickFMeasW env460.toWidths) 65 33 + envSumRange (envTickFMeasW env460.toWidths) 98 34 +
       envSumRange (envTickFMeasW env460.toWidths) 132 39 + envSumRange (envTickFMeasW env460.toWidths) 171 11 +
-      envSumRange (envTickFMeasW env460.toWidths) 182 268 = 68319 := by
+      envSumRange (envTickFMeasW env460.toWidths) 182 268 = 67690 := by
     rw [← envSumRange_split _ 1 34 30, ← envSumRange_split _ 1 64 33, ← envSumRange_split _ 1 97 34,
         ← envSumRange_split _ 1 131 39, ← envSumRange_split _ 1 170 11, ← envSumRange_split _ 1 181 268]; exact hex.2.1
   have hrt : envSumRange (envTickRTofW env460.toWidths) 1 34 + envSumRange (envTickRTofW env460.toWidths) 35 30 +
       envSumRange (envTickRTofW env460.toWidths) 65 33 + envSumRange (envTickRTofW env460.toWidths) 98 34 +
       envSumRange (envTickRTofW env460.toWidths) 132 39 + envSumRange (envTickRTofW env460.toWidths) 171 11 +
-      envSumRange (envTickRTofW env460.toWidths) 182 268 = 135933 := by
+      envSumRange (envTickRTofW env460.toWidths) 182 268 = 134675 := by
     rw [← envSumRange_split _ 1 34 30, ← envSumRange_split _ 1 64 33, ← envSumRange_split _ 1 97 34,
         ← envSumRange_split _ 1 131 39, ← envSumRange_split _ 1 170 11, ← envSumRange_split _ 1 181 268]; exact hex.2.2.1
   have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 34 + envSumRange (envTickRMeasW env460.toWidths) 35 30 +
       envSumRange (envTickRMeasW env460.toWidths) 65 33 + envSumRange (envTickRMeasW env460.toWidths) 98 34 +
       envSumRange (envTickRMeasW env460.toWidths) 132 39 + envSumRange (envTickRMeasW env460.toWidths) 171 11 +
-      envSumRange (envTickRMeasW env460.toWidths) 182 268 = 68063 := by
+      envSumRange (envTickRMeasW env460.toWidths) 182 268 = 67434 := by
     rw [← envSumRange_split _ 1 34 30, ← envSumRange_split _ 1 64 33, ← envSumRange_split _ 1 97 34,
         ← envSumRange_split _ 1 131 39, ← envSumRange_split _ 1 170 11, ← envSumRange_split _ 1 181 268]; exact hex.2.2.2.1
   have hpk : envPackCount 1 34 + envPackCount 35 30 + envPackCount 65 33 + envPackCount 98 34 +
@@ -9869,7 +9869,7 @@ private theorem checkpoint_35 (x : Nat) (st : State)
     (hst : CompressedEnvStage5 env460.toWidths base x 35 st.basis) :
     ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 34) st) =
       ECDSAAdd.pullState (OB5.sig 34) st := by
-  have hsw : env460.toWidths.stageW 35 = 258 := (env460StageWK_eq 35).trans checkCheckpoints.1
+  have hsw : env460.toWidths.stageW 35 = 256 := (env460StageWK_eq 35).trans checkCheckpoints.1
   have h := checkpoint_hSwap x 35 0 6 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
   rw [liftK_hSwapK_zero] at h
   exact h
@@ -9878,28 +9878,28 @@ private theorem checkpoint_65 (x : Nat) (st : State)
     (hst : CompressedEnvStage5 env460.toWidths base x 65 st.basis) :
     ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 64) st) =
       ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 64) st) := by
-  have hsw : env460.toWidths.stageW 65 = 240 := (env460StageWK_eq 65).trans checkCheckpoints.2.1
+  have hsw : env460.toWidths.stageW 65 = 237 := (env460StageWK_eq 65).trans checkCheckpoints.2.1
   exact checkpoint_hSwap x 65 6 12 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
 
 private theorem checkpoint_98 (x : Nat) (st : State)
     (hst : CompressedEnvStage5 env460.toWidths base x 98 st.basis) :
     ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 97) st) =
       ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 97) st) := by
-  have hsw : env460.toWidths.stageW 98 = 219 := (env460StageWK_eq 98).trans checkCheckpoints.2.2.1
+  have hsw : env460.toWidths.stageW 98 = 216 := (env460StageWK_eq 98).trans checkCheckpoints.2.2.1
   exact checkpoint_hSwap x 98 12 18 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
 
 private theorem checkpoint_132 (x : Nat) (st : State)
     (hst : CompressedEnvStage5 env460.toWidths base x 132 st.basis) :
     ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 131) st) =
       ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 131) st) := by
-  have hsw : env460.toWidths.stageW 132 = 197 := (env460StageWK_eq 132).trans checkCheckpoints.2.2.2.1
+  have hsw : env460.toWidths.stageW 132 = 194 := (env460StageWK_eq 132).trans checkCheckpoints.2.2.2.1
   exact checkpoint_hSwap x 132 18 25 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
 
 private theorem checkpoint_171 (x : Nat) (st : State)
     (hst : CompressedEnvStage5 env460.toWidths base x 171 st.basis) :
     ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 170) st) =
       ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 170) st) := by
-  have hsw : env460.toWidths.stageW 171 = 172 := (env460StageWK_eq 171).trans checkCheckpoints.2.2.2.2.1
+  have hsw : env460.toWidths.stageW 171 = 169 := (env460StageWK_eq 171).trans checkCheckpoints.2.2.2.2.1
   exact checkpoint_hSwap x 171 25 33 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
 
 private theorem checkpoint_182 (x : Nat) (st : State)
@@ -9907,7 +9907,7 @@ private theorem checkpoint_182 (x : Nat) (st : State)
     ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 181) st) =
       ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 181) st) := by
   have hcl := envStage5_clean env460.toWidths x 182 (by omega) (by rw [env460_toWidths_S]; omega) st.basis hst
-  have hsw : env460.toWidths.stageW 182 = 164 := (env460StageWK_eq 182).trans checkCheckpoints.2.2.2.2.2
+  have hsw : env460.toWidths.stageW 182 = 161 := (env460StageWK_eq 182).trans checkCheckpoints.2.2.2.2.2
   exact checkpoint_pull_eq x 182 (by omega) (by omega) st hst sig2E sig2F sig2EK sig2FK
     (fun _ => rfl) (fun _ => rfl) (fun k hne => by
       dsimp only [sig2EK, sig2FK] at hne ⊢
@@ -12229,13 +12229,13 @@ def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
 theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 82)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      277358 + 448 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      274842 + 448 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      139413 + 448 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      138155 + 448 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      277358 + 448 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      274842 + 448 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      139413 + 448 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      138155 + 448 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
