@@ -2,6 +2,7 @@ import ShorECDLP.Submission.Entrant.MainBase
 import ShorECDLP.Submission.Entrant.SkyMath
 import ShorECDLP.Submission.Entrant.YBlinding
 import ShorECDLP.Submission.Entrant.PMFusedWalk
+import ShorECDLP.Submission.Entrant.SQCSTRK
 
 set_option Elab.async false
 
@@ -22,7 +23,7 @@ set_option linter.constructorNameAsVariable false
 
 attribute [local irreducible] exactRSub
 
-/-! ## Section 1. Physical `Q = 1,355` Wire Map (`List.range 1355`, `q = 0`, `y = 1`) -/
+/-! ## Section 1. Physical `Q = 1,342` Wire Map (`List.range 1342`, `q = 0`, `y = 1`) -/
 
 def qWire : Wire := 0
 def yWire : Wire := 1
@@ -37,17 +38,17 @@ def bitsW (k : Nat) : List Wire := List.range' 855 k
 def signW (k : Nat) : Wire := 855 + k
 def bankW (k : Nat) : List Wire := List.range' 855 (k + 1)
 
-/-- 806 clean data/garbage wires inside `List.range 1355`, disjoint from `{0,1}`, `pointX`, `pointY`,
+/-- 793 clean data/garbage wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
     `rootWire`, `guardWire`, `pathBank15`, and `bankW 17` (`855..872`). -/
-def cleanData806 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ [853, 854] ++ List.range' 873 482
+def cleanData793 : List Wire :=
+  List.range' 2 261 ++ List.range' 519 61 ++ [853, 854] ++ List.range' 873 469
 
-/-- Full 823 clean ancilla wires inside `List.range 1355`, disjoint from `{0,1}`, `pointX`, `pointY`,
-    and `bankW 17` (`855..872`). Matches `PMFusedWalk` (`822 + 1 = 823`) tightly! -/
-def cleanPool823 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 482
+/-- Full 810 clean ancilla wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
+    and `bankW 17` (`855..872`). Matches `PMFusedWalk` (`809 + 1 = 810`) and `SQCSTRK` (`810`) tightly! -/
+def cleanPool810 : List Wire :=
+  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 469
 
-def support1355 : List Wire := List.range 1355
+def support1342 : List Wire := List.range 1342
 
 theorem pointX_len : pointX.length = 256 := List.length_range'
 theorem pointY_len : pointY.length = 256 := List.length_range'
@@ -55,15 +56,15 @@ theorem pathBank15_len : pathBank15.length = 15 := List.length_range'
 theorem bitsW_len (k : Nat) : (bitsW k).length = k := List.length_range'
 theorem bankW_len (k : Nat) : (bankW k).length = k + 1 := List.length_range'
 
-theorem cleanData806_len : cleanData806.length = 806 := by
-  simp [cleanData806]
+theorem cleanData793_len : cleanData793.length = 793 := by
+  simp [cleanData793]
 
-theorem cleanPool823_len : cleanPool823.length = 823 := by
-  simp [cleanPool823]
+theorem cleanPool810_len : cleanPool810.length = 810 := by
+  simp [cleanPool810]
 
-theorem mem_cleanData806_iff (w : Nat) :
-    w ∈ cleanData806 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 853 ∨ w = 854 ∨ (873 ≤ w ∧ w < 1355) := by
-  simp only [cleanData806, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
+theorem mem_cleanData793_iff (w : Nat) :
+    w ∈ cleanData793 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 853 ∨ w = 854 ∨ (873 ≤ w ∧ w < 1342) := by
+  simp only [cleanData793, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
   constructor
   · intro h
     rcases h with (((h | h) | (h | h)) | h)
@@ -80,9 +81,9 @@ theorem mem_cleanData806_iff (w : Nat) :
     · exact Or.inl (Or.inr (Or.inr (by omega)))
     · exact Or.inr ⟨by omega, by omega⟩
 
-theorem mem_cleanPool823_iff (w : Nat) :
-    w ∈ cleanPool823 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1355) := by
-  simp only [cleanPool823, List.mem_append, List.mem_range'_1]
+theorem mem_cleanPool810_iff (w : Nat) :
+    w ∈ cleanPool810 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1342) := by
+  simp only [cleanPool810, List.mem_append, List.mem_range'_1]
   constructor
   · intro h
     rcases h with ((h | h) | h) | h
@@ -97,10 +98,10 @@ theorem mem_cleanPool823_iff (w : Nat) :
     · exact Or.inl (Or.inr ⟨by omega, by omega⟩)
     · exact Or.inr ⟨by omega, by omega⟩
 
-theorem cleanData806_sub_cleanPool823 : cleanData806 ⊆ cleanPool823 := by
+theorem cleanData793_sub_cleanPool810 : cleanData793 ⊆ cleanPool810 := by
   intro w hw
-  rw [mem_cleanData806_iff] at hw
-  rw [mem_cleanPool823_iff]
+  rw [mem_cleanData793_iff] at hw
+  rw [mem_cleanPool810_iff]
   rcases hw with h | h | h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
@@ -108,67 +109,67 @@ theorem cleanData806_sub_cleanPool823 : cleanData806 ⊆ cleanPool823 := by
   · exact Or.inr (Or.inr (Or.inl (by omega)))
   · exact Or.inr (Or.inr (Or.inr h))
 
-theorem cleanPool823_sub_1355 : cleanPool823 ⊆ support1355 := by
+theorem cleanPool810_sub_1342 : cleanPool810 ⊆ support1342 := by
   intro w hw
-  rw [mem_cleanPool823_iff] at hw
-  rw [support1355, List.mem_range]
+  rw [mem_cleanPool810_iff] at hw
+  rw [support1342, List.mem_range]
   rcases hw with h | h | h | h <;> omega
 
-theorem cleanData806_sub_1355 : cleanData806 ⊆ support1355 :=
-  cleanData806_sub_cleanPool823.trans cleanPool823_sub_1355
+theorem cleanData793_sub_1342 : cleanData793 ⊆ support1342 :=
+  cleanData793_sub_cleanPool810.trans cleanPool810_sub_1342
 
-theorem pointX_sub_1355 : pointX ⊆ support1355 := by
-  intro w hw; rw [pointX, List.mem_range'_1] at hw; rw [support1355, List.mem_range]; omega
+theorem pointX_sub_1342 : pointX ⊆ support1342 := by
+  intro w hw; rw [pointX, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
 
-theorem pointY_sub_1355 : pointY ⊆ support1355 := by
-  intro w hw; rw [pointY, List.mem_range'_1] at hw; rw [support1355, List.mem_range]; omega
+theorem pointY_sub_1342 : pointY ⊆ support1342 := by
+  intro w hw; rw [pointY, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
 
-theorem bankW17_sub_1355 : bankW 17 ⊆ support1355 := by
-  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1355, List.mem_range]; omega
+theorem bankW17_sub_1342 : bankW 17 ⊆ support1342 := by
+  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
 
 private theorem nodup_append_disj {α : Type*} {l₁ l₂ : List α}
     (h1 : l₁.Nodup) (h2 : l₂.Nodup) (hd : ∀ x ∈ l₁, x ∉ l₂) : (l₁ ++ l₂).Nodup :=
   List.nodup_append.mpr ⟨h1, h2, fun a ha b hb hab => hd a ha (hab ▸ hb)⟩
 
-theorem cleanPool823_nodup : cleanPool823.Nodup := by
-  unfold cleanPool823
+theorem cleanPool810_nodup : cleanPool810.Nodup := by
+  unfold cleanPool810
   refine nodup_append_disj (nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) List.nodup_range' ?_) List.nodup_range' ?_
   · intro w h1 h2; simp only [List.mem_range'_1] at h1 h2; omega
   · intro w h1 h2; simp only [List.mem_append, List.mem_range'_1] at h1 h2; omega
   · intro w h1 h2; simp only [List.mem_append, List.mem_range'_1] at h1 h2; omega
 
-theorem cleanData806_nodup : cleanData806.Nodup := by
-  unfold cleanData806
+theorem cleanData793_nodup : cleanData793.Nodup := by
+  unfold cleanData793
   refine nodup_append_disj (nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) (by decide) ?_) List.nodup_range' ?_
   · intro (w : Nat) h1 h2; simp only [List.mem_range'_1] at h1 h2; omega
   · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false] at h1 h2; rcases h1 with h1 | h1 <;> rcases h2 with rfl | rfl <;> omega
   · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false] at h1 h2; rcases h1 with (h1 | h1) | (rfl | rfl) <;> omega
 
-theorem xyPool_nodup : (pointX ++ pointY ++ cleanPool823).Nodup := by
-  refine nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) cleanPool823_nodup ?_
+theorem xyPool_nodup : (pointX ++ pointY ++ cleanPool810).Nodup := by
+  refine nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) cleanPool810_nodup ?_
   · intro w h1 h2; simp only [pointX, pointY, List.mem_range'_1] at h1 h2; omega
-  · intro w h1 h2; rw [mem_cleanPool823_iff] at h2
+  · intro w h1 h2; rw [mem_cleanPool810_iff] at h2
     simp only [pointX, pointY, List.mem_append, List.mem_range'_1] at h1
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 | h2 | h2 <;> omega
 
-theorem qy_not_mem_xyPool : qWire ∉ pointX ++ pointY ++ cleanPool823 ∧ yWire ∉ pointX ++ pointY ++ cleanPool823 := by
+theorem qy_not_mem_xyPool : qWire ∉ pointX ++ pointY ++ cleanPool810 ∧ yWire ∉ pointX ++ pointY ++ cleanPool810 := by
   constructor <;> (
     intro hm
-    simp only [List.mem_append, pointX, pointY, List.mem_range'_1, mem_cleanPool823_iff, qWire, yWire] at hm
+    simp only [List.mem_append, pointX, pointY, List.mem_range'_1, mem_cleanPool810_iff, qWire, yWire] at hm
     rcases hm with (h | h) | (h | h | h | h) <;> omega)
 
 /-- Cleanliness invariant outside `pointX`, `pointY`, and `bankW 17` (`855..872`). -/
 def CleanOutside1355 (bs : BasisState) : Prop :=
   ∀ w : Nat, ¬(263 ≤ w ∧ w < 519) → ¬(580 ≤ w ∧ w < 836) → ¬(855 ≤ w ∧ w < 873) → bs w = false
 
-theorem cleanOutside_cleanPool823 {bs : BasisState} (hcl : CleanOutside1355 bs) :
-    ∀ w ∈ cleanPool823, bs w = false := fun w hw => by
-  rw [mem_cleanPool823_iff] at hw
+theorem cleanOutside_cleanPool810 {bs : BasisState} (hcl : CleanOutside1355 bs) :
+    ∀ w ∈ cleanPool810, bs w = false := fun w hw => by
+  rw [mem_cleanPool810_iff] at hw
   exact hcl w (by rcases hw with h | h | h | h <;> omega) (by rcases hw with h | h | h | h <;> omega) (by rcases hw with h | h | h | h <;> omega)
 
-theorem cleanOutside_cleanData806 {bs : BasisState} (hcl : CleanOutside1355 bs) :
-    ∀ w ∈ cleanData806, bs w = false := fun w hw =>
-  cleanOutside_cleanPool823 hcl w (cleanData806_sub_cleanPool823 hw)
+theorem cleanOutside_cleanData793 {bs : BasisState} (hcl : CleanOutside1355 bs) :
+    ∀ w ∈ cleanData793, bs w = false := fun w hw =>
+  cleanOutside_cleanPool810 hcl w (cleanData793_sub_cleanPool810 hw)
 
 theorem cleanOutside_qy {bs : BasisState} (hcl : CleanOutside1355 bs) :
     bs qWire = false ∧ bs yWire = false :=
@@ -205,72 +206,51 @@ theorem getElem_ne_of_nodup {α : Type*} {l : List α} (hnd : l.Nodup) {i j : Na
     (hi : i < l.length) (hj : j < l.length) (hne : i ≠ j) : l[i] ≠ l[j] :=
   fun e => hne ((List.Nodup.getElem_inj_iff hnd).mp e)
 
-/-! ## Section 2. Low-Q Arithmetic Subcircuits (`lowQNegX`, `lowQSquare`, `lowQXRSub`, `lowQYRSub`, `lowQCondNegY`) -/
+/-! ## Section 2. Low-Q Arithmetic Subcircuits (`lowQXRSub`, `lowQCondNegY`) -/
 
-/-- Dedicated 256-bit loaded-constant register (`cleanData806.take 256`). -/
-def cWord : List Wire := cleanData806.take 256
-def cWordLo : List Wire := cWord.take 196
-def cWordHi : List Wire := cWord.drop 196
+/-- Dedicated 256-bit loaded-constant register (`cleanData793.take 256`). -/
+def cWord : List Wire := cleanData793.take 256
 
-theorem cWord_len : cWord.length = 256 := by simp [cWord, cleanData806_len]
-theorem cWordLo_len : cWordLo.length = 196 := by simp [cWordLo, cWord_len]
-theorem cWordHi_len : cWordHi.length = 60 := by simp [cWordHi, cWord_len]
-theorem cWord_split : cWordLo ++ cWordHi = cWord := List.take_append_drop 196 cWord
+theorem cWord_len : cWord.length = 256 := by simp [cWord, cleanData793_len]
 
 /-- Layout for `lowQXRSub`: computes `pointX ← (cWord - pointX) mod p` (`766` Tof, `767` Meas). -/
 def xRSubLayout : MeasuredCanonicalModLayout where
   src := cWord
   out := pointX
-  high := cleanData806[512]'(by rw [cleanData806_len]; decide)
-  carry := (cleanData806.drop 256).take 256
-  cin := cleanData806[513]'(by rw [cleanData806_len]; decide)
-  flag := cleanData806[514]'(by rw [cleanData806_len]; decide)
-
-/-- Layout for `lowQYRSub`: computes `pointY ← (cWord - pointY) mod p` (`766` Tof, `767` Meas). -/
-def yRSubLayout : MeasuredCanonicalModLayout where
-  src := cWord
-  out := pointY
-  high := cleanData806[512]'(by rw [cleanData806_len]; decide)
-  carry := (cleanData806.drop 256).take 256
-  cin := cleanData806[513]'(by rw [cleanData806_len]; decide)
-  flag := cleanData806[514]'(by rw [cleanData806_len]; decide)
+  high := cleanData793[512]'(by rw [cleanData793_len]; decide)
+  carry := (cleanData793.drop 256).take 256
+  cin := cleanData793[513]'(by rw [cleanData793_len]; decide)
+  flag := cleanData793[514]'(by rw [cleanData793_len]; decide)
 
 def lowQXRSub : ECDSAAdd.Program := exactRSub xRSubLayout SquareReduction.c
-def lowQYRSub : ECDSAAdd.Program := exactRSub yRSubLayout SquareReduction.c
-
-/-- Layout for `lowQNegX`: uses clean zero `cWord` to compute `pointX ← (-pointX) mod p` (`766` Tof, `767` Meas). -/
-def lowQNegX : ECDSAAdd.Program := lowQXRSub
 
 theorem xRSubLayout_widths : xRSubLayout.Widths 256 :=
-  ⟨cWord_len, pointX_len, by simp [xRSubLayout, cleanData806_len]⟩
-
-theorem yRSubLayout_widths : yRSubLayout.Widths 256 :=
-  ⟨cWord_len, pointY_len, by simp [yRSubLayout, cleanData806_len]⟩
+  ⟨cWord_len, pointX_len, by simp [xRSubLayout, cleanData793_len]⟩
 
 private theorem rsub_clean_nodup :
-    (cWord ++ ((cleanData806.drop 256).take 256) ++
-      [cleanData806[512]'(by rw [cleanData806_len]; decide),
-       cleanData806[513]'(by rw [cleanData806_len]; decide),
-       cleanData806[514]'(by rw [cleanData806_len]; decide)]).Nodup := by
-  have hnd := cleanData806_nodup
+    (cWord ++ ((cleanData793.drop 256).take 256) ++
+      [cleanData793[512]'(by rw [cleanData793_len]; decide),
+       cleanData793[513]'(by rw [cleanData793_len]; decide),
+       cleanData793[514]'(by rw [cleanData793_len]; decide)]).Nodup := by
+  have hnd := cleanData793_nodup
   have h1 : cWord.Nodup := by simpa [cWord] using slice_nodup hnd 0 256
-  have h2 : ((cleanData806.drop 256).take 256).Nodup := slice_nodup hnd 256 256
-  have hd12 : cWord.Disjoint ((cleanData806.drop 256).take 256) := by
+  have h2 : ((cleanData793.drop 256).take 256).Nodup := slice_nodup hnd 256 256
+  have hd12 : cWord.Disjoint ((cleanData793.drop 256).take 256) := by
     simpa [cWord] using slice_disjoint hnd (a := 0) (b := 256) (c := 256) (d := 256) (by decide)
-  have h12 : (cWord ++ (cleanData806.drop 256).take 256).Nodup :=
+  have h12 : (cWord ++ (cleanData793.drop 256).take 256).Nodup :=
     List.nodup_append.mpr ⟨h1, h2, fun a ha b hb hab => List.disjoint_left.mp hd12 ha (hab ▸ hb)⟩
-  have h512_513 : cleanData806[512]'(by rw [cleanData806_len]; decide) ≠
-      cleanData806[513]'(by rw [cleanData806_len]; decide) :=
+  have h512_513 : cleanData793[512]'(by rw [cleanData793_len]; decide) ≠
+      cleanData793[513]'(by rw [cleanData793_len]; decide) :=
     getElem_ne_of_nodup hnd _ _ (by decide)
-  have h512_514 : cleanData806[512]'(by rw [cleanData806_len]; decide) ≠
-      cleanData806[514]'(by rw [cleanData806_len]; decide) :=
+  have h512_514 : cleanData793[512]'(by rw [cleanData793_len]; decide) ≠
+      cleanData793[514]'(by rw [cleanData793_len]; decide) :=
     getElem_ne_of_nodup hnd _ _ (by decide)
-  have h513_514 : cleanData806[513]'(by rw [cleanData806_len]; decide) ≠
-      cleanData806[514]'(by rw [cleanData806_len]; decide) :=
+  have h513_514 : cleanData793[513]'(by rw [cleanData793_len]; decide) ≠
+      cleanData793[514]'(by rw [cleanData793_len]; decide) :=
     getElem_ne_of_nodup hnd _ _ (by decide)
-  have h3 : ([cleanData806[512]'(by rw [cleanData806_len]; decide),
-      cleanData806[513]'(by rw [cleanData806_len]; decide),
-      cleanData806[514]'(by rw [cleanData806_len]; decide)]).Nodup := by
+  have h3 : ([cleanData793[512]'(by rw [cleanData793_len]; decide),
+      cleanData793[513]'(by rw [cleanData793_len]; decide),
+      cleanData793[514]'(by rw [cleanData793_len]; decide)]).Nodup := by
     simp [h512_513, h512_514, h513_514]
   refine nodup_append_disj h12 h3 (fun x hx hm => ?_)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
@@ -289,19 +269,19 @@ theorem xRSubLayout_nodup : xRSubLayout.wires.Nodup := by
   have hcnt := List.nodup_iff_count.mp hcl
   have hpx : pointX.Nodup := List.nodup_range'
   have hcntX := List.nodup_iff_count.mp hpx
-  have hdisj : ∀ w ∈ pointX, w ∉ cWord ++ (cleanData806.drop 256).take 256 ++
-      [cleanData806[512]'(by rw [cleanData806_len]; decide),
-       cleanData806[513]'(by rw [cleanData806_len]; decide),
-       cleanData806[514]'(by rw [cleanData806_len]; decide)] := fun w hw hm => by
-    have hcd : w ∈ cleanData806 := by
+  have hdisj : ∀ w ∈ pointX, w ∉ cWord ++ (cleanData793.drop 256).take 256 ++
+      [cleanData793[512]'(by rw [cleanData793_len]; decide),
+       cleanData793[513]'(by rw [cleanData793_len]; decide),
+       cleanData793[514]'(by rw [cleanData793_len]; decide)] := fun w hw hm => by
+    have hcd : w ∈ cleanData793 := by
       simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hm
       rcases hm with (h | h) | (rfl | rfl | rfl)
       · exact List.mem_of_mem_take h
-      · exact slice_mem cleanData806 256 256 h
+      · exact slice_mem cleanData793 256 256 h
       · exact List.getElem_mem _
       · exact List.getElem_mem _
       · exact List.getElem_mem _
-    rw [mem_cleanData806_iff] at hcd; rw [pointX, List.mem_range'_1] at hw
+    rw [mem_cleanData793_iff] at hcd; rw [pointX, List.mem_range'_1] at hw
     rcases hcd with h | h | h | h | h <;> omega
   apply List.nodup_iff_count.mpr; intro w
   have h1 := hcnt w; have h2 := hcntX w
@@ -311,74 +291,26 @@ theorem xRSubLayout_nodup : xRSubLayout.wires.Nodup := by
   · have hzx : pointX.count w = 0 := List.count_eq_zero.mpr hwx
     simp only [MeasuredCanonicalModLayout.wires, xRSubLayout, List.count_append, List.count_cons, List.count_nil, hzx] at h1 ⊢; omega
 
-theorem yRSubLayout_nodup : yRSubLayout.wires.Nodup := by
-  have hcl := rsub_clean_nodup
-  have hcnt := List.nodup_iff_count.mp hcl
-  have hpy : pointY.Nodup := List.nodup_range'
-  have hcntY := List.nodup_iff_count.mp hpy
-  have hdisj : ∀ w ∈ pointY, w ∉ cWord ++ (cleanData806.drop 256).take 256 ++
-      [cleanData806[512]'(by rw [cleanData806_len]; decide),
-       cleanData806[513]'(by rw [cleanData806_len]; decide),
-       cleanData806[514]'(by rw [cleanData806_len]; decide)] := fun w hw hm => by
-    have hcd : w ∈ cleanData806 := by
-      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hm
-      rcases hm with (h | h) | (rfl | rfl | rfl)
-      · exact List.mem_of_mem_take h
-      · exact slice_mem cleanData806 256 256 h
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-    rw [mem_cleanData806_iff] at hcd; rw [pointY, List.mem_range'_1] at hw
-    rcases hcd with h | h | h | h | h <;> omega
-  apply List.nodup_iff_count.mpr; intro w
-  have h1 := hcnt w; have h2 := hcntY w
-  by_cases hwy : w ∈ pointY
-  · have hz := List.count_eq_zero.mpr (hdisj w hwy)
-    simp only [MeasuredCanonicalModLayout.wires, yRSubLayout, List.count_append, List.count_cons, List.count_nil] at hz ⊢; omega
-  · have hzy : pointY.count w = 0 := List.count_eq_zero.mpr hwy
-    simp only [MeasuredCanonicalModLayout.wires, yRSubLayout, List.count_append, List.count_cons, List.count_nil, hzy] at h1 ⊢; omega
-
 theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 766 ∧ ECDSAAdd.measurementCount lowQXRSub = 767 :=
   exactRSub_counts xRSubLayout 256 SquareReduction.c xRSubLayout_widths (by decide)
-
-theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 766 ∧ ECDSAAdd.measurementCount lowQYRSub = 767 :=
-  exactRSub_counts yRSubLayout 256 SquareReduction.c yRSubLayout_widths (by decide)
 
 theorem lowQXRSub_slots : ECDSAAdd.Challenge.gateSlots lowQXRSub ≤ 16933 :=
   exactRSub_slots xRSubLayout 256 SquareReduction.c xRSubLayout_widths
 
-theorem lowQYRSub_slots : ECDSAAdd.Challenge.gateSlots lowQYRSub ≤ 16933 :=
-  exactRSub_slots yRSubLayout 256 SquareReduction.c yRSubLayout_widths
-
 theorem lowQXRSub_physical : GatePhysical lowQXRSub :=
   exactRSub_physical xRSubLayout SquareReduction.c xRSubLayout_nodup
 
-theorem lowQYRSub_physical : GatePhysical lowQYRSub :=
-  exactRSub_physical yRSubLayout SquareReduction.c yRSubLayout_nodup
-
-theorem lowQXRSub_wires : ECDSAAdd.wires lowQXRSub ⊆ (pointX ++ cleanPool823).toFinset := by
+theorem lowQXRSub_wires : ECDSAAdd.wires lowQXRSub ⊆ (pointX ++ cleanPool810).toFinset := by
   intro w hw
   have h := exactRSub_wires xRSubLayout SquareReduction.c hw
   simp only [MeasuredCanonicalModLayout.wires, xRSubLayout, List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
   rcases h with ((h | h) | h) | (rfl | rfl | rfl)
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.mem_of_mem_take h))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (List.mem_of_mem_take h))
   · exact Or.inl h
-  · exact Or.inr (cleanData806_sub_cleanPool823 (slice_mem cleanData806 256 256 h))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
-
-theorem lowQYRSub_wires : ECDSAAdd.wires lowQYRSub ⊆ (pointY ++ cleanPool823).toFinset := by
-  intro w hw
-  have h := exactRSub_wires yRSubLayout SquareReduction.c hw
-  simp only [MeasuredCanonicalModLayout.wires, yRSubLayout, List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
-  rcases h with ((h | h) | h) | (rfl | rfl | rfl)
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.mem_of_mem_take h))
-  · exact Or.inl h
-  · exact Or.inr (cleanData806_sub_cleanPool823 (slice_mem cleanData806 256 256 h))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
-  · exact Or.inr (cleanData806_sub_cleanPool823 (List.getElem_mem _))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (slice_mem cleanData793 256 256 h))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (List.getElem_mem _))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (List.getElem_mem _))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (List.getElem_mem _))
 
 private theorem p_add_sqC : ECDSAAdd.p + SquareReduction.c = 2 ^ 256 := by
   norm_num [ECDSAAdd.p, SquareReduction.c]
@@ -386,18 +318,18 @@ private theorem p_add_sqC : ECDSAAdd.p + SquareReduction.c = 2 ^ 256 := by
 theorem lowQXRSub_correct (A X : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bool)
     (ha : ECDSAAdd.regValue cWord s.basis = A.val)
     (hx : ECDSAAdd.regValue pointX s.basis = X.val)
-    (hcl : ∀ w ∈ cleanData806, w ∉ cWord → s.basis w = false) :
+    (hcl : ∀ w ∈ cleanData793, w ∉ cWord → s.basis w = false) :
     (ECDSAAdd.run lowQXRSub ms s).phase = s.phase ∧
     ECDSAAdd.regValue pointX (ECDSAAdd.run lowQXRSub ms s).basis = (A - X).val ∧
     ∀ q, q ∉ pointX → (ECDSAAdd.run lowQXRSub ms s).basis q = s.basis q := by
   haveI : NeZero ECDSAAdd.p := ⟨by decide⟩
   have hres := exactRSub_correct xRSubLayout 256 SquareReduction.c ECDSAAdd.p xRSubLayout_widths xRSubLayout_nodup
     (by decide) p_add_sqC (by norm_num [SquareReduction.c]) A.val X.val A.val_lt X.val_lt s ms ha hx
-    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData806_nodup (a := 0) (b := 256) (k := 512) _ (by decide)))
-    (fun q hq => hcl q (slice_mem cleanData806 256 256 hq) (fun hc =>
-      List.disjoint_left.mp (slice_disjoint cleanData806_nodup (a := 0) (b := 256) (c := 256) (d := 256) (by decide))
+    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData793_nodup (a := 0) (b := 256) (k := 512) _ (by decide)))
+    (fun q hq => hcl q (slice_mem cleanData793 256 256 hq) (fun hc =>
+      List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 256) (c := 256) (d := 256) (by decide))
         (by simpa [cWord] using hc) hq))
-    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData806_nodup (a := 0) (b := 256) (k := 513) _ (by decide)))
+    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData793_nodup (a := 0) (b := 256) (k := 513) _ (by decide)))
   refine ⟨hres.1, ?_, hres.2.2⟩
   have hout : ECDSAAdd.regValue pointX (ECDSAAdd.run lowQXRSub ms s).basis = (A.val + ECDSAAdd.p - X.val) % ECDSAAdd.p := hres.2.1
   rw [hout]
@@ -405,355 +337,7 @@ theorem lowQXRSub_correct (A X : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bo
     rw [Nat.cast_sub (by have := X.val_lt; omega), Nat.cast_add, ZMod.natCast_self, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]; ring
   rw [← hcast, ZMod.val_natCast]
 
-theorem lowQYRSub_correct (A Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bool)
-    (ha : ECDSAAdd.regValue cWord s.basis = A.val)
-    (hy : ECDSAAdd.regValue pointY s.basis = Y.val)
-    (hcl : ∀ w ∈ cleanData806, w ∉ cWord → s.basis w = false) :
-    (ECDSAAdd.run lowQYRSub ms s).phase = s.phase ∧
-    ECDSAAdd.regValue pointY (ECDSAAdd.run lowQYRSub ms s).basis = (A - Y).val ∧
-    ∀ q, q ∉ pointY → (ECDSAAdd.run lowQYRSub ms s).basis q = s.basis q := by
-  haveI : NeZero ECDSAAdd.p := ⟨by decide⟩
-  have hres := exactRSub_correct yRSubLayout 256 SquareReduction.c ECDSAAdd.p yRSubLayout_widths yRSubLayout_nodup
-    (by decide) p_add_sqC (by norm_num [SquareReduction.c]) A.val Y.val A.val_lt Y.val_lt s ms ha hy
-    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData806_nodup (a := 0) (b := 256) (k := 512) _ (by decide)))
-    (fun q hq => hcl q (slice_mem cleanData806 256 256 hq) (fun hc =>
-      List.disjoint_left.mp (slice_disjoint cleanData806_nodup (a := 0) (b := 256) (c := 256) (d := 256) (by decide))
-        (by simpa [cWord] using hc) hq))
-    (hcl _ (List.getElem_mem _) (by simpa [cWord] using slice_elem_not_mem cleanData806_nodup (a := 0) (b := 256) (k := 513) _ (by decide)))
-  refine ⟨hres.1, ?_, hres.2.2⟩
-  have hout : ECDSAAdd.regValue pointY (ECDSAAdd.run lowQYRSub ms s).basis = (A.val + ECDSAAdd.p - Y.val) % ECDSAAdd.p := hres.2.1
-  rw [hout]
-  have hcast : ((A.val + ECDSAAdd.p - Y.val : Nat) : ECDSAAdd.Fp) = A - Y := by
-    rw [Nat.cast_sub (by have := Y.val_lt; omega), Nat.cast_add, ZMod.natCast_self, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]; ring
-  rw [← hcast, ZMod.val_natCast]
-
-theorem lowQNegX_correct (X : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bool)
-    (hx : ECDSAAdd.regValue pointX s.basis = X.val)
-    (hcl : ∀ w ∈ cleanPool823, s.basis w = false) :
-    (ECDSAAdd.run lowQNegX ms s).phase = s.phase ∧
-    ECDSAAdd.regValue pointX (ECDSAAdd.run lowQNegX ms s).basis = (-X).val ∧
-    ∀ q, q ∉ pointX → (ECDSAAdd.run lowQNegX ms s).basis q = s.basis q := by
-  haveI : NeZero ECDSAAdd.p := ⟨by decide⟩
-  have hc0 : ECDSAAdd.regValue cWord s.basis = (0 : ECDSAAdd.Fp).val := by
-    rw [ZMod.val_zero]
-    exact (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => hcl w (cleanData806_sub_cleanPool823 (List.mem_of_mem_take hw)))
-  simpa only [zero_sub] using lowQXRSub_correct 0 X s ms hc0 hx (fun w hw _ => hcl w (cleanData806_sub_cleanPool823 hw))
-
-attribute [local irreducible] lowQXRSub lowQYRSub
-
-/-! ### `lowQSquare`: `(X, Y) ↦ (X + Y^2, Y)` inside `pointX ∪ pointY ∪ cleanPool823` (`101,434` Tof, `100,916` Meas) -/
-
-def sqCtrl : Wire := cleanPool823[775]'(by rw [cleanPool823_len]; decide)
-
-def sqLayout : CuccaroStreamedSquareWideLayout where
-  core := {
-    y := pointY
-    out := pointX
-    product := cleanPool823.take 258
-    pad := (cleanPool823.drop 258).take 128
-    work := (cleanPool823.drop 386).take 256
-    productHigh := cleanPool823[768]'(by rw [cleanPool823_len]; decide)
-    outHigh := cleanPool823[769]'(by rw [cleanPool823_len]; decide)
-    workHigh := cleanPool823[770]'(by rw [cleanPool823_len]; decide)
-    cin := cleanPool823[771]'(by rw [cleanPool823_len]; decide)
-    normFlag := cleanPool823[772]'(by rw [cleanPool823_len]; decide)
-    modFlag := cleanPool823[773]'(by rw [cleanPool823_len]; decide)
-    sumCarry := cleanPool823[774]'(by rw [cleanPool823_len]; decide)
-  }
-  overflowPad := (cleanPool823.drop 642).take 126
-
-def lowQSquare : ECDSAAdd.Program :=
-  lowQNegX ++ [ECDSAAdd.Instr.X sqCtrl] ++ sqLayout.measuredProgram sqCtrl ++ [ECDSAAdd.Instr.X sqCtrl] ++ lowQNegX
-
-theorem sqLayout_widths : sqLayout.Widths :=
-  ⟨⟨pointY_len, pointX_len, by simp [sqLayout, cleanPool823_len],
-    by simp [sqLayout, cleanPool823_len], by simp [sqLayout, cleanPool823_len]⟩,
-   by simp [sqLayout, cleanPool823_len]⟩
-
-theorem sqLayout_ctrl_nodup : (sqCtrl :: sqLayout.wires).Nodup := by
-  -- Every wire of `sqLayout` is either in `pointY`, `pointX`, or a distinct index `< 776` of `cleanPool823`!
-  have hnd := cleanPool823_nodup
-  have hxy := xyPool_nodup
-  -- Build a `Nodup` list of the 776 clean wires in exact slice order:
-  have hclean776 :
-      (sqCtrl :: (cleanPool823.take 258) ++ ((cleanPool823.drop 258).take 128) ++
-        ((cleanPool823.drop 386).take 256) ++ ((cleanPool823.drop 642).take 126) ++
-        [cleanPool823[768]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[769]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[770]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[771]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[772]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[773]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[774]'(by rw [cleanPool823_len]; decide)]).Nodup := by
-    have hcat :
-        (cleanPool823.take 258) ++ ((cleanPool823.drop 258).take 128) ++
-        ((cleanPool823.drop 386).take 256) ++ ((cleanPool823.drop 642).take 126) =
-        cleanPool823.take 768 := by
-      have h1 : (cleanPool823.take 258) ++ ((cleanPool823.drop 258).take 128) = cleanPool823.take 386 := by
-        rw [← List.take_add]
-      have h2 : (cleanPool823.take 386) ++ ((cleanPool823.drop 386).take 256) = cleanPool823.take 642 := by
-        rw [← List.take_add]
-      have h3 : (cleanPool823.take 642) ++ ((cleanPool823.drop 642).take 126) = cleanPool823.take 768 := by
-        rw [← List.take_add]
-      rw [h1, h2, h3]
-    rw [List.cons_append, List.cons_append, List.cons_append, List.cons_append]
-    change (sqCtrl :: ((cleanPool823.take 258) ++ ((cleanPool823.drop 258).take 128) ++
-        ((cleanPool823.drop 386).take 256) ++ ((cleanPool823.drop 642).take 126)) ++
-        [cleanPool823[768]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[769]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[770]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[771]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[772]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[773]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[774]'(by rw [cleanPool823_len]; decide)]).Nodup
-    rw [hcat]
-    have h768 : (cleanPool823.take 768).Nodup := hnd.sublist (List.take_sublist 768 _)
-    have htail : (sqCtrl :: [cleanPool823[768]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[769]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[770]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[771]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[772]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[773]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[774]'(by rw [cleanPool823_len]; decide)]).Nodup := by
-      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_eq_true, sqCtrl, List.nodup_nil, and_true]
-      refine ⟨⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide),
-               getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide)⟩,
-              getElem_ne_of_nodup hnd _ _ (by decide)⟩
-    have hdisj : ∀ w ∈ sqCtrl :: [cleanPool823[768]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[769]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[770]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[771]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[772]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[773]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[774]'(by rw [cleanPool823_len]; decide)], w ∉ cleanPool823.take 768 := fun w hw => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false, sqCtrl] at hw
-      rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        exact by simpa using slice_elem_not_mem hnd (a := 0) (b := 768) _ (by decide)
-    have hcomb := nodup_append_disj htail h768 hdisj
-    have hcnt := List.nodup_iff_count.mp hcomb
-    apply List.nodup_iff_count.mpr; intro w; have := hcnt w
-    simp only [List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
-  have hcnt_cl := List.nodup_iff_count.mp hclean776
-  have hxy_nd : (pointY ++ pointX).Nodup := by
-    have hcnt := List.nodup_iff_count.mp hxy
-    apply List.nodup_iff_count.mpr; intro w; have := hcnt w
-    simp only [List.count_append] at this ⊢; omega
-  have hcnt_xy := List.nodup_iff_count.mp hxy_nd
-  have hdisj_xy : ∀ w ∈ pointY ++ pointX,
-      w ∉ sqCtrl :: (cleanPool823.take 258) ++ ((cleanPool823.drop 258).take 128) ++
-        ((cleanPool823.drop 386).take 256) ++ ((cleanPool823.drop 642).take 126) ++
-        [cleanPool823[768]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[769]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[770]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[771]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[772]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[773]'(by rw [cleanPool823_len]; decide),
-         cleanPool823[774]'(by rw [cleanPool823_len]; decide)] := fun w hw hm => by
-    have hp : w ∈ cleanPool823 := by
-      simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false, sqCtrl] at hm
-      rcases hm with ((((rfl | h) | h) | h) | h) | (rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      · exact List.getElem_mem _
-      · exact List.mem_of_mem_take h
-      · exact slice_mem cleanPool823 258 128 h
-      · exact slice_mem cleanPool823 386 256 h
-      · exact slice_mem cleanPool823 642 126 h
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-      · exact List.getElem_mem _
-    rw [mem_cleanPool823_iff] at hp
-    simp only [List.mem_append, pointX, pointY, List.mem_range'_1] at hw
-    rcases hw with hw | hw <;> rcases hp with hp | hp | hp | hp <;> omega
-  apply List.nodup_iff_count.mpr; intro w
-  have h1 := hcnt_cl w; have h2 := hcnt_xy w
-  by_cases hw : w ∈ pointY ++ pointX
-  · have hz := List.count_eq_zero.mpr (hdisj_xy w hw)
-    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires, sqLayout,
-      List.count_cons, List.count_append, List.count_nil] at hz h2 ⊢; omega
-  · have hz := List.count_eq_zero.mpr hw
-    simp only [CuccaroStreamedSquareWideLayout.wires, CuccaroStreamedSquareLayout.wires, sqLayout,
-      List.count_cons, List.count_append, List.count_nil] at hz h1 ⊢; omega
-
-theorem lowQSquare_counts :
-    ECDSAAdd.toffoliCount lowQSquare = 101434 ∧ ECDSAAdd.measurementCount lowQSquare = 100916 := by
-  have hsq := sqLayout.measuredProgram_counts sqLayout_widths sqCtrl
-  have hnx := lowQXRSub_counts
-  have hx : ECDSAAdd.toffoliCount [ECDSAAdd.Instr.X sqCtrl] = 0 ∧ ECDSAAdd.measurementCount [ECDSAAdd.Instr.X sqCtrl] = 0 := ⟨rfl, rfl⟩
-  rw [lowQSquare, lowQNegX]
-  simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
-    hsq.1, hsq.2, hnx.1, hnx.2, hx.1, hx.2]
-  exact ⟨trivial, trivial⟩
-
-theorem lowQSquare_slots : ECDSAAdd.Challenge.gateSlots lowQSquare ≤ 5035000 := by
-  have hsq := measuredProgram_gateSlots_le sqLayout sqLayout_widths sqCtrl
-  have hnx := lowQXRSub_slots
-  have hx : ECDSAAdd.Challenge.gateSlots [ECDSAAdd.Instr.X sqCtrl] = 1 := rfl
-  simp only [lowQSquare, lowQNegX, ECDSAAdd.Challenge.gateSlots_append, hx]
-  omega
-
-theorem lowQSquare_physical : GatePhysical lowQSquare := by
-  have hsq := sqLayout.measuredProgram_physical sqLayout_widths sqCtrl sqLayout_ctrl_nodup
-  have hx : GatePhysical [ECDSAAdd.Instr.X sqCtrl] := fun i hi => by simp at hi; subst hi; trivial
-  simp only [lowQSquare, lowQNegX, gatePhysical_append]
-  exact ⟨⟨⟨⟨lowQXRSub_physical, hx⟩, hsq⟩, hx⟩, lowQXRSub_physical⟩
-
-theorem lowQSquare_wires : ECDSAAdd.wires lowQSquare ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
-  have hnd : sqLayout.wires.Nodup := (List.nodup_cons.mp sqLayout_ctrl_nodup).2
-  have hsq_w := sqLayout.measuredProgram_support sqLayout_widths hnd sqCtrl
-  have hsq_sub : (sqCtrl :: sqLayout.wires).toFinset ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
-    intro w hw
-    simp only [List.mem_toFinset, List.mem_cons, CuccaroStreamedSquareWideLayout.wires,
-      CuccaroStreamedSquareLayout.wires, sqLayout, List.mem_append, List.not_mem_nil, or_false, sqCtrl] at hw ⊢
-    rcases hw with rfl | ((((((h | h) | h) | h) | h) | (rfl | rfl | rfl | rfl | rfl | rfl | rfl)) | h)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inl (Or.inr h)
-    · exact Or.inl (Or.inl h)
-    · exact Or.inr (List.mem_of_mem_take h)
-    · exact Or.inr (slice_mem cleanPool823 258 128 h)
-    · exact Or.inr (slice_mem cleanPool823 386 256 h)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (List.getElem_mem _)
-    · exact Or.inr (slice_mem cleanPool823 642 126 h)
-  have hnx_sub : ECDSAAdd.wires lowQNegX ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
-    intro w hw
-    have h := lowQXRSub_wires hw
-    simp only [List.mem_toFinset, List.mem_append] at h ⊢
-    rcases h with h | h
-    · exact Or.inl (Or.inl h)
-    · exact Or.inr h
-  have hx_sub : ECDSAAdd.wires [ECDSAAdd.Instr.X sqCtrl] ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
-    intro w hw; simp [ECDSAAdd.wires, ECDSAAdd.Instr.wires] at hw; subst hw
-    exact List.mem_toFinset.mpr (List.mem_append_right _ (List.getElem_mem _))
-  simp only [lowQSquare, ECDSAAdd.wires_append]
-  exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-    hnx_sub hx_sub) (hsq_w.trans hsq_sub)) hx_sub) hnx_sub
-
-private theorem sq_p_eq : SquareReduction.p = ECDSAAdd.p := by
-  norm_num [SquareReduction.p, SquareReduction.B, SquareReduction.c, ECDSAAdd.p]
-
-private theorem run_X_wire (a : Wire) (m : List Bool) (s : ECDSAAdd.State) :
-    (ECDSAAdd.run [ECDSAAdd.Instr.X a] m s).phase = s.phase ∧
-    (ECDSAAdd.run [ECDSAAdd.Instr.X a] m s).basis a = !s.basis a ∧
-    ∀ q, q ≠ a → (ECDSAAdd.run [ECDSAAdd.Instr.X a] m s).basis q = s.basis q := by
-  simp only [ECDSAAdd.run, ECDSAAdd.writeBit]
-  exact ⟨trivial, by simp, fun q hq => by simp [hq]⟩
-
-attribute [local irreducible] CuccaroStreamedSquareWideLayout.measuredProgram lowQNegX
-
-theorem lowQSquare_correct (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bool)
-    (hx : ECDSAAdd.regValue pointX s.basis = X.val)
-    (hy : ECDSAAdd.regValue pointY s.basis = Y.val)
-    (hcl : ∀ w ∈ cleanPool823, s.basis w = false) :
-    (ECDSAAdd.run lowQSquare ms s).phase = s.phase ∧
-    ECDSAAdd.regValue pointX (ECDSAAdd.run lowQSquare ms s).basis = (X + Y * Y).val ∧
-    ∀ q, q ∉ pointX → (ECDSAAdd.run lowQSquare ms s).basis q = s.basis q := by
-  have hp_pos : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
-  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt hp_pos⟩
-  have hsplit (p q : ECDSAAdd.Program) (r : List Bool) (st : ECDSAAdd.State) :
-      ∃ r1 r2, ECDSAAdd.run (p ++ q) r st = ECDSAAdd.run q r2 (ECDSAAdd.run p r1 st) :=
-    ⟨_, _, ECDSAAdd.run_append p q r st⟩
-  have hpx_disj_py : ∀ w ∈ pointY, w ∉ pointX := fun w hw hx => by
-    simp only [pointX, pointY, List.mem_range'_1] at hw hx; omega
-  have hpx_disj_cl : ∀ w ∈ cleanPool823, w ∉ pointX := fun w hw hx => by
-    rw [mem_cleanPool823_iff] at hw; rw [pointX, List.mem_range'_1] at hx
-    rcases hw with hw | hw | hw | hw <;> omega
-  have hctrl_ne_px : sqCtrl ∉ pointX := hpx_disj_cl sqCtrl (List.getElem_mem _)
-  have hctrl_ne_py : sqCtrl ∉ pointY := fun hm => by
-    have h1 := List.getElem_mem (l := cleanPool823) (n := 775) (by rw [cleanPool823_len]; decide)
-    rw [mem_cleanPool823_iff] at h1; dsimp only [sqCtrl] at hm; rw [pointY, List.mem_range'_1] at hm
-    rcases h1 with h1 | h1 | h1 | h1 <;> omega
-  rw [lowQSquare]
-  obtain ⟨m1234, m5, h'⟩ := hsplit _ _ ms s; rw [h']; clear h'
-  obtain ⟨m123, m4, h'⟩ := hsplit _ _ m1234 s; rw [h']; clear h'
-  obtain ⟨m12, m3, h'⟩ := hsplit _ _ m123 s; rw [h']; clear h'
-  obtain ⟨m1, m2, h'⟩ := hsplit _ _ m12 s; rw [h']; clear h'
-  have h1 := lowQNegX_correct X s m1 hx hcl
-  obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run lowQNegX m1 s = st := ⟨_, rfl⟩
-  rw [hs1] at h1 ⊢
-  have h2 := run_X_wire sqCtrl m2 s1
-  obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run [ECDSAAdd.Instr.X sqCtrl] m2 s1 = st := ⟨_, rfl⟩
-  rw [hs2] at h2 ⊢
-  have hs2_x : ECDSAAdd.regValue pointX s2.basis = (-X).val :=
-    (ECDSAAdd.Arithmetic.regValue_congr pointX _ _ (fun q hq => h2.2.2 q (fun e => hctrl_ne_px (e ▸ hq)))).trans h1.2.1
-  have hs2_y : ECDSAAdd.regValue pointY s2.basis = Y.val :=
-    (ECDSAAdd.Arithmetic.regValue_congr pointY _ _ (fun q hq =>
-      (h2.2.2 q (fun e => hctrl_ne_py (e ▸ hq))).trans (h1.2.2 q (hpx_disj_py q hq)))).trans hy
-  have hs2_ctrl : s2.basis sqCtrl = true := by
-    rw [h2.2.1, h1.2.2 sqCtrl hctrl_ne_px, hcl sqCtrl (List.getElem_mem _)]; rfl
-  have hs2_cl (w : Wire) (hw : w ∈ cleanPool823) (hne : w ≠ sqCtrl) : s2.basis w = false :=
-    (h2.2.2 w hne).trans ((h1.2.2 w (hpx_disj_cl w hw)).trans (hcl w hw))
-  have hne_c (k : Nat) (hk : k < 775) : cleanPool823[k]'(by rw [cleanPool823_len]; omega) ≠ sqCtrl :=
-    getElem_ne_of_nodup cleanPool823_nodup _ _ (by omega)
-  have hne_sl (a b : Nat) (hab : a + b ≤ 775) (w : Wire) (hw : w ∈ (cleanPool823.drop a).take b) : w ≠ sqCtrl :=
-    fun e => slice_elem_not_mem cleanPool823_nodup (a := a) (b := b) (k := 775) _ (by omega) (e ▸ hw)
-  have hs2_prod : ECDSAAdd.regValue sqLayout.core.product s2.basis = 0 :=
-    (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => hs2_cl w (List.mem_of_mem_take hw)
-      (hne_sl 0 258 (by decide) w (by simpa using hw)))
-  have hs2_pc : sqLayout.PairClean s2.basis := {
-    pad := (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => by
-      simp only [CuccaroStreamedSquareWideLayout.foldPad, sqLayout, List.mem_append] at hw
-      rcases hw with hw | hw
-      · exact hs2_cl w (slice_mem cleanPool823 258 128 hw) (hne_sl 258 128 (by decide) w hw)
-      · exact hs2_cl w (slice_mem cleanPool823 642 126 hw) (hne_sl 642 126 (by decide) w hw))
-    work := (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw =>
-      hs2_cl w (slice_mem cleanPool823 386 256 hw) (hne_sl 386 256 (by decide) w hw))
-    productHigh := hs2_cl _ (List.getElem_mem _) (hne_c 768 (by decide))
-    outHigh := hs2_cl _ (List.getElem_mem _) (hne_c 769 (by decide))
-    workHigh := hs2_cl _ (List.getElem_mem _) (hne_c 770 (by decide))
-    cin := hs2_cl _ (List.getElem_mem _) (hne_c 771 (by decide))
-    normFlag := hs2_cl _ (List.getElem_mem _) (hne_c 772 (by decide))
-    modFlag := hs2_cl _ (List.getElem_mem _) (hne_c 773 (by decide))
-  }
-  have h3 := sqLayout.measuredProgram_correct sqLayout_widths sqCtrl sqLayout_ctrl_nodup Y.val (-X).val
-    (by rw [sq_p_eq]; exact (-X).val_lt) s2 m3 hs2_y hs2_x hs2_prod
-    (hs2_cl _ (List.getElem_mem _) (hne_c 774 (by decide))) hs2_pc
-  obtain ⟨s3, hs3⟩ : ∃ st, ECDSAAdd.run (sqLayout.measuredProgram sqCtrl) m3 s2 = st := ⟨_, rfl⟩
-  rw [hs3] at h3 ⊢
-  have hsq_out : sqLayout.core.out = pointX := rfl
-  have h3_out : ECDSAAdd.regValue pointX s3.basis =
-      ((-X).val + SquareReduction.p - (if s2.basis sqCtrl = true then Y.val ^ 2 else 0) % SquareReduction.p) % SquareReduction.p := by
-    rw [← hsq_out]; exact h3.2.1
-  have h3_rest : ∀ q, q ∉ pointX → s3.basis q = s2.basis q := by
-    rw [← hsq_out]; exact h3.2.2
-  have h4 := run_X_wire sqCtrl m4 s3
-  obtain ⟨s4, hs4⟩ : ∃ st, ECDSAAdd.run [ECDSAAdd.Instr.X sqCtrl] m4 s3 = st := ⟨_, rfl⟩
-  rw [hs4] at h4 ⊢
-  have hs4_out (q : Wire) (hq : q ∉ pointX) : s4.basis q = s.basis q := by
-    by_cases hqc : q = sqCtrl
-    · subst hqc; rw [h4.2.1, h3_rest sqCtrl hctrl_ne_px, hs2_ctrl, hcl sqCtrl (List.getElem_mem _)]; rfl
-    · exact (h4.2.2 q hqc).trans ((h3_rest q hq).trans ((h2.2.2 q hqc).trans (h1.2.2 q hq)))
-  have hs4_x : ECDSAAdd.regValue pointX s4.basis = (-X - Y * Y).val := by
-    rw [ECDSAAdd.Arithmetic.regValue_congr pointX _ _ (fun q hq => h4.2.2 q (fun e => hctrl_ne_px (e ▸ hq))),
-        h3_out, hs2_ctrl, if_pos rfl, sq_p_eq]
-    have hlt : Y.val ^ 2 % ECDSAAdd.p < ECDSAAdd.p := Nat.mod_lt _ hp_pos
-    have hcast : ((((-X).val + ECDSAAdd.p - Y.val ^ 2 % ECDSAAdd.p : Nat) : ECDSAAdd.Fp)) = -X - Y * Y := by
-      rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, ZMod.natCast_zmod_val,
-          ZMod.natCast_mod, Nat.cast_pow, ZMod.natCast_zmod_val, sq]; ring
-    rw [← hcast, ZMod.val_natCast]
-  have h5 := lowQNegX_correct (-X - Y * Y) s4 m5 hs4_x (fun w hw => (hs4_out w (hpx_disj_cl w hw)).trans (hcl w hw))
-  refine ⟨h5.1.trans (h4.1.trans (h3.1.trans (h2.1.trans h1.1))), ?_, fun q hq => (h5.2.2 q hq).trans (hs4_out q hq)⟩
-  rw [h5.2.1]; exact congrArg ZMod.val (by ring)
+attribute [local irreducible] lowQXRSub
 
 /-! ### `lowQCondNegY`: conditional modular negation of `pointY` on `ctrl` (`255` Tof, `255` Meas) -/
 
@@ -799,21 +383,21 @@ theorem lowQCondNegY_physical {ctrl : Wire} (hctrl : 855 ≤ ctrl ∧ ctrl < 873
   negYLayout1355.reflection_physical ctrl (ECDSAAdd.p + 1) (negYLayout1355_nodup hctrl)
 
 theorem lowQCondNegY_wires {ctrl : Wire} (hctrl : 855 ≤ ctrl ∧ ctrl < 873) :
-    ECDSAAdd.wires (lowQCondNegY ctrl) ⊆ (ctrl :: (pointY ++ cleanPool823)).toFinset := by
+    ECDSAAdd.wires (lowQCondNegY ctrl) ⊆ (ctrl :: (pointY ++ cleanPool810)).toFinset := by
   intro w hw
   have h := negYLayout1355.reflection_support ctrl (ECDSAAdd.p + 1) hw
   simp only [CompactRecoveryNegateLayout.wires, negYLayout1355, List.mem_toFinset, List.mem_cons, List.mem_append, List.mem_range'_1] at h ⊢
   rcases h with rfl | rfl | rfl | h | h
   · exact Or.inl rfl
-  · exact Or.inr (Or.inr ((mem_cleanPool823_iff 258).mpr (Or.inl ⟨by decide, by decide⟩)))
-  · exact Or.inr (Or.inr ((mem_cleanPool823_iff 259).mpr (Or.inl ⟨by decide, by decide⟩)))
+  · exact Or.inr (Or.inr ((mem_cleanPool810_iff 258).mpr (Or.inl ⟨by decide, by decide⟩)))
+  · exact Or.inr (Or.inr ((mem_cleanPool810_iff 259).mpr (Or.inl ⟨by decide, by decide⟩)))
   · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr ((mem_cleanPool823_iff w).mpr (Or.inl ⟨by omega, by omega⟩)))
+  · exact Or.inr (Or.inr ((mem_cleanPool810_iff w).mpr (Or.inl ⟨by omega, by omega⟩)))
 
 theorem lowQCondNegY_correct {ctrl : Wire} (hctrl : 855 ≤ ctrl ∧ ctrl < 873)
     (Y : ECDSAAdd.Fp) (hYnz : Y ≠ 0) (s : ECDSAAdd.State) (ms : List Bool)
     (hy : ECDSAAdd.regValue pointY s.basis = Y.val)
-    (hcl : ∀ w ∈ cleanPool823, s.basis w = false) :
+    (hcl : ∀ w ∈ cleanPool810, s.basis w = false) :
     (ECDSAAdd.run (lowQCondNegY ctrl) ms s).phase = s.phase ∧
     ECDSAAdd.regValue pointY (ECDSAAdd.run (lowQCondNegY ctrl) ms s).basis = (if s.basis ctrl then -Y else Y).val ∧
     ∀ q, q ∉ pointY → (ECDSAAdd.run (lowQCondNegY ctrl) ms s).basis q = s.basis q := by
@@ -825,9 +409,9 @@ theorem lowQCondNegY_correct {ctrl : Wire} (hctrl : 855 ≤ ctrl ∧ ctrl < 873)
     (ECDSAAdd.p + 1) Y.val (by norm_num [ECDSAAdd.p, negYLayout1355, pointY_len]) hYlt s ms hy
     ((ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => by
       simp only [negYLayout1355, List.mem_range'_1] at hw
-      exact hcl w ((mem_cleanPool823_iff w).mpr (Or.inl ⟨by omega, by omega⟩))))
-    (hcl 258 ((mem_cleanPool823_iff 258).mpr (Or.inl ⟨by decide, by decide⟩)))
-    (hcl 259 ((mem_cleanPool823_iff 259).mpr (Or.inl ⟨by decide, by decide⟩)))
+      exact hcl w ((mem_cleanPool810_iff w).mpr (Or.inl ⟨by omega, by omega⟩))))
+    (hcl 258 ((mem_cleanPool810_iff 258).mpr (Or.inl ⟨by decide, by decide⟩)))
+    (hcl 259 ((mem_cleanPool810_iff 259).mpr (Or.inl ⟨by decide, by decide⟩)))
   refine ⟨hres.1, ?_, hres.2.2⟩
   have hout : ECDSAAdd.regValue pointY (ECDSAAdd.run (lowQCondNegY ctrl) ms s).basis =
       (if s.basis ctrl = true then (ECDSAAdd.p + 1) - 1 - Y.val else Y.val) := hres.2.1
@@ -876,898 +460,6 @@ theorem port_selected {n : Nat} (read : ConstantBit n → Bool) (ps : List (Look
       have hi := ih hnd.2 hp
       by_cases h : read (q.ref a) = q.value <;> simpa [h, hne] using hi
 
-/-- Root-explicit 2-bit SelectSwap load + swap gadget (4 banks: targets + `g1, g2, g3`). -/
-structure SS2R (n : Nat) where
-  root : Wire
-  bits : List Wire
-  paths : List Wire
-  selBits : List Wire
-  selPaths : List Wire
-  guard : Wire
-  ports : List (LookupPort n)
-  g1 : List Wire
-  g2 : List Wire
-  g3 : List Wire
-
-namespace SS2R
-variable {n : Nat} (f : SS2R n)
-
-def garb : List Wire := f.g1 ++ f.g2 ++ f.g3
-def rowOf1 (a : Nat) : Nat := 4 * (a / 4) + (1 - a % 2)
-def rowOf2 (a : Nat) : Nat := 4 * (a / 4) + 2 * (1 - a / 2 % 2) + a % 2
-def rowOf3 (a : Nat) : Nat := 4 * (a / 4) + 3 - a % 2
-
-def selPorts : List (LookupPort n) :=
-  f.ports.map (fun p => ⟨fun h => p.ref (4 * h), p.value, p.target⟩) ++
-  regPorts (fun h => 4 * h + 1) f.ports f.g1 ++
-  regPorts (fun h => 4 * h + 2) f.ports f.g2 ++
-  regPorts (fun h => 4 * h + 3) f.ports f.g3
-
-def garbPorts : List (LookupPort n) :=
-  regPorts rowOf1 f.ports f.g1 ++
-  regPorts rowOf2 f.ports f.g2 ++
-  regPorts rowOf3 f.ports f.g3
-
-def swapNet : ECDSAAdd.Program :=
-  swapLayer 855 (portTargets f.ports) f.g1 ++
-  swapLayer 855 f.g2 f.g3 ++
-  swapLayer 856 (portTargets f.ports) f.g2
-
-def selCode : WCode n := [.lookup (some f.guard) f.selPorts]
-
-def loadProg (start : Nat) : Straight n start (start + codeRecords f.selBits f.selPaths f.root f.selCode) :=
-  castFinish (by omega)
-    ((compile f.selBits f.selPaths f.root f.selCode start).append
-      (literalFixed f.swapNet 0 ((literal_meas (n := n) _).trans (by
-        simp [swapNet, ECDSAAdd.measurementCount_append, swapLayer_meas]))
-        (start + codeRecords f.selBits f.selPaths f.root f.selCode)))
-
-def loadSource (read : ConstantBit n → Bool) : AdaptiveCircuit :=
-  (source read f.selBits f.selPaths f.root f.selCode).seq (literalSource f.swapNet)
-
-structure Geo : Prop where
-  bitsEq : f.bits = 855 :: 856 :: f.selBits
-  pathsSub : ∀ w ∈ f.selPaths, w ∈ f.paths
-  selLen : f.selPaths.length = f.selBits.length
-  selNodup : (f.guard :: f.selBits ++ f.selPaths).Nodup
-  selDisj : List.Disjoint (f.root :: f.guard :: f.selBits ++ f.selPaths) (portTargets f.ports ++ f.garb)
-  len1 : f.g1.length = f.ports.length
-  len2 : f.g2.length = f.ports.length
-  len3 : f.g3.length = f.ports.length
-  nodup : (portTargets f.ports ++ f.garb).Nodup
-  n855 : (855 : Wire) ∉ portTargets f.ports ++ f.garb
-  n856 : (856 : Wire) ∉ portTargets f.ports ++ f.garb
-
-theorem selPorts_targets (hg : f.Geo) : portTargets f.selPorts = portTargets f.ports ++ f.garb := by
-  have h1 := regPorts_targets (fun h => 4 * h + 1) f.ports f.g1 hg.len1
-  have h2 := regPorts_targets (fun h => 4 * h + 2) f.ports f.g2 hg.len2
-  have h3 := regPorts_targets (fun h => 4 * h + 3) f.ports f.g3 hg.len3
-  simp only [selPorts, portTargets_app, h1, h2, h3, garb, List.append_assoc]
-  congr 1; simp [portTargets, List.map_map, Function.comp_def]
-
-theorem garbPorts_targets (hg : f.Geo) : portTargets f.garbPorts = f.garb := by
-  simp only [garbPorts, portTargets_app, regPorts_targets rowOf1 f.ports f.g1 hg.len1,
-    regPorts_targets rowOf2 f.ports f.g2 hg.len2, regPorts_targets rowOf3 f.ports f.g3 hg.len3, garb]
-
-theorem selPorts_length (hg : f.Geo) : f.selPorts.length = 4 * f.ports.length := by
-  have h := congrArg List.length (selPorts_targets f hg)
-  simp only [portTargets, List.length_map, List.length_append, garb, hg.len1, hg.len2, hg.len3] at h; omega
-
-theorem sel_placed (hg : f.Geo) : Placed f.selBits f.selPaths f.root (.lookup (some f.guard) f.selPorts) :=
-  ⟨by simpa [lookupRoot] using hg.selNodup, by rw [selPorts_targets f hg]; exact hg.nodup,
-   by rw [selPorts_targets f hg]; simpa [lookupRoot] using hg.selDisj⟩
-
-theorem sel_layouts (hg : f.Geo) : LookupLayouts f.selBits f.selPaths f.root f.selCode := by
-  refine ⟨hg.selLen.ge, fun c ps hm => ?_⟩
-  simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm
-  obtain ⟨rfl, rfl⟩ := hm; simpa [lookupRoot] using hg.selNodup
-
-theorem swapNet_toff (hg : f.Geo) : ECDSAAdd.toffoliCount f.swapNet = 3 * f.ports.length := by
-  have ht : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  simp only [swapNet, ECDSAAdd.toffoliCount_append, swapLayer_toff, ht, hg.len1, hg.len2, hg.len3, Nat.min_self]; omega
-
-theorem swapNet_slots (hg : f.Geo) : ECDSAAdd.Challenge.gateSlots f.swapNet = 9 * f.ports.length := by
-  have ht : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  simp only [swapNet, ECDSAAdd.Challenge.gateSlots_append, swapLayer_slots, ht, hg.len1, hg.len2, hg.len3, Nat.min_self]; omega
-
-theorem swapNet_valid (hg : f.Geo) : ∀ i ∈ f.swapNet, ECDSAAdd.Challenge.instructionValid i := by
-  have sub1 : List.Sublist (portTargets f.ports ++ f.g1) (portTargets f.ports ++ f.garb) :=
-    ((List.sublist_append_left f.g1 f.g2).trans (List.sublist_append_left (f.g1 ++ f.g2) f.g3)).append_left _
-  have sub2 : List.Sublist (f.g2 ++ f.g3) (portTargets f.ports ++ f.garb) := by
-    have h23 : List.Sublist (f.g2 ++ f.g3) f.garb := by simp only [garb, List.append_assoc]; exact List.sublist_append_right f.g1 (f.g2 ++ f.g3)
-    exact h23.trans (List.sublist_append_right _ _)
-  have sub3 : List.Sublist (portTargets f.ports ++ f.g2) (portTargets f.ports ++ f.garb) :=
-    ((List.sublist_append_right f.g1 f.g2).trans (List.sublist_append_left (f.g1 ++ f.g2) f.g3)).append_left _
-  have hp1 := swapLayer_valid 855 _ _ (fun h => hg.n855 (sub1.subset h)) (hg.nodup.sublist sub1)
-  have hp2 := swapLayer_valid 855 _ _ (fun h => hg.n855 (sub2.subset h)) (hg.nodup.sublist sub2)
-  have hp3 := swapLayer_valid 856 _ _ (fun h => hg.n856 (sub3.subset h)) (hg.nodup.sublist sub3)
-  intro i hi; simp only [swapNet, List.mem_append] at hi
-  rcases hi with (hi | hi) | hi
-  · exact hp1 i hi
-  · exact hp2 i hi
-  · exact hp3 i hi
-
-theorem loadProg_run (read : ConstantBit n → Bool) (start : Nat) (history : Fin start → Bool) :
-    ((f.loadProg start).instantiate read history).run = (f.loadSource read).run := by
-  rw [loadProg, castFinish_instantiate,
-    append_run_fixed _ _ _ _ _ (fun h => literalFixed_run (n := n) _ _ _ _ read h),
-    AdaptiveCircuit.run_seq, compile_run]
-  simp only [loadSource, AdaptiveCircuit.run_seq]
-
-theorem loadProg_tCount (read : ConstantBit n → Bool) (hg : f.Geo) (start : Nat) (history : Fin start → Bool) :
-    ((f.loadProg start).instantiate read history).tCount =
-      7 * (2 ^ f.selBits.length - 1 + 3 * f.ports.length) := by
-  rw [loadProg, castFinish_instantiate,
-    append_tCount_fixed _ _ _ _ _ (fun h => literalFixed_tCount (n := n) _ _ _ _ read h),
-    compile_tCount read f.selBits f.selPaths f.root f.selCode (sel_layouts f hg), swapNet_toff f hg]
-  simp only [selCode, literalToffolis, traversals, Nat.zero_add, Nat.one_mul]; ring
-
-theorem loadProg_records (hg : f.Geo) :
-    codeRecords f.selBits f.selPaths f.root f.selCode = 2 ^ f.selBits.length - 1 := by
-  rw [codeRecords_eq _ _ _ _ (sel_layouts f hg)]; simp [selCode, literalRecords, traversals]
-
-theorem loadProg_slots (hg : f.Geo) (start : Nat) :
-    (f.loadProg start).gateSlots ≤ 2 ^ f.selBits.length * (4 * f.ports.length) + 10 * (2 ^ f.selBits.length - 1) +
-      36 * f.ports.length := by
-  rw [loadProg, castFinish_gateSlots, Straight.gateSlots_append,
-    compile_slots _ _ _ _ (sel_layouts f hg), literalFixed_slots]
-  have h1 : codeSlots f.selBits f.selCode = 2 ^ f.selBits.length * f.selPorts.length + 10 * (2 ^ f.selBits.length - 1) := by
-    simp [selCode, codeSlots]
-  have h2 := literal_slot_bound (n := n) f.swapNet
-  rw [swapNet_slots f hg] at h2; rw [h1, selPorts_length f hg]; omega
-
-theorem loadProg_wellFormed (hg : f.Geo) (start : Nat) : (f.loadProg start).WellFormed := by
-  rw [loadProg, castFinish_wellFormed]
-  refine straight_append_wellFormed _ _ ?_ (literalFixed_wellFormed _ _ _ (swapNet_valid f hg) _)
-  exact pair_compile_wellFormed _ _ _ _ hg.selLen.ge
-    (fun i hi => by simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (sel_placed f hg))
-    (fun p hp => by simp [selCode] at hp) start
-
-theorem loadProg_residue (start : Nat) : AndGadget.residue (f.loadProg start) = 0 := by
-  rw [loadProg, AndGadget.residue_cast, AndGadget.residue_append, WEXCredit.compile_residue,
-    literalFixed, WEXCredit.residue_naive_cast, WEXCredit.literal_residue]
-
-theorem loadProg_support (hg : f.Geo) (S : List Wire)
-    (hroot : f.root ∈ S) (hguard : f.guard ∈ S) (h855 : (855 : Wire) ∈ S) (h856 : (856 : Wire) ∈ S)
-    (hbits : f.selBits ⊆ S) (hpaths : f.selPaths ⊆ S) (hreg : portTargets f.ports ++ f.garb ⊆ S)
-    (start : Nat) : ChallengeMigration.straightWires (f.loadProg start) ⊆ S := by
-  have hcf : ∀ {a b} (h : a = b) (p : Straight n start a),
-      ChallengeMigration.straightWires (castFinish h p) = ChallengeMigration.straightWires p := by
-    rintro a b rfl p; rfl
-  rw [loadProg, hcf, straightWires_append]
-  refine List.append_subset.mpr ⟨?_, ?_⟩
-  · refine compile_support f.selBits f.selPaths f.root f.selCode S hroot hbits hpaths (fun p hp => by simp [selCode] at hp) ?_ start
-    intro c ps hm; simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm; obtain ⟨rfl, rfl⟩ := hm
-    exact ⟨fun q hq => by rw [Option.mem_def, Option.some_inj] at hq; exact hq ▸ hguard, by rw [selPorts_targets f hg]; exact hreg⟩
-  · refine literalFixed_support _ _ _ S ?_ _
-    intro w hw; simp only [swapNet, ECDSAAdd.wires_append, Finset.mem_union] at hw; simp only [List.mem_toFinset]
-    rcases hw with (hw | hw) | hw
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact hreg (List.mem_append_left _ h)
-      · exact hreg (List.mem_append_right _ (by simp [garb, h]))
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact hreg (List.mem_append_right _ (by simp [garb, h]))
-      · exact hreg (List.mem_append_right _ (by simp [garb, h]))
-    · have h := swapLayer_wires 856 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h856
-      · exact hreg (List.mem_append_left _ h)
-      · exact hreg (List.mem_append_right _ (by simp [garb, h]))
-
-theorem load_state (read : ConstantBit n → Bool) (hg : f.Geo) (a : Nat) (st : ECDSAAdd.State)
-    (hs : SimulationValid f.bits f.paths f.root a st)
-    (hc : Clean (portTargets f.ports ++ f.garb) st.basis) :
-    let s₂ := ECDSAAdd.run f.swapNet List.nil
-      (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)
-    s₂.phase = st.phase ∧
-    (∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₂.basis w = st.basis w) ∧
-    (∀ q ∈ clearData f.garbPorts, s₂.basis q.target = (st.basis f.guard && decide (read (q.ref a) = q.value))) ∧
-    clearRegister f.garb s₂.basis = tableXorState (portMask read f.ports a) (st.basis f.guard) st.basis := by
-  intro s₂
-  have hsel := selPorts_targets f hg
-  have hselnd : (portTargets f.selPorts).Nodup := by rw [hsel]; exact hg.nodup
-  have hguard : f.guard ∉ portTargets f.selPorts := by rw [hsel]; exact List.disjoint_left.mp hg.selDisj (by simp)
-  have lt : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  have hnd_app := List.nodup_append.mp hg.nodup
-  have hd : ∀ w ∈ f.garb, w ∉ portTargets f.ports := fun w hw hm => hnd_app.2.2 w hm w hw rfl
-  have h' := List.nodup_append.mp hnd_app.2.1
-  have h'' := List.nodup_append.mp h'.1
-  have d1 : ∀ w ∈ f.g1, w ∉ portTargets f.ports := fun w hw => hd w (by simp [garb, hw])
-  have d2 : ∀ w ∈ f.g2, w ∉ portTargets f.ports := fun w hw => hd w (by simp [garb, hw])
-  have d3 : ∀ w ∈ f.g3, w ∉ portTargets f.ports := fun w hw => hd w (by simp [garb, hw])
-  have d21 : ∀ w ∈ f.g2, w ∉ f.g1 := fun w hw h1 => h''.2.2 w h1 w hw rfl
-  have d31 : ∀ w ∈ f.g3, w ∉ f.g1 := fun w hw h1 => h'.2.2 w (List.mem_append_left _ h1) w hw rfl
-  have d32 : ∀ w ∈ f.g3, w ∉ f.g2 := fun w hw h2 => h'.2.2 w (List.mem_append_right _ h2) w hw rfl
-  set h := tableAddressValue f.selBits st.basis
-  have e1 : specialize f.selCode h = portTemplate (some f.guard) f.selPorts h := by simp [selCode, specialize, WInstr.specialize]
-  set s₁ := ECDSAAdd.run ((specialize f.selCode h).instantiate read) List.nil st with hs₁
-  have r1 : s₁ = ⟨st.phase, tableXorState (portMask read f.selPorts h) (st.basis f.guard) st.basis⟩ := by
-    rw [hs₁, e1]; exact portTemplate_run read (some f.guard) f.selPorts h f.root List.nil st hselnd hguard hs.2.2
-  have sel_at : ∀ q ∈ f.selPorts, s₁.basis q.target = (st.basis f.guard && decide (read (q.ref h) = q.value)) := by
-    intro q hq; rw [r1]; show tableXorState _ _ _ q.target = _
-    simp only [tableXorState, port_selected read f.selPorts h hselnd q hq]
-    have hm : q.target ∈ portTargets f.selPorts := List.mem_map.mpr ⟨q, hq, rfl⟩
-    rw [hsel] at hm; simp [hc _ hm]
-  have frame1 : ∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₁.basis w = st.basis w := by
-    intro w h1 h2; rw [r1]; show tableXorState _ _ _ w = _
-    apply tableXorState_outside; intro hm
-    have hm' := tableBitsMask_subset _ _ hm; rw [hsel] at hm'
-    rcases List.mem_append.mp hm' with h | h
-    · exact h1 h
-    · exact h2 h
-  have H0 : Holds read f.ports (portTargets f.ports) (4 * h) (st.basis f.guard) s₁.basis := fun i hi hgi => by
-    have hq : (⟨fun h => (f.ports[i]'hi).ref (4 * h), (f.ports[i]'hi).value, (f.ports[i]'hi).target⟩ : LookupPort n) ∈ f.selPorts := by
-      simp only [selPorts, List.mem_append]; left; left; left; exact List.mem_map.mpr ⟨f.ports[i]'hi, List.getElem_mem hi, rfl⟩
-    simpa [portTargets, List.getElem_map] using sel_at _ hq
-  have H1 : Holds read f.ports f.g1 (4 * h + 1) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H2 : Holds read f.ports f.g2 (4 * h + 2) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H3 : Holds read f.ports f.g3 (4 * h + 3) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; right; exact mem_regPorts _ _ _ i hi hgi)
-  have sub1 : List.Sublist (portTargets f.ports ++ f.g1) (portTargets f.ports ++ f.garb) :=
-    ((List.sublist_append_left f.g1 f.g2).trans (List.sublist_append_left (f.g1 ++ f.g2) f.g3)).append_left _
-  have sub2 : List.Sublist (f.g2 ++ f.g3) (portTargets f.ports ++ f.garb) := by
-    have h23 : List.Sublist (f.g2 ++ f.g3) f.garb := by simp only [garb, List.append_assoc]; exact List.sublist_append_right f.g1 (f.g2 ++ f.g3)
-    exact h23.trans (List.sublist_append_right _ _)
-  have sub3 : List.Sublist (portTargets f.ports ++ f.g2) (portTargets f.ports ++ f.garb) :=
-    ((List.sublist_append_right f.g1 f.g2).trans (List.sublist_append_left (f.g1 ++ f.g2) f.g3)).append_left _
-  have nd1 := hg.nodup.sublist sub1; have nd2 := hg.nodup.sublist sub2; have nd3 := hg.nodup.sublist sub3
-  have c1 : (855 : Wire) ∉ portTargets f.ports ++ f.g1 := fun h => hg.n855 (sub1.subset h)
-  have c2 : (855 : Wire) ∉ f.g2 ++ f.g3 := fun h => hg.n855 (sub2.subset h)
-  have c3 : (856 : Wire) ∉ portTargets f.ports ++ f.g2 := fun h => hg.n856 (sub3.subset h)
-  set t₁ := ECDSAAdd.run (swapLayer 855 (portTargets f.ports) f.g1) List.nil s₁ with ht₁
-  set t₂ := ECDSAAdd.run (swapLayer 855 f.g2 f.g3) List.nil t₁ with ht₂
-  have hs₂ : s₂ = ECDSAAdd.run (swapLayer 856 (portTargets f.ports) f.g2) List.nil t₂ := by
-    show ECDSAAdd.run f.swapNet List.nil s₁ = _
-    simp only [swapNet, ECDSAAdd.run_append, ECDSAAdd.measurementCount_append, swapLayer_meas,
-      Nat.add_zero, List.take_zero, List.drop_zero, List.take_nil, List.drop_nil]; rw [ht₂, ht₁]
-  obtain ⟨p1, fr1, -⟩ := swapLayer_run 855 _ _ c1 nd1 (by rw [lt, hg.len1]) s₁ List.nil
-  obtain ⟨p2, fr2, -⟩ := swapLayer_run 855 _ _ c2 nd2 (by rw [hg.len2, hg.len3]) t₁ List.nil
-  obtain ⟨p3, fr3, -⟩ := swapLayer_run 856 _ _ c3 nd3 (by rw [lt, hg.len2]) t₂ List.nil
-  have frame : ∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₂.basis w = st.basis w := fun w h1 h2 => by
-    rw [hs₂, fr3 w h1 (fun hm => h2 (by simp [garb, hm])),
-      ht₂, fr2 w (fun hm => h2 (by simp [garb, hm])) (fun hm => h2 (by simp [garb, hm])),
-      ht₁, fr1 w h1 (fun hm => h2 (by simp [garb, hm])), frame1 w h1 h2]
-  have n855t : (855 : Wire) ∉ portTargets f.ports := fun h => hg.n855 (List.mem_append_left _ h)
-  have n855g : (855 : Wire) ∉ f.garb := fun h => hg.n855 (List.mem_append_right _ h)
-  have n856t : (856 : Wire) ∉ portTargets f.ports := fun h => hg.n856 (List.mem_append_left _ h)
-  have n856g : (856 : Wire) ∉ f.garb := fun h => hg.n856 (List.mem_append_right _ h)
-  have b0_1 : s₁.basis 855 = st.basis 855 := frame1 _ n855t n855g
-  have b0_2 : t₁.basis 855 = st.basis 855 := by rw [ht₁, fr1 855 n855t (fun h => n855g (by simp [garb, h])), b0_1]
-  have b1_3 : t₂.basis 856 = st.basis 856 := by
-    rw [ht₂, fr2 856 (fun h => n856g (by simp [garb, h])) (fun h => n856g (by simp [garb, h])),
-      ht₁, fr1 856 n856t (fun h => n856g (by simp [garb, h])), frame1 856 n856t n856g]
-  obtain ⟨T1, G1⟩ := holds_swap read f.ports _ _ 855 (4 * h) (4 * h + 1) (st.basis f.guard) s₁ List.nil c1 nd1 lt hg.len1 H0 H1
-  rw [b0_1] at T1 G1
-  have H2' := holds_frame read f.ports f.g2 _ _ _ _ H2 (fun w hw => fr1 w (d2 w hw) (d21 w hw))
-  have H3' := holds_frame read f.ports f.g3 _ _ _ _ H3 (fun w hw => fr1 w (d3 w hw) (d31 w hw))
-  obtain ⟨G2, G3⟩ := holds_swap read f.ports _ _ 855 (4 * h + 2) (4 * h + 3) (st.basis f.guard) t₁ List.nil c2 nd2 hg.len2 hg.len3 H2' H3'
-  rw [b0_2] at G2 G3
-  have T2 := holds_frame read f.ports _ _ _ _ _ T1 (fun w hw => fr2 w (fun hm => d2 _ hm hw) (fun hm => d3 _ hm hw))
-  have G1' := holds_frame read f.ports f.g1 _ _ _ _ G1 (fun w hw => fr2 w (fun hm => d21 _ hm hw) (fun hm => d31 _ hm hw))
-  obtain ⟨T3, G2'⟩ := holds_swap read f.ports _ _ 856 _ _ (st.basis f.guard) t₂ List.nil c3 nd3 lt hg.len2 T2 G2
-  rw [b1_3] at T3 G2'
-  have G1'' := holds_frame read f.ports f.g1 _ _ _ _ G1' (fun w hw => fr3 w (d1 w hw) (fun hm => d21 _ hm hw))
-  have G3'' := holds_frame read f.ports f.g3 _ _ _ _ G3 (fun w hw => fr3 w (d3 w hw) (d32 w hw))
-  have haddr : a = (st.basis 855).toNat + 2 * (st.basis 856).toNat + 4 * h := by
-    have htv := hs.2.1; rw [hg.bitsEq] at htv
-    simp only [tableAddressValue, wireValues, List.map_cons, boolWordToNat] at htv; omega
-  have hr0 : (if st.basis 856 then (if st.basis 855 then 4 * h + 3 else 4 * h + 2) else (if st.basis 855 then 4 * h + 1 else 4 * h)) = a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> simp [hb0, hb1] at haddr ⊢ <;> omega
-  have hr1 : (if st.basis 855 then 4 * h else 4 * h + 1) = rowOf1 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> simp [hb0, hb1, rowOf1] at haddr ⊢ <;> omega
-  have hr2 : (if st.basis 856 then (if st.basis 855 then 4 * h + 1 else 4 * h) else (if st.basis 855 then 4 * h + 3 else 4 * h + 2)) = rowOf2 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> simp [hb0, hb1, rowOf2] at haddr ⊢ <;> omega
-  have hr3 : (if st.basis 855 then 4 * h + 2 else 4 * h + 3) = rowOf3 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> simp [hb0, hb1, rowOf3] at haddr ⊢ <;> omega
-  rw [hr0] at T3; rw [hr1] at G1''; rw [hr2] at G2'; rw [hr3] at G3''
-  refine ⟨by rw [hs₂, p3, ht₂, p2, ht₁, p1, r1], frame, ?_, ?_⟩
-  · intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq; simp only [garbPorts, List.mem_append] at hp
-    rcases hp with (hp | hp) | hp
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; rw [hs₂]; exact G1'' i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; rw [hs₂]; exact G2' i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; rw [hs₂]; exact G3'' i hi hgi
-  · funext w
-    by_cases hwg : w ∈ f.garb
-    · rw [clearRegister_clean f.garb s₂.basis w hwg]
-      have hnt : w ∉ portTargets f.ports := hd w hwg
-      rw [tableXorState_outside (portMask read f.ports a) _ _ w (fun hm => hnt (tableBitsMask_subset _ _ hm))]
-      exact (hc w (List.mem_append_right _ hwg)).symm
-    · rw [MeasuredClear.clearRegister_frame f.garb s₂.basis w hwg]
-      by_cases hwt : w ∈ portTargets f.ports
-      · obtain ⟨i, hi, he⟩ := List.getElem_of_mem hwt
-        have hi' : i < f.ports.length := by simpa [portTargets] using hi
-        have hT := T3 i hi' hi; rw [he] at hT
-        have hp : f.ports[i]'hi' ∈ f.ports := List.getElem_mem hi'
-        have htg : (f.ports[i]'hi').target = w := by simpa [portTargets, List.getElem_map] using he
-        have hsel' := port_selected read f.ports a hnd_app.1 (f.ports[i]'hi') hp
-        rw [htg] at hsel'
-        have hcw := hc w (List.mem_append_left _ hwt)
-        simp only [tableXorState, hsel', hcw, Bool.false_xor]; rw [hs₂]; exact hT
-      · rw [frame w hwt hwg]; exact (tableXorState_outside _ _ _ _ (fun hm => hwt (tableBitsMask_subset _ _ hm))).symm
-
-theorem load_sim (read : ConstantBit n → Bool) (hg : f.Geo) :
-    ∃ cs : List ℂ, List.Forall₂
-      (fun b c => ∀ a (st : ECDSAAdd.State),
-        SimulationValid f.bits f.paths f.root a st →
-        Clean (portTargets f.ports ++ f.garb) st.basis →
-        b.kraus (Bridge.signedKet st) = c • Bridge.signedKet
-          (ECDSAAdd.run f.swapNet List.nil
-            (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)))
-      (f.loadSource read).run cs ∧ (cs.map Complex.normSq).sum = 1 := by
-  have hp1 : ∀ i ∈ f.selCode, PlacedPair f.selBits f.selPaths f.root i := fun i hi => by
-    simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (sel_placed f hg)
-  obtain ⟨c1, a1, m1⟩ := pair_source_simulation read f.selBits f.selPaths f.root hg.selLen.ge f.selCode hp1
-  obtain ⟨c2, a2, m2⟩ := literal_simulation f.swapNet
-  have h1 : ∀ a (st : ECDSAAdd.State), SimulationValid f.bits f.paths f.root a st →
-      SimulationValid f.selBits f.selPaths f.root (tableAddressValue f.selBits st.basis) st :=
-    fun a st hs => ⟨fun w hw => hs.1 w (hg.pathsSub w hw), rfl, hs.2.2⟩
-  refine ⟨coherentSeqCoefficients c1 c2, ?_, by rw [simulationCoefficients_mass, m1, m2]; norm_num⟩
-  rw [loadSource, AdaptiveCircuit.run_seq]
-  apply simulationAligned_seq a1 a2
-  intro b₁ k₁ b₂ k₂ hb₁ hb₂ a st hs _
-  obtain ⟨m, hm, hb₁⟩ := hb₁
-  have hm0 : m = List.nil := List.eq_nil_of_length_eq_zero (by simpa [selCode, literalRecords] using hm)
-  have hh0 : b₂.history = List.nil := List.eq_nil_of_length_eq_zero (by
-    rw [hb₂.1]; simp [swapNet, ECDSAAdd.measurementCount_append, swapLayer_meas])
-  change b₂.kraus (b₁.kraus (Bridge.signedKet st)) = _
-  rw [hb₁ _ st (h1 a st hs), map_smul, hb₂.2, hm0, hh0]; simp [smul_smul]
-
-end SS2R
-
-/-- Root-explicit 3-bit SelectSwap load + swap gadget (8 banks: targets + `g1..g7`, bits `855, 856, 857`). -/
-structure SS3R (n : Nat) where
-  root : Wire
-  bits : List Wire
-  paths : List Wire
-  selBits : List Wire
-  selPaths : List Wire
-  guard : Wire
-  ports : List (LookupPort n)
-  g1 : List Wire
-  g2 : List Wire
-  g3 : List Wire
-  g4 : List Wire
-  g5 : List Wire
-  g6 : List Wire
-  g7 : List Wire
-
-namespace SS3R
-variable {n : Nat} (f : SS3R n)
-
-def garb : List Wire := f.g1 ++ f.g2 ++ f.g3 ++ f.g4 ++ f.g5 ++ f.g6 ++ f.g7
-def rowOf1 (a : Nat) : Nat := 8 * (a / 8) + (1 - a % 2)
-def rowOf2 (a : Nat) : Nat := 8 * (a / 8) + 2 * (1 - a / 2 % 2) + a % 2
-def rowOf3 (a : Nat) : Nat := 8 * (a / 8) + 3 - a % 2
-def rowOf4 (a : Nat) : Nat := 8 * (a / 8) + 4 * (1 - a / 4 % 2) + a % 4
-def rowOf5 (a : Nat) : Nat := 8 * (a / 8) + 5 - a % 2
-def rowOf6 (a : Nat) : Nat := 8 * (a / 8) + 4 + 2 * (1 - a / 2 % 2) + a % 2
-def rowOf7 (a : Nat) : Nat := 8 * (a / 8) + 7 - a % 2
-
-def selPorts : List (LookupPort n) :=
-  f.ports.map (fun p => ⟨fun h => p.ref (8 * h), p.value, p.target⟩) ++
-  regPorts (fun h => 8 * h + 1) f.ports f.g1 ++
-  regPorts (fun h => 8 * h + 2) f.ports f.g2 ++
-  regPorts (fun h => 8 * h + 3) f.ports f.g3 ++
-  regPorts (fun h => 8 * h + 4) f.ports f.g4 ++
-  regPorts (fun h => 8 * h + 5) f.ports f.g5 ++
-  regPorts (fun h => 8 * h + 6) f.ports f.g6 ++
-  regPorts (fun h => 8 * h + 7) f.ports f.g7
-
-def garbPorts : List (LookupPort n) :=
-  regPorts rowOf1 f.ports f.g1 ++
-  regPorts rowOf2 f.ports f.g2 ++
-  regPorts rowOf3 f.ports f.g3 ++
-  regPorts rowOf4 f.ports f.g4 ++
-  regPorts rowOf5 f.ports f.g5 ++
-  regPorts rowOf6 f.ports f.g6 ++
-  regPorts rowOf7 f.ports f.g7
-
-def swapNet : ECDSAAdd.Program :=
-  swapLayer 855 (portTargets f.ports) f.g1 ++
-  swapLayer 855 f.g2 f.g3 ++
-  swapLayer 855 f.g4 f.g5 ++
-  swapLayer 855 f.g6 f.g7 ++
-  swapLayer 856 (portTargets f.ports) f.g2 ++
-  swapLayer 856 f.g4 f.g6 ++
-  swapLayer 857 (portTargets f.ports) f.g4
-
-def selCode : WCode n := [.lookup (some f.guard) f.selPorts]
-
-def loadProg (start : Nat) : Straight n start (start + codeRecords f.selBits f.selPaths f.root f.selCode) :=
-  castFinish (by omega)
-    ((compile f.selBits f.selPaths f.root f.selCode start).append
-      (literalFixed f.swapNet 0 ((literal_meas (n := n) _).trans (by
-        simp [swapNet, ECDSAAdd.measurementCount_append, swapLayer_meas]))
-        (start + codeRecords f.selBits f.selPaths f.root f.selCode)))
-
-def loadSource (read : ConstantBit n → Bool) : AdaptiveCircuit :=
-  (source read f.selBits f.selPaths f.root f.selCode).seq (literalSource f.swapNet)
-
-structure Geo : Prop where
-  bitsEq : f.bits = 855 :: 856 :: 857 :: f.selBits
-  pathsSub : ∀ w ∈ f.selPaths, w ∈ f.paths
-  selLen : f.selPaths.length = f.selBits.length
-  selNodup : (f.guard :: f.selBits ++ f.selPaths).Nodup
-  selDisj : List.Disjoint (f.root :: f.guard :: f.selBits ++ f.selPaths) (portTargets f.ports ++ f.garb)
-  len1 : f.g1.length = f.ports.length
-  len2 : f.g2.length = f.ports.length
-  len3 : f.g3.length = f.ports.length
-  len4 : f.g4.length = f.ports.length
-  len5 : f.g5.length = f.ports.length
-  len6 : f.g6.length = f.ports.length
-  len7 : f.g7.length = f.ports.length
-  nodup : (portTargets f.ports ++ f.garb).Nodup
-  n855 : (855 : Wire) ∉ portTargets f.ports ++ f.garb
-  n856 : (856 : Wire) ∉ portTargets f.ports ++ f.garb
-  n857 : (857 : Wire) ∉ portTargets f.ports ++ f.garb
-
-theorem selPorts_targets (hg : f.Geo) : portTargets f.selPorts = portTargets f.ports ++ f.garb := by
-  simp only [selPorts, portTargets_app,
-    regPorts_targets _ f.ports f.g1 hg.len1, regPorts_targets _ f.ports f.g2 hg.len2,
-    regPorts_targets _ f.ports f.g3 hg.len3, regPorts_targets _ f.ports f.g4 hg.len4,
-    regPorts_targets _ f.ports f.g5 hg.len5, regPorts_targets _ f.ports f.g6 hg.len6,
-    regPorts_targets _ f.ports f.g7 hg.len7, garb, List.append_assoc]
-  congr 1; simp [portTargets, List.map_map, Function.comp_def]
-
-theorem garbPorts_targets (hg : f.Geo) : portTargets f.garbPorts = f.garb := by
-  simp only [garbPorts, portTargets_app,
-    regPorts_targets rowOf1 f.ports f.g1 hg.len1, regPorts_targets rowOf2 f.ports f.g2 hg.len2,
-    regPorts_targets rowOf3 f.ports f.g3 hg.len3, regPorts_targets rowOf4 f.ports f.g4 hg.len4,
-    regPorts_targets rowOf5 f.ports f.g5 hg.len5, regPorts_targets rowOf6 f.ports f.g6 hg.len6,
-    regPorts_targets rowOf7 f.ports f.g7 hg.len7, garb]
-
-theorem selPorts_length (hg : f.Geo) : f.selPorts.length = 8 * f.ports.length := by
-  have h := congrArg List.length (selPorts_targets f hg)
-  simp only [portTargets, List.length_map, List.length_append, garb,
-    hg.len1, hg.len2, hg.len3, hg.len4, hg.len5, hg.len6, hg.len7] at h; omega
-
-theorem sel_placed (hg : f.Geo) : Placed f.selBits f.selPaths f.root (.lookup (some f.guard) f.selPorts) :=
-  ⟨by simpa [lookupRoot] using hg.selNodup, by rw [selPorts_targets f hg]; exact hg.nodup,
-   by rw [selPorts_targets f hg]; simpa [lookupRoot] using hg.selDisj⟩
-
-theorem sel_layouts (hg : f.Geo) : LookupLayouts f.selBits f.selPaths f.root f.selCode := by
-  refine ⟨hg.selLen.ge, fun c ps hm => ?_⟩
-  simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm
-  obtain ⟨rfl, rfl⟩ := hm; simpa [lookupRoot] using hg.selNodup
-
-theorem swapNet_toff (hg : f.Geo) : ECDSAAdd.toffoliCount f.swapNet = 7 * f.ports.length := by
-  have ht : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  simp only [swapNet, ECDSAAdd.toffoliCount_append, swapLayer_toff, ht,
-    hg.len1, hg.len2, hg.len3, hg.len4, hg.len5, hg.len6, hg.len7, Nat.min_self]; omega
-
-theorem swapNet_slots (hg : f.Geo) : ECDSAAdd.Challenge.gateSlots f.swapNet = 21 * f.ports.length := by
-  have ht : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  simp only [swapNet, ECDSAAdd.Challenge.gateSlots_append, swapLayer_slots, ht,
-    hg.len1, hg.len2, hg.len3, hg.len4, hg.len5, hg.len6, hg.len7, Nat.min_self]; omega
-
-private theorem pair_nodup_of_all (hg : f.Geo) (a b : List Wire)
-    (hcnt : ∀ w, a.count w + b.count w ≤ (portTargets f.ports ++ f.garb).count w) :
-    (a ++ b).Nodup := by
-  have hn := List.nodup_iff_count.mp hg.nodup
-  apply List.nodup_iff_count.mpr; intro w; rw [List.count_append]; have := hcnt w; have := hn w; omega
-
-private theorem mem_not_all (hg : f.Geo) (c : Wire) (hc : c ∉ portTargets f.ports ++ f.garb)
-    (a b : List Wire) (hsub : ∀ w ∈ a ++ b, w ∈ portTargets f.ports ++ f.garb) : c ∉ a ++ b :=
-  fun hm => hc (hsub c hm)
-
-theorem swapNet_valid (hg : f.Geo) : ∀ i ∈ f.swapNet, ECDSAAdd.Challenge.instructionValid i := by
-  have hnd_pair (a b : List Wire) (hcnt : ∀ w, a.count w + b.count w ≤ (portTargets f.ports ++ f.garb).count w) :=
-    pair_nodup_of_all f hg a b hcnt
-  have hsub_t (w : Wire) (hw : w ∈ portTargets f.ports) : w ∈ portTargets f.ports ++ f.garb := List.mem_append_left _ hw
-  have hsub_g (w : Wire) (hw : w ∈ f.garb) : w ∈ portTargets f.ports ++ f.garb := List.mem_append_right _ hw
-  have h1 := swapLayer_valid 855 (portTargets f.ports) f.g1
-    (mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h2 := swapLayer_valid 855 f.g2 f.g3
-    (mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h3 := swapLayer_valid 855 f.g4 f.g5
-    (mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h4 := swapLayer_valid 855 f.g6 f.g7
-    (mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h5 := swapLayer_valid 856 (portTargets f.ports) f.g2
-    (mem_not_all f hg 856 hg.n856 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h6 := swapLayer_valid 856 f.g4 f.g6
-    (mem_not_all f hg 856 hg.n856 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  have h7 := swapLayer_valid 857 (portTargets f.ports) f.g4
-    (mem_not_all f hg 857 hg.n857 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto))
-    (hnd_pair _ _ (fun w => by simp only [garb, List.count_append]; omega))
-  intro i hi; simp only [swapNet, List.mem_append] at hi
-  rcases hi with (((((hi | hi) | hi) | hi) | hi) | hi) | hi
-  · exact h1 i hi
-  · exact h2 i hi
-  · exact h3 i hi
-  · exact h4 i hi
-  · exact h5 i hi
-  · exact h6 i hi
-  · exact h7 i hi
-
-theorem loadProg_run (read : ConstantBit n → Bool) (start : Nat) (history : Fin start → Bool) :
-    ((f.loadProg start).instantiate read history).run = (f.loadSource read).run := by
-  rw [loadProg, castFinish_instantiate,
-    append_run_fixed _ _ _ _ _ (fun h => literalFixed_run (n := n) _ _ _ _ read h),
-    AdaptiveCircuit.run_seq, compile_run]
-  simp only [loadSource, AdaptiveCircuit.run_seq]
-
-theorem loadProg_tCount (read : ConstantBit n → Bool) (hg : f.Geo) (start : Nat) (history : Fin start → Bool) :
-    ((f.loadProg start).instantiate read history).tCount =
-      7 * (2 ^ f.selBits.length - 1 + 7 * f.ports.length) := by
-  rw [loadProg, castFinish_instantiate,
-    append_tCount_fixed _ _ _ _ _ (fun h => literalFixed_tCount (n := n) _ _ _ _ read h),
-    compile_tCount read f.selBits f.selPaths f.root f.selCode (sel_layouts f hg), swapNet_toff f hg]
-  simp only [selCode, literalToffolis, traversals, Nat.zero_add, Nat.one_mul]; ring
-
-theorem loadProg_records (hg : f.Geo) :
-    codeRecords f.selBits f.selPaths f.root f.selCode = 2 ^ f.selBits.length - 1 := by
-  rw [codeRecords_eq _ _ _ _ (sel_layouts f hg)]; simp [selCode, literalRecords, traversals]
-
-theorem loadProg_slots (hg : f.Geo) (start : Nat) :
-    (f.loadProg start).gateSlots ≤ 2 ^ f.selBits.length * (8 * f.ports.length) + 10 * (2 ^ f.selBits.length - 1) +
-      84 * f.ports.length := by
-  rw [loadProg, castFinish_gateSlots, Straight.gateSlots_append,
-    compile_slots _ _ _ _ (sel_layouts f hg), literalFixed_slots]
-  have h1 : codeSlots f.selBits f.selCode = 2 ^ f.selBits.length * f.selPorts.length + 10 * (2 ^ f.selBits.length - 1) := by
-    simp [selCode, codeSlots]
-  have h2 := literal_slot_bound (n := n) f.swapNet
-  rw [swapNet_slots f hg] at h2; rw [h1, selPorts_length f hg]; omega
-
-theorem loadProg_wellFormed (hg : f.Geo) (start : Nat) : (f.loadProg start).WellFormed := by
-  rw [loadProg, castFinish_wellFormed]
-  refine straight_append_wellFormed _ _ ?_ (literalFixed_wellFormed _ _ _ (swapNet_valid f hg) _)
-  exact pair_compile_wellFormed _ _ _ _ hg.selLen.ge
-    (fun i hi => by simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (sel_placed f hg))
-    (fun p hp => by simp [selCode] at hp) start
-
-theorem loadProg_residue (start : Nat) : AndGadget.residue (f.loadProg start) = 0 := by
-  rw [loadProg, AndGadget.residue_cast, AndGadget.residue_append, WEXCredit.compile_residue,
-    literalFixed, WEXCredit.residue_naive_cast, WEXCredit.literal_residue]
-
-theorem loadProg_support (hg : f.Geo) (S : List Wire)
-    (hroot : f.root ∈ S) (hguard : f.guard ∈ S)
-    (h855 : (855 : Wire) ∈ S) (h856 : (856 : Wire) ∈ S) (h857 : (857 : Wire) ∈ S)
-    (hbits : f.selBits ⊆ S) (hpaths : f.selPaths ⊆ S) (hreg : portTargets f.ports ++ f.garb ⊆ S)
-    (start : Nat) : ChallengeMigration.straightWires (f.loadProg start) ⊆ S := by
-  have hcf : ∀ {a b} (h : a = b) (p : Straight n start a),
-      ChallengeMigration.straightWires (castFinish h p) = ChallengeMigration.straightWires p := by
-    rintro a b rfl p; rfl
-  rw [loadProg, hcf, straightWires_append]
-  refine List.append_subset.mpr ⟨?_, ?_⟩
-  · refine compile_support f.selBits f.selPaths f.root f.selCode S hroot hbits hpaths (fun p hp => by simp [selCode] at hp) ?_ start
-    intro c ps hm; simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm; obtain ⟨rfl, rfl⟩ := hm
-    exact ⟨fun q hq => by rw [Option.mem_def, Option.some_inj] at hq; exact hq ▸ hguard, by rw [selPorts_targets f hg]; exact hreg⟩
-  · refine literalFixed_support _ _ _ S ?_ _
-    intro w hw; simp only [swapNet, ECDSAAdd.wires_append, Finset.mem_union] at hw; simp only [List.mem_toFinset]
-    have hg_sub (x : Wire) (hx : x ∈ f.garb) : x ∈ S := hreg (List.mem_append_right _ hx)
-    have ht_sub (x : Wire) (hx : x ∈ portTargets f.ports) : x ∈ S := hreg (List.mem_append_left _ hx)
-    rcases hw with (((((hw | hw) | hw) | hw) | hw) | hw) | hw
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact ht_sub _ h
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact hg_sub _ (by simp [garb, h])
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact hg_sub _ (by simp [garb, h])
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 855 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h855
-      · exact hg_sub _ (by simp [garb, h])
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 856 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h856
-      · exact ht_sub _ h
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 856 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h856
-      · exact hg_sub _ (by simp [garb, h])
-      · exact hg_sub _ (by simp [garb, h])
-    · have h := swapLayer_wires 857 _ _ hw; simp only [List.mem_toFinset, List.cons_append, List.mem_cons, List.mem_append] at h
-      rcases h with rfl | h | h
-      · exact h857
-      · exact ht_sub _ h
-      · exact hg_sub _ (by simp [garb, h])
-
-attribute [local irreducible] swapLayer
-
-theorem load_state (read : ConstantBit n → Bool) (hg : f.Geo) (a : Nat) (st : ECDSAAdd.State)
-    (hs : SimulationValid f.bits f.paths f.root a st)
-    (hc : Clean (portTargets f.ports ++ f.garb) st.basis) :
-    let s₂ := ECDSAAdd.run f.swapNet List.nil
-      (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)
-    s₂.phase = st.phase ∧
-    (∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₂.basis w = st.basis w) ∧
-    (∀ q ∈ clearData f.garbPorts, s₂.basis q.target = (st.basis f.guard && decide (read (q.ref a) = q.value))) ∧
-    clearRegister f.garb s₂.basis = tableXorState (portMask read f.ports a) (st.basis f.guard) st.basis := by
-  intro s₂
-  have hsel := selPorts_targets f hg
-  have hselnd : (portTargets f.selPorts).Nodup := by rw [hsel]; exact hg.nodup
-  have hguard : f.guard ∉ portTargets f.selPorts := by rw [hsel]; exact List.disjoint_left.mp hg.selDisj (by simp)
-  have lt : (portTargets f.ports).length = f.ports.length := by simp [portTargets]
-  have hnd_all := List.nodup_iff_count.mp hg.nodup
-  have hdisj_bank (A B : List Wire) (hcnt : ∀ w, A.count w + B.count w ≤ (portTargets f.ports ++ f.garb).count w) :
-      ∀ w ∈ A, w ∉ B := fun w ha hb => by
-    have h1 := List.count_pos_iff.mpr ha; have h2 := List.count_pos_iff.mpr hb
-    have h3 := hcnt w; have h4 := hnd_all w; omega
-  have hnd_pair (A B : List Wire) (hcnt : ∀ w, A.count w + B.count w ≤ (portTargets f.ports ++ f.garb).count w) :
-      (A ++ B).Nodup := pair_nodup_of_all f hg A B hcnt
-  set h := tableAddressValue f.selBits st.basis
-  have e1 : specialize f.selCode h = portTemplate (some f.guard) f.selPorts h := by simp [selCode, specialize, WInstr.specialize]
-  obtain ⟨s₁, hs₁⟩ : ∃ u, ECDSAAdd.run ((specialize f.selCode h).instantiate read) List.nil st = u := ⟨_, rfl⟩
-  have r1 : s₁ = ⟨st.phase, tableXorState (portMask read f.selPorts h) (st.basis f.guard) st.basis⟩ := by
-    rw [← hs₁, e1]; exact portTemplate_run read (some f.guard) f.selPorts h f.root List.nil st hselnd hguard hs.2.2
-  have sel_at : ∀ q ∈ f.selPorts, s₁.basis q.target = (st.basis f.guard && decide (read (q.ref h) = q.value)) := by
-    intro q hq; rw [r1]; show tableXorState _ _ _ q.target = _
-    simp only [tableXorState, port_selected read f.selPorts h hselnd q hq]
-    have hm : q.target ∈ portTargets f.selPorts := List.mem_map.mpr ⟨q, hq, rfl⟩
-    rw [hsel] at hm; simp [hc _ hm]
-  have frame1 : ∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₁.basis w = st.basis w := by
-    intro w h1 h2; rw [r1]; show tableXorState _ _ _ w = _
-    apply tableXorState_outside; intro hm
-    have hm' := tableBitsMask_subset _ _ hm; rw [hsel] at hm'
-    rcases List.mem_append.mp hm' with h | h
-    · exact h1 h
-    · exact h2 h
-  have H0 : Holds read f.ports (portTargets f.ports) (8 * h) (st.basis f.guard) s₁.basis := fun i hi hgi => by
-    have hq : (⟨fun h => (f.ports[i]'hi).ref (8 * h), (f.ports[i]'hi).value, (f.ports[i]'hi).target⟩ : LookupPort n) ∈ f.selPorts := by
-      simp only [selPorts, List.mem_append]; left; left; left; left; left; left; left
-      exact List.mem_map.mpr ⟨f.ports[i]'hi, List.getElem_mem hi, rfl⟩
-    simpa [portTargets, List.getElem_map] using sel_at _ hq
-  have H1 : Holds read f.ports f.g1 (8 * h + 1) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; left; left; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H2 : Holds read f.ports f.g2 (8 * h + 2) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; left; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H3 : Holds read f.ports f.g3 (8 * h + 3) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H4 : Holds read f.ports f.g4 (8 * h + 4) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H5 : Holds read f.ports f.g5 (8 * h + 5) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H6 : Holds read f.ports f.g6 (8 * h + 6) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; left; right; exact mem_regPorts _ _ _ i hi hgi)
-  have H7 : Holds read f.ports f.g7 (8 * h + 7) (st.basis f.guard) s₁.basis := fun i hi hgi =>
-    sel_at _ (by simp only [selPorts, List.mem_append]; right; exact mem_regPorts _ _ _ i hi hgi)
-  -- Step through the 7 swap layers cleanly with opaque intermediate states!
-  obtain ⟨t1, ht1⟩ : ∃ u, ECDSAAdd.run (swapLayer 855 (portTargets f.ports) f.g1) List.nil s₁ = u := ⟨_, rfl⟩
-  obtain ⟨t2, ht2⟩ : ∃ u, ECDSAAdd.run (swapLayer 855 f.g2 f.g3) List.nil t1 = u := ⟨_, rfl⟩
-  obtain ⟨t3, ht3⟩ : ∃ u, ECDSAAdd.run (swapLayer 855 f.g4 f.g5) List.nil t2 = u := ⟨_, rfl⟩
-  obtain ⟨t4, ht4⟩ : ∃ u, ECDSAAdd.run (swapLayer 855 f.g6 f.g7) List.nil t3 = u := ⟨_, rfl⟩
-  obtain ⟨t5, ht5⟩ : ∃ u, ECDSAAdd.run (swapLayer 856 (portTargets f.ports) f.g2) List.nil t4 = u := ⟨_, rfl⟩
-  obtain ⟨t6, ht6⟩ : ∃ u, ECDSAAdd.run (swapLayer 856 f.g4 f.g6) List.nil t5 = u := ⟨_, rfl⟩
-  obtain ⟨t7, ht7⟩ : ∃ u, ECDSAAdd.run (swapLayer 857 (portTargets f.ports) f.g4) List.nil t6 = u := ⟨_, rfl⟩
-  have hs₂ : s₂ = t7 := by
-    show ECDSAAdd.run f.swapNet List.nil (ECDSAAdd.run ((specialize f.selCode h).instantiate read) List.nil st) = t7
-    rw [hs₁]
-    simp only [swapNet, ECDSAAdd.run_append, ECDSAAdd.measurementCount_append, swapLayer_meas,
-      Nat.add_zero, List.take_zero, List.drop_zero, List.take_nil, List.drop_nil]
-    rw [ht1, ht2, ht3, ht4, ht5, ht6, ht7]
-  rw [hs₂]
-  have c1 : (855 : Wire) ∉ portTargets f.ports ++ f.g1 := mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c2 : (855 : Wire) ∉ f.g2 ++ f.g3 := mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c3 : (855 : Wire) ∉ f.g4 ++ f.g5 := mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c4 : (855 : Wire) ∉ f.g6 ++ f.g7 := mem_not_all f hg 855 hg.n855 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c5 : (856 : Wire) ∉ portTargets f.ports ++ f.g2 := mem_not_all f hg 856 hg.n856 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c6 : (856 : Wire) ∉ f.g4 ++ f.g6 := mem_not_all f hg 856 hg.n856 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have c7 : (857 : Wire) ∉ portTargets f.ports ++ f.g4 := mem_not_all f hg 857 hg.n857 _ _ (fun w hw => by simp only [garb, List.mem_append] at hw ⊢; tauto)
-  have nd1 := hnd_pair (portTargets f.ports) f.g1 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd2 := hnd_pair f.g2 f.g3 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd3 := hnd_pair f.g4 f.g5 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd4 := hnd_pair f.g6 f.g7 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd5 := hnd_pair (portTargets f.ports) f.g2 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd6 := hnd_pair f.g4 f.g6 (fun w => by simp only [garb, List.count_append]; omega)
-  have nd7 := hnd_pair (portTargets f.ports) f.g4 (fun w => by simp only [garb, List.count_append]; omega)
-  obtain ⟨p1, fr1, -⟩ := swapLayer_run 855 _ _ c1 nd1 (by rw [lt, hg.len1]) s₁ List.nil
-  rw [ht1] at p1 fr1
-  obtain ⟨p2, fr2, -⟩ := swapLayer_run 855 _ _ c2 nd2 (by rw [hg.len2, hg.len3]) t1 List.nil
-  rw [ht2] at p2 fr2
-  obtain ⟨p3, fr3, -⟩ := swapLayer_run 855 _ _ c3 nd3 (by rw [hg.len4, hg.len5]) t2 List.nil
-  rw [ht3] at p3 fr3
-  obtain ⟨p4, fr4, -⟩ := swapLayer_run 855 _ _ c4 nd4 (by rw [hg.len6, hg.len7]) t3 List.nil
-  rw [ht4] at p4 fr4
-  obtain ⟨p5, fr5, -⟩ := swapLayer_run 856 _ _ c5 nd5 (by rw [lt, hg.len2]) t4 List.nil
-  rw [ht5] at p5 fr5
-  obtain ⟨p6, fr6, -⟩ := swapLayer_run 856 _ _ c6 nd6 (by rw [hg.len4, hg.len6]) t5 List.nil
-  rw [ht6] at p6 fr6
-  obtain ⟨p7, fr7, -⟩ := swapLayer_run 857 _ _ c7 nd7 (by rw [lt, hg.len4]) t6 List.nil
-  rw [ht7] at p7 fr7
-  have frame_out (w : Wire) (hw : w ∉ portTargets f.ports ++ f.garb) :
-      s₁.basis w = st.basis w ∧ t1.basis w = st.basis w ∧ t2.basis w = st.basis w ∧
-      t3.basis w = st.basis w ∧ t4.basis w = st.basis w ∧ t5.basis w = st.basis w ∧
-      t6.basis w = st.basis w ∧ t7.basis w = st.basis w := by
-    have hnt : w ∉ portTargets f.ports := fun h => hw (List.mem_append_left _ h)
-    have hng : w ∉ f.garb := fun h => hw (List.mem_append_right _ h)
-    have hng' : w ∉ f.g1 ∧ w ∉ f.g2 ∧ w ∉ f.g3 ∧ w ∉ f.g4 ∧ w ∉ f.g5 ∧ w ∉ f.g6 ∧ w ∉ f.g7 := by
-      simp only [garb, List.mem_append, not_or] at hng; tauto
-    have e0 := frame1 w hnt hng
-    have e1 : t1.basis w = st.basis w := (fr1 w hnt hng'.1).trans e0
-    have e2 : t2.basis w = st.basis w := (fr2 w hng'.2.1 hng'.2.2.1).trans e1
-    have e3 : t3.basis w = st.basis w := (fr3 w hng'.2.2.2.1 hng'.2.2.2.2.1).trans e2
-    have e4 : t4.basis w = st.basis w := (fr4 w hng'.2.2.2.2.2.1 hng'.2.2.2.2.2.2).trans e3
-    have e5 : t5.basis w = st.basis w := (fr5 w hnt hng'.2.1).trans e4
-    have e6 : t6.basis w = st.basis w := (fr6 w hng'.2.2.2.1 hng'.2.2.2.2.2.1).trans e5
-    have e7 : t7.basis w = st.basis w := (fr7 w hnt hng'.2.2.2.1).trans e6
-    exact ⟨e0, e1, e2, e3, e4, e5, e6, e7⟩
-  have f855 := frame_out 855 hg.n855
-  have f856 := frame_out 856 hg.n856
-  have f857 := frame_out 857 hg.n857
-  -- Layer 1 (bit 855): (t,g1), (g2,g3), (g4,g5), (g6,g7)
-  obtain ⟨T_1, G1_1⟩ := holds_swap read f.ports _ _ 855 (8*h) (8*h+1) (st.basis f.guard) s₁ List.nil c1 nd1 lt hg.len1 H0 H1
-  rw [ht1, f855.1] at T_1 G1_1
-  have H2_1 := holds_frame read f.ports f.g2 _ _ _ _ H2 (fun w hw => fr1 w (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))
-  have H3_1 := holds_frame read f.ports f.g3 _ _ _ _ H3 (fun w hw => fr1 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))
-  obtain ⟨G2_2, G3_2⟩ := holds_swap read f.ports _ _ 855 (8*h+2) (8*h+3) (st.basis f.guard) t1 List.nil c2 nd2 hg.len2 hg.len3 H2_1 H3_1
-  rw [ht2, f855.2.1] at G2_2 G3_2
-  have H4_2 := holds_frame read f.ports f.g4 _ _ _ _ H4 (fun w hw =>
-    (fr2 w (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr1 w (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))
-  have H5_2 := holds_frame read f.ports f.g5 _ _ _ _ H5 (fun w hw =>
-    (fr2 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr1 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))
-  obtain ⟨G4_3, G5_3⟩ := holds_swap read f.ports _ _ 855 (8*h+4) (8*h+5) (st.basis f.guard) t2 List.nil c3 nd3 hg.len4 hg.len5 H4_2 H5_2
-  rw [ht3, f855.2.2.1] at G4_3 G5_3
-  have H6_3 := holds_frame read f.ports f.g6 _ _ _ _ H6 (fun w hw =>
-    (fr3 w (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr2 w (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr1 w (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))))
-  have H7_3 := holds_frame read f.ports f.g7 _ _ _ _ H7 (fun w hw =>
-    (fr3 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr2 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr1 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))))
-  obtain ⟨G6_4, G7_4⟩ := holds_swap read f.ports _ _ 855 (8*h+6) (8*h+7) (st.basis f.guard) t3 List.nil c4 nd4 hg.len6 hg.len7 H6_3 H7_3
-  rw [ht4, f855.2.2.2.1] at G6_4 G7_4
-  -- Propagate T, G2, G4 to t4 for Layer 2 (bit 856): (t,g2), (g4,g6)
-  have T_4 := holds_frame read f.ports _ _ _ _ _ T_1 (fun w hw =>
-    (fr4 w (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr3 w (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr2 w (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw))))
-  have G2_4 := holds_frame read f.ports f.g2 _ _ _ _ G2_2 (fun w hw =>
-    (fr4 w (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr3 w (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))
-  obtain ⟨T_5, G2_5⟩ := holds_swap read f.ports _ _ 856 _ _ (st.basis f.guard) t4 List.nil c5 nd5 lt hg.len2 T_4 G2_4
-  rw [ht5, f856.2.2.2.2.1] at T_5 G2_5
-  have G4_5 := holds_frame read f.ports f.g4 _ _ _ _ G4_3 (fun w hw =>
-    (fr5 w (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr4 w (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g4 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))
-  have G6_5 := holds_frame read f.ports f.g6 _ _ _ _ G6_4 (fun w hw =>
-    fr5 w (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))
-  obtain ⟨G4_6, G6_6⟩ := holds_swap read f.ports _ _ 856 _ _ (st.basis f.guard) t5 List.nil c6 nd6 hg.len4 hg.len6 G4_5 G6_5
-  rw [ht6, f856.2.2.2.2.2.1] at G4_6 G6_6
-  -- Layer 3 (bit 857): (t,g4)
-  have T_6 := holds_frame read f.ports _ _ _ _ _ T_5 (fun w hw =>
-    fr6 w (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank (portTargets f.ports) _ (fun u => by simp only [garb, List.count_append]; omega) w hw))
-  obtain ⟨T_7, G4_7⟩ := holds_swap read f.ports _ _ 857 _ _ (st.basis f.guard) t6 List.nil c7 nd7 lt hg.len4 T_6 G4_6
-  rw [ht7, f857.2.2.2.2.2.2.1] at T_7 G4_7
-  -- Propagate frozen garbage banks to final state `t7`
-  have G1_F := holds_frame read f.ports f.g1 _ _ _ _ G1_1 (fun w hw =>
-    (fr7 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr6 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr5 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr4 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr3 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr2 w (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g1 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))))))
-  have G2_F := holds_frame read f.ports f.g2 _ _ _ _ G2_5 (fun w hw =>
-    (fr7 w (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr6 w (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g2 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))
-  have G3_F := holds_frame read f.ports f.g3 _ _ _ _ G3_2 (fun w hw =>
-    (fr7 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr6 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr5 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr4 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr3 w (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g3 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))))))
-  have G5_F := holds_frame read f.ports f.g5 _ _ _ _ G5_3 (fun w hw =>
-    (fr7 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr6 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr5 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr4 w (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g5 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)))))
-  have G6_F := holds_frame read f.ports f.g6 _ _ _ _ G6_6 (fun w hw =>
-    fr7 w (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g6 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))
-  have G7_F := holds_frame read f.ports f.g7 _ _ _ _ G7_4 (fun w hw =>
-    (fr7 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    ((fr6 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw)).trans
-    (fr5 w (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw) (hdisj_bank f.g7 _ (fun u => by simp only [garb, List.count_append]; omega) w hw))))
-  have haddr : a = (st.basis 855).toNat + 2 * (st.basis 856).toNat + 4 * (st.basis 857).toNat + 8 * h := by
-    have htv := hs.2.1; rw [hg.bitsEq] at htv
-    simp only [tableAddressValue, wireValues, List.map_cons, boolWordToNat] at htv; omega
-  have hr0 : (if st.basis 857 then (if st.basis 856 then (if st.basis 855 then 8*h+7 else 8*h+6) else (if st.basis 855 then 8*h+5 else 8*h+4))
-      else (if st.basis 856 then (if st.basis 855 then 8*h+3 else 8*h+2) else (if st.basis 855 then 8*h+1 else 8*h))) = a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2] at haddr ⊢ <;> omega
-  have hr1 : (if st.basis 855 then 8*h else 8*h+1) = rowOf1 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf1] at haddr ⊢ <;> omega
-  have hr2 : (if st.basis 856 then (if st.basis 855 then 8*h+1 else 8*h) else (if st.basis 855 then 8*h+3 else 8*h+2)) = rowOf2 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf2] at haddr ⊢ <;> omega
-  have hr3 : (if st.basis 855 then 8*h+2 else 8*h+3) = rowOf3 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf3] at haddr ⊢ <;> omega
-  have hr4 : (if st.basis 857 then (if st.basis 856 then (if st.basis 855 then 8*h+3 else 8*h+2) else (if st.basis 855 then 8*h+1 else 8*h))
-      else (if st.basis 856 then (if st.basis 855 then 8*h+7 else 8*h+6) else (if st.basis 855 then 8*h+5 else 8*h+4))) = rowOf4 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf4] at haddr ⊢ <;> omega
-  have hr5 : (if st.basis 855 then 8*h+4 else 8*h+5) = rowOf5 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf5] at haddr ⊢ <;> omega
-  have hr6 : (if st.basis 856 then (if st.basis 855 then 8*h+5 else 8*h+4) else (if st.basis 855 then 8*h+7 else 8*h+6)) = rowOf6 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf6] at haddr ⊢ <;> omega
-  have hr7 : (if st.basis 855 then 8*h+6 else 8*h+7) = rowOf7 a := by
-    cases hb0 : st.basis 855 <;> cases hb1 : st.basis 856 <;> cases hb2 : st.basis 857 <;> simp [hb0, hb1, hb2, rowOf7] at haddr ⊢ <;> omega
-  rw [hr0] at T_7; rw [hr1] at G1_F; rw [hr2] at G2_F; rw [hr3] at G3_F
-  rw [hr4] at G4_7; rw [hr5] at G5_F; rw [hr6] at G6_F; rw [hr7] at G7_F
-  refine ⟨by rw [p7, p6, p5, p4, p3, p2, p1, r1],
-    fun w h1 h2 => (frame_out w (fun hm => by rcases List.mem_append.mp hm with h | h; exact h1 h; exact h2 h)).2.2.2.2.2.2.2, ?_, ?_⟩
-  · intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq; simp only [garbPorts, List.mem_append] at hp
-    rcases hp with (((((hp | hp) | hp) | hp) | hp) | hp) | hp
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G1_F i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G2_F i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G3_F i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G4_7 i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G5_F i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G6_F i hi hgi
-    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp; exact G7_F i hi hgi
-  · have hnd_app := List.nodup_append.mp hg.nodup
-    have hd : ∀ w ∈ f.garb, w ∉ portTargets f.ports := fun w hw hm => hnd_app.2.2 w hm w hw rfl
-    funext w
-    by_cases hwg : w ∈ f.garb
-    · rw [clearRegister_clean f.garb t7.basis w hwg]
-      have hnt : w ∉ portTargets f.ports := hd w hwg
-      rw [tableXorState_outside (portMask read f.ports a) _ _ w (fun hm => hnt (tableBitsMask_subset _ _ hm))]
-      exact (hc w (List.mem_append_right _ hwg)).symm
-    · rw [MeasuredClear.clearRegister_frame f.garb t7.basis w hwg]
-      by_cases hwt : w ∈ portTargets f.ports
-      · obtain ⟨i, hi, he⟩ := List.getElem_of_mem hwt
-        have hi' : i < f.ports.length := by simpa [portTargets] using hi
-        have hT := T_7 i hi' hi; rw [he] at hT
-        have hp : f.ports[i]'hi' ∈ f.ports := List.getElem_mem hi'
-        have htg : (f.ports[i]'hi').target = w := by simpa [portTargets, List.getElem_map] using he
-        have hsel' := port_selected read f.ports a hnd_app.1 (f.ports[i]'hi') hp
-        rw [htg] at hsel'
-        have hcw := hc w (List.mem_append_left _ hwt)
-        simp only [tableXorState, hsel', hcw, Bool.false_xor]; exact hT
-      · rw [(frame_out w (fun hm => by rcases List.mem_append.mp hm with h | h; exact hwt h; exact hwg h)).2.2.2.2.2.2.2]
-        exact (tableXorState_outside _ _ _ _ (fun hm => hwt (tableBitsMask_subset _ _ hm))).symm
-
-theorem load_sim (read : ConstantBit n → Bool) (hg : f.Geo) :
-    ∃ cs : List ℂ, List.Forall₂
-      (fun b c => ∀ a (st : ECDSAAdd.State),
-        SimulationValid f.bits f.paths f.root a st →
-        Clean (portTargets f.ports ++ f.garb) st.basis →
-        b.kraus (Bridge.signedKet st) = c • Bridge.signedKet
-          (ECDSAAdd.run f.swapNet List.nil
-            (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)))
-      (f.loadSource read).run cs ∧ (cs.map Complex.normSq).sum = 1 := by
-  have hp1 : ∀ i ∈ f.selCode, PlacedPair f.selBits f.selPaths f.root i := fun i hi => by
-    simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (sel_placed f hg)
-  obtain ⟨c1, a1, m1⟩ := pair_source_simulation read f.selBits f.selPaths f.root hg.selLen.ge f.selCode hp1
-  obtain ⟨c2, a2, m2⟩ := literal_simulation f.swapNet
-  have h1 : ∀ a (st : ECDSAAdd.State), SimulationValid f.bits f.paths f.root a st →
-      SimulationValid f.selBits f.selPaths f.root (tableAddressValue f.selBits st.basis) st :=
-    fun a st hs => ⟨fun w hw => hs.1 w (hg.pathsSub w hw), rfl, hs.2.2⟩
-  refine ⟨coherentSeqCoefficients c1 c2, ?_, by rw [simulationCoefficients_mass, m1, m2]; norm_num⟩
-  rw [loadSource, AdaptiveCircuit.run_seq]
-  apply simulationAligned_seq a1 a2
-  intro b₁ k₁ b₂ k₂ hb₁ hb₂ a st hs _
-  obtain ⟨m, hm, hb₁⟩ := hb₁
-  have hm0 : m = List.nil := List.eq_nil_of_length_eq_zero (by simpa [selCode, literalRecords] using hm)
-  have hh0 : b₂.history = List.nil := List.eq_nil_of_length_eq_zero (by
-    rw [hb₂.1]; simp [swapNet, ECDSAAdd.measurementCount_append, swapLayer_meas])
-  change b₂.kraus (b₁.kraus (Bridge.signedKet st)) = _
-  rw [hb₁ _ st (h1 a st hs), map_smul, hb₂.2, hm0, hh0]; simp [smul_smul]
-
-end SS3R
-
 /-! ### Concrete 256-bit `SS2R(196) + SS3R(60)` Instances on `List.range 1355` -/
 
 def rows1355 (k : Nat) (a : Nat) : Fin (2 ^ k) := ⟨a % 2 ^ k, Nat.mod_lt a (Nat.two_pow_pos k)⟩
@@ -1789,119 +481,6 @@ theorem fieldPorts_length (k : Nat) (field : PointField) (off : Nat) (targets : 
     (fieldPorts k field off targets hoff).length = targets.length := by
   have := congrArg List.length (fieldPorts_targets k field off targets hoff)
   simpa [portTargets] using this
-
-def ss2Lo (k : Nat) (field : PointField) : SS2R (2 ^ k) where
-  root := rootWire
-  bits := bitsW k
-  paths := pathBank15
-  selBits := (bitsW k).drop 2
-  selPaths := pathBank15.take (k - 2)
-  guard := guardWire
-  ports := fieldPorts k field 0 cWordLo (by rw [cWordLo_len]; decide)
-  g1 := (cleanData806.drop 196).take 196
-  g2 := (cleanData806.drop 392).take 196
-  g3 := (cleanData806.drop 588).take 196
-
-def ss3Hi (k : Nat) (field : PointField) : SS3R (2 ^ k) where
-  root := rootWire
-  bits := bitsW k
-  paths := pathBank15
-  selBits := (bitsW k).drop 3
-  selPaths := pathBank15.take (k - 3)
-  guard := guardWire
-  ports := fieldPorts k field 196 cWordHi (by simp [cWordHi_len])
-  g1 := (cleanData806.drop 256).take 60
-  g2 := (cleanData806.drop 316).take 60
-  g3 := (cleanData806.drop 376).take 60
-  g4 := (cleanData806.drop 436).take 60
-  g5 := (cleanData806.drop 496).take 60
-  g6 := (cleanData806.drop 556).take 60
-  g7 := (cleanData806.drop 616).take 60
-
-theorem ss2Lo_geo {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) : (ss2Lo k field).Geo := by
-  have hnd := cleanData806_nodup
-  have hpt : portTargets (ss2Lo k field).ports = cleanData806.take 196 := by
-    simp [ss2Lo, fieldPorts_targets, cWordLo, cWord, List.take_take]
-  have hcat : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb = cleanData806.take 784 := by
-    rw [hpt]; unfold SS2R.garb; dsimp only [ss2Lo]
-    rw [← List.append_assoc, ← List.append_assoc, ← List.take_add, ← List.take_add, ← List.take_add]
-  have hnd784 : (portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb).Nodup := by
-    rw [hcat]; exact hnd.sublist (List.take_sublist 784 _)
-  have hmem784 (w : Wire) (hw : w ∈ portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb) : w ∈ cleanData806 := by
-    rw [hcat] at hw; exact List.mem_of_mem_take hw
-  refine {
-    bitsEq := by rcases hk with rfl | rfl <;> rfl
-    pathsSub := fun w hw => List.mem_of_mem_take hw
-    selLen := by rcases hk with rfl | rfl <;> simp [ss2Lo, bitsW_len, pathBank15_len]
-    selNodup := by rcases hk with rfl | rfl <;> (dsimp only [ss2Lo, guardWire, bitsW, pathBank15]; decide)
-    selDisj := by
-      rw [List.disjoint_left]; intro w hw hm
-      have hcd := (mem_cleanData806_iff w).mp (hmem784 w hm)
-      dsimp only [ss2Lo, rootWire, guardWire] at hw
-      simp only [List.mem_cons, List.mem_append] at hw
-      rcases hw with (rfl | rfl | hw) | hw
-      · rcases hcd with h | h | h | h | h <;> omega
-      · rcases hcd with h | h | h | h | h <;> omega
-      · have h1 := List.mem_of_mem_drop hw
-        rw [bitsW, List.mem_range'_1] at h1
-        rcases hk with rfl | rfl <;> rcases hcd with h | h | h | h | h <;> omega
-      · have h1 := List.mem_of_mem_take hw
-        rw [pathBank15, List.mem_range'_1] at h1
-        rcases hcd with h | h | h | h | h <;> omega
-    len1 := by simp [ss2Lo, fieldPorts_length, cWordLo_len, cleanData806_len]
-    len2 := by simp [ss2Lo, fieldPorts_length, cWordLo_len, cleanData806_len]
-    len3 := by simp [ss2Lo, fieldPorts_length, cWordLo_len, cleanData806_len]
-    nodup := hnd784
-    n855 := fun hm => by have h := (mem_cleanData806_iff 855).mp (hmem784 855 hm); rcases h with h | h | h | h | h <;> omega
-    n856 := fun hm => by have h := (mem_cleanData806_iff 856).mp (hmem784 856 hm); rcases h with h | h | h | h | h <;> omega
-  }
-
-theorem ss3Hi_geo {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) : (ss3Hi k field).Geo := by
-  have hnd := cleanData806_nodup
-  have hpt : portTargets (ss3Hi k field).ports = (cleanData806.drop 196).take 60 := by
-    rw [ss3Hi, fieldPorts_targets, cWordHi, cWord, List.drop_take]
-  have hcat : portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb = (cleanData806.drop 196).take 480 := by
-    rw [hpt]; unfold SS3R.garb; dsimp only [ss3Hi]
-    have hstep (a b c : Nat) : (cleanData806.drop a).take b ++ (cleanData806.drop (a + b)).take c = (cleanData806.drop a).take (b + c) := by
-      rw [← List.drop_drop, ← List.take_add]
-    simp only [← List.append_assoc]
-    rw [hstep 196 60 60, hstep 196 120 60, hstep 196 180 60, hstep 196 240 60,
-        hstep 196 300 60, hstep 196 360 60, hstep 196 420 60]
-  have hnd480 : (portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb).Nodup := by
-    rw [hcat]; exact slice_nodup hnd 196 480
-  have hmem480 (w : Wire) (hw : w ∈ portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb) : w ∈ cleanData806 := by
-    rw [hcat] at hw; exact slice_mem cleanData806 196 480 hw
-  refine {
-    bitsEq := by rcases hk with rfl | rfl <;> rfl
-    pathsSub := fun w hw => List.mem_of_mem_take hw
-    selLen := by rcases hk with rfl | rfl <;> simp [ss3Hi, bitsW_len, pathBank15_len]
-    selNodup := by rcases hk with rfl | rfl <;> (dsimp only [ss3Hi, guardWire, bitsW, pathBank15]; decide)
-    selDisj := by
-      rw [List.disjoint_left]; intro w hw hm
-      have hcd := (mem_cleanData806_iff w).mp (hmem480 w hm)
-      dsimp only [ss3Hi, rootWire, guardWire] at hw
-      simp only [List.mem_cons, List.mem_append] at hw
-      rcases hw with (rfl | rfl | hw) | hw
-      · rcases hcd with h | h | h | h | h <;> omega
-      · rcases hcd with h | h | h | h | h <;> omega
-      · have h1 := List.mem_of_mem_drop hw
-        rw [bitsW, List.mem_range'_1] at h1
-        rcases hk with rfl | rfl <;> rcases hcd with h | h | h | h | h <;> omega
-      · have h1 := List.mem_of_mem_take hw
-        rw [pathBank15, List.mem_range'_1] at h1
-        rcases hcd with h | h | h | h | h <;> omega
-    len1 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len2 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len3 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len4 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len5 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len6 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    len7 := by simp [ss3Hi, fieldPorts_length, cWordHi_len, cleanData806_len]
-    nodup := hnd480
-    n855 := fun hm => by have h := (mem_cleanData806_iff 855).mp (hmem480 855 hm); rcases h with h | h | h | h | h <;> omega
-    n856 := fun hm => by have h := (mem_cleanData806_iff 856).mp (hmem480 856 hm); rcases h with h | h | h | h | h <;> omega
-    n857 := fun hm => by have h := (mem_cleanData806_iff 857).mp (hmem480 857 hm); rcases h with h | h | h | h | h <;> omega
-  }
 
 /-! ## Section 4. `FixupSpec1355` on `List.range 1355` (`k = 16` via `fixupProgram8`, `k = 17` via `fixupProgram9`) -/
 
@@ -2024,7 +603,7 @@ private theorem fixupFactor9_eq_portPhase1355 {n : Nat} (data : List (MeasuredCl
         MeasuredClear.phasePorts_block9 q o hot read (tree.routeLabel prepared) root prepared selected hmark,
         hrt, Bool.true_and, ih os (by simpa using hl), hroute, haddr]; rfl
 
-/-- Generic fixup backend directly on `List.range 1355` with `q = 0, y = 1`. -/
+/-- Generic fixup backend directly on `List.range 1342` with `q = 0, y = 1`. -/
 structure FixupSpec1355 (k : Nat) (data : List (MeasuredClear.ClearPort (2 ^ k))) where
   prog : (cur : Nat) → List (Fin cur) → CatProg (2 ^ k) cur
   tof : Nat
@@ -2034,7 +613,7 @@ structure FixupSpec1355 (k : Nat) (data : List (MeasuredClear.ClearPort (2 ^ k))
   removed21 : ∀ cur rs, removed 21 (prog cur rs).prog = 0
   tCount : ∀ read cur rs hh, ((prog cur rs).prog.instantiate read hh).tCount ≤ 4 * tof
   slots_le : ∀ cur rs, (prog cur rs).prog.gateSlots ≤ slots
-  wires_sub : ∀ cur rs, ChallengeMigration.straightWires (prog cur rs).prog ⊆ support1355
+  wires_sub : ∀ cur rs, ChallengeMigration.straightWires (prog cur rs).prog ⊆ support1342
   wellFormed : ∀ cur rs, (prog cur rs).prog.WellFormed
   sim : ∀ (read : ConstantBit (2 ^ k) → Bool) (os : List Bool), os.length = data.length →
     ∀ (cur : Nat) (rs : List (Fin cur)) (hh : Fin cur → Bool), rs.map hh = os →
@@ -2134,9 +713,9 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
     rw [tree8_16_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ List.range' 2 1353 := by
-    let S := List.range' 2 1353
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1355) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ List.range' 2 1340 := by
+    let S := List.range' 2 1340
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1342) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
     rw [rawFixup16, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within8 _ _ _ _ _ _ _ _ S
       (hmS rootWire (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide))
@@ -2199,12 +778,12 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
       have hmin : min data.length rs.length ≤ 8192 := (Nat.min_le_left _ _).trans hlen
       simp only [rawFixup16, List.length_cons, List.length_nil] at hcl ⊢; omega
     wires_sub := fun cur rs => by
-      have hx : circuitWires [.X rootWire] ⊆ support1355 := by
+      have hx : circuitWires [.X rootWire] ⊆ support1342 := by
         intro w hw; simp [circuitWires, gateWires, rootWire] at hw; subst hw; exact List.mem_range.mpr (by decide)
       rw [compiledFixup16]; dsimp only [CatProg.append]
       rw [straightWires_append, straightWires_append, CatProg.lit_wires, CatProg.lit_wires]
       refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨hx, ?_⟩, hx⟩
-      exact compileLower_straightWires qWire yWire (rawFixup16 data cur rs) support1355
+      exact compileLower_straightWires qWire yWire (rawFixup16 data cur rs) support1342
         (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hwires cur rs hw); omega))
         (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) cur id
     wellFormed := fun cur rs => by
@@ -2260,11 +839,11 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
         MeasuredClear.basisIdeal_ket, id_eq, hfac, map_smul, map_smul, map_smul, map_smul, map_smul, hx2, smul_smul, smul_smul, hc']
   }
 
--- `k = 17`: 9-bit low / 8-bit high (`757` Tof, `hot9_1355`: `873..1354` (482) + `519..548` (30) = 512 wires!)
+-- `k = 17`: 9-bit low / 8-bit high (`757` Tof, `hot9_1355`: `873..1341` (469) + `519..561` (43) = 512 wires!)
 def low9_1355 (i : Fin 9) : Wire := 855 + i.val
 def high9_17 : List Wire := List.range' 864 8
 def fixPaths9_1355 : List Wire := List.range' 838 8
-def hot9_1355 (i : Fin 512) : Wire := if i.val < 482 then 873 + i.val else 519 + (i.val - 482)
+def hot9_1355 (i : Fin 512) : Wire := if i.val < 469 then 873 + i.val else 519 + (i.val - 469)
 def tree9_17 : UnaryActionTree := tableAddressTree high9_17 0 1
 
 def rawFixup17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (cur : Nat) (rs : List (Fin cur)) :=
@@ -2321,9 +900,9 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
     rw [tree9_17_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1353 := by
-    let S := List.range' 2 1353
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1355) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1340 := by
+    let S := List.range' 2 1340
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1342) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
     rw [rawFixup17, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within9 _ _ _ _ _ _ _ _ S
       (hmS rootWire (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide))
@@ -2386,12 +965,12 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
       have hmin : min data.length rs.length ≤ 8192 := (Nat.min_le_left _ _).trans hlen
       simp only [rawFixup17, List.length_cons, List.length_nil] at hcl ⊢; omega
     wires_sub := fun cur rs => by
-      have hx : circuitWires [.X rootWire] ⊆ support1355 := by
+      have hx : circuitWires [.X rootWire] ⊆ support1342 := by
         intro w hw; simp [circuitWires, gateWires, rootWire] at hw; subst hw; exact List.mem_range.mpr (by decide)
       rw [compiledFixup17]; dsimp only [CatProg.append]
       rw [straightWires_append, straightWires_append, CatProg.lit_wires, CatProg.lit_wires]
       refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨hx, ?_⟩, hx⟩
-      exact compileLower_straightWires qWire yWire (rawFixup17 data cur rs) support1355
+      exact compileLower_straightWires qWire yWire (rawFixup17 data cur rs) support1342
         (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hwires cur rs hw); omega))
         (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) cur id
     wellFormed := fun cur rs => by
@@ -2422,11 +1001,11 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
       have ht1_hot : MeasuredClear.HotClean9 hot9_1355 t1 := fun i => by
         have hi := i.isLt
         simp only [hot9_1355, t1, upd, rootWire]
-        by_cases hlt : i.val < 482
+        by_cases hlt : i.val < 469
         · rw [if_pos hlt, if_neg (show 873 + i.val ≠ 836 by omega)]
           exact hcl (873 + i.val) (by omega) (by omega) (by omega)
-        · rw [if_neg hlt, if_neg (show 519 + (i.val - 482) ≠ 836 by omega)]
-          exact hcl (519 + (i.val - 482)) (by omega) (by omega) (by omega)
+        · rw [if_neg hlt, if_neg (show 519 + (i.val - 469) ≠ 836 by omega)]
+          exact hcl (519 + (i.val - 469)) (by omega) (by omega) (by omega)
       have ht1_paths : Clean fixPaths9_1355 t1 := fun (w : Nat) hw => by
         simp only [fixPaths9_1355, List.mem_range'_1] at hw
         simp [t1, upd, rootWire, show w ≠ 836 by omega, hcl w (by omega) (by omega) (by omega)]
@@ -2464,8 +1043,10 @@ open ShorECDLP.Entrant.YBlinding
 open ShorECDLP.Entrant.YBlindingQrom
 open ShorECDLP.Entrant.YBlindingMulAdd
 open ShorECDLP.Entrant.YBlindingEndToEnd
+open ShorECDLP.Entrant.AnfQromAndBooth7
 open ShorECDLP.Entrant.PMFusedWalk
 open ShorECDLP.Entrant.PMFusedStep1 (oddLiftNat oddLiftNat_odd)
+open ShorECDLP.Entrant.SQCSTRK
 open ShorECDLP.Entrant.LowQPeripherals
 open ShorECDLP.Entrant.WideBank8.Fast16 ShorECDLP.Entrant.WideBank8.Fast16.FastSite
 open WEX
@@ -2480,9 +1061,9 @@ set_option linter.unnecessarySimpa false
 set_option linter.unusedVariables false
 set_option linter.constructorNameAsVariable false
 
-attribute [local irreducible] clVecVal lowQCondNegY lowQXRSub lowQYRSub lowQSquare
-  YBlindingQrom.xMeasureReg yBlindDivPre yBlindMulPost yBlindExactRSub fourierOutcomes
-  pmDiv460 pmMul460 yBlindDivPreLen yBlindMulPostLen exactRSubMeas
+attribute [local irreducible] clVecVal lowQCondNegY lowQXRSub
+  YBlindingQrom.xMeasureReg yBlindDivPreV3 yBlindMulPostV3 yBlindExactRSub fourierOutcomes
+  pmDiv460 pmMul460 sqcStrkCoreSub yBlindDivPreV3Len yBlindMulPostV3Len exactRSubMeas
 
 local instance : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
 local instance : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
@@ -2519,7 +1100,7 @@ private theorem zeroBasisState_valid : Secp256k1ZeroAllowedInputValid zeroBasisS
       rw [ih]
   exact ⟨fun _ _ => rfl, rfl, by rw [hbw0]; exact p_pos, by rw [hbw0]; exact p_pos⟩
 
-/-! ## Section 1. Global Wire Injection `pmToPhys` & Renamed `pmDivPhys` / `pmMulPhys` (`35, 35, 69`) -/
+/-! ## Section 1. Global Wire Injection `pmToPhys` & Renamed `pmDivPhys` / `pmMulPhys` (`32, 32, 66`) -/
 
 def pmYReg : List Wire := List.range' 2000 256
 def pmIsEven : Wire := 2300
@@ -2527,9 +1108,9 @@ def pmIsEven : Wire := 2300
 theorem pmYReg_len : pmYReg.length = 256 := List.length_range'
 theorem pmYReg_nodup : pmYReg.Nodup := List.nodup_range'
 
-private theorem mem_pool1078_iff (w : Nat) :
-    w ∈ pool1078 ↔ (16 ≤ w ∧ w < 322) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
-  simp only [pool1078, List.mem_map, mem_pool1078K_iff, inPool1078K, MappedCompressed.base,
+private theorem mem_pool1065_iff (w : Nat) :
+    w ∈ pool1065 ↔ (16 ≤ w ∧ w < 309) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
+  simp only [pool1065, List.mem_map, mem_pool1065K_iff, inPool1065K, MappedCompressed.base,
     Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · rintro ⟨k, hk, rfl⟩
@@ -2551,85 +1132,85 @@ private theorem mem_pmXReg_iff (w : Nat) :
   · rintro ⟨k, ⟨h1, h2⟩, rfl⟩; omega
   · intro ⟨h1, h2⟩; exact ⟨w - 16, ⟨by omega, by omega⟩, by omega⟩
 
-theorem pmYReg_disj_pool1078 : ∀ w ∈ pmYReg, w ∉ pool1078 := fun w hw hp => by
+theorem pmYReg_disj_pool1065 : ∀ w ∈ pmYReg, w ∉ pool1065 := fun w hw hp => by
   rw [pmYReg, List.mem_range'_1] at hw
-  rw [mem_pool1078_iff] at hp
+  rw [mem_pool1065_iff] at hp
   rcases hp with h | h | h <;> omega
 
-theorem pmIsEven_not_pool1078 : pmIsEven ∉ pool1078 := fun hp => by
-  rw [pmIsEven, mem_pool1078_iff] at hp
+theorem pmIsEven_not_pool1065 : pmIsEven ∉ pool1065 := fun hp => by
+  rw [pmIsEven, mem_pool1065_iff] at hp
   rcases hp with h | h | h <;> omega
 
 theorem pmIsEven_not_pmYReg : pmIsEven ∉ pmYReg := fun hy => by
   rw [pmIsEven, pmYReg, List.mem_range'_1] at hy; omega
 
 /-- Globally injective piecewise-linear wire map placing `pmXReg ↦ pointX`, `pmYReg ↦ pointY`,
-    and `(pool1078 \ pmXReg) ∪ {pmIsEven} ↦ cleanPool823` tightly inside `List.range 1355`. -/
+    and `(pool1065 \ pmXReg) ∪ {pmIsEven} ↦ cleanPool810` tightly inside `List.range 1342`. -/
 def pmToPhys (w : Nat) : Nat :=
   if 786 ≤ w ∧ w < 1042 then w - 523
   else if 2000 ≤ w ∧ w < 2256 then w - 1420
   else if 16 ≤ w ∧ w < 277 then w - 14
-  else if 277 ≤ w ∧ w < 322 then w + 242
-  else if 1042 ≤ w ∧ w < 1058 then w - 478
-  else if 1058 ≤ w ∧ w < 1077 then w - 222
-  else if 1077 ≤ w ∧ w < 1301 then w - 204
-  else if 1556 ≤ w ∧ w < 1813 then w - 459
-  else if w = 2300 then 1354
+  else if 277 ≤ w ∧ w < 309 then w + 242
+  else if 1042 ≤ w ∧ w < 1071 then w - 491
+  else if 1071 ≤ w ∧ w < 1090 then w - 235
+  else if 1090 ≤ w ∧ w < 1301 then w - 217
+  else if 1556 ≤ w ∧ w < 1813 then w - 472
+  else if w = 2300 then 1341
   else w + 3000
 
 def physToPm (u : Nat) : Nat :=
   if 263 ≤ u ∧ u < 519 then u + 523
   else if 580 ≤ u ∧ u < 836 then u + 1420
   else if 2 ≤ u ∧ u < 263 then u + 14
-  else if 519 ≤ u ∧ u < 564 then u - 242
-  else if 564 ≤ u ∧ u < 580 then u + 478
-  else if 836 ≤ u ∧ u < 855 then u + 222
-  else if 873 ≤ u ∧ u < 1097 then u + 204
-  else if 1097 ≤ u ∧ u < 1354 then u + 459
-  else if u = 1354 then 2300
+  else if 519 ≤ u ∧ u < 551 then u - 242
+  else if 551 ≤ u ∧ u < 580 then u + 491
+  else if 836 ≤ u ∧ u < 855 then u + 235
+  else if 873 ≤ u ∧ u < 1084 then u + 217
+  else if 1084 ≤ u ∧ u < 1341 then u + 472
+  else if u = 1341 then 2300
   else u - 3000
 
 theorem physToPm_pmToPhys (w : Nat) : physToPm (pmToPhys w) = w := by
   rcases lt_or_ge w 16 with h | h
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 564) by omega, show ¬(564 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1097) by omega, show ¬(1097 ≤ w + 3000 ∧ w + 3000 < 1354) by omega, show ¬(w + 3000 = 1354) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 277 with h1 | h1
   · rw [show pmToPhys w = w - 14 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show 16 ≤ w ∧ w < 277 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 14 ∧ w - 14 < 519) by omega, show ¬(580 ≤ w - 14 ∧ w - 14 < 836) by omega, show 2 ≤ w - 14 ∧ w - 14 < 263 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 322 with h2 | h2
-  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 322 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 564 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 309 with h2 | h2
+  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 309 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 551 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 786 with h3 | h3
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 564) by omega, show ¬(564 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1097) by omega, show ¬(1097 ≤ w + 3000 ∧ w + 3000 < 1354) by omega, show ¬(w + 3000 = 1354) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1042 with h4 | h4
   · rw [show pmToPhys w = w - 523 by unfold pmToPhys; simp only [show 786 ≤ w ∧ w < 1042 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show 263 ≤ w - 523 ∧ w - 523 < 519 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1058 with h5 | h5
-  · rw [show pmToPhys w = w - 478 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show 1042 ≤ w ∧ w < 1058 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 478 ∧ w - 478 < 519) by omega, show ¬(580 ≤ w - 478 ∧ w - 478 < 836) by omega, show ¬(2 ≤ w - 478 ∧ w - 478 < 263) by omega, show ¬(519 ≤ w - 478 ∧ w - 478 < 564) by omega, show 564 ≤ w - 478 ∧ w - 478 < 580 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1077 with h6 | h6
-  · rw [show pmToPhys w = w - 222 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show 1058 ≤ w ∧ w < 1077 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 222 ∧ w - 222 < 519) by omega, show ¬(580 ≤ w - 222 ∧ w - 222 < 836) by omega, show ¬(2 ≤ w - 222 ∧ w - 222 < 263) by omega, show ¬(519 ≤ w - 222 ∧ w - 222 < 564) by omega, show ¬(564 ≤ w - 222 ∧ w - 222 < 580) by omega, show 836 ≤ w - 222 ∧ w - 222 < 855 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1071 with h5 | h5
+  · rw [show pmToPhys w = w - 491 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show 1042 ≤ w ∧ w < 1071 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 491 ∧ w - 491 < 519) by omega, show ¬(580 ≤ w - 491 ∧ w - 491 < 836) by omega, show ¬(2 ≤ w - 491 ∧ w - 491 < 263) by omega, show ¬(519 ≤ w - 491 ∧ w - 491 < 551) by omega, show 551 ≤ w - 491 ∧ w - 491 < 580 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1090 with h6 | h6
+  · rw [show pmToPhys w = w - 235 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show 1071 ≤ w ∧ w < 1090 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 235 ∧ w - 235 < 519) by omega, show ¬(580 ≤ w - 235 ∧ w - 235 < 836) by omega, show ¬(2 ≤ w - 235 ∧ w - 235 < 263) by omega, show ¬(519 ≤ w - 235 ∧ w - 235 < 551) by omega, show ¬(551 ≤ w - 235 ∧ w - 235 < 580) by omega, show 836 ≤ w - 235 ∧ w - 235 < 855 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1301 with h7 | h7
-  · rw [show pmToPhys w = w - 204 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show 1077 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 204 ∧ w - 204 < 519) by omega, show ¬(580 ≤ w - 204 ∧ w - 204 < 836) by omega, show ¬(2 ≤ w - 204 ∧ w - 204 < 263) by omega, show ¬(519 ≤ w - 204 ∧ w - 204 < 564) by omega, show ¬(564 ≤ w - 204 ∧ w - 204 < 580) by omega, show ¬(836 ≤ w - 204 ∧ w - 204 < 855) by omega, show 873 ≤ w - 204 ∧ w - 204 < 1097 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 217 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show 1090 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 217 ∧ w - 217 < 519) by omega, show ¬(580 ≤ w - 217 ∧ w - 217 < 836) by omega, show ¬(2 ≤ w - 217 ∧ w - 217 < 263) by omega, show ¬(519 ≤ w - 217 ∧ w - 217 < 551) by omega, show ¬(551 ≤ w - 217 ∧ w - 217 < 580) by omega, show ¬(836 ≤ w - 217 ∧ w - 217 < 855) by omega, show 873 ≤ w - 217 ∧ w - 217 < 1084 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1556 with h8 | h8
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 564) by omega, show ¬(564 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1097) by omega, show ¬(1097 ≤ w + 3000 ∧ w + 3000 < 1354) by omega, show ¬(w + 3000 = 1354) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1813 with h9 | h9
-  · rw [show pmToPhys w = w - 459 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 459 ∧ w - 459 < 519) by omega, show ¬(580 ≤ w - 459 ∧ w - 459 < 836) by omega, show ¬(2 ≤ w - 459 ∧ w - 459 < 263) by omega, show ¬(519 ≤ w - 459 ∧ w - 459 < 564) by omega, show ¬(564 ≤ w - 459 ∧ w - 459 < 580) by omega, show ¬(836 ≤ w - 459 ∧ w - 459 < 855) by omega, show ¬(873 ≤ w - 459 ∧ w - 459 < 1097) by omega, show 1097 ≤ w - 459 ∧ w - 459 < 1354 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 472 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 472 ∧ w - 472 < 519) by omega, show ¬(580 ≤ w - 472 ∧ w - 472 < 836) by omega, show ¬(2 ≤ w - 472 ∧ w - 472 < 263) by omega, show ¬(519 ≤ w - 472 ∧ w - 472 < 551) by omega, show ¬(551 ≤ w - 472 ∧ w - 472 < 580) by omega, show ¬(836 ≤ w - 472 ∧ w - 472 < 855) by omega, show ¬(873 ≤ w - 472 ∧ w - 472 < 1084) by omega, show 1084 ≤ w - 472 ∧ w - 472 < 1341 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2000 with h10 | h10
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 564) by omega, show ¬(564 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1097) by omega, show ¬(1097 ≤ w + 3000 ∧ w + 3000 < 1354) by omega, show ¬(w + 3000 = 1354) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2256 with h11 | h11
   · rw [show pmToPhys w = w - 1420 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show 2000 ≤ w ∧ w < 2256 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 1420 ∧ w - 1420 < 519) by omega, show 580 ≤ w - 1420 ∧ w - 1420 < 836 by omega, and_self, ↓reduceIte]; omega
   by_cases h12 : w = 2300
   · subst h12; decide
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 322) by omega, show ¬(1042 ≤ w ∧ w < 1058) by omega, show ¬(1058 ≤ w ∧ w < 1077) by omega, show ¬(1077 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 564) by omega, show ¬(564 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1097) by omega, show ¬(1097 ≤ w + 3000 ∧ w + 3000 < 1354) by omega, show ¬(w + 3000 = 1354) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
 
 theorem pmToPhys_injective : Function.Injective pmToPhys := fun a b h => by
   have := congrArg physToPm h
@@ -2654,10 +1235,10 @@ theorem pmToPhys_pmYReg : pmYReg.map pmToPhys = pointY := by
     unfold pmToPhys
     rw [if_neg (by omega), if_pos (by omega)]; omega
 
-theorem pmToPhys_clean (w : Nat) (hm : w ∈ pmIsEven :: pool1078) (hnx : w ∉ pmXReg) :
-    pmToPhys w ∈ cleanPool823 := by
-  rw [mem_cleanPool823_iff]
-  simp only [List.mem_cons, pmIsEven, mem_pool1078_iff] at hm
+theorem pmToPhys_clean (w : Nat) (hm : w ∈ pmIsEven :: pool1065) (hnx : w ∉ pmXReg) :
+    pmToPhys w ∈ cleanPool810 := by
+  rw [mem_cleanPool810_iff]
+  simp only [List.mem_cons, pmIsEven, mem_pool1065_iff] at hm
   rw [mem_pmXReg_iff] at hnx
   unfold pmToPhys
   rcases hm with rfl | h | h | h
@@ -2666,8 +1247,8 @@ theorem pmToPhys_clean (w : Nat) (hm : w ∈ pmIsEven :: pool1078) (hnx : w ∉ 
   · split_ifs <;> omega
   · split_ifs <;> omega
 
-theorem pmToPhys_mem_xyPool (w : Nat) (hw : w ∈ pmIsEven :: (pool1078 ++ pmYReg)) :
-    pmToPhys w ∈ pointX ++ pointY ++ cleanPool823 := by
+theorem pmToPhys_mem_xyPool (w : Nat) (hw : w ∈ pmIsEven :: (pool1065 ++ pmYReg)) :
+    pmToPhys w ∈ pointX ++ pointY ++ cleanPool810 := by
   simp only [List.mem_cons, List.mem_append] at hw
   rcases hw with rfl | hp | hy
   · exact List.mem_append_right _ (pmToPhys_clean pmIsEven List.mem_cons_self (by rw [pmIsEven, mem_pmXReg_iff]; omega))
@@ -2712,10 +1293,10 @@ private theorem regValue_pullState (f : Wire → Wire) (R : List Wire) (bs : Bas
     rw [List.map_cons, ecdsa_regValue_cons, ecdsa_regValue_cons, ih]
     rfl
 
-/-- Tuned `PMFusedWalk` parameters `(ck = 35, fk = 35, fw = 69)` (`591,392` Tof/call = `2,365,568` T/call). -/
-def pmCK : Nat := 35
-def pmFK : Nat := 35
-def pmFW : Nat := 69
+/-- Tuned `PMFusedWalk` parameters `(ck = 32, fk = 32, fw = 66)` (`579,758` Tof/call = `2,319,032` T/call). -/
+def pmCK : Nat := 32
+def pmFK : Nat := 32
+def pmFW : Nat := 66
 
 def pmDivPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -2724,12 +1305,12 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 591392 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 335934 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 591392 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 335934 := by
+    ECDSAAdd.toffoliCount pmDivPhys = 579758 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 325781 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 579758 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 325781 := by
   have h := pmDivMul460_counts pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
-    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1078
+    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
   have hm := ECDSAAdd.renameProgram_counts pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
   rw [pmDivPhys, pmMulPhys, hd.1, hd.2, hm.1, hm.2, h.1, h.2.1, h.2.2.1, h.2.2.2]
@@ -2745,17 +1326,17 @@ theorem pmDivMulPhys_slots :
 
 theorem pmDivMulPhys_physical : GatePhysical pmDivPhys ∧ GatePhysical pmMulPhys := by
   have h := pmDivMul460_physical pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
-    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1078 pmIsEven_not_pool1078 pmIsEven_not_pmYReg
+    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065 pmIsEven_not_pool1065 pmIsEven_not_pmYReg
   exact ⟨renameProgram_physical pmToPhys pmToPhys_injective _ h.1,
          renameProgram_physical pmToPhys pmToPhys_injective _ h.2⟩
 
 theorem pmDivMulPhys_wires :
-    ECDSAAdd.wires pmDivPhys ⊆ (pointX ++ pointY ++ cleanPool823).toFinset ∧
-    ECDSAAdd.wires pmMulPhys ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
+    ECDSAAdd.wires pmDivPhys ⊆ (pointX ++ pointY ++ cleanPool810).toFinset ∧
+    ECDSAAdd.wires pmMulPhys ⊆ (pointX ++ pointY ++ cleanPool810).toFinset := by
   have h := pmDivMul460_wires pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len
-  have hsub (p : ECDSAAdd.Program) (hp : ECDSAAdd.wires p ⊆ (pmIsEven :: (pool1078 ++ pmYReg)).toFinset) :
-      ECDSAAdd.wires (ECDSAAdd.renameProgram pmToPhys p) ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
+  have hsub (p : ECDSAAdd.Program) (hp : ECDSAAdd.wires p ⊆ (pmIsEven :: (pool1065 ++ pmYReg)).toFinset) :
+      ECDSAAdd.wires (ECDSAAdd.renameProgram pmToPhys p) ⊆ (pointX ++ pointY ++ cleanPool810).toFinset := by
     intro u hu
     rw [ECDSAAdd.renameProgram_support] at hu
     obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hu
@@ -2809,7 +1390,7 @@ theorem pmDivPhys_correct (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 :
     (s : ECDSAAdd.State) (m : List Bool)
     (hrx : ECDSAAdd.regValue pointX s.basis = X)
     (hry : ECDSAAdd.regValue pointY s.basis = Y)
-    (hcl : ∀ w ∈ cleanPool823, s.basis w = false) :
+    (hcl : ∀ w ∈ cleanPool810, s.basis w = false) :
     (ECDSAAdd.run pmDivPhys m s).phase = s.phase ∧
     (ECDSAAdd.run pmDivPhys m s).basis =
       setRegVal pointY (((Y : ECDSAAdd.Fp) / (X : ECDSAAdd.Fp)).val) s.basis := by
@@ -2822,10 +1403,10 @@ theorem pmDivPhys_correct (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 :
     rw [regValue_pullState, pmToPhys_pmYReg, hry]
   have hie : (ECDSAAdd.pullState pmToPhys s).basis pmIsEven = false :=
     hcl (pmToPhys pmIsEven) (pmToPhys_clean pmIsEven List.mem_cons_self (by rw [pmIsEven, mem_pmXReg_iff]; omega))
-  have hpcl : ∀ w ∈ pool1078, w ∉ pmXReg → (ECDSAAdd.pullState pmToPhys s).basis w = false := fun w hw hnx =>
+  have hpcl : ∀ w ∈ pool1065, w ∉ pmXReg → (ECDSAAdd.pullState pmToPhys s).basis w = false := fun w hw hnx =>
     hcl (pmToPhys w) (pmToPhys_clean w (List.mem_cons_of_mem _ hw) hnx)
   have hcor := pmDiv460_correct pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
-    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1078 pmIsEven_not_pool1078 pmIsEven_not_pmYReg
+    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065 pmIsEven_not_pool1065 pmIsEven_not_pmYReg
     X Y hX0 hX hY0 hY hgood_env hgood_pm (ECDSAAdd.pullState pmToPhys s) m hpx hpy hie hpcl
   exact pmPhys_correct_aux _ _ (ZMod.val_lt _) s m hcor
 
@@ -2835,7 +1416,7 @@ theorem pmMulPhys_correct (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 :
     (s : ECDSAAdd.State) (m : List Bool)
     (hrx : ECDSAAdd.regValue pointX s.basis = X)
     (hry : ECDSAAdd.regValue pointY s.basis = Y)
-    (hcl : ∀ w ∈ cleanPool823, s.basis w = false) :
+    (hcl : ∀ w ∈ cleanPool810, s.basis w = false) :
     (ECDSAAdd.run pmMulPhys m s).phase = s.phase ∧
     (ECDSAAdd.run pmMulPhys m s).basis =
       setRegVal pointY (((Y : ECDSAAdd.Fp) * (X : ECDSAAdd.Fp)).val) s.basis := by
@@ -2848,10 +1429,10 @@ theorem pmMulPhys_correct (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 :
     rw [regValue_pullState, pmToPhys_pmYReg, hry]
   have hie : (ECDSAAdd.pullState pmToPhys s).basis pmIsEven = false :=
     hcl (pmToPhys pmIsEven) (pmToPhys_clean pmIsEven List.mem_cons_self (by rw [pmIsEven, mem_pmXReg_iff]; omega))
-  have hpcl : ∀ w ∈ pool1078, w ∉ pmXReg → (ECDSAAdd.pullState pmToPhys s).basis w = false := fun w hw hnx =>
+  have hpcl : ∀ w ∈ pool1065, w ∉ pmXReg → (ECDSAAdd.pullState pmToPhys s).basis w = false := fun w hw hnx =>
     hcl (pmToPhys w) (pmToPhys_clean w (List.mem_cons_of_mem _ hw) hnx)
   have hcor := pmMul460_correct pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
-    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1078 pmIsEven_not_pool1078 pmIsEven_not_pmYReg
+    pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065 pmIsEven_not_pool1065 pmIsEven_not_pmYReg
     X Y hX0 hX hY0 hY hgood_env hgood_pm (ECDSAAdd.pullState pmToPhys s) m hpx hpy hie hpcl
   exact pmPhys_correct_aux _ _ (ZMod.val_lt _) s m hcor
 
@@ -3031,237 +1612,988 @@ theorem compileProgFixed_sim {n : Nat} (P : ECDSAAdd.Program)
 
 attribute [local irreducible] compileProgLen compileProgFixed
 
-/-! ### Compiled `SS2R(196)` + `SS3R(60)` SelectSwap Load + RSub + Clear (`1,264` ports/call) -/
+/-! ## Section 1. Parametric Root-Explicit `r`-Bit SelectSwap (`SSKR r n`) -/
 
-def ss2Fin (k : Nat) : Nat := 2 * (2 ^ (k - 2) - 1) + 3 * 196
-def ss3Fin (k : Nat) : Nat := 2 * (2 ^ (k - 3) - 1) + 7 * 60
+/-- Closed-form row held in bank `j < 2^r` after `d` swap layers (controlled by bits `0..d-1` of `a`). -/
+def ssRowAfter (r : Nat) : Nat → Nat → Nat → Nat
+  | 0, a, j => 2 ^ r * (a / 2 ^ r) + j
+  | d + 1, a, j =>
+    if j % 2 ^ d = 0 ∧ (a / 2 ^ d) % 2 = 1 then
+      if (j / 2 ^ d) % 2 = 0 then ssRowAfter r d a (j + 2 ^ d)
+      else ssRowAfter r d a (j - 2 ^ d)
+    else ssRowAfter r d a j
 
-private theorem ss2Lo_added {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    AndGadget.added ((ss2Lo k field).loadProg 0) = 2 ^ (k - 2) - 1 + 3 * 196 := by
-  have hg := ss2Lo_geo hk field
-  have hres := (ss2Lo k field).loadProg_residue 0
+/-- Universal induction: after `d ≤ r` swap layers, every active bank `m * 2^d` holds
+    `2^r * (a / 2^r) + m * 2^d + a % 2^d`. At `d = r, m = 0`, bank `0` holds exact row `a`! -/
+theorem ssRowAfter_mul_pow2 (r : Nat) :
+    ∀ (d : Nat) (hd : d ≤ r) (a m : Nat),
+      ssRowAfter r d a (m * 2 ^ d) = 2 ^ r * (a / 2 ^ r) + m * 2 ^ d + a % 2 ^ d := by
+  intro d; induction d with
+  | zero =>
+    intro _ a m
+    simp [ssRowAfter, Nat.mod_one]
+  | succ d ih =>
+    intro hd a m
+    have hpow_pos : 0 < 2 ^ d := Nat.two_pow_pos d
+    have hmul_eq : m * 2 ^ (d + 1) = (2 * m) * 2 ^ d := by rw [pow_succ]; ring
+    have hmod0 : (m * 2 ^ (d + 1)) % 2 ^ d = 0 := by rw [hmul_eq, Nat.mul_mod_left]
+    have hdiv_even : (m * 2 ^ (d + 1) / 2 ^ d) % 2 = 0 := by
+      rw [hmul_eq, Nat.mul_div_cancel _ hpow_pos]; omega
+    have hmod_step : a % 2 ^ (d + 1) = a % 2 ^ d + 2 ^ d * ((a / 2 ^ d) % 2) := by
+      have h1 := Nat.div_add_mod a (2 ^ d)
+      have h2 := Nat.div_add_mod (a / 2 ^ d) 2
+      have hlt : a % 2 ^ d + 2 ^ d * ((a / 2 ^ d) % 2) < 2 ^ (d + 1) := by
+        have hrem := Nat.mod_lt a hpow_pos
+        rw [pow_succ]
+        rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ d) with h0 | h1
+        · rw [h0]; omega
+        · rw [h1]; omega
+      have hdiv : a = (a % 2 ^ d + 2 ^ d * ((a / 2 ^ d) % 2)) + 2 ^ (d + 1) * ((a / 2 ^ d) / 2) := by
+        rw [pow_succ]
+        calc a = 2 ^ d * (a / 2 ^ d) + a % 2 ^ d := h1.symm
+          _ = 2 ^ d * (2 * ((a / 2 ^ d) / 2) + (a / 2 ^ d) % 2) + a % 2 ^ d := by rw [h2]
+          _ = (a % 2 ^ d + 2 ^ d * ((a / 2 ^ d) % 2)) + (2 ^ d * 2) * ((a / 2 ^ d) / 2) := by ring
+      conv_lhs => rw [hdiv]
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+    simp only [ssRowAfter, hmod0, hdiv_even, true_and, ↓reduceIte]
+    rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ d) with h0 | h1
+    · simp only [h0, Nat.zero_ne_one, ↓reduceIte]
+      rw [hmul_eq, ih (by omega) a (2 * m), hmod_step, h0]; ring
+    · simp only [h1, ↓reduceIte]
+      have hplus : m * 2 ^ (d + 1) + 2 ^ d = (2 * m + 1) * 2 ^ d := by rw [pow_succ]; ring
+      rw [hplus, ih (by omega) a (2 * m + 1), hmod_step, h1]; ring
+
+theorem ssRowAfter_zero (r a : Nat) : ssRowAfter r r a 0 = a := by
+  have h := ssRowAfter_mul_pow2 r r le_rfl a 0
+  simp only [Nat.zero_mul, Nat.add_zero] at h
+  have hdm := Nat.div_add_mod a (2 ^ r)
+  omega
+
+/-- Extract bit `d < r` and quotient `a / 2^r` from `tableAddressValue (List.range' 855 r ++ selBits) bs`. -/
+theorem tableAddressValue_append (xs ys : List Wire) (bs : BasisState) :
+    tableAddressValue (xs ++ ys) bs =
+      tableAddressValue xs bs + 2 ^ xs.length * tableAddressValue ys bs := by
+  induction xs with
+  | nil => simp [tableAddressValue, wireValues, boolWordToNat]
+  | cons x xs ih =>
+    simp only [List.cons_append, tableAddressValue, wireValues, List.map_cons, boolWordToNat,
+      List.length_cons, pow_succ'] at ih ⊢
+    rw [ih]; ring
+
+theorem tableAddressValue_lt (xs : List Wire) (bs : BasisState) :
+    tableAddressValue xs bs < 2 ^ xs.length := by
+  induction xs with
+  | nil => simp [tableAddressValue, wireValues, boolWordToNat]
+  | cons x xs ih =>
+    simp only [tableAddressValue, wireValues, List.map_cons, boolWordToNat, List.length_cons, pow_succ']
+    cases bs x <;> simp <;> omega
+
+theorem tableAddressValue_range'_bit (start : Nat) :
+    ∀ (r d : Nat), d < r → ∀ (bs : BasisState),
+      (tableAddressValue (List.range' start r) bs / 2 ^ d) % 2 = (bs (start + d)).toNat := by
+  intro r; induction r generalizing start with
+  | zero => intro d hd; omega
+  | succ r ih =>
+    intro d hd bs
+    simp only [List.range'_succ, tableAddressValue, wireValues, List.map_cons, boolWordToNat]
+    cases d with
+    | zero =>
+      simp only [Nat.add_zero, pow_zero, Nat.div_one]
+      cases bs start <;> simp
+    | succ d =>
+      have hdiv : ((bs start).toNat + 2 * tableAddressValue (List.range' (start + 1) r) bs) / 2 ^ (d + 1) =
+          tableAddressValue (List.range' (start + 1) r) bs / 2 ^ d := by
+        rw [pow_succ', ← Nat.div_div_eq_div_mul]
+        have h2 : ((bs start).toNat + 2 * tableAddressValue (List.range' (start + 1) r) bs) / 2 =
+            tableAddressValue (List.range' (start + 1) r) bs := by
+          cases bs start
+          · simp
+          · simp; omega
+        rw [h2]
+      rw [hdiv, ih (start + 1) d (by omega) bs, show start + 1 + d = start + (d + 1) by omega]
+
+/-- Parametric root-explicit `r`-bit SelectSwap gadget (`2^r` banks, `r` swap layers on `855..855+r-1`). -/
+structure SSKR (r : Nat) (n : Nat) where
+  root : Wire
+  bits : List Wire
+  paths : List Wire
+  selBits : List Wire
+  selPaths : List Wire
+  guard : Wire
+  ports : List (LookupPort n)
+  gBanks : Fin (2 ^ r - 1) → List Wire
+
+abbrev SS1R (n : Nat) := SSKR 1 n
+abbrev SS4R (n : Nat) := SSKR 4 n
+abbrev SS5R (n : Nat) := SSKR 5 n
+
+namespace SSKR
+variable {r n : Nat} (f : SSKR r n)
+
+/-- Bank `j < 2^r`: bank `0` is `portTargets f.ports`, banks `1..2^r-1` are `f.gBanks`. -/
+def bank (j : Nat) (hj : j < 2 ^ r) : List Wire :=
+  if h0 : j = 0 then portTargets f.ports
+  else f.gBanks ⟨j - 1, by omega⟩
+
+/-- Concatenation of banks `start, start + 1, ..., start + cnt - 1`. -/
+def banksFrom (f : SSKR r n) : (start cnt : Nat) → (start + cnt ≤ 2 ^ r) → List Wire
+  | _, 0, _ => []
+  | start, cnt + 1, hle => f.bank start (by omega) ++ banksFrom f (start + 1) cnt (by omega)
+
+/-- All `2^r - 1` garbage banks concatenated. -/
+def garb : List Wire := f.banksFrom 1 (2 ^ r - 1) (by have := Nat.two_pow_pos r; omega)
+
+/-- Helper: contiguous slices of a wire pool `L` collapse `banksFrom` cleanly! -/
+theorem banksFrom_contiguous_slice (L : List Wire) (off w : Nat) :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r),
+      (∀ j (hj : j < 2 ^ r), start ≤ j → j < start + cnt → f.bank j hj = (L.drop (off + j * w)).take w) →
+      f.banksFrom start cnt hle = (L.drop (off + start * w)).take (cnt * w) := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ _; simp [banksFrom]
+  | succ cnt ih =>
+    intro hle hslice
+    rw [banksFrom, hslice start (by omega) (le_refl _) (by omega),
+      ih (start + 1) (by omega) (fun j hj h1 h2 => hslice j hj (by omega) (by omega))]
+    have hstep : ∀ a b c : Nat, (L.drop a).take b ++ (L.drop (a + b)).take c = (L.drop a).take (b + c) := by
+      intro a b c; rw [← List.drop_drop, ← List.take_add]
+    have h1 : off + (start + 1) * w = (off + start * w) + w := by ring
+    have h2 : (cnt + 1) * w = w + cnt * w := by ring
+    rw [h1, h2, hstep]
+
+/-- Select-phase ports across banks `start .. start + cnt - 1`. -/
+def selPortsFrom (f : SSKR r n) : (start cnt : Nat) → (start + cnt ≤ 2 ^ r) → List (LookupPort n)
+  | _, 0, _ => []
+  | start, cnt + 1, hle =>
+    let cur :=
+      if h0 : start = 0 then
+        f.ports.map (fun p => ⟨fun h => p.ref (2 ^ r * h), p.value, p.target⟩)
+      else
+        regPorts (fun h => 2 ^ r * h + start) f.ports (f.gBanks ⟨start - 1, by omega⟩)
+    cur ++ selPortsFrom f (start + 1) cnt (by omega)
+
+def selPorts : List (LookupPort n) := f.selPortsFrom 0 (2 ^ r) (by simp)
+
+/-- Garbage clear ports across banks `start .. start + cnt - 1` (for `start ≥ 1`). -/
+def garbPortsFrom (f : SSKR r n) : (start cnt : Nat) → (1 ≤ start) → (start + cnt ≤ 2 ^ r) → List (LookupPort n)
+  | _, 0, _, _ => []
+  | start, cnt + 1, h1, hle =>
+    regPorts (fun a => ssRowAfter r r a start) f.ports (f.gBanks ⟨start - 1, by omega⟩) ++
+      garbPortsFrom f (start + 1) cnt (by omega) (by omega)
+
+def garbPorts : List (LookupPort n) :=
+  f.garbPortsFrom 1 (2 ^ r - 1) (le_refl 1) (by have := Nat.two_pow_pos r; omega)
+
+/-- One swap layer `d < r` controlled by wire `855 + d`, swapping pairs `(2*m*2^d, (2*m+1)*2^d)` for `m < cnt`. -/
+def swapLevel (f : SSKR r n) (d : Nat) (hd : d < r) : (cnt : Nat) → (cnt ≤ 2 ^ (r - 1 - d)) → ECDSAAdd.Program
+  | 0, _ => []
+  | cnt + 1, hle =>
+    have hpow_le : (2 * cnt + 2) * 2 ^ d ≤ 2 ^ r := by
+      have h1 : (cnt + 1) * (2 * 2 ^ d) ≤ 2 ^ (r - 1 - d) * (2 * 2 ^ d) := Nat.mul_le_mul_right _ hle
+      have h2 : 2 ^ (r - 1 - d) * (2 * 2 ^ d) = 2 ^ r := by
+        rw [← pow_succ', ← pow_add]; congr 1; omega
+      linarith
+    have hA_lt : 2 * cnt * 2 ^ d < 2 ^ r := by
+      have : 2 * cnt * 2 ^ d + 2 * 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+      have := Nat.two_pow_pos d; omega
+    have hB_lt : (2 * cnt + 1) * 2 ^ d < 2 ^ r := by
+      have : (2 * cnt + 1) * 2 ^ d + 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+      have := Nat.two_pow_pos d; omega
+    swapLevel f d hd cnt (by omega) ++
+      swapLayer (855 + d)
+        (f.bank (2 * cnt * 2 ^ d) hA_lt)
+        (f.bank ((2 * cnt + 1) * 2 ^ d) hB_lt)
+
+/-- Layers `0 .. d - 1` of the SelectSwap tree. -/
+def swapLayers (f : SSKR r n) : (d : Nat) → (d ≤ r) → ECDSAAdd.Program
+  | 0, _ => []
+  | d + 1, hd => swapLayers f d (by omega) ++ f.swapLevel d (by omega) (2 ^ (r - 1 - d)) le_rfl
+
+def swapNet : ECDSAAdd.Program := f.swapLayers r le_rfl
+
+def selCode : WCode n := [.lookup (some f.guard) f.selPorts]
+
+def swapLevel_meas (d : Nat) (hd : d < r) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)), ECDSAAdd.measurementCount (f.swapLevel d hd cnt hle) = 0 := by
+  intro cnt; induction cnt with
+  | zero => intro _; rfl
+  | succ cnt ih => intro hle; simp [swapLevel, ECDSAAdd.measurementCount_append, ih (by omega), swapLayer_meas]
+
+theorem swapLayers_meas : ∀ (d : Nat) (hd : d ≤ r), ECDSAAdd.measurementCount (f.swapLayers d hd) = 0 := by
+  intro d; induction d with
+  | zero => intro _; rfl
+  | succ d ih => intro hd; simp [swapLayers, ECDSAAdd.measurementCount_append, ih (by omega), swapLevel_meas]
+
+theorem swapNet_meas : ECDSAAdd.measurementCount f.swapNet = 0 := f.swapLayers_meas r le_rfl
+
+def loadProg (start : Nat) : Straight n start (start + codeRecords f.selBits f.selPaths f.root f.selCode) :=
+  castFinish (by omega)
+    ((compile f.selBits f.selPaths f.root f.selCode start).append
+      (literalFixed f.swapNet 0 ((literal_meas (n := n) _).trans f.swapNet_meas)
+        (start + codeRecords f.selBits f.selPaths f.root f.selCode)))
+
+def loadSource (read : ConstantBit n → Bool) : AdaptiveCircuit :=
+  (source read f.selBits f.selPaths f.root f.selCode).seq (literalSource f.swapNet)
+
+structure Geo : Prop where
+  hr_pos : 1 ≤ r
+  bitsEq : f.bits = List.range' 855 r ++ f.selBits
+  pathsSub : ∀ w ∈ f.selPaths, w ∈ f.paths
+  selLen : f.selPaths.length = f.selBits.length
+  selNodup : (f.guard :: f.selBits ++ f.selPaths).Nodup
+  selDisj : List.Disjoint (f.root :: f.guard :: f.selBits ++ f.selPaths) (portTargets f.ports ++ f.garb)
+  lenG : ∀ j : Fin (2 ^ r - 1), (f.gBanks j).length = f.ports.length
+  nodup : (portTargets f.ports ++ f.garb).Nodup
+  nCtrls : ∀ d < r, (855 + d : Wire) ∉ portTargets f.ports ++ f.garb
+
+theorem bank_len (hg : f.Geo) (j : Nat) (hj : j < 2 ^ r) : (f.bank j hj).length = f.ports.length := by
+  unfold bank; split_ifs with h0
+  · simp [portTargets]
+  · exact hg.lenG ⟨j - 1, by omega⟩
+
+private theorem banksFrom_cnt_congr (start c1 c2 : Nat) (h1 : start + c1 ≤ 2 ^ r) (h2 : start + c2 ≤ 2 ^ r) (heq : c1 = c2) :
+    f.banksFrom start c1 h1 = f.banksFrom start c2 h2 := by
+  subst heq; rfl
+
+theorem allBanks_eq (hg : f.Geo) : f.banksFrom 0 (2 ^ r) (by simp) = portTargets f.ports ++ f.garb := by
+  have hpos : 0 < 2 ^ r := Nat.two_pow_pos r
+  rw [banksFrom_cnt_congr f 0 (2 ^ r) ((2 ^ r - 1) + 1) (by simp) (by omega) (by omega), banksFrom]
+  simp only [bank, ↓reduceDIte, garb]
+
+theorem bank_sublist_banksFrom :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r) (j : Nat) (hj : j < 2 ^ r),
+      start ≤ j → j < start + cnt → List.Sublist (f.bank j hj) (f.banksFrom start cnt hle) := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ _ _ h1 h2; omega
+  | succ cnt ih =>
+    intro hle j hj h1 h2
+    rw [banksFrom]
+    by_cases hjs : j = start
+    · subst hjs; exact List.sublist_append_left _ _
+    · exact (ih (start + 1) (by omega) j hj (by omega) (by omega)).trans (List.sublist_append_right _ _)
+
+theorem banks_pair_sublist_banksFrom :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r) (j1 j2 : Nat) (hj1 : j1 < 2 ^ r) (hj2 : j2 < 2 ^ r),
+      start ≤ j1 → j1 < j2 → j2 < start + cnt →
+      List.Sublist (f.bank j1 hj1 ++ f.bank j2 hj2) (f.banksFrom start cnt hle) := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ _ _ _ _ h1 hlt h2; omega
+  | succ cnt ih =>
+    intro hle j1 j2 hj1 hj2 h1 hlt h2
+    rw [banksFrom]
+    by_cases hjs : j1 = start
+    · subst hjs
+      exact List.Sublist.append (List.Sublist.refl _)
+        (f.bank_sublist_banksFrom (j1 + 1) cnt (by omega) j2 hj2 (by omega) (by omega))
+    · exact (ih (start + 1) (by omega) j1 j2 hj1 hj2 (by omega) hlt (by omega)).trans (List.sublist_append_right _ _)
+
+theorem bank_sublist (hg : f.Geo) (j : Nat) (hj : j < 2 ^ r) :
+    List.Sublist (f.bank j hj) (portTargets f.ports ++ f.garb) := by
+  rw [← f.allBanks_eq hg]; exact f.bank_sublist_banksFrom 0 (2 ^ r) (by simp) j hj (Nat.zero_le _) (by omega)
+
+theorem banks_pair_sublist (hg : f.Geo) (j1 j2 : Nat) (hj1 : j1 < 2 ^ r) (hj2 : j2 < 2 ^ r) (hlt : j1 < j2) :
+    List.Sublist (f.bank j1 hj1 ++ f.bank j2 hj2) (portTargets f.ports ++ f.garb) := by
+  rw [← f.allBanks_eq hg]; exact f.banks_pair_sublist_banksFrom 0 (2 ^ r) (by simp) j1 j2 hj1 hj2 (Nat.zero_le _) hlt (by omega)
+
+theorem bank_disjoint (hg : f.Geo) (j1 j2 : Nat) (hj1 : j1 < 2 ^ r) (hj2 : j2 < 2 ^ r) (hne : j1 ≠ j2) :
+    (f.bank j1 hj1).Disjoint (f.bank j2 hj2) := by
+  rw [List.disjoint_left]
+  rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+  · intro a h1 h2
+    exact (List.nodup_append.mp (hg.nodup.sublist (f.banks_pair_sublist hg j1 j2 hj1 hj2 hlt))).2.2 a h1 a h2 rfl
+  · intro a h1 h2
+    exact (List.nodup_append.mp (hg.nodup.sublist (f.banks_pair_sublist hg j2 j1 hj2 hj1 hgt))).2.2 a h2 a h1 rfl
+
+theorem banksFrom_length (hg : f.Geo) :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r), (f.banksFrom start cnt hle).length = cnt * f.ports.length := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _; simp [banksFrom]
+  | succ cnt ih =>
+    intro hle; simp only [banksFrom, List.length_append, f.bank_len hg, ih (start + 1) (by omega)]; ring
+
+theorem garb_length (hg : f.Geo) : f.garb.length = (2 ^ r - 1) * f.ports.length :=
+  f.banksFrom_length hg 1 (2 ^ r - 1) (by have := Nat.two_pow_pos r; omega)
+
+private theorem portTargets_app' {m : Nat} (a b : List (LookupPort m)) :
+    portTargets (a ++ b) = portTargets a ++ portTargets b := List.map_append
+
+theorem selPortsFrom_targets (hg : f.Geo) :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r),
+      portTargets (f.selPortsFrom start cnt hle) = f.banksFrom start cnt hle := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _; simp [selPortsFrom, banksFrom, portTargets]
+  | succ cnt ih =>
+    intro hle
+    simp only [selPortsFrom, banksFrom, portTargets_app', ih (start + 1) (by omega)]
+    congr 1; unfold bank
+    split_ifs with h0
+    · simp [portTargets, List.map_map, Function.comp_def]
+    · exact regPorts_targets _ f.ports (f.gBanks ⟨start - 1, by omega⟩) (hg.lenG ⟨start - 1, by omega⟩)
+
+theorem selPorts_targets (hg : f.Geo) : portTargets f.selPorts = portTargets f.ports ++ f.garb := by
+  rw [selPorts, f.selPortsFrom_targets hg 0 (2 ^ r) (by simp), f.allBanks_eq hg]
+
+theorem garbPortsFrom_targets (hg : f.Geo) :
+    ∀ (start cnt : Nat) (h1 : 1 ≤ start) (hle : start + cnt ≤ 2 ^ r),
+      portTargets (f.garbPortsFrom start cnt h1 hle) = f.banksFrom start cnt hle := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ _; simp [garbPortsFrom, banksFrom, portTargets]
+  | succ cnt ih =>
+    intro h1 hle
+    simp only [garbPortsFrom, banksFrom, portTargets_app', ih (start + 1) (by omega) (by omega)]
+    congr 1
+    have hne0 : start ≠ 0 := by omega
+    simp only [bank, hne0, ↓reduceDIte]
+    exact regPorts_targets _ f.ports (f.gBanks ⟨start - 1, by omega⟩) (hg.lenG ⟨start - 1, by omega⟩)
+
+theorem garbPorts_targets (hg : f.Geo) : portTargets f.garbPorts = f.garb :=
+  f.garbPortsFrom_targets hg 1 (2 ^ r - 1) (le_refl 1) (by have := Nat.two_pow_pos r; omega)
+
+theorem selPorts_length (hg : f.Geo) : f.selPorts.length = 2 ^ r * f.ports.length := by
+  have h := congrArg List.length (f.selPorts_targets hg)
+  simp only [portTargets, List.length_map, List.length_append, f.garb_length hg] at h
+  have hpos : 1 ≤ 2 ^ r := Nat.one_le_pow r 2 (by decide)
+  have hmul : 2 ^ r * f.ports.length = f.ports.length + (2 ^ r - 1) * f.ports.length := by
+    have : 1 + (2 ^ r - 1) = 2 ^ r := by omega
+    calc 2 ^ r * f.ports.length = (1 + (2 ^ r - 1)) * f.ports.length := by rw [this]
+      _ = f.ports.length + (2 ^ r - 1) * f.ports.length := by ring
+  omega
+
+theorem sel_placed (hg : f.Geo) : Placed f.selBits f.selPaths f.root (.lookup (some f.guard) f.selPorts) :=
+  ⟨by simpa [lookupRoot] using hg.selNodup, by rw [f.selPorts_targets hg]; exact hg.nodup,
+   by rw [f.selPorts_targets hg]; simpa [lookupRoot] using hg.selDisj⟩
+
+theorem sel_layouts (hg : f.Geo) : LookupLayouts f.selBits f.selPaths f.root f.selCode := by
+  refine ⟨hg.selLen.ge, fun c ps hm => ?_⟩
+  simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm
+  obtain ⟨rfl, rfl⟩ := hm; simpa [lookupRoot] using hg.selNodup
+
+theorem swapLevel_toff (hg : f.Geo) (d : Nat) (hd : d < r) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)),
+      ECDSAAdd.toffoliCount (f.swapLevel d hd cnt hle) = cnt * f.ports.length := by
+  intro cnt; induction cnt with
+  | zero => intro _; simp [swapLevel, ECDSAAdd.toffoliCount]
+  | succ cnt ih =>
+    intro hle
+    simp only [swapLevel, ECDSAAdd.toffoliCount_append, ih (by omega), swapLayer_toff, f.bank_len hg, Nat.min_self]
+    ring
+
+theorem swapLayers_toff (hg : f.Geo) :
+    ∀ (d : Nat) (hd : d ≤ r),
+      ECDSAAdd.toffoliCount (f.swapLayers d hd) = (2 ^ r - 2 ^ (r - d)) * f.ports.length := by
+  intro d; induction d with
+  | zero => intro _; simp [swapLayers, ECDSAAdd.toffoliCount]
+  | succ d ih =>
+    intro hd
+    simp only [swapLayers, ECDSAAdd.toffoliCount_append, ih (by omega), f.swapLevel_toff hg]
+    have h1 : 2 ^ (r - d) = 2 * 2 ^ (r - (d + 1)) := by
+      have : r - d = (r - (d + 1)) + 1 := by omega
+      rw [this, pow_succ']
+    have h2 : r - 1 - d = r - (d + 1) := by omega
+    have hle : 2 ^ (r - d) ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [h2, ← Nat.add_mul]; congr 1; omega
+
+theorem swapNet_toff (hg : f.Geo) : ECDSAAdd.toffoliCount f.swapNet = (2 ^ r - 1) * f.ports.length := by
+  have h := f.swapLayers_toff hg r le_rfl
+  simpa [swapNet] using h
+
+theorem swapLevel_slots (hg : f.Geo) (d : Nat) (hd : d < r) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)),
+      ECDSAAdd.Challenge.gateSlots (f.swapLevel d hd cnt hle) = 3 * cnt * f.ports.length := by
+  intro cnt; induction cnt with
+  | zero => intro _; simp [swapLevel, ECDSAAdd.Challenge.gateSlots]
+  | succ cnt ih =>
+    intro hle
+    simp only [swapLevel, ECDSAAdd.Challenge.gateSlots_append, ih (by omega), swapLayer_slots, f.bank_len hg, Nat.min_self]
+    ring
+
+theorem swapLayers_slots (hg : f.Geo) :
+    ∀ (d : Nat) (hd : d ≤ r),
+      ECDSAAdd.Challenge.gateSlots (f.swapLayers d hd) = 3 * (2 ^ r - 2 ^ (r - d)) * f.ports.length := by
+  intro d; induction d with
+  | zero => intro _; simp [swapLayers, ECDSAAdd.Challenge.gateSlots]
+  | succ d ih =>
+    intro hd
+    simp only [swapLayers, ECDSAAdd.Challenge.gateSlots_append, ih (by omega), f.swapLevel_slots hg]
+    have h1 : 2 ^ (r - d) = 2 * 2 ^ (r - (d + 1)) := by
+      have : r - d = (r - (d + 1)) + 1 := by omega
+      rw [this, pow_succ']
+    have h2 : r - 1 - d = r - (d + 1) := by omega
+    have hle : 2 ^ (r - d) ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [h2]
+    have heq : 2 ^ r - 2 ^ (r - d) + 2 ^ (r - (d + 1)) = 2 ^ r - 2 ^ (r - (d + 1)) := by omega
+    calc 3 * (2 ^ r - 2 ^ (r - d)) * f.ports.length + 3 * 2 ^ (r - (d + 1)) * f.ports.length
+        = 3 * (2 ^ r - 2 ^ (r - d) + 2 ^ (r - (d + 1))) * f.ports.length := by ring
+      _ = 3 * (2 ^ r - 2 ^ (r - (d + 1))) * f.ports.length := by rw [heq]
+
+theorem swapNet_slots (hg : f.Geo) : ECDSAAdd.Challenge.gateSlots f.swapNet = 3 * (2 ^ r - 1) * f.ports.length := by
+  have h := f.swapLayers_slots hg r le_rfl
+  simpa [swapNet] using h
+
+theorem swapLevel_valid (hg : f.Geo) (d : Nat) (hd : d < r) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)),
+      ∀ i ∈ f.swapLevel d hd cnt hle, ECDSAAdd.Challenge.instructionValid i := by
+  intro cnt; induction cnt with
+  | zero => intro _ _ hi; cases hi
+  | succ cnt ih =>
+    intro hle i hi
+    simp only [swapLevel, List.mem_append] at hi
+    rcases hi with hi | hi
+    · exact ih (by omega) i hi
+    · have hpow_le : (2 * cnt + 2) * 2 ^ d ≤ 2 ^ r := by
+        have h1 : (cnt + 1) * (2 * 2 ^ d) ≤ 2 ^ (r - 1 - d) * (2 * 2 ^ d) := Nat.mul_le_mul_right _ hle
+        have h2 : 2 ^ (r - 1 - d) * (2 * 2 ^ d) = 2 ^ r := by rw [← pow_succ', ← pow_add]; congr 1; omega
+        linarith
+      have hA_lt : 2 * cnt * 2 ^ d < 2 ^ r := by
+        have : 2 * cnt * 2 ^ d + 2 * 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+        have := Nat.two_pow_pos d; omega
+      have hB_lt : (2 * cnt + 1) * 2 ^ d < 2 ^ r := by
+        have : (2 * cnt + 1) * 2 ^ d + 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+        have := Nat.two_pow_pos d; omega
+      have hlt_ab : 2 * cnt * 2 ^ d < (2 * cnt + 1) * 2 ^ d := by
+        have : (2 * cnt + 1) * 2 ^ d = 2 * cnt * 2 ^ d + 2 ^ d := by ring
+        have := Nat.two_pow_pos d; omega
+      have hsub := f.banks_pair_sublist hg (2 * cnt * 2 ^ d) ((2 * cnt + 1) * 2 ^ d) hA_lt hB_lt hlt_ab
+      exact swapLayer_valid (855 + d) _ _ (fun hm => hg.nCtrls d hd (hsub.subset hm)) (hg.nodup.sublist hsub) i hi
+
+theorem swapLayers_valid (hg : f.Geo) :
+    ∀ (d : Nat) (hd : d ≤ r), ∀ i ∈ f.swapLayers d hd, ECDSAAdd.Challenge.instructionValid i := by
+  intro d; induction d with
+  | zero => intro _ _ hi; cases hi
+  | succ d ih =>
+    intro hd i hi
+    simp only [swapLayers, List.mem_append] at hi
+    rcases hi with hi | hi
+    · exact ih (by omega) i hi
+    · exact f.swapLevel_valid hg d (by omega) (2 ^ (r - 1 - d)) le_rfl i hi
+
+theorem swapNet_valid (hg : f.Geo) : ∀ i ∈ f.swapNet, ECDSAAdd.Challenge.instructionValid i :=
+  f.swapLayers_valid hg r le_rfl
+
+theorem swapLevel_wires (hg : f.Geo) (d : Nat) (hd : d < r) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)),
+      ∀ w ∈ ECDSAAdd.wires (f.swapLevel d hd cnt hle),
+        w = 855 + d ∨ w ∈ portTargets f.ports ++ f.garb := by
+  intro cnt; induction cnt with
+  | zero => intro _ _ hw; simp [swapLevel, ECDSAAdd.wires] at hw
+  | succ cnt ih =>
+    intro hle w hw
+    simp only [swapLevel, ECDSAAdd.wires_append, Finset.mem_union] at hw
+    rcases hw with hw | hw
+    · exact ih (by omega) w hw
+    · have h := swapLayer_wires (855 + d) _ _ hw
+      simp only [List.mem_toFinset, List.cons_append, List.mem_cons] at h
+      rcases h with rfl | h
+      · exact Or.inl rfl
+      · have hpow_le : (2 * cnt + 2) * 2 ^ d ≤ 2 ^ r := by
+          have h1 : (cnt + 1) * (2 * 2 ^ d) ≤ 2 ^ (r - 1 - d) * (2 * 2 ^ d) := Nat.mul_le_mul_right _ hle
+          have h2 : 2 ^ (r - 1 - d) * (2 * 2 ^ d) = 2 ^ r := by rw [← pow_succ', ← pow_add]; congr 1; omega
+          linarith
+        have hA_lt : 2 * cnt * 2 ^ d < 2 ^ r := by
+          have : 2 * cnt * 2 ^ d + 2 * 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+          have := Nat.two_pow_pos d; omega
+        have hB_lt : (2 * cnt + 1) * 2 ^ d < 2 ^ r := by
+          have : (2 * cnt + 1) * 2 ^ d + 2 ^ d = (2 * cnt + 2) * 2 ^ d := by ring
+          have := Nat.two_pow_pos d; omega
+        have hlt_ab : 2 * cnt * 2 ^ d < (2 * cnt + 1) * 2 ^ d := by
+          have : (2 * cnt + 1) * 2 ^ d = 2 * cnt * 2 ^ d + 2 ^ d := by ring
+          have := Nat.two_pow_pos d; omega
+        have hsub := f.banks_pair_sublist hg (2 * cnt * 2 ^ d) ((2 * cnt + 1) * 2 ^ d) hA_lt hB_lt hlt_ab
+        exact Or.inr (hsub.subset h)
+
+theorem swapLayers_wires (hg : f.Geo) :
+    ∀ (d : Nat) (hd : d ≤ r),
+      ∀ w ∈ ECDSAAdd.wires (f.swapLayers d hd),
+        w ∈ List.range' 855 r ∨ w ∈ portTargets f.ports ++ f.garb := by
+  intro d; induction d with
+  | zero => intro _ _ hw; simp [swapLayers, ECDSAAdd.wires] at hw
+  | succ d ih =>
+    intro hd w hw
+    simp only [swapLayers, ECDSAAdd.wires_append, Finset.mem_union] at hw
+    rcases hw with hw | hw
+    · exact ih (by omega) w hw
+    · rcases f.swapLevel_wires hg d (by omega) (2 ^ (r - 1 - d)) le_rfl w hw with rfl | hreg
+      · exact Or.inl (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
+      · exact Or.inr hreg
+
+theorem loadProg_run (read : ConstantBit n → Bool) (start : Nat) (history : Fin start → Bool) :
+    ((f.loadProg start).instantiate read history).run = (f.loadSource read).run := by
+  rw [loadProg, castFinish_instantiate,
+    append_run_fixed _ _ _ _ _ (fun h => literalFixed_run (n := n) _ _ _ _ read h),
+    AdaptiveCircuit.run_seq, compile_run]
+  simp only [loadSource, AdaptiveCircuit.run_seq]
+
+theorem loadProg_tCount (read : ConstantBit n → Bool) (hg : f.Geo) (start : Nat) (history : Fin start → Bool) :
+    ((f.loadProg start).instantiate read history).tCount =
+      7 * (2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length) := by
+  rw [loadProg, castFinish_instantiate,
+    append_tCount_fixed _ _ _ _ _ (fun h => literalFixed_tCount (n := n) _ _ _ _ read h),
+    compile_tCount read f.selBits f.selPaths f.root f.selCode (f.sel_layouts hg), f.swapNet_toff hg]
+  simp only [selCode, literalToffolis, traversals, Nat.zero_add, Nat.one_mul]; ring
+
+theorem loadProg_records (hg : f.Geo) :
+    codeRecords f.selBits f.selPaths f.root f.selCode = 2 ^ f.selBits.length - 1 := by
+  rw [codeRecords_eq _ _ _ _ (f.sel_layouts hg)]; simp [selCode, literalRecords, traversals]
+
+theorem loadProg_slots (hg : f.Geo) (start : Nat) :
+    (f.loadProg start).gateSlots ≤ 2 ^ f.selBits.length * (2 ^ r * f.ports.length) + 10 * (2 ^ f.selBits.length - 1) +
+      12 * (2 ^ r - 1) * f.ports.length := by
+  rw [loadProg, castFinish_gateSlots, Straight.gateSlots_append,
+    compile_slots _ _ _ _ (f.sel_layouts hg), literalFixed_slots]
+  have h1 : codeSlots f.selBits f.selCode = 2 ^ f.selBits.length * f.selPorts.length + 10 * (2 ^ f.selBits.length - 1) := by
+    simp [selCode, codeSlots]
+  have h2 := literal_slot_bound (n := n) f.swapNet
+  rw [f.swapNet_slots hg] at h2; rw [h1, f.selPorts_length hg]; linarith
+
+theorem loadProg_wellFormed (hg : f.Geo) (start : Nat) : (f.loadProg start).WellFormed := by
+  rw [loadProg, castFinish_wellFormed]
+  refine straight_append_wellFormed _ _ ?_ (literalFixed_wellFormed _ _ _ (f.swapNet_valid hg) _)
+  exact pair_compile_wellFormed _ _ _ _ hg.selLen.ge
+    (fun i hi => by simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (f.sel_placed hg))
+    (fun p hp => by simp [selCode] at hp) start
+
+theorem loadProg_residue (start : Nat) : AndGadget.residue (f.loadProg start) = 0 := by
+  rw [loadProg, AndGadget.residue_cast, AndGadget.residue_append, WEXCredit.compile_residue,
+    literalFixed, WEXCredit.residue_naive_cast, WEXCredit.literal_residue]
+
+theorem loadProg_support (hg : f.Geo) (S : List Wire)
+    (hroot : f.root ∈ S) (hguard : f.guard ∈ S) (hctrls : List.range' 855 r ⊆ S)
+    (hbits : f.selBits ⊆ S) (hpaths : f.selPaths ⊆ S) (hreg : portTargets f.ports ++ f.garb ⊆ S)
+    (start : Nat) : ChallengeMigration.straightWires (f.loadProg start) ⊆ S := by
+  have hcf : ∀ {a b} (h : a = b) (p : Straight n start a),
+      ChallengeMigration.straightWires (castFinish h p) = ChallengeMigration.straightWires p := by
+    rintro a b rfl p; rfl
+  rw [loadProg, hcf, straightWires_append]
+  refine List.append_subset.mpr ⟨?_, ?_⟩
+  · refine compile_support f.selBits f.selPaths f.root f.selCode S hroot hbits hpaths (fun p hp => by simp [selCode] at hp) ?_ start
+    intro c ps hm; simp only [selCode, List.mem_singleton, WInstr.lookup.injEq] at hm; obtain ⟨rfl, rfl⟩ := hm
+    exact ⟨fun q hq => by rw [Option.mem_def, Option.some_inj] at hq; exact hq ▸ hguard, by rw [f.selPorts_targets hg]; exact hreg⟩
+  · refine literalFixed_support _ _ _ S ?_ _
+    intro w hw; simp only [List.mem_toFinset]
+    rcases f.swapLayers_wires hg r le_rfl w hw with hc | hr
+    · exact hctrls hc
+    · exact hreg hr
+
+/-- Membership lemma for `selPortsFrom`. -/
+private theorem mem_selPortsFrom (read : ConstantBit n → Bool) (hg : f.Geo)
+    (h : Nat) (j : Nat) (hj : j < 2 ^ r) :
+    ∀ (start cnt : Nat) (hle : start + cnt ≤ 2 ^ r), start ≤ j → j < start + cnt →
+      ∀ (i : Nat) (hi : i < f.ports.length) (hbi : i < (f.bank j hj).length),
+        (⟨fun x => (f.ports[i]'hi).ref (2 ^ r * x + j), (f.ports[i]'hi).value, (f.bank j hj)[i]'hbi⟩ : LookupPort n) ∈
+          f.selPortsFrom start cnt hle := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ h1 h2; omega
+  | succ cnt ih =>
+    intro hle h1 h2 i hi hbi
+    rw [selPortsFrom]
+    by_cases hjs : j = start
+    · subst hjs
+      apply List.mem_append_left
+      split_ifs with h0
+      · subst h0
+        simp only [Nat.add_zero]
+        apply List.mem_map.mpr
+        refine ⟨f.ports[i]'hi, List.getElem_mem hi, ?_⟩
+        simp only [bank, ↓reduceDIte, portTargets, List.getElem_map]
+      · simp only [bank, h0, ↓reduceDIte]
+        exact mem_regPorts (fun x => 2 ^ r * x + j) f.ports (f.gBanks ⟨j - 1, by omega⟩) i hi (by simpa [bank, h0] using hbi)
+    · apply List.mem_append_right
+      exact ih (start + 1) (by omega) (by omega) (by omega) i hi hbi
+
+/-- Membership elimination for `garbPortsFrom`. -/
+private theorem of_mem_garbPortsFrom :
+    ∀ (start cnt : Nat) (h1 : 1 ≤ start) (hle : start + cnt ≤ 2 ^ r) (p : LookupPort n),
+      p ∈ f.garbPortsFrom start cnt h1 hle →
+      ∃ (j : Nat) (hj : j < 2 ^ r), 1 ≤ j ∧
+        ∃ (i : Nat) (hi : i < f.ports.length) (hbi : i < (f.bank j hj).length),
+          p = ⟨fun a => (f.ports[i]'hi).ref (ssRowAfter r r a j), (f.ports[i]'hi).value, (f.bank j hj)[i]'hbi⟩ := by
+  intro start cnt; induction cnt generalizing start with
+  | zero => intro _ _ _ hp; cases hp
+  | succ cnt ih =>
+    intro h1 hle p hp
+    simp only [garbPortsFrom, List.mem_append] at hp
+    rcases hp with hp | hp
+    · obtain ⟨i, hi, hgi, rfl⟩ := of_mem_regPorts _ _ _ p hp
+      have hne0 : start ≠ 0 := by omega
+      exact ⟨start, by omega, h1, i, hi, by simpa [bank, hne0] using hgi, by simp [bank, hne0]⟩
+    · exact ih (start + 1) (by omega) (by omega) p hp
+
+/-- Exact execution of `swapLevel d cnt` on a state whose banks `j < 2^r` hold rows `row(j)`. -/
+private theorem swapLevel_run (read : ConstantBit n → Bool) (hg : f.Geo) (g : Bool)
+    (d : Nat) (hd : d < r) (row : Nat → Nat) (bCtrl : Bool) :
+    ∀ (cnt : Nat) (hle : cnt ≤ 2 ^ (r - 1 - d)) (st : ECDSAAdd.State),
+      st.basis (855 + d) = bCtrl →
+      (∀ j (hj : j < 2 ^ r), Holds read f.ports (f.bank j hj) (row j) g st.basis) →
+      let s' := ECDSAAdd.run (f.swapLevel d hd cnt hle) List.nil st
+      s'.phase = st.phase ∧
+      (∀ w, w ∉ portTargets f.ports ++ f.garb → s'.basis w = st.basis w) ∧
+      ∀ j (hj : j < 2 ^ r),
+        let row' :=
+          if j % 2 ^ d = 0 ∧ j / 2 ^ (d + 1) < cnt ∧ bCtrl = true then
+            if (j / 2 ^ d) % 2 = 0 then row (j + 2 ^ d) else row (j - 2 ^ d)
+          else row j
+        Holds read f.ports (f.bank j hj) row' g s'.basis := by
+  intro cnt; induction cnt with
+  | zero =>
+    intro _ st _ hH
+    refine ⟨rfl, fun _ _ => rfl, fun j hj => ?_⟩
+    simp only [swapLevel, Nat.not_lt_zero, false_and, and_false, ↓reduceIte]
+    exact hH j hj
+  | succ cnt ih =>
+    intro hle st hctrl hH
+    have hpow_pos : 0 < 2 ^ d := Nat.two_pow_pos d
+    have hpow_le : (2 * cnt + 2) * 2 ^ d ≤ 2 ^ r := by
+      have h1 : (cnt + 1) * (2 * 2 ^ d) ≤ 2 ^ (r - 1 - d) * (2 * 2 ^ d) := Nat.mul_le_mul_right _ hle
+      have h2 : 2 ^ (r - 1 - d) * (2 * 2 ^ d) = 2 ^ r := by
+        rw [← pow_succ', ← pow_add]; congr 1; omega
+      linarith
+    let jA := 2 * cnt * 2 ^ d
+    let jB := (2 * cnt + 1) * 2 ^ d
+    have hjB_eq : jB = jA + 2 ^ d := by dsimp [jA, jB]; ring
+    have hjC_eq : (2 * cnt + 2) * 2 ^ d = jA + 2 * 2 ^ d := by dsimp [jA]; ring
+    have hjA : jA < 2 ^ r := by omega
+    have hjB : jB < 2 ^ r := by omega
+    have hjAlt : jA < jB := by omega
+    have hprev := ih (by omega) st hctrl hH
+    set t1 := ECDSAAdd.run (f.swapLevel d hd cnt (by omega)) List.nil st with ht1
+    have hs'_eq : ECDSAAdd.run (f.swapLevel d hd (cnt + 1) hle) List.nil st =
+        ECDSAAdd.run (swapLayer (855 + d) (f.bank jA hjA) (f.bank jB hjB)) List.nil t1 := by
+      simp only [swapLevel, ECDSAAdd.run_append, ECDSAAdd.measurementCount_append, f.swapLevel_meas,
+        swapLayer_meas, Nat.add_zero, List.take_zero, List.drop_zero, List.take_nil, List.drop_nil]
+      rfl
+    have hsub := f.banks_pair_sublist hg jA jB hjA hjB hjAlt
+    have hnd := hg.nodup.sublist hsub
+    have hnc : (855 + d : Wire) ∉ f.bank jA hjA ++ f.bank jB hjB := fun hm => hg.nCtrls d hd (hsub.subset hm)
+    obtain ⟨hp_sw, hfr_sw, -⟩ := swapLayer_run (855 + d) _ _ hnc hnd (by rw [f.bank_len hg, f.bank_len hg]) t1 List.nil
+    have hctrl1 : t1.basis (855 + d) = bCtrl := (hprev.2.1 (855 + d) (hg.nCtrls d hd)).trans hctrl
+    have hjA_div : jA / 2 ^ (d + 1) = cnt := by
+      have : jA = cnt * 2 ^ (d + 1) := by dsimp [jA]; rw [pow_succ]; ring
+      rw [this, Nat.mul_div_cancel _ (Nat.two_pow_pos (d + 1))]
+    have hjB_div : jB / 2 ^ (d + 1) = cnt := by
+      have : jB = 2 ^ d + 2 ^ (d + 1) * cnt := by dsimp [jB]; rw [pow_succ]; ring
+      rw [this, Nat.add_mul_div_left _ _ (Nat.two_pow_pos (d + 1)),
+        Nat.div_eq_of_lt (by rw [pow_succ]; omega), Nat.zero_add]
+    have hHA : Holds read f.ports (f.bank jA hjA) (row jA) g t1.basis := by
+      have h := hprev.2.2 jA hjA
+      have hnot : ¬ (jA / 2 ^ (d + 1) < cnt) := by rw [hjA_div]; omega
+      simpa [hnot] using h
+    have hHB : Holds read f.ports (f.bank jB hjB) (row jB) g t1.basis := by
+      have h := hprev.2.2 jB hjB
+      have hnot : ¬ (jB / 2 ^ (d + 1) < cnt) := by rw [hjB_div]; omega
+      simpa [hnot] using h
+    obtain ⟨hHA', hHB'⟩ := holds_swap read f.ports _ _ (855 + d) (row jA) (row jB) g t1 List.nil
+      hnc hnd (f.bank_len hg jA hjA) (f.bank_len hg jB hjB) hHA hHB
+    rw [hctrl1] at hHA' hHB'
+    refine ⟨by rw [hs'_eq, hp_sw, hprev.1], fun w hw => ?_, fun j hj => ?_⟩
+    · rw [hs'_eq, hfr_sw w (fun hm => hw (hsub.subset (List.mem_append_left _ hm)))
+        (fun hm => hw (hsub.subset (List.mem_append_right _ hm))), hprev.2.1 w hw]
+    · rw [hs'_eq]
+      by_cases hA : j = jA
+      · subst hA
+        have hm0 : jA % 2 ^ d = 0 := by dsimp [jA]; exact Nat.mul_mod_left _ _
+        have hde : (jA / 2 ^ d) % 2 = 0 := by
+          dsimp [jA]; rw [Nat.mul_div_cancel _ hpow_pos]; omega
+        have hplus : jA + 2 ^ d = jB := by dsimp [jA, jB]; ring
+        simp only [hm0, hjA_div, Nat.lt_succ_self, true_and, hde, ↓reduceIte, hplus]
+        cases bCtrl <;> simpa using hHA'
+      · by_cases hB : j = jB
+        · subst hB
+          have hm0 : jB % 2 ^ d = 0 := by dsimp [jB]; exact Nat.mul_mod_left _ _
+          have hde : (jB / 2 ^ d) % 2 = 1 := by
+            dsimp [jB]; rw [Nat.mul_div_cancel _ hpow_pos]; omega
+          have hminus : jB - 2 ^ d = jA := by omega
+          simp only [hm0, hjB_div, Nat.lt_succ_self, true_and, hde, Nat.one_ne_zero, ↓reduceIte, hminus]
+          cases bCtrl <;> simpa using hHB'
+        · have hdisjA : ∀ w ∈ f.bank j hj, w ∉ f.bank jA hjA := fun w hw =>
+            List.disjoint_left.mp (f.bank_disjoint hg j jA hj hjA hA) hw
+          have hdisjB : ∀ w ∈ f.bank j hj, w ∉ f.bank jB hjB := fun w hw =>
+            List.disjoint_left.mp (f.bank_disjoint hg j jB hj hjB hB) hw
+          have hH_same := holds_frame read f.ports (f.bank j hj) _ g _ _ (hprev.2.2 j hj)
+            (fun w hw => hfr_sw w (hdisjA w hw) (hdisjB w hw))
+          -- Show `j % 2^d = 0 ∧ j / 2^(d+1) = cnt` is impossible since `j ≠ jA` and `j ≠ jB`!
+          have hnot_eq : ¬ (j % 2 ^ d = 0 ∧ j / 2 ^ (d + 1) = cnt) := by
+            intro ⟨hm0, hq⟩
+            have hdm := Nat.div_add_mod j (2 ^ (d + 1))
+            have hrem_lt : j % 2 ^ (d + 1) < 2 ^ (d + 1) := Nat.mod_lt j (Nat.two_pow_pos (d + 1))
+            have hrem_div : j % 2 ^ (d + 1) = (j % 2 ^ (d + 1) / 2 ^ d) * 2 ^ d := by
+              have h1 : (j % 2 ^ (d + 1)) % 2 ^ d = 0 := by
+                have hdvd : 2 ^ d ∣ 2 ^ (d + 1) := ⟨2, by rw [pow_succ]⟩
+                rw [Nat.mod_mod_of_dvd j hdvd]; exact hm0
+              have h2 := Nat.div_add_mod (j % 2 ^ (d + 1)) (2 ^ d)
+              rw [Nat.mul_comm] at h2; omega
+            have hbit_lt : j % 2 ^ (d + 1) / 2 ^ d < 2 := by
+              have hrem2 : j % 2 ^ (d + 1) < 2 ^ d * 2 := by simpa [pow_succ] using hrem_lt
+              exact Nat.div_lt_of_lt_mul hrem2
+            have hbit_cases : j % 2 ^ (d + 1) / 2 ^ d = 0 ∨ j % 2 ^ (d + 1) / 2 ^ d = 1 := by
+              generalize j % 2 ^ (d + 1) / 2 ^ d = q at hbit_lt; omega
+            rcases hbit_cases with hz | ho
+            · rw [hz, Nat.zero_mul] at hrem_div
+              apply hA; dsimp [jA]; rw [hq, hrem_div, pow_succ] at hdm
+              have heq : 2 ^ d * 2 * cnt = 2 * cnt * 2 ^ d := by ring
+              omega
+            · rw [ho, Nat.one_mul] at hrem_div
+              apply hB; dsimp [jB]; rw [hq, hrem_div, pow_succ] at hdm
+              have heq : 2 ^ d * 2 * cnt + 2 ^ d = (2 * cnt + 1) * 2 ^ d := by ring
+              omega
+          have hiff : (j % 2 ^ d = 0 ∧ j / 2 ^ (d + 1) < cnt + 1 ∧ bCtrl = true) ↔
+              (j % 2 ^ d = 0 ∧ j / 2 ^ (d + 1) < cnt ∧ bCtrl = true) := by
+            constructor
+            · intro ⟨h1, h2, h3⟩; exact ⟨h1, by have : j / 2 ^ (d + 1) ≠ cnt := fun e => hnot_eq ⟨h1, e⟩; omega, h3⟩
+            · intro ⟨h1, h2, h3⟩; exact ⟨h1, by omega, h3⟩
+          simpa only [hiff] using hH_same
+
+/-- Exact execution of `swapLayers d` for `0 ≤ d ≤ r`: bank `j` holds row `ssRowAfter r d a j`! -/
+private theorem swapLayers_run (read : ConstantBit n → Bool) (hg : f.Geo) (g : Bool) (a : Nat) :
+    ∀ (d : Nat) (hd : d ≤ r) (st : ECDSAAdd.State),
+      (∀ k < r, st.basis (855 + k) = decide ((a / 2 ^ k) % 2 = 1)) →
+      (∀ j (hj : j < 2 ^ r), Holds read f.ports (f.bank j hj) (ssRowAfter r 0 a j) g st.basis) →
+      let s' := ECDSAAdd.run (f.swapLayers d hd) List.nil st
+      s'.phase = st.phase ∧
+      (∀ w, w ∉ portTargets f.ports ++ f.garb → s'.basis w = st.basis w) ∧
+      ∀ j (hj : j < 2 ^ r), Holds read f.ports (f.bank j hj) (ssRowAfter r d a j) g s'.basis := by
+  intro d; induction d with
+  | zero =>
+    intro _ st _ hH
+    exact ⟨rfl, fun _ _ => rfl, hH⟩
+  | succ d ih =>
+    intro hd st hbits hH
+    have hprev := ih (by omega) st hbits hH
+    set t1 := ECDSAAdd.run (f.swapLayers d (by omega)) List.nil st with ht1
+    have hs'_eq : ECDSAAdd.run (f.swapLayers (d + 1) hd) List.nil st =
+        ECDSAAdd.run (f.swapLevel d (by omega) (2 ^ (r - 1 - d)) le_rfl) List.nil t1 := by
+      simp only [swapLayers, ECDSAAdd.run_append, ECDSAAdd.measurementCount_append, f.swapLayers_meas,
+        f.swapLevel_meas, Nat.add_zero, List.take_zero, List.drop_zero, List.take_nil, List.drop_nil]
+      rfl
+    have hctrl1 : t1.basis (855 + d) = decide ((a / 2 ^ d) % 2 = 1) :=
+      (hprev.2.1 (855 + d) (hg.nCtrls d (by omega))).trans (hbits d (by omega))
+    have hstep := f.swapLevel_run read hg g d (by omega) (ssRowAfter r d a)
+      (decide ((a / 2 ^ d) % 2 = 1)) (2 ^ (r - 1 - d)) le_rfl t1 hctrl1 hprev.2.2
+    refine ⟨by rw [hs'_eq, hstep.1, hprev.1], fun w hw => by rw [hs'_eq, hstep.2.1 w hw, hprev.2.1 w hw], fun j hj => ?_⟩
+    rw [hs'_eq]
+    have hq_lt : j / 2 ^ (d + 1) < 2 ^ (r - 1 - d) := by
+      have hmul : 2 ^ (d + 1) * 2 ^ (r - 1 - d) = 2 ^ r := by rw [← pow_add]; congr 1; omega
+      exact Nat.div_lt_of_lt_mul (by rwa [hmul])
+    have hJ := hstep.2.2 j hj
+    simpa only [ssRowAfter, hq_lt, true_and, decide_eq_true_eq] using hJ
+
+theorem load_state (read : ConstantBit n → Bool) (hg : f.Geo) (a : Nat) (st : ECDSAAdd.State)
+    (hs : SimulationValid f.bits f.paths f.root a st)
+    (hc : Clean (portTargets f.ports ++ f.garb) st.basis) :
+    let s₂ := ECDSAAdd.run f.swapNet List.nil
+      (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)
+    s₂.phase = st.phase ∧
+    (∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₂.basis w = st.basis w) ∧
+    (∀ q ∈ clearData f.garbPorts, s₂.basis q.target = (st.basis f.guard && decide (read (q.ref a) = q.value))) ∧
+    clearRegister f.garb s₂.basis = tableXorState (portMask read f.ports a) (st.basis f.guard) st.basis := by
+  intro s₂
+  have hsel := f.selPorts_targets hg
+  have hselnd : (portTargets f.selPorts).Nodup := by rw [hsel]; exact hg.nodup
+  have hguard : f.guard ∉ portTargets f.selPorts := by rw [hsel]; exact List.disjoint_left.mp hg.selDisj (by simp)
+  have hnd_app := List.nodup_append.mp hg.nodup
+  have hd : ∀ w ∈ f.garb, w ∉ portTargets f.ports := fun w hw hm => hnd_app.2.2 w hm w hw rfl
+  set h := tableAddressValue f.selBits st.basis
+  have e1 : specialize f.selCode h = portTemplate (some f.guard) f.selPorts h := by simp [selCode, specialize, WInstr.specialize]
+  set s₁ := ECDSAAdd.run ((specialize f.selCode h).instantiate read) List.nil st with hs₁
+  have r1 : s₁ = ⟨st.phase, tableXorState (portMask read f.selPorts h) (st.basis f.guard) st.basis⟩ := by
+    rw [hs₁, e1]; exact portTemplate_run read (some f.guard) f.selPorts h f.root List.nil st hselnd hguard hs.2.2
+  have sel_at : ∀ q ∈ f.selPorts, s₁.basis q.target = (st.basis f.guard && decide (read (q.ref h) = q.value)) := by
+    intro q hq; rw [r1]; show tableXorState _ _ _ q.target = _
+    simp only [tableXorState, port_selected read f.selPorts h hselnd q hq]
+    have hm : q.target ∈ portTargets f.selPorts := List.mem_map.mpr ⟨q, hq, rfl⟩
+    rw [hsel] at hm; simp [hc _ hm]
+  have frame1 : ∀ w, w ∉ portTargets f.ports ++ f.garb → s₁.basis w = st.basis w := by
+    intro w hnot; rw [r1]; show tableXorState _ _ _ w = _
+    apply tableXorState_outside; intro hm
+    have hm' := tableBitsMask_subset _ _ hm; rw [hsel] at hm'; exact hnot hm'
+  -- Address decomposition: `a = tableAddressValue (List.range' 855 r) st.basis + 2^r * h`
+  have haddr : a = tableAddressValue (List.range' 855 r) st.basis + 2 ^ r * h := by
+    have htv := hs.2.1; rw [hg.bitsEq, tableAddressValue_append, List.length_range'] at htv
+    exact htv.symm
+  have hlo_lt : tableAddressValue (List.range' 855 r) st.basis < 2 ^ r := by
+    simpa [List.length_range'] using tableAddressValue_lt (List.range' 855 r) st.basis
+  have ha_div : a / 2 ^ r = h := by
+    rw [haddr, Nat.add_mul_div_left _ _ (Nat.two_pow_pos r), Nat.div_eq_of_lt hlo_lt, Nat.zero_add]
+  have ha_bits : ∀ k < r, s₁.basis (855 + k) = decide ((a / 2 ^ k) % 2 = 1) := by
+    intro k hk
+    rw [frame1 (855 + k) (hg.nCtrls k hk)]
+    have hpow_dvd : 2 ^ k ∣ 2 ^ r := ⟨2 ^ (r - k), by rw [← pow_add]; congr 1; omega⟩
+    have hdiv_r : 2 ^ r / 2 ^ k = 2 ^ (r - k) := by
+      have : 2 ^ r = 2 ^ (r - k) * 2 ^ k := by rw [← pow_add]; congr 1; omega
+      rw [this, Nat.mul_div_cancel _ (Nat.two_pow_pos k)]
+    have hmod2 : (a / 2 ^ k) % 2 = (tableAddressValue (List.range' 855 r) st.basis / 2 ^ k) % 2 := by
+      have hdecomp : a = tableAddressValue (List.range' 855 r) st.basis + 2 ^ k * (2 ^ (r - k) * h) := by
+        have : 2 ^ k * 2 ^ (r - k) = 2 ^ r := by rw [← pow_add]; congr 1; omega
+        calc a = tableAddressValue (List.range' 855 r) st.basis + 2 ^ r * h := haddr
+          _ = tableAddressValue (List.range' 855 r) st.basis + (2 ^ k * 2 ^ (r - k)) * h := by rw [this]
+          _ = tableAddressValue (List.range' 855 r) st.basis + 2 ^ k * (2 ^ (r - k) * h) := by ring
+      rw [hdecomp, Nat.add_mul_div_left _ _ (Nat.two_pow_pos k)]
+      have heven : 2 ∣ 2 ^ (r - k) := ⟨2 ^ (r - k - 1), by
+        have : r - k = (r - k - 1) + 1 := by omega
+        conv_lhs => rw [this, pow_succ']⟩
+      rcases heven with ⟨q, hq⟩
+      rw [hq, Nat.mul_assoc, Nat.add_mul_mod_self_left]
+    rw [hmod2, tableAddressValue_range'_bit 855 r k hk st.basis]
+    cases st.basis (855 + k) <;> rfl
+  have hH0 : ∀ j (hj : j < 2 ^ r), Holds read f.ports (f.bank j hj) (ssRowAfter r 0 a j) (st.basis f.guard) s₁.basis := by
+    intro j hj i hi hbi
+    have hmem := f.mem_selPortsFrom read hg h j hj 0 (2 ^ r) (by simp) (Nat.zero_le j) (by omega) i hi hbi
+    have hact := sel_at _ hmem
+    simpa only [ssRowAfter, ha_div] using hact
+  have hrun := f.swapLayers_run read hg (st.basis f.guard) a r le_rfl s₁ ha_bits hH0
+  have hfr2 : ∀ w, w ∉ portTargets f.ports → w ∉ f.garb → s₂.basis w = st.basis w := fun w h1 h2 => by
+    have hnot : w ∉ portTargets f.ports ++ f.garb := fun hm => (List.mem_append.mp hm).elim h1 h2
+    exact (hrun.2.1 w hnot).trans (frame1 w hnot)
+  refine ⟨by dsimp only [s₂, swapNet]; rw [hrun.1, r1], hfr2, ?_, ?_⟩
+  · intro q hq
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+    obtain ⟨j, hj, _, i, hi, hbi, rfl⟩ := of_mem_garbPortsFrom f 1 (2 ^ r - 1) (le_refl 1) (by have := Nat.two_pow_pos r; omega) p hp
+    exact hrun.2.2 j hj i hi hbi
+  · funext w
+    by_cases hwg : w ∈ f.garb
+    · rw [clearRegister_clean f.garb s₂.basis w hwg]
+      have hnt : w ∉ portTargets f.ports := hd w hwg
+      rw [tableXorState_outside (portMask read f.ports a) _ _ w (fun hm => hnt (tableBitsMask_subset _ _ hm))]
+      exact (hc w (List.mem_append_right _ hwg)).symm
+    · rw [MeasuredClear.clearRegister_frame f.garb s₂.basis w hwg]
+      by_cases hwt : w ∈ portTargets f.ports
+      · obtain ⟨i, hi, he⟩ := List.getElem_of_mem hwt
+        have hi' : i < f.ports.length := by simpa [portTargets] using hi
+        have hT0 := hrun.2.2 0 (Nat.two_pow_pos r) i hi' (by simpa [bank] using hi)
+        rw [ssRowAfter_zero] at hT0
+        have he0 : (f.bank 0 (Nat.two_pow_pos r))[i]'(by simpa [bank] using hi) = w := by simpa [bank] using he
+        rw [he0] at hT0
+        have hp : f.ports[i]'hi' ∈ f.ports := List.getElem_mem hi'
+        have htg : (f.ports[i]'hi').target = w := by simpa [portTargets, List.getElem_map] using he
+        have hsel' := port_selected read f.ports a hnd_app.1 (f.ports[i]'hi') hp
+        rw [htg] at hsel'
+        have hcw := hc w (List.mem_append_left _ hwt)
+        simp only [tableXorState, hsel', hcw, Bool.false_xor]
+        exact hT0
+      · rw [hfr2 w hwt hwg]; exact (tableXorState_outside _ _ _ _ (fun hm => hwt (tableBitsMask_subset _ _ hm))).symm
+
+theorem load_sim (read : ConstantBit n → Bool) (hg : f.Geo) :
+    ∃ cs : List ℂ, List.Forall₂
+      (fun b c => ∀ a (st : ECDSAAdd.State),
+        SimulationValid f.bits f.paths f.root a st →
+        Clean (portTargets f.ports ++ f.garb) st.basis →
+        b.kraus (Bridge.signedKet st) = c • Bridge.signedKet
+          (ECDSAAdd.run f.swapNet List.nil
+            (ECDSAAdd.run ((specialize f.selCode (tableAddressValue f.selBits st.basis)).instantiate read) List.nil st)))
+      (f.loadSource read).run cs ∧ (cs.map Complex.normSq).sum = 1 := by
+  have hp1 : ∀ i ∈ f.selCode, PlacedPair f.selBits f.selPaths f.root i := fun i hi => by
+    simp only [selCode, List.mem_singleton] at hi; subst hi; exact placed_implies_pair _ _ _ _ (f.sel_placed hg)
+  obtain ⟨c1, a1, m1⟩ := pair_source_simulation read f.selBits f.selPaths f.root hg.selLen.ge f.selCode hp1
+  obtain ⟨c2, a2, m2⟩ := literal_simulation f.swapNet
+  have h1 : ∀ a (st : ECDSAAdd.State), SimulationValid f.bits f.paths f.root a st →
+      SimulationValid f.selBits f.selPaths f.root (tableAddressValue f.selBits st.basis) st :=
+    fun a st hs => ⟨fun w hw => hs.1 w (hg.pathsSub w hw), rfl, hs.2.2⟩
+  refine ⟨coherentSeqCoefficients c1 c2, ?_, by rw [simulationCoefficients_mass, m1, m2]; norm_num⟩
+  rw [loadSource, AdaptiveCircuit.run_seq]
+  apply simulationAligned_seq a1 a2
+  intro b₁ k₁ b₂ k₂ hb₁ hb₂ a st hs _
+  obtain ⟨m, hm, hb₁⟩ := hb₁
+  have hm0 : m = List.nil := List.eq_nil_of_length_eq_zero (by simpa [selCode, literalRecords] using hm)
+  have hh0 : b₂.history = List.nil := List.eq_nil_of_length_eq_zero (by rw [hb₂.1]; exact f.swapNet_meas)
+  change b₂.kraus (b₁.kraus (Bridge.signedKet st)) = _
+  rw [hb₁ _ st (h1 a st hs), map_smul, hb₂.2, hm0, hh0]; simp [smul_smul]
+
+/-! ### Generic `compileLower` Wrapper for Any `SSKR r (2^k)` -/
+
+def sskrFin (r selLen nPorts : Nat) : Nat :=
+  2 * (2 ^ selLen - 1) + (2 ^ r - 1) * nPorts
+
+theorem loadProg_added (hg : f.Geo) :
+    AndGadget.added (f.loadProg 0) = 2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length := by
+  have hres := f.loadProg_residue 0
   have he := WEXCredit.exact_t _ hres (fun _ => false) Fin.elim0
-  have ht := (ss2Lo k field).loadProg_tCount (fun _ => false) hg 0 Fin.elim0
-  have hl1 : (ss2Lo k field).selBits.length = k - 2 := by rcases hk with rfl | rfl <;> simp [ss2Lo, bitsW_len]
-  have hl2 : (ss2Lo k field).ports.length = 196 := by simp [ss2Lo, fieldPorts_length, cWordLo_len]
-  rw [hl1, hl2] at ht
+  have ht := f.loadProg_tCount (fun _ => false) hg 0 Fin.elim0
   exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
 
-private theorem ss3Hi_added {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    AndGadget.added ((ss3Hi k field).loadProg 0) = 2 ^ (k - 3) - 1 + 7 * 60 := by
-  have hg := ss3Hi_geo hk field
-  have hres := (ss3Hi k field).loadProg_residue 0
-  have he := WEXCredit.exact_t _ hres (fun _ => false) Fin.elim0
-  have ht := (ss3Hi k field).loadProg_tCount (fun _ => false) hg 0 Fin.elim0
-  have hl1 : (ss3Hi k field).selBits.length = k - 3 := by rcases hk with rfl | rfl <;> simp [ss3Hi, bitsW_len]
-  have hl2 : (ss3Hi k field).ports.length = 60 := by simp [ss3Hi, fieldPorts_length, cWordHi_len]
-  rw [hl1, hl2] at ht
-  exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
+theorem compile_finish (hg : f.Geo) (s : Nat) :
+    (compileLower qWire yWire (f.loadProg 0) s Fin.elim0).finish =
+      s + sskrFin r f.selBits.length f.ports.length := by
+  have hfin := compileLower_finish qWire yWire (f.loadProg 0) s Fin.elim0
+  have hrec := f.loadProg_records hg
+  have hadd := f.loadProg_added hg
+  unfold sskrFin; omega
 
-private theorem ss2Lo_compile_finish {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    (compileLower qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0).finish = s + ss2Fin k := by
-  have hg := ss2Lo_geo hk field
-  have hfin := compileLower_finish qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0
-  have hrec := (ss2Lo k field).loadProg_records hg
-  have hl1 : (ss2Lo k field).selBits.length = k - 2 := by rcases hk with rfl | rfl <;> simp [ss2Lo, bitsW_len]
-  have hadd := ss2Lo_added hk field
-  have h1 : codeRecords (ss2Lo k field).selBits (ss2Lo k field).selPaths (ss2Lo k field).root (ss2Lo k field).selCode =
-      2 ^ (k - 2) - 1 := by rw [hrec, hl1]
-  unfold ss2Fin; omega
+def compiled (hg : f.Geo) (s : Nat) : Straight n s (s + sskrFin r f.selBits.length f.ports.length) :=
+  castStraight (f.compile_finish hg s) (compileLower qWire yWire (f.loadProg 0) s Fin.elim0).program
 
-private theorem ss3Hi_compile_finish {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    (compileLower qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0).finish = s + ss3Fin k := by
-  have hg := ss3Hi_geo hk field
-  have hfin := compileLower_finish qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0
-  have hrec := (ss3Hi k field).loadProg_records hg
-  have hl1 : (ss3Hi k field).selBits.length = k - 3 := by rcases hk with rfl | rfl <;> simp [ss3Hi, bitsW_len]
-  have hadd := ss3Hi_added hk field
-  have h1 : codeRecords (ss3Hi k field).selBits (ss3Hi k field).selPaths (ss3Hi k field).root (ss3Hi k field).selCode =
-      2 ^ (k - 3) - 1 := by rw [hrec, hl1]
-  unfold ss3Fin; omega
-
-def ss2Compiled {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    Straight (2 ^ k) s (s + ss2Fin k) :=
-  castStraight (ss2Lo_compile_finish hk field s)
-    (compileLower qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0).program
-
-def ss3Compiled {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    Straight (2 ^ k) s (s + ss3Fin k) :=
-  castStraight (ss3Hi_compile_finish hk field s)
-    (compileLower qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0).program
-
-private theorem ss2Lo_support_drop01 {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    ChallengeMigration.straightWires ((ss2Lo k field).loadProg 0) ⊆ List.range' 2 1353 := by
-  have hg := ss2Lo_geo hk field
-  have hsub_reg : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb ⊆ List.range' 2 1353 := by
-    intro w hw
-    have hcd : w ∈ cleanData806 := by
-      have hpt : portTargets (ss2Lo k field).ports = cleanData806.take 196 := by
-        simp [ss2Lo, fieldPorts_targets, cWordLo, cWord, List.take_take]
-      have hcat : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb = cleanData806.take 784 := by
-        rw [hpt]; unfold SS2R.garb; dsimp only [ss2Lo]
-        rw [← List.append_assoc, ← List.append_assoc, ← List.take_add, ← List.take_add, ← List.take_add]
-      rw [hcat] at hw; exact List.mem_of_mem_take hw
-    have hmem := (mem_cleanData806_iff w).mp hcd
-    rw [List.mem_range'_1]; rcases hmem with h | h | h | h | h <;> omega
-  exact (ss2Lo k field).loadProg_support hg (List.range' 2 1353)
-    (by simp only [ss2Lo, rootWire, List.mem_range'_1]; decide)
-    (by simp only [ss2Lo, guardWire, List.mem_range'_1]; decide)
-    (by simp only [ss2Lo, bitsW, List.mem_range'_1]; rcases hk with rfl | rfl <;> decide)
-    (by simp only [ss2Lo, bitsW, List.mem_range'_1]; rcases hk with rfl | rfl <;> decide)
-    (fun w hw => by have h1 := List.mem_of_mem_drop hw; rw [bitsW, List.mem_range'_1] at h1; rw [List.mem_range'_1]; rcases hk with rfl | rfl <;> omega)
-    (fun w hw => by have h1 := List.mem_of_mem_take hw; rw [pathBank15, List.mem_range'_1] at h1; rw [List.mem_range'_1]; omega)
-    hsub_reg 0
-
-private theorem ss3Hi_support_drop01 {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    ChallengeMigration.straightWires ((ss3Hi k field).loadProg 0) ⊆ List.range' 2 1353 := by
-  have hg := ss3Hi_geo hk field
-  have hsub_reg : portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb ⊆ List.range' 2 1353 := by
-    intro w hw
-    have hcd : w ∈ cleanData806 := by
-      have hpt : portTargets (ss3Hi k field).ports = (cleanData806.drop 196).take 60 := by
-        dsimp only [ss3Hi]; rw [fieldPorts_targets, cWordHi, cWord, List.drop_take]
-      have hcat : portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb = (cleanData806.drop 196).take 480 := by
-        rw [hpt]; unfold SS3R.garb; dsimp only [ss3Hi]
-        have hstep (a b c : Nat) : (cleanData806.drop a).take b ++ (cleanData806.drop (a + b)).take c = (cleanData806.drop a).take (b + c) := by
-          rw [← List.drop_drop, ← List.take_add]
-        simp only [← List.append_assoc]
-        rw [hstep 196 60 60, hstep 196 120 60, hstep 196 180 60, hstep 196 240 60,
-            hstep 196 300 60, hstep 196 360 60, hstep 196 420 60]
-      rw [hcat] at hw; exact slice_mem cleanData806 196 480 hw
-    have hmem := (mem_cleanData806_iff w).mp hcd
-    rw [List.mem_range'_1]; rcases hmem with h | h | h | h | h <;> omega
-  exact (ss3Hi k field).loadProg_support hg (List.range' 2 1353)
-    (by simp only [ss3Hi, rootWire, List.mem_range'_1]; decide)
-    (by simp only [ss3Hi, guardWire, List.mem_range'_1]; decide)
-    (by simp only [ss3Hi, bitsW, List.mem_range'_1]; rcases hk with rfl | rfl <;> decide)
-    (by simp only [ss3Hi, bitsW, List.mem_range'_1]; rcases hk with rfl | rfl <;> decide)
-    (by simp only [ss3Hi, bitsW, List.mem_range'_1]; rcases hk with rfl | rfl <;> decide)
-    (fun w hw => by have h1 := List.mem_of_mem_drop hw; rw [bitsW, List.mem_range'_1] at h1; rw [List.mem_range'_1]; rcases hk with rfl | rfl <;> omega)
-    (fun w hw => by have h1 := List.mem_of_mem_take hw; rw [pathBank15, List.mem_range'_1] at h1; rw [List.mem_range'_1]; omega)
-    hsub_reg 0
-
-theorem ss2Compiled_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    (ss2Compiled hk field s).WellFormed ∧
-    removed 21 (ss2Compiled hk field s) = 0 ∧
-    (∀ read h, ((ss2Compiled hk field s).instantiate read h).tCount ≤ 4 * (2 ^ (k - 2) - 1 + 3 * 196)) ∧
-    (ss2Compiled hk field s).gateSlots ≤ 4 * (2 ^ (k - 2) * (4 * 196) + 10 * (2 ^ (k - 2) - 1) + 36 * 196 + 18 * (2 ^ (k - 2) - 1 + 3 * 196)) ∧
-    ChallengeMigration.straightWires (ss2Compiled hk field s) ⊆ support1355 := by
-  have hg := ss2Lo_geo hk field
-  have hsup := ss2Lo_support_drop01 hk field
-  have hnq : qWire ∉ ChallengeMigration.straightWires ((ss2Lo k field).loadProg 0) := fun hm => by
+theorem compiled_props (hg : f.Geo)
+    (hsup : ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340) (s : Nat) :
+    (f.compiled hg s).WellFormed ∧
+    removed 21 (f.compiled hg s) = 0 ∧
+    (∀ read h, ((f.compiled hg s).instantiate read h).tCount ≤
+      4 * (2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length)) ∧
+    (f.compiled hg s).gateSlots ≤
+      4 * (2 ^ f.selBits.length * (2 ^ r * f.ports.length) + 10 * (2 ^ f.selBits.length - 1) +
+        12 * (2 ^ r - 1) * f.ports.length + 18 * (2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length)) ∧
+    ChallengeMigration.straightWires (f.compiled hg s) ⊆ support1342 := by
+  have hnq : qWire ∉ ChallengeMigration.straightWires (f.loadProg 0) := fun hm => by
     have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
-  have hny : yWire ∉ ChallengeMigration.straightWires ((ss2Lo k field).loadProg 0) := fun hm => by
+  have hny : yWire ∉ ChallengeMigration.straightWires (f.loadProg 0) := fun hm => by
     have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
-  have hadd := ss2Lo_added hk field
-  have hres := (ss2Lo k field).loadProg_residue 0
-  have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), p.WellFormed → (castStraight heq p).WellFormed := by
+  have hadd := f.loadProg_added hg
+  have hres := f.loadProg_residue 0
+  have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
     rintro _ _ rfl _ h; exact h
-  have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), removed 21 (castStraight heq p) = removed 21 p := by
+  have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
     rintro _ _ rfl _; rfl
-  have hcast_t : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1) read h,
+  have hcast_t : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1) read h,
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _ _ _; rfl
-  have hcast_sl : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+  have hcast_sl : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
     rintro _ _ rfl _; rfl
-  have hcast_w : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1),
+  have hcast_w : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
       ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
     rintro _ _ rfl _; rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · unfold ss2Compiled; exact hcast_wf _ _ (compileLower_wellFormed qWire yWire _ s Fin.elim0
-      (fresh_of_not_mem_straightWires _ _ hnq) (fresh_of_not_mem_straightWires _ _ hny) (by decide) ((ss2Lo k field).loadProg_wellFormed hg 0))
-  · unfold ss2Compiled; rw [hcast_rem, compileLower_removed18]; exact removed18_zero_of_residue _ hres
-  · intro read h; unfold ss2Compiled; rw [hcast_t]
-    have hc := compileLower_tCount qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0 read h
-    have hw := ConditionalCatalyst.weight4_zero ((ss2Lo k field).loadProg 0) hres
+  · unfold compiled; exact hcast_wf _ _ (compileLower_wellFormed qWire yWire _ s Fin.elim0
+      (fresh_of_not_mem_straightWires _ _ hnq) (fresh_of_not_mem_straightWires _ _ hny) (by decide) (f.loadProg_wellFormed hg 0))
+  · unfold compiled; rw [hcast_rem, compileLower_removed18]; exact removed18_zero_of_residue _ hres
+  · intro read h; unfold compiled; rw [hcast_t]
+    have hc := compileLower_tCount qWire yWire (f.loadProg 0) s Fin.elim0 read h
+    have hw := ConditionalCatalyst.weight4_zero (f.loadProg 0) hres
     rw [hadd] at hw; exact hc.trans (le_of_eq hw)
-  · unfold ss2Compiled; rw [hcast_sl]
-    have hcl := compileLower_slots qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0
-    have hsl := (ss2Lo k field).loadProg_slots hg 0
-    have hl1 : (ss2Lo k field).selBits.length = k - 2 := by rcases hk with rfl | rfl <;> simp [ss2Lo, bitsW_len]
-    have hl2 : (ss2Lo k field).ports.length = 196 := by simp [ss2Lo, fieldPorts_length, cWordLo_len]
-    rw [hl1, hl2] at hsl; rw [hadd] at hcl; omega
-  · unfold ss2Compiled; rw [hcast_w]
-    exact compileLower_straightWires qWire yWire _ support1355
+  · unfold compiled; rw [hcast_sl]
+    have hcl := compileLower_slots qWire yWire (f.loadProg 0) s Fin.elim0
+    have hsl := f.loadProg_slots hg 0
+    rw [hadd] at hcl; omega
+  · unfold compiled; rw [hcast_w]
+    exact compileLower_straightWires qWire yWire _ support1342
       (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hsup hw); omega))
       (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) s Fin.elim0
 
-theorem ss3Compiled_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (s : Nat) :
-    (ss3Compiled hk field s).WellFormed ∧
-    removed 21 (ss3Compiled hk field s) = 0 ∧
-    (∀ read h, ((ss3Compiled hk field s).instantiate read h).tCount ≤ 4 * (2 ^ (k - 3) - 1 + 7 * 60)) ∧
-    (ss3Compiled hk field s).gateSlots ≤ 4 * (2 ^ (k - 3) * (8 * 60) + 10 * (2 ^ (k - 3) - 1) + 84 * 60 + 18 * (2 ^ (k - 3) - 1 + 7 * 60)) ∧
-    ChallengeMigration.straightWires (ss3Compiled hk field s) ⊆ support1355 := by
-  have hg := ss3Hi_geo hk field
-  have hsup := ss3Hi_support_drop01 hk field
-  have hnq : qWire ∉ ChallengeMigration.straightWires ((ss3Hi k field).loadProg 0) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
-  have hny : yWire ∉ ChallengeMigration.straightWires ((ss3Hi k field).loadProg 0) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
-  have hadd := ss3Hi_added hk field
-  have hres := (ss3Hi k field).loadProg_residue 0
-  have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), p.WellFormed → (castStraight heq p).WellFormed := by
-    rintro _ _ rfl _ h; exact h
-  have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), removed 21 (castStraight heq p) = removed 21 p := by
-    rintro _ _ rfl _; rfl
-  have hcast_t : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1) read h,
-      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
-    rintro _ _ rfl _ _ _; rfl
-  have hcast_sl : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), (castStraight heq p).gateSlots = p.gateSlots := by
-    rintro _ _ rfl _; rfl
-  have hcast_w : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1),
-      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
-    rintro _ _ rfl _; rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · unfold ss3Compiled; exact hcast_wf _ _ (compileLower_wellFormed qWire yWire _ s Fin.elim0
-      (fresh_of_not_mem_straightWires _ _ hnq) (fresh_of_not_mem_straightWires _ _ hny) (by decide) ((ss3Hi k field).loadProg_wellFormed hg 0))
-  · unfold ss3Compiled; rw [hcast_rem, compileLower_removed18]; exact removed18_zero_of_residue _ hres
-  · intro read h; unfold ss3Compiled; rw [hcast_t]
-    have hc := compileLower_tCount qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0 read h
-    have hw := ConditionalCatalyst.weight4_zero ((ss3Hi k field).loadProg 0) hres
-    rw [hadd] at hw; exact hc.trans (le_of_eq hw)
-  · unfold ss3Compiled; rw [hcast_sl]
-    have hcl := compileLower_slots qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0
-    have hsl := (ss3Hi k field).loadProg_slots hg 0
-    have hl1 : (ss3Hi k field).selBits.length = k - 3 := by rcases hk with rfl | rfl <;> simp [ss3Hi, bitsW_len]
-    have hl2 : (ss3Hi k field).ports.length = 60 := by simp [ss3Hi, fieldPorts_length, cWordHi_len]
-    rw [hl1, hl2] at hsl; rw [hadd] at hcl; omega
-  · unfold ss3Compiled; rw [hcast_w]
-    exact compileLower_straightWires qWire yWire _ support1355
-      (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hsup hw); omega))
-      (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) s Fin.elim0
-
-private theorem ss2Compiled_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
-    (s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
-    CatHistSim yWire read (ss2Compiled hk field s) h
+theorem compiled_sim (hg : f.Geo)
+    (hsup : ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340)
+    (s : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (f.compiled hg s) h
       (fun _ => True)
       (fun _ t =>
-        t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-        Clean pathBank15 t ∧ Clean (portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb) t)
+        t qWire = false ∧ t yWire = false ∧ t f.root = true ∧ t f.guard = true ∧
+        Clean f.paths t ∧ Clean (portTargets f.ports ++ f.garb) t)
       (fun _ t =>
-        (ECDSAAdd.run (ss2Lo k field).swapNet List.nil
-          (ECDSAAdd.run ((WEX.specialize (ss2Lo k field).selCode (tableAddressValue (ss2Lo k field).selBits t)).instantiate read)
+        (ECDSAAdd.run f.swapNet List.nil
+          (ECDSAAdd.run ((WEX.specialize f.selCode (tableAddressValue f.selBits t)).instantiate read)
             List.nil ⟨false, t⟩)).basis)
       (fun _ _ => false) := by
-  have hg := ss2Lo_geo hk field
-  have hsup := ss2Lo_support_drop01 hk field
-  have hnq : qWire ∉ ChallengeMigration.straightWires ((ss2Lo k field).loadProg 0) := fun hm => by
+  have hnq : qWire ∉ ChallengeMigration.straightWires (f.loadProg 0) := fun hm => by
     have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
-  have hny : yWire ∉ ChallengeMigration.straightWires ((ss2Lo k field).loadProg 0) := fun hm => by
+  have hny : yWire ∉ ChallengeMigration.straightWires (f.loadProg 0) := fun hm => by
     have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
-  obtain ⟨cs0, al0, m0⟩ := (ss2Lo k field).load_sim read hg
-  rw [← (ss2Lo k field).loadProg_run read 0 Fin.elim0] at al0
-  obtain ⟨cs', al', m'⟩ := compileLower_lift_raw qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0
-    read Fin.elim0 h (fun i => Fin.elim0 i) ((ss2Lo k field).loadProg_wellFormed hg 0)
+  obtain ⟨cs0, al0, m0⟩ := f.load_sim read hg
+  rw [← f.loadProg_run read 0 Fin.elim0] at al0
+  obtain ⟨cs', al', m'⟩ := compileLower_lift_raw qWire yWire (f.loadProg 0) s Fin.elim0
+    read Fin.elim0 h (fun i => Fin.elim0 i) (f.loadProg_wellFormed hg 0)
     (fresh_of_not_mem_straightWires _ _ hnq) (fresh_of_not_mem_straightWires _ _ hny) (by decide) _ cs0 al0
-  have hraw : CatHistSim yWire read (compileLower qWire yWire ((ss2Lo k field).loadProg 0) s Fin.elim0).program h
+  have hraw : CatHistSim yWire read (compileLower qWire yWire (f.loadProg 0) s Fin.elim0).program h
       (fun _ => True)
       (fun _ t =>
-        t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-        Clean pathBank15 t ∧ Clean (portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb) t)
+        t qWire = false ∧ t yWire = false ∧ t f.root = true ∧ t f.guard = true ∧
+        Clean f.paths t ∧ Clean (portTargets f.ports ++ f.garb) t)
       (fun _ t =>
-        (ECDSAAdd.run (ss2Lo k field).swapNet List.nil
-          (ECDSAAdd.run ((WEX.specialize (ss2Lo k field).selCode (tableAddressValue (ss2Lo k field).selBits t)).instantiate read)
+        (ECDSAAdd.run f.swapNet List.nil
+          (ECDSAAdd.run ((WEX.specialize f.selCode (tableAddressValue f.selBits t)).instantiate read)
             List.nil ⟨false, t⟩)).basis)
       (fun _ _ => false) := by
     refine ⟨cs', ?_, m'.trans m0⟩
@@ -3270,19 +2602,19 @@ private theorem ss2Compiled_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : Poin
     obtain ⟨b, c, α, hb, hc', hlift⟩ := hmem.2 idx h1 h2
     have hlen := straight_branch_history_len _ read h _ (List.getElem_mem h1)
     refine ⟨hlen, fun _ => trivial, fun t ⟨htq, hty, hrt, hgd, hpath, hcl⟩ => ?_⟩
-    have hsim : SimulationValid (ss2Lo k field).bits (ss2Lo k field).paths (ss2Lo k field).root
-        (tableAddressValue (bitsW k) t) ⟨false, t⟩ := ⟨hpath, rfl, hrt⟩
-    have hst := (ss2Lo k field).load_state read hg (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
+    have hsim : SimulationValid f.bits f.paths f.root (tableAddressValue f.bits t) ⟨false, t⟩ := ⟨hpath, rfl, hrt⟩
+    have hst := f.load_state read hg (tableAddressValue f.bits t) ⟨false, t⟩ hsim hcl
     have hkr := hlift (ket t) (fun u hu => by
-      simp only [ket, Finsupp.single_apply, ne_eq] at hu
+      classical
+      rw [ket, Finsupp.single_apply] at hu
       by_cases heq : t = u
       · subst heq; exact ⟨htq, hty⟩
       · rw [if_neg heq] at hu; exact False.elim (hu rfl))
-    have hact := hb (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
+    have hact := hb (tableAddressValue f.bits t) ⟨false, t⟩ hsim hcl
     rw [Bridge.signedKet_false] at hact
     rw [hkr, hact, map_smul, smul_smul, ← hc']
-    let st := ECDSAAdd.run (ss2Lo k field).swapNet List.nil
-        (ECDSAAdd.run ((WEX.specialize (ss2Lo k field).selCode (tableAddressValue (ss2Lo k field).selBits t)).instantiate read)
+    let st := ECDSAAdd.run f.swapNet List.nil
+        (ECDSAAdd.run ((WEX.specialize f.selCode (tableAddressValue f.selBits t)).instantiate read)
           List.nil ⟨false, t⟩)
     have hst_eq : st = ⟨false, st.basis⟩ := by
       change st = ⟨false, st.basis⟩
@@ -3291,163 +2623,198 @@ private theorem ss2Compiled_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : Poin
       simpa only [st, hsr] using hst.1
     change cs'.get ⟨idx, h2⟩ • Prep yWire (Bridge.signedKet st) = _
     rw [hst_eq, Bridge.signedKet_false]; simp only [st, Bool.false_eq_true, ↓reduceIte, one_smul]
-  unfold ss2Compiled
+  unfold compiled
   exact (CatHistSim.castEnd _ hraw).weaken
     (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
 
-private theorem ss3Compiled_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
+end SSKR
+
+attribute [local irreducible] SSKR.compiled
+
+/-! ## Section 2. Generic `sskrStep` Combinator & Interleaved `PairXY` (`k = 16, 17`) -/
+
+/-- Endpoint increment of one `SSKR` load + garbage X-measurement step. -/
+def sskrStepLen (r selLen nPorts : Nat) : Nat :=
+  SSKR.sskrFin r selLen nPorts + (2 ^ r - 1) * nPorts
+
+/-- Composed `SSKR.compiled` + `xMeasureReg f.garb` block. -/
+def sskrStep {r k : Nat} (f : SSKR r (2 ^ k)) (hg : f.Geo) (s : Nat) :
+    Straight (2 ^ k) s (s + sskrStepLen r f.selBits.length f.ports.length) :=
+  let s1 := s + SSKR.sskrFin r f.selBits.length f.ports.length
+  castStraight (show s1 + (2 ^ r - 1) * f.ports.length = s + sskrStepLen r f.selBits.length f.ports.length by
+      unfold sskrStepLen; dsimp only [s1]; omega)
+    ((f.compiled hg s).append
+      (castStraight (show s1 + f.garb.length = s1 + (2 ^ r - 1) * f.ports.length by rw [f.garb_length hg])
+        (xMeasureReg f.garb s1)))
+
+theorem sskrStep_props {r k : Nat} (f : SSKR r (2 ^ k)) (hg : f.Geo)
+    (hsup : ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340)
+    (hg_sub : f.garb ⊆ support1342) (s : Nat) :
+    (sskrStep f hg s).WellFormed ∧
+    removed 21 (sskrStep f hg s) = 0 ∧
+    (∀ read h, ((sskrStep f hg s).instantiate read h).tCount ≤
+      4 * (2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length)) ∧
+    (sskrStep f hg s).gateSlots ≤
+      4 * (2 ^ f.selBits.length * (2 ^ r * f.ports.length) + 10 * (2 ^ f.selBits.length - 1) +
+        12 * (2 ^ r - 1) * f.ports.length + 18 * (2 ^ f.selBits.length - 1 + (2 ^ r - 1) * f.ports.length)) ∧
+    ChallengeMigration.straightWires (sskrStep f hg s) ⊆ support1342 := by
+  have hc := f.compiled_props hg hsup s
+  have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    rintro _ _ _ rfl _ h; exact h
+  have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) read hh,
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
+    rintro _ _ _ rfl _ _ _; rfl
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ _ rfl _; rfl
+  unfold sskrStep
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact hcast_wf _ _ (YBlindingQrom.straight_append_wf hc.1 (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _)))
+  · rw [hcast_rem, YBlindingQrom.straight_append_removed, hc.2.1, hcast_rem, YBlindingQrom.xMeasureReg_removed]
+  · intro read h; rw [hcast_t]
+    exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 (hc.2.2.1 read h)
+      (fun h' => by rw [hcast_t]; exact le_of_eq (YBlindingQrom.xMeasureReg_tCount f.garb _ read h'))).trans (by omega)
+  · rw [hcast_sl, straight_append_gateSlots, hcast_sl, YBlindingQrom.xMeasureReg_slots, Nat.add_zero]
+    exact hc.2.2.2.1
+  · rw [hcast_w, straightWires_append]
+    exact List.append_subset.mpr ⟨hc.2.2.2.2, by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hg_sub⟩
+
+theorem sskrStep_sim {r k : Nat} (f : SSKR r (2 ^ k)) (hg : f.Geo)
+    (hsup : ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340)
+    (hny : yWire ∉ f.garb) (hbits : f.bits = bitsW k)
     (s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
-    CatHistSim yWire read (ss3Compiled hk field s) h
+    CatHistSim yWire read (sskrStep f hg s) h
       (fun _ => True)
       (fun _ t =>
-        t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-        Clean pathBank15 t ∧ Clean (portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb) t)
-      (fun _ t =>
-        (ECDSAAdd.run (ss3Hi k field).swapNet List.nil
-          (ECDSAAdd.run ((WEX.specialize (ss3Hi k field).selCode (tableAddressValue (ss3Hi k field).selBits t)).instantiate read)
-            List.nil ⟨false, t⟩)).basis)
-      (fun _ _ => false) := by
-  have hg := ss3Hi_geo hk field
-  have hsup := ss3Hi_support_drop01 hk field
-  have hnq : qWire ∉ ChallengeMigration.straightWires ((ss3Hi k field).loadProg 0) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
-  have hny : yWire ∉ ChallengeMigration.straightWires ((ss3Hi k field).loadProg 0) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
-  obtain ⟨cs0, al0, m0⟩ := (ss3Hi k field).load_sim read hg
-  rw [← (ss3Hi k field).loadProg_run read 0 Fin.elim0] at al0
-  obtain ⟨cs', al', m'⟩ := compileLower_lift_raw qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0
-    read Fin.elim0 h (fun i => Fin.elim0 i) ((ss3Hi k field).loadProg_wellFormed hg 0)
-    (fresh_of_not_mem_straightWires _ _ hnq) (fresh_of_not_mem_straightWires _ _ hny) (by decide) _ cs0 al0
-  have hraw : CatHistSim yWire read (compileLower qWire yWire ((ss3Hi k field).loadProg 0) s Fin.elim0).program h
+        t qWire = false ∧ t yWire = false ∧ t f.root = true ∧ t f.guard = true ∧
+        Clean f.paths t ∧ Clean (portTargets f.ports ++ f.garb) t)
+      (fun _ t => tableXorState (portMask read f.ports (tableAddressValue (bitsW k) t)) true t)
+      (fun h' t =>
+        portParity1355 (clearData f.garbPorts)
+          (List.ofFn (fun i : Fin ((2 ^ r - 1) * f.ports.length) =>
+            h' ⟨s + SSKR.sskrFin r f.selBits.length f.ports.length + i.val, by unfold sskrStepLen; omega⟩))
+          read (tableAddressValue (bitsW k) t)) := by
+  have hg_nd : f.garb.Nodup := (List.nodup_append.mp hg.nodup).2.1
+  let s1 := s + SSKR.sskrFin r f.selBits.length f.ports.length
+  let s2 := s1 + (2 ^ r - 1) * f.ports.length
+  have hraw : CatHistSim yWire read
+      ((f.compiled hg s).append (castStraight (show s1 + f.garb.length = s2 by dsimp only [s2]; rw [f.garb_length hg]) (xMeasureReg f.garb s1))) h
       (fun _ => True)
       (fun _ t =>
-        t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-        Clean pathBank15 t ∧ Clean (portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb) t)
-      (fun _ t =>
-        (ECDSAAdd.run (ss3Hi k field).swapNet List.nil
-          (ECDSAAdd.run ((WEX.specialize (ss3Hi k field).selCode (tableAddressValue (ss3Hi k field).selBits t)).instantiate read)
-            List.nil ⟨false, t⟩)).basis)
-      (fun _ _ => false) := by
-    refine ⟨cs', ?_, m'.trans m0⟩
-    have hmem := List.forall₂_iff_get.mp al'
-    refine List.forall₂_iff_get.mpr ⟨hmem.1, fun idx h1 h2 => ?_⟩
-    obtain ⟨b, c, α, hb, hc', hlift⟩ := hmem.2 idx h1 h2
-    have hlen := straight_branch_history_len _ read h _ (List.getElem_mem h1)
-    refine ⟨hlen, fun _ => trivial, fun t ⟨htq, hty, hrt, hgd, hpath, hcl⟩ => ?_⟩
-    have hsim : SimulationValid (ss3Hi k field).bits (ss3Hi k field).paths (ss3Hi k field).root
-        (tableAddressValue (bitsW k) t) ⟨false, t⟩ := ⟨hpath, rfl, hrt⟩
-    have hst := (ss3Hi k field).load_state read hg (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
-    have hkr := hlift (ket t) (fun u hu => by
-      simp only [ket, Finsupp.single_apply, ne_eq] at hu
-      by_cases heq : t = u
-      · subst heq; exact ⟨htq, hty⟩
-      · rw [if_neg heq] at hu; exact False.elim (hu rfl))
-    have hact := hb (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
-    rw [Bridge.signedKet_false] at hact
-    rw [hkr, hact, map_smul, smul_smul, ← hc']
-    let st := ECDSAAdd.run (ss3Hi k field).swapNet List.nil
-        (ECDSAAdd.run ((WEX.specialize (ss3Hi k field).selCode (tableAddressValue (ss3Hi k field).selBits t)).instantiate read)
-          List.nil ⟨false, t⟩)
-    have hst_eq : st = ⟨false, st.basis⟩ := by
-      change st = ⟨false, st.basis⟩
-      cases hsr : st
-      simp only [ECDSAAdd.State.mk.injEq, and_true]
-      simpa only [st, hsr] using hst.1
-    change cs'.get ⟨idx, h2⟩ • Prep yWire (Bridge.signedKet st) = _
-    rw [hst_eq, Bridge.signedKet_false]; simp only [st, Bool.false_eq_true, ↓reduceIte, one_smul]
-  unfold ss3Compiled
-  exact (CatHistSim.castEnd _ hraw).weaken
-    (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+        t qWire = false ∧ t yWire = false ∧ t f.root = true ∧ t f.guard = true ∧
+        Clean f.paths t ∧ Clean (portTargets f.ports ++ f.garb) t)
+      (fun _ t => tableXorState (portMask read f.ports (tableAddressValue (bitsW k) t)) true t)
+      (fun h2 t =>
+        portParity1355 (clearData f.garbPorts)
+          (List.ofFn (fun i : Fin ((2 ^ r - 1) * f.ports.length) => h2 ⟨s1 + i.val, by dsimp only [s2]; omega⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq (f.compiled_sim hg hsup s read h)
+      (fun h1 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire f.garb hny hg_nd s1 read h1))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+      (fun _ h2 t _ _ _ _ ⟨_, _, hrt, hgd, hpath, hcl⟩ => by
+        have hsim : SimulationValid f.bits f.paths f.root (tableAddressValue (bitsW k) t) ⟨false, t⟩ :=
+          ⟨hpath, by rw [hbits], hrt⟩
+        have hst := f.load_state read hg (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
+        dsimp only at hst
+        rw [hgd] at hst
+        refine ⟨hst.2.2.2, ?_⟩
+        simp only [Bool.false_xor]
+        have htg_eq : (clearData f.garbPorts).map MeasuredClear.ClearPort.target = f.garb := by
+          rw [clearData_targets, f.garbPorts_targets hg]
+        have hpar := xMeasureParity_eq_portParity (clearData f.garbPorts)
+          (List.ofFn (fun i : Fin ((2 ^ r - 1) * f.ports.length) => h2 ⟨s1 + i.val, by dsimp only [s2]; omega⟩))
+          read (tableAddressValue (bitsW k) t) _ hst.2.2.1
+        rw [htg_eq] at hpar
+        have hof : List.ofFn (fun i : Fin f.garb.length =>
+            h2 (Fin.cast (show s1 + f.garb.length = s2 by dsimp only [s2]; rw [f.garb_length hg]) ⟨s1 + i.val, by omega⟩)) =
+            List.ofFn (fun i : Fin ((2 ^ r - 1) * f.ports.length) => h2 ⟨s1 + i.val, by dsimp only [s2]; omega⟩) := by
+          apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, f.garb_length hg]
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1
+        rw [hof, hpar])
+  unfold sskrStep
+  exact (CatHistSim.castEnd _ hraw).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun h' t _ _ _ => ⟨rfl, by congr 1⟩)
 
-attribute [local irreducible] ss2Compiled ss3Compiled
+attribute [local irreducible] sskrStep
 
-/-- All `1,264` measured-clear ports recorded during one `loadRSubClear256` call. -/
-def clearPorts256 (k : Nat) (field : PointField) : List (MeasuredClear.ClearPort (2 ^ k)) :=
-  clearData (ss2Lo k field).garbPorts ++
-  clearData (ss3Hi k field).garbPorts ++
-  clearData ((ss2Lo k field).ports ++ (ss3Hi k field).ports)
+/-- Reusable toggle circuit (`X rootWire ; X guardWire`) and its `CatHistSim`. -/
+private def toggleProg (k s : Nat) : Straight (2 ^ k) s s :=
+  .gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)
 
-theorem clearPorts256_len (k : Nat) (field : PointField) :
-    (clearPorts256 k field).length = 1264 := by
-  simp only [clearPorts256, clearData, List.length_append, List.length_map,
-    SS2R.garbPorts, SS3R.garbPorts, regPorts, List.length_zipWith,
-    ss2Lo, ss3Hi, fieldPorts_length, cWordLo_len, cWordHi_len, List.length_take, List.length_drop, cleanData806_len]
-  decide
+private def toggleSt (t : BasisState) : BasisState :=
+  upd (upd t rootWire (!t rootWire)) guardWire (!t guardWire)
 
-/-- Endpoint increment of one `loadRSubClear256` call (`loadX` or `loadY`). -/
-def loadRSubLen (k : Nat) (rsubProg : ECDSAAdd.Program) : Nat :=
-  ss2Fin k + 588 + ss3Fin k + 420 + compileProgLen rsubProg + 256
+private theorem toggleSt_invol (t : BasisState) : toggleSt (toggleSt t) = t := by
+  funext w; unfold toggleSt
+  by_cases h1 : w = guardWire
+  · subst h1; simp [upd, rootWire, guardWire]
+  · by_cases h2 : w = rootWire
+    · subst h2; simp [upd, rootWire, guardWire]
+    · simp [upd, h1, h2]
 
-/-- History indices of the `1,264` X-clear measurements produced by `loadRSubClear256` starting at `s`. -/
-def loadRSubRefs (k : Nat) (rsubProg : ECDSAAdd.Program) (s e : Nat) (he : s + loadRSubLen k rsubProg ≤ e) :
-    List (Fin e) :=
-  List.ofFn (fun i : Fin 588 => (⟨s + ss2Fin k + i.val, by unfold loadRSubLen at he; omega⟩ : Fin e)) ++
-  List.ofFn (fun i : Fin 420 => (⟨s + ss2Fin k + 588 + ss3Fin k + i.val, by unfold loadRSubLen at he; omega⟩ : Fin e)) ++
-  List.ofFn (fun i : Fin 256 => (⟨s + ss2Fin k + 588 + ss3Fin k + 420 + compileProgLen rsubProg + i.val, by unfold loadRSubLen at he; omega⟩ : Fin e))
+private theorem toggleSt_q (t : BasisState) : toggleSt t qWire = t qWire := by
+  simp only [toggleSt, upd]; rw [if_neg (by decide), if_neg (by decide)]
 
-theorem loadRSubRefs_len (k : Nat) (rsubProg : ECDSAAdd.Program) (s e : Nat) (he : s + loadRSubLen k rsubProg ≤ e) :
-    (loadRSubRefs k rsubProg s e he).length = 1264 := by
-  simp only [loadRSubRefs, List.length_append, List.length_ofFn]
+private theorem toggleSt_y (t : BasisState) : toggleSt t yWire = t yWire := by
+  simp only [toggleSt, upd]; rw [if_neg (by decide), if_neg (by decide)]
 
-/-- Complete `load256 + exactRSub + clear256` block on `List.range 1355`.
-    Maps `targetReg` from `V` to `(fieldVal - V) mod p` while preserving `CleanOutside1355`
-    and accumulating `portParity1355 (clearPorts256 k field) (refs.map h') read a`. -/
-def loadRSubClear256 {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
-    (rsubProg : ECDSAAdd.Program) (s : Nat) : Straight (2 ^ k) s (s + loadRSubLen k rsubProg) :=
-  let s1 := s + ss2Fin k
-  let s2 := s1 + 588
-  let s3 := s2 + ss3Fin k
-  let s4 := s3 + 420
-  let s5 := s4 + compileProgLen rsubProg
-  let pToggle : Straight (2 ^ k) s s := .gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)
-  let p1 : Straight (2 ^ k) s s1 := ss2Compiled hk field s
-  let p2 : Straight (2 ^ k) s1 s2 :=
-    castStraight (by simp only [SS2R.garb, ss2Lo, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega) (xMeasureReg (ss2Lo k field).garb s1)
-  let p3 : Straight (2 ^ k) s2 s3 := ss3Compiled hk field s2
-  let p4 : Straight (2 ^ k) s3 s4 :=
-    castStraight (by simp only [SS3R.garb, ss3Hi, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega) (xMeasureReg (ss3Hi k field).garb s3)
-  let pUntoggle : Straight (2 ^ k) s4 s4 := .gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)
-  let p5 : Straight (2 ^ k) s4 s5 := compileProgFixed rsubProg s4
-  let p6 : Straight (2 ^ k) s5 (s5 + 256) :=
-    castStraight (by rw [cWord_len]) (xMeasureReg cWord s5)
-  castStraight (by unfold loadRSubLen; omega)
-    (((((((pToggle.append p1).append p2).append p3).append p4).append pUntoggle).append p5).append p6)
+private theorem toggleSt_r (t : BasisState) : toggleSt t rootWire = !t rootWire := by
+  simp only [toggleSt, upd, show rootWire ≠ guardWire by decide, ↓reduceIte]
 
-private theorem cWord_loaded_val {k : Nat} (field : PointField) (read : ConstantBit (2 ^ k) → Bool)
-    (a : Nat) (t : BasisState)
-    (ht : ∀ q ∈ (ss2Lo k field).ports ++ (ss3Hi k field).ports, t q.target = decide (read (q.ref a) = q.value)) :
-    ECDSAAdd.regValue cWord t =
+private theorem toggleSt_g (t : BasisState) : toggleSt t guardWire = !t guardWire := by
+  simp only [toggleSt, upd, ↓reduceIte]
+
+private theorem toggleSt_other (t : BasisState) (w : Wire) (hr : w ≠ rootWire) (hg : w ≠ guardWire) :
+    toggleSt t w = t w := by
+  simp only [toggleSt, upd, if_neg hg, if_neg hr]
+
+private theorem toggleProg_props (k s : Nat) :
+    (toggleProg k s).WellFormed ∧
+    removed 21 (toggleProg k s) = 0 ∧
+    (∀ read h, ((toggleProg k s).instantiate read h).tCount = 0) ∧
+    (toggleProg k s).gateSlots = 2 ∧
+    ChallengeMigration.straightWires (toggleProg k s) ⊆ support1342 := by
+  refine ⟨⟨trivial, ⟨trivial, trivial⟩⟩, rfl, fun _ _ => rfl, rfl, fun w hw => ?_⟩
+  simp [toggleProg, ChallengeMigration.straightWires, templateGateWires, gateWires, rootWire, guardWire] at hw
+  rcases hw with rfl | rfl <;> exact List.mem_range.mpr (by decide)
+
+private theorem toggleProg_sim (k s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (toggleProg k s) h
+      (fun _ => True) (fun _ _ => True) (fun _ t => toggleSt t) (fun _ _ => false) := by
+  have h1 := CatHistSim.ofLitGate yWire (.X rootWire) (by simp [gateWires, rootWire, yWire]) read h
+    (fun t => upd t rootWire (!t rootWire)) (fun _ => false) (fun _ => True)
+    (fun t _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
+  have h2 := fun (h1' : Fin s → Bool) => CatHistSim.ofLitGate yWire (.X guardWire) (by simp [gateWires, guardWire, yWire]) read h1'
+    (fun t => upd t guardWire (!t guardWire)) (fun _ => false) (fun _ => True)
+    (fun t _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
+  have heq : toggleProg k s =
+      (.gate (.literal (.X rootWire)) .done : Straight (2 ^ k) s s).append
+      (.gate (.literal (.X guardWire)) .done : Straight (2 ^ k) s s) := rfl
+  rw [heq]
+  exact CatHistSim.seq h1 (fun h1' _ _ => h2 h1')
+    (Pout := fun _ _ => false)
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ _ => trivial)
+    (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+/-- Generic `regValue` readout for any 256-wire register holding `field` bits of `rows1355 k a`. -/
+private theorem reg_loaded_val {k : Nat} (reg : List Wire) (hreg : reg.length = 256)
+    (field : PointField) (read : ConstantBit (2 ^ k) → Bool) (a : Nat) (t : BasisState)
+    (hbit : ∀ j (hj : j < 256), t (reg[j]'(by rw [hreg]; exact hj)) = read ⟨rows1355 k a, field, ⟨j, hj⟩⟩) :
+    ECDSAAdd.regValue reg t =
       boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, field, i⟩)) := by
-  have hbit (j : Nat) (hj : j < 256) : t (cWord[j]'(by rw [cWord_len]; exact hj)) = read ⟨rows1355 k a, field, ⟨j, hj⟩⟩ := by
-    by_cases hlo : j < 196
-    · have hp : (⟨fun b => ⟨rows1355 k b, field, ⟨0 + j, by omega⟩⟩, true, cWordLo[j]'(by rw [cWordLo_len]; exact hlo)⟩ : LookupPort (2 ^ k)) ∈
-          (ss2Lo k field).ports ++ (ss3Hi k field).ports := by
-        apply List.mem_append_left; simp only [ss2Lo, fieldPorts, List.mem_ofFn]
-        exact ⟨⟨j, by rw [cWordLo_len]; exact hlo⟩, rfl⟩
-      have h1 := ht _ hp
-      simp only [Nat.zero_add, decide_eq_true_eq, eq_true] at h1
-      have hcw : cWordLo[j]'(by rw [cWordLo_len]; exact hlo) = cWord[j]'(by rw [cWord_len]; exact hj) := by
-        simp [cWordLo]
-      simpa only [hcw, Bool.decide_eq_true] using h1
-    · have hp : (⟨fun b => ⟨rows1355 k b, field, ⟨196 + (j - 196), by omega⟩⟩, true,
-          cWordHi[j - 196]'(by rw [cWordHi_len]; omega)⟩ : LookupPort (2 ^ k)) ∈
-          (ss2Lo k field).ports ++ (ss3Hi k field).ports := by
-        apply List.mem_append_right; simp only [ss3Hi, fieldPorts, List.mem_ofFn]
-        exact ⟨⟨j - 196, by rw [cWordHi_len]; omega⟩, rfl⟩
-      have h1 := ht _ hp
-      have hcw : cWordHi[j - 196]'(by rw [cWordHi_len]; omega) = cWord[j]'(by rw [cWord_len]; exact hj) := by
-        simp only [cWordHi, List.getElem_drop]; congr 1; omega
-      have hidx : (⟨196 + (j - 196), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
-      simpa only [hcw, hidx, Bool.decide_eq_true] using h1
   have haux : ∀ (m : Nat) (hm : m ≤ 256),
-      ECDSAAdd.regValue (cWord.drop (256 - m)) t =
+      ECDSAAdd.regValue (reg.drop (256 - m)) t =
       boolWordToNat (List.ofFn (fun i : Fin m => read ⟨rows1355 k a, field, ⟨256 - m + i.val, by omega⟩⟩)) := by
     intro m; induction m with
-    | zero => intro _; simp [List.drop_of_length_le (show cWord.length ≤ 256 by rw [cWord_len]), ECDSAAdd.regValue, boolWordToNat]
+    | zero => intro _; simp [List.drop_of_length_le (show reg.length ≤ 256 by rw [hreg]), ECDSAAdd.regValue, boolWordToNat]
     | succ m ih =>
       intro hm
-      have hcons : cWord.drop (256 - (m + 1)) = cWord[256 - (m + 1)]'(by rw [cWord_len]; omega) :: cWord.drop (256 - m) := by
-        have h1 := List.drop_eq_getElem_cons (l := cWord) (i := 256 - (m + 1)) (by rw [cWord_len]; omega)
+      have hcons : reg.drop (256 - (m + 1)) = reg[256 - (m + 1)]'(by rw [hreg]; omega) :: reg.drop (256 - m) := by
+        have h1 := List.drop_eq_getElem_cons (l := reg) (i := 256 - (m + 1)) (by rw [hreg]; omega)
         rw [show 256 - (m + 1) + 1 = 256 - m by omega] at h1; exact h1
       rw [hcons, ecdsa_regValue_cons, ih (by omega), hbit (256 - (m + 1)) (by omega), List.ofFn_succ, boolWordToNat]
       have heq_fn : (fun i : Fin m => read ⟨rows1355 k a, field, ⟨256 - (m + 1) + i.succ.val, by omega⟩⟩) =
@@ -3458,790 +2825,2650 @@ private theorem cWord_loaded_val {k : Nat} (field : PointField) (read : Constant
       cases read ⟨rows1355 k a, field, ⟨256 - (m + 1), by omega⟩⟩ <;> simp [Bool.toNat]
   simpa using haux 256 (le_refl 256)
 
-theorem loadRSubClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
-    (rsubProg : ECDSAAdd.Program) (hr_sub : rsubProg = lowQXRSub ∨ rsubProg = lowQYRSub) (s : Nat) :
-    (loadRSubClear256 hk field rsubProg s).WellFormed ∧
-    removed 21 (loadRSubClear256 hk field rsubProg s) = 0 ∧
-    (∀ read h, ((loadRSubClear256 hk field rsubProg s).instantiate read h).tCount ≤
-      4 * (2 ^ (k - 2) - 1 + 3 * 196 + (2 ^ (k - 3) - 1 + 7 * 60) + 766)) ∧
-    (loadRSubClear256 hk field rsubProg s).gateSlots ≤ 200000000 ∧
-    ChallengeMigration.straightWires (loadRSubClear256 hk field rsubProg s) ⊆ support1355 := by
-  have h2 := ss2Compiled_props hk field s
-  have h3 := ss3Compiled_props hk field (s + ss2Fin k + 588)
-  have hrg_phys : GatePhysical rsubProg := by rcases hr_sub with rfl | rfl; exact lowQXRSub_physical; exact lowQYRSub_physical
-  have hrg_cnt : ECDSAAdd.toffoliCount rsubProg = 766 ∧ ECDSAAdd.measurementCount rsubProg = 767 := by
-    rcases hr_sub with rfl | rfl; exact lowQXRSub_counts; exact lowQYRSub_counts
-  have hrg_sl : ECDSAAdd.Challenge.gateSlots rsubProg ≤ 16933 := by
-    rcases hr_sub with rfl | rfl; exact lowQXRSub_slots; exact lowQYRSub_slots
-  have hrg_w : ECDSAAdd.wires rsubProg ⊆ (pointX ++ pointY ++ cleanPool823).toFinset := by
-    intro w hw; simp only [List.mem_toFinset, List.mem_append]
-    rcases hr_sub with rfl | rfl
-    · have := lowQXRSub_wires hw; simp only [List.mem_toFinset, List.mem_append] at this
-      rcases this with h | h; exact Or.inl (Or.inl h); exact Or.inr h
-    · have := lowQYRSub_wires hw; simp only [List.mem_toFinset, List.mem_append] at this
-      rcases this with h | h; exact Or.inl (Or.inr h); exact Or.inr h
-  have hrg_nq : qWire ∉ ECDSAAdd.wires rsubProg := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (hrg_w hm))
-  have hrg_ny : yWire ∉ ECDSAAdd.wires rsubProg := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (hrg_w hm))
-  have hxy_sub : (pointX ++ pointY ++ cleanPool823) ⊆ support1355 :=
-    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1355, pointY_sub_1355⟩, cleanPool823_sub_1355⟩
-  have hrg_w1355 : ECDSAAdd.wires rsubProg ⊆ support1355.toFinset := fun w hw =>
-    List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (hrg_w hw)))
+/-- Universal `.Geo` and `straightWires ⊆ List.range' 2 1340` builder for our 1342-qubit `SSKR` instances! -/
+private theorem mk_sskr_geo_sup {r k pLen : Nat} (f : SSKR r (2 ^ k)) (L : List Wire)
+    (hr1 : 1 ≤ r) (hrk : r ≤ k) (hk17 : k ≤ 17) (hpLe : pLen ≤ 16) (hkr_p : k - r ≤ pLen)
+    (hroot : f.root = rootWire) (hguard : f.guard = guardWire)
+    (hbits : f.bits = bitsW k) (hpaths : f.paths = List.range' 838 pLen)
+    (hselB : f.selBits = (bitsW k).drop r) (hselP : f.selPaths = (List.range' 838 pLen).take (k - r))
+    (hL_nd : L.Nodup) (hL_cd : L ⊆ cleanData793) (hL_np : ∀ w ∈ L, w ∉ List.range' 838 pLen)
+    (hlenG : ∀ j : Fin (2 ^ r - 1), (f.gBanks j).length = f.ports.length)
+    (hoff hlen : Nat) (hcat : portTargets f.ports ++ f.garb = (L.drop hoff).take hlen) :
+    f.Geo ∧ ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340 ∧
+    f.garb ⊆ support1342 ∧ yWire ∉ f.garb := by
+  have hmem_reg : ∀ w ∈ portTargets f.ports ++ f.garb, w ∈ L := fun w hw => by
+    rw [hcat] at hw; exact slice_mem L hoff hlen hw
+  have hcd_mem : ∀ w ∈ portTargets f.ports ++ f.garb, w ∈ cleanData793 := fun w hw => hL_cd (hmem_reg w hw)
+  have hrange_split : List.range' 855 k = List.range' 855 r ++ List.range' (855 + r) (k - r) := by
+    have hk_spl : k = r + (k - r) := by omega
+    conv_lhs => rw [hk_spl]
+    simpa only [Nat.one_mul] using (List.range'_append (s := 855) (m := r) (n := k - r) (step := 1)).symm
+  have hbits_eq : f.bits = List.range' 855 r ++ f.selBits := by
+    rw [hbits, hselB, bitsW]
+    have htake : (List.range' 855 k).take r = List.range' 855 r := by
+      rw [hrange_split, List.take_append_of_le_length (by simp), List.take_of_length_le (by simp)]
+    rw [← htake, List.take_append_drop]
+  have hselB_len : f.selBits.length = k - r := by rw [hselB, List.length_drop, bitsW_len]
+  have hselP_len : f.selPaths.length = f.selBits.length := by
+    rw [hselP, hselB_len, List.length_take, List.length_range']; omega
+  have hselB_mem : ∀ (w : Nat), w ∈ f.selBits → 855 + r ≤ w ∧ w < 855 + k := fun w hw => by
+    rw [hselB, bitsW, hrange_split, List.drop_append_of_le_length (by simp), List.drop_of_length_le (by simp), List.nil_append] at hw
+    have hm : 855 + r ≤ w ∧ w < (855 + r) + (k - r) := List.mem_range'_1.mp hw
+    omega
+  have hselP_mem : ∀ (w : Nat), w ∈ f.selPaths → 838 ≤ w ∧ w < 838 + pLen := fun w hw => by
+    rw [hselP] at hw
+    exact List.mem_range'_1.mp (List.mem_of_mem_take hw)
+  have hgeo : f.Geo := {
+    hr_pos := hr1
+    bitsEq := hbits_eq
+    pathsSub := fun w hw => by rw [hpaths]; rw [hselP] at hw; exact List.mem_of_mem_take hw
+    selLen := hselP_len
+    selNodup := by
+      rw [List.cons_append, List.nodup_cons]
+      refine ⟨fun hm => ?_, ?_⟩
+      · rcases List.mem_append.mp hm with hb | hp
+        · obtain ⟨h1, _⟩ := hselB_mem _ hb; rw [hguard, LowQPeripherals.guardWire] at h1; omega
+        · obtain ⟨h1, _⟩ := hselP_mem _ hp; rw [hguard, LowQPeripherals.guardWire] at h1; omega
+      · apply List.nodup_append.mpr
+        refine ⟨by rw [hselB, bitsW]; exact List.Nodup.sublist (List.drop_sublist r _) List.nodup_range',
+          by rw [hselP]; exact List.Nodup.sublist (List.take_sublist _ _) List.nodup_range', fun a ha b hb hab => ?_⟩
+        subst hab; obtain ⟨h1l, _⟩ := hselB_mem a ha; obtain ⟨_, h2h⟩ := hselP_mem a hb; omega
+    selDisj := by
+      rw [List.disjoint_left]; intro w hw hreg
+      have hcd := (mem_cleanData793_iff w).mp (hcd_mem w hreg)
+      simp only [List.cons_append, List.mem_cons, List.mem_append] at hw
+      rcases hw with rfl | rfl | hb | hp
+      · rw [hroot, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega
+      · rw [hguard, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega
+      · obtain ⟨hbl, hbh⟩ := hselB_mem w hb; rcases hcd with h | h | h | h | h <;> omega
+      · rw [hselP] at hp; exact hL_np w (hmem_reg w hreg) (List.mem_of_mem_take hp)
+    lenG := hlenG
+    nodup := by rw [hcat]; exact slice_nodup hL_nd hoff hlen
+    nCtrls := fun d hd hm => by
+      have hcd := (mem_cleanData793_iff (855 + d)).mp (hcd_mem _ hm)
+      rcases hcd with h | h | h | h | h <;> omega
+  }
+  have hsup : ChallengeMigration.straightWires (f.loadProg 0) ⊆ List.range' 2 1340 :=
+    f.loadProg_support hgeo (List.range' 2 1340)
+      (by rw [hroot, List.mem_range'_1]; simp [rootWire])
+      (by rw [hguard, List.mem_range'_1]; simp [guardWire])
+      (fun w hw => by rw [List.mem_range'_1] at hw ⊢; omega)
+      (fun w hw => by obtain ⟨hbl, hbh⟩ := hselB_mem w hw; rw [List.mem_range'_1]; omega)
+      (fun w hw => by obtain ⟨hpl, hph⟩ := hselP_mem w hw; rw [List.mem_range'_1]; omega)
+      (fun w hw => by
+        have hcd := (mem_cleanData793_iff w).mp (hcd_mem w hw)
+        rw [List.mem_range'_1]; rcases hcd with h | h | h | h | h <;> omega)
+      0
+  have hg_sub : f.garb ⊆ support1342 := fun w hw =>
+    cleanData793_sub_1342 (hcd_mem w (List.mem_append_right _ hw))
+  have hg_ny : yWire ∉ f.garb := fun hm =>
+    qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData793_sub_cleanPool810 (hcd_mem yWire (List.mem_append_right _ hm))))
+  exact ⟨hgeo, hsup, hg_sub, hg_ny⟩
+
+/-! ### Unified `PairXY` Wire Map (`k = 16` and `k = 17` with Borrowed `spare0 = 853`) -/
+
+/-- 16-wire path bank for `k = 17` (`838..853`, borrowing `spare0 = 853`). -/
+def pathBank16 : List Wire := List.range' 838 16
+
+/-- 792 clean data/garbage wires for `k = 17` (`cleanData793` minus `spare0 = 853`). -/
+def cleanData792 : List Wire :=
+  List.range' 2 261 ++ List.range' 519 61 ++ [854] ++ List.range' 873 469
+
+theorem pathBank16_len : pathBank16.length = 16 := List.length_range'
+theorem cleanData792_len : cleanData792.length = 792 := by simp [cleanData792]
+
+theorem mem_cleanData792_iff (w : Nat) :
+    w ∈ cleanData792 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 854 ∨ (873 ≤ w ∧ w < 1342) := by
+  simp only [cleanData792, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · intro h; rcases h with (((h | h) | h) | h)
+    · exact Or.inl ⟨by omega, by omega⟩
+    · exact Or.inr (Or.inl ⟨by omega, by omega⟩)
+    · exact Or.inr (Or.inr (Or.inl (by omega)))
+    · exact Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))
+  · intro h; rcases h with h | h | h | h
+    · exact Or.inl (Or.inl (Or.inl ⟨by omega, by omega⟩))
+    · exact Or.inl (Or.inl (Or.inr ⟨by omega, by omega⟩))
+    · exact Or.inl (Or.inr (by omega))
+    · exact Or.inr ⟨by omega, by omega⟩
+
+theorem cleanData792_sub_cleanData793 : cleanData792 ⊆ cleanData793 := fun w hw => by
+  rw [mem_cleanData792_iff] at hw; rw [mem_cleanData793_iff]
+  rcases hw with h | h | h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
+
+theorem cleanData792_nodup : cleanData792.Nodup := by
+  have hnd : ∀ {l₁ l₂ : List Nat}, l₁.Nodup → l₂.Nodup → (∀ x ∈ l₁, x ∉ l₂) → (l₁ ++ l₂).Nodup :=
+    fun h1 h2 hd => List.nodup_append.mpr ⟨h1, h2, fun a ha b hb hab => hd a ha (hab ▸ hb)⟩
+  unfold cleanData792
+  refine hnd (hnd (hnd List.nodup_range' List.nodup_range' ?_) (by decide) ?_) List.nodup_range' ?_
+  · intro (w : Nat) h1 h2; simp only [List.mem_range'_1] at h1 h2; omega
+  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_singleton] at h1 h2; subst h2; rcases h1 with h1 | h1 <;> omega
+  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_singleton] at h1 h2; rcases h1 with (h1 | h1) | rfl <;> omega
+
+def pairPool (k : Nat) : List Wire := if k = 16 then cleanData793 else cleanData792
+def pairPaths (k : Nat) : List Wire := if k = 16 then pathBank15 else pathBank16
+def pairPathLen (k : Nat) : Nat := if k = 16 then 15 else 16
+def pairMLo (k : Nat) : Nat := if k = 16 then 140 else 140
+def pairMHi (k : Nat) : Nat := if k = 16 then 35 else 35
+
+def pairXWord (k : Nat) : List Wire := (pairPool k).take 256
+def pairYLo (k : Nat) : List Wire := ((pairPool k).drop 256).take (pairMLo k)
+def pairFreeAfterX (k : Nat) : List Wire := (pairPool k).take 256 ++ (pairPool k).drop (256 + pairMLo k)
+def pairYMid (k : Nat) : List Wire := (pairPool k).take 81
+def pairYHi (k : Nat) : List Wire := ((pairPool k).drop 81).take (pairMHi k)
+def pairYWord (k : Nat) : List Wire := pairYLo k ++ pairYMid k ++ pairYHi k
+
+theorem pairPool_len (k : Nat) : (pairPool k).length = if k = 16 then 793 else 792 := by
+  unfold pairPool; split_ifs <;> [exact cleanData793_len; exact cleanData792_len]
+
+theorem pairPool_len_ge (k : Nat) : 792 ≤ (pairPool k).length := by
+  rw [pairPool_len]; split_ifs <;> omega
+
+theorem pairPool_nodup (k : Nat) : (pairPool k).Nodup := by
+  unfold pairPool; split_ifs; exact cleanData793_nodup; exact cleanData792_nodup
+
+theorem pairPool_sub_cleanData793 (k : Nat) : pairPool k ⊆ cleanData793 := by
+  unfold pairPool; split_ifs; exact fun _ h => h; exact cleanData792_sub_cleanData793
+
+theorem pairPaths_eq (k : Nat) : pairPaths k = List.range' 838 (pairPathLen k) := by
+  unfold pairPaths pairPathLen; split_ifs <;> rfl
+
+theorem pairPool_disj_pairPaths (k : Nat) : ∀ w ∈ pairPool k, w ∉ List.range' 838 (pairPathLen k) := by
+  intro w hw hp
+  unfold pairPool at hw; unfold pairPathLen at hp
+  split_ifs at hw hp
+  · rw [mem_cleanData793_iff] at hw; rw [List.mem_range'_1] at hp; rcases hw with h | h | h | h | h <;> omega
+  · rw [mem_cleanData792_iff] at hw; rw [List.mem_range'_1] at hp; rcases hw with h | h | h | h <;> omega
+
+theorem pairXWord_len (k : Nat) : (pairXWord k).length = 256 := by
+  simp only [pairXWord, List.length_take]; have := pairPool_len_ge k; omega
+
+theorem pairYLo_len (k : Nat) : (pairYLo k).length = pairMLo k := by
+  simp only [pairYLo, List.length_take, List.length_drop]; rw [pairPool_len]; unfold pairMLo; split_ifs <;> omega
+
+theorem pairYMid_len (k : Nat) : (pairYMid k).length = 81 := by
+  simp only [pairYMid, List.length_take]; have := pairPool_len_ge k; omega
+
+theorem pairYHi_len (k : Nat) : (pairYHi k).length = pairMHi k := by
+  simp only [pairYHi, List.length_take, List.length_drop]; have := pairPool_len_ge k; unfold pairMHi; split_ifs <;> omega
+
+theorem pairYWord_len (k : Nat) : (pairYWord k).length = 256 := by
+  simp only [pairYWord, List.length_append, pairYLo_len, pairYMid_len, pairYHi_len]
+  unfold pairMLo pairMHi; split_ifs <;> omega
+
+theorem pairFreeAfterX_len (k : Nat) : (pairFreeAfterX k).length = if k = 16 then 653 else 652 := by
+  simp only [pairFreeAfterX, List.length_append, List.length_take, List.length_drop]
+  rw [pairPool_len]; unfold pairMLo; split_ifs <;> omega
+
+theorem pairFreeAfterX_nodup (k : Nat) : (pairFreeAfterX k).Nodup := by
+  have hnd := pairPool_nodup k
+  apply List.nodup_append.mpr
+  refine ⟨hnd.sublist (List.take_sublist 256 _), hnd.sublist (List.drop_sublist _ _), fun a ha b hb hab => ?_⟩
+  subst hab
+  have hdisj := slice_disjoint hnd (a := 0) (b := 256) (c := 256 + pairMLo k) (d := (pairPool k).length) (by omega)
+  have ha' : a ∈ ((pairPool k).drop 0).take 256 := by simpa using ha
+  have hb' : a ∈ ((pairPool k).drop (256 + pairMLo k)).take (pairPool k).length := by
+    rw [List.take_of_length_le (by simp)]; exact hb
+  exact List.disjoint_left.mp hdisj ha' hb'
+
+theorem pairFreeAfterX_sub_pool (k : Nat) : pairFreeAfterX k ⊆ pairPool k := fun w hw => by
+  rcases List.mem_append.mp hw with h | h
+  · exact List.mem_of_mem_take h
+  · exact List.mem_of_mem_drop h
+
+theorem pairFreeAfterX_disj_yLo (k : Nat) : (pairFreeAfterX k).Disjoint (pairYLo k) := by
+  rw [List.disjoint_left]; intro w hf hyl
+  have hnd := pairPool_nodup k
+  rcases List.mem_append.mp hf with h1 | h2
+  · exact List.disjoint_left.mp (slice_disjoint hnd (a := 0) (b := 256) (c := 256) (d := pairMLo k) (by decide))
+      (by simpa using h1) hyl
+  · have h2' : w ∈ ((pairPool k).drop (256 + pairMLo k)).take (pairPool k).length := by
+      rw [List.take_of_length_le (by simp)]; exact h2
+    exact List.disjoint_left.mp (slice_disjoint hnd (a := 256) (b := pairMLo k) (c := 256 + pairMLo k) (d := (pairPool k).length) (by omega))
+      hyl h2'
+
+theorem pairFreeAfterX_take81 (k : Nat) : (pairFreeAfterX k).take 81 = pairYMid k := by
+  unfold pairFreeAfterX pairYMid
+  rw [List.take_append_of_le_length (by rw [List.length_take]; have := pairPool_len_ge k; omega),
+    List.take_take, Nat.min_eq_left (by decide)]
+
+theorem pairFreeAfterX_drop81_takeMHi (k : Nat) :
+    ((pairFreeAfterX k).drop 81).take (pairMHi k) = pairYHi k := by
+  unfold pairFreeAfterX pairYHi
+  have hlen : ((pairPool k).take 256).length = 256 := pairXWord_len k
+  rw [List.drop_append_of_le_length (by omega),
+    List.take_append_of_le_length (by rw [List.length_drop, hlen]; unfold pairMHi; split_ifs <;> omega),
+    List.drop_take, List.take_take]
+  congr 1; unfold pairMHi; split_ifs <;> omega
+
+theorem pairYMid_append_yHi (k : Nat) : pairYMid k ++ pairYHi k = (pairPool k).take (81 + pairMHi k) := by
+  unfold pairYMid pairYHi
+  have h1 : (pairPool k).take 81 = ((pairPool k).drop 0).take 81 := by simp
+  rw [h1, ← List.drop_drop (i := 81) (j := 0), ← List.take_add]; simp
+
+theorem pairYWord_nodup (k : Nat) : (pairYWord k).Nodup := by
+  rw [pairYWord, List.append_assoc, pairYMid_append_yHi]
+  have hnd := pairPool_nodup k
+  apply List.nodup_append.mpr
+  refine ⟨slice_nodup hnd 256 (pairMLo k), hnd.sublist (List.take_sublist _ _), fun a ha b hb hab => ?_⟩
+  subst hab
+  have hle : 81 + pairMHi k ≤ 256 := by unfold pairMHi; split_ifs <;> omega
+  exact List.disjoint_left.mp (slice_disjoint hnd (a := 0) (b := 81 + pairMHi k) (c := 256) (d := pairMLo k) (by omega))
+    (by simpa using hb) ha
+
+/-! ### Disjoint `exactRSub` Layouts on `pairPool k` (`carry = [396..658], high = 652, cin = 653, flag = 654`) -/
+
+def pairXRSubLayout (k : Nat) : MeasuredCanonicalModLayout where
+  src := pairXWord k
+  out := pointX
+  high := (pairPool k)[652]'(by have := pairPool_len_ge k; omega)
+  carry := ((pairPool k).drop 396).take 256
+  cin := (pairPool k)[653]'(by have := pairPool_len_ge k; omega)
+  flag := (pairPool k)[654]'(by have := pairPool_len_ge k; omega)
+
+def pairYRSubLayout (k : Nat) : MeasuredCanonicalModLayout where
+  src := pairYWord k
+  out := pointY
+  high := (pairPool k)[652]'(by have := pairPool_len_ge k; omega)
+  carry := ((pairPool k).drop 396).take 256
+  cin := (pairPool k)[653]'(by have := pairPool_len_ge k; omega)
+  flag := (pairPool k)[654]'(by have := pairPool_len_ge k; omega)
+
+def pairXRSub (k : Nat) : ECDSAAdd.Program := exactRSub (pairXRSubLayout k) SquareReduction.c
+def pairYRSub (k : Nat) : ECDSAAdd.Program := exactRSub (pairYRSubLayout k) SquareReduction.c
+
+theorem pairXRSubLayout_widths (k : Nat) : (pairXRSubLayout k).Widths 256 :=
+  ⟨pairXWord_len k, pointX_len, by simp only [pairXRSubLayout, List.length_take, List.length_drop]; have := pairPool_len_ge k; omega⟩
+
+theorem pairYRSubLayout_widths (k : Nat) : (pairYRSubLayout k).Widths 256 :=
+  ⟨pairYWord_len k, pointY_len, by simp only [pairYRSubLayout, List.length_take, List.length_drop]; have := pairPool_len_ge k; omega⟩
+
+private theorem pair_scratch_nodup (k : Nat) :
+    (((pairPool k).drop 396).take 256 ++
+      [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[654]'(by have := pairPool_len_ge k; omega)]).Nodup := by
+  have hnd := pairPool_nodup k
+  have h3 : ([(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+      (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+      (pairPool k)[654]'(by have := pairPool_len_ge k; omega)]).Nodup := by
+    simp [getElem_ne_of_nodup hnd _ _ (by decide : 652 ≠ 653),
+      getElem_ne_of_nodup hnd _ _ (by decide : 652 ≠ 654),
+      getElem_ne_of_nodup hnd _ _ (by decide : 653 ≠ 654)]
+  apply List.nodup_append.mpr
+  refine ⟨slice_nodup hnd 396 256, h3, fun a ha b hb hab => ?_⟩
+  subst hab
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+  rcases hb with rfl | rfl | rfl
+  · exact slice_elem_not_mem hnd (a := 396) (b := 256) (k := 652) _ (by decide) ha
+  · exact slice_elem_not_mem hnd (a := 396) (b := 256) (k := 653) _ (by decide) ha
+  · exact slice_elem_not_mem hnd (a := 396) (b := 256) (k := 654) _ (by decide) ha
+
+private theorem pair_take396_disj_scratch (k : Nat) :
+    ∀ w ∈ (pairPool k).take 396,
+      w ∉ ((pairPool k).drop 396).take 256 ++
+        [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+         (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+         (pairPool k)[654]'(by have := pairPool_len_ge k; omega)] := fun w hw hm => by
+  have hnd := pairPool_nodup k
+  have hw' : w ∈ ((pairPool k).drop 0).take 396 := by simpa using hw
+  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with h | rfl | rfl | rfl
+  · exact List.disjoint_left.mp (slice_disjoint hnd (a := 0) (b := 396) (c := 396) (d := 256) (by decide)) hw' h
+  · exact slice_elem_not_mem hnd (a := 0) (b := 396) (k := 652) _ (by decide) hw'
+  · exact slice_elem_not_mem hnd (a := 0) (b := 396) (k := 653) _ (by decide) hw'
+  · exact slice_elem_not_mem hnd (a := 0) (b := 396) (k := 654) _ (by decide) hw'
+
+private theorem pairXWord_sub_take396 (k : Nat) : pairXWord k ⊆ (pairPool k).take 396 := fun w hw => by
+  have h1 : pairXWord k = ((pairPool k).take 396).take 256 := by
+    rw [pairXWord, List.take_take, Nat.min_eq_left (by decide)]
+  rw [h1] at hw; exact List.mem_of_mem_take hw
+
+private theorem pairYLo_sub_take396 (k : Nat) : pairYLo k ⊆ (pairPool k).take 396 := fun w hw => by
+  have hle : 256 + pairMLo k ≤ 396 := by unfold pairMLo; split_ifs <;> omega
+  have h1 : pairYLo k = (((pairPool k).take 396).drop 256).take (pairMLo k) := by
+    rw [pairYLo, List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+  rw [h1] at hw; exact slice_mem _ 256 (pairMLo k) hw
+
+private theorem pairYWord_sub_take396 (k : Nat) : pairYWord k ⊆ (pairPool k).take 396 := fun w hw => by
+  rw [pairYWord, List.append_assoc, pairYMid_append_yHi, List.mem_append] at hw
+  rcases hw with h | h
+  · exact pairYLo_sub_take396 k h
+  · have hle : 81 + pairMHi k ≤ 396 := by unfold pairMHi; split_ifs <;> omega
+    have h1 : (pairPool k).take (81 + pairMHi k) = ((pairPool k).take 396).take (81 + pairMHi k) := by
+      rw [List.take_take, Nat.min_eq_left hle]
+    rw [h1] at h; exact List.mem_of_mem_take h
+
+private theorem pair_layout_nodup_aux (k : Nat) (src out : List Wire)
+    (hsrc_nd : src.Nodup) (hsrc_sub : src ⊆ (pairPool k).take 396)
+    (hout_nd : out.Nodup) (hout_disj : ∀ w ∈ out, w ∉ pairPool k) :
+    (src ++ out ++ ((pairPool k).drop 396).take 256 ++
+      [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[654]'(by have := pairPool_len_ge k; omega)]).Nodup := by
+  have hsc_nd := pair_scratch_nodup k
+  have hsc_sub : ∀ w ∈ ((pairPool k).drop 396).take 256 ++
+      [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[654]'(by have := pairPool_len_ge k; omega)], w ∈ pairPool k := fun w hw => by
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
+    rcases hw with h | rfl | rfl | rfl
+    · exact slice_mem _ 396 256 h
+    · exact List.getElem_mem _
+    · exact List.getElem_mem _
+    · exact List.getElem_mem _
+  have hsrc_sc : (src ++ (((pairPool k).drop 396).take 256 ++
+      [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+       (pairPool k)[654]'(by have := pairPool_len_ge k; omega)])).Nodup :=
+    List.nodup_append.mpr ⟨hsrc_nd, hsc_nd, fun a ha b hb hab =>
+      pair_take396_disj_scratch k a (hsrc_sub ha) (hab ▸ hb)⟩
+  have hcnt1 := List.nodup_iff_count.mp hsrc_sc
+  have hcnt2 := List.nodup_iff_count.mp hout_nd
+  apply List.nodup_iff_count.mpr; intro w
+  by_cases hwo : w ∈ out
+  · have hns : w ∉ src := fun hs => hout_disj w hwo (List.mem_of_mem_take (hsrc_sub hs))
+    have hnsc : w ∉ ((pairPool k).drop 396).take 256 ++
+        [(pairPool k)[652]'(by have := pairPool_len_ge k; omega),
+         (pairPool k)[653]'(by have := pairPool_len_ge k; omega),
+         (pairPool k)[654]'(by have := pairPool_len_ge k; omega)] := fun hs => hout_disj w hwo (hsc_sub w hs)
+    have c1 := List.count_eq_zero.mpr hns
+    have c2 := List.count_eq_zero.mpr hnsc
+    have c3 := hcnt2 w
+    simp only [List.count_append, List.count_cons, List.count_nil] at c2 ⊢; omega
+  · have c0 := List.count_eq_zero.mpr hwo
+    have c1 := hcnt1 w
+    simp only [List.count_append, List.count_cons, List.count_nil] at c1 ⊢; omega
+
+theorem pairXRSubLayout_nodup (k : Nat) : (pairXRSubLayout k).wires.Nodup :=
+  pair_layout_nodup_aux k (pairXWord k) pointX
+    ((pairPool_nodup k).sublist (List.take_sublist 256 _)) (pairXWord_sub_take396 k)
+    List.nodup_range' (fun w hw hm => by
+      have hcd := (mem_cleanData793_iff w).mp (pairPool_sub_cleanData793 k hm)
+      rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega)
+
+theorem pairYRSubLayout_nodup (k : Nat) : (pairYRSubLayout k).wires.Nodup :=
+  pair_layout_nodup_aux k (pairYWord k) pointY
+    (pairYWord_nodup k) (pairYWord_sub_take396 k)
+    List.nodup_range' (fun w hw hm => by
+      have hcd := (mem_cleanData793_iff w).mp (pairPool_sub_cleanData793 k hm)
+      rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega)
+
+theorem pairXRSub_counts (k : Nat) : ECDSAAdd.toffoliCount (pairXRSub k) = 766 ∧ ECDSAAdd.measurementCount (pairXRSub k) = 767 :=
+  exactRSub_counts (pairXRSubLayout k) 256 SquareReduction.c (pairXRSubLayout_widths k) (by decide)
+
+theorem pairYRSub_counts (k : Nat) : ECDSAAdd.toffoliCount (pairYRSub k) = 766 ∧ ECDSAAdd.measurementCount (pairYRSub k) = 767 :=
+  exactRSub_counts (pairYRSubLayout k) 256 SquareReduction.c (pairYRSubLayout_widths k) (by decide)
+
+theorem pairXRSub_slots (k : Nat) : ECDSAAdd.Challenge.gateSlots (pairXRSub k) ≤ 16933 :=
+  exactRSub_slots (pairXRSubLayout k) 256 SquareReduction.c (pairXRSubLayout_widths k)
+
+theorem pairYRSub_slots (k : Nat) : ECDSAAdd.Challenge.gateSlots (pairYRSub k) ≤ 16933 :=
+  exactRSub_slots (pairYRSubLayout k) 256 SquareReduction.c (pairYRSubLayout_widths k)
+
+theorem pairXRSub_physical (k : Nat) : GatePhysical (pairXRSub k) :=
+  exactRSub_physical (pairXRSubLayout k) SquareReduction.c (pairXRSubLayout_nodup k)
+
+theorem pairYRSub_physical (k : Nat) : GatePhysical (pairYRSub k) :=
+  exactRSub_physical (pairYRSubLayout k) SquareReduction.c (pairYRSubLayout_nodup k)
+
+theorem pairXRSub_wires (k : Nat) : ECDSAAdd.wires (pairXRSub k) ⊆ (pointX ++ cleanPool810).toFinset := by
+  intro w hw
+  have h := exactRSub_wires (pairXRSubLayout k) SquareReduction.c hw
+  simp only [MeasuredCanonicalModLayout.wires, pairXRSubLayout, List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
+  rcases h with ((h | h) | h) | (rfl | rfl | rfl)
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.mem_of_mem_take h)))
+  · exact Or.inl h
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (slice_mem _ 396 256 h)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+
+theorem pairYRSub_wires (k : Nat) : ECDSAAdd.wires (pairYRSub k) ⊆ (pointY ++ cleanPool810).toFinset := by
+  intro w hw
+  have h := exactRSub_wires (pairYRSubLayout k) SquareReduction.c hw
+  simp only [MeasuredCanonicalModLayout.wires, pairYRSubLayout, List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
+  rcases h with ((h | h) | h) | (rfl | rfl | rfl)
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.mem_of_mem_take (pairYWord_sub_take396 k h))))
+  · exact Or.inl h
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (slice_mem _ 396 256 h)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+  · exact Or.inr (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k (List.getElem_mem _)))
+
+private theorem p_add_sqC' : ECDSAAdd.p + SquareReduction.c = 2 ^ 256 := by
+  norm_num [ECDSAAdd.p, SquareReduction.c]
+
+private theorem sqC_pos' : 0 < SquareReduction.c := by
+  norm_num [SquareReduction.c]
+
+theorem pairXRSub_correct (k : Nat) (t : BasisState) (m : List Bool)
+    (hsrc : ECDSAAdd.regValue (pairXWord k) t < ECDSAAdd.p)
+    (hout : ECDSAAdd.regValue pointX t < ECDSAAdd.p)
+    (hcl : ∀ w ∈ pairPool k, w ∉ (pairPool k).take 396 → t w = false) :
+    (ECDSAAdd.run (pairXRSub k) m ⟨false, t⟩).phase = false ∧
+    ECDSAAdd.regValue pointX (ECDSAAdd.run (pairXRSub k) m ⟨false, t⟩).basis =
+      (ECDSAAdd.regValue (pairXWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p ∧
+    ∀ q, q ∉ pointX → (ECDSAAdd.run (pairXRSub k) m ⟨false, t⟩).basis q = t q := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  exact exactRSub_correct (pairXRSubLayout k) 256 SquareReduction.c ECDSAAdd.p
+    (pairXRSubLayout_widths k) (pairXRSubLayout_nodup k) (by decide) p_add_sqC'
+    sqC_pos' (ECDSAAdd.regValue (pairXWord k) t) (ECDSAAdd.regValue pointX t)
+    hsrc hout ⟨false, t⟩ m rfl rfl
+    (hcl _ (List.getElem_mem _) (fun hm => pair_take396_disj_scratch k _ hm
+      (List.mem_append_right _ List.mem_cons_self)))
+    (fun q hq => hcl q (slice_mem _ 396 256 hq) (fun hm => pair_take396_disj_scratch k q hm
+      (List.mem_append_left _ hq)))
+    (hcl _ (List.getElem_mem _) (fun hm => pair_take396_disj_scratch k _ hm
+      (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))))
+
+theorem pairYRSub_correct (k : Nat) (t : BasisState) (m : List Bool)
+    (hsrc : ECDSAAdd.regValue (pairYWord k) t < ECDSAAdd.p)
+    (hout : ECDSAAdd.regValue pointY t < ECDSAAdd.p)
+    (hcl : ∀ w ∈ pairPool k, w ∉ (pairPool k).take 396 → t w = false) :
+    (ECDSAAdd.run (pairYRSub k) m ⟨false, t⟩).phase = false ∧
+    ECDSAAdd.regValue pointY (ECDSAAdd.run (pairYRSub k) m ⟨false, t⟩).basis =
+      (ECDSAAdd.regValue (pairYWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p ∧
+    ∀ q, q ∉ pointY → (ECDSAAdd.run (pairYRSub k) m ⟨false, t⟩).basis q = t q := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  exact exactRSub_correct (pairYRSubLayout k) 256 SquareReduction.c ECDSAAdd.p
+    (pairYRSubLayout_widths k) (pairYRSubLayout_nodup k) (by decide) p_add_sqC'
+    sqC_pos' (ECDSAAdd.regValue (pairYWord k) t) (ECDSAAdd.regValue pointY t)
+    hsrc hout ⟨false, t⟩ m rfl rfl
+    (hcl _ (List.getElem_mem _) (fun hm => pair_take396_disj_scratch k _ hm
+      (List.mem_append_right _ List.mem_cons_self)))
+    (fun q hq => hcl q (slice_mem _ 396 256 hq) (fun hm => pair_take396_disj_scratch k q hm
+      (List.mem_append_left _ hq)))
+    (hcl _ (List.getElem_mem _) (fun hm => pair_take396_disj_scratch k _ hm
+      (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))))
+
+attribute [local irreducible] pairXRSub pairYRSub
+
+private theorem pairXRSub_sim (k s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (compileProgFixed (n := 2 ^ k) (pairXRSub k) s) h
+      (fun _ => True)
+      (fun _ t =>
+        t qWire = false ∧ t yWire = false ∧
+        ECDSAAdd.regValue (pairXWord k) t < ECDSAAdd.p ∧
+        ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        (∀ w ∈ pairPool k, w ∉ (pairPool k).take 396 → t w = false))
+      (fun _ t => setRegVal pointX ((ECDSAAdd.regValue (pairXWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t)
+      (fun _ _ => false) := by
+  have hnq : qWire ∉ ECDSAAdd.wires (pairXRSub k) := fun hm => by
+    have := pairXRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hny : yWire ∉ ECDSAAdd.wires (pairXRSub k) := fun hm => by
+    have := pairXRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  refine compileProgFixed_sim (pairXRSub k) hnq hny (pairXRSub_physical k) s read h _ _ (fun t m ⟨hsrc, hout, hcl⟩ => ?_)
+  have hres := pairXRSub_correct k t m hsrc hout hcl
+  refine ⟨hres.1, ?_⟩
+  have hval_lt : (ECDSAAdd.regValue (pairXWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p < 2 ^ pointX.length := by
+    rw [pointX_len]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
+  exact setRegVal_of_basis pointX List.nodup_range' _ hval_lt t _ hres.2.1 hres.2.2
+
+private theorem pairYRSub_sim (k s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (compileProgFixed (n := 2 ^ k) (pairYRSub k) s) h
+      (fun _ => True)
+      (fun _ t =>
+        t qWire = false ∧ t yWire = false ∧
+        ECDSAAdd.regValue (pairYWord k) t < ECDSAAdd.p ∧
+        ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+        (∀ w ∈ pairPool k, w ∉ (pairPool k).take 396 → t w = false))
+      (fun _ t => setRegVal pointY ((ECDSAAdd.regValue (pairYWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p) t)
+      (fun _ _ => false) := by
+  have hnq : qWire ∉ ECDSAAdd.wires (pairYRSub k) := fun hm => by
+    have := pairYRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_right _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hny : yWire ∉ ECDSAAdd.wires (pairYRSub k) := fun hm => by
+    have := pairYRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  refine compileProgFixed_sim (pairYRSub k) hnq hny (pairYRSub_physical k) s read h _ _ (fun t m ⟨hsrc, hout, hcl⟩ => ?_)
+  have hres := pairYRSub_correct k t m hsrc hout hcl
+  refine ⟨hres.1, ?_⟩
+  have hval_lt : (ECDSAAdd.regValue (pairYWord k) t + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p < 2 ^ pointY.length := by
+    rw [pointY_len]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
+  exact setRegVal_of_basis pointY List.nodup_range' _ hval_lt t _ hres.2.1 hres.2.2
+
+/-! ### The Three `SSKR` Gadgets of Interleaved `PairXY` -/
+
+def pairXLoPorts (k : Nat) : List (LookupPort (2 ^ k)) :=
+  fieldPorts k .x 0 (pairXWord k) (by rw [pairXWord_len])
+
+def pairYLoPorts (k : Nat) : List (LookupPort (2 ^ k)) :=
+  fieldPorts k .y 0 (pairYLo k) (by rw [pairYLo_len]; unfold pairMLo; split_ifs <;> omega)
+
+def pairBridgeSS1 (k : Nat) : SS1R (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pairPaths k
+  selBits := (bitsW k).drop 1
+  selPaths := (pairPaths k).take (k - 1)
+  guard := guardWire
+  ports := pairXLoPorts k ++ pairYLoPorts k
+  gBanks := fun _ => ((pairPool k).drop (256 + pairMLo k)).take (256 + pairMLo k)
+
+def pairYMidSS3 (k : Nat) : SSKR 3 (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pairPaths k
+  selBits := (bitsW k).drop 3
+  selPaths := (pairPaths k).take (k - 3)
+  guard := guardWire
+  ports := fieldPorts k .y (pairMLo k) (pairYMid k) (by rw [pairYMid_len]; unfold pairMLo; split_ifs <;> omega)
+  gBanks := fun j => ((pairFreeAfterX k).drop ((j.val + 1) * 81)).take 81
+
+def pairYHiSS4 (k : Nat) : SS4R (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pairPaths k
+  selBits := (bitsW k).drop 4
+  selPaths := (pairPaths k).take (k - 4)
+  guard := guardWire
+  ports := fieldPorts k .y (pairMLo k + 81) (pairYHi k) (by rw [pairYHi_len]; unfold pairMLo pairMHi; split_ifs <;> omega)
+  gBanks := fun j => ((pairFreeAfterX k).drop (81 + (j.val + 1) * pairMHi k)).take (pairMHi k)
+
+theorem pairBridgeSS1_ports_len (k : Nat) : (pairBridgeSS1 k).ports.length = 256 + pairMLo k := by
+  simp [pairBridgeSS1, pairXLoPorts, pairYLoPorts, fieldPorts_length, pairXWord_len, pairYLo_len]
+
+theorem pairBridgeSS1_stepLen (k : Nat) :
+    sskrStepLen 1 (pairBridgeSS1 k).selBits.length (pairBridgeSS1 k).ports.length =
+      sskrStepLen 1 (k - 1) (256 + pairMLo k) := by
+  rw [pairBridgeSS1_ports_len]; simp only [pairBridgeSS1, List.length_drop, bitsW_len]
+
+theorem pairBridgeSS1_targets (k : Nat) : portTargets (pairBridgeSS1 k).ports = (pairPool k).take (256 + pairMLo k) := by
+  simp only [pairBridgeSS1, pairXLoPorts, pairYLoPorts, portTargets, List.map_append]
+  change portTargets (fieldPorts k .x 0 (pairXWord k) _) ++ portTargets (fieldPorts k .y 0 (pairYLo k) _) = _
+  rw [fieldPorts_targets, fieldPorts_targets, pairXWord, pairYLo]
+  have h1 : (pairPool k).take 256 = ((pairPool k).drop 0).take 256 := by simp
+  rw [h1, ← List.drop_drop (i := 256) (j := 0), ← List.take_add]; simp
+
+theorem pairBridgeSS1_cat (k : Nat) :
+    portTargets (pairBridgeSS1 k).ports ++ (pairBridgeSS1 k).garb =
+      ((pairPool k).drop 0).take (2 * (256 + pairMLo k)) := by
+  have h0 := (pairBridgeSS1 k).banksFrom_contiguous_slice (pairPool k) 0 (256 + pairMLo k) 0 2 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [pairBridgeSS1_targets]
+    · simp only [pairBridgeSS1, Nat.zero_add]
+      have hj1 : j = 1 := by omega
+      subst hj1; simp)
+  have hall : (pairBridgeSS1 k).banksFrom 0 2 (by decide) = portTargets (pairBridgeSS1 k).ports ++ (pairBridgeSS1 k).garb := by
+    simp [SSKR.banksFrom, SSKR.bank, SSKR.garb]
+  rw [← hall, h0]; simp
+
+theorem pairBridgeSS1_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (pairBridgeSS1 k).Geo ∧
+    ChallengeMigration.straightWires ((pairBridgeSS1 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (pairBridgeSS1 k).garb ⊆ support1342 ∧
+    yWire ∉ (pairBridgeSS1 k).garb :=
+  mk_sskr_geo_sup (pairBridgeSS1 k) (pairPool k) (by decide) (by omega) (by omega)
+    (by unfold pairPathLen; split_ifs <;> omega) (by rcases hk with rfl | rfl <;> decide)
+    rfl rfl rfl (pairPaths_eq k) rfl (by simp [pairBridgeSS1, pairPaths_eq])
+    (pairPool_nodup k) (pairPool_sub_cleanData793 k) (pairPool_disj_pairPaths k)
+    (fun _ => by
+      rw [pairBridgeSS1_ports_len]
+      simp only [pairBridgeSS1, List.length_take, List.length_drop, pairPool_len]
+      unfold pairMLo; split_ifs <;> omega)
+    0 (2 * (256 + pairMLo k)) (pairBridgeSS1_cat k)
+
+theorem pairYMidSS3_ports_len (k : Nat) : (pairYMidSS3 k).ports.length = 81 := by
+  simp [pairYMidSS3, fieldPorts_length, pairYMid_len]
+
+theorem pairYMidSS3_stepLen (k : Nat) :
+    sskrStepLen 3 (pairYMidSS3 k).selBits.length (pairYMidSS3 k).ports.length =
+      sskrStepLen 3 (k - 3) 81 := by
+  rw [pairYMidSS3_ports_len]; simp only [pairYMidSS3, List.length_drop, bitsW_len]
+
+theorem pairYMidSS3_cat (k : Nat) :
+    portTargets (pairYMidSS3 k).ports ++ (pairYMidSS3 k).garb = ((pairFreeAfterX k).drop 0).take 648 := by
+  have h0 := (pairYMidSS3 k).banksFrom_contiguous_slice (pairFreeAfterX k) 0 81 0 8 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [pairYMidSS3, fieldPorts_targets, pairFreeAfterX_take81]
+    · simp only [pairYMidSS3, Nat.zero_add]
+      have : j - 1 + 1 = j := by omega
+      rw [this])
+  have hall : (pairYMidSS3 k).banksFrom 0 8 (by decide) = portTargets (pairYMidSS3 k).ports ++ (pairYMidSS3 k).garb := by
+    simpa [SSKR.garb] using (show (pairYMidSS3 k).banksFrom 0 (7 + 1) (by decide) =
+      (pairYMidSS3 k).bank 0 (by decide) ++ (pairYMidSS3 k).banksFrom 1 7 (by decide) from rfl)
+  rw [← hall]; simpa using h0
+
+theorem pairYMidSS3_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (pairYMidSS3 k).Geo ∧
+    ChallengeMigration.straightWires ((pairYMidSS3 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (pairYMidSS3 k).garb ⊆ support1342 ∧
+    yWire ∉ (pairYMidSS3 k).garb :=
+  mk_sskr_geo_sup (pairYMidSS3 k) (pairFreeAfterX k) (by decide) (by omega) (by omega)
+    (by unfold pairPathLen; split_ifs <;> omega) (by rcases hk with rfl | rfl <;> decide)
+    rfl rfl rfl (pairPaths_eq k) rfl (by simp [pairYMidSS3, pairPaths_eq])
+    (pairFreeAfterX_nodup k) ((pairFreeAfterX_sub_pool k).trans (pairPool_sub_cleanData793 k))
+    (fun w hw => pairPool_disj_pairPaths k w (pairFreeAfterX_sub_pool k hw))
+    (fun j => by
+      rw [pairYMidSS3_ports_len]
+      simp only [pairYMidSS3, List.length_take, List.length_drop, pairFreeAfterX_len]
+      have := j.isLt; split_ifs <;> omega)
+    0 648 (pairYMidSS3_cat k)
+
+theorem pairYHiSS4_ports_len (k : Nat) : (pairYHiSS4 k).ports.length = pairMHi k := by
+  simp [pairYHiSS4, fieldPorts_length, pairYHi_len]
+
+theorem pairYHiSS4_stepLen (k : Nat) :
+    sskrStepLen 4 (pairYHiSS4 k).selBits.length (pairYHiSS4 k).ports.length =
+      sskrStepLen 4 (k - 4) (pairMHi k) := by
+  rw [pairYHiSS4_ports_len]; simp only [pairYHiSS4, List.length_drop, bitsW_len]
+
+theorem pairYHiSS4_cat (k : Nat) :
+    portTargets (pairYHiSS4 k).ports ++ (pairYHiSS4 k).garb = ((pairFreeAfterX k).drop 81).take (16 * pairMHi k) := by
+  have h0 := (pairYHiSS4 k).banksFrom_contiguous_slice (pairFreeAfterX k) 81 (pairMHi k) 0 16 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [pairYHiSS4, fieldPorts_targets, pairFreeAfterX_drop81_takeMHi]
+    · simp only [pairYHiSS4]
+      have : j - 1 + 1 = j := by omega
+      rw [this])
+  have hall : (pairYHiSS4 k).banksFrom 0 16 (by decide) = portTargets (pairYHiSS4 k).ports ++ (pairYHiSS4 k).garb := by
+    simpa [SSKR.garb] using (show (pairYHiSS4 k).banksFrom 0 (15 + 1) (by decide) =
+      (pairYHiSS4 k).bank 0 (by decide) ++ (pairYHiSS4 k).banksFrom 1 15 (by decide) from rfl)
+  rw [← hall, h0]; simp
+
+theorem pairYHiSS4_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (pairYHiSS4 k).Geo ∧
+    ChallengeMigration.straightWires ((pairYHiSS4 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (pairYHiSS4 k).garb ⊆ support1342 ∧
+    yWire ∉ (pairYHiSS4 k).garb :=
+  mk_sskr_geo_sup (pairYHiSS4 k) (pairFreeAfterX k) (by decide) (by omega) (by omega)
+    (by unfold pairPathLen; split_ifs <;> omega) (by rcases hk with rfl | rfl <;> decide)
+    rfl rfl rfl (pairPaths_eq k) rfl (by simp [pairYHiSS4, pairPaths_eq])
+    (pairFreeAfterX_nodup k) ((pairFreeAfterX_sub_pool k).trans (pairPool_sub_cleanData793 k))
+    (fun w hw => pairPool_disj_pairPaths k w (pairFreeAfterX_sub_pool k hw))
+    (fun j => by
+      rw [pairYHiSS4_ports_len]
+      simp only [pairYHiSS4, List.length_take, List.length_drop, pairFreeAfterX_len]
+      have := j.isLt; unfold pairMHi; split_ifs <;> omega)
+    81 (16 * pairMHi k) (pairYHiSS4_cat k)
+
+/-! ### Complete Interleaved `loadPairXYClear256` Circuit, Props & Simulation -/
+
+/-- All measured-clear ports of `loadPairXYClear256`: `1,894` at `k = 16`, `1,908` at `k = 17`. -/
+def clearPortsPairXY (k : Nat) : List (MeasuredClear.ClearPort (2 ^ k)) :=
+  clearData (pairBridgeSS1 k).garbPorts ++
+  clearData (pairXLoPorts k) ++
+  clearData (pairYMidSS3 k).garbPorts ++
+  clearData (pairYHiSS4 k).garbPorts ++
+  clearData (pairYLoPorts k ++ (pairYMidSS3 k).ports ++ (pairYHiSS4 k).ports)
+
+theorem clearPortsPairXY_len {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (clearPortsPairXY k).length = 2000 := by
+  have hg1 := (pairBridgeSS1_meta hk).1
+  have hg3 := (pairYMidSS3_meta hk).1
+  have hg4 := (pairYHiSS4_meta hk).1
+  have hl1 : (clearData (pairBridgeSS1 k).garbPorts).length = 256 + pairMLo k := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (pairBridgeSS1 k).garbPorts_targets hg1, (pairBridgeSS1 k).garb_length hg1, pairBridgeSS1_ports_len]; omega
+  have hl3 : (clearData (pairYMidSS3 k).garbPorts).length = 567 := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (pairYMidSS3 k).garbPorts_targets hg3, (pairYMidSS3 k).garb_length hg3, pairYMidSS3_ports_len]; rfl
+  have hl4 : (clearData (pairYHiSS4 k).garbPorts).length = 15 * pairMHi k := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (pairYHiSS4 k).garbPorts_targets hg4, (pairYHiSS4 k).garb_length hg4, pairYHiSS4_ports_len]; rfl
+  simp only [clearPortsPairXY, List.length_append, hl1, hl3, hl4]
+  simp only [clearData, List.length_map, List.length_append, pairXLoPorts, pairYLoPorts,
+    pairYMidSS3, pairYHiSS4, fieldPorts_length, pairXWord_len, pairYLo_len, pairYMid_len, pairYHi_len]
+  rcases hk with rfl | rfl <;> decide
+
+/-- Endpoint increment of `loadPairXYClear256`. -/
+def loadPairXYLen (k : Nat) : Nat :=
+  sskrStepLen 1 (k - 1) (256 + pairMLo k) +
+  compileProgLen (pairXRSub k) + 256 +
+  sskrStepLen 3 (k - 3) 81 +
+  sskrStepLen 4 (k - 4) (pairMHi k) +
+  compileProgLen (pairYRSub k) + 256
+
+/-- History indices of all measured-clear outcomes of `loadPairXYClear256` starting at `s`. -/
+def loadPairXYRefs (k s e : Nat) (he : s + loadPairXYLen k ≤ e) : List (Fin e) :=
+  let nG1 := 256 + pairMLo k
+  let offG1 := s + SSKR.sskrFin 1 (k - 1) nG1
+  let s1 := s + sskrStepLen 1 (k - 1) nG1
+  let s2 := s1 + compileProgLen (pairXRSub k)
+  let s3 := s2 + 256
+  let offG3 := s3 + SSKR.sskrFin 3 (k - 3) 81
+  let s4 := s3 + sskrStepLen 3 (k - 3) 81
+  let offG4 := s4 + SSKR.sskrFin 4 (k - 4) (pairMHi k)
+  let s5 := s4 + sskrStepLen 4 (k - 4) (pairMHi k)
+  let s6 := s5 + compileProgLen (pairYRSub k)
+  List.ofFn (fun i : Fin nG1 => (⟨offG1 + i.val, by unfold loadPairXYLen sskrStepLen at he; dsimp only [offG1, nG1]; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 256 => (⟨s2 + i.val, by unfold loadPairXYLen at he; dsimp only [s2, s1, nG1]; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 567 => (⟨offG3 + i.val, by unfold loadPairXYLen sskrStepLen at he; dsimp only [offG3, s3, s2, s1, nG1]; unfold sskrStepLen; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin (15 * pairMHi k) => (⟨offG4 + i.val, by unfold loadPairXYLen sskrStepLen at he; dsimp only [offG4, s4, s3, s2, s1, nG1]; unfold sskrStepLen; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 256 => (⟨s6 + i.val, by unfold loadPairXYLen at he; dsimp only [s6, s5, s4, s3, s2, s1, nG1]; omega⟩ : Fin e))
+
+/-- Interleaved `PairXY` circuit (`loadX + exactRSubX + clearX + loadY + exactRSubY + clearY`).
+    Saves **4,729 Tof/pair** at `k = 16` (`9,458` Tof/win) and **8,811 Tof/pair** at `k = 17` (`17,622` Tof/win)! -/
+def loadPairXYClear256 {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
+    Straight (2 ^ k) s (s + loadPairXYLen k) :=
+  let nG1 := 256 + pairMLo k
+  let s1 := s + sskrStepLen 1 (k - 1) nG1
+  let s2 := s1 + compileProgLen (pairXRSub k)
+  let s3 := s2 + 256
+  let s4 := s3 + sskrStepLen 3 (k - 3) 81
+  let s5 := s4 + sskrStepLen 4 (k - 4) (pairMHi k)
+  let s6 := s5 + compileProgLen (pairYRSub k)
+  let pToggle := toggleProg k s
+  let p1 : Straight (2 ^ k) s s1 :=
+    castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+      (sskrStep (pairBridgeSS1 k) (pairBridgeSS1_meta hk).1 s)
+  let p2 : Straight (2 ^ k) s1 s2 := compileProgFixed (pairXRSub k) s1
+  let p3 : Straight (2 ^ k) s2 s3 := castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2)
+  let p4 : Straight (2 ^ k) s3 s4 :=
+    castStraight (congrArg (s3 + ·) (pairYMidSS3_stepLen k))
+      (sskrStep (pairYMidSS3 k) (pairYMidSS3_meta hk).1 s3)
+  let p5 : Straight (2 ^ k) s4 s5 :=
+    castStraight (congrArg (s4 + ·) (pairYHiSS4_stepLen k))
+      (sskrStep (pairYHiSS4 k) (pairYHiSS4_meta hk).1 s4)
+  let pUntoggle := toggleProg k s5
+  let p6 : Straight (2 ^ k) s5 s6 := compileProgFixed (pairYRSub k) s5
+  let p7 : Straight (2 ^ k) s6 (s6 + 256) := castStraight (congrArg (s6 + ·) (pairYWord_len k)) (xMeasureReg (pairYWord k) s6)
+  castStraight (by unfold loadPairXYLen; dsimp only [s1, s2, s3, s4, s5, s6, nG1]; omega)
+    ((((((((pToggle.append p1).append p2).append p3).append p4).append p5).append pUntoggle).append p6).append p7)
+
+theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
+    (loadPairXYClear256 hk s).WellFormed ∧
+    removed 21 (loadPairXYClear256 hk s) = 0 ∧
+    (∀ read h, ((loadPairXYClear256 hk s).instantiate read h).tCount ≤
+      4 * ((2 ^ (k - 1) - 1 + (256 + pairMLo k)) + 766 +
+           (2 ^ (k - 3) - 1 + 7 * 81) +
+           (2 ^ (k - 4) - 1 + 15 * pairMHi k) + 766)) ∧
+    (loadPairXYClear256 hk s).gateSlots ≤ 400000000 ∧
+    ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342 := by
+  have hm1 := pairBridgeSS1_meta hk
+  have hm3 := pairYMidSS3_meta hk
+  have hm4 := pairYHiSS4_meta hk
+  have hsb1 : (pairBridgeSS1 k).selBits.length = k - 1 := by simp [pairBridgeSS1, bitsW_len]
+  have hsb3 : (pairYMidSS3 k).selBits.length = k - 3 := by simp [pairYMidSS3, bitsW_len]
+  have hsb4 : (pairYHiSS4 k).selBits.length = k - 4 := by simp [pairYHiSS4, bitsW_len]
+  let s1 := s + sskrStepLen 1 (k - 1) (256 + pairMLo k)
+  let s2 := s1 + compileProgLen (pairXRSub k)
+  let s3 := s2 + 256
+  let s4 := s3 + sskrStepLen 3 (k - 3) 81
+  have hp1 := sskrStep_props (pairBridgeSS1 k) hm1.1 hm1.2.1 hm1.2.2.1 s
+  have hp4 := sskrStep_props (pairYMidSS3 k) hm3.1 hm3.2.1 hm3.2.2.1 s3
+  have hp5 := sskrStep_props (pairYHiSS4 k) hm4.1 hm4.2.1 hm4.2.2.1 s4
+  have htg := toggleProg_props k
   have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), p.WellFormed → (castStraight heq p).WellFormed := by
     rintro _ _ _ rfl _ h; exact h
   have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
     rintro _ _ _ rfl _; rfl
-  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) read h,
-      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) read hh,
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
     rintro _ _ _ rfl _ _ _; rfl
   have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
     rintro _ _ _ rfl _; rfl
   have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
     rintro _ _ _ rfl _; rfl
-  have htg_wf (s0 : Nat) : (Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).WellFormed :=
-    ⟨trivial, ⟨trivial, trivial⟩⟩
-  have htg_rem (s0 : Nat) : removed 21 (Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)) = 0 := rfl
-  have htg_t (s0 : Nat) read h :
-      ((Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).instantiate read h).tCount = 0 := rfl
-  have htg_sl (s0 : Nat) :
-      (Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).gateSlots = 2 := rfl
-  have htg_w (s0 : Nat) :
-      ChallengeMigration.straightWires (Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)) ⊆ support1355 := by
-    intro w hw; simp [ChallengeMigration.straightWires, templateGateWires, gateWires, rootWire, guardWire] at hw
-    rcases hw with rfl | rfl <;> exact List.mem_range.mpr (by decide)
-  have hg2_sub : (ss2Lo k field).garb ⊆ support1355 := fun w hw => by
-    apply cleanData806_sub_1355; unfold SS2R.garb at hw; dsimp only [ss2Lo] at hw
-    simp only [List.mem_append] at hw; rcases hw with (h | h) | h
-    · exact slice_mem _ _ _ h
-    · exact slice_mem _ _ _ h
-    · exact slice_mem _ _ _ h
-  have hg3_sub : (ss3Hi k field).garb ⊆ support1355 := fun w hw => by
-    apply cleanData806_sub_1355; unfold SS3R.garb at hw; dsimp only [ss3Hi] at hw
-    simp only [List.mem_append] at hw; rcases hw with (((((h | h) | h) | h) | h) | h) | h <;> exact slice_mem _ _ _ h
-  have hcw_sub : cWord ⊆ support1355 := fun w hw => cleanData806_sub_1355 (List.mem_of_mem_take hw)
-  unfold loadRSubClear256
+  have hx_nq : qWire ∉ ECDSAAdd.wires (pairXRSub k) := fun hm => by
+    have := pairXRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hx_ny : yWire ∉ ECDSAAdd.wires (pairXRSub k) := fun hm => by
+    have := pairXRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  have hy_nq : qWire ∉ ECDSAAdd.wires (pairYRSub k) := fun hm => by
+    have := pairYRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_right _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hy_ny : yWire ∉ ECDSAAdd.wires (pairYRSub k) := fun hm => by
+    have := pairYRSub_wires k hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  have hx_w1355 : ECDSAAdd.wires (pairXRSub k) ⊆ support1342.toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (pairXRSub_wires k hw)))
+  have hy_w1355 : ECDSAAdd.wires (pairYRSub k) ⊆ support1342.toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointY_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (pairYRSub_wires k hw)))
+  have hxw_sub : pairXWord k ⊆ support1342 := fun w hw =>
+    cleanData793_sub_1342 (pairPool_sub_cleanData793 k (List.mem_of_mem_take hw))
+  have hyw_sub : pairYWord k ⊆ support1342 := fun w hw =>
+    cleanData793_sub_1342 (pairPool_sub_cleanData793 k (List.mem_of_mem_take (pairYWord_sub_take396 k hw)))
+  unfold loadPairXYClear256
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact hcast_wf _ _ (straight_append_wf (straight_append_wf (straight_append_wf (straight_append_wf
-      (straight_append_wf (straight_append_wf (straight_append_wf (htg_wf _) h2.1)
-        (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _))) h3.1) (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _))) (htg_wf _))
-      (compileProgFixed_wf rsubProg hrg_nq hrg_ny hrg_phys _)) (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _)))
+  · exact hcast_wf _ _ (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+      (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+      (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (htg _).1
+        (hcast_wf _ _ hp1.1)) (compileProgFixed_wf _ hx_nq hx_ny (pairXRSub_physical k) _))
+        (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _))) (hcast_wf _ _ hp4.1)) (hcast_wf _ _ hp5.1))
+      (htg _).1) (compileProgFixed_wf _ hy_nq hy_ny (pairYRSub_physical k) _))
+      (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _)))
   · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
       YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
       YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
-      YBlindingQrom.straight_append_removed, htg_rem, h2.2.1, hcast_rem, YBlindingQrom.xMeasureReg_removed,
-      h3.2.1, hcast_rem, YBlindingQrom.xMeasureReg_removed, htg_rem, compileProgFixed_removed, hcast_rem, YBlindingQrom.xMeasureReg_removed]
+      YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      (htg _).2.1, hcast_rem, hp1.2.1, compileProgFixed_removed, hcast_rem, YBlindingQrom.xMeasureReg_removed,
+      hcast_rem, hp4.2.1, hcast_rem, hp5.2.1, (htg _).2.1, compileProgFixed_removed, hcast_rem, YBlindingQrom.xMeasureReg_removed]
   · intro read h; rw [hcast_t]
-    have hg2_len : (ss2Lo k field).garb.length = 588 := by
-      simp only [SS2R.garb, ss2Lo, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega
-    have hg3_len : (ss3Hi k field).garb.length = 420 := by
-      simp only [SS3R.garb, ss3Hi, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega
-    let s1 := s + ss2Fin k
-    let s2 := s1 + 588
-    let s3 := s2 + ss3Fin k
-    let s4 := s3 + 420
-    let s5 := s4 + compileProgLen rsubProg
-    have t1 := straight_append_tCount_le _ _ read h 0 _ (le_of_eq (htg_t _ read h)) (fun h' => h2.2.2.1 read h')
-    have t2 := straight_append_tCount_le _
-      (castStraight (show s1 + (ss2Lo k field).garb.length = s2 by dsimp only [s2]; rw [hg2_len]) (xMeasureReg (n := 2 ^ k) (ss2Lo k field).garb s1))
-      read h _ 0 t1 (fun h' => by rw [hcast_t]; exact le_of_eq (YBlindingQrom.xMeasureReg_tCount (ss2Lo k field).garb s1 read h'))
-    have t3 := straight_append_tCount_le _ _ read h _ _ t2 (fun h' => h3.2.2.1 read h')
-    have t4 := straight_append_tCount_le _
-      (castStraight (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) (xMeasureReg (n := 2 ^ k) (ss3Hi k field).garb s3))
-      read h _ 0 t3 (fun h' => by rw [hcast_t]; exact le_of_eq (YBlindingQrom.xMeasureReg_tCount (ss3Hi k field).garb s3 read h'))
-    have t5 := straight_append_tCount_le _ _ read h _ 0 t4 (fun h' => le_of_eq (htg_t _ read h'))
-    have t6 := straight_append_tCount_le _ _ read h _ (4 * 766) t5 (fun h' => (compileProgFixed_tCount rsubProg s4 read h').trans (by rw [hrg_cnt.1]))
-    have t7 := straight_append_tCount_le _
-      (castStraight (show s5 + cWord.length = s5 + 256 by rw [cWord_len]) (xMeasureReg (n := 2 ^ k) cWord s5))
-      read h _ 0 t6 (fun h' => by rw [hcast_t]; exact le_of_eq (YBlindingQrom.xMeasureReg_tCount cWord s5 read h'))
-    exact t7.trans (by omega)
+    let s5 := s4 + sskrStepLen 4 (k - 4) (pairMHi k)
+    let s6 := s5 + compileProgLen (pairYRSub k)
+    have hcast_t_le : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) hh B,
+        (p.instantiate read hh).tCount ≤ B → ((castStraight heq p).instantiate read hh).tCount ≤ B := by
+      rintro _ _ _ rfl _ _ _ hle; exact hle
+    have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ (le_of_eq ((htg _).2.2.1 read h))
+      (fun h' => hcast_t_le (congrArg (s + ·) (pairBridgeSS1_stepLen k)) _ h' _ (hp1.2.2.1 read h'))
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 766) t1
+      (fun h' => (compileProgFixed_tCount (pairXRSub k) _ read h').trans (le_of_eq (by rw [(pairXRSub_counts k).1])))
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t2
+      (fun h' => hcast_t_le (congrArg (s2 + ·) (pairXWord_len k)) _ h' 0 (le_of_eq (YBlindingQrom.xMeasureReg_tCount _ _ read h')))
+    have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t3
+      (fun h' => hcast_t_le (congrArg (s3 + ·) (pairYMidSS3_stepLen k)) _ h' _ (hp4.2.2.1 read h'))
+    have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t4
+      (fun h' => hcast_t_le (congrArg (s4 + ·) (pairYHiSS4_stepLen k)) _ h' _ (hp5.2.2.1 read h'))
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t5
+      (fun h' => le_of_eq ((htg _).2.2.1 read h'))
+    have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 766) t6
+      (fun h' => (compileProgFixed_tCount (pairYRSub k) _ read h').trans (le_of_eq (by rw [(pairYRSub_counts k).1])))
+    have t8 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t7
+      (fun h' => hcast_t_le (congrArg (s6 + ·) (pairYWord_len k)) _ h' 0 (le_of_eq (YBlindingQrom.xMeasureReg_tCount _ _ read h')))
+    exact t8.trans (by rw [pairBridgeSS1_ports_len, pairYMidSS3_ports_len, pairYHiSS4_ports_len, hsb1, hsb3, hsb4]; omega)
   · rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
-      straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
-      htg_sl, htg_sl, hcast_sl, YBlindingQrom.xMeasureReg_slots, hcast_sl, YBlindingQrom.xMeasureReg_slots, hcast_sl, YBlindingQrom.xMeasureReg_slots]
-    have hcp := compileProgFixed_slots (n := 2 ^ k) rsubProg (s + ss2Fin k + 588 + ss3Fin k + 420)
-    have h2s := h2.2.2.2.1; have h3s := h3.2.2.2.1
-    rcases hk with rfl | rfl <;> omega
+      straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+      straight_append_gateSlots, straight_append_gateSlots,
+      (htg _).2.2.2.1, (htg _).2.2.2.1, hcast_sl, hcast_sl, hcast_sl, hcast_sl, hcast_sl,
+      YBlindingQrom.xMeasureReg_slots, YBlindingQrom.xMeasureReg_slots]
+    have hsl2 := compileProgFixed_slots (n := 2 ^ k) (pairXRSub k) s1
+    have hsl2_b := pairXRSub_slots k
+    have hsl2_c := pairXRSub_counts k
+    have hsl6 := compileProgFixed_slots (n := 2 ^ k) (pairYRSub k)
+      (s4 + sskrStepLen 4 (k - 4) (pairMHi k))
+    have hsl6_b := pairYRSub_slots k
+    have hsl6_c := pairYRSub_counts k
+    have h1_le : (sskrStep (pairBridgeSS1 k) hm1.1 s).gateSlots ≤ 250000000 :=
+      hp1.2.2.2.1.trans (by rw [hsb1, pairBridgeSS1_ports_len]; rcases hk with rfl | rfl <;> (unfold pairMLo; norm_num))
+    have h4_le : (sskrStep (pairYMidSS3 k) hm3.1 s3).gateSlots ≤ 60000000 :=
+      hp4.2.2.2.1.trans (by rw [hsb3, pairYMidSS3_ports_len]; rcases hk with rfl | rfl <;> norm_num)
+    have h5_le : (sskrStep (pairYHiSS4 k) hm4.1 s4).gateSlots ≤ 30000000 :=
+      hp5.2.2.2.1.trans (by rw [hsb4, pairYHiSS4_ports_len]; rcases hk with rfl | rfl <;> (unfold pairMHi; norm_num))
+    dsimp only [s1, s2, s3, s4] at hsl2 hsl6 h1_le h4_le h5_le
+    omega
   · rw [hcast_w, straightWires_append, straightWires_append, straightWires_append, straightWires_append,
-      straightWires_append, straightWires_append, straightWires_append]
+      straightWires_append, straightWires_append, straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
-      List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨htg_w _, h2.2.2.2.2⟩,
-      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hg2_sub⟩, h3.2.2.2.2⟩,
-      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hg3_sub⟩, htg_w _⟩,
-      compileProgFixed_wires rsubProg support1355 hrg_w1355 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hcw_sub⟩
+      List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
+        (htg _).2.2.2.2, by rw [hcast_w]; exact hp1.2.2.2.2⟩,
+        compileProgFixed_wires _ support1342 hx_w1355 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
+        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hxw_sub⟩,
+        by rw [hcast_w]; exact hp4.2.2.2.2⟩,
+        by rw [hcast_w]; exact hp5.2.2.2.2⟩,
+        (htg _).2.2.2.2⟩,
+        compileProgFixed_wires _ support1342 hy_w1355 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
+        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hyw_sub⟩
+
+private theorem add_lt_of_add_le {a b c d : Nat} (h1 : b < c) (h2 : a + c ≤ d) : a + b < d :=
+  Nat.lt_of_lt_of_le (Nat.add_lt_add_left h1 a) h2
+
+private theorem ofFn_hpr {a b m off : Nat} (hle : a ≤ b) (hb : off + m ≤ a)
+    (h1 : Fin a → Bool) (h2 : Fin b → Bool) (hpr : ∀ j : Fin a, h2 (Fin.castLE hle j) = h1 j) :
+    List.ofFn (fun i : Fin m => h1 ⟨off + i.val, add_lt_of_add_le i.isLt hb⟩) =
+    List.ofFn (fun i : Fin m => h2 ⟨off + i.val, add_lt_of_add_le i.isLt (hb.trans hle)⟩) := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]
+    exact (hpr ⟨off + i, add_lt_of_add_le hi hb⟩).symm
+
+private theorem clearData_garb_len {r n : Nat} (f : SSKR r n) (hg : f.Geo) :
+    (clearData f.garbPorts).length = (2 ^ r - 1) * f.ports.length := by
+  rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+    f.garbPorts_targets hg, f.garb_length hg]
 
 set_option maxHeartbeats 2400000 in
-/-- Exact `CatHistSim` for `loadRSubClear256` updating either `pointX` (`isY = false`) or `pointY` (`isY = true`). -/
-theorem loadRSubClear256_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) (isY : Bool)
-    (s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
-    let rsubProg := if isY then lowQYRSub else lowQXRSub
-    let targetReg := if isY then pointY else pointX
-    CatHistSim yWire read (loadRSubClear256 hk field rsubProg s) h
+/-- Exact `CatHistSim` for `loadPairXYClear256` — drop-in replacement for `loadX ; loadY`! -/
+theorem loadPairXYClear256_sim {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat)
+    (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (loadPairXYClear256 hk s) h
       (fun _ => True)
       (fun _ t =>
         CleanOutside1355 t ∧
-        ECDSAAdd.regValue targetReg t < ECDSAAdd.p ∧
-        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), field, i⟩)) < ECDSAAdd.p)
+        ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .y, i⟩)) < ECDSAAdd.p)
       (fun _ t =>
-        let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), field, i⟩))
-        setRegVal targetReg ((A + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t)
+        let a := tableAddressValue (bitsW k) t
+        let AX := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, .x, i⟩))
+        let AY := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, .y, i⟩))
+        setRegVal pointY ((AY + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p)
+          (setRegVal pointX ((AX + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t))
       (fun h' t =>
-        portParity1355 (clearPorts256 k field)
-          ((loadRSubRefs k rsubProg s (s + loadRSubLen k rsubProg) (le_refl _)).map h')
+        portParity1355 (clearPortsPairXY k)
+          ((loadPairXYRefs k s (s + loadPairXYLen k) (le_refl _)).map h')
           read (tableAddressValue (bitsW k) t)) := by
-  intro rsubProg targetReg
-  have hg2 := ss2Lo_geo hk field
-  have hg3 := ss3Hi_geo hk field
-  let s1 := s + ss2Fin k
-  let s2 := s1 + 588
-  let s3 := s2 + ss3Fin k
-  let s4 := s3 + 420
-  let s5 := s4 + compileProgLen rsubProg
-  let toggle (t : BasisState) : BasisState := upd (upd t rootWire (!t rootWire)) guardWire (!t guardWire)
-  have htg_sim : ∀ (s0 : Nat) (h0 : Fin s0 → Bool),
-      CatHistSim yWire read (.gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)) h0
-        (fun _ => True) (fun _ _ => True) (fun _ t => toggle t) (fun _ _ => false) := by
-    intro s0 h0
-    have hstep1 := CatHistSim.ofLitGate yWire (.X rootWire) (by simp [gateWires, rootWire, yWire]) read h0
-      (fun t => upd t rootWire (!t rootWire)) (fun _ => false) (fun _ => True)
-      (fun t _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
-    have hstep2 := fun (h1 : Fin s0 → Bool) => CatHistSim.ofLitGate yWire (.X guardWire) (by simp [gateWires, guardWire, yWire]) read h1
-      (fun t => upd t guardWire (!t guardWire)) (fun _ => false) (fun _ => True)
-      (fun t _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
-    have heq : (Straight.gate (n := 2 ^ k) (start := s0) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)) =
-        (.gate (.literal (.X rootWire)) .done : Straight (2 ^ k) s0 s0).append
-        (.gate (.literal (.X guardWire)) .done : Straight (2 ^ k) s0 s0) := rfl
-    rw [heq]
-    exact (CatHistSim.seq hstep1 (fun h1 _ _ => hstep2 h1)
-      (Pout := fun _ _ => false)
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ _ => trivial)
-      (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩))
-  -- Helper: `toggle` twice is identity + pointwise evaluation lemmas
-  have htg_invol (t : BasisState) : toggle (toggle t) = t := by
-    funext w; unfold toggle
-    by_cases h1 : w = guardWire
-    · subst h1; simp [upd, rootWire, guardWire]
-    · by_cases h2 : w = rootWire
-      · subst h2; simp [upd, rootWire, guardWire]
-      · simp [upd, h1, h2]
-  have htg_q (t : BasisState) : toggle t qWire = t qWire := by
-    simp only [toggle, upd]; rw [if_neg (by decide), if_neg (by decide)]
-  have htg_y (t : BasisState) : toggle t yWire = t yWire := by
-    simp only [toggle, upd]; rw [if_neg (by decide), if_neg (by decide)]
-  have htg_r (t : BasisState) : toggle t rootWire = !t rootWire := by
-    simp only [toggle, upd, show rootWire ≠ guardWire by decide, ↓reduceIte]
-  have htg_g (t : BasisState) : toggle t guardWire = !t guardWire := by
-    simp only [toggle, upd, ↓reduceIte]
-  have htg_other (t : BasisState) (w : Wire) (hr : w ≠ rootWire) (hg : w ≠ guardWire) : toggle t w = t w := by
-    simp only [toggle, upd, if_neg hg, if_neg hr]
-  -- Helper: `rsubProg` specification as `setRegVal targetReg`
-  have hrsub_sim (h4 : Fin s4 → Bool) :
-      CatHistSim yWire read (compileProgFixed (n := 2 ^ k) rsubProg s4) h4
-        (fun _ => True)
-        (fun _ t =>
-          t qWire = false ∧ t yWire = false ∧
-          ECDSAAdd.regValue cWord t < ECDSAAdd.p ∧
-          ECDSAAdd.regValue targetReg t < ECDSAAdd.p ∧
-          (∀ w ∈ cleanData806, w ∉ cWord → t w = false))
-        (fun _ t => setRegVal targetReg ((ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t)
-        (fun _ _ => false) := by
-    haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-    have hr_phys : GatePhysical rsubProg := by cases isY <;> [exact lowQXRSub_physical; exact lowQYRSub_physical]
-    have hr_nq : qWire ∉ ECDSAAdd.wires rsubProg := fun hm => by
-      cases isY
-      · have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
-        rcases this with h | h; exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_left _ h))
-        exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
-      · have := lowQYRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
-        rcases this with h | h; exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_right _ h))
-        exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
-    have hr_ny : yWire ∉ ECDSAAdd.wires rsubProg := fun hm => by
-      cases isY
-      · have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
-        rcases this with h | h; exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
-        exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-      · have := lowQYRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
-        rcases this with h | h; exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
-        exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-    refine compileProgFixed_sim rsubProg hr_nq hr_ny hr_phys s4 read h4 _ _ (fun t m ⟨hc_lt, ht_lt, hcl⟩ => ?_)
-    have hsub_nat (A B : Nat) (hB : B < ECDSAAdd.p) :
-        (((A : ECDSAAdd.Fp) - (B : ECDSAAdd.Fp)).val) = (A + ECDSAAdd.p - B) % ECDSAAdd.p := by
-      have hp0 : ((ECDSAAdd.p : Nat) : ECDSAAdd.Fp) = 0 := ZMod.natCast_self ECDSAAdd.p
-      have hcast : ((A + ECDSAAdd.p - B : Nat) : ECDSAAdd.Fp) = (A : ECDSAAdd.Fp) - (B : ECDSAAdd.Fp) := by
-        rw [Nat.cast_sub (Nat.le_trans (Nat.le_of_lt hB) (Nat.le_add_left ECDSAAdd.p A)), Nat.cast_add, hp0, add_zero]
-      rw [← hcast, ZMod.val_natCast]
-    cases isY
-    · dsimp only [rsubProg, targetReg] at hc_lt ht_lt ⊢
-      simp only [Bool.false_eq_true, ↓reduceIte] at hc_lt ht_lt ⊢
-      have hres := lowQXRSub_correct (ECDSAAdd.regValue cWord t : ECDSAAdd.Fp) (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp)
-        ⟨false, t⟩ m (by rw [ZMod.val_natCast_of_lt hc_lt]) (by rw [ZMod.val_natCast_of_lt ht_lt]) hcl
-      refine ⟨hres.1, ?_⟩
-      have hval_lt : (ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p < 2 ^ pointX.length := by
-        rw [pointX_len]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
-      have hset := setRegVal_regValue pointX List.nodup_range' ((ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t
-      rw [Nat.mod_eq_of_lt hval_lt] at hset
-      funext q
-      by_cases hq : q ∈ pointX
-      · exact regValue_eq_iff_basis_eq pointX List.nodup_range' _ _
-          ((hres.2.1.trans (hsub_nat _ _ ht_lt)).trans hset.symm) q hq
-      · rw [hres.2.2 q hq, setRegVal_outside pointX _ t q hq]
-    · dsimp only [rsubProg, targetReg] at hc_lt ht_lt ⊢
-      simp only [↓reduceIte] at hc_lt ht_lt ⊢
-      have hres := lowQYRSub_correct (ECDSAAdd.regValue cWord t : ECDSAAdd.Fp) (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)
-        ⟨false, t⟩ m (by rw [ZMod.val_natCast_of_lt hc_lt]) (by rw [ZMod.val_natCast_of_lt ht_lt]) hcl
-      refine ⟨hres.1, ?_⟩
-      have hval_lt : (ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p < 2 ^ pointY.length := by
-        rw [pointY_len]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
-      have hset := setRegVal_regValue pointY List.nodup_range' ((ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p) t
-      rw [Nat.mod_eq_of_lt hval_lt] at hset
-      funext q
-      by_cases hq : q ∈ pointY
-      · exact regValue_eq_iff_basis_eq pointY List.nodup_range' _ _
-          ((hres.2.1.trans (hsub_nat _ _ ht_lt)).trans hset.symm) q hq
-      · rw [hres.2.2 q hq, setRegVal_outside pointY _ t q hq]
-  -- Helper: `yWire ∉ garb` and `garb.Nodup`
-  have hg2_nd : (ss2Lo k field).garb.Nodup := (List.nodup_append.mp hg2.nodup).2.1
-  have hg3_nd : (ss3Hi k field).garb.Nodup := (List.nodup_append.mp hg3.nodup).2.1
-  have hcw_nd : cWord.Nodup := cleanData806_nodup.sublist (List.take_sublist 256 _)
-  have hg2_ny : yWire ∉ (ss2Lo k field).garb := fun hm => by
-    have hcd : yWire ∈ cleanData806 := by
-      unfold SS2R.garb at hm; dsimp only [ss2Lo] at hm; simp only [List.mem_append] at hm
-      rcases hm with (h | h) | h <;> exact slice_mem _ _ _ h
-    exact qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData806_sub_cleanPool823 hcd))
-  have hg3_ny : yWire ∉ (ss3Hi k field).garb := fun hm => by
-    have hcd : yWire ∈ cleanData806 := by
-      unfold SS3R.garb at hm; dsimp only [ss3Hi] at hm; simp only [List.mem_append] at hm
-      rcases hm with (((((h | h) | h) | h) | h) | h) | h <;> exact slice_mem _ _ _ h
-    exact qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData806_sub_cleanPool823 hcd))
-  have hcw_ny : yWire ∉ cWord := fun hm =>
-    qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData806_sub_cleanPool823 (List.mem_of_mem_take hm)))
-  -- Compose stages: `toggle ; ss2 ; xMeas(garb2) ; ss3 ; xMeas(garb3) ; untoggle ; rsub ; xMeas(cWord)`
-  have hbits_notin_cd : ∀ w ∈ bitsW k, w ∉ cleanData806 := fun w hw hcd => by
-    rw [bitsW, List.mem_range'_1] at hw; rw [mem_cleanData806_iff] at hcd
-    rcases hk with rfl | rfl <;> rcases hcd with h | h | h | h | h <;> omega
-  have hbits_notin_reg2 : ∀ w ∈ bitsW k, w ∉ portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb := fun w hw hm => by
-    have hpt : portTargets (ss2Lo k field).ports = cleanData806.take 196 := by simp [ss2Lo, fieldPorts_targets, cWordLo, cWord, List.take_take]
-    have hcat : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb = cleanData806.take 784 := by
-      rw [hpt]; unfold SS2R.garb; dsimp only [ss2Lo]
-      rw [← List.append_assoc, ← List.append_assoc, ← List.take_add, ← List.take_add, ← List.take_add]
-    rw [hcat] at hm; exact hbits_notin_cd w hw (List.mem_of_mem_take hm)
-  have hbits_notin_reg3 : ∀ w ∈ bitsW k, w ∉ portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb := fun w hw hm => by
-    have hpt : portTargets (ss3Hi k field).ports = (cleanData806.drop 196).take 60 := by
-      rw [ss3Hi, fieldPorts_targets, cWordHi, cWord, List.drop_take]
-    have hcat : portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb = (cleanData806.drop 196).take 480 := by
-      rw [hpt]; unfold SS3R.garb; dsimp only [ss3Hi]
-      have hstep (a b c : Nat) : (cleanData806.drop a).take b ++ (cleanData806.drop (a + b)).take c = (cleanData806.drop a).take (b + c) := by
-        rw [← List.drop_drop, ← List.take_add]
-      simp only [← List.append_assoc]
-      rw [hstep 196 60 60, hstep 196 120 60, hstep 196 180 60, hstep 196 240 60,
-          hstep 196 300 60, hstep 196 360 60, hstep 196 420 60]
-    rw [hcat] at hm; exact hbits_notin_cd w hw (slice_mem _ 196 480 hm)
-  have hbits_ne_rg : ∀ w ∈ bitsW k, w ≠ rootWire ∧ w ≠ guardWire := fun w hw => by
+  have hm1 := pairBridgeSS1_meta hk
+  have hm3 := pairYMidSS3_meta hk
+  have hm4 := pairYHiSS4_meta hk
+  have hsb1 : (pairBridgeSS1 k).selBits.length = k - 1 := by simp [pairBridgeSS1, bitsW_len]
+  have hsb3 : (pairYMidSS3 k).selBits.length = k - 3 := by simp [pairYMidSS3, bitsW_len]
+  have hsb4 : (pairYHiSS4 k).selBits.length = k - 4 := by simp [pairYHiSS4, bitsW_len]
+  let nG1 := 256 + pairMLo k
+  let offG1 := s + SSKR.sskrFin 1 (k - 1) nG1
+  let s1 := s + sskrStepLen 1 (k - 1) nG1
+  let s2 := s1 + compileProgLen (pairXRSub k)
+  let s3 := s2 + 256
+  let offG3 := s3 + SSKR.sskrFin 3 (k - 3) 81
+  let s4 := s3 + sskrStepLen 3 (k - 3) 81
+  let offG4 := s4 + SSKR.sskrFin 4 (k - 4) (pairMHi k)
+  let s5 := s4 + sskrStepLen 4 (k - 4) (pairMHi k)
+  let s6 := s5 + compileProgLen (pairYRSub k)
+  have hbG1_1 : offG1 + nG1 ≤ s1 := by dsimp only [s1, offG1, nG1]; unfold sskrStepLen; omega
+  have hs12 : s1 ≤ s2 := Nat.le_add_right _ _
+  have hs23 : s2 + 256 ≤ s3 := le_rfl
+  have hs23' : s2 ≤ s3 := Nat.le_add_right _ _
+  have hs34 : s3 ≤ s4 := Nat.le_add_right _ _
+  have hbG3_4 : offG3 + 567 ≤ s4 := by dsimp only [s4, offG3]; unfold sskrStepLen; omega
+  have hs45 : s4 ≤ s5 := Nat.le_add_right _ _
+  have hbG4_5 : offG4 + 15 * pairMHi k ≤ s5 := by dsimp only [s5, offG4]; unfold sskrStepLen; omega
+  have hs56 : s5 ≤ s6 := Nat.le_add_right _ _
+  have hs67 : s6 ≤ s6 + 256 := Nat.le_add_right _ _
+  have hbG1_2 : offG1 + nG1 ≤ s2 := hbG1_1.trans hs12
+  have hbG1_3 : offG1 + nG1 ≤ s3 := hbG1_2.trans hs23'
+  have hbG1_4 : offG1 + nG1 ≤ s4 := hbG1_3.trans hs34
+  have hbG1_5 : offG1 + nG1 ≤ s5 := hbG1_4.trans hs45
+  have hbG1_6 : offG1 + nG1 ≤ s6 := hbG1_5.trans hs56
+  have hbX_4 : s2 + 256 ≤ s4 := hs23.trans hs34
+  have hbX_5 : s2 + 256 ≤ s5 := hbX_4.trans hs45
+  have hbX_6 : s2 + 256 ≤ s6 := hbX_5.trans hs56
+  have hbG3_5 : offG3 + 567 ≤ s5 := hbG3_4.trans hs45
+  have hbG3_6 : offG3 + 567 ≤ s6 := hbG3_5.trans hs56
+  have hbG4_6 : offG4 + 15 * pairMHi k ≤ s6 := hbG4_5.trans hs56
+  -- Wire disjointness helpers
+  have hpool_nrg : ∀ w ∈ pairPool k, w ≠ rootWire ∧ w ≠ guardWire := fun w hw => by
+    have hcd := (mem_cleanData793_iff w).mp (pairPool_sub_cleanData793 k hw)
+    exact ⟨fun e => by rw [e, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega,
+           fun e => by rw [e, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega⟩
+  have hpool_nqy : qWire ∉ pairPool k ∧ yWire ∉ pairPool k :=
+    ⟨fun hm => qy_not_mem_xyPool.1 (List.mem_append_right _ (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k hm))),
+     fun hm => qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData793_sub_cleanPool810 (pairPool_sub_cleanData793 k hm)))⟩
+  have hpool_nxy : ∀ w ∈ pairPool k, w ∉ pointX ∧ w ∉ pointY := fun w hw => by
+    have hcd := (mem_cleanData793_iff w).mp (pairPool_sub_cleanData793 k hw)
+    exact ⟨fun hx => by rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hx; rcases hcd with h | h | h | h | h <;> omega,
+           fun hy => by rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hy; rcases hcd with h | h | h | h | h <;> omega⟩
+  have hbits_nrg : ∀ w ∈ bitsW k, w ≠ rootWire ∧ w ≠ guardWire := fun w hw => by
     rw [bitsW, List.mem_range'_1] at hw
     rcases hk with rfl | rfl <;>
-      exact ⟨fun heq => by rw [heq, LowQPeripherals.rootWire] at hw; omega,
-             fun heq => by rw [heq, LowQPeripherals.guardWire] at hw; omega⟩
-  have hg2_len : (ss2Lo k field).garb.length = 588 := by
-    simp only [SS2R.garb, ss2Lo, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega
-  have hg3_len : (ss3Hi k field).garb.length = 420 := by
-    simp only [SS3R.garb, ss3Hi, List.length_append, List.length_take, List.length_drop, cleanData806_len]; omega
-  -- Stage A: `toggle ; ss2 ; xMeas(garb2)` maps `t` to `tableXorState (portMask read ss2.ports a) true (toggle t)`
-  have hA : CatHistSim yWire read
-      (((Straight.gate (n := 2 ^ k) (start := s) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).append
-        (ss2Compiled hk field s)).append
-        (castStraight (show s1 + (ss2Lo k field).garb.length = s2 by dsimp only [s2]; rw [hg2_len]) (xMeasureReg (ss2Lo k field).garb s1))) h
+      exact ⟨fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega,
+             fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega⟩
+  have hbits_npool : ∀ w ∈ bitsW k, w ∉ pairPool k := fun w hw hm => by
+    rw [bitsW, List.mem_range'_1] at hw
+    have hcd := (mem_cleanData793_iff w).mp (pairPool_sub_cleanData793 k hm)
+    rcases hk with rfl | rfl <;> rcases hcd with h | h | h | h | h <;> omega
+  have hbits_nxy : ∀ w ∈ bitsW k, w ∉ pointX ∧ w ∉ pointY := fun w hw => by
+    rw [bitsW, List.mem_range'_1] at hw
+    rcases hk with rfl | rfl <;>
+      exact ⟨fun hx => by rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hx; omega,
+             fun hy => by rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hy; omega⟩
+  have hpx_ny : ∀ w ∈ pointX, w ∉ pointY := fun w hx hy => by
+    rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hx; rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hy; omega
+  have hpx_nrg : rootWire ∉ pointX ∧ guardWire ∉ pointX ∧ qWire ∉ pointX ∧ yWire ∉ pointX := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> (intro hm; rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hm; simp [rootWire, guardWire, qWire, yWire] at hm)
+  have hpy_nrg : rootWire ∉ pointY ∧ guardWire ∉ pointY ∧ qWire ∉ pointY ∧ yWire ∉ pointY := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> (intro hm; rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hm; simp [rootWire, guardWire, qWire, yWire] at hm)
+  have hpaths_clean : ∀ t, CleanOutside1355 t → Clean (pairPaths k) (toggleSt t) := fun t hcl w hw => by
+    rw [pairPaths_eq, List.mem_range'_1] at hw
+    have hplen : pairPathLen k ≤ 16 := by unfold pairPathLen; split_ifs <;> omega
+    rw [toggleSt_other t w (fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega)
+      (fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega)]
+    exact hcl w (by omega) (by omega) (by omega)
+  have hpaths_nxy : ∀ w ∈ pairPaths k, w ∉ pointX ∧ w ∉ pointY := fun w hw => by
+    rw [pairPaths_eq, List.mem_range'_1] at hw
+    have hplen : pairPathLen k ≤ 16 := by unfold pairPathLen; split_ifs <;> omega
+    exact ⟨fun hx => by rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hx; omega,
+           fun hy => by rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hy; omega⟩
+  have hxw_nd : (pairXWord k).Nodup := (pairPool_nodup k).sublist (List.take_sublist 256 _)
+  have hxw_ny : yWire ∉ pairXWord k := fun hm => hpool_nqy.2 (List.mem_of_mem_take hm)
+  have hyw_ny : yWire ∉ pairYWord k := fun hm => hpool_nqy.2 (List.mem_of_mem_take (pairYWord_sub_take396 k hm))
+  have hxw_disj_ylo : (pairXWord k).Disjoint (pairYLo k) :=
+    by simpa [pairXWord, pairYLo] using slice_disjoint (pairPool_nodup k) (a := 0) (b := 256) (c := 256) (d := pairMLo k) (by decide)
+  -- Helper: Bridge state after `toggle ; bridgeSS1`
+  let st1 (t : BasisState) : BasisState :=
+    tableXorState (portMask read (pairBridgeSS1 k).ports (tableAddressValue (bitsW k) t)) true (toggleSt t)
+  have hst1_xVal (t : BasisState) (hcl : CleanOutside1355 t) :
+      ECDSAAdd.regValue (pairXWord k) (st1 t) =
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) := by
+    apply reg_loaded_val (pairXWord k) (pairXWord_len k) .x read (tableAddressValue (bitsW k) t) (st1 t)
+    intro j hj
+    have hnd1 : (portTargets (pairBridgeSS1 k).ports).Nodup := (List.nodup_append.mp hm1.1.nodup).1
+    have hp : (⟨fun b => ⟨rows1355 k b, .x, ⟨0 + j, by omega⟩⟩, true, (pairXWord k)[j]'(by rw [pairXWord_len]; exact hj)⟩ : LookupPort (2 ^ k)) ∈
+        (pairBridgeSS1 k).ports := by
+      apply List.mem_append_left; simp only [pairXLoPorts, fieldPorts, List.mem_ofFn]
+      exact ⟨⟨j, by rw [pairXWord_len]; exact hj⟩, rfl⟩
+    have hmem : (pairXWord k)[j]'(by rw [pairXWord_len]; exact hj) ∈ pairPool k := List.mem_of_mem_take (List.getElem_mem _)
+    have h0 : toggleSt t ((pairXWord k)[j]'(by rw [pairXWord_len]; exact hj)) = false := by
+      rw [toggleSt_other t _ (hpool_nrg _ hmem).1 (hpool_nrg _ hmem).2]
+      exact cleanOutside_cleanData793 hcl _ (pairPool_sub_cleanData793 k hmem)
+    dsimp only [st1]
+    simp only [tableXorState, port_selected read (pairBridgeSS1 k).ports (tableAddressValue (bitsW k) t) hnd1 _ hp,
+      h0, Bool.false_xor, Bool.true_and, Nat.zero_add, Bool.decide_eq_true]
+  have hst1_out (t : BasisState) (w : Wire) (hw : w ∉ (pairPool k).take (256 + pairMLo k)) :
+      st1 t w = toggleSt t w := by
+    dsimp only [st1]
+    exact tableXorState_outside _ _ _ w (fun hm => hw ((pairBridgeSS1_targets k) ▸ tableBitsMask_subset _ _ hm))
+  -- Stage 1: `toggle ; bridge`
+  have hS1 : CatHistSim yWire read
+      ((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))) h
       (fun _ => True)
       (fun _ t => CleanOutside1355 t)
-      (fun _ t => tableXorState (portMask read (ss2Lo k field).ports (tableAddressValue (bitsW k) t)) true (toggle t))
-      (fun h2 t => portParity1355 (clearData (ss2Lo k field).garbPorts)
-        (List.ofFn (fun i : Fin 588 => h2 ⟨s1 + i.val, by omega⟩)) read (tableAddressValue (bitsW k) t)) := by
-    have h01 : CatHistSim yWire read
-        ((Straight.gate (n := 2 ^ k) (start := s) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).append
-          (ss2Compiled hk field s)) h
-        (fun _ => True)
-        (fun _ t => CleanOutside1355 t)
-        (fun _ t =>
-          (ECDSAAdd.run (ss2Lo k field).swapNet List.nil
-            (ECDSAAdd.run ((WEX.specialize (ss2Lo k field).selCode (tableAddressValue (ss2Lo k field).selBits (toggle t))).instantiate read)
-              List.nil ⟨false, toggle t⟩)).basis)
-        (fun _ _ => false) :=
-      CatHistSim.seq (htg_sim s h) (fun h0 _ _ => ss2Compiled_sim hk field s read h0)
+      (fun _ t => st1 t)
+      (fun h1 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts)
+          (List.ofFn (fun i : Fin nG1 => h1 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_1⟩))
+          read (tableAddressValue (bitsW k) t)) := by
+    refine CatHistSim.seq (toggleProg_sim k s read h)
+      (fun h0 _ _ => CatHistSim.castEnd _ (sskrStep_sim (pairBridgeSS1 k) hm1.1 hm1.2.1 hm1.2.2.2 rfl s read h0))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial)
       (fun _ _ t _ _ _ hcl => by
         have hqy := cleanOutside_qy hcl
         have hrg0 : t rootWire = false ∧ t guardWire = false :=
           ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
-        refine ⟨by rw [htg_q, hqy.1],
-          by rw [htg_y, hqy.2],
-          by rw [htg_r, hrg0.1]; rfl,
-          by rw [htg_g, hrg0.2]; rfl,
-          fun w hw => by
-            rw [pathBank15, List.mem_range'_1] at hw
-            rw [htg_other t w (fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega)
-              (fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega)]
-            exact hcl w (by omega) (by omega) (by omega),
-          fun w hw => by
-            have hpt : portTargets (ss2Lo k field).ports = cleanData806.take 196 := by simp [ss2Lo, fieldPorts_targets, cWordLo, cWord, List.take_take]
-            have hcat : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb = cleanData806.take 784 := by
-              rw [hpt]; unfold SS2R.garb; dsimp only [ss2Lo]
-              rw [← List.append_assoc, ← List.append_assoc, ← List.take_add, ← List.take_add, ← List.take_add]
-            rw [hcat] at hw
-            have hcd := (mem_cleanData806_iff w).mp (List.mem_of_mem_take hw)
-            rw [htg_other t w
-              (fun e => by rw [e, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)
-              (fun e => by rw [e, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)]
-            exact cleanOutside_cleanData806 hcl w (List.mem_of_mem_take hw)⟩)
-      (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
-    refine CatHistSim.seq h01 (fun h1 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire (ss2Lo k field).garb hg2_ny hg2_nd s1 read h1))
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hcl => hcl) (fun _ _ _ _ _ _ _ => trivial)
-      (fun h1 h2 t _ _ _ _ hcl => ?_)
+        refine ⟨by rw [toggleSt_q, hqy.1], by rw [toggleSt_y, hqy.2],
+          by simp only [pairBridgeSS1, toggleSt_r, hrg0.1]; rfl,
+          by simp only [pairBridgeSS1, toggleSt_g, hrg0.2]; rfl,
+          hpaths_clean t hcl, fun w hw => ?_⟩
+        rw [pairBridgeSS1_cat] at hw
+        have hp := slice_mem _ 0 _ hw
+        rw [toggleSt_other t w (hpool_nrg w hp).1 (hpool_nrg w hp).2]
+        exact cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k hp))
+      (fun _ h1 t _ _ _ _ _ => by
+        have ha_tg : tableAddressValue (bitsW k) (toggleSt t) = tableAddressValue (bitsW k) t :=
+          WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2)
+        rw [ha_tg]; refine ⟨rfl, ?_⟩
+        simp only [Bool.false_xor]
+        congr 1; apply List.ext_getElem
+        · rw [List.length_ofFn, List.length_ofFn, pairBridgeSS1_ports_len]; dsimp only [nG1]; omega
+        · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+          change s + SSKR.sskrFin 1 (pairBridgeSS1 k).selBits.length (pairBridgeSS1 k).ports.length + i = offG1 + i
+          rw [hsb1, pairBridgeSS1_ports_len])
+  -- Stage 2: append `pairXRSub`
+  let st2 (t : BasisState) : BasisState :=
+    let AX := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩))
+    setRegVal pointX ((AX + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) (st1 t)
+  have hS2 : CatHistSim yWire read
+      (((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+        (compileProgFixed (pairXRSub k) s1)) h
+      (fun _ => True)
+      (fun _ t =>
+        CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st2 t)
+      (fun h2 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts)
+          (List.ofFn (fun i : Fin nG1 => h2 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_2⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS1 (fun h1 _ _ => pairXRSub_sim k s1 read h1)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv.1)
+      (fun _ _ t _ _ _ ⟨hcl, hx_lt, hAX_lt⟩ => by
+        have hqy := cleanOutside_qy hcl
+        have hpx_eq : ECDSAAdd.regValue pointX (st1 t) = ECDSAAdd.regValue pointX t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointX _ _ (fun w hw => by
+            have hnp : w ∉ (pairPool k).take (256 + pairMLo k) := fun hm => (hpool_nxy w (List.mem_of_mem_take hm)).1 hw
+            rw [hst1_out t w hnp, toggleSt_other t w (fun e => hpx_nrg.1 (e ▸ hw)) (fun e => hpx_nrg.2.1 (e ▸ hw))])
+        refine ⟨by rw [hst1_out t qWire (fun hm => hpool_nqy.1 (List.mem_of_mem_take hm)), toggleSt_q, hqy.1],
+          by rw [hst1_out t yWire (fun hm => hpool_nqy.2 (List.mem_of_mem_take hm)), toggleSt_y, hqy.2],
+          by rw [hst1_xVal t hcl]; exact hAX_lt,
+          by rw [hpx_eq]; exact hx_lt,
+          fun w hwp hnt396 => by
+            have hle : 256 + pairMLo k ≤ 396 := by unfold pairMLo; split_ifs <;> omega
+            have hnt : w ∉ (pairPool k).take (256 + pairMLo k) := fun hm => by
+              have h1 : (pairPool k).take (256 + pairMLo k) = ((pairPool k).take 396).take (256 + pairMLo k) := by
+                rw [List.take_take, Nat.min_eq_left hle]
+              rw [h1] at hm; exact hnt396 (List.mem_of_mem_take hm)
+            rw [hst1_out t w hnt, toggleSt_other t w (hpool_nrg w hwp).1 (hpool_nrg w hwp).2]
+            exact cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k hwp)⟩)
+      (fun h1 h2 t _ hpr12 _ _ ⟨hcl, _, _⟩ => by
+        have hpx_eq : ECDSAAdd.regValue pointX (st1 t) = ECDSAAdd.regValue pointX t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointX _ _ (fun w hw => by
+            have hnp : w ∉ (pairPool k).take (256 + pairMLo k) := fun hm => (hpool_nxy w (List.mem_of_mem_take hm)).1 hw
+            rw [hst1_out t w hnp, toggleSt_other t w (fun e => hpx_nrg.1 (e ▸ hw)) (fun e => hpx_nrg.2.1 (e ▸ hw))])
+        refine ⟨by dsimp only [st2]; rw [hst1_xVal t hcl, hpx_eq], ?_⟩
+        simp only [Bool.xor_false]
+        exact congrArg (fun l => portParity1355 _ l read (tableAddressValue (bitsW k) t)) (ofFn_hpr hs12 hbG1_1 h1 h2 hpr12))
+  -- Stage 3: clear `pairXWord k` -> leaves `yLo` loaded and ALL of `pairFreeAfterX k` clean!
+  let st3 (t : BasisState) : BasisState := clearRegister (pairXWord k) (st2 t)
+  have hS3 : CatHistSim yWire read
+      ((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+        (compileProgFixed (pairXRSub k) s1)).append
+        (castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2))) h
+      (fun _ => True)
+      (fun _ t =>
+        CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st3 t)
+      (fun h3 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k))
+          (List.ofFn (fun i : Fin nG1 => h3 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_3⟩) ++
+           List.ofFn (fun i : Fin 256 => h3 ⟨s2 + i.val, add_lt_of_add_le i.isLt hs23⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS2
+      (fun h2 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire (pairXWord k) hxw_ny hxw_nd s2 read h2))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+      (fun h2 h3 t _ hpr23 _ _ ⟨hcl, _, _⟩ => by
+        refine ⟨rfl, ?_⟩
+        have hnd1 : (portTargets (pairBridgeSS1 k).ports).Nodup := (List.nodup_append.mp hm1.1.nodup).1
+        have hstay : ∀ q ∈ clearData (pairXLoPorts k), st2 t q.target = decide (read (q.ref (tableAddressValue (bitsW k) t)) = q.value) := by
+          intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+          have hpt : p.target ∈ pairXWord k := by
+            have : p.target ∈ portTargets (pairXLoPorts k) := List.mem_map.mpr ⟨p, hp, rfl⟩
+            simpa [pairXLoPorts, fieldPorts_targets] using this
+          have hmem : p.target ∈ pairPool k := List.mem_of_mem_take hpt
+          dsimp only [st2]; rw [setRegVal_outside pointX _ _ p.target (hpool_nxy _ hmem).1]
+          dsimp only [st1]
+          have h0 : toggleSt t p.target = false := by
+            rw [toggleSt_other t _ (hpool_nrg _ hmem).1 (hpool_nrg _ hmem).2]
+            exact cleanOutside_cleanData793 hcl _ (pairPool_sub_cleanData793 k hmem)
+          simp only [tableXorState, port_selected read (pairBridgeSS1 k).ports (tableAddressValue (bitsW k) t) hnd1 p (List.mem_append_left _ hp),
+            h0, Bool.false_xor, Bool.true_and]
+        have hparX := xMeasureParity_eq_portParity (clearData (pairXLoPorts k))
+          (List.ofFn (fun i : Fin 256 => h3 ⟨s2 + i.val, add_lt_of_add_le i.isLt hs23⟩))
+          read (tableAddressValue (bitsW k) t) (st2 t) hstay
+        have htgX : (clearData (pairXLoPorts k)).map MeasuredClear.ClearPort.target = pairXWord k := by
+          rw [clearData_targets]; simp [pairXLoPorts, fieldPorts_targets]
+        rw [htgX] at hparX
+        have hofX : List.ofFn (fun i : Fin (pairXWord k).length =>
+            h3 (Fin.cast (show s2 + (pairXWord k).length = s3 by dsimp only [s3]; rw [pairXWord_len]) ⟨s2 + i.val, by omega⟩)) =
+            List.ofFn (fun i : Fin 256 => h3 ⟨s2 + i.val, add_lt_of_add_le i.isLt hs23⟩) := by
+          apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, pairXWord_len]
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1
+        have hgl1 : (clearData (pairBridgeSS1 k).garbPorts).length = nG1 := by
+          rw [clearData_garb_len _ hm1.1, pairBridgeSS1_ports_len]; dsimp only [nG1]; omega
+        rw [hofX, hparX, portParity1355_append (clearData (pairBridgeSS1 k).garbPorts) (clearData (pairXLoPorts k)) _ _ (by rw [List.length_ofFn, hgl1]), ofFn_hpr hs23' hbG1_2 h2 h3 hpr23])
+  -- Helper properties of `st3 t`: `pairFreeAfterX k` is clean, `bitsW k` preserved, `root/guard = true`
+  have hst3_bits (t : BasisState) : tableAddressValue (bitsW k) (st3 t) = tableAddressValue (bitsW k) t :=
+    WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => by
+      dsimp only [st3, st2]
+      rw [MeasuredClear.clearRegister_frame (pairXWord k) _ w (fun hm => hbits_npool w hw (List.mem_of_mem_take hm)),
+        setRegVal_outside pointX _ _ w (hbits_nxy w hw).1,
+        hst1_out t w (fun hm => hbits_npool w hw (List.mem_of_mem_take hm)),
+        toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2])
+  have hst3_free (t : BasisState) (hcl : CleanOutside1355 t) : ∀ w ∈ pairFreeAfterX k, st3 t w = false := fun w hw => by
+    dsimp only [st3]
+    by_cases hwx : w ∈ pairXWord k
+    · exact clearRegister_clean _ _ w hwx
+    · rw [MeasuredClear.clearRegister_frame _ _ w hwx]
+      have hwp := pairFreeAfterX_sub_pool k hw
+      dsimp only [st2]; rw [setRegVal_outside pointX _ _ w (hpool_nxy w hwp).1]
+      have hnt : w ∉ (pairPool k).take (256 + pairMLo k) := fun hm => by
+        have hspl : (pairPool k).take (256 + pairMLo k) = pairXWord k ++ pairYLo k := (pairBridgeSS1_targets k) ▸ by
+          simp only [pairBridgeSS1, pairXLoPorts, pairYLoPorts, portTargets, List.map_append]
+          change portTargets (fieldPorts k .x 0 (pairXWord k) _) ++ portTargets (fieldPorts k .y 0 (pairYLo k) _) = _
+          rw [fieldPorts_targets, fieldPorts_targets]
+        rw [hspl, List.mem_append] at hm
+        rcases hm with h1 | h2
+        · exact hwx h1
+        · exact List.disjoint_left.mp (pairFreeAfterX_disj_yLo k) hw h2
+      rw [hst1_out t w hnt, toggleSt_other t w (hpool_nrg w hwp).1 (hpool_nrg w hwp).2]
+      exact cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k hwp)
+  have hst3_ctrl (t : BasisState) (hcl : CleanOutside1355 t) :
+      st3 t qWire = false ∧ st3 t yWire = false ∧ st3 t rootWire = true ∧ st3 t guardWire = true ∧
+      Clean (pairPaths k) (st3 t) := by
+    have hqy := cleanOutside_qy hcl
     have hrg0 : t rootWire = false ∧ t guardWire = false :=
       ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
-    have ha_tg : tableAddressValue (bitsW k) (toggle t) = tableAddressValue (bitsW k) t :=
-      WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => by
-        have := hbits_ne_rg w hw; exact htg_other t w this.1 this.2)
-    have hsim : SimulationValid (ss2Lo k field).bits (ss2Lo k field).paths (ss2Lo k field).root
-        (tableAddressValue (bitsW k) t) ⟨false, toggle t⟩ :=
-      ⟨fun w hw => by
-        dsimp only [ss2Lo] at hw
-        rw [pathBank15, List.mem_range'_1] at hw
-        dsimp only
-        rw [htg_other t w (fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega)
-          (fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega)]
-        exact hcl w (by omega) (by omega) (by omega),
-       ha_tg, by dsimp only [ss2Lo]; rw [htg_r, hrg0.1]; rfl⟩
-    have hcl_reg : Clean (portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb) (toggle t) := fun w hw => by
-      have hpt : portTargets (ss2Lo k field).ports = cleanData806.take 196 := by simp [ss2Lo, fieldPorts_targets, cWordLo, cWord, List.take_take]
-      have hcat : portTargets (ss2Lo k field).ports ++ (ss2Lo k field).garb = cleanData806.take 784 := by
-        rw [hpt]; unfold SS2R.garb; dsimp only [ss2Lo]
-        rw [← List.append_assoc, ← List.append_assoc, ← List.take_add, ← List.take_add, ← List.take_add]
-      rw [hcat] at hw
-      have hcd := (mem_cleanData806_iff w).mp (List.mem_of_mem_take hw)
-      rw [htg_other t w
-        (fun e => by rw [e, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)
-        (fun e => by rw [e, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)]
-      exact cleanOutside_cleanData806 hcl w (List.mem_of_mem_take hw)
-    have hst := (ss2Lo k field).load_state read hg2 (tableAddressValue (bitsW k) t) ⟨false, toggle t⟩ hsim hcl_reg
-    have hgd1 : (toggle t) (ss2Lo k field).guard = true := by dsimp only [ss2Lo]; rw [htg_g, hrg0.2]; rfl
-    dsimp only at hst
-    rw [hgd1] at hst
-    refine ⟨hst.2.2.2, ?_⟩
-    simp only [Bool.false_xor]
-    have htg_eq : (clearData (ss2Lo k field).garbPorts).map MeasuredClear.ClearPort.target = (ss2Lo k field).garb := by
-      rw [clearData_targets, (ss2Lo k field).garbPorts_targets hg2]
-    have hpar := xMeasureParity_eq_portParity (clearData (ss2Lo k field).garbPorts)
-      (List.ofFn (fun i : Fin 588 => h2 ⟨s1 + i.val, by omega⟩)) read (tableAddressValue (bitsW k) t) _ hst.2.2.1
-    rw [htg_eq] at hpar
-    have hof : List.ofFn (fun i : Fin (ss2Lo k field).garb.length =>
-        h2 (Fin.cast (show s1 + (ss2Lo k field).garb.length = s2 by dsimp only [s2]; rw [hg2_len]) ⟨s1 + i.val, by omega⟩)) =
-        List.ofFn (fun i : Fin 588 => h2 ⟨s1 + i.val, by omega⟩) := by
-      apply List.ext_getElem
-      · rw [List.length_ofFn, List.length_ofFn, hg2_len]
-      · intro i _ _; simp only [List.getElem_ofFn]; congr 1
-    rw [hof, hpar]
-  -- Stage B: `ss3 ; xMeas(garb3) ; untoggle` loads bits 196..255 into `cWordHi` and restores `rootWire`/`guardWire`
-  have hB (h2 : Fin s2 → Bool) : CatHistSim yWire read
-      (((ss3Compiled hk field s2).append
-        (castStraight (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) (xMeasureReg (ss3Hi k field).garb s3))).append
-        (.gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done))) h2
+    have hnp_q : qWire ∉ (pairPool k).take (256 + pairMLo k) := fun hm => hpool_nqy.1 (List.mem_of_mem_take hm)
+    have hnp_y : yWire ∉ (pairPool k).take (256 + pairMLo k) := fun hm => hpool_nqy.2 (List.mem_of_mem_take hm)
+    have hnp_r : rootWire ∉ (pairPool k).take (256 + pairMLo k) := fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).1 rfl
+    have hnp_g : guardWire ∉ (pairPool k).take (256 + pairMLo k) := fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).2 rfl
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · dsimp only [st3, st2]; rw [MeasuredClear.clearRegister_frame (pairXWord k) _ _ (fun hm => hpool_nqy.1 (List.mem_of_mem_take hm)),
+        setRegVal_outside pointX _ _ _ hpx_nrg.2.2.1, hst1_out t _ hnp_q, toggleSt_q, hqy.1]
+    · dsimp only [st3, st2]; rw [MeasuredClear.clearRegister_frame (pairXWord k) _ _ (fun hm => hpool_nqy.2 (List.mem_of_mem_take hm)),
+        setRegVal_outside pointX _ _ _ hpx_nrg.2.2.2, hst1_out t _ hnp_y, toggleSt_y, hqy.2]
+    · dsimp only [st3, st2]; rw [MeasuredClear.clearRegister_frame (pairXWord k) _ _ (fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).1 rfl),
+        setRegVal_outside pointX _ _ _ hpx_nrg.1, hst1_out t _ hnp_r, toggleSt_r, hrg0.1]; rfl
+    · dsimp only [st3, st2]; rw [MeasuredClear.clearRegister_frame (pairXWord k) _ _ (fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).2 rfl),
+        setRegVal_outside pointX _ _ _ hpx_nrg.2.1, hst1_out t _ hnp_g, toggleSt_g, hrg0.2]; rfl
+    · intro w hw
+      have hnp : w ∉ pairPool k := fun hm => pairPool_disj_pairPaths k w hm (pairPaths_eq k ▸ hw)
+      dsimp only [st3, st2]
+      rw [MeasuredClear.clearRegister_frame (pairXWord k) _ w (fun hm => hnp (List.mem_of_mem_take hm)),
+        setRegVal_outside pointX _ _ w (hpaths_nxy w hw).1,
+        hst1_out t w (fun hm => hnp (List.mem_of_mem_take hm))]
+      exact hpaths_clean t hcl w hw
+  -- Stage 4: `pairYMidSS3` loads `y[mLo .. mLo + 81]` into `pairYMid k`!
+  let st4 (t : BasisState) : BasisState :=
+    tableXorState (portMask read (pairYMidSS3 k).ports (tableAddressValue (bitsW k) t)) true (st3 t)
+  have hS4 : CatHistSim yWire read
+      (((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+        (compileProgFixed (pairXRSub k) s1)).append
+        (castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2))).append
+        (castStraight (congrArg (s3 + ·) (pairYMidSS3_stepLen k))
+          (sskrStep (pairYMidSS3 k) hm3.1 s3))) h
       (fun _ => True)
       (fun _ t =>
-        t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-        Clean pathBank15 t ∧ Clean (portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb) t)
-      (fun _ t => toggle (tableXorState (portMask read (ss3Hi k field).ports (tableAddressValue (bitsW k) t)) true t))
-      (fun h4 t => portParity1355 (clearData (ss3Hi k field).garbPorts)
-        (List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩)) read (tableAddressValue (bitsW k) t)) := by
-    have h34 : CatHistSim yWire read
-        ((ss3Compiled hk field s2).append
-          (castStraight (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) (xMeasureReg (ss3Hi k field).garb s3))) h2
+        CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st4 t)
+      (fun h4 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts)
+          (List.ofFn (fun i : Fin nG1 => h4 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_4⟩) ++
+           List.ofFn (fun i : Fin 256 => h4 ⟨s2 + i.val, add_lt_of_add_le i.isLt hbX_4⟩) ++
+           List.ofFn (fun i : Fin 567 => h4 ⟨offG3 + i.val, add_lt_of_add_le i.isLt hbG3_4⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS3
+      (fun h3 _ _ => CatHistSim.castEnd _ (sskrStep_sim (pairYMidSS3 k) hm3.1 hm3.2.1 hm3.2.2.2 rfl s3 read h3))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun _ _ t _ _ _ ⟨hcl, _, _⟩ => by
+        have hc := hst3_ctrl t hcl
+        refine ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2, fun w hw => ?_⟩
+        rw [pairYMidSS3_cat] at hw; exact hst3_free t hcl w (slice_mem _ 0 648 hw))
+      (fun h3 h4 t _ hpr34 _ _ _ => by
+        rw [hst3_bits t]; refine ⟨rfl, ?_⟩
+        have hgl1 : (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k)).length = nG1 + 256 := by
+          rw [List.length_append, clearData_garb_len _ hm1.1, pairBridgeSS1_ports_len]
+          simp only [clearData, List.length_map, pairXLoPorts, fieldPorts_length, pairXWord_len, nG1]; omega
+        rw [portParity1355_append (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k)) (clearData (pairYMidSS3 k).garbPorts) _ _
+          (by rw [List.length_append, List.length_ofFn, List.length_ofFn, hgl1])]
+        congr 1
+        · rw [ofFn_hpr hs34 hbG1_3 h3 h4 hpr34, ofFn_hpr hs34 hs23 h3 h4 hpr34]
+        · congr 1; apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, pairYMidSS3_ports_len]; decide
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+            change s3 + SSKR.sskrFin 3 (pairYMidSS3 k).selBits.length (pairYMidSS3 k).ports.length + i = offG3 + i
+            rw [hsb3, pairYMidSS3_ports_len])
+  -- Stage 5: `pairYHiSS4` loads `y[mLo + 81 .. 255]` into `pairYHi k`, then `pUntoggle`!
+  let st5 (t : BasisState) : BasisState :=
+    toggleSt (tableXorState (portMask read (pairYHiSS4 k).ports (tableAddressValue (bitsW k) t)) true (st4 t))
+  have hst4_out (t : BasisState) (w : Wire) (hw : w ∉ pairYMid k) : st4 t w = st3 t w := by
+    dsimp only [st4]
+    exact tableXorState_outside _ _ _ w (fun hm => hw (by
+      have := tableBitsMask_subset _ _ hm; simpa [pairYMidSS3, fieldPorts_targets] using this))
+  have hS5 : CatHistSim yWire read
+      (((((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+        (compileProgFixed (pairXRSub k) s1)).append
+        (castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2))).append
+        (castStraight (congrArg (s3 + ·) (pairYMidSS3_stepLen k))
+          (sskrStep (pairYMidSS3 k) hm3.1 s3))).append
+        (castStraight (congrArg (s4 + ·) (pairYHiSS4_stepLen k))
+          (sskrStep (pairYHiSS4 k) hm4.1 s4))).append
+        (toggleProg k s5)) h
+      (fun _ => True)
+      (fun _ t =>
+        CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st5 t)
+      (fun h5 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts ++ clearData (pairYHiSS4 k).garbPorts)
+          (List.ofFn (fun i : Fin nG1 => h5 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_5⟩) ++
+           List.ofFn (fun i : Fin 256 => h5 ⟨s2 + i.val, add_lt_of_add_le i.isLt hbX_5⟩) ++
+           List.ofFn (fun i : Fin 567 => h5 ⟨offG3 + i.val, add_lt_of_add_le i.isLt hbG3_5⟩) ++
+           List.ofFn (fun i : Fin (15 * pairMHi k) => h5 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_5⟩))
+          read (tableAddressValue (bitsW k) t)) := by
+    have hS45 : CatHistSim yWire read
+        ((((((toggleProg k s).append
+          (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+            (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+          (compileProgFixed (pairXRSub k) s1)).append
+          (castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2))).append
+          (castStraight (congrArg (s3 + ·) (pairYMidSS3_stepLen k))
+            (sskrStep (pairYMidSS3 k) hm3.1 s3))).append
+          (castStraight (congrArg (s4 + ·) (pairYHiSS4_stepLen k))
+            (sskrStep (pairYHiSS4 k) hm4.1 s4))) h
         (fun _ => True)
         (fun _ t =>
-          t qWire = false ∧ t yWire = false ∧ t rootWire = true ∧ t guardWire = true ∧
-          Clean pathBank15 t ∧ Clean (portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb) t)
-        (fun _ t => tableXorState (portMask read (ss3Hi k field).ports (tableAddressValue (bitsW k) t)) true t)
-        (fun h4 t => portParity1355 (clearData (ss3Hi k field).garbPorts)
-          (List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩)) read (tableAddressValue (bitsW k) t)) :=
-      CatHistSim.seq (ss3Compiled_sim hk field s2 read h2)
-      (fun h3 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire (ss3Hi k field).garb hg3_ny hg3_nd s3 read h3))
+          CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+          boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p)
+        (fun _ t => tableXorState (portMask read (pairYHiSS4 k).ports (tableAddressValue (bitsW k) t)) true (st4 t))
+        (fun h5 t =>
+          portParity1355 (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts ++ clearData (pairYHiSS4 k).garbPorts)
+            (List.ofFn (fun i : Fin nG1 => h5 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_5⟩) ++
+             List.ofFn (fun i : Fin 256 => h5 ⟨s2 + i.val, add_lt_of_add_le i.isLt hbX_5⟩) ++
+             List.ofFn (fun i : Fin 567 => h5 ⟨offG3 + i.val, add_lt_of_add_le i.isLt hbG3_5⟩) ++
+             List.ofFn (fun i : Fin (15 * pairMHi k) => h5 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_5⟩))
+            read (tableAddressValue (bitsW k) t)) :=
+      CatHistSim.seq hS4
+        (fun h4 _ _ => CatHistSim.castEnd _ (sskrStep_sim (pairYHiSS4 k) hm4.1 hm4.2.1 hm4.2.2.2 rfl s4 read h4))
+        (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+        (fun _ _ t _ _ _ ⟨hcl, _, _⟩ => by
+          have hc := hst3_ctrl t hcl
+          have hnym (w : Wire) (hw : w ∉ pairPool k) : w ∉ pairYMid k := fun hm => hw (List.mem_of_mem_take hm)
+          refine ⟨by rw [hst4_out t qWire (hnym _ hpool_nqy.1)]; exact hc.1,
+            by rw [hst4_out t yWire (hnym _ hpool_nqy.2)]; exact hc.2.1,
+            by simp only [pairYHiSS4]; rw [hst4_out t rootWire (hnym _ (fun hm => (hpool_nrg _ hm).1 rfl))]; exact hc.2.2.1,
+            by simp only [pairYHiSS4]; rw [hst4_out t guardWire (hnym _ (fun hm => (hpool_nrg _ hm).2 rfl))]; exact hc.2.2.2.1,
+            fun w hw => by rw [hst4_out t w (hnym _ (fun hm => pairPool_disj_pairPaths k w hm (pairPaths_eq k ▸ hw)))]; exact hc.2.2.2.2 w hw,
+            fun w hw => ?_⟩
+          rw [pairYHiSS4_cat] at hw
+          have hnm : w ∉ pairYMid k := fun hm => by
+            rw [← pairFreeAfterX_take81] at hm
+            exact List.disjoint_left.mp (slice_disjoint (pairFreeAfterX_nodup k) (a := 0) (b := 81) (c := 81) (d := 16 * pairMHi k) (by decide))
+              (by simpa using hm) hw
+          rw [hst4_out t w hnm]; exact hst3_free t hcl w (slice_mem _ 81 _ hw))
+        (fun h4 h5 t _ hpr45 _ _ _ => by
+          have hbits4 : tableAddressValue (bitsW k) (st4 t) = tableAddressValue (bitsW k) t :=
+            (WEX.tableAddressValue_congr (bitsW k) (st4 t) (st3 t) (fun w hw =>
+              hst4_out t w (fun hm => hbits_npool w hw (List.mem_of_mem_take hm)))).trans (hst3_bits t)
+          rw [hbits4]; refine ⟨rfl, ?_⟩
+          have hgl123 : (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts).length = nG1 + 256 + 567 := by
+            rw [List.length_append, List.length_append, clearData_garb_len _ hm1.1, pairBridgeSS1_ports_len,
+              clearData_garb_len _ hm3.1, pairYMidSS3_ports_len]
+            simp only [clearData, List.length_map, pairXLoPorts, fieldPorts_length, pairXWord_len, nG1]; omega
+          rw [portParity1355_append (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts)
+            (clearData (pairYHiSS4 k).garbPorts) _ _ (by simp only [List.length_append, List.length_ofFn, hgl123])]
+          congr 1
+          · rw [ofFn_hpr hs45 hbG1_4 h4 h5 hpr45, ofFn_hpr hs45 hbX_4 h4 h5 hpr45, ofFn_hpr hs45 hbG3_4 h4 h5 hpr45]
+          · congr 1; apply List.ext_getElem
+            · rw [List.length_ofFn, List.length_ofFn, pairYHiSS4_ports_len]; omega
+            · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+              change s4 + SSKR.sskrFin 4 (pairYHiSS4 k).selBits.length (pairYHiSS4 k).ports.length + i = offG4 + i
+              rw [hsb4, pairYHiSS4_ports_len])
+    exact CatHistSim.seq hS45 (fun h5 _ _ => toggleProg_sim k s5 read h5)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
-      (fun h3 h4 t _ _ _ _ ⟨_, _, hrt, hgd, hpath, hcl⟩ => by
-        have hsim : SimulationValid (ss3Hi k field).bits (ss3Hi k field).paths (ss3Hi k field).root
-            (tableAddressValue (bitsW k) t) ⟨false, t⟩ := ⟨hpath, rfl, hrt⟩
-        have hst := (ss3Hi k field).load_state read hg3 (tableAddressValue (bitsW k) t) ⟨false, t⟩ hsim hcl
-        have hgd1 : t (ss3Hi k field).guard = true := hgd
-        dsimp only at hst
-        rw [hgd1] at hst
-        refine ⟨hst.2.2.2, ?_⟩
-        simp only [Bool.false_xor]
-        have htg_eq : (clearData (ss3Hi k field).garbPorts).map MeasuredClear.ClearPort.target = (ss3Hi k field).garb := by
-          rw [clearData_targets, (ss3Hi k field).garbPorts_targets hg3]
-        have hpar := xMeasureParity_eq_portParity (clearData (ss3Hi k field).garbPorts)
-          (List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩)) read (tableAddressValue (bitsW k) t) _ hst.2.2.1
-        rw [htg_eq] at hpar
-        have hof : List.ofFn (fun i : Fin (ss3Hi k field).garb.length =>
-            h4 (Fin.cast (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) ⟨s3 + i.val, by omega⟩)) =
-            List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩) := by
-          apply List.ext_getElem
-          · rw [List.length_ofFn, List.length_ofFn, hg3_len]
-          · intro i _ _; simp only [List.getElem_ofFn]; congr 1
-        rw [hof, hpar])
-    exact CatHistSim.seq h34 (fun h4 _ _ => htg_sim s4 h4)
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
-      (fun h4 h4' t _ hpr _ _ _ => by
-        have h4eq : h4' = h4 := funext (fun i => hpr i)
-        subst h4eq; exact ⟨rfl, Bool.xor_false _⟩)
-  -- Helper: `tableXorState` on `ss2.ports` followed by `ss3.ports` + `untoggle` writes exact `cWord`!
-  have hAB_state (t : BasisState) (hcl : CleanOutside1355 t) :
-      let a := tableAddressValue (bitsW k) t
-      let t2 := tableXorState (portMask read (ss2Lo k field).ports a) true (toggle t)
-      let t4 := toggle (tableXorState (portMask read (ss3Hi k field).ports a) true t2)
-      (∀ w, w ∉ cWord → t4 w = t w) ∧
-      (∀ q ∈ (ss2Lo k field).ports ++ (ss3Hi k field).ports, t4 q.target = decide (read (q.ref a) = q.value)) := by
-    intro a t2 t4
-    have hpt2 : portTargets (ss2Lo k field).ports = cWordLo := by simp [ss2Lo, fieldPorts_targets]
-    have hpt3 : portTargets (ss3Hi k field).ports = cWordHi := by simp [ss3Hi, fieldPorts_targets]
-    have hnd2 : (portTargets (ss2Lo k field).ports).Nodup := (List.nodup_append.mp hg2.nodup).1
-    have hnd3 : (portTargets (ss3Hi k field).ports).Nodup := (List.nodup_append.mp hg3.nodup).1
-    have hcw_eq : cWordLo ++ cWordHi = cWord := List.take_append_drop 196 cWord
-    have hlo_sub : ∀ w ∈ cWordLo, w ∈ cWord := fun w hw => List.mem_of_mem_take hw
-    have hhi_sub : ∀ w ∈ cWordHi, w ∈ cWord := fun w hw => List.mem_of_mem_drop hw
-    have hlo_disj_hi : ∀ w ∈ cWordLo, w ∉ cWordHi := fun w h1 h2 => by
-      have := List.nodup_append.mp (hcw_eq.symm ▸ hcw_nd); exact this.2.2 w h1 w h2 rfl
-    have hrg_ncw : rootWire ∉ cWord ∧ guardWire ∉ cWord := by
-      refine ⟨fun hm => ?_, fun hm => ?_⟩
-      · have hcd := (mem_cleanData806_iff _).mp (List.mem_of_mem_take hm)
-        simp only [LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega
-      · have hcd := (mem_cleanData806_iff _).mp (List.mem_of_mem_take hm)
-        simp only [LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega
-    have ht_out (w : Wire) (hw : w ∉ cWord) : t4 w = t w := by
-      have hn2 : w ∉ portMask read (ss2Lo k field).ports a := fun hm =>
-        hw (hlo_sub w (hpt2 ▸ tableBitsMask_subset _ _ hm))
-      have hn3 : w ∉ portMask read (ss3Hi k field).ports a := fun hm =>
-        hw (hhi_sub w (hpt3 ▸ tableBitsMask_subset _ _ hm))
-      have hcomm : tableXorState (portMask read (ss3Hi k field).ports a) true t2 w = (toggle t) w := by
-        dsimp only [t2]; rw [tableXorState_outside _ _ _ _ hn3, tableXorState_outside _ _ _ _ hn2]
-      have htg_eq_at : ∀ u, (u = rootWire ∨ u = guardWire) →
-          tableXorState (portMask read (ss3Hi k field).ports a) true t2 u = (toggle t) u := fun u hu => by
-        have hucw : u ∉ cWord := by rcases hu with rfl | rfl; exact hrg_ncw.1; exact hrg_ncw.2
-        dsimp only [t2]
-        unfold portMask
-        rw [tableXorState_outside _ _ _ _ (fun hm => hucw (hhi_sub u (hpt3 ▸ tableBitsMask_subset _ _ hm))),
-            tableXorState_outside _ _ _ _ (fun hm => hucw (hlo_sub u (hpt2 ▸ tableBitsMask_subset _ _ hm)))]
-      have ht4_w : t4 w = toggle (toggle t) w := by
-        dsimp only [t4]
-        by_cases h1 : w = guardWire
-        · subst h1; rw [htg_g, htg_g, htg_eq_at guardWire (Or.inr rfl)]
-        · by_cases h2 : w = rootWire
-          · subst h2; rw [htg_r, htg_r, htg_eq_at rootWire (Or.inl rfl)]
-          · rw [htg_other _ w h2 h1, htg_other _ w h2 h1, hcomm]
-      rw [ht4_w, htg_invol]
-    refine ⟨ht_out, fun q hq => ?_⟩
-    rcases List.mem_append.mp hq with hq2 | hq3
-    · have hmem_lo : q.target ∈ cWordLo := hpt2 ▸ List.mem_map.mpr ⟨q, hq2, rfl⟩
-      have hmem_cw : q.target ∈ cWord := hlo_sub _ hmem_lo
-      have hne_r : q.target ≠ rootWire := fun e => hrg_ncw.1 (e ▸ hmem_cw)
-      have hne_g : q.target ≠ guardWire := fun e => hrg_ncw.2 (e ▸ hmem_cw)
-      have hn3 : q.target ∉ portMask read (ss3Hi k field).ports a := fun hm =>
-        hlo_disj_hi q.target hmem_lo (hpt3 ▸ tableBitsMask_subset _ _ hm)
-      have hcl_q : t q.target = false := cleanOutside_cleanData806 hcl q.target (List.mem_of_mem_take hmem_cw)
-      dsimp only [t4, toggle]; simp only [upd, hne_g, hne_r, ↓reduceIte]
-      rw [tableXorState_outside _ _ _ _ hn3]
-      dsimp only [t2]; simp only [tableXorState, port_selected read (ss2Lo k field).ports a hnd2 q hq2,
-        toggle, upd, hne_g, hne_r, ↓reduceIte, hcl_q, Bool.false_xor, Bool.true_and]
-    · have hmem_hi : q.target ∈ cWordHi := hpt3 ▸ List.mem_map.mpr ⟨q, hq3, rfl⟩
-      have hmem_cw : q.target ∈ cWord := hhi_sub _ hmem_hi
-      have hne_r : q.target ≠ rootWire := fun e => hrg_ncw.1 (e ▸ hmem_cw)
-      have hne_g : q.target ≠ guardWire := fun e => hrg_ncw.2 (e ▸ hmem_cw)
-      have hn2 : q.target ∉ portMask read (ss2Lo k field).ports a := fun hm =>
-        hlo_disj_hi q.target (hpt2 ▸ tableBitsMask_subset _ _ hm) hmem_hi
-      have hcl_q : t q.target = false := cleanOutside_cleanData806 hcl q.target (List.mem_of_mem_take hmem_cw)
-      dsimp only [t4, toggle]; simp only [upd, hne_g, hne_r, ↓reduceIte]
-      simp only [tableXorState, port_selected read (ss3Hi k field).ports a hnd3 q hq3]
-      dsimp only [t2]; rw [tableXorState_outside _ _ _ _ hn2]
-      simp only [toggle, upd, hne_g, hne_r, ↓reduceIte, hcl_q, Bool.false_xor, Bool.true_and]
-  -- Combine `hA`, `hB`, `hrsub_sim`, and `xMeasureReg cWord`!
-  have hAB : CatHistSim yWire read
-      ((((((Straight.gate (n := 2 ^ k) (start := s) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).append
-          (ss2Compiled hk field s)).append
-          (castStraight (show s1 + (ss2Lo k field).garb.length = s2 by dsimp only [s2]; rw [hg2_len]) (xMeasureReg (ss2Lo k field).garb s1))).append
-        (ss3Compiled hk field s2)).append
-        (castStraight (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) (xMeasureReg (ss3Hi k field).garb s3))).append
-        (.gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done))) h
+      (fun h5 h5' _ _ hpr _ _ _ => by have heq : h5' = h5 := funext hpr; subst heq; exact ⟨rfl, Bool.xor_false _⟩)
+  -- Helper: exact characterization of `st5 t`!
+  let yPortsAll := pairYLoPorts k ++ (pairYMidSS3 k).ports ++ (pairYHiSS4 k).ports
+  have hyPorts_targets : portTargets yPortsAll = pairYWord k := by
+    simp only [yPortsAll, portTargets, List.map_append]
+    change portTargets (pairYLoPorts k) ++ portTargets (pairYMidSS3 k).ports ++ portTargets (pairYHiSS4 k).ports = _
+    simp [pairYLoPorts, pairYMidSS3, pairYHiSS4, fieldPorts_targets, pairYWord]
+  have hst5_out (t : BasisState) (hcl : CleanOutside1355 t) (w : Wire) (hw : w ∉ pairYWord k) :
+      st5 t w = setRegVal pointX ((boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t w := by
+    have hny_lo : w ∉ pairYLo k := fun hm => hw (by simp [pairYWord, hm])
+    have hny_mid : w ∉ pairYMid k := fun hm => hw (by simp [pairYWord, hm])
+    have hny_hi : w ∉ pairYHi k := fun hm => hw (by simp [pairYWord, hm])
+    have hrg_nyw : rootWire ∉ pairYWord k ∧ guardWire ∉ pairYWord k :=
+      ⟨fun hm => (hpool_nrg _ (List.mem_of_mem_take (pairYWord_sub_take396 k hm))).1 rfl,
+       fun hm => (hpool_nrg _ (List.mem_of_mem_take (pairYWord_sub_take396 k hm))).2 rfl⟩
+    have hst5_inner (u : Wire) (hun : u ∉ pairYWord k) :
+        tableXorState (portMask read (pairYHiSS4 k).ports (tableAddressValue (bitsW k) t)) true (st4 t) u =
+          if u ∈ pairXWord k then false
+          else if u ∈ pointX then setRegVal pointX ((boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t u
+          else toggleSt t u := by
+      have hu_hi : u ∉ pairYHi k := fun hm => hun (by simp [pairYWord, hm])
+      have hu_mid : u ∉ pairYMid k := fun hm => hun (by simp [pairYWord, hm])
+      have hu_lo : u ∉ pairYLo k := fun hm => hun (by simp [pairYWord, hm])
+      rw [tableXorState_outside _ _ _ u (fun hm => hu_hi (by have := tableBitsMask_subset _ _ hm; simpa [pairYHiSS4, fieldPorts_targets] using this)),
+        hst4_out t u hu_mid]
+      dsimp only [st3]
+      by_cases hux : u ∈ pairXWord k
+      · rw [if_pos hux, clearRegister_clean _ _ u hux]
+      · rw [if_neg hux, MeasuredClear.clearRegister_frame _ _ u hux]
+        dsimp only [st2]
+        by_cases hupx : u ∈ pointX
+        · rw [if_pos hupx]; exact setRegVal_mem_indep pointX _ _ t u hupx
+        · rw [if_neg hupx, setRegVal_outside pointX _ _ u hupx]
+          have hnt : u ∉ (pairPool k).take (256 + pairMLo k) := fun hm => by
+            have hspl : (pairPool k).take (256 + pairMLo k) = pairXWord k ++ pairYLo k := (pairBridgeSS1_targets k) ▸ by
+              simp only [pairBridgeSS1, pairXLoPorts, pairYLoPorts, portTargets, List.map_append]
+              change portTargets (fieldPorts k .x 0 (pairXWord k) _) ++ portTargets (fieldPorts k .y 0 (pairYLo k) _) = _
+              rw [fieldPorts_targets, fieldPorts_targets]
+            rw [hspl, List.mem_append] at hm; exact hm.elim hux hu_lo
+          exact hst1_out t u hnt
+    have hxw_nrg : rootWire ∉ pairXWord k ∧ guardWire ∉ pairXWord k :=
+      ⟨fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).1 rfl, fun hm => (hpool_nrg _ (List.mem_of_mem_take hm)).2 rfl⟩
+    dsimp only [st5]
+    by_cases h1 : w = guardWire
+    · subst h1
+      rw [toggleSt_g, hst5_inner guardWire hrg_nyw.2, if_neg hxw_nrg.2,
+        if_neg hpx_nrg.2.1, toggleSt_g, Bool.not_not, setRegVal_outside pointX _ t _ hpx_nrg.2.1]
+    · by_cases h2 : w = rootWire
+      · subst h2
+        rw [toggleSt_r, hst5_inner rootWire hrg_nyw.1, if_neg hxw_nrg.1,
+          if_neg hpx_nrg.1, toggleSt_r, Bool.not_not, setRegVal_outside pointX _ t _ hpx_nrg.1]
+      · rw [toggleSt_other _ w h2 h1, hst5_inner w hw]
+        split_ifs with hwx hwpx
+        · rw [setRegVal_outside pointX _ t w (hpool_nxy w (List.mem_of_mem_take hwx)).1]
+          exact (cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k (List.mem_of_mem_take hwx))).symm
+        · rfl
+        · rw [toggleSt_other t w h2 h1, setRegVal_outside pointX _ t w hwpx]
+  have hst5_yPort (t : BasisState) (hcl : CleanOutside1355 t) :
+      ∀ q ∈ clearData yPortsAll, st5 t q.target = decide (read (q.ref (tableAddressValue (bitsW k) t)) = q.value) := by
+    intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+    have hnd1 : (portTargets (pairBridgeSS1 k).ports).Nodup := (List.nodup_append.mp hm1.1.nodup).1
+    have hnd3 : (portTargets (pairYMidSS3 k).ports).Nodup := (List.nodup_append.mp hm3.1.nodup).1
+    have hnd4 : (portTargets (pairYHiSS4 k).ports).Nodup := (List.nodup_append.mp hm4.1.nodup).1
+    have hmem_yw : p.target ∈ pairYWord k := hyPorts_targets ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+    have hmem_pool : p.target ∈ pairPool k := List.mem_of_mem_take (pairYWord_sub_take396 k hmem_yw)
+    dsimp only [st5]; rw [toggleSt_other _ p.target (hpool_nrg _ hmem_pool).1 (hpool_nrg _ hmem_pool).2]
+    have hpt_ylo : portTargets (pairYLoPorts k) = pairYLo k := by simp [pairYLoPorts, fieldPorts_targets]
+    have hpt_ymid : portTargets (pairYMidSS3 k).ports = pairYMid k := by simp [pairYMidSS3, fieldPorts_targets]
+    have hpt_yhi : portTargets (pairYHiSS4 k).ports = pairYHi k := by simp [pairYHiSS4, fieldPorts_targets]
+    rcases List.mem_append.mp hp with hp12 | hp3
+    · rcases List.mem_append.mp hp12 with hp1 | hp2
+      · have hlo : p.target ∈ pairYLo k := hpt_ylo ▸ List.mem_map.mpr ⟨p, hp1, rfl⟩
+        have hnhi : p.target ∉ pairYHi k := fun hm => List.disjoint_left.mp (pairFreeAfterX_disj_yLo k) (by rw [← pairFreeAfterX_drop81_takeMHi] at hm; exact slice_mem _ 81 _ hm) hlo
+        have hnmid : p.target ∉ pairYMid k := fun hm => List.disjoint_left.mp (pairFreeAfterX_disj_yLo k) (by rw [← pairFreeAfterX_take81] at hm; exact List.mem_of_mem_take hm) hlo
+        have hnx : p.target ∉ pairXWord k := fun hm => List.disjoint_left.mp hxw_disj_ylo hm hlo
+        rw [tableXorState_outside _ _ _ _ (fun hm => hnhi (by have := tableBitsMask_subset _ _ hm; simpa [pairYHiSS4, fieldPorts_targets] using this)),
+          hst4_out t _ hnmid]
+        dsimp only [st3]; rw [MeasuredClear.clearRegister_frame _ _ _ hnx]
+        dsimp only [st2]; rw [setRegVal_outside pointX _ _ _ (hpool_nxy _ hmem_pool).1]
+        dsimp only [st1]
+        have h0 : toggleSt t p.target = false := by
+          rw [toggleSt_other t _ (hpool_nrg _ hmem_pool).1 (hpool_nrg _ hmem_pool).2]
+          exact cleanOutside_cleanData793 hcl _ (pairPool_sub_cleanData793 k hmem_pool)
+        simp only [tableXorState, port_selected read (pairBridgeSS1 k).ports (tableAddressValue (bitsW k) t) hnd1 p (List.mem_append_right _ hp1),
+          h0, Bool.false_xor, Bool.true_and]
+      · have hmid : p.target ∈ pairYMid k := hpt_ymid ▸ List.mem_map.mpr ⟨p, hp2, rfl⟩
+        have hnhi : p.target ∉ pairYHi k := fun hm =>
+          List.disjoint_left.mp (slice_disjoint (pairPool_nodup k) (a := 0) (b := 81) (c := 81) (d := pairMHi k) (by decide)) (by simpa [pairYMid] using hmid) hm
+        rw [tableXorState_outside _ _ _ _ (fun hm => hnhi (by have := tableBitsMask_subset _ _ hm; simpa [pairYHiSS4, fieldPorts_targets] using this))]
+        dsimp only [st4]
+        have h0 : st3 t p.target = false := hst3_free t hcl _ (by rw [← pairFreeAfterX_take81] at hmid; exact List.mem_of_mem_take hmid)
+        simp only [tableXorState, port_selected read (pairYMidSS3 k).ports (tableAddressValue (bitsW k) t) hnd3 p hp2,
+          h0, Bool.false_xor, Bool.true_and]
+    · have hhi : p.target ∈ pairYHi k := hpt_yhi ▸ List.mem_map.mpr ⟨p, hp3, rfl⟩
+      have hnmid : p.target ∉ pairYMid k := fun hm =>
+        List.disjoint_left.mp (slice_disjoint (pairPool_nodup k) (a := 0) (b := 81) (c := 81) (d := pairMHi k) (by decide)) (by simpa [pairYMid] using hm) hhi
+      have h0 : st4 t p.target = false := by
+        rw [hst4_out t _ hnmid]; exact hst3_free t hcl _ (by rw [← pairFreeAfterX_drop81_takeMHi] at hhi; exact slice_mem _ 81 _ hhi)
+      simp only [tableXorState, port_selected read (pairYHiSS4 k).ports (tableAddressValue (bitsW k) t) hnd4 p hp3,
+        h0, Bool.false_xor, Bool.true_and]
+  have hst5_yVal (t : BasisState) (hcl : CleanOutside1355 t) :
+      ECDSAAdd.regValue (pairYWord k) (st5 t) =
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .y, i⟩)) := by
+    apply reg_loaded_val (pairYWord k) (pairYWord_len k) .y read (tableAddressValue (bitsW k) t) (st5 t)
+    intro j hj
+    by_cases h1 : j < pairMLo k
+    · have hp : (⟨fun b => ⟨rows1355 k b, .y, ⟨0 + j, by omega⟩⟩, true, (pairYLo k)[j]'(by rw [pairYLo_len]; exact h1)⟩ : LookupPort (2 ^ k)) ∈ yPortsAll := by
+        apply List.mem_append_left; apply List.mem_append_left; simp only [pairYLoPorts, fieldPorts, List.mem_ofFn]
+        exact ⟨⟨j, by rw [pairYLo_len]; exact h1⟩, rfl⟩
+      have hact := hst5_yPort t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+      have hidx : (pairYWord k)[j]'(by rw [pairYWord_len]; exact hj) = (pairYLo k)[j]'(by rw [pairYLo_len]; exact h1) := by
+        simp only [pairYWord, List.append_assoc, List.getElem_append_left (by rw [pairYLo_len]; exact h1)]
+      simpa only [hidx, Nat.zero_add, Bool.decide_eq_true] using hact
+    · by_cases h2 : j < pairMLo k + 81
+      · have hp : (⟨fun b => ⟨rows1355 k b, .y, ⟨pairMLo k + (j - pairMLo k), by omega⟩⟩, true,
+            (pairYMid k)[j - pairMLo k]'(by rw [pairYMid_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ yPortsAll := by
+          apply List.mem_append_left; apply List.mem_append_right; simp only [pairYMidSS3, fieldPorts, List.mem_ofFn]
+          exact ⟨⟨j - pairMLo k, by rw [pairYMid_len]; omega⟩, rfl⟩
+        have hact := hst5_yPort t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+        have hidx : (pairYWord k)[j]'(by rw [pairYWord_len]; exact hj) = (pairYMid k)[j - pairMLo k]'(by rw [pairYMid_len]; omega) := by
+          simp only [pairYWord, List.getElem_append_left (show j < (pairYLo k ++ pairYMid k).length by simp [pairYLo_len, pairYMid_len]; omega),
+            List.getElem_append_right (show (pairYLo k).length ≤ j by rw [pairYLo_len]; omega)]
+          congr 1; rw [pairYLo_len]
+        have hf : (⟨pairMLo k + (j - pairMLo k), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
+        simpa only [hidx, hf, Bool.decide_eq_true] using hact
+      · have hsum_y : pairMLo k + 81 + pairMHi k = 256 := by unfold pairMLo pairMHi; split_ifs <;> omega
+        have hp : (⟨fun b => ⟨rows1355 k b, .y, ⟨pairMLo k + 81 + (j - (pairMLo k + 81)), by omega⟩⟩, true,
+            (pairYHi k)[j - (pairMLo k + 81)]'(by rw [pairYHi_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ yPortsAll := by
+          apply List.mem_append_right; simp only [pairYHiSS4, fieldPorts, List.mem_ofFn]
+          exact ⟨⟨j - (pairMLo k + 81), by rw [pairYHi_len]; omega⟩, rfl⟩
+        have hact := hst5_yPort t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+        have hidx : (pairYWord k)[j]'(by rw [pairYWord_len]; exact hj) = (pairYHi k)[j - (pairMLo k + 81)]'(by rw [pairYHi_len]; omega) := by
+          simp only [pairYWord, List.getElem_append_right (show (pairYLo k ++ pairYMid k).length ≤ j by simp [pairYLo_len, pairYMid_len]; omega)]
+          congr 1; simp [pairYLo_len, pairYMid_len]
+        have hf : (⟨pairMLo k + 81 + (j - (pairMLo k + 81)), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
+        simpa only [hidx, hf, Bool.decide_eq_true] using hact
+  -- Stage 6: append `pairYRSub`
+  let st6 (t : BasisState) : BasisState :=
+    let AY := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .y, i⟩))
+    setRegVal pointY ((AY + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p) (st5 t)
+  have hS6 : CatHistSim yWire read
+      ((((((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (pairBridgeSS1_stepLen k))
+          (sskrStep (pairBridgeSS1 k) hm1.1 s))).append
+        (compileProgFixed (pairXRSub k) s1)).append
+        (castStraight (congrArg (s2 + ·) (pairXWord_len k)) (xMeasureReg (pairXWord k) s2))).append
+        (castStraight (congrArg (s3 + ·) (pairYMidSS3_stepLen k))
+          (sskrStep (pairYMidSS3 k) hm3.1 s3))).append
+        (castStraight (congrArg (s4 + ·) (pairYHiSS4_stepLen k))
+          (sskrStep (pairYHiSS4 k) hm4.1 s4))).append
+        (toggleProg k s5)).append
+        (compileProgFixed (pairYRSub k) s5)) h
       (fun _ => True)
-      (fun _ t => CleanOutside1355 t)
       (fun _ t =>
-        let a := tableAddressValue (bitsW k) t
-        toggle (tableXorState (portMask read (ss3Hi k field).ports a) true
-          (tableXorState (portMask read (ss2Lo k field).ports a) true (toggle t))))
-      (fun h4 t =>
-        let a := tableAddressValue (bitsW k) t
-        portParity1355 (clearData (ss2Lo k field).garbPorts ++ clearData (ss3Hi k field).garbPorts)
-          (List.ofFn (fun i : Fin 588 => h4 ⟨s1 + i.val, by omega⟩) ++
-           List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩)) read a) := by
-    have hreassoc : ∀ {n a b c d : Nat} (p : Straight n a b) (q : Straight n b c) (r : Straight n c d),
-        ((p.append q).append r) = p.append (q.append r) := by
-      intro n a b c d p q r
-      induction p with
-      | done => rfl
-      | gate g p ih => simp only [Straight.append, ih]
-      | recordGate i v g p ih => simp only [Straight.append, ih]
-      | measure w p ih => simp only [Straight.append, ih]
-    rw [hreassoc, hreassoc]
-    refine CatHistSim.seq hA (fun h2 _ _ => by rw [← hreassoc]; exact hB h2)
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hcl => hcl)
+        CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .y, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st6 t)
+      (fun h6 t =>
+        portParity1355 (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts ++ clearData (pairYHiSS4 k).garbPorts)
+          (List.ofFn (fun i : Fin nG1 => h6 ⟨offG1 + i.val, add_lt_of_add_le i.isLt hbG1_6⟩) ++
+           List.ofFn (fun i : Fin 256 => h6 ⟨s2 + i.val, add_lt_of_add_le i.isLt hbX_6⟩) ++
+           List.ofFn (fun i : Fin 567 => h6 ⟨offG3 + i.val, add_lt_of_add_le i.isLt hbG3_6⟩) ++
+           List.ofFn (fun i : Fin (15 * pairMHi k) => h6 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_6⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS5 (fun h5 _ _ => pairYRSub_sim k s5 read h5)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => ⟨hv.1, hv.2.1, hv.2.2.2.1⟩)
+      (fun _ _ t _ _ _ ⟨hcl, _, hy_lt, _, hAY_lt⟩ => by
+        have hqy := cleanOutside_qy hcl
+        have hpy_eq : ECDSAAdd.regValue pointY (st5 t) = ECDSAAdd.regValue pointY t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointY _ _ (fun w hw => by
+            rw [hst5_out t hcl w (fun hm => (hpool_nxy w (List.mem_of_mem_take (pairYWord_sub_take396 k hm))).2 hw),
+              setRegVal_outside pointX _ t w (fun hx => hpx_ny w hx hw)])
+        refine ⟨by rw [hst5_out t hcl qWire (fun hm => hpool_nqy.1 (List.mem_of_mem_take (pairYWord_sub_take396 k hm))),
+            setRegVal_outside pointX _ t _ hpx_nrg.2.2.1, hqy.1],
+          by rw [hst5_out t hcl yWire hyw_ny, setRegVal_outside pointX _ t _ hpx_nrg.2.2.2, hqy.2],
+          by rw [hst5_yVal t hcl]; exact hAY_lt,
+          by rw [hpy_eq]; exact hy_lt,
+          fun w hwp hnt396 => by
+            rw [hst5_out t hcl w (fun hm => hnt396 (pairYWord_sub_take396 k hm)),
+              setRegVal_outside pointX _ t w (hpool_nxy w hwp).1]
+            exact cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k hwp)⟩)
+      (fun h5 h6 t _ hpr56 _ _ ⟨hcl, _, _, _, _⟩ => by
+        have hpy_eq : ECDSAAdd.regValue pointY (st5 t) = ECDSAAdd.regValue pointY t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointY _ _ (fun w hw => by
+            rw [hst5_out t hcl w (fun hm => (hpool_nxy w (List.mem_of_mem_take (pairYWord_sub_take396 k hm))).2 hw),
+              setRegVal_outside pointX _ t w (fun hx => hpx_ny w hx hw)])
+        refine ⟨by dsimp only [st6]; rw [hst5_yVal t hcl, hpy_eq], ?_⟩
+        simp only [Bool.xor_false]
+        rw [ofFn_hpr hs56 hbG1_5 h5 h6 hpr56, ofFn_hpr hs56 hbX_5 h5 h6 hpr56,
+          ofFn_hpr hs56 hbG3_5 h5 h6 hpr56, ofFn_hpr hs56 hbG4_5 h5 h6 hpr56])
+  -- Stage 7: clear `pairYWord k` and finish!
+  unfold loadPairXYClear256
+  refine (CatHistSim.castEnd _ (CatHistSim.seq hS6
+    (fun h6 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire (pairYWord k) hyw_ny (pairYWord_nodup k) s6 read h6))
+    (Hout := fun _ => True)
+    (Vout := fun _ t =>
+      CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+      boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .x, i⟩)) < ECDSAAdd.p ∧
+      boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .y, i⟩)) < ECDSAAdd.p)
+    (Fout := fun _ t =>
+      let a := tableAddressValue (bitsW k) t
+      let AX := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, .x, i⟩))
+      let AY := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, .y, i⟩))
+      setRegVal pointY ((AY + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p)
+        (setRegVal pointX ((AX + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t))
+    (Pout := fun h7 t =>
+      portParity1355 (clearPortsPairXY k)
+        (List.ofFn (fun i : Fin nG1 => h7 ⟨offG1 + i.val, add_lt_of_add_le i.isLt (hbG1_6.trans hs67)⟩) ++
+         List.ofFn (fun i : Fin 256 => h7 ⟨s2 + i.val, add_lt_of_add_le i.isLt (hbX_6.trans hs67)⟩) ++
+         List.ofFn (fun i : Fin 567 => h7 ⟨offG3 + i.val, add_lt_of_add_le i.isLt (hbG3_6.trans hs67)⟩) ++
+         List.ofFn (fun i : Fin (15 * pairMHi k) => h7 ⟨offG4 + i.val, add_lt_of_add_le i.isLt (hbG4_6.trans hs67)⟩) ++
+         List.ofFn (fun i : Fin 256 => h7 ⟨s6 + i.val, add_lt_of_add_le i.isLt le_rfl⟩))
+        read (tableAddressValue (bitsW k) t))
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+    (fun h6 h7 t _ hpr67 _ _ ⟨hcl, _, _, _, _⟩ => by
+      refine ⟨?_, ?_⟩
+      · funext w
+        dsimp only
+        by_cases hwy : w ∈ pairYWord k
+        · have hwp := List.mem_of_mem_take (pairYWord_sub_take396 k hwy)
+          rw [clearRegister_clean _ _ w hwy, setRegVal_outside pointY _ _ w (hpool_nxy w hwp).2,
+            setRegVal_outside pointX _ t w (hpool_nxy w hwp).1]
+          exact (cleanOutside_cleanData793 hcl w (pairPool_sub_cleanData793 k hwp)).symm
+        · rw [MeasuredClear.clearRegister_frame _ _ w hwy]
+          by_cases hwpy : w ∈ pointY
+          · exact setRegVal_mem_indep pointY _ _ _ w hwpy
+          · dsimp only [st6]; rw [setRegVal_outside pointY _ _ w hwpy, setRegVal_outside pointY _ _ w hwpy, hst5_out t hcl w hwy]
+      · have hstayY : ∀ q ∈ clearData yPortsAll, st6 t q.target = decide (read (q.ref (tableAddressValue (bitsW k) t)) = q.value) := by
+          intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+          have hmem_yw : p.target ∈ pairYWord k := hyPorts_targets ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+          have hwp := List.mem_of_mem_take (pairYWord_sub_take396 k hmem_yw)
+          dsimp only [st6]; rw [setRegVal_outside pointY _ _ p.target (hpool_nxy _ hwp).2]
+          exact hst5_yPort t hcl _ (List.mem_map.mpr ⟨p, hp, rfl⟩)
+        have hparY := xMeasureParity_eq_portParity (clearData yPortsAll)
+          (List.ofFn (fun i : Fin 256 => h7 ⟨s6 + i.val, add_lt_of_add_le i.isLt le_rfl⟩))
+          read (tableAddressValue (bitsW k) t) (st6 t) hstayY
+        have htgY : (clearData yPortsAll).map MeasuredClear.ClearPort.target = pairYWord k := by
+          rw [clearData_targets, hyPorts_targets]
+        rw [htgY] at hparY
+        have hofY : List.ofFn (fun i : Fin (pairYWord k).length =>
+            h7 (Fin.cast (show s6 + (pairYWord k).length = s6 + 256 by rw [pairYWord_len]) ⟨s6 + i.val, by omega⟩)) =
+            List.ofFn (fun i : Fin 256 => h7 ⟨s6 + i.val, add_lt_of_add_le i.isLt le_rfl⟩) := by
+          apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, pairYWord_len]
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1
+        have hgl1234 : (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++
+            clearData (pairYMidSS3 k).garbPorts ++ clearData (pairYHiSS4 k).garbPorts).length = nG1 + 256 + 567 + 15 * pairMHi k := by
+          rw [List.length_append, List.length_append, List.length_append,
+            clearData_garb_len _ hm1.1, pairBridgeSS1_ports_len,
+            clearData_garb_len _ hm3.1, pairYMidSS3_ports_len,
+            clearData_garb_len _ hm4.1, pairYHiSS4_ports_len]
+          simp only [clearData, List.length_map, pairXLoPorts, fieldPorts_length, pairXWord_len, nG1]; omega
+        dsimp only
+        rw [hofY, hparY, clearPortsPairXY,
+          portParity1355_append (clearData (pairBridgeSS1 k).garbPorts ++ clearData (pairXLoPorts k) ++ clearData (pairYMidSS3 k).garbPorts ++ clearData (pairYHiSS4 k).garbPorts)
+            (clearData yPortsAll) _ _ (by simp only [List.length_append, List.length_ofFn, hgl1234]),
+          ofFn_hpr hs67 hbG1_6 h6 h7 hpr67, ofFn_hpr hs67 hbX_6 h6 h7 hpr67,
+          ofFn_hpr hs67 hbG3_6 h6 h7 hpr67, ofFn_hpr hs67 hbG4_6 h6 h7 hpr67]))).weaken
+    (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun h' t _ _ _ => ⟨rfl, ?_⟩)
+  congr 1; unfold loadPairXYRefs
+  simp only [List.map_append, List.map_ofFn, Function.comp_def]
+  refine congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) ?_ ?_) ?_) ?_) ?_
+  all_goals (apply List.ext_getElem; { rw [List.length_ofFn, List.length_ofFn] }; { intro i _ _; simp only [List.getElem_ofFn]; congr 1 })
+
+attribute [local irreducible] loadPairXYClear256
+
+
+abbrev SS7R (n : Nat) := SSKR 7 n
+
+/-! ## Section 3. Optimized 4-Stage `TripleX` (`SS2R(198) + SS4R(37) + SS5R(17) + SS7R(4)`) -/
+
+def txSS2 (k : Nat) : SSKR 2 (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pathBank15
+  selBits := (bitsW k).drop 2
+  selPaths := pathBank15.take (k - 2)
+  guard := guardWire
+  ports := fieldPorts k .tripleX 0 (cleanData793.take 198) (by simp [cleanData793_len])
+  gBanks := fun j => (cleanData793.drop ((j.val + 1) * 198)).take 198
+
+def txSS4 (k : Nat) : SS4R (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pathBank15
+  selBits := (bitsW k).drop 4
+  selPaths := pathBank15.take (k - 4)
+  guard := guardWire
+  ports := fieldPorts k .tripleX 198 ((cleanData793.drop 198).take 37) (by simp [cleanData793_len])
+  gBanks := fun j => (cleanData793.drop (198 + (j.val + 1) * 37)).take 37
+
+def txSS5 (k : Nat) : SS5R (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pathBank15
+  selBits := (bitsW k).drop 5
+  selPaths := pathBank15.take (k - 5)
+  guard := guardWire
+  ports := fieldPorts k .tripleX 235 ((cleanData793.drop 235).take 17) (by simp [cleanData793_len])
+  gBanks := fun j => (cleanData793.drop (235 + (j.val + 1) * 17)).take 17
+
+def txSS7 (k : Nat) : SS7R (2 ^ k) where
+  root := rootWire
+  bits := bitsW k
+  paths := pathBank15
+  selBits := (bitsW k).drop 7
+  selPaths := pathBank15.take (k - 7)
+  guard := guardWire
+  ports := fieldPorts k .tripleX 252 ((cleanData793.drop 252).take 4) (by simp [cleanData793_len])
+  gBanks := fun j => (cleanData793.drop (252 + (j.val + 1) * 4)).take 4
+
+private theorem cleanData793_disj_pathBank15 : ∀ w ∈ cleanData793, w ∉ List.range' 838 15 := fun w hw hp => by
+  rw [mem_cleanData793_iff] at hw; rw [List.mem_range'_1] at hp
+  rcases hw with h | h | h | h | h <;> omega
+
+theorem txSS2_ports_len (k : Nat) : (txSS2 k).ports.length = 198 := by
+  simp [txSS2, fieldPorts_length, cleanData793_len]
+
+theorem txSS4_ports_len (k : Nat) : (txSS4 k).ports.length = 37 := by
+  simp [txSS4, fieldPorts_length, cleanData793_len]
+
+theorem txSS5_ports_len (k : Nat) : (txSS5 k).ports.length = 17 := by
+  simp [txSS5, fieldPorts_length, cleanData793_len]
+
+theorem txSS7_ports_len (k : Nat) : (txSS7 k).ports.length = 4 := by
+  simp [txSS7, fieldPorts_length, cleanData793_len]
+
+theorem txSS2_stepLen (k : Nat) :
+    sskrStepLen 2 (txSS2 k).selBits.length (txSS2 k).ports.length = sskrStepLen 2 (k - 2) 198 := by
+  rw [txSS2_ports_len]; simp only [txSS2, List.length_drop, bitsW_len]
+
+theorem txSS4_stepLen (k : Nat) :
+    sskrStepLen 4 (txSS4 k).selBits.length (txSS4 k).ports.length = sskrStepLen 4 (k - 4) 37 := by
+  rw [txSS4_ports_len]; simp only [txSS4, List.length_drop, bitsW_len]
+
+theorem txSS5_stepLen (k : Nat) :
+    sskrStepLen 5 (txSS5 k).selBits.length (txSS5 k).ports.length = sskrStepLen 5 (k - 5) 17 := by
+  rw [txSS5_ports_len]; simp only [txSS5, List.length_drop, bitsW_len]
+
+theorem txSS7_stepLen (k : Nat) :
+    sskrStepLen 7 (txSS7 k).selBits.length (txSS7 k).ports.length = sskrStepLen 7 (k - 7) 4 := by
+  rw [txSS7_ports_len]; simp only [txSS7, List.length_drop, bitsW_len]
+
+theorem txSS2_cat (k : Nat) : portTargets (txSS2 k).ports ++ (txSS2 k).garb = (cleanData793.drop 0).take 792 := by
+  have h0 := (txSS2 k).banksFrom_contiguous_slice cleanData793 0 198 0 4 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [txSS2, fieldPorts_targets]
+    · simp only [txSS2, Nat.zero_add]; rw [Nat.sub_add_cancel (by omega)])
+  have hall : (txSS2 k).banksFrom 0 4 (by decide) = portTargets (txSS2 k).ports ++ (txSS2 k).garb := by
+    simpa [SSKR.garb] using (show (txSS2 k).banksFrom 0 (3 + 1) (by decide) =
+      (txSS2 k).bank 0 (by decide) ++ (txSS2 k).banksFrom 1 3 (by decide) from rfl)
+  rw [← hall]; simpa using h0
+
+theorem txSS4_cat (k : Nat) : portTargets (txSS4 k).ports ++ (txSS4 k).garb = (cleanData793.drop 198).take 592 := by
+  have h0 := (txSS4 k).banksFrom_contiguous_slice cleanData793 198 37 0 16 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [txSS4, fieldPorts_targets]
+    · simp only [txSS4]; rw [Nat.sub_add_cancel (by omega)])
+  have hall : (txSS4 k).banksFrom 0 16 (by decide) = portTargets (txSS4 k).ports ++ (txSS4 k).garb := by
+    simpa [SSKR.garb] using (show (txSS4 k).banksFrom 0 (15 + 1) (by decide) =
+      (txSS4 k).bank 0 (by decide) ++ (txSS4 k).banksFrom 1 15 (by decide) from rfl)
+  rw [← hall]; simpa using h0
+
+theorem txSS5_cat (k : Nat) : portTargets (txSS5 k).ports ++ (txSS5 k).garb = (cleanData793.drop 235).take 544 := by
+  have h0 := (txSS5 k).banksFrom_contiguous_slice cleanData793 235 17 0 32 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [txSS5, fieldPorts_targets]
+    · simp only [txSS5]; rw [Nat.sub_add_cancel (by omega)])
+  have hall : (txSS5 k).banksFrom 0 32 (by decide) = portTargets (txSS5 k).ports ++ (txSS5 k).garb := by
+    simpa [SSKR.garb] using (show (txSS5 k).banksFrom 0 (31 + 1) (by decide) =
+      (txSS5 k).bank 0 (by decide) ++ (txSS5 k).banksFrom 1 31 (by decide) from rfl)
+  rw [← hall]; simpa using h0
+
+theorem txSS7_cat (k : Nat) : portTargets (txSS7 k).ports ++ (txSS7 k).garb = (cleanData793.drop 252).take 512 := by
+  have h0 := (txSS7 k).banksFrom_contiguous_slice cleanData793 252 4 0 128 (by decide) (fun j hj _ _ => by
+    unfold SSKR.bank
+    split_ifs with h0
+    · subst h0; simp [txSS7, fieldPorts_targets]
+    · simp only [txSS7]; rw [Nat.sub_add_cancel (by omega)])
+  have hall : (txSS7 k).banksFrom 0 128 (by decide) = portTargets (txSS7 k).ports ++ (txSS7 k).garb := by
+    simpa [SSKR.garb] using (show (txSS7 k).banksFrom 0 (127 + 1) (by decide) =
+      (txSS7 k).bank 0 (by decide) ++ (txSS7 k).banksFrom 1 127 (by decide) from rfl)
+  rw [← hall]; simpa using h0
+
+theorem txSS2_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (txSS2 k).Geo ∧
+    ChallengeMigration.straightWires ((txSS2 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (txSS2 k).garb ⊆ support1342 ∧ yWire ∉ (txSS2 k).garb :=
+  mk_sskr_geo_sup (txSS2 k) cleanData793 (by decide) (by omega) (by omega) (by decide) (by omega)
+    rfl rfl rfl rfl rfl rfl cleanData793_nodup (fun _ h => h) cleanData793_disj_pathBank15
+    (fun j => by rw [txSS2_ports_len]; simp only [txSS2, List.length_take, List.length_drop, cleanData793_len]; have := j.isLt; omega)
+    0 792 (txSS2_cat k)
+
+theorem txSS4_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (txSS4 k).Geo ∧
+    ChallengeMigration.straightWires ((txSS4 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (txSS4 k).garb ⊆ support1342 ∧ yWire ∉ (txSS4 k).garb :=
+  mk_sskr_geo_sup (txSS4 k) cleanData793 (by decide) (by omega) (by omega) (by decide) (by omega)
+    rfl rfl rfl rfl rfl rfl cleanData793_nodup (fun _ h => h) cleanData793_disj_pathBank15
+    (fun j => by rw [txSS4_ports_len]; simp only [txSS4, List.length_take, List.length_drop, cleanData793_len]; have := j.isLt; omega)
+    198 592 (txSS4_cat k)
+
+theorem txSS5_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (txSS5 k).Geo ∧
+    ChallengeMigration.straightWires ((txSS5 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (txSS5 k).garb ⊆ support1342 ∧ yWire ∉ (txSS5 k).garb :=
+  mk_sskr_geo_sup (txSS5 k) cleanData793 (by decide) (by omega) (by omega) (by decide) (by omega)
+    rfl rfl rfl rfl rfl rfl cleanData793_nodup (fun _ h => h) cleanData793_disj_pathBank15
+    (fun j => by rw [txSS5_ports_len]; simp only [txSS5, List.length_take, List.length_drop, cleanData793_len]; have := j.isLt; omega)
+    235 544 (txSS5_cat k)
+
+theorem txSS7_meta {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (txSS7 k).Geo ∧
+    ChallengeMigration.straightWires ((txSS7 k).loadProg 0) ⊆ List.range' 2 1340 ∧
+    (txSS7 k).garb ⊆ support1342 ∧ yWire ∉ (txSS7 k).garb :=
+  mk_sskr_geo_sup (txSS7 k) cleanData793 (by decide) (by omega) (by omega) (by decide) (by omega)
+    rfl rfl rfl rfl rfl rfl cleanData793_nodup (fun _ h => h) cleanData793_disj_pathBank15
+    (fun j => by rw [txSS7_ports_len]; simp only [txSS7, List.length_take, List.length_drop, cleanData793_len]; have := j.isLt; omega)
+    252 512 (txSS7_cat k)
+
+/-- All `2,440` measured-clear ports of `loadTripleXOpt256` (`594 + 555 + 527 + 508 + 256`). -/
+def clearPortsTripleXOpt (k : Nat) : List (MeasuredClear.ClearPort (2 ^ k)) :=
+  clearData (txSS2 k).garbPorts ++
+  clearData (txSS4 k).garbPorts ++
+  clearData (txSS5 k).garbPorts ++
+  clearData (txSS7 k).garbPorts ++
+  clearData ((txSS2 k).ports ++ (txSS4 k).ports ++ (txSS5 k).ports ++ (txSS7 k).ports)
+
+theorem clearPortsTripleXOpt_len {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (clearPortsTripleXOpt k).length = 2440 := by
+  have hg2 := (txSS2_meta hk).1
+  have hg4 := (txSS4_meta hk).1
+  have hg5 := (txSS5_meta hk).1
+  have hg7 := (txSS7_meta hk).1
+  have hl2 : (clearData (txSS2 k).garbPorts).length = 594 := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (txSS2 k).garbPorts_targets hg2, (txSS2 k).garb_length hg2, txSS2_ports_len]; rfl
+  have hl4 : (clearData (txSS4 k).garbPorts).length = 555 := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (txSS4 k).garbPorts_targets hg4, (txSS4 k).garb_length hg4, txSS4_ports_len]; rfl
+  have hl5 : (clearData (txSS5 k).garbPorts).length = 527 := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (txSS5 k).garbPorts_targets hg5, (txSS5 k).garb_length hg5, txSS5_ports_len]; rfl
+  have hl7 : (clearData (txSS7 k).garbPorts).length = 508 := by
+    rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets,
+      (txSS7 k).garbPorts_targets hg7, (txSS7 k).garb_length hg7, txSS7_ports_len]; rfl
+  simp only [clearPortsTripleXOpt, List.length_append, hl2, hl4, hl5, hl7]
+  simp only [clearData, List.length_map, List.length_append, txSS2_ports_len, txSS4_ports_len, txSS5_ports_len, txSS7_ports_len]
+
+private theorem txSS2_selBits_len (k : Nat) : (txSS2 k).selBits.length = k - 2 := by simp [txSS2, bitsW_len]
+private theorem txSS4_selBits_len (k : Nat) : (txSS4 k).selBits.length = k - 4 := by simp [txSS4, bitsW_len]
+private theorem txSS5_selBits_len (k : Nat) : (txSS5 k).selBits.length = k - 5 := by simp [txSS5, bitsW_len]
+private theorem txSS7_selBits_len (k : Nat) : (txSS7 k).selBits.length = k - 7 := by simp [txSS7, bitsW_len]
+
+private theorem txSS2_root (k : Nat) : (txSS2 k).root = rootWire := rfl
+private theorem txSS4_root (k : Nat) : (txSS4 k).root = rootWire := rfl
+private theorem txSS5_root (k : Nat) : (txSS5 k).root = rootWire := rfl
+private theorem txSS7_root (k : Nat) : (txSS7 k).root = rootWire := rfl
+
+private theorem txSS2_guard (k : Nat) : (txSS2 k).guard = guardWire := rfl
+private theorem txSS4_guard (k : Nat) : (txSS4 k).guard = guardWire := rfl
+private theorem txSS5_guard (k : Nat) : (txSS5 k).guard = guardWire := rfl
+private theorem txSS7_guard (k : Nat) : (txSS7 k).guard = guardWire := rfl
+
+private theorem txSS2_bits (k : Nat) : (txSS2 k).bits = bitsW k := rfl
+private theorem txSS4_bits (k : Nat) : (txSS4 k).bits = bitsW k := rfl
+private theorem txSS5_bits (k : Nat) : (txSS5 k).bits = bitsW k := rfl
+private theorem txSS7_bits (k : Nat) : (txSS7 k).bits = bitsW k := rfl
+
+private theorem txSS2_paths (k : Nat) : (txSS2 k).paths = pathBank15 := rfl
+private theorem txSS4_paths (k : Nat) : (txSS4 k).paths = pathBank15 := rfl
+private theorem txSS5_paths (k : Nat) : (txSS5 k).paths = pathBank15 := rfl
+private theorem txSS7_paths (k : Nat) : (txSS7 k).paths = pathBank15 := rfl
+
+private theorem txSS2_targets (k : Nat) : portTargets (txSS2 k).ports = cleanData793.take 198 := by simp [txSS2, fieldPorts_targets]
+private theorem txSS4_targets (k : Nat) : portTargets (txSS4 k).ports = (cleanData793.drop 198).take 37 := by simp [txSS4, fieldPorts_targets]
+private theorem txSS5_targets (k : Nat) : portTargets (txSS5 k).ports = (cleanData793.drop 235).take 17 := by simp [txSS5, fieldPorts_targets]
+private theorem txSS7_targets (k : Nat) : portTargets (txSS7 k).ports = (cleanData793.drop 252).take 4 := by simp [txSS7, fieldPorts_targets]
+
+private theorem txSS2_ports_eq (k : Nat) :
+    (txSS2 k).ports = fieldPorts k .tripleX 0 (cleanData793.take 198) (by simp [cleanData793_len]) := rfl
+private theorem txSS4_ports_eq (k : Nat) :
+    (txSS4 k).ports = fieldPorts k .tripleX 198 ((cleanData793.drop 198).take 37) (by simp [cleanData793_len]) := rfl
+private theorem txSS5_ports_eq (k : Nat) :
+    (txSS5 k).ports = fieldPorts k .tripleX 235 ((cleanData793.drop 235).take 17) (by simp [cleanData793_len]) := rfl
+private theorem txSS7_ports_eq (k : Nat) :
+    (txSS7 k).ports = fieldPorts k .tripleX 252 ((cleanData793.drop 252).take 4) (by simp [cleanData793_len]) := rfl
+
+attribute [local irreducible] txSS2 txSS4 txSS5 txSS7
+
+/-- Endpoint increment of 4-stage `loadTripleXOpt256`. -/
+def loadTripleXOptLen (k : Nat) : Nat :=
+  sskrStepLen 2 (k - 2) 198 +
+  sskrStepLen 4 (k - 4) 37 +
+  sskrStepLen 5 (k - 5) 17 +
+  sskrStepLen 7 (k - 7) 4 +
+  compileProgLen lowQXRSub + 256
+
+/-- History indices of the `2,440` measured-clear outcomes of `loadTripleXOpt256` starting at `s`. -/
+def loadTripleXOptRefs (k s e : Nat) (he : s + loadTripleXOptLen k ≤ e) : List (Fin e) :=
+  let offG2 := s + SSKR.sskrFin 2 (k - 2) 198
+  let s1 := s + sskrStepLen 2 (k - 2) 198
+  let offG4 := s1 + SSKR.sskrFin 4 (k - 4) 37
+  let s2 := s1 + sskrStepLen 4 (k - 4) 37
+  let offG5 := s2 + SSKR.sskrFin 5 (k - 5) 17
+  let s3 := s2 + sskrStepLen 5 (k - 5) 17
+  let offG7 := s3 + SSKR.sskrFin 7 (k - 7) 4
+  let s4 := s3 + sskrStepLen 7 (k - 7) 4
+  let s5 := s4 + compileProgLen lowQXRSub
+  List.ofFn (fun i : Fin 594 => (⟨offG2 + i.val, by unfold loadTripleXOptLen sskrStepLen at he; dsimp only [offG2]; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 555 => (⟨offG4 + i.val, by unfold loadTripleXOptLen sskrStepLen at he; dsimp only [offG4, s1]; unfold sskrStepLen; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 527 => (⟨offG5 + i.val, by unfold loadTripleXOptLen sskrStepLen at he; dsimp only [offG5, s2, s1]; unfold sskrStepLen; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 508 => (⟨offG7 + i.val, by unfold loadTripleXOptLen sskrStepLen at he; dsimp only [offG7, s3, s2, s1]; unfold sskrStepLen; omega⟩ : Fin e)) ++
+  List.ofFn (fun i : Fin 256 => (⟨s5 + i.val, by unfold loadTripleXOptLen at he; dsimp only [s5, s4, s3, s2, s1]; omega⟩ : Fin e))
+
+theorem loadTripleXOptRefs_len (k s e : Nat) (he : s + loadTripleXOptLen k ≤ e) :
+    (loadTripleXOptRefs k s e he).length = 2440 := by
+  simp only [loadTripleXOptRefs, List.length_append, List.length_ofFn]
+
+theorem loadPairXYRefs_len (k s e : Nat) (he : s + loadPairXYLen k ≤ e) :
+    (loadPairXYRefs k s e he).length = 2000 := by
+  simp only [loadPairXYRefs, List.length_append, List.length_ofFn, pairMLo, pairMHi]; split_ifs <;> decide
+
+/-- 4-stage optimized `TripleX` circuit (`SS2R(198) + SS4R(37) + SS5R(17) + SS7R(4) + lowQXRSub + clear cWord`):
+    `25,986` Tof at `k = 16`, `49,026` Tof at `k = 17` inside `cleanData793`! -/
+def loadTripleXOpt256 {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
+    Straight (2 ^ k) s (s + loadTripleXOptLen k) :=
+  let s1 := s + sskrStepLen 2 (k - 2) 198
+  let s2 := s1 + sskrStepLen 4 (k - 4) 37
+  let s3 := s2 + sskrStepLen 5 (k - 5) 17
+  let s4 := s3 + sskrStepLen 7 (k - 7) 4
+  let s5 := s4 + compileProgLen lowQXRSub
+  let pToggle := toggleProg k s
+  let p1 : Straight (2 ^ k) s s1 :=
+    castStraight (congrArg (s + ·) (txSS2_stepLen k))
+      (sskrStep (txSS2 k) (txSS2_meta hk).1 s)
+  let p2 : Straight (2 ^ k) s1 s2 :=
+    castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+      (sskrStep (txSS4 k) (txSS4_meta hk).1 s1)
+  let p3 : Straight (2 ^ k) s2 s3 :=
+    castStraight (congrArg (s2 + ·) (txSS5_stepLen k))
+      (sskrStep (txSS5 k) (txSS5_meta hk).1 s2)
+  let p4 : Straight (2 ^ k) s3 s4 :=
+    castStraight (congrArg (s3 + ·) (txSS7_stepLen k))
+      (sskrStep (txSS7 k) (txSS7_meta hk).1 s3)
+  let pUntoggle := toggleProg k s4
+  let p5 : Straight (2 ^ k) s4 s5 := compileProgFixed lowQXRSub s4
+  let p6 : Straight (2 ^ k) s5 (s5 + 256) := castStraight (congrArg (s5 + ·) cWord_len) (xMeasureReg cWord s5)
+  castStraight (by unfold loadTripleXOptLen; dsimp only [s1, s2, s3, s4, s5]; omega)
+    (((((((pToggle.append p1).append p2).append p3).append p4).append pUntoggle).append p5).append p6)
+
+theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
+    (loadTripleXOpt256 hk s).WellFormed ∧
+    removed 21 (loadTripleXOpt256 hk s) = 0 ∧
+    (∀ read h, ((loadTripleXOpt256 hk s).instantiate read h).tCount ≤
+      4 * ((2 ^ (k - 2) - 1 + 3 * 198) + (2 ^ (k - 4) - 1 + 15 * 37) +
+           (2 ^ (k - 5) - 1 + 31 * 17) + (2 ^ (k - 7) - 1 + 127 * 4) + 766)) ∧
+    (loadTripleXOpt256 hk s).gateSlots ≤ 200000000 ∧
+    ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342 := by
+  have hm2 := txSS2_meta hk
+  have hm4 := txSS4_meta hk
+  have hm5 := txSS5_meta hk
+  have hm7 := txSS7_meta hk
+  have hsb2 : (txSS2 k).selBits.length = k - 2 := txSS2_selBits_len k
+  have hsb4 : (txSS4 k).selBits.length = k - 4 := txSS4_selBits_len k
+  have hsb5 : (txSS5 k).selBits.length = k - 5 := txSS5_selBits_len k
+  have hsb7 : (txSS7 k).selBits.length = k - 7 := txSS7_selBits_len k
+  let s1 := s + sskrStepLen 2 (k - 2) 198
+  let s2 := s1 + sskrStepLen 4 (k - 4) 37
+  let s3 := s2 + sskrStepLen 5 (k - 5) 17
+  have hp1 := sskrStep_props (txSS2 k) hm2.1 hm2.2.1 hm2.2.2.1 s
+  have hp2 := sskrStep_props (txSS4 k) hm4.1 hm4.2.1 hm4.2.2.1 s1
+  have hp3 := sskrStep_props (txSS5 k) hm5.1 hm5.2.1 hm5.2.2.1 s2
+  have hp4 := sskrStep_props (txSS7 k) hm7.1 hm7.2.1 hm7.2.2.1 s3
+  have htg := toggleProg_props k
+  have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    rintro _ _ _ rfl _ h; exact h
+  have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) read hh,
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
+    rintro _ _ _ rfl _ _ _; rfl
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ _ rfl _; rfl
+  have hx_nq : qWire ∉ ECDSAAdd.wires lowQXRSub := fun hm => by
+    have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hx_ny : yWire ∉ ECDSAAdd.wires lowQXRSub := fun hm => by
+    have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  have hx_w1342 : ECDSAAdd.wires lowQXRSub ⊆ support1342.toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (lowQXRSub_wires hw)))
+  have hcw_sub : cWord ⊆ support1342 := fun w hw => cleanData793_sub_1342 (List.mem_of_mem_take hw)
+  unfold loadTripleXOpt256
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact hcast_wf _ _ (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+      (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+        (YBlindingQrom.straight_append_wf (htg _).1 (hcast_wf _ _ hp1.1)) (hcast_wf _ _ hp2.1))
+        (hcast_wf _ _ hp3.1)) (hcast_wf _ _ hp4.1)) (htg _).1)
+      (compileProgFixed_wf _ hx_nq hx_ny lowQXRSub_physical _))
+      (hcast_wf _ _ (YBlindingQrom.xMeasureReg_wf _ _)))
+  · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      YBlindingQrom.straight_append_removed,
+      (htg _).2.1, hcast_rem, hp1.2.1, hcast_rem, hp2.2.1, hcast_rem, hp3.2.1, hcast_rem, hp4.2.1,
+      (htg _).2.1, compileProgFixed_removed, hcast_rem, YBlindingQrom.xMeasureReg_removed]
+  · intro read h; rw [hcast_t]
+    let s4 := s3 + sskrStepLen 7 (k - 7) 4
+    let s5 := s4 + compileProgLen lowQXRSub
+    have hcast_t_le : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1) hh B,
+        (p.instantiate read hh).tCount ≤ B → ((castStraight heq p).instantiate read hh).tCount ≤ B := by
+      rintro _ _ _ rfl _ _ _ hle; exact hle
+    have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ (le_of_eq ((htg _).2.2.1 read h))
+      (fun h' => hcast_t_le (congrArg (s + ·) (txSS2_stepLen k)) _ h' _ (hp1.2.2.1 read h'))
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t1
+      (fun h' => hcast_t_le (congrArg (s1 + ·) (txSS4_stepLen k)) _ h' _ (hp2.2.2.1 read h'))
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t2
+      (fun h' => hcast_t_le (congrArg (s2 + ·) (txSS5_stepLen k)) _ h' _ (hp3.2.2.1 read h'))
+    have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t3
+      (fun h' => hcast_t_le (congrArg (s3 + ·) (txSS7_stepLen k)) _ h' _ (hp4.2.2.1 read h'))
+    have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t4
+      (fun h' => le_of_eq ((htg _).2.2.1 read h'))
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 766) t5
+      (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
+    have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t6
+      (fun h' => hcast_t_le (congrArg (s5 + ·) cWord_len) _ h' 0 (le_of_eq (YBlindingQrom.xMeasureReg_tCount _ _ read h')))
+    exact t7.trans (by rw [txSS2_ports_len, txSS4_ports_len, txSS5_ports_len, txSS7_ports_len, hsb2, hsb4, hsb5, hsb7]; omega)
+  · rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+      straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+      (htg _).2.2.2.1, (htg _).2.2.2.1, hcast_sl, hcast_sl, hcast_sl, hcast_sl, hcast_sl, YBlindingQrom.xMeasureReg_slots]
+    have hsl5 := compileProgFixed_slots (n := 2 ^ k) lowQXRSub
+      (s3 + sskrStepLen 7 (k - 7) 4)
+    have hsl5_b := lowQXRSub_slots
+    have hsl5_c := lowQXRSub_counts
+    have h1_le : (sskrStep (txSS2 k) hm2.1 s).gateSlots ≤ 120000000 :=
+      hp1.2.2.2.1.trans (by rw [hsb2, txSS2_ports_len]; rcases hk with rfl | rfl <;> norm_num)
+    have h2_le : (sskrStep (txSS4 k) hm4.1 s1).gateSlots ≤ 35000000 :=
+      hp2.2.2.2.1.trans (by rw [hsb4, txSS4_ports_len]; rcases hk with rfl | rfl <;> norm_num)
+    have h3_le : (sskrStep (txSS5 k) hm5.1 s2).gateSlots ≤ 20000000 :=
+      hp3.2.2.2.1.trans (by rw [hsb5, txSS5_ports_len]; rcases hk with rfl | rfl <;> norm_num)
+    have h4_le : (sskrStep (txSS7 k) hm7.1 s3).gateSlots ≤ 15000000 :=
+      hp4.2.2.2.1.trans (by rw [hsb7, txSS7_ports_len]; rcases hk with rfl | rfl <;> norm_num)
+    dsimp only [s1, s2, s3] at hsl5 h2_le h3_le h4_le
+    omega
+  · rw [hcast_w, straightWires_append, straightWires_append, straightWires_append,
+      straightWires_append, straightWires_append, straightWires_append, straightWires_append]
+    refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
+      List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
+        (htg _).2.2.2.2, by rw [hcast_w]; exact hp1.2.2.2.2⟩,
+      by rw [hcast_w]; exact hp2.2.2.2.2⟩, by rw [hcast_w]; exact hp3.2.2.2.2⟩,
+      by rw [hcast_w]; exact hp4.2.2.2.2⟩, (htg _).2.2.2.2⟩,
+      compileProgFixed_wires _ support1342 hx_w1342 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
+      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans hcw_sub⟩
+
+private theorem lowQXRSub_sim {k : Nat} (s4 : Nat) (read : ConstantBit (2 ^ k) → Bool) (h4 : Fin s4 → Bool) :
+    CatHistSim yWire read (compileProgFixed (n := 2 ^ k) lowQXRSub s4) h4
+      (fun _ => True)
+      (fun _ t => t qWire = false ∧ t yWire = false ∧ ECDSAAdd.regValue cWord t < ECDSAAdd.p ∧
+        ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ (∀ w ∈ cleanData793, w ∉ cWord → t w = false))
+      (fun _ t => setRegVal pointX ((ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t)
+      (fun _ _ => false) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hsub_nat (a b : Nat) (hb : b < ECDSAAdd.p) :
+      (((a : ECDSAAdd.Fp) - (b : ECDSAAdd.Fp)).val) = (a + ECDSAAdd.p - b) % ECDSAAdd.p := by
+    have hcast : ((a + ECDSAAdd.p - b : Nat) : ECDSAAdd.Fp) = (a : ECDSAAdd.Fp) - (b : ECDSAAdd.Fp) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero]
+    rw [← hcast, ZMod.val_natCast]
+  have hnq : qWire ∉ ECDSAAdd.wires lowQXRSub := fun hm => by
+    have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.1 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.1 (List.mem_append_right _ h)
+  have hny : yWire ∉ ECDSAAdd.wires lowQXRSub := fun hm => by
+    have := lowQXRSub_wires hm; simp only [List.mem_toFinset, List.mem_append] at this
+    rcases this with h | h
+    · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
+    · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
+  refine compileProgFixed_sim lowQXRSub hnq hny lowQXRSub_physical s4 read h4 _ _ (fun t m ⟨hc_lt, hx_lt, hcl⟩ => ?_)
+  have hres := lowQXRSub_correct (ECDSAAdd.regValue cWord t : ECDSAAdd.Fp) (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp)
+    ⟨false, t⟩ m (by rw [ZMod.val_natCast_of_lt hc_lt]) (by rw [ZMod.val_natCast_of_lt hx_lt]) hcl
+  refine ⟨hres.1, ?_⟩
+  have hval_lt : (ECDSAAdd.regValue cWord t + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p < 2 ^ pointX.length := by
+    rw [pointX_len]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
+  exact setRegVal_of_basis pointX List.nodup_range' _ hval_lt t _ (hres.2.1.trans (hsub_nat _ _ hx_lt)) hres.2.2
+
+set_option maxHeartbeats 3200000 in
+theorem loadTripleXOpt256_sim {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat)
+    (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
+    CatHistSim yWire read (loadTripleXOpt256 hk s) h
+      (fun _ => True)
+      (fun _ t =>
+        CleanOutside1355 t ∧
+        ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩)) < ECDSAAdd.p)
+      (fun _ t =>
+        let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩))
+        setRegVal pointX ((A + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t)
+      (fun h' t =>
+        portParity1355 (clearPortsTripleXOpt k)
+          ((loadTripleXOptRefs k s (s + loadTripleXOptLen k) (le_refl _)).map h')
+          read (tableAddressValue (bitsW k) t)) := by
+  have hm2 := txSS2_meta hk
+  have hm4 := txSS4_meta hk
+  have hm5 := txSS5_meta hk
+  have hm7 := txSS7_meta hk
+  have hsb2 : (txSS2 k).selBits.length = k - 2 := txSS2_selBits_len k
+  have hsb4 : (txSS4 k).selBits.length = k - 4 := txSS4_selBits_len k
+  have hsb5 : (txSS5 k).selBits.length = k - 5 := txSS5_selBits_len k
+  have hsb7 : (txSS7 k).selBits.length = k - 7 := txSS7_selBits_len k
+  let offG2 := s + SSKR.sskrFin 2 (k - 2) 198
+  let s1 := s + sskrStepLen 2 (k - 2) 198
+  let offG4 := s1 + SSKR.sskrFin 4 (k - 4) 37
+  let s2 := s1 + sskrStepLen 4 (k - 4) 37
+  let offG5 := s2 + SSKR.sskrFin 5 (k - 5) 17
+  let s3 := s2 + sskrStepLen 5 (k - 5) 17
+  let offG7 := s3 + SSKR.sskrFin 7 (k - 7) 4
+  let s4 := s3 + sskrStepLen 7 (k - 7) 4
+  let s5 := s4 + compileProgLen lowQXRSub
+  have hbG2_1 : offG2 + 594 ≤ s1 := by dsimp only [s1, offG2]; unfold sskrStepLen; omega
+  have hs12 : s1 ≤ s2 := Nat.le_add_right _ _
+  have hbG4_2 : offG4 + 555 ≤ s2 := by dsimp only [s2, offG4]; unfold sskrStepLen; omega
+  have hs23 : s2 ≤ s3 := Nat.le_add_right _ _
+  have hbG5_3 : offG5 + 527 ≤ s3 := by dsimp only [s3, offG5]; unfold sskrStepLen; omega
+  have hs34 : s3 ≤ s4 := Nat.le_add_right _ _
+  have hbG7_4 : offG7 + 508 ≤ s4 := by dsimp only [s4, offG7]; unfold sskrStepLen; omega
+  have hs45 : s4 ≤ s5 := Nat.le_add_right _ _
+  have hs56 : s5 ≤ s5 + 256 := Nat.le_add_right _ _
+  have hbG2_2 : offG2 + 594 ≤ s2 := hbG2_1.trans hs12
+  have hbG2_3 : offG2 + 594 ≤ s3 := hbG2_2.trans hs23
+  have hbG2_4 : offG2 + 594 ≤ s4 := hbG2_3.trans hs34
+  have hbG2_5 : offG2 + 594 ≤ s5 := hbG2_4.trans hs45
+  have hbG4_3 : offG4 + 555 ≤ s3 := hbG4_2.trans hs23
+  have hbG4_4 : offG4 + 555 ≤ s4 := hbG4_3.trans hs34
+  have hbG4_5 : offG4 + 555 ≤ s5 := hbG4_4.trans hs45
+  have hbG5_4 : offG5 + 527 ≤ s4 := hbG5_3.trans hs34
+  have hbG5_5 : offG5 + 527 ≤ s5 := hbG5_4.trans hs45
+  have hbG7_5 : offG7 + 508 ≤ s5 := hbG7_4.trans hs45
+  have hcd_nrg : ∀ w ∈ cleanData793, w ≠ rootWire ∧ w ≠ guardWire := fun w hw => by
+    have hcd := (mem_cleanData793_iff w).mp hw
+    exact ⟨fun e => by rw [e, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega,
+           fun e => by rw [e, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega⟩
+  have hcd_nqy : qWire ∉ cleanData793 ∧ yWire ∉ cleanData793 :=
+    ⟨fun hm => qy_not_mem_xyPool.1 (List.mem_append_right _ (cleanData793_sub_cleanPool810 hm)),
+     fun hm => qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData793_sub_cleanPool810 hm))⟩
+  have hbits_nrg : ∀ w ∈ bitsW k, w ≠ rootWire ∧ w ≠ guardWire := fun w hw => by
+    rw [bitsW, List.mem_range'_1] at hw
+    rcases hk with rfl | rfl <;>
+      exact ⟨fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega,
+             fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega⟩
+  have hbits_ncd : ∀ w ∈ bitsW k, w ∉ cleanData793 := fun w hw hm => by
+    rw [bitsW, List.mem_range'_1] at hw; rw [mem_cleanData793_iff] at hm
+    rcases hk with rfl | rfl <;> rcases hm with h | h | h | h | h <;> omega
+  have hpb_clean : ∀ t, CleanOutside1355 t → Clean pathBank15 (toggleSt t) := fun t hcl w hw => by
+    rw [pathBank15, List.mem_range'_1] at hw
+    rw [toggleSt_other t w (fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega)
+      (fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega)]
+    exact hcl w (by omega) (by omega) (by omega)
+  have hcw_nd : cWord.Nodup := cleanData793_nodup.sublist (List.take_sublist 256 _)
+  have hcw_ny : yWire ∉ cWord := fun hm => hcd_nqy.2 (List.mem_of_mem_take hm)
+  have hpx_ncw : ∀ w ∈ pointX, w ∉ cWord := fun w hw hm => by
+    have hcd := (mem_cleanData793_iff w).mp (List.mem_of_mem_take hm)
+    rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
+  have hpt2 : portTargets (txSS2 k).ports = cleanData793.take 198 := txSS2_targets k
+  have hpt4 : portTargets (txSS4 k).ports = (cleanData793.drop 198).take 37 := txSS4_targets k
+  have hpt5 : portTargets (txSS5 k).ports = (cleanData793.drop 235).take 17 := txSS5_targets k
+  have hpt7 : portTargets (txSS7 k).ports = (cleanData793.drop 252).take 4 := txSS7_targets k
+  let st1 (t : BasisState) : BasisState :=
+    tableXorState (portMask read (txSS2 k).ports (tableAddressValue (bitsW k) t)) true (toggleSt t)
+  let st2 (t : BasisState) : BasisState :=
+    tableXorState (portMask read (txSS4 k).ports (tableAddressValue (bitsW k) t)) true (st1 t)
+  let st3 (t : BasisState) : BasisState :=
+    tableXorState (portMask read (txSS5 k).ports (tableAddressValue (bitsW k) t)) true (st2 t)
+  let st4 (t : BasisState) : BasisState :=
+    toggleSt (tableXorState (portMask read (txSS7 k).ports (tableAddressValue (bitsW k) t)) true (st3 t))
+  have hst1_out (t : BasisState) (w : Wire) (hw : w ∉ cleanData793.take 198) : st1 t w = toggleSt t w :=
+    tableXorState_outside _ _ _ w (fun hm => hw (hpt2 ▸ tableBitsMask_subset _ _ hm))
+  have hst2_out (t : BasisState) (w : Wire) (hw : w ∉ (cleanData793.drop 198).take 37) : st2 t w = st1 t w :=
+    tableXorState_outside _ _ _ w (fun hm => hw (hpt4 ▸ tableBitsMask_subset _ _ hm))
+  have hst3_out (t : BasisState) (w : Wire) (hw : w ∉ (cleanData793.drop 235).take 17) : st3 t w = st2 t w :=
+    tableXorState_outside _ _ _ w (fun hm => hw (hpt5 ▸ tableBitsMask_subset _ _ hm))
+  have hst7_out (t : BasisState) (w : Wire) (hw : w ∉ (cleanData793.drop 252).take 4) :
+      tableXorState (portMask read (txSS7 k).ports (tableAddressValue (bitsW k) t)) true (st3 t) w = st3 t w :=
+    tableXorState_outside _ _ _ w (fun hm => hw (hpt7 ▸ tableBitsMask_subset _ _ hm))
+  -- Stage 1: `toggle ; txSS2`
+  have hS1 : CatHistSim yWire read
+      ((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+          (sskrStep (txSS2 k) hm2.1 s))) h
+      (fun _ => True) (fun _ t => CleanOutside1355 t) (fun _ t => st1 t)
+      (fun h1 t => portParity1355 (clearData (txSS2 k).garbPorts)
+        (List.ofFn (fun i : Fin 594 => h1 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_1⟩))
+        read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq (toggleProg_sim k s read h)
+      (fun h0 _ _ => CatHistSim.castEnd _ (sskrStep_sim (txSS2 k) hm2.1 hm2.2.1 hm2.2.2.2 (txSS2_bits k) s read h0))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial)
       (fun _ _ t _ _ _ hcl => by
         have hqy := cleanOutside_qy hcl
         have hrg0 : t rootWire = false ∧ t guardWire = false :=
           ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
-        have hpt2 : portTargets (ss2Lo k field).ports = cWordLo := by simp [ss2Lo, fieldPorts_targets]
-        have hn_lo (w : Wire) (hw : w ∉ cWordLo) :
-            tableXorState (portMask read (ss2Lo k field).ports (tableAddressValue (bitsW k) t)) true (toggle t) w = (toggle t) w :=
-          tableXorState_outside _ _ _ _ (fun hm => hw (hpt2 ▸ tableBitsMask_subset _ _ hm))
-        have hn_cd (w : Wire) (hw : w ∉ cleanData806) : w ∉ cWordLo := fun hm => hw (List.mem_of_mem_take (List.mem_of_mem_take hm))
-        refine ⟨by rw [hn_lo _ (hn_cd _ (fun hm => qy_not_mem_xyPool.1 (List.mem_append_right _ (cleanData806_sub_cleanPool823 hm))))]; rw [htg_q, hqy.1],
-          by rw [hn_lo _ (hn_cd _ (fun hm => qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData806_sub_cleanPool823 hm))))]; rw [htg_y, hqy.2],
-          by rw [hn_lo _ (hn_cd _ (fun hm => by have := (mem_cleanData806_iff 836).mp hm; rcases this with h | h | h | h | h <;> omega))]; rw [htg_r, hrg0.1]; rfl,
-          by rw [hn_lo _ (hn_cd _ (fun hm => by have := (mem_cleanData806_iff 837).mp hm; rcases this with h | h | h | h | h <;> omega))]; rw [htg_g, hrg0.2]; rfl,
-          fun w hw => by
-            rw [pathBank15, List.mem_range'_1] at hw
-            rw [hn_lo _ (hn_cd _ (fun hm => by have := (mem_cleanData806_iff w).mp hm; rcases this with h | h | h | h | h <;> omega))]
-            rw [htg_other t w (fun e => by rw [e, LowQPeripherals.rootWire] at hw; omega)
-              (fun e => by rw [e, LowQPeripherals.guardWire] at hw; omega)]
-            exact hcl w (by omega) (by omega) (by omega),
-          fun w hw => by
-            have hpt3 : portTargets (ss3Hi k field).ports = (cleanData806.drop 196).take 60 := by
-              rw [ss3Hi, fieldPorts_targets, cWordHi, cWord, List.drop_take]
-            have hcat3 : portTargets (ss3Hi k field).ports ++ (ss3Hi k field).garb = (cleanData806.drop 196).take 480 := by
-              rw [hpt3]; unfold SS3R.garb; dsimp only [ss3Hi]
-              have hstep (a b c : Nat) : (cleanData806.drop a).take b ++ (cleanData806.drop (a + b)).take c = (cleanData806.drop a).take (b + c) := by
-                rw [← List.drop_drop, ← List.take_add]
-              simp only [← List.append_assoc]
-              rw [hstep 196 60 60, hstep 196 120 60, hstep 196 180 60, hstep 196 240 60,
-                  hstep 196 300 60, hstep 196 360 60, hstep 196 420 60]
-            rw [hcat3] at hw
-            have hnot_lo : w ∉ cWordLo := fun hlo => by
-              have hdisj := slice_disjoint cleanData806_nodup (a := 0) (b := 196) (c := 196) (d := 480) (by decide)
-              have hlo' : w ∈ (cleanData806.drop 0).take 196 := by
-                rw [List.drop_zero]
-                exact (show cWordLo = cleanData806.take 196 by simp only [cWordLo, cWord, List.take_take, Nat.min_eq_left (by decide : 196 ≤ 256)]) ▸ hlo
-              exact List.disjoint_left.mp hdisj hlo' hw
-            rw [hn_lo w hnot_lo]
-            have hcd := (mem_cleanData806_iff w).mp (slice_mem _ 196 480 hw)
-            rw [htg_other t w
-              (fun e => by rw [e, LowQPeripherals.rootWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)
-              (fun e => by rw [e, LowQPeripherals.guardWire] at hcd; rcases hcd with h | h | h | h | h <;> omega)]
-            exact cleanOutside_cleanData806 hcl w (slice_mem _ 196 480 hw)⟩)
-      (fun h2 h4 t _ hpr24 _ _ hcl => by
-        have ha2 : tableAddressValue (bitsW k) (tableXorState (portMask read (ss2Lo k field).ports (tableAddressValue (bitsW k) t)) true (toggle t)) =
-            tableAddressValue (bitsW k) t :=
+        refine ⟨by rw [toggleSt_q, hqy.1], by rw [toggleSt_y, hqy.2],
+          by rw [txSS2_root, toggleSt_r, hrg0.1]; rfl,
+          by rw [txSS2_guard, toggleSt_g, hrg0.2]; rfl,
+          by rw [txSS2_paths]; exact hpb_clean t hcl, fun w hw => ?_⟩
+        rw [txSS2_cat] at hw; have hcd := slice_mem cleanData793 0 792 hw
+        rw [toggleSt_other t w (hcd_nrg w hcd).1 (hcd_nrg w hcd).2]; exact cleanOutside_cleanData793 hcl w hcd)
+      (fun _ h1 t _ _ _ _ _ => by
+        have ha_tg : tableAddressValue (bitsW k) (toggleSt t) = tableAddressValue (bitsW k) t :=
+          WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2)
+        rw [ha_tg]; refine ⟨rfl, ?_⟩; simp only [Bool.false_xor]
+        congr 1; apply List.ext_getElem
+        · rw [List.length_ofFn, List.length_ofFn, txSS2_ports_len]; decide
+        · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+          change s + SSKR.sskrFin 2 (txSS2 k).selBits.length (txSS2 k).ports.length + i = offG2 + i
+          rw [hsb2, txSS2_ports_len])
+  -- Stage 2: append `txSS4`
+  have hS2 : CatHistSim yWire read
+      (((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+          (sskrStep (txSS2 k) hm2.1 s))).append
+        (castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+          (sskrStep (txSS4 k) hm4.1 s1))) h
+      (fun _ => True) (fun _ t => CleanOutside1355 t) (fun _ t => st2 t)
+      (fun h2 t => portParity1355 (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts)
+        (List.ofFn (fun i : Fin 594 => h2 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_2⟩) ++
+         List.ofFn (fun i : Fin 555 => h2 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_2⟩))
+        read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS1
+      (fun h1 _ _ => CatHistSim.castEnd _ (sskrStep_sim (txSS4 k) hm4.1 hm4.2.1 hm4.2.2.2 (txSS4_bits k) s1 read h1))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun _ _ t _ _ _ hcl => by
+        have hqy := cleanOutside_qy hcl
+        have hrg0 : t rootWire = false ∧ t guardWire = false :=
+          ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
+        have hnt198 (w : Wire) (hw : w ∉ cleanData793) : w ∉ cleanData793.take 198 := fun hm => hw (List.mem_of_mem_take hm)
+        refine ⟨by rw [hst1_out t _ (hnt198 _ hcd_nqy.1), toggleSt_q, hqy.1],
+          by rw [hst1_out t _ (hnt198 _ hcd_nqy.2), toggleSt_y, hqy.2],
+          by rw [txSS4_root, hst1_out t _ (hnt198 _ (fun hm => (hcd_nrg _ hm).1 rfl)), toggleSt_r, hrg0.1]; rfl,
+          by rw [txSS4_guard, hst1_out t _ (hnt198 _ (fun hm => (hcd_nrg _ hm).2 rfl)), toggleSt_g, hrg0.2]; rfl,
+          fun w hw => by rw [txSS4_paths] at hw; rw [hst1_out t w (hnt198 _ (fun hm => cleanData793_disj_pathBank15 w hm hw))]; exact hpb_clean t hcl w hw,
+          fun w hw => ?_⟩
+        rw [txSS4_cat] at hw
+        have hn198 : w ∉ cleanData793.take 198 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 198) (d := 592) (by decide))
+            (by simpa using hm) hw
+        have hcd := slice_mem cleanData793 198 592 hw
+        rw [hst1_out t w hn198, toggleSt_other t w (hcd_nrg w hcd).1 (hcd_nrg w hcd).2]; exact cleanOutside_cleanData793 hcl w hcd)
+      (fun h1 h2 t _ hpr12 _ _ _ => by
+        have ha1 : tableAddressValue (bitsW k) (st1 t) = tableAddressValue (bitsW k) t :=
           WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => by
-            have hn2 : w ∉ portMask read (ss2Lo k field).ports (tableAddressValue (bitsW k) t) := fun hm =>
-              hbits_notin_reg2 w hw (List.mem_append_left _ (tableBitsMask_subset _ _ hm))
-            rw [tableXorState_outside _ _ _ _ hn2]
-            have hne := hbits_ne_rg w hw; exact htg_other t w hne.1 hne.2)
-        rw [ha2]
-        refine ⟨rfl, ?_⟩
-        have hgl2 : (clearData (ss2Lo k field).garbPorts).length = 588 := by
-          rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets, (ss2Lo k field).garbPorts_targets hg2, hg2_len]
-        rw [portParity1355_append _ _ _ _ (by rw [List.length_ofFn, hgl2])]
-        have hos : List.ofFn (fun i : Fin 588 => h2 ⟨s1 + i.val, by omega⟩) =
-            List.ofFn (fun i : Fin 588 => h4 ⟨s1 + i.val, by omega⟩) := by
-          apply List.ext_getElem
-          · rw [List.length_ofFn, List.length_ofFn]
-          · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]; exact (hpr24 ⟨s1 + i, by omega⟩).symm
-        rw [hos])
-  -- Stage C: append `rsubProg` and `xMeasureReg cWord`
-  have hABC : CatHistSim yWire read
-      (((((((Straight.gate (n := 2 ^ k) (start := s) (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done)).append
-            (ss2Compiled hk field s)).append
-            (castStraight (show s1 + (ss2Lo k field).garb.length = s2 by dsimp only [s2]; rw [hg2_len]) (xMeasureReg (ss2Lo k field).garb s1))).append
-          (ss3Compiled hk field s2)).append
-          (castStraight (show s3 + (ss3Hi k field).garb.length = s4 by dsimp only [s4]; rw [hg3_len]) (xMeasureReg (ss3Hi k field).garb s3))).append
-          (.gate (.literal (.X rootWire)) (.gate (.literal (.X guardWire)) .done))).append
-        (compileProgFixed (n := 2 ^ k) rsubProg s4)) h
+            rw [hst1_out t w (fun hm => hbits_ncd w hw (List.mem_of_mem_take hm)), toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2])
+        rw [ha1]; refine ⟨rfl, ?_⟩
+        have hgl2 : (clearData (txSS2 k).garbPorts).length = 594 := by
+          rw [clearData_garb_len _ hm2.1, txSS2_ports_len]; decide
+        rw [portParity1355_append (clearData (txSS2 k).garbPorts) (clearData (txSS4 k).garbPorts) _ _ (by rw [List.length_ofFn, hgl2])]
+        congr 1
+        · rw [ofFn_hpr hs12 hbG2_1 h1 h2 hpr12]
+        · congr 1; apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, txSS4_ports_len]; decide
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+            change s1 + SSKR.sskrFin 4 (txSS4 k).selBits.length (txSS4 k).ports.length + i = offG4 + i
+            rw [hsb4, txSS4_ports_len])
+  -- Stage 3: append `txSS5`
+  have hS3 : CatHistSim yWire read
+      ((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+          (sskrStep (txSS2 k) hm2.1 s))).append
+        (castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+          (sskrStep (txSS4 k) hm4.1 s1))).append
+        (castStraight (congrArg (s2 + ·) (txSS5_stepLen k))
+          (sskrStep (txSS5 k) hm5.1 s2))) h
+      (fun _ => True) (fun _ t => CleanOutside1355 t) (fun _ t => st3 t)
+      (fun h3 t => portParity1355 (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts)
+        (List.ofFn (fun i : Fin 594 => h3 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_3⟩) ++
+         List.ofFn (fun i : Fin 555 => h3 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_3⟩) ++
+         List.ofFn (fun i : Fin 527 => h3 ⟨offG5 + i.val, add_lt_of_add_le i.isLt hbG5_3⟩))
+        read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS2
+      (fun h2 _ _ => CatHistSim.castEnd _ (sskrStep_sim (txSS5 k) hm5.1 hm5.2.1 hm5.2.2.2 (txSS5_bits k) s2 read h2))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun _ _ t _ _ _ hcl => by
+        have hqy := cleanOutside_qy hcl
+        have hrg0 : t rootWire = false ∧ t guardWire = false :=
+          ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
+        have hncd2 (w : Wire) (hw : w ∉ cleanData793) : st2 t w = toggleSt t w := by
+          rw [hst2_out t w (fun hm => hw (slice_mem _ 198 37 hm)), hst1_out t w (fun hm => hw (List.mem_of_mem_take hm))]
+        refine ⟨by rw [hncd2 _ hcd_nqy.1, toggleSt_q, hqy.1],
+          by rw [hncd2 _ hcd_nqy.2, toggleSt_y, hqy.2],
+          by rw [txSS5_root, hncd2 _ (fun hm => (hcd_nrg _ hm).1 rfl), toggleSt_r, hrg0.1]; rfl,
+          by rw [txSS5_guard, hncd2 _ (fun hm => (hcd_nrg _ hm).2 rfl), toggleSt_g, hrg0.2]; rfl,
+          fun w hw => by rw [txSS5_paths] at hw; rw [hncd2 w (fun hm => cleanData793_disj_pathBank15 w hm hw)]; exact hpb_clean t hcl w hw,
+          fun w hw => ?_⟩
+        rw [txSS5_cat] at hw
+        have hn4 : w ∉ (cleanData793.drop 198).take 37 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 235) (d := 544) (by decide)) hm hw
+        have hn2 : w ∉ cleanData793.take 198 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 235) (d := 544) (by decide)) (by simpa using hm) hw
+        have hcd := slice_mem cleanData793 235 544 hw
+        rw [hst2_out t w hn4, hst1_out t w hn2, toggleSt_other t w (hcd_nrg w hcd).1 (hcd_nrg w hcd).2]
+        exact cleanOutside_cleanData793 hcl w hcd)
+      (fun h2 h3 t _ hpr23 _ _ _ => by
+        have ha2 : tableAddressValue (bitsW k) (st2 t) = tableAddressValue (bitsW k) t :=
+          WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => by
+            rw [hst2_out t w (fun hm => hbits_ncd w hw (slice_mem _ 198 37 hm)),
+              hst1_out t w (fun hm => hbits_ncd w hw (List.mem_of_mem_take hm)),
+              toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2])
+        rw [ha2]; refine ⟨rfl, ?_⟩
+        have hgl24 : (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts).length = 594 + 555 := by
+          rw [List.length_append, clearData_garb_len _ hm2.1, txSS2_ports_len, clearData_garb_len _ hm4.1, txSS4_ports_len]; decide
+        rw [portParity1355_append (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts) (clearData (txSS5 k).garbPorts) _ _
+          (by simp only [List.length_append, List.length_ofFn, hgl24])]
+        congr 1
+        · rw [ofFn_hpr hs23 hbG2_2 h2 h3 hpr23, ofFn_hpr hs23 hbG4_2 h2 h3 hpr23]
+        · congr 1; apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, txSS5_ports_len]; decide
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+            change s2 + SSKR.sskrFin 5 (txSS5 k).selBits.length (txSS5 k).ports.length + i = offG5 + i
+            rw [hsb5, txSS5_ports_len])
+  -- Stage 4: append `txSS7 ; untoggle`
+  have hS4 : CatHistSim yWire read
+      ((((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+          (sskrStep (txSS2 k) hm2.1 s))).append
+        (castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+          (sskrStep (txSS4 k) hm4.1 s1))).append
+        (castStraight (congrArg (s2 + ·) (txSS5_stepLen k))
+          (sskrStep (txSS5 k) hm5.1 s2))).append
+        (castStraight (congrArg (s3 + ·) (txSS7_stepLen k))
+          (sskrStep (txSS7 k) hm7.1 s3))).append
+        (toggleProg k s4)) h
+      (fun _ => True) (fun _ t => CleanOutside1355 t) (fun _ t => st4 t)
+      (fun h4 t => portParity1355 (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts ++ clearData (txSS7 k).garbPorts)
+        (List.ofFn (fun i : Fin 594 => h4 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_4⟩) ++
+         List.ofFn (fun i : Fin 555 => h4 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_4⟩) ++
+         List.ofFn (fun i : Fin 527 => h4 ⟨offG5 + i.val, add_lt_of_add_le i.isLt hbG5_4⟩) ++
+         List.ofFn (fun i : Fin 508 => h4 ⟨offG7 + i.val, add_lt_of_add_le i.isLt hbG7_4⟩))
+        read (tableAddressValue (bitsW k) t)) := by
+    have hS34 : CatHistSim yWire read
+        (((((toggleProg k s).append
+          (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+            (sskrStep (txSS2 k) hm2.1 s))).append
+          (castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+            (sskrStep (txSS4 k) hm4.1 s1))).append
+          (castStraight (congrArg (s2 + ·) (txSS5_stepLen k))
+            (sskrStep (txSS5 k) hm5.1 s2))).append
+          (castStraight (congrArg (s3 + ·) (txSS7_stepLen k))
+            (sskrStep (txSS7 k) hm7.1 s3))) h
+        (fun _ => True) (fun _ t => CleanOutside1355 t)
+        (fun _ t => tableXorState (portMask read (txSS7 k).ports (tableAddressValue (bitsW k) t)) true (st3 t))
+        (fun h4 t => portParity1355 (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts ++ clearData (txSS7 k).garbPorts)
+          (List.ofFn (fun i : Fin 594 => h4 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_4⟩) ++
+           List.ofFn (fun i : Fin 555 => h4 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_4⟩) ++
+           List.ofFn (fun i : Fin 527 => h4 ⟨offG5 + i.val, add_lt_of_add_le i.isLt hbG5_4⟩) ++
+           List.ofFn (fun i : Fin 508 => h4 ⟨offG7 + i.val, add_lt_of_add_le i.isLt hbG7_4⟩))
+          read (tableAddressValue (bitsW k) t)) :=
+      CatHistSim.seq hS3
+        (fun h3 _ _ => CatHistSim.castEnd _ (sskrStep_sim (txSS7 k) hm7.1 hm7.2.1 hm7.2.2.2 (txSS7_bits k) s3 read h3))
+        (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+        (fun _ _ t _ _ _ hcl => by
+          have hqy := cleanOutside_qy hcl
+          have hrg0 : t rootWire = false ∧ t guardWire = false :=
+            ⟨hcl rootWire (by decide) (by decide) (by decide), hcl guardWire (by decide) (by decide) (by decide)⟩
+          have hncd3 (w : Wire) (hw : w ∉ cleanData793) : st3 t w = toggleSt t w := by
+            rw [hst3_out t w (fun hm => hw (slice_mem _ 235 17 hm)),
+                hst2_out t w (fun hm => hw (slice_mem _ 198 37 hm)),
+                hst1_out t w (fun hm => hw (List.mem_of_mem_take hm))]
+          refine ⟨by rw [hncd3 _ hcd_nqy.1, toggleSt_q, hqy.1],
+            by rw [hncd3 _ hcd_nqy.2, toggleSt_y, hqy.2],
+            by rw [txSS7_root, hncd3 _ (fun hm => (hcd_nrg _ hm).1 rfl), toggleSt_r, hrg0.1]; rfl,
+            by rw [txSS7_guard, hncd3 _ (fun hm => (hcd_nrg _ hm).2 rfl), toggleSt_g, hrg0.2]; rfl,
+            fun w hw => by rw [txSS7_paths] at hw; rw [hncd3 w (fun hm => cleanData793_disj_pathBank15 w hm hw)]; exact hpb_clean t hcl w hw,
+            fun w hw => ?_⟩
+          rw [txSS7_cat] at hw
+          have hn5 : w ∉ (cleanData793.drop 235).take 17 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 235) (b := 17) (c := 252) (d := 512) (by decide)) hm hw
+          have hn4 : w ∉ (cleanData793.drop 198).take 37 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 252) (d := 512) (by decide)) hm hw
+          have hn2 : w ∉ cleanData793.take 198 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 252) (d := 512) (by decide)) (by simpa using hm) hw
+          have hcd := slice_mem cleanData793 252 512 hw
+          rw [hst3_out t w hn5, hst2_out t w hn4, hst1_out t w hn2, toggleSt_other t w (hcd_nrg w hcd).1 (hcd_nrg w hcd).2]
+          exact cleanOutside_cleanData793 hcl w hcd)
+        (fun h3 h4 t _ hpr34 _ _ _ => by
+          have ha3 : tableAddressValue (bitsW k) (st3 t) = tableAddressValue (bitsW k) t :=
+            WEX.tableAddressValue_congr (bitsW k) _ _ (fun w hw => by
+              rw [hst3_out t w (fun hm => hbits_ncd w hw (slice_mem _ 235 17 hm)),
+                hst2_out t w (fun hm => hbits_ncd w hw (slice_mem _ 198 37 hm)),
+                hst1_out t w (fun hm => hbits_ncd w hw (List.mem_of_mem_take hm)),
+                toggleSt_other t w (hbits_nrg w hw).1 (hbits_nrg w hw).2])
+          rw [ha3]; refine ⟨rfl, ?_⟩
+          have hgl245 : (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts).length = 594 + 555 + 527 := by
+            rw [List.length_append, List.length_append, clearData_garb_len _ hm2.1, txSS2_ports_len,
+              clearData_garb_len _ hm4.1, txSS4_ports_len, clearData_garb_len _ hm5.1, txSS5_ports_len]; decide
+          rw [portParity1355_append (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts)
+            (clearData (txSS7 k).garbPorts) _ _ (by simp only [List.length_append, List.length_ofFn, hgl245])]
+          congr 1
+          · rw [ofFn_hpr hs34 hbG2_3 h3 h4 hpr34, ofFn_hpr hs34 hbG4_3 h3 h4 hpr34, ofFn_hpr hs34 hbG5_3 h3 h4 hpr34]
+          · congr 1; apply List.ext_getElem
+            · rw [List.length_ofFn, List.length_ofFn, txSS7_ports_len]; decide
+            · intro i _ _; simp only [List.getElem_ofFn]; congr 1; apply Fin.ext
+              change s3 + SSKR.sskrFin 7 (txSS7 k).selBits.length (txSS7 k).ports.length + i = offG7 + i
+              rw [hsb7, txSS7_ports_len])
+    exact CatHistSim.seq hS34 (fun h4 _ _ => toggleProg_sim k s4 read h4)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+      (fun h4 h4' _ _ hpr _ _ _ => by have heq : h4' = h4 := funext hpr; subst heq; exact ⟨rfl, Bool.xor_false _⟩)
+  -- Characterize `st4 t`: identical to `t` outside `cWord`, holds exact `.tripleX` bits on `cWord`!
+  let txPortsAll := (txSS2 k).ports ++ (txSS4 k).ports ++ (txSS5 k).ports ++ (txSS7 k).ports
+  have htxPorts_targets : portTargets txPortsAll = cWord := by
+    simp only [txPortsAll, portTargets, List.map_append]
+    change portTargets (txSS2 k).ports ++ portTargets (txSS4 k).ports ++ portTargets (txSS5 k).ports ++ portTargets (txSS7 k).ports = _
+    rw [hpt2, hpt4, hpt5, hpt7, cWord]
+    have hstep (a b c : Nat) : (cleanData793.drop a).take b ++ (cleanData793.drop (a + b)).take c = (cleanData793.drop a).take (b + c) := by
+      rw [← List.drop_drop, ← List.take_add]
+    have h0 : cleanData793.take 198 = (cleanData793.drop 0).take 198 := by simp
+    rw [h0, hstep 0 198 37, hstep 0 235 17, hstep 0 252 4]; simp
+  have hst4_out (t : BasisState) (w : Wire) (hw : w ∉ cWord) : st4 t w = t w := by
+    have hsub_cw (u : Wire) (hu : u ∉ cWord) :
+        tableXorState (portMask read (txSS7 k).ports (tableAddressValue (bitsW k) t)) true (st3 t) u = toggleSt t u := by
+      have hn2 : u ∉ cleanData793.take 198 := fun hm => hu (by rw [cWord]; have h1 : cleanData793.take 198 = (cleanData793.take 256).take 198 := (by rw [List.take_take, Nat.min_eq_left (by decide)]); rw [h1] at hm; exact List.mem_of_mem_take hm)
+      have hn4 : u ∉ (cleanData793.drop 198).take 37 := fun hm => hu (by rw [cWord]; have h1 : (cleanData793.drop 198).take 37 = ((cleanData793.take 256).drop 198).take 37 := (by rw [List.drop_take, List.take_take, Nat.min_eq_left (by decide)]); rw [h1] at hm; exact slice_mem _ 198 37 hm)
+      have hn5 : u ∉ (cleanData793.drop 235).take 17 := fun hm => hu (by rw [cWord]; have h1 : (cleanData793.drop 235).take 17 = ((cleanData793.take 256).drop 235).take 17 := (by rw [List.drop_take, List.take_take, Nat.min_eq_left (by decide)]); rw [h1] at hm; exact slice_mem _ 235 17 hm)
+      have hn7 : u ∉ (cleanData793.drop 252).take 4 := fun hm => hu (by rw [cWord]; have h1 : (cleanData793.drop 252).take 4 = ((cleanData793.take 256).drop 252).take 4 := (by rw [List.drop_take, List.take_take, Nat.min_eq_left (by decide)]); rw [h1] at hm; exact slice_mem _ 252 4 hm)
+      rw [hst7_out t u hn7, hst3_out t u hn5, hst2_out t u hn4, hst1_out t u hn2]
+    have hrg_ncw : rootWire ∉ cWord ∧ guardWire ∉ cWord :=
+      ⟨fun hm => (hcd_nrg _ (List.mem_of_mem_take hm)).1 rfl, fun hm => (hcd_nrg _ (List.mem_of_mem_take hm)).2 rfl⟩
+    dsimp only [st4]
+    by_cases h1 : w = guardWire
+    · subst h1; rw [toggleSt_g, hsub_cw guardWire hrg_ncw.2, toggleSt_g, Bool.not_not]
+    · by_cases h2 : w = rootWire
+      · subst h2; rw [toggleSt_r, hsub_cw rootWire hrg_ncw.1, toggleSt_r, Bool.not_not]
+      · rw [toggleSt_other _ w h2 h1, hsub_cw w hw, toggleSt_other t w h2 h1]
+  have hst4_port (t : BasisState) (hcl : CleanOutside1355 t) :
+      ∀ q ∈ clearData txPortsAll, st4 t q.target = decide (read (q.ref (tableAddressValue (bitsW k) t)) = q.value) := by
+    intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+    have hnd2 : (portTargets (txSS2 k).ports).Nodup := (List.nodup_append.mp hm2.1.nodup).1
+    have hnd4 : (portTargets (txSS4 k).ports).Nodup := (List.nodup_append.mp hm4.1.nodup).1
+    have hnd5 : (portTargets (txSS5 k).ports).Nodup := (List.nodup_append.mp hm5.1.nodup).1
+    have hnd7 : (portTargets (txSS7 k).ports).Nodup := (List.nodup_append.mp hm7.1.nodup).1
+    have hmem_cw : p.target ∈ cWord := htxPorts_targets ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+    have hcd : p.target ∈ cleanData793 := List.mem_of_mem_take hmem_cw
+    dsimp only [st4]; rw [toggleSt_other _ p.target (hcd_nrg _ hcd).1 (hcd_nrg _ hcd).2]
+    have h0 : toggleSt t p.target = false := by
+      rw [toggleSt_other t _ (hcd_nrg _ hcd).1 (hcd_nrg _ hcd).2]; exact cleanOutside_cleanData793 hcl _ hcd
+    rcases List.mem_append.mp hp with hp245 | hp7
+    · rcases List.mem_append.mp hp245 with hp24 | hp5
+      · rcases List.mem_append.mp hp24 with hp2 | hp4
+        · have hm2' : p.target ∈ cleanData793.take 198 := hpt2 ▸ List.mem_map.mpr ⟨p, hp2, rfl⟩
+          have hn7 : p.target ∉ (cleanData793.drop 252).take 4 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 252) (d := 4) (by decide)) (by simpa using hm2') hm
+          have hn5 : p.target ∉ (cleanData793.drop 235).take 17 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 235) (d := 17) (by decide)) (by simpa using hm2') hm
+          have hn4 : p.target ∉ (cleanData793.drop 198).take 37 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 198) (d := 37) (by decide)) (by simpa using hm2') hm
+          rw [hst7_out t _ hn7, hst3_out t _ hn5, hst2_out t _ hn4]
+          dsimp only [st1]; simp only [tableXorState, port_selected read (txSS2 k).ports _ hnd2 p hp2, h0, Bool.false_xor, Bool.true_and]
+        · have hm4' : p.target ∈ (cleanData793.drop 198).take 37 := hpt4 ▸ List.mem_map.mpr ⟨p, hp4, rfl⟩
+          have hn7 : p.target ∉ (cleanData793.drop 252).take 4 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 252) (d := 4) (by decide)) hm4' hm
+          have hn5 : p.target ∉ (cleanData793.drop 235).take 17 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 235) (d := 17) (by decide)) hm4' hm
+          have hn2 : p.target ∉ cleanData793.take 198 := fun hm =>
+            List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 198) (d := 37) (by decide)) (by simpa using hm) hm4'
+          rw [hst7_out t _ hn7, hst3_out t _ hn5]
+          dsimp only [st2]; simp only [tableXorState, port_selected read (txSS4 k).ports _ hnd4 p hp4, hst1_out t _ hn2, h0, Bool.false_xor, Bool.true_and]
+      · have hm5' : p.target ∈ (cleanData793.drop 235).take 17 := hpt5 ▸ List.mem_map.mpr ⟨p, hp5, rfl⟩
+        have hn7 : p.target ∉ (cleanData793.drop 252).take 4 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 235) (b := 17) (c := 252) (d := 4) (by decide)) hm5' hm
+        have hn4 : p.target ∉ (cleanData793.drop 198).take 37 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 235) (d := 17) (by decide)) hm hm5'
+        have hn2 : p.target ∉ cleanData793.take 198 := fun hm =>
+          List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 235) (d := 17) (by decide)) (by simpa using hm) hm5'
+        rw [hst7_out t _ hn7]
+        dsimp only [st3]; simp only [tableXorState, port_selected read (txSS5 k).ports _ hnd5 p hp5, hst2_out t _ hn4, hst1_out t _ hn2, h0, Bool.false_xor, Bool.true_and]
+    · have hm7' : p.target ∈ (cleanData793.drop 252).take 4 := hpt7 ▸ List.mem_map.mpr ⟨p, hp7, rfl⟩
+      have hn5 : p.target ∉ (cleanData793.drop 235).take 17 := fun hm =>
+        List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 235) (b := 17) (c := 252) (d := 4) (by decide)) hm hm7'
+      have hn4 : p.target ∉ (cleanData793.drop 198).take 37 := fun hm =>
+        List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 198) (b := 37) (c := 252) (d := 4) (by decide)) hm hm7'
+      have hn2 : p.target ∉ cleanData793.take 198 := fun hm =>
+        List.disjoint_left.mp (slice_disjoint cleanData793_nodup (a := 0) (b := 198) (c := 252) (d := 4) (by decide)) (by simpa using hm) hm7'
+      simp only [tableXorState, port_selected read (txSS7 k).ports _ hnd7 p hp7, hst3_out t _ hn5, hst2_out t _ hn4, hst1_out t _ hn2, h0, Bool.false_xor, Bool.true_and]
+  have hst4_val (t : BasisState) (hcl : CleanOutside1355 t) :
+      ECDSAAdd.regValue cWord (st4 t) =
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩)) := by
+    apply reg_loaded_val cWord cWord_len .tripleX read (tableAddressValue (bitsW k) t) (st4 t)
+    intro j hj
+    by_cases h1 : j < 198
+    · have hp : (⟨fun b => ⟨rows1355 k b, .tripleX, ⟨0 + j, by omega⟩⟩, true, (cleanData793.take 198)[j]'(by simp [cleanData793_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ txPortsAll := by
+        apply List.mem_append_left; apply List.mem_append_left; apply List.mem_append_left; rw [txSS2_ports_eq]; simp only [fieldPorts, List.mem_ofFn]
+        exact ⟨⟨j, by simp [cleanData793_len]; omega⟩, rfl⟩
+      have hact := hst4_port t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+      have hidx : cWord[j]'(by rw [cWord_len]; exact hj) = (cleanData793.take 198)[j]'(by simp [cleanData793_len]; omega) := by simp [cWord]
+      simpa only [hidx, Nat.zero_add, Bool.decide_eq_true] using hact
+    · by_cases h2 : j < 235
+      · have hp : (⟨fun b => ⟨rows1355 k b, .tripleX, ⟨198 + (j - 198), by omega⟩⟩, true,
+            ((cleanData793.drop 198).take 37)[j - 198]'(by simp [cleanData793_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ txPortsAll := by
+          apply List.mem_append_left; apply List.mem_append_left; apply List.mem_append_right; rw [txSS4_ports_eq]; simp only [fieldPorts, List.mem_ofFn]
+          exact ⟨⟨j - 198, by simp [cleanData793_len]; omega⟩, rfl⟩
+        have hact := hst4_port t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+        have hidx : cWord[j]'(by rw [cWord_len]; exact hj) = ((cleanData793.drop 198).take 37)[j - 198]'(by simp [cleanData793_len]; omega) := by
+          simp only [cWord, List.getElem_take, List.getElem_drop]; congr 1; omega
+        have hf : (⟨198 + (j - 198), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
+        simpa only [hidx, hf, Bool.decide_eq_true] using hact
+      · by_cases h3 : j < 252
+        · have hp : (⟨fun b => ⟨rows1355 k b, .tripleX, ⟨235 + (j - 235), by omega⟩⟩, true,
+              ((cleanData793.drop 235).take 17)[j - 235]'(by simp [cleanData793_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ txPortsAll := by
+            apply List.mem_append_left; apply List.mem_append_right; rw [txSS5_ports_eq]; simp only [fieldPorts, List.mem_ofFn]
+            exact ⟨⟨j - 235, by simp [cleanData793_len]; omega⟩, rfl⟩
+          have hact := hst4_port t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+          have hidx : cWord[j]'(by rw [cWord_len]; exact hj) = ((cleanData793.drop 235).take 17)[j - 235]'(by simp [cleanData793_len]; omega) := by
+            simp only [cWord, List.getElem_take, List.getElem_drop]; congr 1; omega
+          have hf : (⟨235 + (j - 235), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
+          simpa only [hidx, hf, Bool.decide_eq_true] using hact
+        · have hp : (⟨fun b => ⟨rows1355 k b, .tripleX, ⟨252 + (j - 252), by omega⟩⟩, true,
+              ((cleanData793.drop 252).take 4)[j - 252]'(by simp [cleanData793_len]; omega)⟩ : LookupPort (2 ^ k)) ∈ txPortsAll := by
+            apply List.mem_append_right; rw [txSS7_ports_eq]; simp only [fieldPorts, List.mem_ofFn]
+            exact ⟨⟨j - 252, by simp [cleanData793_len]; omega⟩, rfl⟩
+          have hact := hst4_port t hcl _ (List.mem_map.mpr ⟨_, hp, rfl⟩)
+          have hidx : cWord[j]'(by rw [cWord_len]; exact hj) = ((cleanData793.drop 252).take 4)[j - 252]'(by simp [cleanData793_len]; omega) := by
+            simp only [cWord, List.getElem_take, List.getElem_drop]; congr 1; omega
+          have hf : (⟨252 + (j - 252), by omega⟩ : Fin 256) = ⟨j, hj⟩ := Fin.ext (by dsimp only; omega)
+          simpa only [hidx, hf, Bool.decide_eq_true] using hact
+  -- Stage 5: append `lowQXRSub`
+  let st5 (t : BasisState) : BasisState :=
+    let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩))
+    setRegVal pointX ((A + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) (st4 t)
+  have hS5 : CatHistSim yWire read
+      (((((((toggleProg k s).append
+        (castStraight (congrArg (s + ·) (txSS2_stepLen k))
+          (sskrStep (txSS2 k) hm2.1 s))).append
+        (castStraight (congrArg (s1 + ·) (txSS4_stepLen k))
+          (sskrStep (txSS4 k) hm4.1 s1))).append
+        (castStraight (congrArg (s2 + ·) (txSS5_stepLen k))
+          (sskrStep (txSS5 k) hm5.1 s2))).append
+        (castStraight (congrArg (s3 + ·) (txSS7_stepLen k))
+          (sskrStep (txSS7 k) hm7.1 s3))).append
+        (toggleProg k s4)).append
+        (compileProgFixed lowQXRSub s4)) h
       (fun _ => True)
-      (fun _ t =>
-        CleanOutside1355 t ∧
-        ECDSAAdd.regValue targetReg t < ECDSAAdd.p ∧
-        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), field, i⟩)) < ECDSAAdd.p)
-      (fun _ t =>
-        let a := tableAddressValue (bitsW k) t
-        let t4 := toggle (tableXorState (portMask read (ss3Hi k field).ports a) true
-          (tableXorState (portMask read (ss2Lo k field).ports a) true (toggle t)))
-        let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, field, i⟩))
-        setRegVal targetReg ((A + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t4)
-      (fun h5 t =>
-        let a := tableAddressValue (bitsW k) t
-        portParity1355 (clearData (ss2Lo k field).garbPorts ++ clearData (ss3Hi k field).garbPorts)
-          (List.ofFn (fun i : Fin 588 => h5 ⟨s1 + i.val, by omega⟩) ++
-           List.ofFn (fun i : Fin 420 => h5 ⟨s3 + i.val, by omega⟩)) read a) :=
-    CatHistSim.seq hAB (fun h4 _ _ => hrsub_sim h4)
-    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv.1)
-    (fun _ _ t _ _ _ ⟨hcl, ht_lt, hA_lt⟩ => by
-      have hab := hAB_state t hcl
-      have hqy := cleanOutside_qy hcl
-      have hq_ncw : qWire ∉ cWord := fun hm => qy_not_mem_xyPool.1 (List.mem_append_right _ (cleanData806_sub_cleanPool823 (List.mem_of_mem_take hm)))
-      have hy_ncw : yWire ∉ cWord := fun hm => qy_not_mem_xyPool.2 (List.mem_append_right _ (cleanData806_sub_cleanPool823 (List.mem_of_mem_take hm)))
-      have htg_ncw : ∀ w ∈ targetReg, w ∉ cWord := fun w hw hm => by
-        have hcd := (mem_cleanData806_iff w).mp (List.mem_of_mem_take hm)
-        cases isY
-        · dsimp only [targetReg] at hw; simp only [Bool.false_eq_true, ↓reduceIte] at hw
-          rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-        · dsimp only [targetReg] at hw; simp only [↓reduceIte] at hw
-          rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-      have hcw_eq := cWord_loaded_val field read (tableAddressValue (bitsW k) t) _ hab.2
-      have htg_eq := ECDSAAdd.Arithmetic.regValue_congr targetReg _ t (fun w hw => hab.1 w (htg_ncw w hw))
-      refine ⟨(hab.1 qWire hq_ncw).trans hqy.1, (hab.1 yWire hy_ncw).trans hqy.2,
-        hcw_eq.symm ▸ hA_lt, htg_eq.symm ▸ ht_lt,
-        fun w hcd hncw => (hab.1 w hncw).trans (cleanOutside_cleanData806 hcl w hcd)⟩)
-    (fun h4 h5 t _ hpr45 _ _ ⟨hcl, _, _⟩ => by
-      have hab := hAB_state t hcl
-      have htg_ncw : ∀ w ∈ targetReg, w ∉ cWord := fun w hw hm => by
-        have hcd := (mem_cleanData806_iff w).mp (List.mem_of_mem_take hm)
-        cases isY
-        · dsimp only [targetReg] at hw; simp only [Bool.false_eq_true, ↓reduceIte] at hw
-          rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-        · dsimp only [targetReg] at hw; simp only [↓reduceIte] at hw
-          rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-      have hcw_eq := cWord_loaded_val field read (tableAddressValue (bitsW k) t) _ hab.2
-      have htg_eq := ECDSAAdd.Arithmetic.regValue_congr targetReg _ t (fun w hw => hab.1 w (htg_ncw w hw))
-      rw [hcw_eq, htg_eq]
-      refine ⟨rfl, ?_⟩
-      simp only [Bool.xor_false]
-      have hos1 : List.ofFn (fun i : Fin 588 => h4 ⟨s1 + i.val, by omega⟩) =
-          List.ofFn (fun i : Fin 588 => h5 ⟨s1 + i.val, by omega⟩) := by
-        apply List.ext_getElem
-        · rw [List.length_ofFn, List.length_ofFn]
-        · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]; exact (hpr45 ⟨s1 + i, by omega⟩).symm
-      have hos2 : List.ofFn (fun i : Fin 420 => h4 ⟨s3 + i.val, by omega⟩) =
-          List.ofFn (fun i : Fin 420 => h5 ⟨s3 + i.val, by omega⟩) := by
-        apply List.ext_getElem
-        · rw [List.length_ofFn, List.length_ofFn]
-        · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]; exact (hpr45 ⟨s3 + i, by omega⟩).symm
-      rw [hos1, hos2])
-  unfold loadRSubClear256
-  refine (CatHistSim.castEnd _ (CatHistSim.seq hABC
+      (fun _ t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+        boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩)) < ECDSAAdd.p)
+      (fun _ t => st5 t)
+      (fun h5 t => portParity1355 (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts ++ clearData (txSS7 k).garbPorts)
+        (List.ofFn (fun i : Fin 594 => h5 ⟨offG2 + i.val, add_lt_of_add_le i.isLt hbG2_5⟩) ++
+         List.ofFn (fun i : Fin 555 => h5 ⟨offG4 + i.val, add_lt_of_add_le i.isLt hbG4_5⟩) ++
+         List.ofFn (fun i : Fin 527 => h5 ⟨offG5 + i.val, add_lt_of_add_le i.isLt hbG5_5⟩) ++
+         List.ofFn (fun i : Fin 508 => h5 ⟨offG7 + i.val, add_lt_of_add_le i.isLt hbG7_5⟩))
+        read (tableAddressValue (bitsW k) t)) :=
+    CatHistSim.seq hS4 (fun h4 _ _ => lowQXRSub_sim s4 read h4)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv.1)
+      (fun _ _ t _ _ _ ⟨hcl, hx_lt, hA_lt⟩ => by
+        have hqy := cleanOutside_qy hcl
+        have hpx_eq : ECDSAAdd.regValue pointX (st4 t) = ECDSAAdd.regValue pointX t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointX _ t (fun w hw => hst4_out t w (hpx_ncw w hw))
+        refine ⟨(hst4_out t qWire (fun hm => hcd_nqy.1 (List.mem_of_mem_take hm))).trans hqy.1,
+          (hst4_out t yWire hcw_ny).trans hqy.2,
+          by rw [hst4_val t hcl]; exact hA_lt, by rw [hpx_eq]; exact hx_lt,
+          fun w hcd hncw => (hst4_out t w hncw).trans (cleanOutside_cleanData793 hcl w hcd)⟩)
+      (fun h4 h5 t _ hpr45 _ _ ⟨hcl, _, _⟩ => by
+        have hpx_eq : ECDSAAdd.regValue pointX (st4 t) = ECDSAAdd.regValue pointX t :=
+          ECDSAAdd.Arithmetic.regValue_congr pointX _ t (fun w hw => hst4_out t w (hpx_ncw w hw))
+        refine ⟨by dsimp only [st5]; rw [hst4_val t hcl, hpx_eq], ?_⟩
+        simp only [Bool.xor_false]
+        rw [ofFn_hpr hs45 hbG2_4 h4 h5 hpr45, ofFn_hpr hs45 hbG4_4 h4 h5 hpr45,
+            ofFn_hpr hs45 hbG5_4 h4 h5 hpr45, ofFn_hpr hs45 hbG7_4 h4 h5 hpr45])
+  -- Stage 6: clear `cWord` and finish!
+  unfold loadTripleXOpt256
+  refine (CatHistSim.castEnd _ (CatHistSim.seq hS5
     (fun h5 _ _ => CatHistSim.castEnd _ (xMeasureReg_sim yWire cWord hcw_ny hcw_nd s5 read h5))
     (Hout := fun _ => True)
-    (Vout := fun _ t =>
-      CleanOutside1355 t ∧
-      ECDSAAdd.regValue targetReg t < ECDSAAdd.p ∧
-      boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), field, i⟩)) < ECDSAAdd.p)
+    (Vout := fun _ t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
+      boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩)) < ECDSAAdd.p)
     (Fout := fun _ t =>
-      let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), field, i⟩))
-      setRegVal targetReg ((A + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t)
+      let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), .tripleX, i⟩))
+      setRegVal pointX ((A + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t)
     (Pout := fun h6 t =>
-      portParity1355 (clearPorts256 k field)
-        (List.ofFn (fun i : Fin 588 => h6 ⟨s1 + i.val, by omega⟩) ++
-         List.ofFn (fun i : Fin 420 => h6 ⟨s3 + i.val, by omega⟩) ++
-         List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, by omega⟩))
+      portParity1355 (clearPortsTripleXOpt k)
+        (List.ofFn (fun i : Fin 594 => h6 ⟨offG2 + i.val, add_lt_of_add_le i.isLt (hbG2_5.trans hs56)⟩) ++
+         List.ofFn (fun i : Fin 555 => h6 ⟨offG4 + i.val, add_lt_of_add_le i.isLt (hbG4_5.trans hs56)⟩) ++
+         List.ofFn (fun i : Fin 527 => h6 ⟨offG5 + i.val, add_lt_of_add_le i.isLt (hbG5_5.trans hs56)⟩) ++
+         List.ofFn (fun i : Fin 508 => h6 ⟨offG7 + i.val, add_lt_of_add_le i.isLt (hbG7_5.trans hs56)⟩) ++
+         List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, add_lt_of_add_le i.isLt le_rfl⟩))
         read (tableAddressValue (bitsW k) t))
     (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
-    (fun h5 h6 t _ hpr56 _ _ ⟨hcl, _, _⟩ => ?_))).weaken
-    (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun h' t _ _ _ => ?_)
-  · have hab := hAB_state t hcl
-    have htg_ncw : ∀ w ∈ targetReg, w ∉ cWord := fun w hw hm => by
-      have hcd := (mem_cleanData806_iff w).mp (List.mem_of_mem_take hm)
-      cases isY
-      · dsimp only [targetReg] at hw; simp only [Bool.false_eq_true, ↓reduceIte] at hw
-        rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-      · dsimp only [targetReg] at hw; simp only [↓reduceIte] at hw
-        rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hw; rcases hcd with h | h | h | h | h <;> omega
-    refine ⟨?_, ?_⟩
-    · funext w
-      by_cases hwc : w ∈ cWord
-      · dsimp only
-        rw [clearRegister_clean cWord _ w hwc, setRegVal_outside targetReg _ t w (fun ht => htg_ncw w ht hwc)]
-        exact (cleanOutside_cleanData806 hcl w (List.mem_of_mem_take hwc)).symm
-      · dsimp only
-        rw [MeasuredClear.clearRegister_frame cWord _ w hwc]
-        by_cases hwt : w ∈ targetReg
-        · exact setRegVal_mem_indep targetReg _ _ t w hwt
-        · rw [setRegVal_outside targetReg _ _ w hwt, setRegVal_outside targetReg _ t w hwt, hab.1 w hwc]
-    · have hpt_all : (clearData ((ss2Lo k field).ports ++ (ss3Hi k field).ports)).map MeasuredClear.ClearPort.target = cWord := by
-        rw [clearData_targets,
-          show portTargets ((ss2Lo k field).ports ++ (ss3Hi k field).ports) = portTargets (ss2Lo k field).ports ++ portTargets (ss3Hi k field).ports by
-            simp only [portTargets, List.map_append],
-          show portTargets (ss2Lo k field).ports = cWordLo by simp [ss2Lo, fieldPorts_targets],
-          show portTargets (ss3Hi k field).ports = cWordHi by simp [ss3Hi, fieldPorts_targets]]
-        exact List.take_append_drop 196 cWord
-      let a := tableAddressValue (bitsW k) t
-      let t4 := toggle (tableXorState (portMask read (ss3Hi k field).ports a) true
-        (tableXorState (portMask read (ss2Lo k field).ports a) true (toggle t)))
-      let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k a, field, i⟩))
-      have hcw_stay : ∀ q ∈ clearData ((ss2Lo k field).ports ++ (ss3Hi k field).ports),
-          (setRegVal targetReg ((A + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t4) q.target =
-            decide (read (q.ref a) = q.value) := by
-        intro q hq
-        obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
-        have hpcw : p.target ∈ cWord := hpt_all ▸ List.mem_map.mpr ⟨⟨p.ref, p.value, p.target⟩, List.mem_map.mpr ⟨p, hp, rfl⟩, rfl⟩
-        rw [setRegVal_outside targetReg _ t4 p.target (fun ht => htg_ncw _ ht hpcw)]
-        exact hab.2 p hp
-      have hpar3 := xMeasureParity_eq_portParity (clearData ((ss2Lo k field).ports ++ (ss3Hi k field).ports))
-        (List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, by omega⟩)) read a
-        (setRegVal targetReg ((A + ECDSAAdd.p - ECDSAAdd.regValue targetReg t) % ECDSAAdd.p) t4) hcw_stay
-      rw [hpt_all] at hpar3
-      have hof3 : List.ofFn (fun i : Fin cWord.length => h6 (Fin.cast (show s5 + cWord.length = s5 + 256 by rw [cWord_len]) ⟨s5 + i.val, by omega⟩)) =
-          List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, by omega⟩) := by
-        apply List.ext_getElem
-        · rw [List.length_ofFn, List.length_ofFn, cWord_len]
-        · intro i _ _; simp only [List.getElem_ofFn]; congr 1
-      rw [hof3, hpar3]
-      have hof1 : List.ofFn (fun i : Fin 588 => h5 ⟨s1 + i.val, by omega⟩) =
-          List.ofFn (fun i : Fin 588 => h6 ⟨s1 + i.val, by omega⟩) := by
-        apply List.ext_getElem
-        · rw [List.length_ofFn, List.length_ofFn]
-        · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]; exact (hpr56 ⟨s1 + i, by omega⟩).symm
-      have hof2 : List.ofFn (fun i : Fin 420 => h5 ⟨s3 + i.val, by omega⟩) =
-          List.ofFn (fun i : Fin 420 => h6 ⟨s3 + i.val, by omega⟩) := by
-        apply List.ext_getElem
-        · rw [List.length_ofFn, List.length_ofFn]
-        · intro i hi _; rw [List.length_ofFn] at hi; simp only [List.getElem_ofFn]; exact (hpr56 ⟨s3 + i, by omega⟩).symm
-      have hgl12 : (clearData (ss2Lo k field).garbPorts ++ clearData (ss3Hi k field).garbPorts).length = 1008 := by
-        have hgl2 : (clearData (ss2Lo k field).garbPorts).length = 588 := by
-          rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets, (ss2Lo k field).garbPorts_targets hg2, hg2_len]
-        have hgl3 : (clearData (ss3Hi k field).garbPorts).length = 420 := by
-          rw [← List.length_map (f := MeasuredClear.ClearPort.target), clearData_targets, (ss3Hi k field).garbPorts_targets hg3, hg3_len]
-        rw [List.length_append, hgl2, hgl3]
-      rw [hof1, hof2, ← portParity1355_append _ _ _ _ (by rw [List.length_append, List.length_ofFn, List.length_ofFn, hgl12])]
-      unfold clearPorts256; rfl
-  · refine ⟨rfl, ?_⟩
-    have hos :
-        (List.ofFn (fun i : Fin 588 => h' (Fin.cast (show s5 + 256 = s + loadRSubLen k rsubProg by unfold loadRSubLen; omega) ⟨s1 + i.val, by omega⟩)) ++
-         List.ofFn (fun i : Fin 420 => h' (Fin.cast (show s5 + 256 = s + loadRSubLen k rsubProg by unfold loadRSubLen; omega) ⟨s3 + i.val, by omega⟩)) ++
-         List.ofFn (fun i : Fin 256 => h' (Fin.cast (show s5 + 256 = s + loadRSubLen k rsubProg by unfold loadRSubLen; omega) ⟨s5 + i.val, by omega⟩))) =
-        (loadRSubRefs k rsubProg s (s + loadRSubLen k rsubProg) (le_refl _)).map h' := by
-      simp only [loadRSubRefs, List.map_append, List.map_ofFn, Function.comp_def]
-      apply congrArg₂ List.append
-      · apply congrArg₂ List.append
-        · apply congrArg List.ofFn; funext i; exact congrArg h' (Fin.ext rfl)
-        · apply congrArg List.ofFn; funext i; exact congrArg h' (Fin.ext rfl)
-      · apply congrArg List.ofFn; funext i; exact congrArg h' (Fin.ext rfl)
-    exact congrArg (fun os => portParity1355 (clearPorts256 k field) os read (tableAddressValue (bitsW k) t)) hos
+    (fun h5 h6 t _ hpr56 _ _ ⟨hcl, _, _⟩ => by
+      refine ⟨?_, ?_⟩
+      · funext w
+        dsimp only
+        by_cases hwc : w ∈ cWord
+        · rw [clearRegister_clean cWord _ w hwc, setRegVal_outside pointX _ t w (fun hx => hpx_ncw w hx hwc)]
+          exact (cleanOutside_cleanData793 hcl w (List.mem_of_mem_take hwc)).symm
+        · rw [MeasuredClear.clearRegister_frame cWord _ w hwc]
+          by_cases hwpx : w ∈ pointX
+          · exact setRegVal_mem_indep pointX _ _ t w hwpx
+          · dsimp only [st5]; rw [setRegVal_outside pointX _ _ w hwpx, setRegVal_outside pointX _ t w hwpx, hst4_out t w hwc]
+      · have hstay : ∀ q ∈ clearData txPortsAll, st5 t q.target = decide (read (q.ref (tableAddressValue (bitsW k) t)) = q.value) := by
+          intro q hq; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+          have hmem : p.target ∈ cWord := htxPorts_targets ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+          dsimp only [st5]; rw [setRegVal_outside pointX _ _ p.target (fun hx => hpx_ncw _ hx hmem)]
+          exact hst4_port t hcl _ (List.mem_map.mpr ⟨p, hp, rfl⟩)
+        have hparC := xMeasureParity_eq_portParity (clearData txPortsAll)
+          (List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, add_lt_of_add_le i.isLt le_rfl⟩))
+          read (tableAddressValue (bitsW k) t) (st5 t) hstay
+        have htgC : (clearData txPortsAll).map MeasuredClear.ClearPort.target = cWord := by rw [clearData_targets, htxPorts_targets]
+        rw [htgC] at hparC
+        have hofC : List.ofFn (fun i : Fin cWord.length =>
+            h6 (Fin.cast (show s5 + cWord.length = s5 + 256 by rw [cWord_len]) ⟨s5 + i.val, by omega⟩)) =
+            List.ofFn (fun i : Fin 256 => h6 ⟨s5 + i.val, add_lt_of_add_le i.isLt le_rfl⟩) := by
+          apply List.ext_getElem
+          · rw [List.length_ofFn, List.length_ofFn, cWord_len]
+          · intro i _ _; simp only [List.getElem_ofFn]; congr 1
+        have hgl : (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts ++ clearData (txSS7 k).garbPorts).length = 594 + 555 + 527 + 508 := by
+          rw [List.length_append, List.length_append, List.length_append,
+            clearData_garb_len _ hm2.1, txSS2_ports_len,
+            clearData_garb_len _ hm4.1, txSS4_ports_len,
+            clearData_garb_len _ hm5.1, txSS5_ports_len,
+            clearData_garb_len _ hm7.1, txSS7_ports_len]; decide
+        dsimp only
+        rw [hofC, hparC, clearPortsTripleXOpt,
+          portParity1355_append (clearData (txSS2 k).garbPorts ++ clearData (txSS4 k).garbPorts ++ clearData (txSS5 k).garbPorts ++ clearData (txSS7 k).garbPorts)
+            (clearData txPortsAll) _ _ (by simp only [List.length_append, List.length_ofFn, hgl]),
+          ofFn_hpr hs56 hbG2_5 h5 h6 hpr56, ofFn_hpr hs56 hbG4_5 h5 h6 hpr56,
+          ofFn_hpr hs56 hbG5_5 h5 h6 hpr56, ofFn_hpr hs56 hbG7_5 h5 h6 hpr56]))).weaken
+    (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun h' t _ _ _ => ⟨rfl, ?_⟩)
+  apply congrArg (fun bs => portParity1355 (clearPortsTripleXOpt k) bs read (tableAddressValue (bitsW k) t))
+  unfold loadTripleXOptRefs
+  simp only [List.map_append, List.map_ofFn, Function.comp_def]
+  refine congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) (congrArg₂ (· ++ ·) ?_ ?_) ?_) ?_) ?_
+  all_goals (apply List.ext_getElem; { rw [List.length_ofFn, List.length_ofFn] }; { intro i _ _; simp only [List.getElem_ofFn]; congr 1 })
 
-attribute [local irreducible] loadRSubClear256 loadRSubLen
+attribute [local irreducible] loadTripleXOpt256 loadPairXYLen loadTripleXOptLen
 
-/-! ## Section 3. Complete 8-Stage Body Circuit `bodyDet1355` + `bodyCore1355` (`k ∈ {16, 17}`) -/
+/-! ## Section 4. Combined `allClearPortsV3`, `fixupBackendV3` (`6,440 ≤ 8,192`) -/
 
-def ybTmp : List Wire := cleanPool823.take 256
-def ybCarry : List Wire := (cleanPool823.drop 256).take 256
-def ybCl0 : Wire := cleanPool823[512]'(by rw [cleanPool823_len]; decide)
-def ybCl1 : Wire := cleanPool823[513]'(by rw [cleanPool823_len]; decide)
-def ybCout : Wire := cleanPool823[514]'(by rw [cleanPool823_len]; decide)
-def ybCin : Wire := cleanPool823[515]'(by rw [cleanPool823_len]; decide)
-def ybZpad : Wire := cleanPool823[516]'(by rw [cleanPool823_len]; decide)
+def allClearPortsV3 (k : Nat) : List (MeasuredClear.ClearPort (2 ^ k)) :=
+  clearPortsPairXY k ++ clearPortsTripleXOpt k ++ clearPortsPairXY k
 
-theorem ybTmp_len : ybTmp.length = 256 := by simp [ybTmp, cleanPool823_len]
-theorem ybCarry_len : ybCarry.length = 256 := by simp [ybCarry, cleanPool823_len]
-theorem ybCl0_ne_ybCl1 : ybCl0 ≠ ybCl1 := getElem_ne_of_nodup cleanPool823_nodup _ _ (by decide)
+theorem allClearPortsV3_len {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (allClearPortsV3 k).length = 6440 := by
+  simp only [allClearPortsV3, List.length_append, clearPortsPairXY_len hk, clearPortsTripleXOpt_len hk]
+
+theorem allClearPortsV3_len_le {k : Nat} (hk : k = 16 ∨ k = 17) :
+    (allClearPortsV3 k).length ≤ 8192 := by
+  rw [allClearPortsV3_len hk]; decide
+
+def fixupBackendV3 (k : Nat) (hk : k = 16 ∨ k = 17) : FixupSpec1355 k (allClearPortsV3 k) :=
+  match k, hk with
+  | 16, _ => fixupSpec16 (allClearPortsV3 16) (allClearPortsV3_len_le (Or.inl rfl))
+  | 17, _ => fixupSpec17 (allClearPortsV3 17) (allClearPortsV3_len_le (Or.inr rfl))
+
+/-! ## Section 3. Complete 15-Stage Body Circuit `bodyDet1355` + `bodyCore1355` (`k ∈ {16, 17}`, `Q = 1,342`, `512` Coins) -/
+
+def ybTmp : List Wire := cleanPool810.take 256
+def ybCarry : List Wire := (cleanPool810.drop 256).take 256
+def ybCl0 : Wire := cleanPool810[512]'(by rw [cleanPool810_len]; decide)
+def ybCl1 : Wire := cleanPool810[513]'(by rw [cleanPool810_len]; decide)
+def ybCout : Wire := cleanPool810[514]'(by rw [cleanPool810_len]; decide)
+def ybCin : Wire := cleanPool810[515]'(by rw [cleanPool810_len]; decide)
+def ybZpad : Wire := cleanPool810[516]'(by rw [cleanPool810_len]; decide)
+
+theorem ybTmp_len : ybTmp.length = 256 := by simp [ybTmp, cleanPool810_len]
+theorem ybCarry_len : ybCarry.length = 256 := by simp [ybCarry, cleanPool810_len]
+theorem ybCl0_ne_ybCl1 : ybCl0 ≠ ybCl1 := getElem_ne_of_nodup cleanPool810_nodup _ _ (by decide)
 
 theorem yb_nodup :
     (qWire :: yWire :: ybCl0 :: ybCl1 :: ybCout :: ybCin :: ybZpad :: (pointX ++ ybTmp ++ pointY ++ ybCarry)).Nodup := by
-  have hnd := cleanPool823_nodup
+  have hnd := cleanPool810_nodup
   have hcl517 : (ybCl0 :: ybCl1 :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ ybCarry)).Nodup := by
-    have hcat : ybTmp ++ ybCarry = cleanPool823.take 512 := by
+    have hcat : ybTmp ++ ybCarry = cleanPool810.take 512 := by
       unfold ybTmp ybCarry; rw [← List.take_add]
     rw [hcat]
-    have h512 : (cleanPool823.take 512).Nodup := hnd.sublist (List.take_sublist 512 _)
+    have h512 : (cleanPool810.take 512).Nodup := hnd.sublist (List.take_sublist 512 _)
     have h5 : ([ybCl0, ybCl1, ybCout, ybCin, ybZpad]).Nodup := by
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_eq_true, List.nodup_nil, and_true,
         ybCl0, ybCl1, ybCout, ybCin, ybZpad]
@@ -4251,7 +5478,7 @@ theorem yb_nodup :
                getElem_ne_of_nodup hnd _ _ (by decide)⟩,
               ⟨getElem_ne_of_nodup hnd _ _ (by decide), getElem_ne_of_nodup hnd _ _ (by decide)⟩,
               getElem_ne_of_nodup hnd _ _ (by decide)⟩
-    have hdisj : ∀ w ∈ [ybCl0, ybCl1, ybCout, ybCin, ybZpad], w ∉ cleanPool823.take 512 := fun w hw => by
+    have hdisj : ∀ w ∈ [ybCl0, ybCl1, ybCout, ybCin, ybZpad], w ∉ cleanPool810.take 512 := fun w hw => by
       simp only [List.mem_cons, List.not_mem_nil, or_false, ybCl0, ybCl1, ybCout, ybCin, ybZpad] at hw
       rcases hw with rfl | rfl | rfl | rfl | rfl <;>
         exact by simpa using slice_elem_not_mem hnd (a := 0) (b := 512) _ (by decide)
@@ -4260,7 +5487,7 @@ theorem yb_nodup :
   have hcnt_cl := List.nodup_iff_count.mp hcl517
   have hcnt_xy := List.nodup_iff_count.mp xyPool_nodup
   have hqy := qy_not_mem_xyPool
-  have hsub_cl : ∀ w ∈ ybCl0 :: ybCl1 :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ ybCarry), w ∈ cleanPool823 := fun w hw => by
+  have hsub_cl : ∀ w ∈ ybCl0 :: ybCl1 :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ ybCarry), w ∈ cleanPool810 := fun w hw => by
     simp only [List.mem_cons, List.mem_append, ybCl0, ybCl1, ybCout, ybCin, ybZpad] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | h | h
     · exact List.getElem_mem _
@@ -4269,7 +5496,7 @@ theorem yb_nodup :
     · exact List.getElem_mem _
     · exact List.getElem_mem _
     · exact List.mem_of_mem_take h
-    · exact slice_mem cleanPool823 256 256 h
+    · exact slice_mem cleanPool810 256 256 h
   apply List.nodup_iff_count.mpr; intro w
   by_cases hq : w = qWire
   · subst hq
@@ -4286,7 +5513,7 @@ theorem yb_nodup :
       simp only [List.count_cons, List.count_append, pointX, pointY, beq_self_eq_true, ↓reduceIte,
         show (qWire == yWire) = false by decide, show (yWire == qWire) = false by decide, Bool.false_eq_true] at h1 h3 ⊢; omega
     · by_cases hxy : w ∈ pointX ++ pointY
-      · have hnot_cl : w ∉ cleanPool823 := fun hc => by
+      · have hnot_cl : w ∉ cleanPool810 := fun hc => by
           have := hcnt_xy w; have a := List.count_pos_iff.mpr hxy; have b := List.count_pos_iff.mpr hc
           simp only [List.count_append, pointX, pointY] at this a; omega
         have h3 := List.count_eq_zero.mpr (fun hm => hnot_cl (hsub_cl w hm))
@@ -4296,87 +5523,121 @@ theorem yb_nodup :
         have h4 := hcnt_cl w
         simp only [List.count_cons, List.count_append, pointX, pointY, beq_iff_eq, if_neg (Ne.symm hq), if_neg (Ne.symm hy)] at hz h4 ⊢; omega
 
-/-- Tuned Y-blinding parameters `(fky = 34, fwy = 66)`. -/
-def ybFK : Nat := 34
-def ybFW : Nat := 66
+/-- Tuned Y-blinding parameters `(fky = 30, fwy = 64)` and `SQCSTRK` guard `g = 31`. -/
+def ybFK : Nat := 30
+def ybFW : Nat := 64
+def sqcG : Nat := 31
 
-/-- All `6,320 = 5 × 1,264` measured-clear ports of one body window (`x, y, tripleX, x, y`). -/
-def allClearPorts (k : Nat) : List (MeasuredClear.ClearPort (2 ^ k)) :=
-  clearPorts256 k .x ++ clearPorts256 k .y ++ clearPorts256 k .tripleX ++ clearPorts256 k .x ++ clearPorts256 k .y
+theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
+  have hcnt := List.nodup_iff_count.mp xyPool_nodup
+  apply List.nodup_iff_count.mpr; intro w; have := hcnt w
+  simp only [List.count_append, pointX, pointY] at this ⊢; omega
 
-theorem allClearPorts_len (k : Nat) : (allClearPorts k).length = 6320 := by
-  simp [allClearPorts, clearPorts256_len]
+/-- `SQC_STRK` squaring core: computes `pointX ← (pointX - pointY^2) mod p` (`43,147` Tof, `43,147` Meas). -/
+def sqcStrkPhys : ECDSAAdd.Program :=
+  sqcStrkCoreSub sqcG pointY pointX cleanPool810
 
-def fixupBackend (k : Nat) (hk : k = 16 ∨ k = 17) : FixupSpec1355 k (allClearPorts k) :=
-  match k, hk with
-  | 16, _ => fixupSpec16 (allClearPorts 16) (by rw [allClearPorts_len]; decide)
-  | 17, _ => fixupSpec17 (allClearPorts 17) (by rw [allClearPorts_len]; decide)
+theorem sqcStrkPhys_counts :
+    ECDSAAdd.toffoliCount sqcStrkPhys = 43147 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 43147 := by
+  have h := sqcStrkCoreSub_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
+  simpa [sqcStrkPhys, sqcG] using h
 
-/-- Deterministic endpoint increment of the 8-stage body after the 1024-bit coin sample. -/
+theorem sqcStrkPhys_props :
+    ECDSAAdd.wires sqcStrkPhys ⊆ (pointX ++ pointY ++ cleanPool810).toFinset ∧
+    GatePhysical sqcStrkPhys ∧
+    ECDSAAdd.Challenge.gateSlots sqcStrkPhys ≤ 2600000 := by
+  have h := sqcStrkCoreSub_props sqcG (by decide) (by decide) pointY pointX cleanPool810
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
+  refine ⟨fun w hw => ?_, h.2.1, h.2.2⟩
+  have hm := h.1 hw
+  simp only [List.mem_toFinset, List.mem_append] at hm ⊢
+  tauto
+
+theorem sqcStrkPhys_correct (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List Bool)
+    (hx : ECDSAAdd.regValue pointX s.basis = X.val)
+    (hy : ECDSAAdd.regValue pointY s.basis = Y.val)
+    (hcl : ∀ w ∈ cleanPool810, s.basis w = false)
+    (hgood : GoodSqcStrk sqcG Y.val X) :
+    (ECDSAAdd.run sqcStrkPhys ms s).phase = s.phase ∧
+    ECDSAAdd.regValue pointX (ECDSAAdd.run sqcStrkPhys ms s).basis = (X - Y * Y).val ∧
+    ∀ q, q ∉ pointX → (ECDSAAdd.run sqcStrkPhys ms s).basis q = s.basis q := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hres := sqcStrkCoreSub_correct sqcG (by decide) (by decide) pointY pointX cleanPool810
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup s ms hcl
+    (hx ▸ ZMod.val_lt X) (by rw [hy, hx, ZMod.natCast_zmod_val]; exact hgood)
+  refine ⟨hres.1, ?_, hres.2.1⟩
+  have h2 := hres.2.2
+  rw [hx, hy, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val] at h2
+  exact h2
+
+attribute [local irreducible] sqcStrkPhys
+
+/-- Deterministic endpoint increment of the 15-stage body after the 512-bit coin sample. -/
 def bodyDetLen (k : Nat) (hk : k = 16 ∨ k = 17) : Nat :=
   compileProgLen (lowQCondNegY (signW k)) +
-  loadRSubLen k lowQXRSub +
-  loadRSubLen k lowQYRSub +
-  yBlindDivPreLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad +
+  loadPairXYLen k +
+  yBlindDivPreV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad +
   compileProgLen pmDivPhys +
   exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad +
-  compileProgLen lowQSquare +
-  loadRSubLen k lowQXRSub +
+  exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad +
+  compileProgLen sqcStrkPhys +
+  exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad +
+  loadTripleXOptLen k +
   exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad +
   compileProgLen pmMulPhys +
-  yBlindMulPostLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad +
-  loadRSubLen k lowQXRSub +
-  loadRSubLen k lowQYRSub +
-  (fixupBackend k hk).fin +
+  yBlindMulPostV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad +
+  loadPairXYLen k +
+  (fixupBackendV3 k hk).fin +
   compileProgLen (lowQCondNegY (signW k))
 
 def bodyCoreLen (k : Nat) (hk : k = 16 ∨ k = 17) : Nat :=
-  1024 + bodyDetLen k hk
+  512 + bodyDetLen k hk
 
-/-- The 8-stage body circuit parameterized by the 4 already-sampled 256-bit coin vectors `(k1, k01, k2, k02)`. -/
+/-- The 15-stage body circuit parameterized by the 2 already-sampled 256-bit coin vectors `(k1, k2)`. -/
 def bodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) : Straight (2 ^ k) s0 (s0 + bodyDetLen k hk) :=
+    (k1 k2 : ClVec 256 s0) : Straight (2 ^ k) s0 (s0 + bodyDetLen k hk) :=
   let s1 := s0 + compileProgLen (lowQCondNegY (signW k))
   let p1 : Straight (2 ^ k) s0 s1 := compileProgFixed (lowQCondNegY (signW k)) s0
-  let s2 := s1 + loadRSubLen k lowQXRSub
-  let p2 : Straight (2 ^ k) s1 s2 := loadRSubClear256 hk .x lowQXRSub s1
-  let s3 := s2 + loadRSubLen k lowQYRSub
-  let p3 : Straight (2 ^ k) s2 s3 := loadRSubClear256 hk .y lowQYRSub s2
-  let s4 := s3 + yBlindDivPreLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let p4 : Straight (2 ^ k) s3 s4 :=
-    yBlindDivPre qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len
-      (castVec (by omega) k1) (castVec (by omega) k01)
-  let s5 := s4 + compileProgLen pmDivPhys
-  let p5 : Straight (2 ^ k) s4 s5 := compileProgFixed pmDivPhys s4
-  let s6 := s5 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let p6 : Straight (2 ^ k) s5 s6 :=
+  let s2 := s1 + loadPairXYLen k
+  let p2 : Straight (2 ^ k) s1 s2 := loadPairXYClear256 hk s1
+  let s3 := s2 + yBlindDivPreV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let p3 : Straight (2 ^ k) s2 s3 :=
+    yBlindDivPreV3 qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len
+      (castVec (by omega) k1)
+  let s4 := s3 + compileProgLen pmDivPhys
+  let p4 : Straight (2 ^ k) s3 s4 := compileProgFixed pmDivPhys s3
+  let s5 := s4 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let p5 : Straight (2 ^ k) s4 s5 :=
     yBlindExactRSub qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1)
-  let s7 := s6 + compileProgLen lowQSquare
-  let p7 : Straight (2 ^ k) s6 s7 := compileProgFixed lowQSquare s6
-  let s8 := s7 + loadRSubLen k lowQXRSub
-  let p8 : Straight (2 ^ k) s7 s8 := loadRSubClear256 hk .tripleX lowQXRSub s7
-  let s9 := s8 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let p9 : Straight (2 ^ k) s8 s9 :=
+  let s6 := s5 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let p6 : Straight (2 ^ k) s5 s6 :=
+    yBlindExactRSub qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1)
+  let s7 := s6 + compileProgLen sqcStrkPhys
+  let p7 : Straight (2 ^ k) s6 s7 := compileProgFixed sqcStrkPhys s6
+  let s8 := s7 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let p8 : Straight (2 ^ k) s7 s8 :=
+    yBlindExactRSub qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1)
+  let s9 := s8 + loadTripleXOptLen k
+  let p9 : Straight (2 ^ k) s8 s9 := loadTripleXOpt256 hk s8
+  let s10 := s9 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let p10 : Straight (2 ^ k) s9 s10 :=
     yBlindExactRSub qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k2)
-  let s10 := s9 + compileProgLen pmMulPhys
-  let p10 : Straight (2 ^ k) s9 s10 := compileProgFixed pmMulPhys s9
-  let s11 := s10 + yBlindMulPostLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let p11 : Straight (2 ^ k) s10 s11 :=
-    yBlindMulPost qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len
-      (castVec (by omega) k2) (castVec (by omega) k02)
-  let s12 := s11 + loadRSubLen k lowQXRSub
-  let p12 : Straight (2 ^ k) s11 s12 := loadRSubClear256 hk .x lowQXRSub s11
-  let s13 := s12 + loadRSubLen k lowQYRSub
-  let p13 : Straight (2 ^ k) s12 s13 := loadRSubClear256 hk .y lowQYRSub s12
+  let s11 := s10 + compileProgLen pmMulPhys
+  let p11 : Straight (2 ^ k) s10 s11 := compileProgFixed pmMulPhys s10
+  let s12 := s11 + yBlindMulPostV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let p12 : Straight (2 ^ k) s11 s12 :=
+    yBlindMulPostV3 qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+      (castVec (by omega) k2)
+  let s13 := s12 + loadPairXYLen k
+  let p13 : Straight (2 ^ k) s12 s13 := loadPairXYClear256 hk s12
   let refs : List (Fin s13) :=
-    loadRSubRefs k lowQXRSub s1 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s2 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s7 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s11 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s12 s13 (by omega)
-  let s14 := s13 + (fixupBackend k hk).fin
+    loadPairXYRefs k s1 s13 (by omega) ++
+    loadTripleXOptRefs k s8 s13 (by omega) ++
+    loadPairXYRefs k s12 s13 (by omega)
+  let s14 := s13 + (fixupBackendV3 k hk).fin
   let p14 : Straight (2 ^ k) s13 s14 :=
-    castStraight ((fixupBackend k hk).finish_eq s13 refs) ((fixupBackend k hk).prog s13 refs).prog
+    castStraight ((fixupBackendV3 k hk).finish_eq s13 refs) ((fixupBackendV3 k hk).prog s13 refs).prog
   let s15 := s14 + compileProgLen (lowQCondNegY (signW k))
   let p15 : Straight (2 ^ k) s14 s15 :=
     ((Straight.gate (.literal (.X (signW k))) .done).append (compileProgFixed (lowQCondNegY (signW k)) s14)).append
@@ -4385,80 +5646,89 @@ def bodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     ((((((((((((((p1.append p2).append p3).append p4).append p5).append p6).append p7).append
       p8).append p9).append p10).append p11).append p12).append p13).append p14).append p15)
 
-/-- Full coin-randomized body circuit on `List.range 1355` (`sampleUniformBits 1024` followed by `bodyDet1355`). -/
+/-- Full coin-randomized body circuit on `List.range 1342` (`sampleUniformBits 512` followed by `bodyDet1355`). -/
 def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     Straight (2 ^ k) start (start + bodyCoreLen k hk) :=
-  let s0 := start + 1024
-  let pCoins : Straight (2 ^ k) start s0 := sampleUniformBits ybCl0 1024 start
+  let s0 := start + 512
+  let pCoins : Straight (2 ^ k) start s0 := sampleUniformBits ybCl0 512 start
   let k1 : ClVec 256 s0 := slotVec 256 start 0 1 s0 (fun i => by omega)
-  let k01 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
-  let k2 : ClVec 256 s0 := slotVec 256 (start + 512) 0 1 s0 (fun i => by omega)
-  let k02 : ClVec 256 s0 := slotVec 256 (start + 768) 0 1 s0 (fun i => by omega)
+  let k2 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
   castStraight (by unfold bodyCoreLen; omega)
-    (pCoins.append (bodyDet1355 k hk s0 k1 k01 k2 k02))
+    (pCoins.append (bodyDet1355 k hk s0 k1 k2))
 
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
-    ((bodyDet1355 k hk s0 k1 k01 k2 k02).instantiate read h).tCount ≤
-      if k = 16 then 5847752 else 6340292 := by
+    (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
+    ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
+      if k = 16 then 5443848 else 5897476 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
+  have hsign_w : (pointX ++ pointY ++ cleanPool810) ⊆ support1342 :=
+    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1342, pointY_sub_1342⟩, cleanPool810_sub_1342⟩
+  have hqS : qWire ∈ support1342 := List.mem_range.mpr (by decide)
+  have hyS : yWire ∈ support1342 := List.mem_range.mpr (by decide)
+  have hcl0S : ybCl0 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
+  have hcl1S : ybCl1 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
+  have hyb_sub : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)) ⊆ support1342 := by
+    intro w hw; simp only [List.mem_cons, List.mem_append, ybCout, ybCin, ybZpad] at hw
+    rcases hw with rfl | rfl | rfl | (h | h) | h
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.mem_of_mem_take h)
+    · exact pointY_sub_1342 h
+    · exact cleanPool810_sub_1342 (slice_mem cleanPool810 256 256 h)
   unfold bodyDet1355; rw [hcast]
   let s1 := s0 + compileProgLen (lowQCondNegY (signW k))
-  let s2 := s1 + loadRSubLen k lowQXRSub
-  let s3 := s2 + loadRSubLen k lowQYRSub
-  let s4 := s3 + yBlindDivPreLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s5 := s4 + compileProgLen pmDivPhys
-  let s6 := s5 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s7 := s6 + compileProgLen lowQSquare
-  let s8 := s7 + loadRSubLen k lowQXRSub
-  let s9 := s8 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s10 := s9 + compileProgLen pmMulPhys
-  let s11 := s10 + yBlindMulPostLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s12 := s11 + loadRSubLen k lowQXRSub
-  let s13 := s12 + loadRSubLen k lowQYRSub
+  let s2 := s1 + loadPairXYLen k
+  let s3 := s2 + yBlindDivPreV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s4 := s3 + compileProgLen pmDivPhys
+  let s5 := s4 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s6 := s5 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let s7 := s6 + compileProgLen sqcStrkPhys
+  let s8 := s7 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let s9 := s8 + loadTripleXOptLen k
+  let s10 := s9 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s11 := s10 + compileProgLen pmMulPhys
+  let s12 := s11 + yBlindMulPostV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s13 := s12 + loadPairXYLen k
   let refs : List (Fin s13) :=
-    loadRSubRefs k lowQXRSub s1 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s2 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s7 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s11 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s12 s13 (by omega)
+    loadPairXYRefs k s1 s13 (by omega) ++
+    loadTripleXOptRefs k s8 s13 (by omega) ++
+    loadPairXYRefs k s12 s13 (by omega)
   have h1 : ((compileProgFixed (n := 2 ^ k) (lowQCondNegY (signW k)) s0).instantiate read h).tCount ≤ 4 * 255 :=
     (compileProgFixed_tCount _ _ read h).trans (by rw [(lowQCondNegY_counts (signW k)).1])
-  have hL (field : PointField) (rsub : ECDSAAdd.Program) (hr : rsub = lowQXRSub ∨ rsub = lowQYRSub) (s' : Nat) (h' : Fin s' → Bool) :
-      ((loadRSubClear256 hk field rsub s').instantiate read h').tCount ≤
-        4 * (2 ^ (k - 2) - 1 + 3 * 196 + (2 ^ (k - 3) - 1 + 7 * 60) + 766) :=
-    (loadRSubClear256_props hk field rsub hr s').2.2.1 read h'
-  have h2 := straight_append_tCount_le _ _ read h _ _ h1 (fun h' => hL .x lowQXRSub (Or.inl rfl) s1 h')
-  have h3 := straight_append_tCount_le _ _ read h _ _ h2 (fun h' => hL .y lowQYRSub (Or.inr rfl) s2 h')
-  have h4 := straight_append_tCount_le _ _ read h _ _ h3 (fun h' =>
-    yBlindDivPre_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len
-      (castVec (by omega) k1) (castVec (by omega) k01) read h')
-  have h5 := straight_append_tCount_le _ _ read h _ (4 * 591392) h4 (fun h' =>
-    (compileProgFixed_tCount pmDivPhys s4 read h').trans (by rw [pmDivMulPhys_counts.1]))
-  have h6 := straight_append_tCount_le _ _ read h _ (4 * 766) h5 (fun h' =>
+  have h2 := straight_append_tCount_le _ _ read h _ _ h1 (fun h' => (loadPairXYClear256_props hk s1).2.2.1 read h')
+  have h3 := straight_append_tCount_le _ _ read h _ _ h2 (fun h' =>
+    yBlindDivPreV3_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+      (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len
+      (castVec (by omega) k1) read h')
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 579758) h3 (fun h' =>
+    (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
+  have h5 := straight_append_tCount_le _ _ read h _ (4 * 766) h4 (fun h' =>
     yBlindExactRSub_tCount (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 101434) h6 (fun h' =>
-    (compileProgFixed_tCount lowQSquare s6 read h').trans (by rw [lowQSquare_counts.1]))
-  have h8 := straight_append_tCount_le _ _ read h _ _ h7 (fun h' => hL .tripleX lowQXRSub (Or.inl rfl) s7 h')
-  have h9 := straight_append_tCount_le _ _ read h _ (4 * 766) h8 (fun h' =>
+  have h6 := straight_append_tCount_le _ _ read h _ (4 * 766) h5 (fun h' =>
+    yBlindExactRSub_tCount (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 43147) h6 (fun h' =>
+    (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
+  have h8 := straight_append_tCount_le _ _ read h _ (4 * 766) h7 (fun h' =>
+    yBlindExactRSub_tCount (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
+  have h9 := straight_append_tCount_le _ _ read h _ _ h8 (fun h' => (loadTripleXOpt256_props hk s8).2.2.1 read h')
+  have h10 := straight_append_tCount_le _ _ read h _ (4 * 766) h9 (fun h' =>
     yBlindExactRSub_tCount (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h10 := straight_append_tCount_le _ _ read h _ (4 * 591392) h9 (fun h' =>
-    (compileProgFixed_tCount pmMulPhys s9 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
-  have h11 := straight_append_tCount_le _ _ read h _ _ h10 (fun h' =>
-    yBlindMulPost_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len
-      (castVec (by omega) k2) (castVec (by omega) k02) read h')
-  have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' => hL .x lowQXRSub (Or.inl rfl) s11 h')
-  have h13 := straight_append_tCount_le _ _ read h _ _ h12 (fun h' => hL .y lowQYRSub (Or.inr rfl) s12 h')
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 579758) h10 (fun h' =>
+    (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
+  have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
+    (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
+      (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
+      hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub (castVec (by omega) k2)).2.2.1 read h')
+  have h13 := straight_append_tCount_le _ _ read h _ _ h12 (fun h' => (loadPairXYClear256_props hk s12).2.2.1 read h')
   have h14 := straight_append_tCount_le _
-    (castStraight ((fixupBackend k hk).finish_eq s13 refs) ((fixupBackend k hk).prog s13 refs).prog)
-    read h _ (4 * (fixupBackend k hk).tof) h13 (fun h' => by
+    (castStraight ((fixupBackendV3 k hk).finish_eq s13 refs) ((fixupBackendV3 k hk).prog s13 refs).prog)
+    read h _ (4 * (fixupBackendV3 k hk).tof) h13 (fun h' => by
       have hct : ∀ {s' e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s' e1) (hh : Fin s' → Bool),
           ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by rintro _ _ _ rfl _ _; rfl
-      rw [hct]; exact (fixupBackend k hk).tCount read s13 refs h')
+      rw [hct]; exact (fixupBackendV3 k hk).tCount read s13 refs h')
   have h15 := straight_append_tCount_le _ _ read h _ (4 * 255) h14 (fun h' => by
     have hx0 : ∀ (s' : Nat) (hh : Fin s' → Bool),
         ((Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done).instantiate read hh).tCount ≤ 0 := fun _ _ => le_rfl
@@ -4467,36 +5737,49 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     have hb := straight_append_tCount_le _ _ read h' _ 0 ha (fun h'' => hx0 _ h'')
     omega)
   refine h15.trans ?_
-  have htof : (fixupBackend k hk).tof = if k = 16 then 502 else 757 := by
+  have htof : (fixupBackendV3 k hk).tof = if k = 16 then 502 else 757 := by
     rcases hk with rfl | rfl <;> rfl
   rw [htof]
-  rcases hk with rfl | rfl <;> (simp only [ybFK, ybFW, Nat.reduceEqDiff, ↓reduceIte]; omega)
+  rcases hk with rfl | rfl <;> (simp only [ybFK, ybFW, pairMLo, pairMHi, Nat.reduceEqDiff, ↓reduceIte]; omega)
 
 theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) :
-    (bodyDet1355 k hk s0 k1 k01 k2 k02).WellFormed ∧
-    removed 21 (bodyDet1355 k hk s0 k1 k01 k2 k02) = 0 ∧
-    (bodyDet1355 k hk s0 k1 k01 k2 k02).gateSlots ≤ 30000000000 ∧
-    ChallengeMigration.straightWires (bodyDet1355 k hk s0 k1 k01 k2 k02) ⊆ support1355 := by
+    (k1 k2 : ClVec 256 s0) :
+    (bodyDet1355 k hk s0 k1 k2).WellFormed ∧
+    removed 21 (bodyDet1355 k hk s0 k1 k2) = 0 ∧
+    (bodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000000000 ∧
+    ChallengeMigration.straightWires (bodyDet1355 k hk s0 k1 k2) ⊆ support1342 := by
   have hsign : 855 ≤ signW k ∧ signW k < 873 := by rcases hk with rfl | rfl <;> decide
-  have hsign_mem : signW k ∈ support1355 := by
-    unfold support1355; exact List.mem_range.mpr (by rcases hk with rfl | rfl <;> decide)
-  have hxy_sub : (pointX ++ pointY ++ cleanPool823) ⊆ support1355 :=
-    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1355, pointY_sub_1355⟩, cleanPool823_sub_1355⟩
-  have hqS : qWire ∈ support1355 := List.mem_range.mpr (by decide)
-  have hyS : yWire ∈ support1355 := List.mem_range.mpr (by decide)
-  have hcl0S : ybCl0 ∈ support1355 := cleanPool823_sub_1355 (List.getElem_mem _)
-  have hcl1S : ybCl1 ∈ support1355 := cleanPool823_sub_1355 (List.getElem_mem _)
-  have hyb_sub : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)) ⊆ support1355 := by
+  have hsign_mem : signW k ∈ support1342 := by
+    unfold support1342; exact List.mem_range.mpr (by rcases hk with rfl | rfl <;> decide)
+  have hxy_sub : (pointX ++ pointY ++ cleanPool810) ⊆ support1342 :=
+    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1342, pointY_sub_1342⟩, cleanPool810_sub_1342⟩
+  have hqS : qWire ∈ support1342 := List.mem_range.mpr (by decide)
+  have hyS : yWire ∈ support1342 := List.mem_range.mpr (by decide)
+  have hcl0S : ybCl0 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
+  have hcl1S : ybCl1 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
+  have hyb_sub : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)) ⊆ support1342 := by
     intro w hw; simp only [List.mem_cons, List.mem_append, ybCout, ybCin, ybZpad] at hw
     rcases hw with rfl | rfl | rfl | (h | h) | h
-    · exact cleanPool823_sub_1355 (List.getElem_mem _)
-    · exact cleanPool823_sub_1355 (List.getElem_mem _)
-    · exact cleanPool823_sub_1355 (List.getElem_mem _)
-    · exact cleanPool823_sub_1355 (List.mem_of_mem_take h)
-    · exact pointY_sub_1355 h
-    · exact cleanPool823_sub_1355 (slice_mem cleanPool823 256 256 h)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.mem_of_mem_take h)
+    · exact pointY_sub_1342 h
+    · exact cleanPool810_sub_1342 (slice_mem cleanPool810 256 256 h)
+  have hyb_subX : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointX ++ ybCarry)) ⊆ support1342 := by
+    intro w hw; simp only [List.mem_cons, List.mem_append, ybCout, ybCin, ybZpad] at hw
+    rcases hw with rfl | rfl | rfl | (h | h) | h
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.getElem_mem _)
+    · exact cleanPool810_sub_1342 (List.mem_of_mem_take h)
+    · exact pointX_sub_1342 h
+    · exact cleanPool810_sub_1342 (slice_mem cleanPool810 256 256 h)
   have hnd_win : (qWire :: yWire :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)).Nodup := by
+    have hcnt := List.nodup_iff_count.mp yb_nodup
+    apply List.nodup_iff_count.mpr; intro w; have := hcnt w
+    simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnd_winX : (qWire :: yWire :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointX ++ ybCarry)).Nodup := by
     have hcnt := List.nodup_iff_count.mp yb_nodup
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w
     simp only [List.count_cons, List.count_append] at this ⊢; omega
@@ -4513,18 +5796,18 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     · rcases hk with rfl | rfl <;> simp [yWire, signW] at h
     · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
     · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-  have hny_w1355 : ECDSAAdd.wires (lowQCondNegY (signW k)) ⊆ support1355.toFinset := fun w hw => by
+  have hny_w1342 : ECDSAAdd.wires (lowQCondNegY (signW k)) ⊆ support1342.toFinset := fun w hw => by
     have h1 := hny_w hw; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h1 ⊢
     rcases h1 with rfl | h | h
     · exact hsign_mem
-    · exact pointY_sub_1355 h
-    · exact cleanPool823_sub_1355 h
+    · exact pointY_sub_1342 h
+    · exact cleanPool810_sub_1342 h
   have hdiv_nq : qWire ∉ ECDSAAdd.wires pmDivPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hm))
   have hdiv_ny : yWire ∉ ECDSAAdd.wires pmDivPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hm))
   have hmul_nq : qWire ∉ ECDSAAdd.wires pmMulPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hm))
   have hmul_ny : yWire ∉ ECDSAAdd.wires pmMulPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hm))
-  have hsq_nq : qWire ∉ ECDSAAdd.wires lowQSquare := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (lowQSquare_wires hm))
-  have hsq_ny : yWire ∉ ECDSAAdd.wires lowQSquare := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (lowQSquare_wires hm))
+  have hsq_nq : qWire ∉ ECDSAAdd.wires sqcStrkPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (sqcStrkPhys_props.1 hm))
+  have hsq_ny : yWire ∉ ECDSAAdd.wires sqcStrkPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (sqcStrkPhys_props.1 hm))
   have hcast_wf : ∀ {s' e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s' e1), p.WellFormed → (castStraight heq p).WellFormed := by
     rintro _ _ _ rfl _ h; exact h
   have hcast_rem : ∀ {s' e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s' e1), removed 21 (castStraight heq p) = removed 21 p := by
@@ -4536,46 +5819,47 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     rintro _ _ _ rfl _; rfl
   unfold bodyDet1355
   let s1 := s0 + compileProgLen (lowQCondNegY (signW k))
-  let s2 := s1 + loadRSubLen k lowQXRSub
-  let s3 := s2 + loadRSubLen k lowQYRSub
-  let s4 := s3 + yBlindDivPreLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s5 := s4 + compileProgLen pmDivPhys
-  let s6 := s5 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s7 := s6 + compileProgLen lowQSquare
-  let s8 := s7 + loadRSubLen k lowQXRSub
-  let s9 := s8 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s10 := s9 + compileProgLen pmMulPhys
-  let s11 := s10 + yBlindMulPostLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-  let s12 := s11 + loadRSubLen k lowQXRSub
-  let s13 := s12 + loadRSubLen k lowQYRSub
+  let s2 := s1 + loadPairXYLen k
+  let s3 := s2 + yBlindDivPreV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s4 := s3 + compileProgLen pmDivPhys
+  let s5 := s4 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s6 := s5 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let s7 := s6 + compileProgLen sqcStrkPhys
+  let s8 := s7 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+  let s9 := s8 + loadTripleXOptLen k
+  let s10 := s9 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s11 := s10 + compileProgLen pmMulPhys
+  let s12 := s11 + yBlindMulPostV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+  let s13 := s12 + loadPairXYLen k
   let refs : List (Fin s13) :=
-    loadRSubRefs k lowQXRSub s1 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s2 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s7 s13 (by omega) ++
-    loadRSubRefs k lowQXRSub s11 s13 (by omega) ++
-    loadRSubRefs k lowQYRSub s12 s13 (by omega)
-  let s14 := s13 + (fixupBackend k hk).fin
+    loadPairXYRefs k s1 s13 (by omega) ++
+    loadTripleXOptRefs k s8 s13 (by omega) ++
+    loadPairXYRefs k s12 s13 (by omega)
+  let s14 := s13 + (fixupBackendV3 k hk).fin
+  have hmp12 := yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
+    (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
+    hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub (castVec (show s0 ≤ s11 by omega) k2)
   refine ⟨?_, ?_, ?_, ?_⟩
   · have wf1 := compileProgFixed_wf (n := 2 ^ k) _ hny_nq hny_ny (lowQCondNegY_physical hsign) s0
-    have wf2 := straight_append_wf wf1 (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) s1).1
-    have wf3 := straight_append_wf wf2 (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) s2).1
-    have wf4 := straight_append_wf wf3
-      (yBlindDivPre_wf (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-        (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len yb_nodup (castVec (by omega) k1) (castVec (by omega) k01))
-    have wf5 := straight_append_wf wf4 (compileProgFixed_wf (n := 2 ^ k) pmDivPhys hdiv_nq hdiv_ny pmDivMulPhys_physical.1 s4)
-    have wf6 := straight_append_wf wf5
+    have wf2 := straight_append_wf wf1 (loadPairXYClear256_props hk s1).1
+    have wf3 := straight_append_wf wf2
+      (yBlindDivPreV3_wf (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+        (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len yb_nodup (castVec (by omega) k1))
+    have wf4 := straight_append_wf wf3 (compileProgFixed_wf (n := 2 ^ k) pmDivPhys hdiv_nq hdiv_ny pmDivMulPhys_physical.1 s3)
+    have wf5 := straight_append_wf wf4
       (yBlindExactRSub_wf (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1) hnd_win)
-    have wf7 := straight_append_wf wf6 (compileProgFixed_wf (n := 2 ^ k) lowQSquare hsq_nq hsq_ny lowQSquare_physical s6)
-    have wf8 := straight_append_wf wf7 (loadRSubClear256_props hk .tripleX lowQXRSub (Or.inl rfl) s7).1
-    have wf9 := straight_append_wf wf8
+    have wf6 := straight_append_wf wf5
+      (yBlindExactRSub_wf (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1) hnd_winX)
+    have wf7 := straight_append_wf wf6 (compileProgFixed_wf (n := 2 ^ k) sqcStrkPhys hsq_nq hsq_ny sqcStrkPhys_props.2.1 s6)
+    have wf8 := straight_append_wf wf7
+      (yBlindExactRSub_wf (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k1) hnd_winX)
+    have wf9 := straight_append_wf wf8 (loadTripleXOpt256_props hk s8).1
+    have wf10 := straight_append_wf wf9
       (yBlindExactRSub_wf (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len (castVec (by omega) k2) hnd_win)
-    have wf10 := straight_append_wf wf9 (compileProgFixed_wf (n := 2 ^ k) pmMulPhys hmul_nq hmul_ny pmDivMulPhys_physical.2 s9)
-    have wf11 := straight_append_wf wf10
-      (yBlindMulPost_wf (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-        (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len yb_nodup (castVec (by omega) k2) (castVec (by omega) k02))
-    have wf12 := straight_append_wf wf11 (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) s11).1
-    have wf13 := straight_append_wf wf12 (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) s12).1
-    have wf14 := straight_append_wf wf13 (hcast_wf ((fixupBackend k hk).finish_eq s13 refs) _ ((fixupBackend k hk).wellFormed s13 refs))
+    have wf11 := straight_append_wf wf10 (compileProgFixed_wf (n := 2 ^ k) pmMulPhys hmul_nq hmul_ny pmDivMulPhys_physical.2 s10)
+    have wf12 := straight_append_wf wf11 hmp12.1
+    have wf13 := straight_append_wf wf12 (loadPairXYClear256_props hk s12).1
+    have wf14 := straight_append_wf wf13 (hcast_wf ((fixupBackendV3 k hk).finish_eq s13 refs) _ ((fixupBackendV3 k hk).wellFormed s13 refs))
     have hxw (s' : Nat) : (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done).WellFormed := ⟨trivial, trivial⟩
     have wf15 := straight_append_wf wf14
       (straight_append_wf (straight_append_wf (hxw s14)
@@ -4583,73 +5867,70 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     exact hcast_wf (by unfold bodyDetLen; omega) _ wf15
   · rw [hcast_rem]
     simp only [YBlindingQrom.straight_append_removed, hcast_rem,
-      compileProgFixed_removed, (loadRSubClear256_props hk _ _ (Or.inl rfl) _).2.1,
-      (loadRSubClear256_props hk _ _ (Or.inr rfl) _).2.1,
-      yBlindDivPre_removed qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len ybCarry_len _ _,
-      yBlindExactRSub_removed,
-      yBlindMulPost_removed qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len ybCarry_len _ _,
-      (fixupBackend k hk).removed21]
+      compileProgFixed_removed, (loadPairXYClear256_props hk _).2.1, (loadTripleXOpt256_props hk _).2.1,
+      yBlindDivPreV3_removed qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len ybCarry_len _,
+      yBlindExactRSub_removed, hmp12.2.1, (fixupBackendV3 k hk).removed21]
     rfl
   · rw [hcast_sl]
     simp only [straight_append_gateSlots, hcast_sl]
     have h1 := compileProgFixed_slots (n := 2 ^ k) (lowQCondNegY (signW k)) s0
     have h1s := lowQCondNegY_slots (signW k); have h1c := (lowQCondNegY_counts (signW k)).1
-    have h2 := (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) s1).2.2.2.1
-    have h3 := (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) s2).2.2.2.1
-    have h4 := yBlindDivPre_slots (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s3 by omega) k1) (castVec (show s0 ≤ s3 by omega) k01)
-    have h5 := compileProgFixed_slots (n := 2 ^ k) pmDivPhys s4
-    have h5s := pmDivMulPhys_slots.1; have h5c := pmDivMulPhys_counts.1
-    have h6 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s5 by omega) k1)
-    have h7 := compileProgFixed_slots (n := 2 ^ k) lowQSquare s6
-    have h7s := lowQSquare_slots; have h7c := lowQSquare_counts.1
-    have h8 := (loadRSubClear256_props hk .tripleX lowQXRSub (Or.inl rfl) s7).2.2.2.1
-    have h9 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s8 by omega) k2)
-    have h10 := compileProgFixed_slots (n := 2 ^ k) pmMulPhys s9
-    have h10s := pmDivMulPhys_slots.2; have h10c := pmDivMulPhys_counts.2.2.1
-    have h11 := yBlindMulPost_slots (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s10 by omega) k2) (castVec (show s0 ≤ s10 by omega) k02)
-    have h12 := (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) s11).2.2.2.1
-    have h13 := (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) s12).2.2.2.1
-    have h14 := (fixupBackend k hk).slots_le s13 refs
+    have h2 := (loadPairXYClear256_props hk s1).2.2.2.1
+    have h3 := yBlindDivPreV3_slots (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+      (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s2 by omega) k1)
+    have h4 := compileProgFixed_slots (n := 2 ^ k) pmDivPhys s3
+    have h4s := pmDivMulPhys_slots.1; have h4c := pmDivMulPhys_counts.1
+    have h5 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s4 by omega) k1)
+    have h6 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len (castVec (show s0 ≤ s5 by omega) k1)
+    have h7 := compileProgFixed_slots (n := 2 ^ k) sqcStrkPhys s6
+    have h7s := sqcStrkPhys_props.2.2; have h7c := sqcStrkPhys_counts.1
+    have h8 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len (castVec (show s0 ≤ s7 by omega) k1)
+    have h9 := (loadTripleXOpt256_props hk s8).2.2.2.1
+    have h10 := yBlindExactRSub_slots (n := 2 ^ k) qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len (castVec (show s0 ≤ s9 by omega) k2)
+    have h11 := compileProgFixed_slots (n := 2 ^ k) pmMulPhys s10
+    have h11s := pmDivMulPhys_slots.2; have h11c := pmDivMulPhys_counts.2.2.1
+    have h12 := hmp12.2.2.2.1
+    have h13 := (loadPairXYClear256_props hk s12).2.2.2.1
+    have h14 := (fixupBackendV3 k hk).slots_le s13 refs
     have h15 := compileProgFixed_slots (n := 2 ^ k) (lowQCondNegY (signW k)) s14
     have hx_sl : ∀ (s' : Nat), (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done).gateSlots = 1 := fun _ => rfl
-    have hfix_le : (fixupBackend k hk).slots ≤ 20000000000 := by
-      rcases hk with rfl | rfl <;> (dsimp only [fixupBackend, fixupSpec16, fixupSpec17]; omega)
-    have h4' : (yBlindDivPre (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      ybTmp_len (castVec (show s0 ≤ s3 by omega) k1) (castVec (show s0 ≤ s3 by omega) k01)).gateSlots ≤ 78346364 :=
-      h4.trans (by dsimp only [ybFK, ybFW]; omega)
-    have h11' : (yBlindMulPost (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-      ybTmp_len (castVec (show s0 ≤ s10 by omega) k2) (castVec (show s0 ≤ s10 by omega) k02)).gateSlots ≤ 78346364 :=
-      h11.trans (by dsimp only [ybFK, ybFW]; omega)
-    dsimp only [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, refs] at h2 h3 h4' h5 h6 h7 h8 h9 h10 h11' h12 h13 h14 h15
+    have hfix_le : (fixupBackendV3 k hk).slots ≤ 20000000000 := by
+      rcases hk with rfl | rfl <;> (dsimp only [fixupBackendV3, fixupSpec16, fixupSpec17]; omega)
+    have hm5 : mobiusLen 5 = 80 := by decide
+    have hm6 : mobiusLen 6 = 192 := by decide
+    have h3' : (yBlindDivPreV3 (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+      ybTmp_len (castVec (show s0 ≤ s2 by omega) k1)).gateSlots ≤ 80000000 :=
+      h3.trans (by rw [hm6]; dsimp only [ybFK, ybFW]; omega)
+    have h12' : (yBlindMulPostV3 (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+      (castVec (show s0 ≤ s11 by omega) k2)).gateSlots ≤ 80000000 :=
+      h12.trans (by rw [hm5, hm6]; dsimp only [ybFK, ybFW]; omega)
+    dsimp only [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, refs] at h2 h3' h4 h5 h6 h7 h8 h9 h10 h11 h12' h13 h14 h15
     rw [hx_sl, hx_sl]
     omega
   · rw [hcast_w]
     simp only [straightWires_append, hcast_w]
-    have hxs : ∀ (s' : Nat), ChallengeMigration.straightWires (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done) ⊆ support1355 :=
+    have hxs : ∀ (s' : Nat), ChallengeMigration.straightWires (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done) ⊆ support1342 :=
       fun _ w hw => by simp [ChallengeMigration.straightWires, templateGateWires, gateWires] at hw; subst hw; exact hsign_mem
-    have hsub_all (p1 p2 : List Wire) (h1 : p1 ⊆ support1355) (h2 : p2 ⊆ support1355) : p1 ++ p2 ⊆ support1355 :=
+    have hsub_all (p1 p2 : List Wire) (h1 : p1 ⊆ support1342) (h2 : p2 ⊆ support1342) : p1 ++ p2 ⊆ support1342 :=
       List.append_subset.mpr ⟨h1, h2⟩
     refine hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _
       (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _
-        (compileProgFixed_wires _ support1355 hny_w1355 hqS hyS _)
-        (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) _).2.2.2.2)
-        (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) _).2.2.2.2)
-        (yBlindDivPre_wires qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1355 ybCout ybCin ybZpad
-          (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ _ hqS hyS hcl0S hcl1S pointX_sub_1355 hyb_sub))
-        (compileProgFixed_wires pmDivPhys support1355 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hw)))) hqS hyS _))
-        (yBlindExactRSub_wires qWire yWire ybTmp pointY ybCarry support1355 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_sub))
-        (compileProgFixed_wires lowQSquare support1355 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (lowQSquare_wires hw)))) hqS hyS _))
-        (loadRSubClear256_props hk .tripleX lowQXRSub (Or.inl rfl) _).2.2.2.2)
-        (yBlindExactRSub_wires qWire yWire ybTmp pointY ybCarry support1355 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_sub))
-        (compileProgFixed_wires pmMulPhys support1355 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hw)))) hqS hyS _))
-        (yBlindMulPost_wires qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1355 ybCout ybCin ybZpad
-          (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ _ hqS hyS hcl0S hcl1S pointX_sub_1355 hyb_sub))
-        (loadRSubClear256_props hk .x lowQXRSub (Or.inl rfl) s11).2.2.2.2)
-        (loadRSubClear256_props hk .y lowQYRSub (Or.inr rfl) s12).2.2.2.2)
-        ((fixupBackend k hk).wires_sub s13 refs))
-      (hsub_all _ _ (hsub_all _ _ (hxs _) (compileProgFixed_wires _ support1355 hny_w1355 hqS hyS s14)) (hxs _))
+        (compileProgFixed_wires _ support1342 hny_w1342 hqS hyS _)
+        (loadPairXYClear256_props hk _).2.2.2.2)
+        (yBlindDivPreV3_wires qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
+          (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub))
+        (compileProgFixed_wires pmDivPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hw)))) hqS hyS _))
+        (yBlindExactRSub_wires qWire yWire ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_sub))
+        (yBlindExactRSub_wires qWire yWire ybTmp pointX ybCarry support1342 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_subX))
+        (compileProgFixed_wires sqcStrkPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (sqcStrkPhys_props.1 hw)))) hqS hyS _))
+        (yBlindExactRSub_wires qWire yWire ybTmp pointX ybCarry support1342 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_subX))
+        (loadTripleXOpt256_props hk _).2.2.2.2)
+        (yBlindExactRSub_wires qWire yWire ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad ybTmp_len _ hqS hyS hyb_sub))
+        (compileProgFixed_wires pmMulPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hw)))) hqS hyS _))
+        hmp12.2.2.2.2)
+        (loadPairXYClear256_props hk s12).2.2.2.2)
+        ((fixupBackendV3 k hk).wires_sub s13 refs))
+      (hsub_all _ _ (hsub_all _ _ (hxs _) (compileProgFixed_wires _ support1342 hny_w1342 hqS hyS s14)) (hxs _))
 
 section BodyCoreStatic
 attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
@@ -4657,14 +5938,12 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5847752 else 6340292) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5443848 else 5897476) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
-    ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1355 := by
-  have hd := bodyDet1355_static k hk (start + 1024)
-    (slotVec 256 start 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 256) 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 512) 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 768) 0 1 (start + 1024) (fun i => by omega))
+    ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342 := by
+  have hd := bodyDet1355_static k hk (start + 512)
+    (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
+    (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega))
   have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) start e1), p.WellFormed → (castStraight heq p).WellFormed := by
     rintro _ _ rfl _ h; exact h
   have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) start e1), removed 21 (castStraight heq p) = removed 21 p := by
@@ -4679,34 +5958,30 @@ theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     rintro _ _ rfl _; rfl
   unfold bodyCore1355
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact hcast_wf (by unfold bodyCoreLen; omega) _ (straight_append_wf (sampleUniformBits_wellFormed ybCl0 1024 start) hd.1)
+  · exact hcast_wf (by unfold bodyCoreLen; omega) _ (straight_append_wf (sampleUniformBits_wellFormed ybCl0 512 start) hd.1)
   · rw [hcast_rem, YBlindingQrom.straight_append_removed, sampleUniformBits_removed, hd.2.1]
   · intro read h; rw [hcast_t]
-    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 1024 start)
-      (bodyDet1355 k hk (start + 1024)
-        (slotVec 256 start 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 256) 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 512) 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 768) 0 1 (start + 1024) (fun i => by omega)))
-      read h 0 _ (le_of_eq (sampleUniformBits_tCount ybCl0 1024 start read h))
-      (fun h' => bodyDet1355_tCount_bound k hk (start + 1024)
-        (slotVec 256 start 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 256) 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 512) 0 1 (start + 1024) (fun i => by omega))
-        (slotVec 256 (start + 768) 0 1 (start + 1024) (fun i => by omega)) read h')
+    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 512 start)
+      (bodyDet1355 k hk (start + 512)
+        (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
+        (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega)))
+      read h 0 _ (le_of_eq (sampleUniformBits_tCount ybCl0 512 start read h))
+      (fun h' => bodyDet1355_tCount_bound k hk (start + 512)
+        (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
+        (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega)) read h')
     exact h1.trans (by omega)
   · rw [hcast_sl, straight_append_gateSlots]
-    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 1024 start
+    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 512 start
     have hds := hd.2.2.1; omega
   · rw [hcast_w, straightWires_append]
     refine List.append_subset.mpr ⟨fun w hw => ?_, hd.2.2.2⟩
-    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 1024 start hw
+    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 512 start hw
     simp only [List.mem_singleton] at this; subst this
-    exact cleanPool823_sub_1355 (List.getElem_mem _)
+    exact cleanPool810_sub_1342 (List.getElem_mem _)
 
 end BodyCoreStatic
 
-/-! ## Section 4. Algebraic Point-Addition Correctness (`GoodDet1355`, `GoodCoins1355`, `p_coin ≤ 170 / 10^9`) -/
+/-! ## Section 4. Algebraic Point-Addition Correctness (`GoodDet1355`, `GoodCoins1355`, `p_coin ≤ 1100 / 10^9`) -/
 
 /-- Fast binary modular exponentiation `b ^ e % m` for kernel evaluation on 256-bit primes. -/
 private def modPowFast (b : Nat) : Nat → Nat → Nat
@@ -4783,10 +6058,10 @@ def GoodDet1355 (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point) (s :
     let P' := if s (signW k) then -P else P
     GoodPointEnv460 P' C
 
-/-- Coin goodness for fixed `(k1, k01, k2, k02) ∈ Fin (2^256)^4` on a `GoodDet1355` basis state `s`. -/
+/-- Coin goodness for fixed `(k1, k2) ∈ Fin (2^256)^2` on a `GoodDet1355` basis state `s`. -/
 def GoodCoins1355 (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point)
-    (k1 k01 k2 k02 : Nat) (s : BasisState) : Prop :=
-  k1 < ECDSAAdd.p ∧ k01 < ECDSAAdd.p ∧ k2 < ECDSAAdd.p ∧ k02 < ECDSAAdd.p ∧
+    (k1 k2 : Nat) (s : BasisState) : Prop :=
+  k1 < ECDSAAdd.p ∧ k2 < ECDSAAdd.p ∧
   ∀ (xP yP xC yC : ShorECDLP.Fp) (hP : curve.toAffine.Nonsingular xP yP) (hC : curve.toAffine.Nonsingular xC yC),
     let a := tableAddressValue (bitsW k) s
     let P' := if s (signW k) then -(WeierstrassCurve.Affine.Point.some hP) else WeierstrassCurve.Affine.Point.some hP
@@ -4799,11 +6074,12 @@ def GoodCoins1355 (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point)
     let X2 : ECDSAAdd.Fp := ((xC - Secp256k1.genericX xP yP' xC yC).val : ECDSAAdd.Fp)
     ((k1 : ECDSAAdd.Fp) * X1 - Y1) ≠ 0 ∧
     ((k2 : ECDSAAdd.Fp) - lam) ≠ 0 ∧
-    GoodYBlindDivPre ybFK ybFW pointX k1 k01 Y1.val (setRegVal pointX X1.val s) ∧
+    GoodYBlindDivPreV3 ybFK ybFW pointX k1 Y1.val (setRegVal pointX X1.val s) ∧
     GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((k1 : ECDSAAdd.Fp) - lam) ∧
+    GoodSqcStrk sqcG lam.val ((k1 : ECDSAAdd.Fp) - X1) ∧
     GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val)
       (if X2.val % 2 = 0 then -((k2 : ECDSAAdd.Fp) - lam) else ((k2 : ECDSAAdd.Fp) - lam)) ∧
-    GoodYBlindMulPost ybFK ybFW pointX k2 k02 (((k2 : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
+    GoodYBlindMulPostV3 ybFK ybFW pointX k2 (((k2 : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
 
 /-- Helper: `readConstant coeffs Q` at `(rows1355 k a, field, i)` equals the `i`-th bit of `fieldValue (constantPoint Q (coeffs (rows1355 k a))) field`. -/
 private theorem read_field_word {k : Nat} (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point)
@@ -4858,7 +6134,7 @@ set_option maxHeartbeats 4000000 in
     `P ↦ P ± C` on `Prep yWire (ket s)` with ZERO phase error and ZERO side effects! -/
 theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
     (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) (h : Fin s0 → Bool) :
+    (k1 k2 : ClVec 256 s0) (h : Fin s0 → Bool) :
     let read := readConstant coeffs Q
     let ideal (t : BasisState) : BasisState :=
       match pointStateCoordinates t with
@@ -4866,10 +6142,10 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         let a := tableAddressValue (bitsW k) t
         let C := constantPoint Q (coeffs (rows1355 k a))
         t -- placeholder overridden below on `GoodDet1355`
-    CatHistSim yWire read (bodyDet1355 k hk s0 k1 k01 k2 k02) h
+    CatHistSim yWire read (bodyDet1355 k hk s0 k1 k2) h
       (fun _ => True)
       (fun _ t => GoodDet1355 k coeffs Q t ∧
-        GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k01 h) (clVecVal k2 h) (clVecVal k02 h) t)
+        GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k2 h) t)
       (fun _ t =>
         let a := tableAddressValue (bitsW k) t
         let C := constantPoint Q (coeffs (rows1355 k a))
@@ -4880,14 +6156,15 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         let R := if t (signW k) then P - C else P + C
         phaseWordState (bankW k) (wireValues (bankW k) t) (pointWrite R zeroBasisState))
       (fun _ _ => false) := by
-  -- Cleanly compose all 15 stages in `CatHistSim`!
-  -- Each intermediate stage modifies ONLY `pointX` or `pointY`, preserving `CleanOutside1355`,
-  -- `bitsW k`, `signW k`, and accumulating the 5 `portParity1355` phases cancelled at Stage 14!
   intro read _
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
   have hsign : 855 ≤ signW k ∧ signW k < 873 := by rcases hk with rfl | rfl <;> decide
   have hnd_win : (qWire :: yWire :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)).Nodup := by
+    have hcnt := List.nodup_iff_count.mp yb_nodup
+    apply List.nodup_iff_count.mpr; intro w; have := hcnt w
+    simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnd_winX : (qWire :: yWire :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointX ++ ybCarry)).Nodup := by
     have hcnt := List.nodup_iff_count.mp yb_nodup
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w
     simp only [List.count_cons, List.count_append] at this ⊢; omega
@@ -4908,12 +6185,11 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
   have hdiv_ny : yWire ∉ ECDSAAdd.wires pmDivPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hm))
   have hmul_nq : qWire ∉ ECDSAAdd.wires pmMulPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hm))
   have hmul_ny : yWire ∉ ECDSAAdd.wires pmMulPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hm))
-  have hsq_nq : qWire ∉ ECDSAAdd.wires lowQSquare := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (lowQSquare_wires hm))
-  have hsq_ny : yWire ∉ ECDSAAdd.wires lowQSquare := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (lowQSquare_wires hm))
-  -- Check if any coin `k1, k01, k2, k02 ≥ p`: if so, `V` is vacuously `False`, so ANY valid `CatHistSim` holds!
-  by_cases hcoins_lt : clVecVal k1 h < ECDSAAdd.p ∧ clVecVal k01 h < ECDSAAdd.p ∧
-      clVecVal k2 h < ECDSAAdd.p ∧ clVecVal k02 h < ECDSAAdd.p
-  · obtain ⟨hk1_lt, hk01_lt, hk2_lt, hk02_lt⟩ := hcoins_lt
+  have hsq_nq : qWire ∉ ECDSAAdd.wires sqcStrkPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (sqcStrkPhys_props.1 hm))
+  have hsq_ny : yWire ∉ ECDSAAdd.wires sqcStrkPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (sqcStrkPhys_props.1 hm))
+  -- Check if any coin `k1, k2 ≥ p`: if so, `V` is vacuously `False`, so ANY valid `CatHistSim` holds!
+  by_cases hcoins_lt : clVecVal k1 h < ECDSAAdd.p ∧ clVecVal k2 h < ECDSAAdd.p
+  · obtain ⟨hk1_lt, hk2_lt⟩ := hcoins_lt
     -- Helper: `setRegVal pointX` and `setRegVal pointY` preserve `CleanOutside1355`, `bitsW k`, `signW k`, and commute!
     have hpx_nd : pointX.Nodup := List.nodup_range'
     have hpy_nd : pointY.Nodup := List.nodup_range'
@@ -4972,7 +6248,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       let Y : ECDSAAdd.Fp := (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)
       have hYv : Y.val = ECDSAAdd.regValue pointY t := ZMod.val_natCast_of_lt hylt
       have hYnz : Y ≠ 0 := fun h0 => by have := congrArg ZMod.val h0; rw [hYv, ZMod.val_zero] at this; omega
-      have hres := lowQCondNegY_correct hsign Y hYnz ⟨false, t⟩ m hYv.symm (cleanOutside_cleanPool823 hcl)
+      have hres := lowQCondNegY_correct hsign Y hYnz ⟨false, t⟩ m hYv.symm (cleanOutside_cleanPool810 hcl)
       refine ⟨hres.1, ?_⟩
       have hval_lt : (if t (signW k) then (-Y).val else Y.val) < 2 ^ pointY.length := by
         rw [pointY_len]; split_ifs <;> exact (ZMod.val_lt _).trans p_lt_two256
@@ -4985,45 +6261,48 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       by_cases hq : q ∈ pointY
       · exact regValue_eq_iff_basis_eq pointY hpy_nd _ _ (hres_y.trans hset.symm) q hq
       · dsimp only; rw [hres.2.2 q hq, setRegVal_outside pointY _ t q hq]
-    -- Helper: `lowQSquare` as `CatHistSim` updating `pointX` to `(X + Y^2).val`
+    -- Helper: `sqcStrkPhys` as `CatHistSim` updating `pointX` to `(X - Y^2).val`
     have hsq_sim (s' : Nat) (h' : Fin s' → Bool) :
-        CatHistSim yWire read (compileProgFixed (n := 2 ^ k) lowQSquare s') h'
+        CatHistSim yWire read (compileProgFixed (n := 2 ^ k) sqcStrkPhys s') h'
           (fun _ => True)
-          (fun _ t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p)
+          (fun _ t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+            GoodSqcStrk sqcG (ECDSAAdd.regValue pointY t) (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp))
           (fun _ t =>
-            setRegVal pointX (((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) + (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val) t)
+            setRegVal pointX (((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) - (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val) t)
           (fun _ _ => false) := by
-      refine (compileProgFixed_sim lowQSquare hsq_nq hsq_ny lowQSquare_physical s' read h'
-        (fun t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p)
-        (fun t => setRegVal pointX (((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) + (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val) t)
-        (fun t m ⟨hcl, hxlt, hylt⟩ => ?_)).weaken (fun _ _ _ => trivial)
+      refine (compileProgFixed_sim sqcStrkPhys hsq_nq hsq_ny sqcStrkPhys_props.2.1 s' read h'
+        (fun t => CleanOutside1355 t ∧ ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧ ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
+          GoodSqcStrk sqcG (ECDSAAdd.regValue pointY t) (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp))
+        (fun t => setRegVal pointX (((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) - (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val) t)
+        (fun t m ⟨hcl, hxlt, hylt, hgsqc⟩ => ?_)).weaken (fun _ _ _ => trivial)
         (fun _ t _ hv => ⟨(cleanOutside_qy hv.1).1, (cleanOutside_qy hv.1).2, hv⟩) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
-      have hres := lowQSquare_correct (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)
-        ⟨false, t⟩ m (by rw [ZMod.val_natCast_of_lt hxlt]) (by rw [ZMod.val_natCast_of_lt hylt]) (cleanOutside_cleanPool823 hcl)
+      have hres := sqcStrkPhys_correct (ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)
+        ⟨false, t⟩ m (by rw [ZMod.val_natCast_of_lt hxlt]) (by rw [ZMod.val_natCast_of_lt hylt]) (cleanOutside_cleanPool810 hcl)
+        (by rw [ZMod.val_natCast_of_lt hylt]; exact hgsqc)
       refine ⟨hres.1, ?_⟩
-      have hval_lt : ((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) + (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val < 2 ^ pointX.length := by
+      have hval_lt : ((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) - (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val < 2 ^ pointX.length := by
         rw [pointX_len]; exact (ZMod.val_lt _).trans p_lt_two256
       have hset := setRegVal_regValue pointX hpx_nd
-        ((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) + (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val t
+        ((ECDSAAdd.regValue pointX t : ECDSAAdd.Fp) - (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val t
       rw [Nat.mod_eq_of_lt hval_lt] at hset
       funext q
       by_cases hq : q ∈ pointX
       · exact regValue_eq_iff_basis_eq pointX hpx_nd _ _ (hres.2.1.trans hset.symm) q hq
       · dsimp only; rw [hres.2.2 q hq, setRegVal_outside pointX _ t q hq]
-    -- Helper: `fixupBackend` as `CatHistSim` multiplying by `portParity1355`!
-    have hfix_sim (s' : Nat) (rs : List (Fin s')) (hrs : rs.length = 6320) (h' : Fin s' → Bool) :
-        CatHistSim yWire read (castStraight ((fixupBackend k hk).finish_eq s' rs) ((fixupBackend k hk).prog s' rs).prog) h'
+    -- Helper: `fixupBackendV3` as `CatHistSim` multiplying by `portParity1355`!
+    have hfix_sim (s' : Nat) (rs : List (Fin s')) (hrs : rs.length = 6440) (h' : Fin s' → Bool) :
+        CatHistSim yWire read (castStraight ((fixupBackendV3 k hk).finish_eq s' rs) ((fixupBackendV3 k hk).prog s' rs).prog) h'
           (fun _ => True)
           (fun _ t => CleanOutside1355 t)
           (fun _ t => t)
-          (fun _ t => portParity1355 (allClearPorts k) (rs.map h') read (tableAddressValue (bitsW k) t)) := by
-      obtain ⟨cs, al, hsum⟩ := (fixupBackend k hk).sim read (rs.map h')
-        (by rw [List.length_map, allClearPorts_len, hrs]) s' rs h' rfl
-      have hraw : CatHistSim yWire read ((fixupBackend k hk).prog s' rs).prog h'
+          (fun _ t => portParity1355 (allClearPortsV3 k) (rs.map h') read (tableAddressValue (bitsW k) t)) := by
+      obtain ⟨cs, al, hsum⟩ := (fixupBackendV3 k hk).sim read (rs.map h')
+        (by rw [List.length_map, allClearPortsV3_len hk, hrs]) s' rs h' rfl
+      have hraw : CatHistSim yWire read ((fixupBackendV3 k hk).prog s' rs).prog h'
           (fun _ => True)
           (fun _ t => CleanOutside1355 t)
           (fun _ t => t)
-          (fun _ t => portParity1355 (allClearPorts k) (rs.map h') read (tableAddressValue (bitsW k) t)) := by
+          (fun _ t => portParity1355 (allClearPortsV3 k) (rs.map h') read (tableAddressValue (bitsW k) t)) := by
         refine ⟨cs, ?_, hsum⟩
         have hmem := List.forall₂_iff_get.mp al
         refine List.forall₂_iff_get.mpr ⟨hmem.1, fun idx h1 h2 => ?_⟩
@@ -5036,7 +6315,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
     -- Helper: extract point coordinates from `GoodDet1355` + `GoodCoins1355`!
     have hExtract (t : BasisState)
         (hdet : GoodDet1355 k coeffs Q t)
-        (hco : GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k01 h) (clVecVal k2 h) (clVecVal k02 h) t) :
+        (hco : GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k2 h) t) :
         ∃ (xP yP xC yC : ShorECDLP.Fp) (hP : curve.toAffine.Nonsingular xP yP) (hC : curve.toAffine.Nonsingular xC yC),
           let a := tableAddressValue (bitsW k) t
           let yP' : ShorECDLP.Fp := if t (signW k) then -yP else yP
@@ -5054,11 +6333,12 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat X2.val) ∧
           ((clVecVal k1 h : ECDSAAdd.Fp) * X1 - Y1) ≠ 0 ∧
           ((clVecVal k2 h : ECDSAAdd.Fp) - lam) ≠ 0 ∧
-          GoodYBlindDivPre ybFK ybFW pointX (clVecVal k1 h) (clVecVal k01 h) Y1.val (setRegVal pointX X1.val t) ∧
+          GoodYBlindDivPreV3 ybFK ybFW pointX (clVecVal k1 h) Y1.val (setRegVal pointX X1.val t) ∧
           GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((clVecVal k1 h : ECDSAAdd.Fp) - lam) ∧
+          GoodSqcStrk sqcG lam.val ((clVecVal k1 h : ECDSAAdd.Fp) - X1) ∧
           GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val)
             (if X2.val % 2 = 0 then -((clVecVal k2 h : ECDSAAdd.Fp) - lam) else ((clVecVal k2 h : ECDSAAdd.Fp) - lam)) ∧
-          GoodYBlindMulPost ybFK ybFW pointX (clVecVal k2 h) (clVecVal k02 h)
+          GoodYBlindMulPostV3 ybFK ybFW pointX (clVecVal k2 h)
             (((clVecVal k2 h : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val t) ∧
           setRegVal pointY (if t (signW k) then (-yR).val else yR.val) (setRegVal pointX xR.val t) =
             phaseWordState (bankW k) (wireValues (bankW k) t)
@@ -5088,7 +6368,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
               simp only [WeierstrassCurve.Affine.Point.some.injEq, true_and]
               rw [if_neg hsgn]
           have henv := hgp.2.2.2.2.2 xP (if t (signW k) then -yP else yP) xC yC hP'_ns hC hP'_eq hC_eq
-          have hco_inst := hco.2.2.2.2 xP yP xC yC hP hC ht_eq hC_eq
+          have hco_inst := hco.2.2 xP yP xC yC hP hC ht_eq hC_eq
           have hyP_nz : yP ≠ 0 := secp256k1_y_ne_zero hP
           -- Extract `xP ≠ xC` and `xR ≠ xC` from `GoodPointEnv460`!
           have hxP_ne_xC : xP ≠ xC := by
@@ -5311,25 +6591,26 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
             ZMod.val_natCast_of_lt (ZMod.val_lt _)
           exact ⟨ht_eq, hC_eq, hread_x, hread_y, hyP_nz, hX1_pos, hX2_pos, hyR_nz,
             hX1_val_eq.symm ▸ henv.1, hX2_val_eq.symm ▸ henv.2,
-            hco_inst.1, hco_inst.2.1, hco_inst.2.2.1, hco_inst.2.2.2.1, hco_inst.2.2.2.2.1, hco_inst.2.2.2.2.2, hfinal_eq⟩
+            hco_inst.1, hco_inst.2.1, hco_inst.2.2.1, hco_inst.2.2.2.1, hco_inst.2.2.2.2.1,
+            hco_inst.2.2.2.2.2.1, hco_inst.2.2.2.2.2.2, hfinal_eq⟩
     -- Now compose all 15 stages cleanly by tracking the exact `(pointX, pointY)` pair!
     let V0 (t : BasisState) : Prop :=
       GoodDet1355 k coeffs Q t ∧
-      GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k01 h) (clVecVal k2 h) (clVecVal k02 h) t
+      GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k2 h) t
     let s1 := s0 + compileProgLen (lowQCondNegY (signW k))
-    let s2 := s1 + loadRSubLen k lowQXRSub
-    let s3 := s2 + loadRSubLen k lowQYRSub
-    let s4 := s3 + yBlindDivPreLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-    let s5 := s4 + compileProgLen pmDivPhys
-    let s6 := s5 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-    let s7 := s6 + compileProgLen lowQSquare
-    let s8 := s7 + loadRSubLen k lowQXRSub
-    let s9 := s8 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
-    let s10 := s9 + compileProgLen pmMulPhys
-    let s11 := s10 + yBlindMulPostLen ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
-    let s12 := s11 + loadRSubLen k lowQXRSub
-    let s13 := s12 + loadRSubLen k lowQYRSub
-    let s14 := s13 + (fixupBackend k hk).fin
+    let s2 := s1 + loadPairXYLen k
+    let s3 := s2 + yBlindDivPreV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+    let s4 := s3 + compileProgLen pmDivPhys
+    let s5 := s4 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+    let s6 := s5 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+    let s7 := s6 + compileProgLen sqcStrkPhys
+    let s8 := s7 + exactRSubMeas ybTmp pointX ybCarry ybCout ybCin ybZpad
+    let s9 := s8 + loadTripleXOptLen k
+    let s10 := s9 + exactRSubMeas ybTmp pointY ybCarry ybCout ybCin ybZpad
+    let s11 := s10 + compileProgLen pmMulPhys
+    let s12 := s11 + yBlindMulPostV3Len ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
+    let s13 := s12 + loadPairXYLen k
+    let s14 := s13 + (fixupBackendV3 k hk).fin
     let s15 := s14 + compileProgLen (lowQCondNegY (signW k))
     -- Helper: extract algebraic register values from `t`!
     let xC_of (t : BasisState) : ECDSAAdd.Fp :=
@@ -5370,11 +6651,12 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat (X2_of t).val) ∧
           ((clVecVal k1 h : ECDSAAdd.Fp) * X1_of t - Y1_of t) ≠ 0 ∧
           ((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t) ≠ 0 ∧
-          GoodYBlindDivPre ybFK ybFW pointX (clVecVal k1 h) (clVecVal k01 h) (Y1_of t).val (setRegVal pointX (X1_of t).val t) ∧
+          GoodYBlindDivPreV3 ybFK ybFW pointX (clVecVal k1 h) (Y1_of t).val (setRegVal pointX (X1_of t).val t) ∧
           GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat (X1_of t).val) ((clVecVal k1 h : ECDSAAdd.Fp) - lam_of t) ∧
+          GoodSqcStrk sqcG (lam_of t).val ((clVecVal k1 h : ECDSAAdd.Fp) - X1_of t) ∧
           GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat (X2_of t).val)
             (if (X2_of t).val % 2 = 0 then -((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t) else ((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t)) ∧
-          GoodYBlindMulPost ybFK ybFW pointX (clVecVal k2 h) (clVecVal k02 h)
+          GoodYBlindMulPostV3 ybFK ybFW pointX (clVecVal k2 h)
             (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t) ∧
           setRegVal pointY (yFinal_of t).val (setRegVal pointX (xR_of t).val t) =
             phaseWordState (bankW k) (wireValues (bankW k) t)
@@ -5382,7 +6664,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           t = phaseWordState (bankW k) (wireValues (bankW k) t) (pointWrite (WeierstrassCurve.Affine.Point.some hP) zeroBasisState) ∧
           constantPoint Q (coeffs (rows1355 k (tableAddressValue (bitsW k) t))) = WeierstrassCurve.Affine.Point.some hC := by
       obtain ⟨xP, yP, xC, yC, hP, hC, ht_eq, hC_eq, hrx, hry, hyP_nz, hX1_pos, hX2_pos, hyR_nz,
-        he1, he2, hc1, hc2, hgb1, hgp1, hgp2, hgb2, hfin⟩ := hExtract t hv.1 hv.2
+        he1, he2, hc1, hc2, hgb1, hgp1, hgsqc, hgp2, hgb2, hfin⟩ := hExtract t hv.1 hv.2
       refine ⟨xP, yP, xC, yC, hP, hC, ?_⟩
       have hrxC := read_field_word coeffs Q (tableAddressValue (bitsW k) t) .x xC yC hC hC_eq
       have hryC := read_field_word coeffs Q (tableAddressValue (bitsW k) t) .y xC yC hC hC_eq
@@ -5437,6 +6719,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         by rw [hX1_val]; exact he1, by rw [hX2_val]; exact he2,
         by rw [hX1_eq, hY1_eq]; exact hc1, by rw [hlam_eq]; exact hc2,
         by rw [hX1_eq, hY1_eq]; exact hgb1, by rw [hX1_eq, hlam_eq]; exact hgp1,
+        by rw [hX1_eq, hlam_eq]; exact hgsqc,
         by rw [hX2_eq, hlam_eq]; exact hgp2, by rw [hX2_eq, hlam_eq]; exact hgb2,
         by rw [hxR', hyFin']; simpa [apply_ite ZMod.val] using hfin, ht_eq, hC_eq⟩
     -- Helper: `(A + p - B) % p = (A - B).val` for `A, B : ECDSAAdd.Fp`
@@ -5455,15 +6738,30 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         t ybCout = false ∧ t ybCin = false ∧ t ybZpad = false ∧
         (∀ w ∈ ybTmp, t w = false) ∧ (∀ w ∈ ybCarry, t w = false) :=
       ⟨(cleanOutside_qy hcl).1, (cleanOutside_qy hcl).2,
-       cleanOutside_cleanPool823 hcl _ (List.getElem_mem _),
-       cleanOutside_cleanPool823 hcl _ (List.getElem_mem _),
-       cleanOutside_cleanPool823 hcl _ (List.getElem_mem _),
-       cleanOutside_cleanPool823 hcl _ (List.getElem_mem _),
-       cleanOutside_cleanPool823 hcl _ (List.getElem_mem _),
-       fun w hw => cleanOutside_cleanPool823 hcl w (List.mem_of_mem_take hw),
-       fun w hw => cleanOutside_cleanPool823 hcl w (slice_mem cleanPool823 256 256 hw)⟩
+       cleanOutside_cleanPool810 hcl _ (List.getElem_mem _),
+       cleanOutside_cleanPool810 hcl _ (List.getElem_mem _),
+       cleanOutside_cleanPool810 hcl _ (List.getElem_mem _),
+       cleanOutside_cleanPool810 hcl _ (List.getElem_mem _),
+       cleanOutside_cleanPool810 hcl _ (List.getElem_mem _),
+       fun w hw => cleanOutside_cleanPool810 hcl w (List.mem_of_mem_take hw),
+       fun w hw => cleanOutside_cleanPool810 hcl w (slice_mem cleanPool810 256 256 hw)⟩
+    -- Helper: `GoodSignedChunks` depends only on `pointX` wires (invariant under `setRegVal pointY`)!
+    have hcongr_gsc : ∀ (subMode : Bool) (l : List SignedChunk), (∀ c ∈ l, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ pointY) →
+        ∀ (bVal yVal newY : Nat) (st : BasisState),
+          GoodSignedChunks subMode ybFK ybFW l bVal yVal (setRegVal pointY newY st) ↔
+          GoodSignedChunks subMode ybFK ybFW l bVal yVal st := by
+      intro subMode l; induction l with
+      | nil => intros; simp only [GoodSignedChunks]
+      | cons c ctl ih =>
+        intro hd bVal yVal newY st
+        have hneg := setRegVal_outside pointY newY st c.neg (hd c List.mem_cons_self c.neg List.mem_cons_self)
+        have hmsb := msbVal_congr _ _ _ (fun u hu => setRegVal_outside pointY newY st u (hd c List.mem_cons_self u (List.mem_cons_of_mem _ hu)))
+        have heff : signedChunkEffNeg subMode c (setRegVal pointY newY st) = signedChunkEffNeg subMode c st := by simp [signedChunkEffNeg, hneg]
+        have htmp_eq : signedChunkTmpVal c bVal (setRegVal pointY newY st) = signedChunkTmpVal c bVal st := by simp [signedChunkTmpVal, signedChunkAddrVal, hneg, hmsb]
+        have hnext_eq : signedChunkNextY subMode c bVal yVal (setRegVal pointY newY st) = signedChunkNextY subMode c bVal yVal st := by simp [signedChunkNextY, heff, htmp_eq]
+        simp only [GoodSignedChunks, heff, htmp_eq, hnext_eq]
+        exact and_congr_right (fun _ => ih (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc')) _ _ _ _)
     -- Build the 15-stage `CatHistSim` chain!
-    -- Helper macro for updating `(pointX, pointY)` from `t`:
     let stXY (vx vy : Nat) (t : BasisState) : BasisState := setRegVal pointY vy (setRegVal pointX vx t)
     have hstXY_cl (vx vy : Nat) (t : BasisState) (hcl : CleanOutside1355 t) : CleanOutside1355 (stXY vx vy t) :=
       hpy_out vy _ (hpx_out vx t hcl)
@@ -5501,17 +6799,31 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       · by_cases hwy : w ∈ pointY
         · exact (setRegVal_mem_indep pointY vy _ t w hwy).symm
         · rw [setRegVal_outside pointY vy t w hwy, setRegVal_outside pointY vy _ w hwy, setRegVal_outside pointX _ t w hwx]
-    -- Phase helpers for the 5 measured-clear blocks!
+    -- Phase helpers for the 3 measured-clear blocks (`PairXY`, `TripleXOpt`, `PairXY`)!
     let ph1 (s' : Nat) (hs' : s2 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
-      portParity1355 (clearPorts256 k .x) ((loadRSubRefs k lowQXRSub s1 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
-    let ph2 (s' : Nat) (hs' : s3 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
-      portParity1355 (clearPorts256 k .y) ((loadRSubRefs k lowQYRSub s2 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
-    let ph3 (s' : Nat) (hs' : s8 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
-      portParity1355 (clearPorts256 k .tripleX) ((loadRSubRefs k lowQXRSub s7 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
-    let ph4 (s' : Nat) (hs' : s12 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
-      portParity1355 (clearPorts256 k .x) ((loadRSubRefs k lowQXRSub s11 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
-    let ph5 (s' : Nat) (hs' : s13 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
-      portParity1355 (clearPorts256 k .y) ((loadRSubRefs k lowQYRSub s12 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
+      portParity1355 (clearPortsPairXY k) ((loadPairXYRefs k s1 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
+    let ph2 (s' : Nat) (hs' : s9 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
+      portParity1355 (clearPortsTripleXOpt k) ((loadTripleXOptRefs k s8 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
+    let ph3 (s' : Nat) (hs' : s13 ≤ s') (h' : Fin s' → Bool) (t : BasisState) : Bool :=
+      portParity1355 (clearPortsPairXY k) ((loadPairXYRefs k s12 s' (by omega)).map h') read (tableAddressValue (bitsW k) t)
+    have hr_pair_congr {s e1 e2 : Nat}
+        (he1 : s + loadPairXYLen k ≤ e1) (he2 : e1 ≤ e2)
+        (h1 : Fin e1 → Bool) (h2 : Fin e2 → Bool)
+        (hpr : ∀ j : Fin e1, h2 (Fin.castLE he2 j) = h1 j) :
+        (loadPairXYRefs k s e1 he1).map h1 =
+        (loadPairXYRefs k s e2 (he1.trans he2)).map h2 := by
+      simp only [loadPairXYRefs, List.map_append, List.map_ofFn, Function.comp_def]
+      refine congrArg₂ List.append (congrArg₂ List.append (congrArg₂ List.append (congrArg₂ List.append ?_ ?_) ?_) ?_) ?_ <;>
+        (apply congrArg List.ofFn; funext i; exact (hpr ⟨_, by unfold loadPairXYLen sskrStepLen at he1; (try unfold sskrStepLen); omega⟩).symm)
+    have hr_tx_congr {s e1 e2 : Nat}
+        (he1 : s + loadTripleXOptLen k ≤ e1) (he2 : e1 ≤ e2)
+        (h1 : Fin e1 → Bool) (h2 : Fin e2 → Bool)
+        (hpr : ∀ j : Fin e1, h2 (Fin.castLE he2 j) = h1 j) :
+        (loadTripleXOptRefs k s e1 he1).map h1 =
+        (loadTripleXOptRefs k s e2 (he1.trans he2)).map h2 := by
+      simp only [loadTripleXOptRefs, List.map_append, List.map_ofFn, Function.comp_def]
+      refine congrArg₂ List.append (congrArg₂ List.append (congrArg₂ List.append (congrArg₂ List.append ?_ ?_) ?_) ?_) ?_ <;>
+        (apply congrArg List.ofFn; funext i; exact (hpr ⟨_, by unfold loadTripleXOptLen sskrStepLen at he1; (try unfold sskrStepLen); omega⟩).symm)
     -- Stage 1: pre-sign `(xP, yP')`
     have hS1 : CatHistSim yWire read (compileProgFixed (n := 2 ^ k) (lowQCondNegY (signW k)) s0) h
         (fun _ => True) (fun _ t => V0 t) (fun _ t => stXY (xP_of t).val (yP'_of t).val t) (fun _ _ => false) :=
@@ -5529,141 +6841,61 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           have hy_eq : (if t (signW k) then (-(ECDSAAdd.regValue pointY t : ECDSAAdd.Fp)).val else (ECDSAAdd.regValue pointY t : ECDSAAdd.Fp).val) = (yP'_of t).val := by
             dsimp only [yP'_of, yP_of]; split_ifs <;> rfl
           rw [hx_eq, hy_eq])
-    have hr_congr {rsubProg : ECDSAAdd.Program} {s e1 e2 : Nat}
-        (he1 : s + loadRSubLen k rsubProg ≤ e1) (he2 : e1 ≤ e2)
-        (h1 : Fin e1 → Bool) (h2 : Fin e2 → Bool)
-        (hpr : ∀ j : Fin e1, h2 (Fin.castLE he2 j) = h1 j) :
-        (loadRSubRefs k rsubProg s e1 he1).map h1 =
-        (loadRSubRefs k rsubProg s e2 (he1.trans he2)).map h2 := by
-      simp only [loadRSubRefs, List.map_append, List.map_ofFn, Function.comp_def]
-      apply congrArg₂ List.append
-      · apply congrArg₂ List.append
-        · apply congrArg List.ofFn; funext i; exact (hpr ⟨s + ss2Fin k + i.val, by unfold loadRSubLen at he1; omega⟩).symm
-        · apply congrArg List.ofFn; funext i; exact (hpr ⟨s + ss2Fin k + 588 + ss3Fin k + i.val, by unfold loadRSubLen at he1; omega⟩).symm
-      · apply congrArg List.ofFn; funext i; exact (hpr ⟨s + ss2Fin k + 588 + ss3Fin k + 420 + compileProgLen rsubProg + i.val, by unfold loadRSubLen at he1; omega⟩).symm
-    have hloadX (f : PointField) (s' : Nat) (h' : Fin s' → Bool) :
-        CatHistSim yWire read (loadRSubClear256 hk f lowQXRSub s') h'
-          (fun _ => True)
-          (fun _ t =>
-            CleanOutside1355 t ∧
-            ECDSAAdd.regValue pointX t < ECDSAAdd.p ∧
-            boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), f, i⟩)) < ECDSAAdd.p)
-          (fun _ t =>
-            let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), f, i⟩))
-            setRegVal pointX ((A + ECDSAAdd.p - ECDSAAdd.regValue pointX t) % ECDSAAdd.p) t)
-          (fun h'' t =>
-            portParity1355 (clearPorts256 k f)
-              ((loadRSubRefs k lowQXRSub s' (s' + loadRSubLen k lowQXRSub) (le_refl _)).map h'')
-              read (tableAddressValue (bitsW k) t)) :=
-      loadRSubClear256_sim hk f false s' read h'
-    have hloadY (f : PointField) (s' : Nat) (h' : Fin s' → Bool) :
-        CatHistSim yWire read (loadRSubClear256 hk f lowQYRSub s') h'
-          (fun _ => True)
-          (fun _ t =>
-            CleanOutside1355 t ∧
-            ECDSAAdd.regValue pointY t < ECDSAAdd.p ∧
-            boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), f, i⟩)) < ECDSAAdd.p)
-          (fun _ t =>
-            let A := boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) t), f, i⟩))
-            setRegVal pointY ((A + ECDSAAdd.p - ECDSAAdd.regValue pointY t) % ECDSAAdd.p) t)
-          (fun h'' t =>
-            portParity1355 (clearPorts256 k f)
-              ((loadRSubRefs k lowQYRSub s' (s' + loadRSubLen k lowQYRSub) (le_refl _)).map h'')
-              read (tableAddressValue (bitsW k) t)) :=
-      loadRSubClear256_sim hk f true s' read h'
-    -- Stage 2: `loadRSubClear256 .x lowQXRSub` -> `(X1, yP')`, phase = `port1`
+    -- Stage 2: `loadPairXYClear256` -> `(X1, Y1)`, phase = `ph1`
     have hS2 := CatHistSim.seq hS1
-      (fun h1 _ _ => hloadX .x s1 h1)
+      (fun h1 _ _ => loadPairXYClear256_sim hk s1 read h1)
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
-      (Fout := fun _ t => stXY (X1_of t).val (yP'_of t).val t)
+      (Fout := fun _ t => stXY (X1_of t).val (Y1_of t).val t)
       (Pout := ph1 s2 (le_refl _))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
         refine ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
-          by rw [hstXY_bits, ha.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
-      (fun h1 h2 t _ _ _ _ hv => by
+          by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
+          by rw [hstXY_bits, ha.2.2.2.2.2.1]; exact ZMod.val_lt _,
+          by rw [hstXY_bits, ha.2.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
+      (fun _ _ t _ _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        have hA : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (xP_of t).val (yP'_of t).val t)), .x, i⟩)) = (xC_of t).val := by
+        have hAX : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (xP_of t).val (yP'_of t).val t)), .x, i⟩)) = (xC_of t).val := by
           rw [hstXY_bits, ha.2.2.2.2.2.1, ha.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
+        have hAY : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (xP_of t).val (yP'_of t).val t)), .y, i⟩)) = (yC_of t).val := by
+          rw [hstXY_bits, ha.2.2.2.2.2.2.1, ha.2.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
         refine ⟨?_, by dsimp only [ph1]; rw [hstXY_bits]; exact Bool.false_xor _⟩
         dsimp only
-        rw [hstXY_setX, hA, hstXY_regX _ _ (ZMod.val_lt _), hsub_mod])
-    -- Stage 3: `loadRSubClear256 .y lowQYRSub` -> `(X1, Y1)`, phase = `port1 ^^ port2`
+        rw [hAX, hAY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), hstXY_setX, hstXY_setY, hsub_mod, hsub_mod])
+    -- Stage 3: `yBlindDivPreV3 k1` -> `(X1, k1 * X1 - Y1)`
     have hS3 := CatHistSim.seq hS2
-      (fun h2 _ _ => hloadY .y s2 h2)
-      (Hout := fun _ => True) (Vout := fun _ t => V0 t)
-      (Fout := fun _ t => stXY (X1_of t).val (Y1_of t).val t)
-      (Pout := fun h3 t => ph1 s3 (by omega) h3 t ^^ ph2 s3 (le_refl _) h3 t)
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun _ _ t _ _ _ hv => by
-        obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        refine ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
-          by rw [hstXY_bits, ha.2.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
-      (fun h2 h3 t _ hpr23 _ _ hv => by
-        obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        have hA : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (X1_of t).val (yP'_of t).val t)), .y, i⟩)) = (yC_of t).val := by
-          rw [hstXY_bits, ha.2.2.2.2.2.2.1, ha.2.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
-        refine ⟨?_, ?_⟩
-        · dsimp only
-          rw [hstXY_setY, hA, hstXY_regY _ _ (ZMod.val_lt _), hsub_mod]
-        · dsimp only [ph1, ph2]; rw [hstXY_bits, hr_congr (le_refl _) (by omega) h2 h3 hpr23])
-    -- Stage 4: `yBlindDivPre (k1, k01)` -> `(X1, k1 * X1 - Y1)`
-    have hS4 := CatHistSim.seq hS3
-      (fun h3 hpr03 _ => yBlindDivPre_sim qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry
+      (fun h2 hpr02 _ => yBlindDivPreV3_sim qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry
         ybCout ybCin ybZpad (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
-        (castVec (by omega) k1) (castVec (by omega) k01) read h3
-        (by rw [clVecVal_castVec _ k1 h h3 hpr03]; exact hk1_lt)
-        (by rw [clVecVal_castVec _ k01 h h3 hpr03]; exact hk01_lt))
+        (castVec (by omega) k1) read h2 (by rw [clVecVal_castVec _ k1 h h2 hpr02]; exact hk1_lt))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X1_of t).val (((clVecVal k1 h : ECDSAAdd.Fp) * X1_of t - Y1_of t).val) t)
-      (Pout := fun h4 t => ph1 s4 (by omega) h4 t ^^ ph2 s4 (by omega) h4 t)
+      (Pout := ph1 s3 (by omega))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun h3 _ t hpr03 _ _ hv => by
+      (fun h2 _ t hpr02 _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          _, _, _, _, _, _, _, _, hgb1, _, _, _, _, _, _⟩ := hAlg t hv
+          _, _, _, _, _, _, _, _, hgb1, _, _, _, _, _, _, _⟩ := hAlg t hv
         have hcl' := hyb_clean _ (hstXY_cl (X1_of t).val (Y1_of t).val t hv.1.1)
         refine ⟨hcl'.1, hcl'.2.1, hcl'.2.2.1, hcl'.2.2.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1,
           hcl'.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _, ?_⟩
-        rw [clVecVal_castVec _ k1 h h3 hpr03, clVecVal_castVec _ k01 h h3 hpr03, hstXY_regY _ _ (ZMod.val_lt _)]
-        have hgc_eq : GoodYBlindDivPre ybFK ybFW pointX (clVecVal k1 h) (clVecVal k01 h) (Y1_of t).val (stXY (X1_of t).val (Y1_of t).val t) ↔
-            GoodYBlindDivPre ybFK ybFW pointX (clVecVal k1 h) (clVecVal k01 h) (Y1_of t).val (setRegVal pointX (X1_of t).val t) := by
-          unfold GoodYBlindDivPre; dsimp only
-          have hx_eq : ECDSAAdd.regValue pointX (stXY (X1_of t).val (Y1_of t).val t) = ECDSAAdd.regValue pointX (setRegVal pointX (X1_of t).val t) :=
-            hreg_x_setY _ _
-          have hch_eq : GoodChunks ybFK ybFW (split6_4 pointX) (clVecVal k1 h)
-              ((clVecVal k01 h + ECDSAAdd.p - (Y1_of t).val) % ECDSAAdd.p) (stXY (X1_of t).val (Y1_of t).val t) ↔
-              GoodChunks ybFK ybFW (split6_4 pointX) (clVecVal k1 h)
-              ((clVecVal k01 h + ECDSAAdd.p - (Y1_of t).val) % ECDSAAdd.p) (setRegVal pointX (X1_of t).val t) := by
-            have haux : ∀ (l : List (Wire × List Wire)), (∀ ch ∈ l, ∀ w ∈ ch.1 :: ch.2, w ∉ pointY) →
-                ∀ bVal yVal, GoodChunks ybFK ybFW l bVal yVal (setRegVal pointY (Y1_of t).val (setRegVal pointX (X1_of t).val t)) ↔
-                  GoodChunks ybFK ybFW l bVal yVal (setRegVal pointX (X1_of t).val t) := by
-              intro l; induction l with
-              | nil => intros; simp only [GoodChunks]
-              | cons ch tl ih =>
-                intro hdisj bVal yVal
-                have hm := msbVal_congr (ch.1 :: ch.2)
-                  (setRegVal pointY (Y1_of t).val (setRegVal pointX (X1_of t).val t))
-                  (setRegVal pointX (X1_of t).val t)
-                  (fun w hw => setRegVal_outside pointY (Y1_of t).val (setRegVal pointX (X1_of t).val t) w (hdisj ch List.mem_cons_self w hw))
-                simp only [GoodChunks, hm]; exact and_congr_right (fun _ => ih (fun c hc => hdisj c (List.mem_cons_of_mem _ hc)) _ _)
-            exact haux (split6_4 pointX) (fun ch hch w hw hwy => by
-              have h1 := (split6_4_chunk_props pointX ch hch).2 w; have h2 := List.count_pos_iff.mpr hw
-              have hwx := List.count_pos_iff.mp (show 0 < pointX.count w by omega)
-              rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hwx; rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hwy; omega) _ _
-          rw [hx_eq, hch_eq]
-        exact hgc_eq.mpr hgb1)
-      (fun h3 h4 t hpr03 hpr34 _ _ hv => by
+        rw [clVecVal_castVec _ k1 h h2 hpr02, hstXY_regY _ _ (ZMod.val_lt _)]
+        unfold GoodYBlindDivPreV3; dsimp only [stXY]
+        refine (hcongr_gsc false (splitSigned7_4 pointX) (fun c hc u hu huy => ?_) _ _ _ _).mpr hgb1
+        have h1 := (splitSignedW_chunk_props 7 37 pointX c hc).2 u; have h2 := List.count_pos_iff.mpr hu
+        have hux := List.count_pos_iff.mp (show 0 < pointX.count u by omega)
+        rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hux
+        rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at huy; omega)
+      (fun h2 h3 t hpr02 hpr23 _ _ hv => by
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _),
-              clVecVal_castVec _ k1 h h3 hpr03, hmul_sub_mod]
-        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h3 h4 hpr34, hr_congr (le_refl _) (by omega) h3 h4 hpr34])
-    -- Stage 5: `pmDivPhys` -> `(X1, k1 - lam)`
-    have hS5 := CatHistSim.seq hS4
-      (fun h4 _ _ => compileProgFixed_sim pmDivPhys hdiv_nq hdiv_ny pmDivMulPhys_physical.1 s4 read h4
+              clVecVal_castVec _ k1 h h2 hpr02, hmul_sub_mod]
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (le_refl _) (by omega) h2 h3 hpr23])
+    -- Stage 4: `pmDivPhys` -> `(X1, k1 - lam)`
+    have hS4 := CatHistSim.seq hS3
+      (fun h3 _ _ => compileProgFixed_sim pmDivPhys hdiv_nq hdiv_ny pmDivMulPhys_physical.1 s3 read h3
         (fun st => CleanOutside1355 st ∧ 0 < ECDSAAdd.regValue pointX st ∧ ECDSAAdd.regValue pointX st < ECDSAAdd.p ∧
           0 < ECDSAAdd.regValue pointY st ∧ ECDSAAdd.regValue pointY st < ECDSAAdd.p ∧
           Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat (ECDSAAdd.regValue pointX st)) ∧
@@ -5671,14 +6903,14 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
             ((ECDSAAdd.regValue pointY st : ECDSAAdd.Fp) / (ECDSAAdd.regValue pointX st : ECDSAAdd.Fp)))
         (fun st => setRegVal pointY (((ECDSAAdd.regValue pointY st : ECDSAAdd.Fp) / (ECDSAAdd.regValue pointX st : ECDSAAdd.Fp)).val) st)
         (fun st m ⟨hcl, hx0, hxlt, hy0, hylt, he, hp⟩ =>
-          pmDivPhys_correct _ _ hx0 hxlt hy0 hylt he hp ⟨false, st⟩ m rfl rfl (cleanOutside_cleanPool823 hcl)))
+          pmDivPhys_correct _ _ hx0 hxlt hy0 hylt he hp ⟨false, st⟩ m rfl rfl (cleanOutside_cleanPool810 hcl)))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X1_of t).val (((clVecVal k1 h : ECDSAAdd.Fp) - lam_of t).val) t)
-      (Pout := fun h5 t => ph1 s5 (by omega) h5 t ^^ ph2 s5 (by omega) h5 t)
+      (Pout := ph1 s4 (by omega))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          hX1_pos, _, _, _, he1, _, hc1, _, _, hgp1, _, _, _, _, _⟩ := hAlg t hv
+          hX1_pos, _, _, _, he1, _, hc1, _, _, hgp1, _, _, _, _, _, _⟩ := hAlg t hv
         have hcl' := hstXY_cl (X1_of t).val (((clVecVal k1 h : ECDSAAdd.Fp) * X1_of t - Y1_of t).val) t hv.1.1
         have hqy := cleanOutside_qy hcl'
         have hX1_ne : X1_of t ≠ 0 := fun h0 => by rw [h0, ZMod.val_zero] at hX1_pos; omega
@@ -5694,9 +6926,9 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
           by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact he1,
           by rw [hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), hdiv_eq]; exact hgp1⟩)
-      (fun h4 h5 t _ hpr45 _ _ hv => by
+      (fun h3 h4 t _ hpr34 _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          hX1_pos, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := hAlg t hv
+          hX1_pos, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := hAlg t hv
         have hX1_ne : X1_of t ≠ 0 := fun h0 => by rw [h0, ZMod.val_zero] at hX1_pos; omega
         have hdiv_eq : (((clVecVal k1 h : ECDSAAdd.Fp) * X1_of t - Y1_of t).val : ECDSAAdd.Fp) / ((X1_of t).val : ECDSAAdd.Fp) =
             (clVecVal k1 h : ECDSAAdd.Fp) - lam_of t := by
@@ -5704,87 +6936,134 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), hdiv_eq]
-        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h4 h5 hpr45, hr_congr (by omega) (by omega) h4 h5 hpr45])
-    -- Stage 6: `yBlindExactRSub k1` -> `(X1, lam)`
-    have hS6 := CatHistSim.seq hS5
-      (fun h5 hpr05 _ => yBlindExactRSub_sim qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len
-        (castVec (by omega) k1) hnd_win read h5 (by rw [clVecVal_castVec _ k1 h h5 hpr05]; exact hk1_lt))
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h3 h4 hpr34])
+    -- Stage 5: `yBlindExactRSub pointY k1` -> `(X1, lam)`
+    have hS5 := CatHistSim.seq hS4
+      (fun h4 hpr04 _ => yBlindExactRSub_sim qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len
+        (castVec (by omega) k1) hnd_win read h4 (by rw [clVecVal_castVec _ k1 h h4 hpr04]; exact hk1_lt))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X1_of t).val (lam_of t).val t)
-      (Pout := fun h6 t => ph1 s6 (by omega) h6 t ^^ ph2 s6 (by omega) h6 t)
+      (Pout := ph1 s5 (by omega))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         have hcl' := hyb_clean _ (hstXY_cl (X1_of t).val (((clVecVal k1 h : ECDSAAdd.Fp) - lam_of t).val) t hv.1.1)
         exact ⟨hcl'.1, hcl'.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
-      (fun h5 h6 t hpr05 hpr56 _ _ hv => by
+      (fun h4 h5 t hpr04 hpr45 _ _ hv => by
         have hsub : (clVecVal k1 h + ECDSAAdd.p - ((clVecVal k1 h : ECDSAAdd.Fp) - lam_of t).val) % ECDSAAdd.p = (lam_of t).val := by
           have h1 := hsub_mod (clVecVal k1 h : ECDSAAdd.Fp) ((clVecVal k1 h : ECDSAAdd.Fp) - lam_of t)
           rw [ZMod.val_natCast_of_lt hk1_lt] at h1; rw [h1]; exact congrArg ZMod.val (by ring)
         refine ⟨?_, ?_⟩
         · dsimp only
-          rw [hstXY_setY, clVecVal_castVec _ k1 h h5 hpr05, hstXY_regY _ _ (ZMod.val_lt _), hsub]
-        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h5 h6 hpr56, hr_congr (by omega) (by omega) h5 h6 hpr56])
-    -- Stage 7: `lowQSquare` -> `(X1 + lam^2, lam)`
+          rw [hstXY_setY, clVecVal_castVec _ k1 h h4 hpr04, hstXY_regY _ _ (ZMod.val_lt _), hsub]
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h4 h5 hpr45])
+    -- Stage 6: `yBlindExactRSub pointX k1` -> `(k1 - X1, lam)` (classical `k1` mask for `SQCSTRK`!)
+    have hS6 := CatHistSim.seq hS5
+      (fun h5 hpr05 _ => yBlindExactRSub_sim qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len
+        (castVec (by omega) k1) hnd_winX read h5 (by rw [clVecVal_castVec _ k1 h h5 hpr05]; exact hk1_lt))
+      (Hout := fun _ => True) (Vout := fun _ t => V0 t)
+      (Fout := fun _ t => stXY (((clVecVal k1 h : ECDSAAdd.Fp) - X1_of t).val) (lam_of t).val t)
+      (Pout := ph1 s6 (by omega))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun _ _ t _ _ _ hv => by
+        have hcl' := hyb_clean _ (hstXY_cl (X1_of t).val (lam_of t).val t hv.1.1)
+        exact ⟨hcl'.1, hcl'.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
+          by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
+      (fun h5 h6 t hpr05 hpr56 _ _ hv => by
+        have hsub : (clVecVal k1 h + ECDSAAdd.p - (X1_of t).val) % ECDSAAdd.p = ((clVecVal k1 h : ECDSAAdd.Fp) - X1_of t).val := by
+          have h1 := hsub_mod (clVecVal k1 h : ECDSAAdd.Fp) (X1_of t)
+          rwa [ZMod.val_natCast_of_lt hk1_lt] at h1
+        refine ⟨?_, ?_⟩
+        · dsimp only
+          rw [hstXY_setX, clVecVal_castVec _ k1 h h5 hpr05, hstXY_regX _ _ (ZMod.val_lt _), hsub]
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h5 h6 hpr56])
+    -- Stage 7: `sqcStrkPhys` -> `((k1 - X1) - lam^2, lam)` = `(k1 - (X1 + lam^2), lam)`!
     have hS7 := CatHistSim.seq hS6 (fun h6 _ _ => hsq_sim s6 h6)
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
-      (Fout := fun _ t => stXY (X1_of t + lam_of t * lam_of t).val (lam_of t).val t)
-      (Pout := fun h7 t => ph1 s7 (by omega) h7 t ^^ ph2 s7 (by omega) h7 t)
+      (Fout := fun _ t => stXY (((clVecVal k1 h : ECDSAAdd.Fp) - (X1_of t + lam_of t * lam_of t)).val) (lam_of t).val t)
+      (Pout := ph1 s7 (by omega))
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun _ _ t _ _ _ hv => ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
-        by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
+      (fun _ _ t _ _ _ hv => by
+        obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+          _, _, _, _, _, _, _, _, _, _, hgsqc, _, _, _, _, _⟩ := hAlg t hv
+        exact ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
+          by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
+          by rw [hstXY_regY _ _ (ZMod.val_lt _), hstXY_regX _ _ (ZMod.val_lt _), ZMod.natCast_zmod_val]; exact hgsqc⟩)
       (fun h6 h7 t _ hpr67 _ _ hv => by
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setX, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h6 h7 hpr67, hr_congr (by omega) (by omega) h6 h7 hpr67])
-    -- Stage 8: `loadRSubClear256 .tripleX lowQXRSub` -> `(X2, lam)`, phase = `port1 ^^ port2 ^^ port3`
-    have hS8 := CatHistSim.seq hS7 (fun h7 _ _ => hloadX .tripleX s7 h7)
+          exact congrArg (fun z : ECDSAAdd.Fp => stXY z.val (lam_of t).val t) (by ring)
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h6 h7 hpr67])
+    -- Stage 8: `yBlindExactRSub pointX k1` -> `(X1 + lam^2, lam)`!
+    have hS8 := CatHistSim.seq hS7
+      (fun h7 hpr07 _ => yBlindExactRSub_sim qWire yWire ybTmp pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len
+        (castVec (by omega) k1) hnd_winX read h7 (by rw [clVecVal_castVec _ k1 h h7 hpr07]; exact hk1_lt))
+      (Hout := fun _ => True) (Vout := fun _ t => V0 t)
+      (Fout := fun _ t => stXY (X1_of t + lam_of t * lam_of t).val (lam_of t).val t)
+      (Pout := ph1 s8 (by omega))
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun _ _ t _ _ _ hv => by
+        have hcl' := hyb_clean _ (hstXY_cl (((clVecVal k1 h : ECDSAAdd.Fp) - (X1_of t + lam_of t * lam_of t)).val) (lam_of t).val t hv.1.1)
+        exact ⟨hcl'.1, hcl'.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
+          by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
+      (fun h7 h8 t hpr07 hpr78 _ _ hv => by
+        have hsub : (clVecVal k1 h + ECDSAAdd.p - ((clVecVal k1 h : ECDSAAdd.Fp) - (X1_of t + lam_of t * lam_of t)).val) % ECDSAAdd.p =
+            (X1_of t + lam_of t * lam_of t).val := by
+          have h1 := hsub_mod (clVecVal k1 h : ECDSAAdd.Fp) ((clVecVal k1 h : ECDSAAdd.Fp) - (X1_of t + lam_of t * lam_of t))
+          rw [ZMod.val_natCast_of_lt hk1_lt] at h1; rw [h1]; exact congrArg ZMod.val (by ring)
+        refine ⟨?_, ?_⟩
+        · dsimp only
+          rw [hstXY_setX, clVecVal_castVec _ k1 h h7 hpr07, hstXY_regX _ _ (ZMod.val_lt _), hsub]
+        · dsimp only [ph1]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h7 h8 hpr78])
+    -- Stage 9: `loadTripleXOpt256` -> `(X2, lam)`, phase = `ph1 ^^ ph2`
+    have hS9 := CatHistSim.seq hS8 (fun h8 _ _ => loadTripleXOpt256_sim hk s8 read h8)
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X2_of t).val (lam_of t).val t)
-      (Pout := fun h8 t => (ph1 s8 (by omega) h8 t ^^ ph2 s8 (by omega) h8 t) ^^ ph3 s8 (le_refl _) h8 t)
+      (Pout := fun h9 t => ph1 s9 (by omega) h9 t ^^ ph2 s9 (le_refl _) h9 t)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
         refine ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
           by rw [hstXY_bits, ha.2.2.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
-      (fun h7 h8 t _ hpr78 _ _ hv => by
+      (fun h8 h9 t _ hpr89 _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
         have hA : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (X1_of t + lam_of t * lam_of t).val (lam_of t).val t)), .tripleX, i⟩)) = (txC_of t).val := by
           rw [hstXY_bits, ha.2.2.2.2.2.2.2.1, ha.2.2.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setX, hA, hstXY_regX _ _ (ZMod.val_lt _), hsub_mod]
-        · dsimp only [ph1, ph2, ph3]; rw [hstXY_bits]
-          rw [hr_congr (by omega) (by omega) h7 h8 hpr78, hr_congr (by omega) (by omega) h7 h8 hpr78])
-    -- Stage 9: `yBlindExactRSub k2` -> `(X2, k2 - lam)`
-    have hS9 := CatHistSim.seq hS8
-      (fun h8 hpr08 _ => yBlindExactRSub_sim qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len
-        (castVec (by omega) k2) hnd_win read h8 (by rw [clVecVal_castVec _ k2 h h8 hpr08]; exact hk2_lt))
+        · dsimp only [ph1, ph2]; rw [hstXY_bits]
+          rw [hr_pair_congr (by omega) (by omega) h8 h9 hpr89])
+    -- Stage 10: `yBlindExactRSub pointY k2` -> `(X2, k2 - lam)`
+    have hS10 := CatHistSim.seq hS9
+      (fun h9 hpr09 _ => yBlindExactRSub_sim qWire yWire ybTmp pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len
+        (castVec (by omega) k2) hnd_win read h9 (by rw [clVecVal_castVec _ k2 h h9 hpr09]; exact hk2_lt))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X2_of t).val (((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t).val) t)
-      (Pout := fun h9 t => (ph1 s9 (by omega) h9 t ^^ ph2 s9 (by omega) h9 t) ^^ ph3 s9 (by omega) h9 t)
+      (Pout := fun h10 t => ph1 s10 (by omega) h10 t ^^ ph2 s10 (by omega) h10 t)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         have hcl' := hyb_clean _ (hstXY_cl (X2_of t).val (lam_of t).val t hv.1.1)
         exact ⟨hcl'.1, hcl'.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
-      (fun h8 h9 t hpr08 hpr89 _ _ hv => by
+      (fun h9 h10 t hpr09 hpr910 _ _ hv => by
         have hsub : (clVecVal k2 h + ECDSAAdd.p - (lam_of t).val) % ECDSAAdd.p = ((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t).val := by
           have h1 := hsub_mod (clVecVal k2 h : ECDSAAdd.Fp) (lam_of t)
           rwa [ZMod.val_natCast_of_lt hk2_lt] at h1
         refine ⟨?_, ?_⟩
         · dsimp only
-          rw [hstXY_setY, clVecVal_castVec _ k2 h h8 hpr08, hstXY_regY _ _ (ZMod.val_lt _), hsub]
-        · dsimp only [ph1, ph2, ph3]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h8 h9 hpr89, hr_congr (by omega) (by omega) h8 h9 hpr89,
-              hr_congr (le_refl _) (by omega) h8 h9 hpr89])
-    -- Stage 10: `pmMulPhys` -> `(X2, (k2 - lam) * X2)`
-    have hS10 := CatHistSim.seq hS9
-      (fun h9 _ _ => compileProgFixed_sim pmMulPhys hmul_nq hmul_ny pmDivMulPhys_physical.2 s9 read h9
+          rw [hstXY_setY, clVecVal_castVec _ k2 h h9 hpr09, hstXY_regY _ _ (ZMod.val_lt _), hsub]
+        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h9 h10 hpr910, hr_tx_congr (le_refl _) (by omega) h9 h10 hpr910])
+    -- Stage 11: `pmMulPhys` -> `(X2, (k2 - lam) * X2)`
+    have hS11 := CatHistSim.seq hS10
+      (fun h10 _ _ => compileProgFixed_sim pmMulPhys hmul_nq hmul_ny pmDivMulPhys_physical.2 s10 read h10
         (fun st => CleanOutside1355 st ∧ 0 < ECDSAAdd.regValue pointX st ∧ ECDSAAdd.regValue pointX st < ECDSAAdd.p ∧
           0 < ECDSAAdd.regValue pointY st ∧ ECDSAAdd.regValue pointY st < ECDSAAdd.p ∧
           Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat (ECDSAAdd.regValue pointX st)) ∧
@@ -5793,14 +7072,14 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
              else (ECDSAAdd.regValue pointY st : ECDSAAdd.Fp)))
         (fun st => setRegVal pointY (((ECDSAAdd.regValue pointY st : ECDSAAdd.Fp) * (ECDSAAdd.regValue pointX st : ECDSAAdd.Fp)).val) st)
         (fun st m ⟨hcl, hx0, hxlt, hy0, hylt, he, hp⟩ =>
-          pmMulPhys_correct _ _ hx0 hxlt hy0 hylt he hp ⟨false, st⟩ m rfl rfl (cleanOutside_cleanPool823 hcl)))
+          pmMulPhys_correct _ _ hx0 hxlt hy0 hylt he hp ⟨false, st⟩ m rfl rfl (cleanOutside_cleanPool810 hcl)))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X2_of t).val (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) t)
-      (Pout := fun h10 t => (ph1 s10 (by omega) h10 t ^^ ph2 s10 (by omega) h10 t) ^^ ph3 s10 (by omega) h10 t)
+      (Pout := fun h11 t => ph1 s11 (by omega) h11 t ^^ ph2 s11 (by omega) h11 t)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          _, hX2_pos, _, _, _, he2, _, hc2, _, _, hgp2, _, _, _, _⟩ := hAlg t hv
+          _, hX2_pos, _, _, _, he2, _, hc2, _, _, _, hgp2, _, _, _, _⟩ := hAlg t hv
         have hcl' := hstXY_cl (X2_of t).val (((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t).val) t hv.1.1
         have hqy := cleanOutside_qy hcl'
         have hY_pos : 0 < ((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t).val :=
@@ -5812,121 +7091,83 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
           by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact he2,
           by rw [hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), ZMod.natCast_zmod_val]; exact hgp2⟩)
-      (fun h9 h10 t _ hpr910 _ _ hv => by
+      (fun h10 h11 t _ hpr1011 _ _ hv => by
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
           rw [show ((clVecVal k2 h : ECDSAAdd.Fp) - lam_of t) * X2_of t =
               (clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t by ring]
-        · dsimp only [ph1, ph2, ph3]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h9 h10 hpr910, hr_congr (by omega) (by omega) h9 h10 hpr910,
-              hr_congr (by omega) (by omega) h9 h10 hpr910])
-    -- Stage 11: `yBlindMulPost (k2, k02)` -> `(X2, lam * X2)`
-    have hS11 := CatHistSim.seq hS10
-      (fun h10 hpr010 _ => yBlindMulPost_sim qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry
+        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h10 h11 hpr1011, hr_tx_congr (by omega) (by omega) h10 h11 hpr1011])
+    -- Stage 12: `yBlindMulPostV3 k2` -> `(X2, lam * X2)`
+    have hS12 := CatHistSim.seq hS11
+      (fun h11 hpr011 _ => yBlindMulPostV3_sim qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry
         ybCout ybCin ybZpad (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
-        (castVec (by omega) k2) (castVec (by omega) k02) read h10
-        (by rw [clVecVal_castVec _ k2 h h10 hpr010]; exact hk2_lt)
-        (by rw [clVecVal_castVec _ k02 h h10 hpr010]; exact hk02_lt))
+        (castVec (by omega) k2) read h11 (by rw [clVecVal_castVec _ k2 h h11 hpr011]; exact hk2_lt))
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (X2_of t).val (lam_of t * X2_of t).val t)
-      (Pout := fun h11 t => (ph1 s11 (by omega) h11 t ^^ ph2 s11 (by omega) h11 t) ^^ ph3 s11 (by omega) h11 t)
+      (Pout := fun h12 t => ph1 s12 (by omega) h12 t ^^ ph2 s12 (by omega) h12 t)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun h10 _ t hpr010 _ _ hv => by
+      (fun h11 _ t hpr011 _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          _, _, _, _, _, _, _, _, _, _, _, hgb2, _, _, _⟩ := hAlg t hv
+          _, _, _, _, _, _, _, _, _, _, _, _, hgb2, _, _, _⟩ := hAlg t hv
         have hcl' := hyb_clean _ (hstXY_cl (X2_of t).val (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) t hv.1.1)
         refine ⟨hcl'.1, hcl'.2.1, hcl'.2.2.1, hcl'.2.2.2.1, hcl'.2.2.2.2.1, hcl'.2.2.2.2.2.1,
           hcl'.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.1, hcl'.2.2.2.2.2.2.2.2,
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _, ?_⟩
-        rw [clVecVal_castVec _ k2 h h10 hpr010, clVecVal_castVec _ k02 h h10 hpr010, hstXY_regY _ _ (ZMod.val_lt _)]
-        have hgc_eq : GoodYBlindMulPost ybFK ybFW pointX (clVecVal k2 h) (clVecVal k02 h)
-              (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val)
-              (stXY (X2_of t).val (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) t) ↔
-            GoodYBlindMulPost ybFK ybFW pointX (clVecVal k2 h) (clVecVal k02 h)
-              (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val)
-              (setRegVal pointX (X2_of t).val t) := by
-          unfold GoodYBlindMulPost; dsimp only
-          have hch_eq : ∀ (bVal yVal : Nat), GoodChunks ybFK ybFW (split6_4 pointX) bVal yVal
-                (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t)) ↔
-              GoodChunks ybFK ybFW (split6_4 pointX) bVal yVal (setRegVal pointX (X2_of t).val t) := by
-            have haux : ∀ (l : List (Wire × List Wire)), (∀ ch ∈ l, ∀ w ∈ ch.1 :: ch.2, w ∉ pointY) →
-                ∀ bVal yVal, GoodChunks ybFK ybFW l bVal yVal
-                  (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t)) ↔
-                  GoodChunks ybFK ybFW l bVal yVal (setRegVal pointX (X2_of t).val t) := by
-              intro l; induction l with
-              | nil => intros; simp only [GoodChunks]
-              | cons ch tl ih =>
-                intro hdisj bVal yVal
-                have hm := msbVal_congr (ch.1 :: ch.2)
-                  (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t))
-                  (setRegVal pointX (X2_of t).val t)
-                  (fun w hw => setRegVal_outside pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t) w (hdisj ch List.mem_cons_self w hw))
-                simp only [GoodChunks, hm]; exact and_congr_right (fun _ => ih (fun c hc => hdisj c (List.mem_cons_of_mem _ hc)) _ _)
-            exact haux (split6_4 pointX) (fun ch hch w hw hwy => by
-              have h1 := (split6_4_chunk_props pointX ch hch).2 w; have h2 := List.count_pos_iff.mpr hw
-              have hwx := List.count_pos_iff.mp (show 0 < pointX.count w by omega)
-              rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hwx; rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at hwy; omega)
-          exact and_congr_right (fun _ => hch_eq _ _)
-        exact hgc_eq.mpr hgb2)
-      (fun h10 h11 t hpr010 hpr1011 _ _ hv => by
+        rw [clVecVal_castVec _ k2 h h11 hpr011, hstXY_regY _ _ (ZMod.val_lt _)]
+        unfold GoodYBlindMulPostV3; dsimp only [stXY]
+        have hh6 := (headChunk6_props pointX pointX_len).2.2
+        have hmsb_eq : msbVal ((headChunk6 pointX).1 :: (headChunk6 pointX).2)
+              (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t)) =
+            msbVal ((headChunk6 pointX).1 :: (headChunk6 pointX).2) (setRegVal pointX (X2_of t).val t) := by
+          rw [hh6, hh6, hreg_x_setY]
+        rw [hmsb_eq]
+        refine ⟨hgb2.1, (hcongr_gsc true (splitSigned7_35 ((pointX.drop 6).take 245)) (fun c hc u hu huy => ?_) _ _ _ _).mpr hgb2.2⟩
+        have h1 := ((splitSignedW_chunk_props 7 35 ((pointX.drop 6).take 245) c hc).2 u).trans
+          (((List.take_sublist 245 (pointX.drop 6)).trans (List.drop_sublist 6 pointX)).count_le u)
+        have h2 := List.count_pos_iff.mpr hu
+        have hux := List.count_pos_iff.mp (show 0 < pointX.count u by omega)
+        rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hux
+        rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at huy; omega)
+      (fun h11 h12 t hpr011 hpr1112 _ _ hv => by
         refine ⟨?_, ?_⟩
         · dsimp only
           rw [hstXY_setY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _),
-              clVecVal_castVec _ k2 h h10 hpr010, hmul_sub_mod]
+              clVecVal_castVec _ k2 h h11 hpr011, hmul_sub_mod]
           rw [show (clVecVal k2 h : ECDSAAdd.Fp) * X2_of t -
               ((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t) = lam_of t * X2_of t by ring]
-        · dsimp only [ph1, ph2, ph3]; simp only [Bool.xor_false]
-          rw [hr_congr (by omega) (by omega) h10 h11 hpr1011, hr_congr (by omega) (by omega) h10 h11 hpr1011,
-              hr_congr (by omega) (by omega) h10 h11 hpr1011])
-    -- Stage 12: `loadRSubClear256 .x lowQXRSub` -> `(xR, lam * X2)`
-    have hS12 := CatHistSim.seq hS11 (fun h11 _ _ => hloadX .x s11 h11)
+        · dsimp only [ph1, ph2]; simp only [Bool.xor_false]
+          rw [hr_pair_congr (by omega) (by omega) h11 h12 hpr1112, hr_tx_congr (by omega) (by omega) h11 h12 hpr1112])
+    -- Stage 13: `loadPairXYClear256` -> `(xR, -yR)`, phase = `(ph1 ^^ ph2) ^^ ph3`
+    have hS13 := CatHistSim.seq hS12 (fun h12 _ _ => loadPairXYClear256_sim hk s12 read h12)
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
-      (Fout := fun _ t => stXY (xR_of t).val (lam_of t * X2_of t).val t)
-      (Pout := fun h12 t => ((ph1 s12 (by omega) h12 t ^^ ph2 s12 (by omega) h12 t) ^^ ph3 s12 (by omega) h12 t) ^^ ph4 s12 (le_refl _) h12 t)
+      (Fout := fun _ t => stXY (xR_of t).val (negYR_of t).val t)
+      (Pout := fun h13 t => (ph1 s13 (by omega) h13 t ^^ ph2 s13 (by omega) h13 t) ^^ ph3 s13 (le_refl _) h13 t)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
         refine ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regX _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
-          by rw [hstXY_bits, ha.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
-      (fun h11 h12 t _ hpr1112 _ _ hv => by
-        obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        have hA : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (X2_of t).val (lam_of t * X2_of t).val t)), .x, i⟩)) = (xC_of t).val := by
-          rw [hstXY_bits, ha.2.2.2.2.2.1, ha.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
-        refine ⟨?_, ?_⟩
-        · dsimp only
-          rw [hstXY_setX, hA, hstXY_regX _ _ (ZMod.val_lt _), hsub_mod]
-        · dsimp only [ph1, ph2, ph3, ph4]; rw [hstXY_bits]
-          rw [hr_congr (by omega) (by omega) h11 h12 hpr1112, hr_congr (by omega) (by omega) h11 h12 hpr1112,
-              hr_congr (by omega) (by omega) h11 h12 hpr1112])
-    -- Stage 13: `loadRSubClear256 .y lowQYRSub` -> `(xR, -yR)` with all 5 `portParity1355` XORed!
-    have hS13 := CatHistSim.seq hS12 (fun h12 _ _ => hloadY .y s12 h12)
-      (Hout := fun _ => True) (Vout := fun _ t => V0 t)
-      (Fout := fun _ t => stXY (xR_of t).val (negYR_of t).val t)
-      (Pout := fun h13 t => (((ph1 s13 (by omega) h13 t ^^ ph2 s13 (by omega) h13 t) ^^ ph3 s13 (by omega) h13 t) ^^ ph4 s13 (by omega) h13 t) ^^ ph5 s13 (le_refl _) h13 t)
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun _ _ t _ _ _ hv => by
-        obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        refine ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
+          by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _,
+          by rw [hstXY_bits, ha.2.2.2.2.2.1]; exact ZMod.val_lt _,
           by rw [hstXY_bits, ha.2.2.2.2.2.2.1]; exact ZMod.val_lt _⟩)
       (fun h12 h13 t _ hpr1213 _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, ha⟩ := hAlg t hv
-        have hA : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (xR_of t).val (lam_of t * X2_of t).val t)), .y, i⟩)) = (yC_of t).val := by
+        have hAX : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (X2_of t).val (lam_of t * X2_of t).val t)), .x, i⟩)) = (xC_of t).val := by
+          rw [hstXY_bits, ha.2.2.2.2.2.1, ha.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
+        have hAY : boolWordToNat (List.ofFn (fun i : Fin 256 => read ⟨rows1355 k (tableAddressValue (bitsW k) (stXY (X2_of t).val (lam_of t * X2_of t).val t)), .y, i⟩)) = (yC_of t).val := by
           rw [hstXY_bits, ha.2.2.2.2.2.2.1, ha.2.2.2.1, ZMod.val_natCast_of_lt (ZMod.val_lt _)]
         refine ⟨?_, ?_⟩
         · dsimp only
-          rw [hstXY_setY, hA, hstXY_regY _ _ (ZMod.val_lt _), hsub_mod]
-        · dsimp only [ph1, ph2, ph3, ph4, ph5]; rw [hstXY_bits]
-          rw [hr_congr (by omega) (by omega) h12 h13 hpr1213, hr_congr (by omega) (by omega) h12 h13 hpr1213,
-              hr_congr (by omega) (by omega) h12 h13 hpr1213, hr_congr (le_refl _) (by omega) h12 h13 hpr1213])
-    -- Stage 14: `fixupBackend` cancels ALL 5 `portParity1355` phases to `false`!
+          rw [hAX, hAY, hstXY_regX _ _ (ZMod.val_lt _), hstXY_regY _ _ (ZMod.val_lt _), hstXY_setX, hstXY_setY, hsub_mod, hsub_mod]
+        · dsimp only [ph1, ph2, ph3]; rw [hstXY_bits]
+          rw [hr_pair_congr (by omega) (by omega) h12 h13 hpr1213, hr_tx_congr (by omega) (by omega) h12 h13 hpr1213])
+    -- Stage 14: `fixupBackendV3` cancels ALL 3 `portParity1355` phases (`6,440` ports) to `false`!
     let refs : List (Fin s13) :=
-      loadRSubRefs k lowQXRSub s1 s13 (by omega) ++
-      loadRSubRefs k lowQYRSub s2 s13 (by omega) ++
-      loadRSubRefs k lowQXRSub s7 s13 (by omega) ++
-      loadRSubRefs k lowQXRSub s11 s13 (by omega) ++
-      loadRSubRefs k lowQYRSub s12 s13 (by omega)
-    have hrefs_len : refs.length = 6320 := by simp [refs, loadRSubRefs_len]
+      loadPairXYRefs k s1 s13 (by omega) ++
+      loadTripleXOptRefs k s8 s13 (by omega) ++
+      loadPairXYRefs k s12 s13 (by omega)
+    have hrefs_len : refs.length = 6440 := by simp [refs, loadPairXYRefs_len, loadTripleXOptRefs_len]
     have hS14 := CatHistSim.seq hS13 (fun h13 _ _ => hfix_sim s13 refs hrefs_len h13)
       (Hout := fun _ => True) (Vout := fun _ t => V0 t)
       (Fout := fun _ t => stXY (xR_of t).val (negYR_of t).val t)
@@ -5935,20 +7176,16 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       (fun _ _ t _ _ _ hv => hstXY_cl _ _ t hv.1.1)
       (fun h13 _ t _ _ _ _ hv => by
         refine ⟨rfl, ?_⟩
-        dsimp only [ph1, ph2, ph3, ph4, ph5]
+        dsimp only [ph1, ph2, ph3]
         rw [hstXY_bits]
-        have hcat : portParity1355 (allClearPorts k) (refs.map h13) read (tableAddressValue (bitsW k) t) =
-            ((((portParity1355 (clearPorts256 k .x) ((loadRSubRefs k lowQXRSub s1 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t) ^^
-                portParity1355 (clearPorts256 k .y) ((loadRSubRefs k lowQYRSub s2 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) ^^
-                portParity1355 (clearPorts256 k .tripleX) ((loadRSubRefs k lowQXRSub s7 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) ^^
-                portParity1355 (clearPorts256 k .x) ((loadRSubRefs k lowQXRSub s11 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) ^^
-                portParity1355 (clearPorts256 k .y) ((loadRSubRefs k lowQYRSub s12 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) := by
-          unfold allClearPorts refs
+        have hcat : portParity1355 (allClearPortsV3 k) (refs.map h13) read (tableAddressValue (bitsW k) t) =
+            ((portParity1355 (clearPortsPairXY k) ((loadPairXYRefs k s1 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t) ^^
+              portParity1355 (clearPortsTripleXOpt k) ((loadTripleXOptRefs k s8 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) ^^
+              portParity1355 (clearPortsPairXY k) ((loadPairXYRefs k s12 s13 (by omega)).map h13) read (tableAddressValue (bitsW k) t)) := by
+          unfold allClearPortsV3 refs
           simp only [List.map_append]
-          rw [portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPorts256_len, loadRSubRefs_len]),
-              portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPorts256_len, loadRSubRefs_len]),
-              portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPorts256_len, loadRSubRefs_len]),
-              portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPorts256_len, loadRSubRefs_len])]
+          rw [portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPortsPairXY_len hk, clearPortsTripleXOpt_len hk, loadPairXYRefs_len, loadTripleXOptRefs_len]),
+              portParity1355_append _ _ _ _ (by simp only [List.length_append, List.length_map, clearPortsPairXY_len hk, clearPortsTripleXOpt_len hk, loadPairXYRefs_len, loadTripleXOptRefs_len])]
         rw [hcat, Bool.xor_self])
     -- Stage 15: post-sign `[.X (signW k)] ; lowQCondNegY (signW k) ; [.X (signW k)]` -> `(xR, yFinal)`!
     have hS15_step (h14 : Fin s14 → Bool) :
@@ -6030,12 +7267,12 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
       (fun _ _ t _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          _, _, _, hnegYR_pos, _, _, _, _, _, _, _, _, _, _, _⟩ := hAlg t hv
+          _, _, _, hnegYR_pos, _, _, _, _, _, _, _, _, _, _, _, _⟩ := hAlg t hv
         exact ⟨hstXY_cl _ _ t hv.1.1, by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact hnegYR_pos,
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _⟩)
       (fun _ _ t _ _ _ _ hv => by
         obtain ⟨xP, yP, xC, yC, hP, hC, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-          _, _, _, _, _, _, _, _, _, _, _, _, hfin, ht_eq, hC_eq⟩ := hAlg t hv
+          _, _, _, _, _, _, _, _, _, _, _, _, _, hfin, ht_eq, hC_eq⟩ := hAlg t hv
         refine ⟨?_, rfl⟩
         dsimp only
         rw [hstXY_setY, hstXY_sign, hstXY_regY _ _ (ZMod.val_lt _), ZMod.natCast_zmod_val]
@@ -6065,26 +7302,24 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         rw [hpsc, hC_eq]
         simp only [fig14PointEncoding, hP, ↓reduceDIte]
         exact hfin))
-  · -- Vacuous case (`k1, k01, k2, k02` not all `< p`): `V` is always `False`!
-    obtain ⟨cs, hlen, hsum⟩ := zero_unit_weights ((bodyDet1355 k hk s0 k1 k01 k2 k02).instantiate read h).run
+  · -- Vacuous case (`k1, k2` not both `< p`): `V` is always `False`!
+    obtain ⟨cs, hlen, hsum⟩ := zero_unit_weights ((bodyDet1355 k hk s0 k1 k2).instantiate read h).run
       (straight_run_nonempty _ read h)
     refine ⟨cs, ?_, hsum⟩
     refine List.forall₂_iff_get.mpr ⟨hlen.symm, fun idx h1 h2 => ?_⟩
     refine ⟨straight_branch_history_len _ read h _ (List.getElem_mem h1), fun _ => trivial, fun t ⟨_, hco⟩ => ?_⟩
-    exact absurd ⟨hco.1, hco.2.1, hco.2.2.1, hco.2.2.2.1⟩ hcoins_lt
+    exact absurd ⟨hco.1, hco.2.1⟩ hcoins_lt
 
-/-- Exact coin-failure fraction bound over uniform `1024`-bit coin strings `c ∈ fourierOutcomes 1024`:
-    for ANY `s` satisfying `GoodDet1355`, the fraction of `1024`-bit coins violating `GoodCoins1355`
-    is at most `170 / 10^9` (`1.70 × 10^{-7}`)! -/
+/-- Exact coin-failure fraction bound over uniform `512`-bit coin strings `c ∈ fourierOutcomes 512`:
+    for ANY `s` satisfying `GoodDet1355`, the fraction of `512`-bit coins violating `GoodCoins1355`
+    is at most `1100 / 10^9` (`1.10 × 10^{-6}`)! -/
 theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point)
     (s : BasisState) (hdet : GoodDet1355 k coeffs Q s) :
-    ((fourierOutcomes 1024).map (fun c =>
+    ((fourierOutcomes 512).map (fun c =>
       let k1 := boolWordToNat (c.take 256)
-      let k01 := boolWordToNat ((c.drop 256).take 256)
-      let k2 := boolWordToNat ((c.drop 512).take 256)
-      let k02 := boolWordToNat ((c.drop 768).take 256)
-      if GoodCoins1355 k coeffs Q k1 k01 k2 k02 s then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 1024 : ℝ) * (170 / 1000000000 : ℝ) := by
+      let k2 := boolWordToNat (c.drop 256)
+      if GoodCoins1355 k coeffs Q k1 k2 s then (0 : ℝ) else 1)).sum ≤
+      (2 ^ 512 : ℝ) * (1100 / 1000000000 : ℝ) := by
   classical
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
@@ -6095,7 +7330,6 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
     cases hC_eq : constantPoint Q (coeffs (rows1355 k (tableAddressValue (bitsW k) s))) with
     | zero => exfalso; exact hgp.2.1 hC_eq
     | @some xC yC hC =>
-      -- Every `(xP', yP', xC', yC')` in `GoodCoins1355` is uniquely fixed to `(xP, yP, xC, yC)`!
       let yP' : ShorECDLP.Fp := if s (signW k) then -yP else yP
       let X1 : ECDSAAdd.Fp := ((xC - xP).val : ECDSAAdd.Fp)
       let Y1 : ECDSAAdd.Fp := ((yC - yP').val : ECDSAAdd.Fp)
@@ -6175,23 +7409,23 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         exact hxR_ne_xC.symm (sub_eq_zero.mp ((ZMod.val_eq_zero _).mp hv))
       have hX1_pos : 0 < X1.val := Nat.pos_of_ne_zero (fun h0 => hX1_nz ((ZMod.val_eq_zero _).mp h0))
       have hX2_pos : 0 < X2.val := Nat.pos_of_ne_zero (fun h0 => hX2_nz ((ZMod.val_eq_zero _).mp h0))
-      -- Decompose `GoodCoins1355` into `Good1 (k1, k01) ∧ Good2 (k2, k02)`!
-      let Good1 (p : Fin (2 ^ 256) × Fin (2 ^ 256)) : Prop :=
-        p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-        ((p.1.val : ECDSAAdd.Fp) * X1 - Y1) ≠ 0 ∧
-        GoodYBlindDivPre ybFK ybFW pointX p.1.val p.2.val Y1.val (setRegVal pointX X1.val s) ∧
-        GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((p.1.val : ECDSAAdd.Fp) - lam)
-      let Good2 (p : Fin (2 ^ 256) × Fin (2 ^ 256)) : Prop :=
-        p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-        ((p.1.val : ECDSAAdd.Fp) - lam) ≠ 0 ∧
+      -- Decompose `GoodCoins1355` into `Good1 k1 ∧ Good2 k2` over `Fin (2^256)`!
+      let Good1 (k1 : Fin (2 ^ 256)) : Prop :=
+        k1.val < ECDSAAdd.p ∧
+        ((k1.val : ECDSAAdd.Fp) * X1 - Y1) ≠ 0 ∧
+        GoodYBlindDivPreV3 ybFK ybFW pointX k1.val Y1.val (setRegVal pointX X1.val s) ∧
+        GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((k1.val : ECDSAAdd.Fp) - lam) ∧
+        GoodSqcStrk sqcG lam.val ((k1.val : ECDSAAdd.Fp) - X1)
+      let Good2 (k2 : Fin (2 ^ 256)) : Prop :=
+        k2.val < ECDSAAdd.p ∧
+        ((k2.val : ECDSAAdd.Fp) - lam) ≠ 0 ∧
         GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val)
-          (if X2.val % 2 = 0 then -((p.1.val : ECDSAAdd.Fp) - lam) else ((p.1.val : ECDSAAdd.Fp) - lam)) ∧
-        GoodYBlindMulPost ybFK ybFW pointX p.1.val p.2.val
-          (((p.1.val : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
-      have hGood_of (p1 p2 : Fin (2 ^ 256) × Fin (2 ^ 256)) (h1 : Good1 p1) (h2 : Good2 p2) :
-          GoodCoins1355 k coeffs Q p1.1.val p1.2.val p2.1.val p2.2.val s := by
-        refine ⟨h1.1, h1.2.1, h2.1, h2.2.1, fun xP2 yP2 xC2 yC2 hP2 hC2 hs2 hC2_eq => ?_⟩
-        -- Show `Point.some hP2 = WeierstrassCurve.Affine.Point.some hP` and `Point.some hC2 = WeierstrassCurve.Affine.Point.some hC`!
+          (if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)) ∧
+        GoodYBlindMulPostV3 ybFK ybFW pointX k2.val
+          (((k2.val : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
+      have hGood_of (k1 k2 : Fin (2 ^ 256)) (h1 : Good1 k1) (h2 : Good2 k2) :
+          GoodCoins1355 k coeffs Q k1.val k2.val s := by
+        refine ⟨h1.1, h2.1, fun xP2 yP2 xC2 yC2 hP2 hC2 hs2 hC2_eq => ?_⟩
         have hP_eq : (WeierstrassCurve.Affine.Point.some hP2 : Point) = WeierstrassCurve.Affine.Point.some hP := by
           have heq := hs2.symm.trans ht_eq
           have hpt : pointStateCoordinates (pointWrite (WeierstrassCurve.Affine.Point.some hP2) zeroBasisState) =
@@ -6216,67 +7450,73 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           simp only [WeierstrassCurve.Affine.Point.some.injEq, hpt.2.1, hpt.2.2, and_self]
         have hC_eq' : (WeierstrassCurve.Affine.Point.some hC2 : Point) = WeierstrassCurve.Affine.Point.some hC := hC2_eq.symm.trans hC_eq
         cases hP_eq; cases hC_eq'
-        exact ⟨h1.2.2.1, h2.2.2.1, h1.2.2.2.1, h1.2.2.2.2, h2.2.2.2.1, h2.2.2.2.2⟩
-      -- Bound `|Bad1|` and `|Bad2|` in `Fin (2^256) × Fin (2^256)`!
+        exact ⟨h1.2.1, h2.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2, h2.2.2.1, h2.2.2.2⟩
       have hregX1 : ECDSAAdd.regValue pointX (setRegVal pointX X1.val s) = X1.val := by
         rw [setRegVal_regValue pointX List.nodup_range', pointX_len, Nat.mod_eq_of_lt (X1.val_lt.trans p_lt_two256)]
       have hregX2 : ECDSAAdd.regValue pointX (setRegVal pointX X2.val s) = X2.val := by
         rw [setRegVal_regValue pointX List.nodup_range', pointX_len, Nat.mod_eq_of_lt (X2.val_lt.trans p_lt_two256)]
       have hodd1 := oddLiftNat_odd hX1_pos X1.val_lt
       have hodd2 := oddLiftNat_odd hX2_pos X2.val_lt
-      have hBad1_le : (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good1 p)).card ≤
-          ((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-           (1 + 3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat))) * 2 ^ 256 := by
-        let A := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-          ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧ GoodYBlindDivPre ybFK ybFW pointX p.1.val p.2.val Y1.val (setRegVal pointX X1.val s)))
-        let B := Finset.univ.filter (fun k1 : Fin (2 ^ 256) => k1.val < ECDSAAdd.p ∧ ((k1.val : ECDSAAdd.Fp) * X1 - Y1) = 0)
-        let C := Finset.univ.filter (fun k1 : Fin (2 ^ 256) => k1.val < ECDSAAdd.p ∧ ¬ GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((k1.val : ECDSAAdd.Fp) - lam))
-        have hsub : Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good1 p) ⊆
-            A ∪ (B ×ˢ Finset.univ) ∪ (C ×ˢ Finset.univ) := by
-          intro p hp; simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_true, Finset.mem_union, Finset.mem_product, A, B, C, Good1] at hp ⊢
-          by_cases h1 : p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧ GoodYBlindDivPre ybFK ybFW pointX p.1.val p.2.val Y1.val (setRegVal pointX X1.val s)
-          · by_cases h2 : ((p.1.val : ECDSAAdd.Fp) * X1 - Y1) = 0
-            · left; right; exact ⟨h1.1, h2⟩
-            · right; exact ⟨h1.1, fun h3 => hp ⟨h1.1, h1.2.1, h2, h1.2.2, h3⟩⟩
-          · left; left; exact h1
-        have hA := yBlindDivPre_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX Y1.val Y1.val_lt (setRegVal pointX X1.val s)
+      let A1 : Nat := (cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
+          1 +
+          (3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 4 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
+          331 * 2 ^ (256 - sqcG)
+      let A2 : Nat := (cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
+          1 +
+          (3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 5 * cNat * 2 ^ (256 - pmFW) + 10 * cNat))
+      have hBad1_le : (Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1)).card ≤ A1 := by
+        let S_yb := Finset.univ.filter (fun k1 : Fin (2 ^ 256) =>
+          ¬ (k1.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 ybFK ybFW pointX k1.val Y1.val (setRegVal pointX X1.val s)))
+        let S_nz := Finset.univ.filter (fun k1 : Fin (2 ^ 256) => k1.val < ECDSAAdd.p ∧ ((k1.val : ECDSAAdd.Fp) * X1 - Y1) = 0)
+        let S_pm := Finset.univ.filter (fun k1 : Fin (2 ^ 256) => k1.val < ECDSAAdd.p ∧ ¬ GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((k1.val : ECDSAAdd.Fp) - lam))
+        let S_sq := Finset.univ.filter (fun k1 : Fin (2 ^ 256) => k1.val < ECDSAAdd.p ∧ ¬ GoodSqcStrk sqcG lam.val ((k1.val : ECDSAAdd.Fp) - X1))
+        have hsub : Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1) ⊆ ((S_yb ∪ S_nz) ∪ S_pm) ∪ S_sq := by
+          intro k1 hk1; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S_yb, S_nz, S_pm, S_sq, Good1] at hk1 ⊢
+          by_cases h1 : k1.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 ybFK ybFW pointX k1.val Y1.val (setRegVal pointX X1.val s)
+          · by_cases h2 : ((k1.val : ECDSAAdd.Fp) * X1 - Y1) = 0
+            · left; left; right; exact ⟨h1.1, h2⟩
+            · by_cases h3 : GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) ((k1.val : ECDSAAdd.Fp) - lam)
+              · right; exact ⟨h1.1, fun h4 => hk1 ⟨h1.1, h2, h1.2, h3, h4⟩⟩
+              · left; right; exact ⟨h1.1, h3⟩
+          · left; left; left; exact h1
+        have hA := yBlindDivPreV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len Y1.val Y1.val_lt (setRegVal pointX X1.val s)
           (by rw [hregX1, ZMod.natCast_zmod_val]; exact hX1_nz)
-        have hB : B.card ≤ 1 := by
+        have hB : S_nz.card ≤ 1 := by
           refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
-          simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          simp only [S_nz, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
           have h1 : (a.val : ECDSAAdd.Fp) * X1 = (b.val : ECDSAAdd.Fp) * X1 := (sub_eq_zero.mp ha.2).trans (sub_eq_zero.mp hb.2).symm
           have h2 := mul_right_cancel₀ hX1_nz h1
           have hv := congrArg ZMod.val h2
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : C.card ≤ 3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 4 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k1 => (k1.val : ECDSAAdd.Fp) - lam
-          have hinj : Set.InjOn f (C : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
-            simp only [Finset.mem_coe, C, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
+            simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
             have h1 := congrArg ZMod.val (sub_left_inj.mp heq)
             rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at h1; exact Fin.ext h1
-          have hmaps : Set.MapsTo f (C : Set (Fin (2 ^ 256))) (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) κ) : Set ECDSAAdd.Fp) :=
-            fun a ha => by simp only [Finset.mem_coe, C, Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.2
+          have hmaps : Set.MapsTo f (S_pm : Set (Fin (2 ^ 256))) (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk pmCK pmFK pmFW (oddLiftNat X1.val) κ) : Set ECDSAAdd.Fp) :=
+            fun a ha => by simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.2
           exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
             (goodPMDivWalk_bad_card (by decide) (by decide) (by decide) (by decide) (oddLiftNat X1.val) hodd1.1 hodd1.2.2)
-        have hB' : (B ×ˢ (Finset.univ : Finset (Fin (2 ^ 256)))).card ≤ 1 * 2 ^ 256 := by
-          rw [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact Nat.mul_le_mul_right _ hB
-        have hC' : (C ×ˢ (Finset.univ : Finset (Fin (2 ^ 256)))).card ≤
-            (3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) * 2 ^ 256 := by
-          rw [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact Nat.mul_le_mul_right _ hC
-        have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
-          ((Finset.card_union_le _ _).trans (Nat.add_le_add hA hB')) hC'))
-        set P256 : Nat := 2 ^ 256
-        rw [Nat.add_assoc, ← Nat.add_mul _ _ P256, ← Nat.add_mul _ _ P256] at htot; exact htot
-      have hBad2_le : (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good2 p)).card ≤
-          ((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-           (1 + 3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat))) * 2 ^ 256 := by
-        let A := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-          ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-             GoodYBlindMulPost ybFK ybFW pointX p.1.val p.2.val
-               ((ECDSAAdd.regValue pointX (setRegVal pointX X2.val s) * p.1.val + ECDSAAdd.p - (lam * X2).val) % ECDSAAdd.p)
+        have hD : S_sq.card ≤ 331 * 2 ^ (256 - sqcG) := by
+          let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k1 => (k1.val : ECDSAAdd.Fp) - X1
+          have hinj : Set.InjOn f (S_sq : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
+            simp only [Finset.mem_coe, S_sq, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+            have h1 := congrArg ZMod.val (sub_left_inj.mp heq)
+            rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at h1; exact Fin.ext h1
+          have hmaps : Set.MapsTo f (S_sq : Set (Fin (2 ^ 256))) (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrk sqcG lam.val v) : Set ECDSAAdd.Fp) :=
+            fun a ha => by simp only [Finset.mem_coe, S_sq, Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.2
+          exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (goodSqcStrk_bad_card sqcG lam.val (by decide) (by decide))
+        exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
+          ((Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add hA hB)) hC)) hD))
+      have hBad2_le : (Finset.univ.filter (fun k2 : Fin (2 ^ 256) => ¬ Good2 k2)).card ≤ A2 := by
+        let S_yb := Finset.univ.filter (fun k2 : Fin (2 ^ 256) =>
+          ¬ (k2.val < ECDSAAdd.p ∧
+             GoodYBlindMulPostV3 ybFK ybFW pointX k2.val
+               ((ECDSAAdd.regValue pointX (setRegVal pointX X2.val s) * k2.val + ECDSAAdd.p - (lam * X2).val) % ECDSAAdd.p)
                (setRegVal pointX X2.val s)))
-        let B := Finset.univ.filter (fun k2 : Fin (2 ^ 256) => k2.val < ECDSAAdd.p ∧ ((k2.val : ECDSAAdd.Fp) - lam) = 0)
-        let C := Finset.univ.filter (fun k2 : Fin (2 ^ 256) => k2.val < ECDSAAdd.p ∧
+        let S_nz := Finset.univ.filter (fun k2 : Fin (2 ^ 256) => k2.val < ECDSAAdd.p ∧ ((k2.val : ECDSAAdd.Fp) - lam) = 0)
+        let S_pm := Finset.univ.filter (fun k2 : Fin (2 ^ 256) => k2.val < ECDSAAdd.p ∧
           ¬ GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val)
               (if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)))
         have hyin_eq (k2 : Nat) :
@@ -6286,28 +7526,27 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have hcast : ((X2.val * k2 + ECDSAAdd.p - (lam * X2).val : Nat) : ECDSAAdd.Fp) = (k2 : ECDSAAdd.Fp) * X2 - lam * X2 := by
             rw [Nat.cast_sub (by have := (lam * X2).val_lt; omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]; ring
           exact (ZMod.val_natCast ECDSAAdd.p (X2.val * k2 + ECDSAAdd.p - (lam * X2).val)).symm.trans (congrArg ZMod.val hcast)
-        have hsub : Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good2 p) ⊆
-            A ∪ (B ×ˢ Finset.univ) ∪ (C ×ˢ Finset.univ) := by
-          intro p hp; simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_true, Finset.mem_union, Finset.mem_product, A, B, C, Good2] at hp ⊢
-          by_cases h1 : p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-              GoodYBlindMulPost ybFK ybFW pointX p.1.val p.2.val (((p.1.val : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
-          · by_cases h2 : ((p.1.val : ECDSAAdd.Fp) - lam) = 0
+        have hsub : Finset.univ.filter (fun k2 : Fin (2 ^ 256) => ¬ Good2 k2) ⊆ (S_yb ∪ S_nz) ∪ S_pm := by
+          intro k2 hk2; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S_yb, S_nz, S_pm, Good2] at hk2 ⊢
+          by_cases h1 : k2.val < ECDSAAdd.p ∧
+              GoodYBlindMulPostV3 ybFK ybFW pointX k2.val (((k2.val : ECDSAAdd.Fp) * X2 - lam * X2).val) (setRegVal pointX X2.val s)
+          · by_cases h2 : ((k2.val : ECDSAAdd.Fp) - lam) = 0
             · left; right; exact ⟨h1.1, h2⟩
-            · right; exact ⟨h1.1, fun h3 => hp ⟨h1.1, h1.2.1, h2, h3, h1.2.2⟩⟩
+            · right; exact ⟨h1.1, fun h3 => hk2 ⟨h1.1, h2, h3, h1.2⟩⟩
           · left; left; rwa [hyin_eq]
-        have hA := yBlindMulPost_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX (lam * X2).val (lam * X2).val_lt (setRegVal pointX X2.val s)
-          (by rw [hregX2, ZMod.natCast_zmod_val]; exact hX2_nz)
-        have hB : B.card ≤ 1 := by
+        have hA := yBlindMulPostV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len (lam * X2).val (lam * X2).val_lt (setRegVal pointX X2.val s)
+          (by rw [hregX2]; exact ZMod.val_lt _) (by rw [hregX2, ZMod.natCast_zmod_val]; exact hX2_nz)
+        have hB : S_nz.card ≤ 1 := by
           refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
-          simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          simp only [S_nz, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
           have h1 := (sub_eq_zero.mp ha.2).trans (sub_eq_zero.mp hb.2).symm
           have hv := congrArg ZMod.val h1
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : C.card ≤ 3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 5 * cNat * 2 ^ (256 - pmFW) + 10 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k2 =>
             if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)
-          have hinj : Set.InjOn f (C : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
-            simp only [Finset.mem_coe, C, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
+            simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
             dsimp only [f] at heq
             have h1 : (a.val : ECDSAAdd.Fp) = (b.val : ECDSAAdd.Fp) := by
               split_ifs at heq
@@ -6315,20 +7554,13 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
               · exact sub_left_inj.mp heq
             have hv := congrArg ZMod.val h1
             rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-          have hmaps : Set.MapsTo f (C : Set (Fin (2 ^ 256))) (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val) κ) : Set ECDSAAdd.Fp) :=
-            fun a ha => by simp only [Finset.mem_coe, C, Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.2
+          have hmaps : Set.MapsTo f (S_pm : Set (Fin (2 ^ 256))) (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk pmCK pmFK pmFW (oddLiftNat X2.val) κ) : Set ECDSAAdd.Fp) :=
+            fun a ha => by simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.2
           exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
             (goodPMMulWalk_bad_card (by decide) (by decide) (by decide) (by decide) (oddLiftNat X2.val) hodd2.1 hodd2.2.2)
-        have hB' : (B ×ˢ (Finset.univ : Finset (Fin (2 ^ 256)))).card ≤ 1 * 2 ^ 256 := by
-          rw [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact Nat.mul_le_mul_right _ hB
-        have hC' : (C ×ˢ (Finset.univ : Finset (Fin (2 ^ 256)))).card ≤
-            (3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat)) * 2 ^ 256 := by
-          rw [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact Nat.mul_le_mul_right _ hC
-        have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
-          ((Finset.card_union_le _ _).trans (Nat.add_le_add hA hB')) hC'))
-        set P256 : Nat := 2 ^ 256
-        rw [Nat.add_assoc, ← Nat.add_mul _ _ P256, ← Nat.add_mul _ _ P256] at htot; exact htot
-      -- Biject `fourierOutcomes 1024` with `(Fin (2^256) × Fin (2^256)) × (Fin (2^256) × Fin (2^256))`!
+        exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
+          ((Finset.card_union_le _ _).trans (Nat.add_le_add hA hB)) hC))
+      -- Biject `fourierOutcomes 512` with `Fin (2^256) × Fin (2^256)`!
       have hbw_lt (l : List Bool) (hl : l.length = 256) : boolWordToNat l < 2 ^ 256 := by
         have haux : ∀ (xs : List Bool), boolWordToNat xs < 2 ^ xs.length := by
           intro xs; induction xs with
@@ -6337,13 +7569,11 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
             simp only [boolWordToNat, List.length_cons, pow_succ']
             cases b <;> simp [Bool.toNat] <;> omega
         exact hl ▸ haux l
-      let phi (c : List Bool) : (Fin (2 ^ 256) × Fin (2 ^ 256)) × (Fin (2 ^ 256) × Fin (2 ^ 256)) :=
-        if hc : c.length = 1024 then
-          ((⟨boolWordToNat (c.take 256), hbw_lt _ (by simp [hc])⟩,
-            ⟨boolWordToNat ((c.drop 256).take 256), hbw_lt _ (by simp [hc])⟩),
-           (⟨boolWordToNat ((c.drop 512).take 256), hbw_lt _ (by simp [hc])⟩,
-            ⟨boolWordToNat ((c.drop 768).take 256), hbw_lt _ (by simp [hc])⟩))
-        else ((⟨0, by positivity⟩, ⟨0, by positivity⟩), (⟨0, by positivity⟩, ⟨0, by positivity⟩))
+      let phi (c : List Bool) : Fin (2 ^ 256) × Fin (2 ^ 256) :=
+        if hc : c.length = 512 then
+          (⟨boolWordToNat (c.take 256), hbw_lt _ (by simp [hc])⟩,
+           ⟨boolWordToNat (c.drop 256), hbw_lt _ (by simp [hc])⟩)
+        else (⟨0, by positivity⟩, ⟨0, by positivity⟩)
       have hbw_inj : ∀ (a b : List Bool), a.length = b.length → boolWordToNat a = boolWordToNat b → a = b := by
         intro a; induction a with
         | nil => intro b hl _; exact (List.eq_nil_of_length_eq_zero hl.symm).symm
@@ -6356,26 +7586,15 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
             subst hxy
             have hrest : boolWordToNat xs = boolWordToNat ys := by cases x <;> simp [Bool.toNat] at heq <;> omega
             exact congrArg (x :: ·) (ih ys (by simpa using hl) hrest)
-      have hphi_inj : ∀ a ∈ fourierOutcomes 1024, ∀ b ∈ fourierOutcomes 1024, phi a = phi b → a = b := by
+      have hphi_inj : ∀ a ∈ fourierOutcomes 512, ∀ b ∈ fourierOutcomes 512, phi a = phi b → a = b := by
         intro a ha b hb heq
-        have hla := (fourierOutcomes_mem 1024 a).mp ha
-        have hlb := (fourierOutcomes_mem 1024 b).mp hb
+        have hla := (fourierOutcomes_mem 512 a).mp ha
+        have hlb := (fourierOutcomes_mem 512 b).mp hb
         simp only [phi, hla, hlb, ↓reduceDIte, Prod.mk.injEq, Fin.mk.injEq] at heq
-        have h1 := hbw_inj _ _ (by simp [hla, hlb]) heq.1.1
-        have h2 := hbw_inj _ _ (by simp [hla, hlb]) heq.1.2
-        have h3 := hbw_inj _ _ (by simp [hla, hlb]) heq.2.1
-        have h4 := hbw_inj _ _ (by simp [hla, hlb]) heq.2.2
-        have hsplit (l : List Bool) (hl : l.length = 1024) :
-            l = l.take 256 ++ (l.drop 256).take 256 ++ (l.drop 512).take 256 ++ (l.drop 768).take 256 := by
-          have htk : (l.drop 768).take 256 = l.drop 768 := List.take_of_length_le (by simp [hl])
-          rw [htk, List.append_assoc, List.append_assoc]
-          have h34 : (l.drop 512).take 256 ++ l.drop 768 = l.drop 512 := by
-            rw [show (768 : Nat) = 512 + 256 by rfl, ← List.drop_drop, List.take_append_drop]
-          have h234 : (l.drop 256).take 256 ++ l.drop 512 = l.drop 256 := by
-            rw [show (512 : Nat) = 256 + 256 by rfl, ← List.drop_drop, List.take_append_drop]
-          rw [h34, h234, List.take_append_drop]
-        rw [hsplit a hla, hsplit b hlb, h1, h2, h3, h4]
-      have hnd1024 : (fourierOutcomes 1024).Nodup := by
+        have h1 := hbw_inj _ _ (by simp [hla, hlb]) heq.1
+        have h2 := hbw_inj _ _ (by simp [hla, hlb]) heq.2
+        rw [← List.take_append_drop 256 a, ← List.take_append_drop 256 b, h1, h2]
+      have hnd512 : (fourierOutcomes 512).Nodup := by
         have haux : ∀ m : Nat, (fourierOutcomes m).Nodup := by
           intro m; induction m with
           | zero => unfold fourierOutcomes; simp
@@ -6386,19 +7605,15 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
             obtain ⟨_, _, rfl⟩ := List.mem_map.mp ha
             obtain ⟨_, _, rfl⟩ := List.mem_map.mp hb
             simp
-        exact haux 1024
-      let BadAll := Finset.univ.filter (fun p : (Fin (2 ^ 256) × Fin (2 ^ 256)) × (Fin (2 ^ 256) × Fin (2 ^ 256)) =>
-        ¬ Good1 p.1 ∨ ¬ Good2 p.2)
-      have hsum_nat : ((fourierOutcomes 1024).map (fun c =>
-          if GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat ((c.drop 256).take 256))
-             (boolWordToNat ((c.drop 512).take 256)) (boolWordToNat ((c.drop 768).take 256)) s
+        exact haux 512
+      let BadAll := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good1 p.1 ∨ ¬ Good2 p.2)
+      have hsum_nat : ((fourierOutcomes 512).map (fun c =>
+          if GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat (c.drop 256)) s
           then (0 : ℝ) else 1)).sum ≤ (BadAll.card : ℝ) := by
-        let S := (fourierOutcomes 1024).toFinset.filter (fun c =>
-          ¬ GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat ((c.drop 256).take 256))
-             (boolWordToNat ((c.drop 512).take 256)) (boolWordToNat ((c.drop 768).take 256)) s)
-        have hle_S : ((fourierOutcomes 1024).map (fun c =>
-            if GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat ((c.drop 256).take 256))
-               (boolWordToNat ((c.drop 512).take 256)) (boolWordToNat ((c.drop 768).take 256)) s
+        let S := (fourierOutcomes 512).toFinset.filter (fun c =>
+          ¬ GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat (c.drop 256)) s)
+        have hle_S : ((fourierOutcomes 512).map (fun c =>
+            if GoodCoins1355 k coeffs Q (boolWordToNat (c.take 256)) (boolWordToNat (c.drop 256)) s
             then (0 : ℝ) else 1)).sum = (S.card : ℝ) := by
           have h1 : ∀ (l : List (List Bool)) (P : List Bool → Prop) [DecidablePred P], l.Nodup →
               (l.map (fun c => if P c then (0 : ℝ) else 1)).sum = ((l.toFinset.filter (fun c => ¬ P c)).card : ℝ) := by
@@ -6411,65 +7626,46 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
               · simp [hpx, Finset.filter_insert, hx]
               · have hnx : x ∉ xs.toFinset.filter (fun c => ¬ P c) := fun hm => hx (List.mem_toFinset.mp (Finset.mem_filter.mp hm).1)
                 simp [hpx, Finset.filter_insert, hnx]; ring
-          exact h1 _ _ hnd1024
+          exact h1 _ _ hnd512
         rw [hle_S]
         have hcard_le : S.card ≤ BadAll.card := Finset.card_le_card_of_injOn phi
           (fun c hc => by
             simp only [Finset.mem_coe, S, Finset.mem_filter, List.mem_toFinset] at hc
-            have hlc := (fourierOutcomes_mem 1024 c).mp hc.1
+            have hlc := (fourierOutcomes_mem 512 c).mp hc.1
             simp only [Finset.mem_coe, BadAll, Finset.mem_filter, Finset.mem_univ, true_and, phi, hlc, ↓reduceDIte]
             by_contra hboth; push_neg at hboth; exact hc.2 (hGood_of _ _ hboth.1 hboth.2))
           (fun a ha b hb heq => hphi_inj a (List.mem_toFinset.mp (Finset.mem_filter.mp ha).1)
             b (List.mem_toFinset.mp (Finset.mem_filter.mp hb).1) heq)
         exact_mod_cast hcard_le
       have hBadAll_le : BadAll.card ≤
-          (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good1 p)).card * 2 ^ 512 +
-          2 ^ 512 * (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ¬ Good2 p)).card := by
-        have hsub : BadAll ⊆ (Finset.univ.filter (fun p => ¬ Good1 p) ×ˢ Finset.univ) ∪
-            (Finset.univ ×ˢ Finset.univ.filter (fun p => ¬ Good2 p)) := by
+          (Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1)).card * 2 ^ 256 +
+          2 ^ 256 * (Finset.univ.filter (fun k2 : Fin (2 ^ 256) => ¬ Good2 k2)).card := by
+        have hsub : BadAll ⊆ (Finset.univ.filter (fun k1 => ¬ Good1 k1) ×ˢ Finset.univ) ∪
+            (Finset.univ ×ˢ Finset.univ.filter (fun k2 => ¬ Good2 k2)) := by
           intro p hp; simp only [BadAll, Finset.mem_filter, Finset.mem_univ, true_and, and_true, Finset.mem_union, Finset.mem_product] at hp ⊢
           exact hp
-        have hcard_u : (Finset.univ : Finset (Fin (2 ^ 256) × Fin (2 ^ 256))).card = 2 ^ 512 := by
-          simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, ← pow_add]
         exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by
-          rw [Finset.card_product, Finset.card_product, hcard_u]))
-      -- Final arithmetic: `(B1 + B2) * 2^768 ≤ 2^1024 * (170 / 10^9)`!
-      have hNum : ((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-          (1 + 3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
-          ((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-           (1 + 3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat)))) * 1000000000 ≤
-          170 * 2 ^ 256 := by
-        norm_num [cNat, ybFK, ybFW, pmCK, pmFK, pmFW]
-      have hcard_final : BadAll.card * 1000000000 ≤ 170 * 2 ^ 1024 := by
-        have h1 : BadAll.card ≤
-            (((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-              (1 + 3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat))) +
-             ((2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-              (1 + 3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat)))) * 2 ^ 768 := by
-          have hmul1 := Nat.mul_le_mul_right (2 ^ 512) hBad1_le
-          have hmul2 := Nat.mul_le_mul_left (2 ^ 512) hBad2_le
-          have hp768 : 2 ^ 256 * 2 ^ 512 = 2 ^ 768 := by rw [← pow_add]
-          have hp768' : 2 ^ 512 * 2 ^ 256 = 2 ^ 768 := by rw [← pow_add]
-          set A1 : Nat := (2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-              (1 + 3 * cNat * 2 ^ 170 + 453 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 9 * cNat))
-          set A2 : Nat := (2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
-              (1 + 3 * cNat * 2 ^ 170 + 453 * (4 * 2 ^ (256 - pmCK) + 2 * 2 ^ (256 - pmFK) + 6 * cNat * 2 ^ (256 - pmFW) + 12 * cNat))
-          have hEq1 : A1 * 2 ^ 256 * 2 ^ 512 = A1 * 2 ^ 768 := by rw [mul_assoc, hp768]
-          have hEq2 : 2 ^ 512 * (A2 * 2 ^ 256) = A2 * 2 ^ 768 := by rw [← mul_assoc, mul_comm (2 ^ 512), mul_assoc, hp768']
+          simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact le_rfl))
+      have hNum : (A1 + A2) * 1000000000 ≤ 1100 * 2 ^ 256 := by
+        dsimp only [A1, A2]; norm_num [cNat, ybFK, ybFW, pmCK, pmFK, pmFW, sqcG]
+      have hcard_final : BadAll.card * 1000000000 ≤ 1100 * 2 ^ 512 := by
+        have h1 : BadAll.card ≤ (A1 + A2) * 2 ^ 256 := by
+          have hmul1 := Nat.mul_le_mul_right (2 ^ 256) hBad1_le
+          have hmul2 := Nat.mul_le_mul_left (2 ^ 256) hBad2_le
           calc BadAll.card ≤ _ := hBadAll_le
-            _ ≤ _ := Nat.add_le_add hmul1 hmul2
-            _ = (A1 + A2) * 2 ^ 768 := by rw [hEq1, hEq2, ← add_mul]
-        have hpow : 2 ^ 1024 = 2 ^ 256 * 2 ^ 768 := by rw [← pow_add]
+            _ ≤ A1 * 2 ^ 256 + 2 ^ 256 * A2 := Nat.add_le_add hmul1 hmul2
+            _ = (A1 + A2) * 2 ^ 256 := by ring
+        have hpow : 2 ^ 512 = 2 ^ 256 * 2 ^ 256 := by rw [← pow_add]
         rw [hpow]
         calc BadAll.card * 1000000000
-            ≤ _ * 2 ^ 768 * 1000000000 := Nat.mul_le_mul_right _ h1
-          _ = _ * 1000000000 * 2 ^ 768 := by rw [mul_right_comm]
-          _ ≤ 170 * 2 ^ 256 * 2 ^ 768 := Nat.mul_le_mul_right _ hNum
-          _ = 170 * (2 ^ 256 * 2 ^ 768) := by rw [mul_assoc]
+            ≤ (A1 + A2) * 2 ^ 256 * 1000000000 := Nat.mul_le_mul_right _ h1
+          _ = (A1 + A2) * 1000000000 * 2 ^ 256 := by rw [mul_right_comm]
+          _ ≤ 1100 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
+          _ = 1100 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
       refine hsum_nat.trans ?_
-      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 170 * (2 : ℝ) ^ 1024 := by
+      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 1100 * (2 : ℝ) ^ 512 := by
         simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using (Nat.cast_le (α := ℝ)).mpr hcard_final
-      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 1024 * (170 / 1000000000 : ℝ) := by
+      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (1100 / 1000000000 : ℝ) := by
         rw [mul_div_assoc', le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000)]
         exact hreal.trans_eq (mul_comm _ _)
       exact hdiv
@@ -8924,12 +10120,12 @@ def BadDenom460 : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat x))
 
 private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
-    (hS1 : S ≤ 512) (hS2 : 1 + 226 ≤ S)
+    (hS1 : S ≤ 512) (hS2 : 1 + 222 ≤ S)
     (hS_eq : Env460Walk.env460.S = S) (hpw_eq : Env460Walk.env460.postW = pw)
     (hdrops_ok : ∀ i, 1 ≤ i → i < S → pw i < (if i = 0 then 258 else pw (i - 1)) → pw i < S - i + 1 →
       2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257)
     (num den : Nat) (hden : 0 < den)
-    (hle : ((evalK0Zero S 7 8 226 508).add (evalBadDropRange S pw S)).leRat num den = true) :
+    (hle : ((evalK0Zero S 7 7 222 448).add (evalBadDropRange S pw S)).leRat num den = true) :
     ((badStackOdd460).card : ℝ) ≤ (num : ℝ) / (den : ℝ) * (2 : ℝ) ^ 256 := by
   let dropIdx := (Finset.range S).filter (fun i =>
     1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)
@@ -8990,8 +10186,8 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
         ∑ i ∈ dropIdx, (BadDropE i (257 - pw i) (dropGap S pw i (257 - pw i))).card := by
       dsimp only [Senv] at h1; omega
     exact_mod_cast hnat
-  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0Zero S 7 8 226 508).toReal * (2 : ℝ) ^ 256 :=
-    evalK0Zero_sound S 7 8 226 508 hS1 hS2 (by decide) (by decide)
+  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0Zero S 7 7 222 448).toReal * (2 : ℝ) ^ 256 :=
+    evalK0Zero_sound S 7 7 222 448 hS1 hS2 (by decide) (by decide)
   have hdrop_bound : ∀ n ≤ S,
       (∑ i ∈ (Finset.range n).filter (fun i =>
         1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1),
@@ -9021,7 +10217,7 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   have htot := hcard_split.trans (add_le_add hk0_le hSenv_le)
   rw [← add_mul] at htot
   have hdy := mul_le_mul_of_nonneg_right
-    (DyadicHi.add_sound (evalK0Zero S 7 8 226 508) (evalBadDropRange S pw S))
+    (DyadicHi.add_sound (evalK0Zero S 7 7 222 448) (evalBadDropRange S pw S))
     (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   have hrat := mul_le_mul_of_nonneg_right
     (DyadicHi.leRat_sound _ num den hden hle)
@@ -9029,14 +10225,14 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   exact htot.trans (hdy.trans hrat)
 
 theorem badStackOdd460_card :
-    ((badStackOdd460).card : ℝ) ≤ (81130000 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
-  have h := badStackOdd_of_dyadic 455 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
+    ((badStackOdd460).card : ℝ) ≤ (204493731 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
+  have h := badStackOdd_of_dyadic 450 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
     (fun i hi1 hi2 hdrop hramp =>
-      (by decide +kernel : ∀ i < 455, 1 ≤ i →
+      (by decide +kernel : ∀ i < 450, 1 ≤ i →
         Env460Walk.env460PostW i < (if i = 0 then 258 else Env460Walk.env460PostW (i - 1)) →
-        Env460Walk.env460PostW i < 455 - i + 1 →
+        Env460Walk.env460PostW i < 450 - i + 1 →
         2 ≤ i ∧ 2 ≤ Env460Walk.env460PostW i ∧ Env460Walk.env460PostW i ≤ 257) i hi2 hi1 hdrop hramp)
-    81130000 (10 ^ 15) (by decide) (by decide +kernel)
+    204493731 (10 ^ 15) (by decide) (by decide +kernel)
   simpa only [Nat.cast_ofNat, Nat.cast_pow] using h
 
 theorem badDenom460_card : BadDenom460.card ≤ 2 * badStackOdd460.card := by
@@ -10126,6 +11322,7 @@ open Paper2607_13816 Paper2607_13816.ChallengeMigration
 open ECDSAAdd.Arithmetic ECDSAAdd.Baselines
 open ShorECDLP.Entrant.YBlinding ShorECDLP.Entrant.YBlindingQrom
 open ShorECDLP.Entrant.YBlindingMulAdd ShorECDLP.Entrant.YBlindingEndToEnd
+open ShorECDLP.Entrant.AnfQromAndBooth7
 open ShorECDLP.Entrant.LowQPeripherals ShorECDLP.Entrant.BodyWindow
 open ShorECDLP.Entrant.Width16Schedule ShorECDLP.Entrant.Width16Actual
 open WEX
@@ -10299,8 +11496,8 @@ theorem bankW_eq_bitsW_append_signW (k : Nat) : bankW k = bitsW k ++ [signW k] :
   unfold bankW bitsW signW
   simpa using (List.range'_append_1 (s := 855) (m := k) (n := 1)).symm
 
-theorem bankW_sub_support1355 {k : Nat} (hk : k = 16 ∨ k = 17) : bankW k ⊆ support1355 := by
-  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1355, List.mem_range]
+theorem bankW_sub_support1342 {k : Nat} (hk : k = 16 ∨ k = 17) : bankW k ⊆ support1342 := by
+  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1342, List.mem_range]
   rcases hk with rfl | rfl <;> omega
 
 theorem yWire_not_mem_bankW (k : Nat) : yWire ∉ bankW k := by
@@ -10308,20 +11505,18 @@ theorem yWire_not_mem_bankW (k : Nat) : yWire ∉ bankW k := by
 
 /-- Sign-wrapped deterministic body: `signEncode k ; bodyDet1355 ; signDecode k`. -/
 def signedBodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) : Straight (2 ^ k) s0 (s0 + bodyDetLen k hk) :=
-  ((literalProgram (signEncode k)).append (bodyDet1355 k hk s0 k1 k01 k2 k02)).append
+    (k1 k2 : ClVec 256 s0) : Straight (2 ^ k) s0 (s0 + bodyDetLen k hk) :=
+  ((literalProgram (signEncode k)).append (bodyDet1355 k hk s0 k1 k2)).append
     (literalProgram (signDecode k))
 
-/-- Sign-wrapped full coin-randomized body on `List.range 1355`. -/
+/-- Sign-wrapped full coin-randomized body on `List.range 1342` (`512` coins). -/
 def signedBodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     Straight (2 ^ k) start (start + bodyCoreLen k hk) :=
-  let s0 := start + 1024
+  let s0 := start + 512
   let k1 : ClVec 256 s0 := slotVec 256 start 0 1 s0 (fun i => by omega)
-  let k01 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
-  let k2 : ClVec 256 s0 := slotVec 256 (start + 512) 0 1 s0 (fun i => by omega)
-  let k02 : ClVec 256 s0 := slotVec 256 (start + 768) 0 1 s0 (fun i => by omega)
+  let k2 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
   castFinish (by unfold bodyCoreLen; omega)
-    ((sampleUniformBits ybCl0 1024 start).append (signedBodyDet1355 k hk s0 k1 k01 k2 k02))
+    ((sampleUniformBits ybCl0 512 start).append (signedBodyDet1355 k hk s0 k1 k2))
 
 theorem literalProgram_tCount {n s : Nat} (c : Circuit) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((literalProgram (n := n) (s := s) c).instantiate read h).tCount = ShorECDLP.tCount c := by
@@ -10342,11 +11537,11 @@ theorem literalProgram_removed {n s : Nat} (c : Circuit) (hc : ∀ g ∈ c, larg
     exact ih (fun x hx => hc x (List.mem_cons_of_mem _ hx))
 
 private theorem bodyCore_sum15_le {a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : Nat}
-    (h1 : a1 ≤ 510) (h2 : a2 ≤ 102105) (h3 : a3 ≤ 102105) (h4 : a4 ≤ 13205800)
-    (h5 : a5 ≤ 927326) (h6 : a6 ≤ 1600) (h7 : a7 ≤ 202350) (h8 : a8 ≤ 102105)
-    (h9 : a9 ≤ 1600) (h10 : a10 ≤ 927326) (h11 : a11 ≤ 13205800) (h12 : a12 ≤ 102105)
-    (h13 : a13 ≤ 102105) (h14 : a14 ≤ 1523) (h15 : a15 ≤ 510) :
-    1024 + (a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15) ≤ 40000000 := by
+    (h1 : a1 ≤ 510) (h2 : a2 ≤ 300000) (h3 : a3 ≤ 13000000) (h4 : a4 ≤ 920000)
+    (h5 : a5 ≤ 1600) (h6 : a6 ≤ 1600) (h7 : a7 ≤ 90000) (h8 : a8 ≤ 1600)
+    (h9 : a9 ≤ 200000) (h10 : a10 ≤ 1600) (h11 : a11 ≤ 920000) (h12 : a12 ≤ 13000000)
+    (h13 : a13 ≤ 300000) (h14 : a14 ≤ 1523) (h15 : a15 ≤ 510) :
+    512 + (a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15) ≤ 40000000 := by
   omega
 
 private theorem bodyCore_compile_le_of_eq {p : ECDSAAdd.Program} {t m b : Nat}
@@ -10365,39 +11560,59 @@ private theorem bodyCore_exactRSubMeas_le (tmp yReg carry : List ECDSAAdd.Wire) 
   have h2 := ECDSAAdd.Baselines.normalize_toffoli (exactRSub (rsubLayout tmp yReg carry cout cin zpad) cNat)
   exact Nat.le_trans (Nat.add_le_add_left h2 _) (by rw [h1.1, h1.2]; decide)
 
-private theorem bodyCore_yBlindPrePost_le (xReg tmp yReg carry : List ECDSAAdd.Wire) (cout cin zpad : ECDSAAdd.Wire)
-    (hx : (split6_4 xReg).length ≤ 44)
-    (ht : tmp.length = 256) (hy : yReg.length = 256) (hc : carry.length = 256) :
-    yBlindDivPreLen ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13205800 ∧
-    yBlindMulPostLen ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13205800 := by
+private theorem bodyCore_yBlindPrePostV3_le (xReg tmp yReg carry : List ECDSAAdd.Wire) (cout cin zpad : ECDSAAdd.Wire)
+    (hx : xReg.length = 256) (ht : tmp.length = 256) (hy : yReg.length = 256) (hc : carry.length = 256) :
+    yBlindDivPreV3Len ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13000000 ∧
+    yBlindMulPostV3Len ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13000000 := by
   have hexR := bodyCore_exactRSubMeas_le tmp yReg carry cout cin zpad ht hy hc
   have hwin : winAddMeas ybFK ybFW tmp yReg carry cout cin zpad ≤ 800 := by
     have h := winAddMeas_le (fk := ybFK) (fw := ybFW) tmp yReg carry cout cin zpad
       (by decide) (by decide) (by decide) ht hy hc
     exact h.trans (by unfold ybFK ybFW; decide)
-  have hch_step : ∀ r, r ≤ 5 → chunkStepLen ybFK ybFW tmp yReg carry cout cin zpad r ≤ 300000 := by
-    intro r hr; unfold chunkStepLen; dsimp only
+  have hanf : ∀ r ≤ 5, clQromClearAnfLen (r + 1) 256 ≤ 34000 := by
+    intro r hr
+    have hcases : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 := by omega
+    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hch_step : ∀ r, r ≤ 5 → signedChunkStepLen ybFK ybFW tmp yReg carry cout cin zpad r ≤ 300000 := by
+    intro r hr; unfold signedChunkStepLen
     have hpow1 : 2 ^ (r + 1) ≤ 64 :=
       (Nat.pow_le_pow_right (by decide : 0 < 2) (show r + 1 ≤ 6 by omega)).trans (by decide)
     have hpow2 : 2 ^ r ≤ 32 :=
       (Nat.pow_le_pow_right (by decide : 0 < 2) hr).trans (by decide)
+    have ha := hanf r hr
     rw [ht]; omega
-  have haux : ∀ (l : List (ECDSAAdd.Wire × List ECDSAAdd.Wire)), (∀ ch ∈ l, ch.2.length ≤ 5) →
-      chunksTotalLen ybFK ybFW tmp yReg carry cout cin zpad l ≤ 300000 * l.length := by
+  have haux : ∀ (l : List SignedChunk), (∀ ch ∈ l, ch.rest.length ≤ 5) →
+      signedChunksTotalLen ybFK ybFW tmp yReg carry cout cin zpad l ≤ 300000 * l.length := by
     intro l; induction l with
-    | nil => intro _; simp [chunksTotalLen]
+    | nil => intro _; simp [signedChunksTotalLen]
     | cons ch tl ih =>
-      intro hall; simp only [chunksTotalLen, List.length_cons]
-      have h1 := hch_step ch.2.length (hall ch List.mem_cons_self)
+      intro hall; simp only [signedChunksTotalLen, List.length_cons]
+      have h1 := hch_step ch.rest.length (hall ch List.mem_cons_self)
       have h2 := ih (fun c hc => hall c (List.mem_cons_of_mem _ hc))
       omega
-  have hmem : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 5 := fun ch hch => by
-    have := (split6_4_chunk_props xReg ch hch).1; omega
-  have hchunks : chunksTotalLen ybFK ybFW tmp yReg carry cout cin zpad (split6_4 xReg) ≤ 13200000 :=
-    (haux _ hmem).trans (Nat.le_trans (Nat.mul_le_mul_left 300000 hx) (by decide))
+  have hmem_div : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  have hmem_mul : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245), ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).1; omega
+  have hdiv_ch : signedChunksTotalLen ybFK ybFW tmp yReg carry cout cin zpad (splitSigned7_4 xReg) ≤ 11100000 :=
+    (haux _ hmem_div).trans (Nat.le_trans (Nat.mul_le_mul_left 300000 (splitSignedW_length_le 7 37 xReg)) (by decide))
+  have hmul_ch : signedChunksTotalLen ybFK ybFW tmp yReg carry cout cin zpad (splitSigned7_35 ((xReg.drop 6).take 245)) ≤ 10500000 :=
+    (haux _ hmem_mul).trans (Nat.le_trans (Nat.mul_le_mul_left 300000 (splitSignedW_length_le 7 35 _)) (by decide))
+  have hmul32 : mulBitsLen (natToBitsMSB 32 c1DivConst) ≤ 7178 * 32 := by
+    have := mulBitsLen_le (natToBitsMSB 32 c1DivConst); rw [natToBitsMSB_length] at this; exact this
+  have hmul33 : mulBitsLen (natToBitsMSB 33 c1TailConst) ≤ 7178 * 33 := by
+    have := mulBitsLen_le (natToBitsMSB 33 c1TailConst); rw [natToBitsMSB_length] at this; exact this
+  have hh6 : (headChunk6 xReg).2.length = 5 := (headChunk6_props xReg hx).1
+  have ht5 : (tailChunk5 xReg).2.length = 4 := (tailChunk5_props xReg hx).1
+  have hf0 : yBlindFusedChunk0Len ybFK ybFW tmp yReg carry cout cin zpad (headChunk6 xReg).2.length ≤ 600000 := by
+    rw [hh6]; unfold yBlindFusedChunk0Len yBlindFusedChunk0PreLen; rw [ht]
+    have ha := hanf 5 (le_refl 5); omega
+  have ht5l : yBlindExactTailChunk5Len tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length ≤ 200000 := by
+    rw [ht5]; unfold yBlindExactTailChunk5Len yBlindExactTailChunk5PreLen; rw [ht]
+    have ha := hanf 4 (by decide); omega
   constructor
-  · unfold yBlindDivPreLen; omega
-  · unfold yBlindMulPostLen; omega
+  · unfold yBlindDivPreV3Len; omega
+  · unfold yBlindMulPostV3Len; omega
 
 /-- Tight upper bound `bodyCoreLen k hk ≤ 40,000,000` (`40M` measurement records per window). -/
 theorem bodyCoreLen_le (k : Nat) (hk : k = 16 ∨ k = 17) : bodyCoreLen k hk ≤ 40000000 := by
@@ -10405,40 +11620,47 @@ theorem bodyCoreLen_le (k : Nat) (hk : k = 16 ∨ k = 17) : bodyCoreLen k hk ≤
     have h2 := lowQCondNegY_counts (signW k); exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
   have hxr : compileProgLen lowQXRSub ≤ 1533 := by
     have h2 := lowQXRSub_counts; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
-  have hyr : compileProgLen lowQYRSub ≤ 1533 := by
-    have h2 := lowQYRSub_counts; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
-  have hsq : compileProgLen lowQSquare ≤ 202350 := by
-    have h2 := lowQSquare_counts; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
-  have hdiv : compileProgLen pmDivPhys ≤ 927326 := by
+  have hpxr : compileProgLen (pairXRSub k) ≤ 1533 := by
+    have h2 := pairXRSub_counts k; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
+  have hpyr : compileProgLen (pairYRSub k) ≤ 1533 := by
+    have h2 := pairYRSub_counts k; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
+  have hsq : compileProgLen sqcStrkPhys ≤ 90000 := by
+    have h2 := sqcStrkPhys_counts; exact bodyCore_compile_le_of_eq h2.1 h2.2 (by decide)
+  have hdiv : compileProgLen pmDivPhys ≤ 920000 := by
     have h2 := pmDivMulPhys_counts; exact bodyCore_compile_le_of_eq h2.1 h2.2.1 (by decide)
-  have hmul : compileProgLen pmMulPhys ≤ 927326 := by
+  have hmul : compileProgLen pmMulPhys ≤ 920000 := by
     have h2 := pmDivMulPhys_counts; exact bodyCore_compile_le_of_eq h2.2.2.1 h2.2.2.2 (by decide)
-  have hss2 : ss2Fin k ≤ 66122 := by rcases hk with rfl | rfl <;> decide
-  have hss3 : ss3Fin k ≤ 33186 := by rcases hk with rfl | rfl <;> decide
-  have hlrX : loadRSubLen k lowQXRSub ≤ 102105 := by
-    unfold loadRSubLen; generalize compileProgLen lowQXRSub = c at hxr ⊢; omega
-  have hlrY : loadRSubLen k lowQYRSub ≤ 102105 := by
-    unfold loadRSubLen; generalize compileProgLen lowQYRSub = c at hyr ⊢; omega
-  have hexR : exactRSubMeas ybTmp LowQPeripherals.pointY ybCarry ybCout ybCin ybZpad ≤ 1600 :=
+  have hpair : loadPairXYLen k ≤ 300000 := by
+    unfold loadPairXYLen
+    generalize compileProgLen (pairXRSub k) = cx at hpxr ⊢
+    generalize compileProgLen (pairYRSub k) = cy at hpyr ⊢
+    rcases hk with rfl | rfl <;> (simp only [sskrStepLen, SSKR.sskrFin, pairMLo, pairMHi, Nat.reduceEqDiff, ↓reduceIte]; omega)
+  have htx : loadTripleXOptLen k ≤ 200000 := by
+    unfold loadTripleXOptLen
+    generalize compileProgLen lowQXRSub = cx at hxr ⊢
+    rcases hk with rfl | rfl <;> (simp only [sskrStepLen, SSKR.sskrFin]; omega)
+  have hexRY : exactRSubMeas ybTmp LowQPeripherals.pointY ybCarry ybCout ybCin ybZpad ≤ 1600 :=
     bodyCore_exactRSubMeas_le ybTmp LowQPeripherals.pointY ybCarry ybCout ybCin ybZpad ybTmp_len pointY_len ybCarry_len
-  have hpp := bodyCore_yBlindPrePost_le LowQPeripherals.pointX ybTmp LowQPeripherals.pointY ybCarry ybCout ybCin ybZpad
-    (by decide) ybTmp_len pointY_len ybCarry_len
-  have hfix : (fixupBackend k hk).fin ≤ 1523 := by
-    rcases hk with rfl | rfl <;> simp [fixupBackend, fixupSpec16, fixupSpec17]
-  exact bodyCore_sum15_le hneg hlrX hlrY hpp.1 hdiv hexR hsq hlrX hexR hmul hpp.2 hlrX hlrY hfix hneg
+  have hexRX : exactRSubMeas ybTmp LowQPeripherals.pointX ybCarry ybCout ybCin ybZpad ≤ 1600 :=
+    bodyCore_exactRSubMeas_le ybTmp LowQPeripherals.pointX ybCarry ybCout ybCin ybZpad ybTmp_len pointX_len ybCarry_len
+  have hpp := bodyCore_yBlindPrePostV3_le LowQPeripherals.pointX ybTmp LowQPeripherals.pointY ybCarry ybCout ybCin ybZpad
+    pointX_len ybTmp_len pointY_len ybCarry_len
+  have hfix : (fixupBackendV3 k hk).fin ≤ 1523 := by
+    rcases hk with rfl | rfl <;> simp [fixupBackendV3, fixupSpec16, fixupSpec17]
+  exact bodyCore_sum15_le hneg hpair hpp.1 hdiv hexRY hexRX hsq hexRX htx hexRY hmul hpp.2 hpair hfix hneg
 
 section SignBodyStatic
 attribute [local irreducible] bodyDet1355 bodyDetLen bodyCoreLen sampleUniformBits
 
 theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) :
-    (signedBodyDet1355 k hk s0 k1 k01 k2 k02).WellFormed ∧
-    removed 21 (signedBodyDet1355 k hk s0 k1 k01 k2 k02) = 0 ∧
-    (∀ read h, ((signedBodyDet1355 k hk s0 k1 k01 k2 k02).instantiate read h).tCount ≤
-      if k = 16 then 5847752 else 6340292) ∧
-    (signedBodyDet1355 k hk s0 k1 k01 k2 k02).gateSlots ≤ 30000010100 ∧
-    ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k01 k2 k02) ⊆ support1355 := by
-  have hd := bodyDet1355_static k hk s0 k1 k01 k2 k02
+    (k1 k2 : ClVec 256 s0) :
+    (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
+    removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
+    (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
+      if k = 16 then 5443848 else 5897476) ∧
+    (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
+    ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342 := by
+  have hd := bodyDet1355_static k hk s0 k1 k2
   have hwfE := literalProgram_wellFormed (n := 2 ^ k) (s := s0) (signEncode k) (signEncode_wf k)
   have hwfD := literalProgram_wellFormed (n := 2 ^ k) (s := s0 + bodyDetLen k hk) (signDecode k) (signDecode_wf k)
   refine ⟨straight_append_wf (straight_append_wf hwfE hd.1) hwfD, ?_, ?_, ?_, ?_⟩
@@ -10449,9 +11671,9 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   · intro read h
     unfold signedBodyDet1355
     have h1 := straight_append_tCount_le (literalProgram (n := 2 ^ k) (s := s0) (signEncode k))
-      (bodyDet1355 k hk s0 k1 k01 k2 k02) read h 0 _
+      (bodyDet1355 k hk s0 k1 k2) read h 0 _
       (by rw [literalProgram_tCount, signEncode_tCount])
-      (fun h' => bodyDet1355_tCount_bound k hk s0 k1 k01 k2 k02 read h')
+      (fun h' => bodyDet1355_tCount_bound k hk s0 k1 k2 read h')
     have h2 := straight_append_tCount_le _ (literalProgram (n := 2 ^ k) (s := s0 + bodyDetLen k hk) (signDecode k))
       read h _ 0 h1 (fun h' => by rw [literalProgram_tCount, signDecode_tCount])
     exact h2.trans (by omega)
@@ -10465,39 +11687,37 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   · unfold signedBodyDet1355
     rw [straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨?_, hd.2.2.2⟩, ?_⟩
-    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signEncode_wires k).trans (bankW_sub_support1355 hk))
-    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signDecode_wires k).trans (bankW_sub_support1355 hk))
+    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signEncode_wires k).trans (bankW_sub_support1342 hk))
+    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signDecode_wires k).trans (bankW_sub_support1342 hk))
 
 theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5847752 else 6340292) ∧
+      if k = 16 then 5443848 else 5897476) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
-    ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1355 := by
-  have hd := signedBodyDet1355_static k hk (start + 1024)
-    (slotVec 256 start 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 256) 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 512) 0 1 (start + 1024) (fun i => by omega))
-    (slotVec 256 (start + 768) 0 1 (start + 1024) (fun i => by omega))
+    ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342 := by
+  have hd := signedBodyDet1355_static k hk (start + 512)
+    (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
+    (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega))
   unfold signedBodyCore1355
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [castFinish_wellFormed]
-    exact straight_append_wf (sampleUniformBits_wellFormed ybCl0 1024 start) hd.1
+    exact straight_append_wf (sampleUniformBits_wellFormed ybCl0 512 start) hd.1
   · rw [LocalFour.removed_castFinish, YBlindingQrom.straight_append_removed, sampleUniformBits_removed, hd.2.1]
   · intro read h
     rw [castFinish_instantiate]
-    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 1024 start) _ read h 0 _
-      (le_of_eq (sampleUniformBits_tCount ybCl0 1024 start read h)) (fun h' => hd.2.2.1 read h')
+    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 512 start) _ read h 0 _
+      (le_of_eq (sampleUniformBits_tCount ybCl0 512 start read h)) (fun h' => hd.2.2.1 read h')
     exact h1.trans (by omega)
   · rw [castFinish_gateSlots, straight_append_gateSlots]
-    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 1024 start
+    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 512 start
     have hds := hd.2.2.2.1; omega
   · rw [straightWires_castFinish, straightWires_append]
     refine List.append_subset.mpr ⟨fun w hw => ?_, hd.2.2.2.2⟩
-    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 1024 start hw
+    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 512 start hw
     simp only [List.mem_singleton] at this; subst this
-    exact cleanPool823_sub_1355 (List.getElem_mem _)
+    exact cleanPool810_sub_1342 (List.getElem_mem _)
 
 end SignBodyStatic
 
@@ -10635,18 +11855,18 @@ private theorem wrap_encode_decode_catCoherent {k s0 fin : Nat} (hk : k = 16 ∨
 
 theorem signedBodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
     (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point) (s0 : Nat)
-    (k1 k01 k2 k02 : ClVec 256 s0) (h : Fin s0 → Bool) :
+    (k1 k2 : ClVec 256 s0) (h : Fin s0 → Bool) :
     CatCoherent yWire
-      ((signedBodyDet1355 k hk s0 k1 k01 k2 k02).instantiate (readConstant coeffs Q) h)
+      ((signedBodyDet1355 k hk s0 k1 k2).instantiate (readConstant coeffs Q) h)
       (Finsupp.lmapDomain ℂ ℂ (signedIdealUpdate k coeffs Q))
       (fun t => GoodDet1355 k coeffs Q (signFlipState k t) ∧
-        GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k01 h) (clVecVal k2 h) (clVecVal k02 h)
+        GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k2 h)
           (signFlipState k t)) := by
   unfold signedBodyDet1355
-  obtain ⟨cs, hal, hsum⟩ := bodyDet1355_catCoherent k hk coeffs Q s0 k1 k01 k2 k02 h
-  refine wrap_encode_decode_catCoherent hk coeffs Q h (bodyDet1355 k hk s0 k1 k01 k2 k02)
+  obtain ⟨cs, hal, hsum⟩ := bodyDet1355_catCoherent k hk coeffs Q s0 k1 k2 h
+  refine wrap_encode_decode_catCoherent hk coeffs Q h (bodyDet1355 k hk s0 k1 k2)
     (fun s => GoodDet1355 k coeffs Q s ∧
-      GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k01 h) (clVecVal k2 h) (clVecVal k02 h) s)
+      GoodCoins1355 k coeffs Q (clVecVal k1 h) (clVecVal k2 h) s)
     (fun s =>
       let a := tableAddressValue (bitsW k) s
       let C := constantPoint Q (coeffs (rows1355 k a))
@@ -10668,13 +11888,11 @@ theorem signedBodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
 
 theorem signedGoodCoins_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q : Point)
     (s : BasisState) (hdet : GoodDet1355 k coeffs Q (signFlipState k s)) :
-    ((fourierOutcomes 1024).map (fun c =>
+    ((fourierOutcomes 512).map (fun c =>
       let k1 := boolWordToNat (c.take 256)
-      let k01 := boolWordToNat ((c.drop 256).take 256)
-      let k2 := boolWordToNat ((c.drop 512).take 256)
-      let k02 := boolWordToNat ((c.drop 768).take 256)
-      if GoodCoins1355 k coeffs Q k1 k01 k2 k02 (signFlipState k s) then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 1024 : ℝ) * (170 / 1000000000 : ℝ) :=
+      let k2 := boolWordToNat (c.drop 256)
+      if GoodCoins1355 k coeffs Q k1 k2 (signFlipState k s) then (0 : ℝ) else 1)).sum ≤
+      (2 ^ 512 : ℝ) * (1100 / 1000000000 : ℝ) :=
   goodCoins1355_avg_le k coeffs Q (signFlipState k s) hdet
 
 end

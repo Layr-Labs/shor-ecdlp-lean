@@ -7814,1179 +7814,7426 @@ theorem yBlindExactRSub_sim {n s : Nat} (q y : Wire) (tmp yReg carry : List Wire
         xorWordBasis_involution tmp htmp_nd s kv h st]
       exact ⟨rfl, rfl⟩)
 
-/-! ## Section 3. Loop Lemmas & Zero-`negateY` Pre/Post Y-Blinding (`yBlindDivPre`, `yBlindMulPost`) -/
-
-theorem yBlindChunksLoop_wf {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (chunks : List (Wire × List Wire))
-    (hchunks_len : ∀ ch ∈ chunks, ch.2.length ≤ 256)
-    (hchunks_nd : ∀ ch ∈ chunks,
-      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup) :
-    ∀ (s : Nat) (base : ClVec 256 s),
-      (yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad chunks s base).WellFormed := by
-  induction chunks with
-  | nil => intro s base; simp [yBlindChunksLoop, castStraight, Straight.WellFormed]
-  | cons ch tl ih =>
-    intro s base
-    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
-      intro e1 e2 heq p; subst heq; rfl
-    simp only [yBlindChunksLoop, hcast]
-    have hnd_one : (q :: y :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup := by
-      have hcnt := List.nodup_iff_count.mp (hchunks_nd ch List.mem_cons_self)
-      apply List.nodup_iff_count.mpr; intro u; have := hcnt u
-      simp only [List.count_cons, List.count_append] at this ⊢; omega
-    exact straight_append_wf
-      (yBlindOneChunk_wf q y cl0 cl1 hne fk fw ch.1 ch.2 tmp yReg carry cout cin zpad base
-        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) hnd_one)
-      (ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
-          (fun c hc => hchunks_nd c (List.mem_cons_of_mem _ hc)) _ _)
-
-theorem yBlindChunksLoop_tCount {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (chunks : List (Wire × List Wire))
-    (hchunks_len : ∀ ch ∈ chunks, ch.2.length ≤ 256)
-    (read : ConstantBit n → Bool) :
-    ∀ (s : Nat) (base : ClVec 256 s) (h : Fin s → Bool),
-      ((yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad chunks s base).instantiate read h).tCount ≤
-        (chunks.map (fun ch => 8 * (2 ^ (ch.2.length + 1) - 2) + 4 * (256 + (fw - 1) + fk))).sum := by
-  induction chunks with
-  | nil => intro s base h; simp [yBlindChunksLoop, castStraight, Straight.instantiate, AdaptiveCircuit.tCount]
-  | cons ch tl ih =>
-    intro s base h
-    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-        ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
-      intro e1 e2 heq p; subst heq; rfl
-    simp only [yBlindChunksLoop, hcast, List.map_cons, List.sum_cons]
-    exact straight_append_tCount_le _ _ read h _ _
-      (yBlindOneChunk_tCount q y cl0 cl1 hne fk fw ch.1 ch.2 tmp yReg carry cout cin zpad base
-        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) read h)
-      (fun h1 => ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc)) _ _ h1)
-
-theorem yBlindChunksLoop_removed {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hcar : carry.length = 256)
-    (chunks : List (Wire × List Wire))
-    (hchunks_len : ∀ ch ∈ chunks, ch.2.length ≤ 256) :
-    ∀ (s : Nat) (base : ClVec 256 s),
-      removed 21 (yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad chunks s base) = 0 := by
-  induction chunks with
-  | nil => intro s base; rfl
-  | cons ch tl ih =>
-    intro s base
-    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
-      intro e1 e2 heq p; subst heq; rfl
-    simp only [yBlindChunksLoop, hcast]
-    rw [YBlindingQrom.straight_append_removed,
-      yBlindOneChunk_removed q y cl0 cl1 hne fk fw ch.1 ch.2 tmp yReg carry cout cin zpad base hcar (hchunks_len ch List.mem_cons_self),
-      ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc)) _ _]
-
-theorem yBlindChunksLoop_wires {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (tmp yReg carry S : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S)
-    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S)
-    (chunks : List (Wire × List Wire))
-    (hchunks_len : ∀ ch ∈ chunks, ch.2.length ≤ 256)
-    (hchunks_sub : ∀ ch ∈ chunks, ch.1 ∈ S ∧ ch.2 ⊆ S) :
-    ∀ (s : Nat) (base : ClVec 256 s),
-      ChallengeMigration.straightWires
-        (yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad chunks s base) ⊆ S := by
-  induction chunks with
-  | nil => intro s base u hu; simp [yBlindChunksLoop, castStraight, ChallengeMigration.straightWires] at hu
-  | cons ch tl ih =>
-    intro s base u hu
-    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-        ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
-      intro e1 e2 heq p; subst heq; rfl
-    simp only [yBlindChunksLoop, hcast] at hu
-    rw [straightWires_append, List.mem_append] at hu
-    rcases hu with hu | hu
-    · exact yBlindOneChunk_wires q y cl0 cl1 hne fk fw ch.1 ch.2 tmp yReg carry S cout cin zpad base
-        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) hq hyS hcl0 hcl1
-        (hchunks_sub ch List.mem_cons_self).1 (hchunks_sub ch List.mem_cons_self).2 hsub hu
-    · exact ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
-        (fun c hc => hchunks_sub c (List.mem_cons_of_mem _ hc)) _ _ hu
-
-theorem yBlindChunksLoop_slots {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (chunks : List (Wire × List Wire))
-    (hchunks_len : ∀ ch ∈ chunks, ch.2.length ≤ 256) :
-    ∀ (s : Nat) (base : ClVec 256 s),
-      (yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad chunks s base).gateSlots ≤
-        (chunks.map (fun ch =>
-          6 * (256 + 3589 * 2 ^ (ch.2.length + 1)) +
-          (2 ^ (ch.2.length + 1) * 256 + 100 * (2 ^ (ch.2.length + 1) - 1)) +
-          (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
-          (6 * (2 ^ (ch.2.length + 1) * 513) + 3 * 2 ^ (ch.2.length + 1) + 100 * (2 ^ (ch.2.length + 1) - 1)) +
-          6 * (3589 * (ch.2.length + 1)))).sum := by
-  induction chunks with
-  | nil => intro s base; simp [yBlindChunksLoop, castStraight, Straight.gateSlots]
-  | cons ch tl ih =>
-    intro s base
-    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
-      intro e1 e2 heq p; subst heq; rfl
-    simp only [yBlindChunksLoop, hcast, straight_append_gateSlots, List.map_cons, List.sum_cons]
-    have h1 := yBlindOneChunk_slots (n := n) q y cl0 cl1 hne fk fw ch.1 ch.2 tmp yReg carry cout cin zpad base
-      hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self)
-    exact Nat.add_le_add h1 (ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc)) _ _)
-
-attribute [local irreducible] split6_4 chunksTotalLen yBlindChunksLoop clNegModP clNegModPOut yBlindAddConst yBlindExactRSub
-
-/-- Endpoint increment of `yBlindDivPre`: `rsub(k0) ; chunks(+k) ; negModP(k0) ; addConst(-k0)`. -/
-def yBlindDivPreLen (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
-  exactRSubMeas tmp yReg carry cout cin zpad +
-  chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg) +
-  3330 +
-  winAddMeas fk fw tmp yReg carry cout cin zpad
-
-attribute [local irreducible] yBlindDivPreLen
-
-/-- Pre-DIV Y-blinding: transforms `(X, Y) ↦ (X, (k * X - Y) % p)` using coins `(k, k0)`.
-    Stage 1: `Y ← (k0 - Y) % p` (exact `rsub`, `766` Tof, `0` failure).
-    Stage 2: `Y ← (k0 - Y + k * X) % p` (43 chunked QROM windowed adds, `~20.8K` Tof).
-    Stage 3: `negK0 ← (-k0) % p` (classical `ClSpec`, `0` Tof).
-    Stage 4: `Y ← (k * X - Y) % p` (`yBlindAddConst negK0`, `~361` Tof). -/
-def yBlindDivPre {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (htmp : tmp.length = 256) (kVec k0Vec : ClVec 256 s) :
-    Straight n s (s + yBlindDivPreLen fk fw xReg tmp yReg carry cout cin zpad) :=
-  let s1 := s + exactRSubMeas tmp yReg carry cout cin zpad
-  let p1 : Straight n s s1 := yBlindExactRSub q y tmp yReg carry cout cin zpad htmp k0Vec
-  let s2 := s1 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  let p2 : Straight n s1 s2 := yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s1 (castVec (by omega) kVec)
-  let s3 := s2 + 3330
-  let p3 : Straight n s2 s3 := clNegModP cl0 cl1 s2 (castVec (by omega) k0Vec)
-  let p4 : Straight n s3 (s3 + winAddMeas fk fw tmp yReg carry cout cin zpad) :=
-    yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp (clNegModPOut s2))
-  castStraight (by unfold yBlindDivPreLen; omega) (((p1.append p2).append p3).append p4)
-
-/-- Goodness predicate for `yBlindDivPre`: depends on `(k, k0)` for fixed `(X, Y)`. -/
-def GoodYBlindDivPre (fk fw : Nat) (xReg : List Wire) (kVal k0Val yVal : Nat) (st : BasisState) : Prop :=
-  let y1 := (k0Val + ECDSAAdd.p - yVal) % ECDSAAdd.p
-  let y2 := (y1 + ECDSAAdd.regValue xReg st * kVal) % ECDSAAdd.p
-  let negK0 := if k0Val = 0 then 0 else ECDSAAdd.p - k0Val
-  GoodChunks fk fw (split6_4 xReg) kVal y1 st ∧
-  GoodWindowedAdd fk fw negK0 y2
-
-theorem yBlindDivPre_wf {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
-    (kVec k0Vec : ClVec 256 s) :
-    (yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).WellFormed := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
-    simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_nd : ∀ ch ∈ split6_4 xReg,
-      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup := by
-    intro ch hch; apply List.nodup_iff_count.mpr; intro u
-    have h1 := (split6_4_chunk_props xReg ch hch).2 u; have h2 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
-  unfold yBlindDivPre
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
-    intro e1 e2 heq p hp; subst heq; exact hp
-  obtain ⟨_, hsd3, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne
-    (s + exactRSubMeas tmp yReg carry cout cin zpad + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg))
-    (castVec (by omega) k0Vec)).exists_eval
-  exact hcast _ _ (straight_append_wf
-    (straight_append_wf
-      (straight_append_wf
-        (yBlindExactRSub_wf q y tmp yReg carry cout cin zpad htmp k0Vec hnd_win)
-        (yBlindChunksLoop_wf q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hch_len hch_nd _ _))
-      hsd3.wf)
-    (yBlindAddConst_wf q y fk fw tmp yReg carry cout cin zpad _ hfk hfw_lo hfw_hi htmp hy hcar hnd_win))
-
-theorem yBlindDivPre_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).instantiate read h).tCount ≤
-      4 * 766 + 43 * (8 * 62 + 4 * (256 + (fw - 1) + fk)) + 4 * (256 + (fw - 1) + fk) := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindDivPre; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  let s1 := s + exactRSubMeas tmp yReg carry cout cin zpad
-  let s2 := s1 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  let s3 := s2 + 3330
-  have h1 := yBlindExactRSub_tCount (n := n) q y tmp yReg carry cout cin zpad htmp hy hcar k0Vec read h
-  have h2 : ∀ h1 : Fin s1 → Bool,
-      ((yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s1 (castVec (by omega) kVec)).instantiate read h1).tCount ≤
-      43 * (8 * 62 + 4 * (256 + (fw - 1) + fk)) := fun h1 =>
-    (yBlindChunksLoop_tCount q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar (split6_4 xReg) hch_len read s1 (castVec (by omega) kVec) h1).trans
-      (split6_4_tSum_le fk fw xReg)
-  have h3 : ∀ h2 : Fin s2 → Bool,
-      ((clNegModP (n := n) cl0 cl1 s2 (castVec (by omega) k0Vec)).instantiate read h2).tCount ≤ 0 := fun h2 => by
-    obtain ⟨_, hsd, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) k0Vec)).exists_eval; rw [hsd.t0]
-  have h4 : ∀ h3 : Fin s3 → Bool,
-      ((yBlindAddConst (n := n) q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp (clNegModPOut s2))).instantiate read h3).tCount ≤
-      4 * (256 + (fw - 1) + fk) := fun h3 =>
-    yBlindAddConst_tCount q y fk fw tmp yReg carry cout cin zpad _ hfk hfw_lo hfw_hi htmp hy hcar read h3
-  have h12 := straight_append_tCount_le _ _ read h _ _ h1 h2
-  have h123 := straight_append_tCount_le _ _ read h _ _ h12 h3
-  exact (straight_append_tCount_le _ _ read h _ _ h123 h4).trans (by omega)
-
-theorem yBlindDivPre_removed {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (htmp : tmp.length = 256) (hcar : carry.length = 256) (kVec k0Vec : ClVec 256 s) :
-    removed 21 (yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) = 0 := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindDivPre; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  obtain ⟨_, hsd3, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne _ _).exists_eval
-  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
-    yBlindExactRSub_removed, yBlindChunksLoop_removed q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hcar _ hch_len _ _,
-    hsd3.rem0, yBlindAddConst_removed]
-
-theorem yBlindDivPre_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry S : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s)
-    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (hx : xReg ⊆ S)
-    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
-    ChallengeMigration.straightWires
-      (yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) ⊆ S := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindDivPre; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_sub : ∀ ch ∈ split6_4 xReg, ch.1 ∈ S ∧ ch.2 ⊆ S := by
-    intro ch hch
-    have hcnt := (split6_4_chunk_props xReg ch hch).2
-    constructor
-    · apply hx; apply List.count_pos_iff.mp
-      have := hcnt ch.1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-    · intro u hu; apply hx; apply List.count_pos_iff.mp
-      have h1 := List.count_pos_iff.mpr hu; have h2 := hcnt u; simp only [List.count_cons] at h2; omega
-  obtain ⟨_, hsd3, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne _ _).exists_eval
-  intro u hu
-  rw [straightWires_append, List.mem_append] at hu
-  rcases hu with hu | hu
-  · rw [straightWires_append, List.mem_append] at hu
-    rcases hu with hu | hu
-    · rw [straightWires_append, List.mem_append] at hu
-      rcases hu with hu | hu
-      · exact yBlindExactRSub_wires q y tmp yReg carry S cout cin zpad htmp k0Vec hq hyS hsub hu
-      · exact yBlindChunksLoop_wires q y cl0 cl1 hne fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hcl0 hcl1 hsub _ hch_len hch_sub _ _ hu
-    · have hm := hsd3.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
-  · exact yBlindAddConst_wires q y fk fw tmp yReg carry S cout cin zpad _ hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
-
-theorem yBlindDivPre_slots {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s) :
-    (yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).gateSlots ≤
-      (2 * 256 + 12 * (66 * 256 + 37) + 72 * 766) +
-      43 * (6 * (256 + 3589 * 64) + (64 * 256 + 100 * 63) +
-        (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
-        (6 * (64 * 513) + 3 * 64 + 100 * 63) + 6 * (3589 * 6)) +
-      6 * 3330 +
-      (2 * 256 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindDivPre; rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  let s1 := s + exactRSubMeas tmp yReg carry cout cin zpad
-  let s2 := s1 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  have h1 := yBlindExactRSub_slots (n := n) q y tmp yReg carry cout cin zpad htmp hy hcar k0Vec
-  have h2 := (yBlindChunksLoop_slots (n := n) q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar (split6_4 xReg) hch_len s1 (castVec (by omega) kVec)).trans
-    (split6_4_slots_le fk fw xReg)
-  have h3 := (clNegModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) k0Vec)).slots
-  have h4 := yBlindAddConst_slots (n := n) q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp (clNegModPOut s2)) hfk hfw_lo hfw_hi htmp hy hcar
-  dsimp only [s1, s2] at h2 h3 h4
-  omega
-
-/-- Abstract modular arithmetic helper (parametric in `pMod`) to avoid `ZMod ECDSAAdd.p` numeral reduction! -/
-private theorem mod_divPre_arith (pMod : Nat) [NeZero pMod] (X Y k k0 : Nat) (hY : Y < pMod) (hk0 : k0 < pMod) :
-    ((((k0 + pMod - Y) % pMod + X * k) % pMod) + (if k0 = 0 then 0 else pMod - k0)) % pMod =
-      (X * k + pMod - Y) % pMod := by
-  have hcast : (((((k0 + pMod - Y) % pMod + X * k) % pMod + (if k0 = 0 then 0 else pMod - k0) : Nat) : ZMod pMod)) =
-      ((X * k + pMod - Y : Nat) : ZMod pMod) := by
-    have hsub1 : ((k0 + pMod - Y : Nat) : ZMod pMod) = (k0 : ZMod pMod) - (Y : ZMod pMod) := by
-      rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; ring
-    have hsub2 : ((X * k + pMod - Y : Nat) : ZMod pMod) = (X : ZMod pMod) * (k : ZMod pMod) - (Y : ZMod pMod) := by
-      rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self]; ring
-    have hneg : ((if k0 = 0 then 0 else pMod - k0 : Nat) : ZMod pMod) = -(k0 : ZMod pMod) := by
-      split_ifs with h0
-      · simp [h0]
-      · rw [Nat.cast_sub (by omega), ZMod.natCast_self]; ring
-    rw [Nat.cast_add, ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_mod, Nat.cast_mul, hsub1, hsub2, hneg]; ring
-  have hv := congrArg ZMod.val hcast
-  simpa only [ZMod.val_natCast] using hv
-
-private theorem mod_mulPost_arith (pMod : Nat) [NeZero pMod] (X Y k k0 : Nat) (hY : Y < pMod) (hk : k < pMod) :
-    (k0 + pMod - (((Y + k0) % pMod + X * (if k = 0 then 0 else pMod - k)) % pMod)) % pMod =
-      (X * k + pMod - Y) % pMod := by
-  have hp_pos : 0 < pMod := NeZero.pos pMod
-  let y2 := ((Y + k0) % pMod + X * (if k = 0 then 0 else pMod - k)) % pMod
-  have hy2 : y2 < pMod := Nat.mod_lt _ hp_pos
-  have hcast : ((k0 + pMod - y2 : Nat) : ZMod pMod) = ((X * k + pMod - Y : Nat) : ZMod pMod) := by
-    have hsub1 : ((k0 + pMod - y2 : Nat) : ZMod pMod) = (k0 : ZMod pMod) - (y2 : ZMod pMod) := by
-      rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; ring
-    have hsub2 : ((X * k + pMod - Y : Nat) : ZMod pMod) = (X : ZMod pMod) * (k : ZMod pMod) - (Y : ZMod pMod) := by
-      rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self]; ring
-    have hneg : ((if k = 0 then 0 else pMod - k : Nat) : ZMod pMod) = -(k : ZMod pMod) := by
-      split_ifs with h0
-      · simp [h0]
-      · rw [Nat.cast_sub (by omega), ZMod.natCast_self]; ring
-    rw [hsub1, hsub2]; dsimp only [y2]
-    rw [ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, hneg]; ring
-  have hv := congrArg ZMod.val hcast
-  simpa only [ZMod.val_natCast] using hv
-
-/-- Exact simulation of `yBlindDivPre`: maps `yReg` from `Y` to `(k * X + p - Y) % p` (`k * X - Y mod p`)! -/
-theorem yBlindDivPre_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
-    (kVec k0Vec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool)
-    (hk_lt : clVecVal kVec h < ECDSAAdd.p) (hk0_lt : clVecVal k0Vec h < ECDSAAdd.p) :
-    CatHistSim y read (yBlindDivPre (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindDivPre fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  have hy_nd : yReg.Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hcl0y : cl0 ≠ y := by intro e; subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-  have hcl1y : cl1 ≠ y := by intro e; subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
-    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h3; omega
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_nd : ∀ ch ∈ split6_4 xReg,
-      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup := by
-    intro ch hch; apply List.nodup_iff_count.mpr; intro u
-    have h1 := (split6_4_chunk_props xReg ch hch).2 u; have h2 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
-  have hx_congr : ∀ (v : Nat) (st : BasisState), ECDSAAdd.regValue xReg (setRegVal yReg v st) = ECDSAAdd.regValue xReg st :=
-    fun v st => ECDSAAdd.Arithmetic.regValue_congr xReg _ _ (fun u hu => setRegVal_outside yReg v st u (hnot_y u (by simp [hu])))
-  have hgc_congr : ∀ (bVal yVal newY : Nat) (st : BasisState),
-      GoodChunks fk fw (split6_4 xReg) bVal yVal (setRegVal yReg newY st) ↔
-      GoodChunks fk fw (split6_4 xReg) bVal yVal st := by
-    have haux : ∀ (l : List (Wire × List Wire)), (∀ ch ∈ l, ∀ w ∈ ch.1 :: ch.2, w ∉ yReg) →
-        ∀ (bVal yVal newY : Nat) (st : BasisState),
-          GoodChunks fk fw l bVal yVal (setRegVal yReg newY st) ↔ GoodChunks fk fw l bVal yVal st := by
-      intro l; induction l with
-      | nil => intro _ _ _ _ _; rfl
-      | cons ch tl ih =>
-        intro hdisj bVal yVal newY st
-        have hm := msbVal_congr (ch.1 :: ch.2) _ st (fun w hw => setRegVal_outside yReg newY st w (hdisj ch List.mem_cons_self w hw))
-        simp only [GoodChunks, hm]
-        exact and_congr_right (fun _ => ih (fun c hc => hdisj c (List.mem_cons_of_mem _ hc)) _ _ newY st)
-    refine haux (split6_4 xReg) (fun ch hch w hw => ?_)
-    have h1 := (split6_4_chunk_props xReg ch hch).2 w; have h2 := List.count_pos_iff.mpr hw
-    exact hnot_y w (by simp [List.count_pos_iff.mp (show 0 < xReg.count w by omega)])
-  let s1 := s + exactRSubMeas tmp yReg carry cout cin zpad
-  let s2 := s1 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  let s3 := s2 + 3330
-  have hp1 := yBlindExactRSub_sim (n := n) q y tmp yReg carry cout cin zpad htmp hy hcar k0Vec hnd_win read h hk0_lt
-  have hp12 : CatHistSim y read
-      ((yBlindExactRSub q y tmp yReg carry cout cin zpad htmp k0Vec).append
-        (yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s1 (castVec (by omega) kVec))) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindDivPre fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg (((clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * clVecVal kVec h) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    refine CatHistSim.seq hp1
-      (fun h1 hpr1 _ => yBlindChunksLoop_sim q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad
-        hfk hfw_lo hfw_hi htmp hy hcar hy_nd (split6_4 xReg) hch_len hch_nd read s1 (castVec (by omega) kVec) h1
-        (by rw [clVecVal_castVec (show s ≤ s1 by omega) kVec h h1 hpr1]; exact hk_lt))
-      (fun _ _ _ _ _ _ => trivial)
-      (fun _ _ st _ _ ⟨hq0, hy0, _, _, hco, hci, _, htmp0, hca, hylt, _⟩ => ⟨hq0, hy0, hco, hci, htmp0, hca, hylt⟩)
-      (fun h1 _ st hpr1 _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgood⟩ => by
-        have hk1 : clVecVal (castVec (show s ≤ s1 by omega) kVec) h1 = clVecVal kVec h :=
-          clVecVal_castVec (show s ≤ s1 by omega) kVec h h1 hpr1
-        let y1 := (clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
-        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
-        refine ⟨by rw [setRegVal_outside yReg _ st q (hnot_y q (by simp))]; exact hq0,
-          by rw [setRegVal_outside yReg _ st y (hnot_y y (by simp))]; exact hy0,
-          by rw [setRegVal_outside yReg _ st cl0 (hnot_y cl0 (by simp))]; exact hc0,
-          by rw [setRegVal_outside yReg _ st cl1 (hnot_y cl1 (by simp))]; exact hc1,
-          by rw [setRegVal_outside yReg _ st cout (hnot_y cout (by simp))]; exact hco,
-          by rw [setRegVal_outside yReg _ st cin (hnot_y cin (by simp))]; exact hci,
-          by rw [setRegVal_outside yReg _ st zpad (hnot_y zpad (by simp))]; exact hzp,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact htmp0 w hw,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact hca w hw,
-          hry.symm ▸ hy1_lt,
-          by rw [hk1, hry, hgc_congr]; exact hgood.1⟩)
-      (fun h1 _ st hpr1 _ _ _ _ => by
-        have hk1 : clVecVal (castVec (show s ≤ s1 by omega) kVec) h1 = clVecVal kVec h :=
-          clVecVal_castVec (show s ≤ s1 by omega) kVec h h1 hpr1
-        let y1 := (clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
-        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
-        refine ⟨?_, rfl⟩
-        rw [setRegVal_setRegVal yReg hy_nd, hry, hk1, split6_4_chunksVal xReg hx, hx_congr])
-  have hp123 : CatHistSim y read
-      (((yBlindExactRSub q y tmp yReg carry cout cin zpad htmp k0Vec).append
-        (yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s1 (castVec (by omega) kVec))).append
-        (clNegModP cl0 cl1 s2 (castVec (by omega) k0Vec))) h
-      (fun h3 => clVecVal (clNegModPOut s2) h3 = if clVecVal k0Vec h = 0 then 0 else ECDSAAdd.p - clVecVal k0Vec h)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindDivPre fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg (((clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * clVecVal kVec h) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    refine CatHistSim.seq (V2 := fun _ _ st => st cl0 = false ∧ st cl1 = false) hp12
-      (fun h2 _ _ => CatHistSim.ofClSpec hcl0y hcl1y (clNegModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) k0Vec)) read h2)
-      (fun h2 h3 hpr2 _ _ hneg => by
-        have hk2 : clVecVal (castVec (show s ≤ s2 by omega) k0Vec) h2 = clVecVal k0Vec h :=
-          clVecVal_castVec (show s ≤ s2 by omega) k0Vec h h2 hpr2
-        rw [← hk2]; exact hneg (hk2.symm ▸ hk0_lt))
-      (fun _ _ _ _ _ hv => hv)
-      (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ =>
-        And.intro
-          (by rw [setRegVal_outside yReg _ st cl0 (hnot_y cl0 (by simp))]; exact hc0)
-          (by rw [setRegVal_outside yReg _ st cl1 (hnot_y cl1 (by simp))]; exact hc1))
-      (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
-  have hp1234 : CatHistSim y read
-      ((((yBlindExactRSub q y tmp yReg carry cout cin zpad htmp k0Vec).append
-        (yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s1 (castVec (by omega) kVec))).append
-        (clNegModP cl0 cl1 s2 (castVec (by omega) k0Vec))).append
-        (yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp (clNegModPOut s2)))) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindDivPre fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    have hneg_lt : (if clVecVal k0Vec h = 0 then 0 else ECDSAAdd.p - clVecVal k0Vec h) < ECDSAAdd.p := by
-      split_ifs with h0
-      · exact p_pos
-      · omega
-    refine CatHistSim.seq hp123
-      (fun h3 _ hneg => yBlindAddConst_sim q y fk fw tmp yReg carry cout cin zpad
-        (vec256ToTmp htmp (clNegModPOut s2)) hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h3
-        (by rw [clVecVal_vec256ToTmp, hneg]; exact hneg_lt))
-      (fun _ _ _ _ _ _ => trivial)
-      (fun _ _ _ _ _ hv => hv)
-      (fun h3 _ st _ _ hneg ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
-        let y2 := ((clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * clVecVal kVec h) % ECDSAAdd.p
-        have hy2_lt : y2 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2 st) = y2 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
-        refine ⟨by rw [setRegVal_outside yReg _ st q (hnot_y q (by simp))]; exact hq0,
-          by rw [setRegVal_outside yReg _ st y (hnot_y y (by simp))]; exact hy0,
-          by rw [setRegVal_outside yReg _ st cout (hnot_y cout (by simp))]; exact hco,
-          by rw [setRegVal_outside yReg _ st cin (hnot_y cin (by simp))]; exact hci,
-          by rw [setRegVal_outside yReg _ st zpad (hnot_y zpad (by simp))]; exact hzp,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact htmp0 w hw,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact hca w hw,
-          hry.symm ▸ hy2_lt,
-          by rw [clVecVal_vec256ToTmp, hneg, hry]; exact hgood.2⟩)
-      (fun h3 _ st _ _ hneg _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
-        let y2 := ((clVecVal k0Vec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * clVecVal kVec h) % ECDSAAdd.p
-        have hy2_lt : y2 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2 st) = y2 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
-        haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-        have hmod := mod_divPre_arith ECDSAAdd.p (ECDSAAdd.regValue xReg st) (ECDSAAdd.regValue yReg st)
-          (clVecVal kVec h) (clVecVal k0Vec h) hylt hk0_lt
-        refine ⟨?_, rfl⟩
-        rw [setRegVal_setRegVal yReg hy_nd, hry, clVecVal_vec256ToTmp, hneg]; exact congrArg (setRegVal yReg · st) hmod)
-  unfold yBlindDivPre
-  exact (CatHistSim.castEnd _ hp1234).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
-
-/-- Endpoint increment of `yBlindMulPost`: `addConst(k0) ; negModP(k) ; chunks(-k) ; rsub(k0)`. -/
-def yBlindMulPostLen (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
-  winAddMeas fk fw tmp yReg carry cout cin zpad +
-  3330 +
-  chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg) +
-  exactRSubMeas tmp yReg carry cout cin zpad
-
-attribute [local irreducible] yBlindMulPostLen
-
-/-- Post-MUL Y-unblinding: exact inverse of `yBlindDivPre`!
-    Transforms `(X, (k * X - Y) % p) ↦ (X, Y)` using coins `(k, k0)`.
-    Stage 1: `Y' ← (k * X - Y + k0) % p` (`yBlindAddConst k0`).
-    Stage 2: `negK ← (-k) % p` (`clNegModP`, `0` Tof).
-    Stage 3: `Y' ← (k0 - Y) % p` (`yBlindChunksLoop negK`).
-    Stage 4: `Y' ← Y` (exact `yBlindExactRSub k0`, `0` failure!). -/
-def yBlindMulPost {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (htmp : tmp.length = 256) (kVec k0Vec : ClVec 256 s) :
-    Straight n s (s + yBlindMulPostLen fk fw xReg tmp yReg carry cout cin zpad) :=
-  let s1 := s + winAddMeas fk fw tmp yReg carry cout cin zpad
-  let p1 : Straight n s s1 := yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec)
-  let s2 := s1 + 3330
-  let p2 : Straight n s1 s2 := clNegModP cl0 cl1 s1 (castVec (by omega) kVec)
-  let s3 := s2 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  let p3 : Straight n s2 s3 := yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s2 (clNegModPOut s1)
-  let p4 : Straight n s3 (s3 + exactRSubMeas tmp yReg carry cout cin zpad) :=
-    yBlindExactRSub q y tmp yReg carry cout cin zpad htmp (castVec (by omega) k0Vec)
-  castStraight (by unfold yBlindMulPostLen; omega) (((p1.append p2).append p3).append p4)
-
-/-- Goodness predicate for `yBlindMulPost` on input `yIn = (k * X - Y) % p`. -/
-def GoodYBlindMulPost (fk fw : Nat) (xReg : List Wire) (kVal k0Val yIn : Nat) (st : BasisState) : Prop :=
-  let y1 := (yIn + k0Val) % ECDSAAdd.p
-  let negK := if kVal = 0 then 0 else ECDSAAdd.p - kVal
-  GoodWindowedAdd fk fw k0Val yIn ∧
-  GoodChunks fk fw (split6_4 xReg) negK y1 st
-
-theorem yBlindMulPost_wf {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
-    (kVec k0Vec : ClVec 256 s) :
-    (yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).WellFormed := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
-    simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_nd : ∀ ch ∈ split6_4 xReg,
-      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup := by
-    intro ch hch; apply List.nodup_iff_count.mpr; intro u
-    have h1 := (split6_4_chunk_props xReg ch hch).2 u; have h2 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
-  unfold yBlindMulPost
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
-    intro e1 e2 heq p hp; subst heq; exact hp
-  obtain ⟨_, hsd2, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne
-    (s + winAddMeas fk fw tmp yReg carry cout cin zpad) (castVec (by omega) kVec)).exists_eval
-  exact hcast _ _ (straight_append_wf
-    (straight_append_wf
-      (straight_append_wf
-        (yBlindAddConst_wf q y fk fw tmp yReg carry cout cin zpad _ hfk hfw_lo hfw_hi htmp hy hcar hnd_win)
-        hsd2.wf)
-      (yBlindChunksLoop_wf q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hch_len hch_nd _ _))
-    (yBlindExactRSub_wf q y tmp yReg carry cout cin zpad htmp _ hnd_win))
-
-theorem yBlindMulPost_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
-    ((yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).instantiate read h).tCount ≤
-      4 * (256 + (fw - 1) + fk) + 43 * (8 * 62 + 4 * (256 + (fw - 1) + fk)) + 4 * 766 := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindMulPost; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  let s1 := s + winAddMeas fk fw tmp yReg carry cout cin zpad
-  let s2 := s1 + 3330
-  let s3 := s2 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  have h1 := yBlindAddConst_tCount (n := n) q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec) hfk hfw_lo hfw_hi htmp hy hcar read h
-  have h2 : ∀ h1 : Fin s1 → Bool,
-      ((clNegModP (n := n) cl0 cl1 s1 (castVec (by omega) kVec)).instantiate read h1).tCount ≤ 0 := fun h1 => by
-    obtain ⟨_, hsd, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne s1 (castVec (by omega) kVec)).exists_eval; rw [hsd.t0]
-  have h3 : ∀ h2 : Fin s2 → Bool,
-      ((yBlindChunksLoop (n := n) q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s2 (clNegModPOut s1)).instantiate read h2).tCount ≤
-      43 * (8 * 62 + 4 * (256 + (fw - 1) + fk)) := fun h2 =>
-    (yBlindChunksLoop_tCount q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar (split6_4 xReg) hch_len read s2 (clNegModPOut s1) h2).trans
-      (split6_4_tSum_le fk fw xReg)
-  have h4 : ∀ h3 : Fin s3 → Bool,
-      ((yBlindExactRSub (n := n) q y tmp yReg carry cout cin zpad htmp (castVec (by omega) k0Vec)).instantiate read h3).tCount ≤ 4 * 766 :=
-    fun h3 => yBlindExactRSub_tCount q y tmp yReg carry cout cin zpad htmp hy hcar _ read h3
-  have h12 := straight_append_tCount_le _ _ read h _ _ h1 h2
-  have h123 := straight_append_tCount_le _ _ read h _ _ h12 h3
-  exact (straight_append_tCount_le _ _ read h _ _ h123 h4).trans (by omega)
-
-theorem yBlindMulPost_removed {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (htmp : tmp.length = 256) (hcar : carry.length = 256) (kVec k0Vec : ClVec 256 s) :
-    removed 21 (yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) = 0 := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindMulPost; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  obtain ⟨_, hsd2, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne _ _).exists_eval
-  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
-    yBlindAddConst_removed, hsd2.rem0,
-    yBlindChunksLoop_removed q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hcar _ hch_len _ _,
-    yBlindExactRSub_removed]
-
-theorem yBlindMulPost_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry S : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s)
-    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (hx : xReg ⊆ S)
-    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
-    ChallengeMigration.straightWires
-      (yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) ⊆ S := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
-      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindMulPost; rw [hcast]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_sub : ∀ ch ∈ split6_4 xReg, ch.1 ∈ S ∧ ch.2 ⊆ S := by
-    intro ch hch; have hcnt := (split6_4_chunk_props xReg ch hch).2
-    constructor
-    · apply hx; apply List.count_pos_iff.mp
-      have := hcnt ch.1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-    · intro u hu; apply hx; apply List.count_pos_iff.mp
-      have h1 := List.count_pos_iff.mpr hu; have h2 := hcnt u; simp only [List.count_cons] at h2; omega
-  obtain ⟨_, hsd2, _, _⟩ := (clNegModP_spec (n := n) cl0 cl1 hne _ _).exists_eval
-  intro u hu
-  rw [straightWires_append, List.mem_append] at hu
-  rcases hu with hu | hu
-  · rw [straightWires_append, List.mem_append] at hu
-    rcases hu with hu | hu
-    · rw [straightWires_append, List.mem_append] at hu
-      rcases hu with hu | hu
-      · exact yBlindAddConst_wires q y fk fw tmp yReg carry S cout cin zpad _ hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
-      · have hm := hsd2.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
-    · exact yBlindChunksLoop_wires q y cl0 cl1 hne fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hcl0 hcl1 hsub _ hch_len hch_sub _ _ hu
-  · exact yBlindExactRSub_wires q y tmp yReg carry S cout cin zpad htmp _ hq hyS hsub hu
-
-theorem yBlindMulPost_slots {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (kVec k0Vec : ClVec 256 s) :
-    (yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec).gateSlots ≤
-      (2 * 256 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
-      6 * 3330 +
-      43 * (6 * (256 + 3589 * 64) + (64 * 256 + 100 * 63) +
-        (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
-        (6 * (64 * 513) + 3 * 64 + 100 * 63) + 6 * (3589 * 6)) +
-      (2 * 256 + 12 * (66 * 256 + 37) + 72 * 766) := by
-  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
-    intro e1 e2 heq p; subst heq; rfl
-  unfold yBlindMulPost; rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  let s1 := s + winAddMeas fk fw tmp yReg carry cout cin zpad
-  let s2 := s1 + 3330
-  have h1 := yBlindAddConst_slots (n := n) q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec) hfk hfw_lo hfw_hi htmp hy hcar
-  have h2 := (clNegModP_spec (n := n) cl0 cl1 hne s1 (castVec (by omega) kVec)).slots
-  have h3 := (yBlindChunksLoop_slots (n := n) q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar (split6_4 xReg) hch_len s2 (clNegModPOut s1)).trans
-    (split6_4_slots_le fk fw xReg)
-  have h4 := yBlindExactRSub_slots (n := n) (s := s2 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg))
-    q y tmp yReg carry cout cin zpad htmp hy hcar (castVec (by omega) k0Vec)
-  dsimp only [s1, s2] at h2 h3 h4
-  omega
-
-/-- Exact simulation of `yBlindMulPost`: maps `yReg` from `yIn` to `(k * X + p - yIn) % p`!
-    In particular, when `yIn = (k * X + p - Y) % p`, the output is EXACTLY `Y`! -/
-theorem yBlindMulPost_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
-    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
-    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
-    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
-    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
-    (kVec k0Vec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool)
-    (hk_lt : clVecVal kVec h < ECDSAAdd.p) (hk0_lt : clVecVal k0Vec h < ECDSAAdd.p) :
-    CatHistSim y read (yBlindMulPost (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec k0Vec) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindMulPost fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-  have hcnt := List.nodup_iff_count.mp hnd
-  have hy_nd : yReg.Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hcl0y : cl0 ≠ y := by intro e; subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-  have hcl1y : cl1 ≠ y := by intro e; subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
-  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
-    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
-    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h3; omega
-  have hch_len : ∀ ch ∈ split6_4 xReg, ch.2.length ≤ 256 := fun ch hch =>
-    (split6_4_chunk_props xReg ch hch).1.trans (by decide)
-  have hch_nd : ∀ ch ∈ split6_4 xReg,
-      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.1 :: (ch.2 ++ tmp ++ yReg ++ carry)).Nodup := by
-    intro ch hch; apply List.nodup_iff_count.mpr; intro u
-    have h1 := (split6_4_chunk_props xReg ch hch).2 u; have h2 := hcnt u
-    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
-  have hx_congr : ∀ (v : Nat) (st : BasisState), ECDSAAdd.regValue xReg (setRegVal yReg v st) = ECDSAAdd.regValue xReg st :=
-    fun v st => ECDSAAdd.Arithmetic.regValue_congr xReg _ _ (fun u hu => setRegVal_outside yReg v st u (hnot_y u (by simp [hu])))
-  have hgc_congr : ∀ (bVal yVal newY : Nat) (st : BasisState),
-      GoodChunks fk fw (split6_4 xReg) bVal yVal (setRegVal yReg newY st) ↔
-      GoodChunks fk fw (split6_4 xReg) bVal yVal st := by
-    have haux : ∀ (l : List (Wire × List Wire)), (∀ ch ∈ l, ∀ w ∈ ch.1 :: ch.2, w ∉ yReg) →
-        ∀ (bVal yVal newY : Nat) (st : BasisState),
-          GoodChunks fk fw l bVal yVal (setRegVal yReg newY st) ↔ GoodChunks fk fw l bVal yVal st := by
-      intro l; induction l with
-      | nil => intro _ _ _ _ _; rfl
-      | cons ch tl ih =>
-        intro hdisj bVal yVal newY st
-        have hm := msbVal_congr (ch.1 :: ch.2) _ st (fun w hw => setRegVal_outside yReg newY st w (hdisj ch List.mem_cons_self w hw))
-        simp only [GoodChunks, hm]
-        exact and_congr_right (fun _ => ih (fun c hc => hdisj c (List.mem_cons_of_mem _ hc)) _ _ newY st)
-    refine haux (split6_4 xReg) (fun ch hch w hw => ?_)
-    have h1 := (split6_4_chunk_props xReg ch hch).2 w; have h2 := List.count_pos_iff.mpr hw
-    exact hnot_y w (by simp [List.count_pos_iff.mp (show 0 < xReg.count w by omega)])
-  let s1 := s + winAddMeas fk fw tmp yReg carry cout cin zpad
-  let s2 := s1 + 3330
-  let s3 := s2 + chunksTotalLen fk fw tmp yReg carry cout cin zpad (split6_4 xReg)
-  let negK := if clVecVal kVec h = 0 then 0 else ECDSAAdd.p - clVecVal kVec h
-  have hnegK_lt : negK < ECDSAAdd.p := by dsimp only [negK]; split_ifs with h0; exact p_pos; omega
-  have hp1 := yBlindAddConst_sim (n := n) q y fk fw tmp yReg carry cout cin zpad
-    (vec256ToTmp htmp k0Vec) hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h (by rw [clVecVal_vec256ToTmp]; exact hk0_lt)
-  have hp12 : CatHistSim y read
-      ((yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec)).append
-        (clNegModP cl0 cl1 s1 (castVec (by omega) kVec))) h
-      (fun h2 => clVecVal (clNegModPOut s1) h2 = negK)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindMulPost fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st => setRegVal yReg ((ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    refine CatHistSim.seq (V2 := fun _ _ st => st cl0 = false ∧ st cl1 = false) hp1
-      (fun h1 _ _ => CatHistSim.ofClSpec hcl0y hcl1y (clNegModP_spec (n := n) cl0 cl1 hne s1 (castVec (by omega) kVec)) read h1)
-      (fun h1 h2 hpr1 _ _ hneg => by
-        have hk1 : clVecVal (castVec (show s ≤ s1 by omega) kVec) h1 = clVecVal kVec h :=
-          clVecVal_castVec (show s ≤ s1 by omega) kVec h h1 hpr1
-        rw [← hk1] at hk_lt; exact (hneg hk_lt).trans (by rw [hk1]))
-      (fun _ _ st _ _ ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, hylt, hgood⟩ =>
-        ⟨hq0, hy0, hco, hci, hzp, htmp0, hca, hylt, by rw [clVecVal_vec256ToTmp]; exact hgood.1⟩)
-      (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ =>
-        And.intro
-          (by rw [setRegVal_outside yReg _ st cl0 (hnot_y cl0 (by simp))]; exact hc0)
-          (by rw [setRegVal_outside yReg _ st cl1 (hnot_y cl1 (by simp))]; exact hc1))
-      (fun _ _ _ _ _ _ _ _ => by rw [clVecVal_vec256ToTmp]; exact ⟨rfl, rfl⟩)
-  have hp123 : CatHistSim y read
-      (((yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec)).append
-        (clNegModP cl0 cl1 s1 (castVec (by omega) kVec))).append
-        (yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s2 (clNegModPOut s1))) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindMulPost fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg (((ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * negK) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    refine CatHistSim.seq hp12
-      (fun h2 _ hneg => yBlindChunksLoop_sim q y cl0 cl1 hne fk fw tmp yReg carry cout cin zpad
-        hfk hfw_lo hfw_hi htmp hy hcar hy_nd (split6_4 xReg) hch_len hch_nd read s2 (clNegModPOut s1) h2
-        (hneg.symm ▸ hnegK_lt))
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun h2 _ st _ _ hneg ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
-        let y1 := (ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p
-        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
-        refine ⟨by rw [setRegVal_outside yReg _ st q (hnot_y q (by simp))]; exact hq0,
-          by rw [setRegVal_outside yReg _ st y (hnot_y y (by simp))]; exact hy0,
-          by rw [setRegVal_outside yReg _ st cl0 (hnot_y cl0 (by simp))]; exact hc0,
-          by rw [setRegVal_outside yReg _ st cl1 (hnot_y cl1 (by simp))]; exact hc1,
-          by rw [setRegVal_outside yReg _ st cout (hnot_y cout (by simp))]; exact hco,
-          by rw [setRegVal_outside yReg _ st cin (hnot_y cin (by simp))]; exact hci,
-          by rw [setRegVal_outside yReg _ st zpad (hnot_y zpad (by simp))]; exact hzp,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact htmp0 w hw,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact hca w hw,
-          hry.symm ▸ hy1_lt,
-          by rw [hneg, hry, hgc_congr]; exact hgood.2⟩)
-      (fun h2 _ st _ _ hneg _ _ => by
-        let y1 := (ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p
-        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
-        refine ⟨?_, rfl⟩
-        rw [setRegVal_setRegVal yReg hy_nd, hry, hneg, split6_4_chunksVal xReg hx, hx_congr])
-  have hp1234 : CatHistSim y read
-      ((((yBlindAddConst q y fk fw tmp yReg carry cout cin zpad (vec256ToTmp htmp k0Vec)).append
-        (clNegModP cl0 cl1 s1 (castVec (by omega) kVec))).append
-        (yBlindChunksLoop q y cl0 cl1 fk fw tmp yReg carry cout cin zpad (split6_4 xReg) s2 (clNegModPOut s1))).append
-        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp (castVec (by omega) k0Vec))) h
-      (fun _ => True)
-      (fun _ st =>
-        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ st zpad = false ∧
-        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
-        GoodYBlindMulPost fk fw xReg (clVecVal kVec h) (clVecVal k0Vec h) (ECDSAAdd.regValue yReg st) st)
-      (fun _ st =>
-        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
-      (fun _ _ => false) := by
-    refine CatHistSim.seq hp123
-      (fun h3 hpr3 _ => yBlindExactRSub_sim q y tmp yReg carry cout cin zpad htmp hy hcar
-        (castVec (by omega) k0Vec) hnd_win read h3
-        (by rw [clVecVal_castVec (show s ≤ s3 by omega) k0Vec h h3 hpr3]; exact hk0_lt))
-      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-      (fun _ _ st _ _ _ ⟨hq0, hy0, _, _, hco, hci, _, htmp0, hca, _, _⟩ => by
-        let y2 := ((ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * negK) % ECDSAAdd.p
-        have hy2_lt : y2 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2 st) = y2 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
-        refine ⟨by rw [setRegVal_outside yReg _ st q (hnot_y q (by simp))]; exact hq0,
-          by rw [setRegVal_outside yReg _ st y (hnot_y y (by simp))]; exact hy0,
-          by rw [setRegVal_outside yReg _ st cout (hnot_y cout (by simp))]; exact hco,
-          by rw [setRegVal_outside yReg _ st cin (hnot_y cin (by simp))]; exact hci,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact htmp0 w hw,
-          fun w hw => by rw [setRegVal_outside yReg _ st w (hnot_y w (by simp [hw]))]; exact hca w hw,
-          hry.symm ▸ hy2_lt⟩)
-      (fun h3 _ st hpr3 _ _ _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
-        have hk03 : clVecVal (castVec (show s ≤ s3 by omega) k0Vec) h3 = clVecVal k0Vec h :=
-          clVecVal_castVec (show s ≤ s3 by omega) k0Vec h h3 hpr3
-        let y2 := ((ECDSAAdd.regValue yReg st + clVecVal k0Vec h) % ECDSAAdd.p +
-          ECDSAAdd.regValue xReg st * negK) % ECDSAAdd.p
-        have hy2_lt : y2 < ECDSAAdd.p := Nat.mod_lt _ p_pos
-        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2 st) = y2 := by
-          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
-        haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-        have hmod := mod_mulPost_arith ECDSAAdd.p (ECDSAAdd.regValue xReg st) (ECDSAAdd.regValue yReg st)
-          (clVecVal kVec h) (clVecVal k0Vec h) hylt hk_lt
-        refine ⟨?_, rfl⟩
-        rw [setRegVal_setRegVal yReg hy_nd, hry, hk03]; exact congrArg (setRegVal yReg · st) hmod)
-  unfold yBlindMulPost
-  exact (CatHistSim.castEnd _ hp1234).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
-
-/-! ## Section 4. Exact `(k, k0) ∈ Fin (2^256) × Fin (2^256)` Failure-Cardinality Theorems -/
-
-/-- For ANY fixed `X ≢ 0 (mod p)` and ANY `Y < p`, the number of coin pairs `(k, k0) ∈ Fin(2^256)^2`
-    where `k ≥ p ∨ k0 ≥ p ∨ ¬ GoodYBlindDivPre fk fw xReg k k0 Y st` is at most
-    `(2 * cNat + 44 * (cNat + cNat * 2^(256 - fw) + 2^(256 - fk))) * 2^256`! -/
-theorem yBlindDivPre_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
-    (xReg : List Wire) (Y : Nat) (hY : Y < ECDSAAdd.p) (st : BasisState)
-    (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
-    (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-      ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-         GoodYBlindDivPre fk fw xReg p.1.val p.2.val Y st))).card ≤
-      (2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk))) * 2 ^ 256 := by
-  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
-  let S_hi1 := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ECDSAAdd.p ≤ p.1.val)
-  let S_hi2 := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ECDSAAdd.p ≤ p.2.val)
-  let S_c := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-    p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-    ¬ GoodChunks fk fw (split6_4 xReg) p.1.val ((p.2.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st)
-  let S_w := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-    p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-    ¬ GoodWindowedAdd fk fw (if p.2.val = 0 then 0 else ECDSAAdd.p - p.2.val)
-        (((p.2.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * p.1.val) % ECDSAAdd.p))
-  have hsub : Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-      ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧ GoodYBlindDivPre fk fw xReg p.1.val p.2.val Y st)) ⊆
-      S_hi1 ∪ S_hi2 ∪ S_c ∪ S_w := by
-    intro p hp
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindDivPre, Finset.mem_union,
-      S_hi1, S_hi2, S_c, S_w] at hp ⊢
-    by_cases h1 : p.1.val < ECDSAAdd.p
-    · by_cases h2 : p.2.val < ECDSAAdd.p
-      · by_cases h3 : GoodChunks fk fw (split6_4 xReg) p.1.val ((p.2.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st
-        · right; exact ⟨h1, h2, fun h4 => hp ⟨h1, h2, h3, h4⟩⟩
-        · left; right; exact ⟨h1, h2, h3⟩
-      · left; left; right; omega
-    · left; left; left; omega
-  have hcard_hi : (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)).card = cNat := by
-    have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx : x ∈ Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) =>
-        (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx).2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
-      (s := Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) (t := Finset.univ)
-      (fun _ _ => Finset.mem_univ _)
-      (fun a ha b hb heq => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        simp only [Fin.mk.injEq] at heq; exact Fin.ext (by omega))
-      (fun j _ => ⟨⟨ECDSAAdd.p + j.val, by have := j.isLt; have := p_add_cNat; omega⟩,
-        by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega, Fin.ext (by simp)⟩)
-    simpa [Fintype.card_fin] using h1
-  have h1_le : S_hi1.card ≤ cNat * 2 ^ 256 := by
-    have heq : S_hi1 = (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) ×ˢ (Finset.univ : Finset (Fin (2 ^ 256))) := by
-      ext ⟨a, b⟩; simp [S_hi1]
-    rw [heq, Finset.card_product, hcard_hi, Finset.card_univ, Fintype.card_fin]
-  have h2_le : S_hi2.card ≤ cNat * 2 ^ 256 := by
-    have heq : S_hi2 = (Finset.univ : Finset (Fin (2 ^ 256))) ×ˢ (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) := by
-      ext ⟨a, b⟩; simp [S_hi2]
-    rw [heq, Finset.card_product, hcard_hi, Finset.card_univ, Fintype.card_fin, Nat.mul_comm]
-  -- Slice `S_c` by first coordinate `k`: for each fixed `k`, `k0` varies over `Fp` -> `≤ 43 * B`!
-  have hc_le : S_c.card ≤ 43 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) * 2 ^ 256 := by
-    have hsum : S_c.card = ∑ k : Fin (2 ^ 256), (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-        k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-        ¬ GoodChunks fk fw (split6_4 xReg) k.val ((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st)).card := by
-      rw [← Finset.card_sigma]
-      refine Finset.card_bij (fun p _ => ⟨p.1, p.2⟩) ?_ ?_ ?_
-      · intro p hp; simp only [S_c, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at hp ⊢; exact hp
-      · intro a _ b _ heq; cases a; cases b; simp at heq; exact Prod.ext heq.1 heq.2
-      · intro ⟨k, k0⟩ h; refine ⟨(k, k0), ?_, rfl⟩
-        simp only [S_c, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at h ⊢; exact h
-    rw [hsum]
-    refine (Finset.sum_le_card_nsmul _ _ (43 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk))) (fun k _ => ?_)).trans ?_
-    · let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k0 => (k0.val : ECDSAAdd.Fp)
-      have hinj : Set.InjOn f (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-          k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-          ¬ GoodChunks fk fw (split6_4 xReg) k.val ((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st) : Set (Fin (2 ^ 256))) := by
-        intro a ha b hb heq
-        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        have hv := congrArg ZMod.val heq
-        simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.2.1, Nat.mod_eq_of_lt hb.2.1] at hv
-        exact Fin.ext hv
-      have hmaps : Set.MapsTo f (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-          k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-          ¬ GoodChunks fk fw (split6_4 xReg) k.val ((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st) : Set (Fin (2 ^ 256)))
-          (Finset.univ.filter (fun z : ECDSAAdd.Fp =>
-            ¬ GoodChunks fk fw (split6_4 xReg) k.val ((-(Y : ECDSAAdd.Fp)) + z).val st) : Set ECDSAAdd.Fp) := by
-        intro k0 hk0
-        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hk0 ⊢
-        have hval : ((-(Y : ECDSAAdd.Fp)) + (k0.val : ECDSAAdd.Fp)).val = (k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p := by
-          have h1 : ((-(Y : ECDSAAdd.Fp)) + (k0.val : ECDSAAdd.Fp)) = ((k0.val + ECDSAAdd.p - Y : Nat) : ECDSAAdd.Fp) := by
-            rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; ring
-          rw [h1, ZMod.val_natCast]
-        rw [hval]; exact hk0.2.2
-      exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
-        ((goodChunks_bad_card hfk hfw_hi (split6_4 xReg) st k.val (-(Y : ECDSAAdd.Fp))).trans
-          (Nat.mul_le_mul_right _ (split6_4_length_le xReg)))
-    · simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul, Nat.mul_comm]
-      exact le_rfl
-  -- Slice `S_w` by second coordinate `k0`: for each fixed `k0`, `k ↦ (y1 + X * k) mod p` is a bijection on `Fp`!
-  have hw_le : S_w.card ≤ (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) * 2 ^ 256 := by
-    have hsum : S_w.card = ∑ k0 : Fin (2 ^ 256), (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-        k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-        ¬ GoodWindowedAdd fk fw (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val)
-            (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val) % ECDSAAdd.p))).card := by
-      rw [← Finset.card_sigma]
-      refine Finset.card_bij (fun p _ => ⟨p.2, p.1⟩) ?_ ?_ ?_
-      · intro p hp; simp only [S_w, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at hp ⊢; exact hp
-      · intro a _ b _ heq; cases a; cases b; simp at heq; exact Prod.ext heq.2 heq.1
-      · intro ⟨k0, k⟩ h; refine ⟨(k, k0), ?_, rfl⟩
-        simp only [S_w, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at h ⊢; exact h
-    rw [hsum]
-    refine (Finset.sum_le_card_nsmul _ _ (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) (fun k0 _ => ?_)).trans ?_
-    · by_cases hk0_lt : k0.val < ECDSAAdd.p
-      · let y1 : ECDSAAdd.Fp := (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p : Nat) : ECDSAAdd.Fp)
-        let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k => y1 + (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (k.val : ECDSAAdd.Fp)
-        have hinj : Set.InjOn f (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-            ¬ GoodWindowedAdd fk fw (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val)
-                (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val) % ECDSAAdd.p)) : Set (Fin (2 ^ 256))) := by
-          intro a ha b hb heq
-          simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-          have h1 : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (a.val : ECDSAAdd.Fp) =
-              (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (b.val : ECDSAAdd.Fp) := add_left_cancel heq
-          have h2 : (a.val : ECDSAAdd.Fp) = (b.val : ECDSAAdd.Fp) := mul_left_cancel₀ hx_nz h1
-          have hv := congrArg ZMod.val h2
-          simp only [ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv
-          exact Fin.ext hv
-        have hmaps : Set.MapsTo f (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-            ¬ GoodWindowedAdd fk fw (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val)
-                (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val) % ECDSAAdd.p)) : Set (Fin (2 ^ 256)))
-            (Finset.univ.filter (fun z : ECDSAAdd.Fp =>
-              ¬ GoodWindowedAdd fk fw (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val) z.val) : Set ECDSAAdd.Fp) := by
-          intro k hk
-          simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-          have hval : (f k).val = ((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val) % ECDSAAdd.p := by
-            have h1 : f k = (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val : Nat) : ECDSAAdd.Fp) := by
-              simp only [f, y1, Nat.cast_add, Nat.cast_mul]
-            rw [h1, ZMod.val_natCast]
-          rw [hval]; exact hk.2.2
-        have hneg_lt : (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val) < ECDSAAdd.p := by
-          split_ifs with h0; exact p_pos; omega
-        exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (windowedModAdd_bad_card hfk hfw_hi hneg_lt)
-      · have hempty : Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-            ¬ GoodWindowedAdd fk fw (if k0.val = 0 then 0 else ECDSAAdd.p - k0.val)
-                (((k0.val + ECDSAAdd.p - Y) % ECDSAAdd.p + ECDSAAdd.regValue xReg st * k.val) % ECDSAAdd.p)) = ∅ := by
-          ext k; simp [hk0_lt]
-        rw [hempty, Finset.card_empty]; exact Nat.zero_le _
-    · simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul, Nat.mul_comm]; exact le_rfl
-  have htot := (Finset.card_le_card hsub).trans
-    ((Finset.card_union_le _ _).trans (Nat.add_le_add
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add
-        ((Finset.card_union_le _ _).trans (Nat.add_le_add h1_le h2_le)) hc_le)) hw_le))
-  omega
-
-/-- Identical `(2 * cNat + 44 * B) * 2^256` failure-cardinality theorem for `yBlindMulPost` on `yIn = (k * X - Y) % p`! -/
-theorem yBlindMulPost_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
-    (xReg : List Wire) (Y : Nat) (hY : Y < ECDSAAdd.p) (st : BasisState)
-    (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
-    (Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-      ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-         GoodYBlindMulPost fk fw xReg p.1.val p.2.val
-           ((ECDSAAdd.regValue xReg st * p.1.val + ECDSAAdd.p - Y) % ECDSAAdd.p) st))).card ≤
-      (2 * cNat + 44 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk))) * 2 ^ 256 := by
-  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
-  let yIn (k : Nat) := (ECDSAAdd.regValue xReg st * k + ECDSAAdd.p - Y) % ECDSAAdd.p
-  let S_hi1 := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ECDSAAdd.p ≤ p.1.val)
-  let S_hi2 := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) => ECDSAAdd.p ≤ p.2.val)
-  let S_w := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-    p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw p.2.val (yIn p.1.val))
-  let S_c := Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-    p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-    ¬ GoodChunks fk fw (split6_4 xReg) (if p.1.val = 0 then 0 else ECDSAAdd.p - p.1.val)
-        ((yIn p.1.val + p.2.val) % ECDSAAdd.p) st)
-  have hsub : Finset.univ.filter (fun p : Fin (2 ^ 256) × Fin (2 ^ 256) =>
-      ¬ (p.1.val < ECDSAAdd.p ∧ p.2.val < ECDSAAdd.p ∧
-         GoodYBlindMulPost fk fw xReg p.1.val p.2.val (yIn p.1.val) st)) ⊆
-      S_hi1 ∪ S_hi2 ∪ S_w ∪ S_c := by
-    intro p hp
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindMulPost, Finset.mem_union,
-      S_hi1, S_hi2, S_w, S_c] at hp ⊢
-    by_cases h1 : p.1.val < ECDSAAdd.p
-    · by_cases h2 : p.2.val < ECDSAAdd.p
-      · by_cases h3 : GoodWindowedAdd fk fw p.2.val (yIn p.1.val)
-        · right; exact ⟨h1, h2, fun h4 => hp ⟨h1, h2, h3, h4⟩⟩
-        · left; right; exact ⟨h1, h2, h3⟩
-      · left; left; right; omega
-    · left; left; left; omega
-  have hcard_hi : (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)).card = cNat := by
-    have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx : x ∈ Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) =>
-        (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx).2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
-      (s := Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) (t := Finset.univ)
-      (fun _ _ => Finset.mem_univ _)
-      (fun a ha b hb heq => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        simp only [Fin.mk.injEq] at heq; exact Fin.ext (by omega))
-      (fun j _ => ⟨⟨ECDSAAdd.p + j.val, by have := j.isLt; have := p_add_cNat; omega⟩,
-        by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega, Fin.ext (by simp)⟩)
-    simpa [Fintype.card_fin] using h1
-  have h1_le : S_hi1.card ≤ cNat * 2 ^ 256 := by
-    have heq : S_hi1 = (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) ×ˢ (Finset.univ : Finset (Fin (2 ^ 256))) := by
-      ext ⟨a, b⟩; simp [S_hi1]
-    rw [heq, Finset.card_product, hcard_hi, Finset.card_univ, Fintype.card_fin]
-  have h2_le : S_hi2.card ≤ cNat * 2 ^ 256 := by
-    have heq : S_hi2 = (Finset.univ : Finset (Fin (2 ^ 256))) ×ˢ (Finset.univ.filter (fun x : Fin (2 ^ 256) => ECDSAAdd.p ≤ x.val)) := by
-      ext ⟨a, b⟩; simp [S_hi2]
-    rw [heq, Finset.card_product, hcard_hi, Finset.card_univ, Fintype.card_fin, Nat.mul_comm]
-  -- Slice `S_w` by `k0`: for fixed `k0 < p`, `k ↦ (X * k - Y) mod p` is a bijection on `Fp`!
-  have hw_le : S_w.card ≤ (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) * 2 ^ 256 := by
-    have hsum : S_w.card = ∑ k0 : Fin (2 ^ 256), (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-        k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw k0.val (yIn k.val))).card := by
-      rw [← Finset.card_sigma]
-      refine Finset.card_bij (fun p _ => ⟨p.2, p.1⟩) ?_ ?_ ?_
-      · intro p hp; simp only [S_w, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at hp ⊢; exact hp
-      · intro a _ b _ heq; cases a; cases b; simp at heq; exact Prod.ext heq.2 heq.1
-      · intro ⟨k0, k⟩ h; refine ⟨(k, k0), ?_, rfl⟩
-        simp only [S_w, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at h ⊢; exact h
-    rw [hsum]
-    refine (Finset.sum_le_card_nsmul _ _ (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) (fun k0 _ => ?_)).trans ?_
-    · by_cases hk0_lt : k0.val < ECDSAAdd.p
-      · let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k => (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (k.val : ECDSAAdd.Fp) - (Y : ECDSAAdd.Fp)
-        have hinj : Set.InjOn f (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw k0.val (yIn k.val)) : Set (Fin (2 ^ 256))) := by
-          intro a ha b hb heq
-          simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-          have h1 : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (a.val : ECDSAAdd.Fp) =
-              (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) * (b.val : ECDSAAdd.Fp) := sub_left_inj.mp heq
-          have hv := congrArg ZMod.val (mul_left_cancel₀ hx_nz h1)
-          simp only [ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv
-          exact Fin.ext hv
-        have hmaps : Set.MapsTo f (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw k0.val (yIn k.val)) : Set (Fin (2 ^ 256)))
-            (Finset.univ.filter (fun z : ECDSAAdd.Fp => ¬ GoodWindowedAdd fk fw k0.val z.val) : Set ECDSAAdd.Fp) := by
-          intro k hk
-          simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-          have hval : (f k).val = yIn k.val := by
-            have h1 : f k = ((ECDSAAdd.regValue xReg st * k.val + ECDSAAdd.p - Y : Nat) : ECDSAAdd.Fp) := by
-              rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self]; simp only [f]; ring
-            rw [h1, ZMod.val_natCast]
-          rw [hval]; exact hk.2.2
-        exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (windowedModAdd_bad_card hfk hfw_hi hk0_lt)
-      · have hempty : Finset.univ.filter (fun k : Fin (2 ^ 256) =>
-            k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw k0.val (yIn k.val)) = ∅ := by
-          ext k; simp [hk0_lt]
-        rw [hempty, Finset.card_empty]; exact Nat.zero_le _
-    · simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul, Nat.mul_comm]; exact le_rfl
-  -- Slice `S_c` by `k`: for fixed `k < p`, `k0` varies over `Fp` -> `≤ 43 * B`!
-  have hc_le : S_c.card ≤ 43 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) * 2 ^ 256 := by
-    have hsum : S_c.card = ∑ k : Fin (2 ^ 256), (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-        k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-        ¬ GoodChunks fk fw (split6_4 xReg) (if k.val = 0 then 0 else ECDSAAdd.p - k.val)
-            ((yIn k.val + k0.val) % ECDSAAdd.p) st)).card := by
-      rw [← Finset.card_sigma]
-      refine Finset.card_bij (fun p _ => ⟨p.1, p.2⟩) ?_ ?_ ?_
-      · intro p hp; simp only [S_c, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at hp ⊢; exact hp
-      · intro a _ b _ heq; cases a; cases b; simp at heq; exact Prod.ext heq.1 heq.2
-      · intro ⟨k, k0⟩ h; refine ⟨(k, k0), ?_, rfl⟩
-        simp only [S_c, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sigma] at h ⊢; exact h
-    rw [hsum]
-    refine (Finset.sum_le_card_nsmul _ _ (43 * (cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk))) (fun k _ => ?_)).trans ?_
-    · let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k0 => (k0.val : ECDSAAdd.Fp)
-      have hinj : Set.InjOn f (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-          k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-          ¬ GoodChunks fk fw (split6_4 xReg) (if k.val = 0 then 0 else ECDSAAdd.p - k.val)
-              ((yIn k.val + k0.val) % ECDSAAdd.p) st) : Set (Fin (2 ^ 256))) := by
-        intro a ha b hb heq
-        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        have hv := congrArg ZMod.val heq
-        simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.2.1, Nat.mod_eq_of_lt hb.2.1] at hv
-        exact Fin.ext hv
-      have hmaps : Set.MapsTo f (Finset.univ.filter (fun k0 : Fin (2 ^ 256) =>
-          k.val < ECDSAAdd.p ∧ k0.val < ECDSAAdd.p ∧
-          ¬ GoodChunks fk fw (split6_4 xReg) (if k.val = 0 then 0 else ECDSAAdd.p - k.val)
-              ((yIn k.val + k0.val) % ECDSAAdd.p) st) : Set (Fin (2 ^ 256)))
-          (Finset.univ.filter (fun z : ECDSAAdd.Fp =>
-            ¬ GoodChunks fk fw (split6_4 xReg) (if k.val = 0 then 0 else ECDSAAdd.p - k.val)
-                (((yIn k.val : ECDSAAdd.Fp) + z).val) st) : Set ECDSAAdd.Fp) := by
-        intro k0 hk0
-        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hk0 ⊢
-        have hval : ((yIn k.val : ECDSAAdd.Fp) + (k0.val : ECDSAAdd.Fp)).val = (yIn k.val + k0.val) % ECDSAAdd.p := by
-          rw [← Nat.cast_add, ZMod.val_natCast]
-        rw [hval]; exact hk0.2.2
-      exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
-        ((goodChunks_bad_card hfk hfw_hi (split6_4 xReg) st _ (yIn k.val : ECDSAAdd.Fp)).trans
-          (Nat.mul_le_mul_right _ (split6_4_length_le xReg)))
-    · simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul, Nat.mul_comm]; exact le_rfl
-  have htot := (Finset.card_le_card hsub).trans
-    ((Finset.card_union_le _ _).trans (Nat.add_le_add
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add
-        ((Finset.card_union_le _ _).trans (Nat.add_le_add h1_le h2_le)) hw_le)) hc_le))
-  exact htot.trans (by ring_nf; exact le_rfl)
 
 end
 end ShorECDLP.Entrant.YBlindingEndToEnd
 end MergePart_YBlindingEndToEnd
+
+section MergePart_AnfQromAndBooth7
+/-!
+# `AnfQromAndBooth7`: 8-Toffoli 3+3 ANF QROM Phase Fixup & Zero-`K0` Signed Booth-7 Y-Blinding
+
+Drop-in extension for `ShorECDLP/Submission/Entrant/YBlinding.lean`:
+- **Part A (`clQromClearAnf`)**: Replaces the 62-Toffoli `unaryIterRoot` in `clQromClear` with
+  an exact `(2^{k1}-1-k1) + (2^{k2}-1-k2)`-Toffoli ANF split phase fixup (`8` Toffolis = `32` T-gates
+  for `w = 6`, `5` Toffolis for `w = 5`, `2` for `w = 4`, `1` for `w = 3`, `0` for `w ≤ 2`),
+  matching `clQromClear`'s exact `CatHistSim` interface.
+- **Part B (`yBlindDivPreV3`, `yBlindMulPostV3`)**: Zero-`K0` signed Booth-7 Y-blinding using
+  the Parity Uniformity Theorems (`zero_k0_parity_uniformity_div` / `zero_k0_parity_uniformity_mul`),
+  with `36 × 7 + 4` signed chunks for `DivPreV3` (`16,428` Tof at `fk=34, fw=66`) and
+  fused `6 + 35 × 7 + 5(exact)` chunks for `MulPostV3` (`16,101` Tof, zero `X = C_1` edge case,
+  zero failure at `Y = 0`), totaling `32,529` Tof vs `43,436` baseline (`10,907` Tof/win saved).
+-/
+
+
+namespace ShorECDLP.Entrant.AnfQromAndBooth7
+
+open Quantum Challenge AndGadget ConditionalCatalyst ApproximatePhase34 LocalFour
+open Paper2607_13816 Paper2607_13816.ChallengeMigration
+open ECDSAAdd.Arithmetic
+open ShorECDLP.Entrant.YBlinding
+open ShorECDLP.Entrant.YBlindingQrom
+open ShorECDLP.Entrant.YBlindingMulAdd
+open ShorECDLP.Entrant.YBlindingEndToEnd
+
+noncomputable section
+
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 20000
+set_option linter.unusedSimpArgs false
+set_option linter.unnecessarySimpa false
+set_option linter.unusedVariables false
+
+/-! ## Section 1. Zero-T Clifford Phase Gates (`clCZGate`, `clGlobalFlipGate`, `ctrlNotReg`) -/
+
+/-- Zero-T controlled-Z via Clifford identity `H c2 ; CX c1 c2 ; H c2` (`0` T-cost, `3` gateSlots). -/
+def clCZGate {n s : Nat} (i : Fin s) (c1 c2 : Wire) : Straight n s s :=
+  .recordGate i true (.H c2) (.recordGate i true (.CX c1 c2) (.recordGate i true (.H c2) .done))
+
+theorem run_HCXH_ket (c1 c2 : Wire) (hne : c1 ≠ c2) (t : BasisState) :
+    Quantum.run ([Gate.H c2, Gate.CX c1 c2, Gate.H c2] : Circuit) (ket t) =
+      (if (t c1 && t c2) then (-1 : ℂ) else 1) • ket t := by
+  let s2 : ℂ := (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)
+  have hs2 : s2 * s2 = (2 : ℂ)⁻¹ := by
+    simp only [s2, ← Complex.ofReal_mul, ← mul_inv, Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+    norm_num
+  have h01 : (t[c2 ↦ false])[c2 ↦ true] = t[c2 ↦ true] := by funext u; by_cases hu : u = c2 <;> simp [upd, hu]
+  have h10 : (t[c2 ↦ true])[c2 ↦ false] = t[c2 ↦ false] := by funext u; by_cases hu : u = c2 <;> simp [upd, hu]
+  have h00 : (t[c2 ↦ false])[c2 ↦ false] = t[c2 ↦ false] := by funext u; by_cases hu : u = c2 <;> simp [upd, hu]
+  have h11 : (t[c2 ↦ true])[c2 ↦ true] = t[c2 ↦ true] := by funext u; by_cases hu : u = c2 <;> simp [upd, hu]
+  have h0w : (t[c2 ↦ false]) c2 = false := by simp [upd]
+  have h1w : (t[c2 ↦ true]) c2 = true := by simp [upd]
+  have h0c1 : (t[c2 ↦ false]) c1 = t c1 := by simp [upd, hne]
+  have h1c1 : (t[c2 ↦ true]) c1 = t c1 := by simp [upd, hne]
+  have hf_eq (hf : t c2 = false) : t[c2 ↦ false] = t := by funext u; by_cases hu : u = c2 <;> simp [upd, hu, hf]
+  have ht_eq (ht : t c2 = true) : t[c2 ↦ true] = t := by funext u; by_cases hu : u = c2 <;> simp [upd, hu, ht]
+  have hstep1 : applyGate (.H c2) (ket t) =
+      s2 • ket (t[c2 ↦ false]) + (s2 * (if t c2 then -1 else 1)) • ket (t[c2 ↦ true]) := applyGate_H_ket c2 t
+  cases hc1 : t c1 with
+  | false =>
+    have hstep2 : applyGate (.CX c1 c2) (applyGate (.H c2) (ket t)) = applyGate (.H c2) (ket t) := by
+      rw [hstep1, map_add, map_smul, map_smul, applyGate_CX_ket, applyGate_CX_ket, h0c1, h1c1, hc1]
+      simp [Bool.false_xor, h0w, h1w, h00, h11]
+    have hstep3 : applyGate (.H c2) (applyGate (.CX c1 c2) (applyGate (.H c2) (ket t))) = ket t := by
+      rw [hstep2, hstep1, map_add, map_smul, map_smul, applyGate_H_ket, applyGate_H_ket, h0w, h1w,
+        h00, h01, h10, h11]
+      change s2 • (s2 • ket t[c2 ↦ false] + (s2 * (if false = true then -1 else 1)) • ket t[c2 ↦ true]) +
+        (s2 * (if t c2 = true then -1 else 1)) •
+          (s2 • ket t[c2 ↦ false] + (s2 * (if true = true then -1 else 1)) • ket t[c2 ↦ true]) = _
+      ext u
+      cases htw : t c2 <;>
+        simp only [htw, Bool.false_eq_true, ↓reduceIte, hf_eq, ht_eq,
+          Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      · linear_combination (2 * ket t u) * hs2
+      · linear_combination (2 * ket t u) * hs2
+    simpa only [Quantum.run_cons, Quantum.run_nil, LinearMap.comp_apply, LinearMap.id_apply,
+      Bool.false_and, Bool.false_eq_true, ↓reduceIte, one_smul] using hstep3
+  | true =>
+    have hstep2 : applyGate (.CX c1 c2) (applyGate (.H c2) (ket t)) =
+        applyGate (.X c2) (applyGate (.H c2) (ket t)) := by
+      rw [hstep1, map_add, map_smul, map_smul, map_add, map_smul, map_smul,
+        applyGate_CX_ket, applyGate_CX_ket, applyGate_X_ket, applyGate_X_ket, h0c1, h1c1, hc1]
+      simp [Bool.true_xor]
+    have hstep3 : applyGate (.H c2) (applyGate (.CX c1 c2) (applyGate (.H c2) (ket t))) =
+        Quantum.run ([Gate.H c2, Gate.X c2, Gate.H c2] : Circuit) (ket t) := by
+      rw [hstep2]; simp [Quantum.run_cons, Quantum.run_nil]
+    rw [show Quantum.run ([Gate.H c2, Gate.CX c1 c2, Gate.H c2] : Circuit) (ket t) =
+        applyGate (.H c2) (applyGate (.CX c1 c2) (applyGate (.H c2) (ket t))) by
+      simp [Quantum.run_cons, Quantum.run_nil]]
+    rw [hstep3, run_HXH_ket c2 t, Bool.true_and]
+
+theorem clCZGate_wf {n s : Nat} (i : Fin s) (c1 c2 : Wire) (hne : c1 ≠ c2) :
+    (clCZGate (n := n) i c1 c2).WellFormed :=
+  ⟨trivial, hne, trivial, trivial⟩
+
+theorem clCZGate_tCount {n s : Nat} (i : Fin s) (c1 c2 : Wire) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((clCZGate (n := n) i c1 c2).instantiate read h).tCount = 0 := by
+  simp only [clCZGate, Straight.instantiate, AdaptiveCircuit.tCount]
+  cases h i <;> simp [ShorECDLP.tCount, tCost]
+
+theorem clCZGate_slots {n s : Nat} (i : Fin s) (c1 c2 : Wire) :
+    (clCZGate (n := n) i c1 c2).gateSlots = 3 := rfl
+
+theorem clCZGate_removed {n s : Nat} (i : Fin s) (c1 c2 : Wire) :
+    removed 21 (clCZGate (n := n) i c1 c2) = 0 := rfl
+
+theorem clCZGate_wires {n s : Nat} (i : Fin s) (c1 c2 : Wire) :
+    ChallengeMigration.straightWires (clCZGate (n := n) i c1 c2) ⊆ [c1, c2] := by
+  intro w hw
+  simp [clCZGate, ChallengeMigration.straightWires, gateWires] at hw ⊢
+  tauto
+
+theorem clCZGate_sim {n s : Nat} (y : Wire) (i : Fin s) (c1 c2 : Wire)
+    (hy1 : y ≠ c1) (hy2 : y ≠ c2) (hne : c1 ≠ c2)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (clCZGate (n := n) i c1 c2) h
+      (fun h' => h' = h) (fun _ _ => True)
+      (fun _ st => st) (fun h' st => if h' i then (st c1 && st c2) else false) := by
+  unfold CatHistSim clCZGate
+  simp only [Straight.instantiate]
+  cases hi : h i with
+  | false =>
+    simp only [Bool.false_eq_true, ↓reduceIte, AdaptiveCircuit.run, List.map]
+    refine ⟨[1], .cons ?_ .nil, by simp⟩
+    change (let h' := ChallengeMigration.historyAfter s h ([] : List Bool)
+      ([] : List Bool).length = s - s ∧ ((1 : ℂ) ≠ 0 → h' = h) ∧
+      ∀ t : BasisState, True →
+        (((LinearMap.id.comp (Quantum.run ([] : Circuit))).comp
+          (Quantum.run ([] : Circuit))).comp (Quantum.run ([] : Circuit))) (Prep y (ket t)) =
+        (1 : ℂ) • ((if (if h' i then (t c1 && t c2) else false) then (-1 : ℂ) else 1) • Prep y (ket t)))
+    refine ⟨by simp, fun _ => ChallengeMigration.historyAfter_nil h, fun t _ => ?_⟩
+    rw [ChallengeMigration.historyAfter_nil]
+    simp [hi, Quantum.run_nil]
+  | true =>
+    simp only [↓reduceIte, AdaptiveCircuit.run, List.map]
+    refine ⟨[1], .cons ?_ .nil, by simp⟩
+    change (let h' := ChallengeMigration.historyAfter s h ([] : List Bool)
+      ([] : List Bool).length = s - s ∧ ((1 : ℂ) ≠ 0 → h' = h) ∧
+      ∀ t : BasisState, True →
+        (((LinearMap.id.comp (Quantum.run ([Gate.H c2] : Circuit))).comp
+          (Quantum.run ([Gate.CX c1 c2] : Circuit))).comp (Quantum.run ([Gate.H c2] : Circuit))) (Prep y (ket t)) =
+        (1 : ℂ) • ((if (if h' i then (t c1 && t c2) else false) then (-1 : ℂ) else 1) • Prep y (ket t)))
+    refine ⟨by simp, fun _ => ChallengeMigration.historyAfter_nil h, fun t _ => ?_⟩
+    rw [ChallengeMigration.historyAfter_nil]
+    have hnw : y ∉ circuitWires ([Gate.H c2, Gate.CX c1 c2, Gate.H c2] : Circuit) := by
+      simp [circuitWires, gateWires, hy1, hy2]
+    have hcomp : ∀ ψ : State,
+        (((LinearMap.id.comp (Quantum.run ([Gate.H c2] : Circuit))).comp
+          (Quantum.run ([Gate.CX c1 c2] : Circuit))).comp
+          (Quantum.run ([Gate.H c2] : Circuit))) ψ =
+        Quantum.run ([Gate.H c2, Gate.CX c1 c2, Gate.H c2] : Circuit) ψ := by
+      intro ψ; simp [Quantum.run_cons, Quantum.run_nil]
+    simp only [hi, ↓reduceIte, one_smul]
+    rw [hcomp, prep_circuit y ([Gate.H c2, Gate.CX c1 c2, Gate.H c2] : Circuit) hnw (ket t),
+      run_HCXH_ket c1 c2 hne t, map_smul]
+
+/-- Zero-T classically controlled global `-1` phase flip on a clean `|0⟩` wire `w`:
+    `X w ; H w ; X w ; H w ; X w` (`0` T-cost, `5` gateSlots). -/
+def clGlobalFlipGate {n s : Nat} (i : Fin s) (w : Wire) : Straight n s s :=
+  .recordGate i true (.X w)
+    (.recordGate i true (.H w)
+      (.recordGate i true (.X w)
+        (.recordGate i true (.H w)
+          (.recordGate i true (.X w) .done))))
+
+theorem clGlobalFlipGate_wf {n s : Nat} (i : Fin s) (w : Wire) :
+    (clGlobalFlipGate (n := n) i w).WellFormed :=
+  ⟨trivial, trivial, trivial, trivial, trivial, trivial⟩
+
+theorem clGlobalFlipGate_tCount {n s : Nat} (i : Fin s) (w : Wire) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((clGlobalFlipGate (n := n) i w).instantiate read h).tCount = 0 := by
+  simp only [clGlobalFlipGate, Straight.instantiate, AdaptiveCircuit.tCount]
+  cases h i <;> simp [ShorECDLP.tCount, tCost]
+
+theorem clGlobalFlipGate_slots {n s : Nat} (i : Fin s) (w : Wire) :
+    (clGlobalFlipGate (n := n) i w).gateSlots = 5 := rfl
+
+theorem clGlobalFlipGate_removed {n s : Nat} (i : Fin s) (w : Wire) :
+    removed 21 (clGlobalFlipGate (n := n) i w) = 0 := rfl
+
+theorem clGlobalFlipGate_wires {n s : Nat} (i : Fin s) (w : Wire) :
+    ChallengeMigration.straightWires (clGlobalFlipGate (n := n) i w) ⊆ [w] := by
+  intro u hu
+  simp [clGlobalFlipGate, ChallengeMigration.straightWires, gateWires] at hu ⊢
+  exact hu
+
+theorem clGlobalFlipGate_sim {n s : Nat} (y : Wire) (i : Fin s) (w : Wire) (hwy : y ≠ w)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (clGlobalFlipGate (n := n) i w) h
+      (fun h' => h' = h) (fun _ st => st w = false)
+      (fun _ st => st) (fun h' _ => h' i) := by
+  have h1 : clGlobalFlipGate (n := n) i w =
+      ((.recordGate i true (.X w) .done : Straight n s s).append (clZGate i w)).append
+        (.recordGate i true (.X w) .done) := rfl
+  rw [h1]
+  have hx := fun (h0 : Fin s → Bool) => CatHistSim.ofRecordGate (n := n) y i (.X w)
+    (by simp [gateWires, hwy]) read h0 (fun t => t[w ↦ !t w]) (fun _ => false) (fun _ => True)
+    (fun t _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
+  have h12 : CatHistSim y read
+      ((.recordGate i true (.X w) .done : Straight n s s).append (clZGate i w)) h
+      (fun h' => h' = h) (fun _ st => st w = false)
+      (fun h' st => if h' i then st[w ↦ !st w] else st) (fun h' _ => h' i) :=
+    CatHistSim.seq (hx h)
+      (fun h1 _ _ => clZGate_sim y i w hwy read h1)
+      (fun _ _ _ _ h1eq h2eq => h2eq.trans h1eq)
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ _ _ _ _ _ => trivial)
+      (fun h1 h2 st _ _ h1eq h2eq hst0 => by
+        subst h2eq; subst h1eq
+        refine ⟨rfl, ?_⟩
+        cases h2 i with
+        | false => simp
+        | true => simp [upd, hst0])
+  refine CatHistSim.seq h12
+    (fun h2 _ _ => hx h2)
+    (fun _ _ _ _ h2eq h3eq => h3eq.trans h2eq)
+    (fun _ _ _ _ _ hv => hv)
+    (fun _ _ _ _ _ _ _ => trivial)
+    (fun h2 h3 st _ _ h2eq h3eq hst0 => by
+      subst h3eq; subst h2eq
+      refine ⟨?_, ?_⟩
+      · cases h3 i with
+        | false => simp
+        | true =>
+          simp only [↓reduceIte]
+          funext u; by_cases hu : u = w <;> simp [upd, hu]
+      · cases h3 i <;> simp)
+
+/-- Controlled bitwise NOT across a register `ws` (`CX ctrl w` for each `w ∈ ws`, `0` T-cost). -/
+def ctrlNotReg {n s : Nat} (ctrl : Wire) : List Wire → Straight n s s
+  | [] => .done
+  | w :: ws => .gate (.literal (.CX ctrl w)) (ctrlNotReg ctrl ws)
+
+/-- Pure state action of `ctrlNotReg`: flips every wire in `ws` when `cond = true`. -/
+def flipWires (cond : Bool) : List Wire → BasisState → BasisState
+  | [], st => st
+  | w :: ws, st => flipWires cond ws (if cond then st[w ↦ !st w] else st)
+
+theorem flipWires_false (ws : List Wire) (st : BasisState) : flipWires false ws st = st := by
+  induction ws generalizing st with
+  | nil => rfl
+  | cons w ws ih => simp [flipWires, ih]
+
+theorem flipWires_outside (cond : Bool) (ws : List Wire) (st : BasisState) (u : Wire) (hu : u ∉ ws) :
+    flipWires cond ws st u = st u := by
+  induction ws generalizing st with
+  | nil => rfl
+  | cons w ws ih =>
+    have hne : u ≠ w := fun e => hu (e ▸ List.mem_cons_self)
+    have hns : u ∉ ws := fun hm => hu (List.mem_cons_of_mem _ hm)
+    simp only [flipWires, ih _ hns]
+    cases cond <;> simp [upd, hne]
+
+theorem flipWires_mem (ws : List Wire) (hnd : ws.Nodup) (st : BasisState) (u : Wire) (hu : u ∈ ws) :
+    flipWires true ws st u = !st u := by
+  induction ws generalizing st with
+  | nil => simp at hu
+  | cons w ws ih =>
+    obtain ⟨hw, hnd'⟩ := List.nodup_cons.mp hnd
+    simp only [flipWires, ↓reduceIte]
+    rcases List.mem_cons.mp hu with rfl | hm
+    · rw [flipWires_outside true ws _ u hw]; simp [upd]
+    · have hne : u ≠ w := fun e => hw (e ▸ hm)
+      rw [ih hnd' _ hm]; simp [upd, hne]
+
+theorem flipWires_invol (cond : Bool) (ws : List Wire) (hnd : ws.Nodup) (st : BasisState) :
+    flipWires cond ws (flipWires cond ws st) = st := by
+  cases cond with
+  | false => simp [flipWires_false]
+  | true =>
+    funext u
+    by_cases hu : u ∈ ws
+    · rw [flipWires_mem ws hnd _ u hu, flipWires_mem ws hnd st u hu, Bool.not_not]
+    · rw [flipWires_outside true ws _ u hu, flipWires_outside true ws st u hu]
+
+theorem regValue_flipWires_true (ws : List Wire) (hnd : ws.Nodup) (st : BasisState) :
+    ECDSAAdd.regValue ws (flipWires true ws st) = 2 ^ ws.length - 1 - ECDSAAdd.regValue ws st := by
+  induction ws generalizing st with
+  | nil => simp [ECDSAAdd.regValue, flipWires]
+  | cons w ws ih =>
+    obtain ⟨hw, hnd'⟩ := List.nodup_cons.mp hnd
+    have hlt := ECDSAAdd.Arithmetic.regValue_lt ws st
+    have hbit : flipWires true (w :: ws) st w = !st w := flipWires_mem (w :: ws) hnd st w List.mem_cons_self
+    have hrest : ECDSAAdd.regValue ws (flipWires true (w :: ws) st) = 2 ^ ws.length - 1 - ECDSAAdd.regValue ws st := by
+      have hcongr : ECDSAAdd.regValue ws (flipWires true (w :: ws) st) = ECDSAAdd.regValue ws (flipWires true ws st) := by
+        apply ECDSAAdd.Arithmetic.regValue_congr
+        intro u hu
+        have hne : u ≠ w := fun e => hw (e ▸ hu)
+        rw [flipWires_mem (w :: ws) hnd st u (List.mem_cons_of_mem _ hu), flipWires_mem ws hnd' st u hu]
+      rw [hcongr, ih hnd' st]
+    have hcons : ∀ (a : Wire) (l : List Wire) (t : BasisState),
+        ECDSAAdd.regValue (a :: l) t = (if t a then 1 else 0) + 2 * ECDSAAdd.regValue l t := fun _ _ _ => rfl
+    rw [hcons, hcons, hbit, hrest]
+    simp only [List.length_cons, pow_succ']
+    have hpos : 1 ≤ 2 ^ ws.length := Nat.one_le_pow _ _ (by decide)
+    cases st w <;> simp <;> omega
+
+theorem msbVal_flipWires_true (ws : List Wire) (hnd : ws.Nodup) (st : BasisState) :
+    msbVal ws (flipWires true ws st) = 2 ^ ws.length - 1 - msbVal ws st := by
+  induction ws generalizing st with
+  | nil => simp [msbVal, flipWires]
+  | cons w ws ih =>
+    obtain ⟨hw, hnd'⟩ := List.nodup_cons.mp hnd
+    have hlt := msbVal_lt ws st
+    have hbit : flipWires true (w :: ws) st w = !st w := flipWires_mem (w :: ws) hnd st w List.mem_cons_self
+    have hrest : msbVal ws (flipWires true (w :: ws) st) = 2 ^ ws.length - 1 - msbVal ws st := by
+      have hcongr : msbVal ws (flipWires true (w :: ws) st) = msbVal ws (flipWires true ws st) := by
+        apply msbVal_congr
+        intro u hu
+        rw [flipWires_mem (w :: ws) hnd st u (List.mem_cons_of_mem _ hu), flipWires_mem ws hnd' st u hu]
+      rw [hcongr, ih hnd' st]
+    simp only [msbVal, List.length_cons, pow_succ', hbit, hrest]
+    have hpos : 1 ≤ 2 ^ ws.length := Nat.one_le_pow _ _ (by decide)
+    cases st w <;> simp <;> omega
+
+theorem setRegVal_flipWires_true (ws : List Wire) (hnd : ws.Nodup) (v : Nat) (hv : v < 2 ^ ws.length) (st : BasisState) :
+    flipWires true ws (setRegVal ws v st) = setRegVal ws (2 ^ ws.length - 1 - v) st := by
+  apply setRegVal_eq_of_regValue ws hnd
+  · rw [regValue_flipWires_true ws hnd, setRegVal_regValue ws hnd, Nat.mod_eq_of_lt hv,
+      setRegVal_regValue ws hnd, Nat.mod_eq_of_lt (by omega)]
+  · intro u hu
+    rw [flipWires_outside true ws _ u hu, setRegVal_outside ws v st u hu, setRegVal_outside ws _ st u hu]
+
+theorem ctrlNotReg_wf {n s : Nat} (ctrl : Wire) (ws : List Wire) (hc : ctrl ∉ ws) :
+    (ctrlNotReg (n := n) (s := s) ctrl ws).WellFormed := by
+  induction ws with
+  | nil => trivial
+  | cons w ws ih =>
+    exact ⟨fun e => hc (e ▸ List.mem_cons_self), ih (fun hm => hc (List.mem_cons_of_mem _ hm))⟩
+
+theorem ctrlNotReg_tCount {n s : Nat} (ctrl : Wire) (ws : List Wire) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((ctrlNotReg (n := n) (s := s) ctrl ws).instantiate read h).tCount = 0 := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    simp [ctrlNotReg, Straight.instantiate, AdaptiveCircuit.tCount, TemplateGate.instantiate, ShorECDLP.tCount, tCost, ih]
+
+theorem ctrlNotReg_slots {n s : Nat} (ctrl : Wire) (ws : List Wire) :
+    (ctrlNotReg (n := n) (s := s) ctrl ws).gateSlots = ws.length := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih => simp [ctrlNotReg, Straight.gateSlots, ih]; omega
+
+theorem ctrlNotReg_removed {n s : Nat} (ctrl : Wire) (ws : List Wire) :
+    removed 21 (ctrlNotReg (n := n) (s := s) ctrl ws) = 0 := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih => simp [ctrlNotReg, removed, largePhase, ih]
+
+theorem ctrlNotReg_wires {n s : Nat} (ctrl : Wire) (ws : List Wire) :
+    ChallengeMigration.straightWires (ctrlNotReg (n := n) (s := s) ctrl ws) ⊆ ctrl :: ws := by
+  induction ws with
+  | nil => intro u hu; cases hu
+  | cons w ws ih =>
+    intro u hu
+    simp only [ctrlNotReg, ChallengeMigration.straightWires, gateWires, List.mem_append] at hu
+    rcases hu with hhd | htl
+    · rcases List.mem_cons.mp hhd with rfl | hhd'
+      · exact List.mem_cons_self
+      · rcases List.mem_cons.mp hhd' with rfl | hnil
+        · exact List.mem_cons_of_mem _ List.mem_cons_self
+        · cases hnil
+    · have hm := ih htl
+      rcases List.mem_cons.mp hm with rfl | hm'
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hm')
+
+theorem ctrlNotReg_sim {n s : Nat} (y ctrl : Wire) (ws : List Wire)
+    (hyc : y ≠ ctrl) (hyw : y ∉ ws) (hcw : ctrl ∉ ws)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (ctrlNotReg (n := n) (s := s) ctrl ws) h
+      (fun h' => h' = h) (fun _ _ => True)
+      (fun _ st => flipWires (st ctrl) ws st) (fun _ _ => false) := by
+  induction ws generalizing h with
+  | nil =>
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | cons w ws ih =>
+    have hyw0 : y ≠ w := fun e => hyw (e ▸ List.mem_cons_self)
+    have hcw0 : ctrl ≠ w := fun e => hcw (e ▸ List.mem_cons_self)
+    have hstep1 := CatHistSim.ofLitGate (n := n) (s := s) y (.CX ctrl w)
+      (by simp [gateWires, hyc, hyw0]) read h
+      (fun t => if t ctrl then t[w ↦ !t w] else t) (fun _ => false) (fun _ => True)
+      (fun t _ => by
+        simp only [applyGate_CX_ket, Bool.false_eq_true, ↓reduceIte, one_smul]
+        cases hc : t ctrl with
+        | false =>
+          have heq : t[w ↦ t w] = t := by funext u; by_cases hu : u = w <;> simp [upd, hu]
+          simp [heq]
+        | true =>
+          have heq : t[w ↦ !t w] = t[w ↦ !t w] := rfl
+          simp)
+    have hsplit : ctrlNotReg (n := n) (s := s) ctrl (w :: ws) =
+        (.gate (.literal (.CX ctrl w)) .done : Straight n s s).append (ctrlNotReg ctrl ws) := rfl
+    rw [hsplit]
+    refine CatHistSim.seq hstep1
+      (fun h1 _ _ => ih (fun hm => hyw (List.mem_cons_of_mem _ hm)) (fun hm => hcw (List.mem_cons_of_mem _ hm)) h1)
+      (fun _ _ _ _ h1 h2 => h2.trans h1)
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ _ _ _ _ _ => trivial)
+      (fun _ _ st _ _ _ _ _ => by
+        have hct : (if st ctrl then st[w ↦ !st w] else st) ctrl = st ctrl := by
+          cases hc : st ctrl <;> simp [upd, hcw0, hc]
+        simp [flipWires, hct])
+
+/-! ## Section 2. Pure Boolean Möbius Transform & Classical `ClSpec` Butterfly (`0` T-gates!) -/
+
+/-- Recursive Boolean Möbius transform on `2^d` truth-table entries. -/
+def mobius : Nat → (Nat → Bool) → Nat → Bool
+  | 0, f, m => f m
+  | d + 1, f, m =>
+    if m < 2 ^ d then mobius d f m
+    else xor (mobius d f (m - 2 ^ d)) (mobius d (fun j => f (j + 2 ^ d)) (m - 2 ^ d))
+
+/-- Evaluate an ANF table `g` at input `x < 2^d` (MSB-first binary tree). -/
+def evalAnf : Nat → (Nat → Bool) → Nat → Bool
+  | 0, g, _ => g 0
+  | d + 1, g, x =>
+    if x < 2 ^ d then evalAnf d g x
+    else xor (evalAnf d g (x - 2 ^ d)) (evalAnf d (fun m => g (m + 2 ^ d)) (x - 2 ^ d))
+
+/-- Monomial inclusion predicate: every 1-bit of `m` (in the low `d` bits) is also 1 in `x`. -/
+def subMask : Nat → Nat → Nat → Bool
+  | 0, _, _ => true
+  | d + 1, m, x =>
+    let mHi := decide (2 ^ d ≤ m)
+    let xHi := decide (2 ^ d ≤ x)
+    (!mHi || xHi) && subMask d (if mHi then m - 2 ^ d else m) (if xHi then x - 2 ^ d else x)
+
+/-- XOR fold over `0 .. cnt - 1`. -/
+def xorRange : Nat → (Nat → Bool) → Bool
+  | 0, _ => false
+  | k + 1, f => xor (xorRange k f) (f k)
+
+theorem xorRange_add (a b : Nat) (f : Nat → Bool) :
+    xorRange (a + b) f = xor (xorRange a f) (xorRange b (fun i => f (a + i))) := by
+  induction b with
+  | zero => simp [xorRange]
+  | succ b ih =>
+    rw [show a + (b + 1) = (a + b) + 1 by omega, xorRange, xorRange, ih, Bool.xor_assoc]
+
+theorem xorRange_congr (k : Nat) (f g : Nat → Bool) (h : ∀ i < k, f i = g i) :
+    xorRange k f = xorRange k g := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [xorRange, ih (fun i hi => h i (by omega)), h k (by omega)]
+
+theorem xorRange_xor (k : Nat) (f g : Nat → Bool) :
+    xorRange k (fun i => xor (f i) (g i)) = xor (xorRange k f) (xorRange k g) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [xorRange, ih]
+    cases xorRange k f <;> cases xorRange k g <;> cases f k <;> cases g k <;> rfl
+
+theorem xorRange_false (k : Nat) : xorRange k (fun _ => false) = false := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [xorRange, ih]
+
+theorem evalAnf_congr (d : Nat) :
+    ∀ (f g : Nat → Bool), (∀ m < 2 ^ d, f m = g m) → ∀ x < 2 ^ d, evalAnf d f x = evalAnf d g x := by
+  induction d with
+  | zero => intro f g h x hx; exact h 0 (by omega)
+  | succ d ih =>
+    intro f g h x hx
+    simp only [evalAnf]
+    split_ifs with hlt
+    · exact ih f g (fun m hm => h m (by rw [pow_succ']; omega)) x hlt
+    · rw [ih f g (fun m hm => h m (by rw [pow_succ']; omega)) (x - 2 ^ d) (by rw [pow_succ'] at hx; omega),
+        ih (fun m => f (m + 2 ^ d)) (fun m => g (m + 2 ^ d))
+          (fun m hm => h (m + 2 ^ d) (by rw [pow_succ']; omega)) (x - 2 ^ d) (by rw [pow_succ'] at hx; omega)]
+
+theorem evalAnf_xor (d : Nat) :
+    ∀ (f g : Nat → Bool) (x : Nat), evalAnf d (fun m => xor (f m) (g m)) x = xor (evalAnf d f x) (evalAnf d g x) := by
+  induction d with
+  | zero => intro _ _ _; rfl
+  | succ d ih =>
+    intro f g x
+    simp only [evalAnf]
+    split_ifs
+    · exact ih f g x
+    · rw [ih f g (x - 2 ^ d), ih (fun m => f (m + 2 ^ d)) (fun m => g (m + 2 ^ d)) (x - 2 ^ d)]
+      cases evalAnf d f (x - 2 ^ d) <;> cases evalAnf d g (x - 2 ^ d) <;>
+        cases evalAnf d (fun m => f (m + 2 ^ d)) (x - 2 ^ d) <;>
+        cases evalAnf d (fun m => g (m + 2 ^ d)) (x - 2 ^ d) <;> rfl
+
+/-- Exact Boolean Möbius inversion theorem: `evalAnf d (mobius d f) x = f x` for all `x < 2^d`! -/
+theorem evalAnf_mobius (d : Nat) :
+    ∀ (f : Nat → Bool) (x : Nat), x < 2 ^ d → evalAnf d (mobius d f) x = f x := by
+  induction d with
+  | zero =>
+    intro f x hx
+    have hx0 : x = 0 := by omega
+    subst hx0; rfl
+  | succ d ih =>
+    intro f x hx
+    have hlo : ∀ m < 2 ^ d, mobius (d + 1) f m = mobius d f m := fun m hm => by simp [mobius, hm]
+    have hhi : ∀ m < 2 ^ d, mobius (d + 1) f (m + 2 ^ d) =
+        xor (mobius d f m) (mobius d (fun j => f (j + 2 ^ d)) m) := fun m hm => by
+      have hge : ¬ (m + 2 ^ d < 2 ^ d) := by omega
+      simp [mobius, hge]
+    simp only [evalAnf]
+    split_ifs with hlt
+    · rw [evalAnf_congr d _ _ hlo x hlt, ih f x hlt]
+    · have hx' : x - 2 ^ d < 2 ^ d := by rw [pow_succ'] at hx; omega
+      rw [evalAnf_congr d _ _ hlo (x - 2 ^ d) hx',
+        evalAnf_congr d _ (fun m => xor (mobius d f m) (mobius d (fun j => f (j + 2 ^ d)) m)) hhi (x - 2 ^ d) hx',
+        evalAnf_xor d, ih f (x - 2 ^ d) hx', ih (fun j => f (j + 2 ^ d)) (x - 2 ^ d) hx']
+      have hre : x - 2 ^ d + 2 ^ d = x := by omega
+      rw [hre]
+      cases f (x - 2 ^ d) <;> cases f x <;> rfl
+
+/-- Exact sum form of `evalAnf`: XOR over all `m < 2^d` of `g m && subMask d m x`. -/
+theorem evalAnf_eq_xorRange (d : Nat) :
+    ∀ (g : Nat → Bool) (x : Nat), x < 2 ^ d →
+      evalAnf d g x = xorRange (2 ^ d) (fun m => g m && subMask d m x) := by
+  induction d with
+  | zero =>
+    intro g x hx
+    simp [evalAnf, xorRange, subMask]
+  | succ d ih =>
+    intro g x hx
+    have h2 : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by rw [pow_succ']; omega
+    rw [h2, xorRange_add]
+    simp only [evalAnf]
+    split_ifs with hlt
+    · have hleft : xorRange (2 ^ d) (fun m => g m && subMask (d + 1) m x) =
+          xorRange (2 ^ d) (fun m => g m && subMask d m x) := by
+        apply xorRange_congr; intro m hm
+        have h1 : ¬ (2 ^ d ≤ m) := by omega
+        have h2' : ¬ (2 ^ d ≤ x) := by omega
+        simp [subMask, h1, h2']
+      have hright : xorRange (2 ^ d) (fun i => g (2 ^ d + i) && subMask (d + 1) (2 ^ d + i) x) = false := by
+        rw [← xorRange_false (2 ^ d)]
+        apply xorRange_congr; intro i _
+        have h1 : 2 ^ d ≤ 2 ^ d + i := by omega
+        have h2' : ¬ (2 ^ d ≤ x) := by omega
+        simp [subMask, h1, h2']
+      rw [hleft, hright, Bool.xor_false, ih g x hlt]
+    · have hx' : x - 2 ^ d < 2 ^ d := by rw [pow_succ'] at hx; omega
+      have hge : 2 ^ d ≤ x := by omega
+      have hleft : xorRange (2 ^ d) (fun m => g m && subMask (d + 1) m x) =
+          xorRange (2 ^ d) (fun m => g m && subMask d m (x - 2 ^ d)) := by
+        apply xorRange_congr; intro m hm
+        have h1 : ¬ (2 ^ d ≤ m) := by omega
+        simp [subMask, h1, hge]
+      have hright : xorRange (2 ^ d) (fun i => g (2 ^ d + i) && subMask (d + 1) (2 ^ d + i) x) =
+          xorRange (2 ^ d) (fun i => g (i + 2 ^ d) && subMask d i (x - 2 ^ d)) := by
+        apply xorRange_congr; intro i _
+        have h1 : 2 ^ d ≤ 2 ^ d + i := by omega
+        simp [subMask, h1, hge, Nat.add_comm]
+      rw [hleft, hright, ih g (x - 2 ^ d) hx', ih (fun m => g (m + 2 ^ d)) (x - 2 ^ d) hx']
+
+/-- Split form of `evalAnf` across `k1 + k2` bits (`x = xLo * 2^k2 + xHi`). -/
+theorem evalAnf_split (k1 k2 : Nat) (g : Nat → Bool) (xLo xHi : Nat)
+    (hLo : xLo < 2 ^ k1) (hHi : xHi < 2 ^ k2) :
+    evalAnf (k1 + k2) g (xLo * 2 ^ k2 + xHi) =
+      xorRange (2 ^ k1) (fun mLo =>
+        xorRange (2 ^ k2) (fun mHi =>
+          g (mLo * 2 ^ k2 + mHi) && (subMask k1 mLo xLo && subMask k2 mHi xHi))) := by
+  induction k1 generalizing g xLo with
+  | zero =>
+    have hx0 : xLo = 0 := by omega
+    subst hx0
+    simp only [Nat.zero_add, Nat.zero_mul, pow_zero, xorRange, Bool.false_xor, subMask, Bool.true_and]
+    exact evalAnf_eq_xorRange k2 g xHi hHi
+  | succ k1 ih =>
+    have hpow : 2 ^ (k1 + 1) = 2 ^ k1 + 2 ^ k1 := by rw [pow_succ']; omega
+    have hpow_tot : 2 ^ (k1 + 1 + k2) = 2 ^ (k1 + k2) + 2 ^ (k1 + k2) := by
+      rw [show k1 + 1 + k2 = (k1 + k2) + 1 by omega, pow_succ']; omega
+    have hstep_pow : 2 ^ k1 * 2 ^ k2 = 2 ^ (k1 + k2) := (pow_add 2 k1 k2).symm
+    rw [show k1 + 1 + k2 = (k1 + k2) + 1 by omega, evalAnf, hpow, xorRange_add]
+    by_cases hlt : xLo < 2 ^ k1
+    · have hlt2 : xLo * 2 ^ k2 + xHi < 2 ^ (k1 + k2) := by
+        have h1 : (xLo + 1) * 2 ^ k2 ≤ 2 ^ k1 * 2 ^ k2 := Nat.mul_le_mul_right _ hlt
+        rw [Nat.add_mul, Nat.one_mul, hstep_pow] at h1; omega
+      rw [if_pos hlt2, ih g xLo hlt]
+      have hL : xorRange (2 ^ k1) (fun mLo => xorRange (2 ^ k2) (fun mHi =>
+            g (mLo * 2 ^ k2 + mHi) && (subMask (k1 + 1) mLo xLo && subMask k2 mHi xHi))) =
+          xorRange (2 ^ k1) (fun mLo => xorRange (2 ^ k2) (fun mHi =>
+            g (mLo * 2 ^ k2 + mHi) && (subMask k1 mLo xLo && subMask k2 mHi xHi))) := by
+        apply xorRange_congr; intro mLo hmLo
+        apply xorRange_congr; intro mHi _
+        have h1 : ¬ (2 ^ k1 ≤ mLo) := by omega
+        have h2 : ¬ (2 ^ k1 ≤ xLo) := by omega
+        simp [subMask, h1, h2]
+      have hR : xorRange (2 ^ k1) (fun i => xorRange (2 ^ k2) (fun mHi =>
+            g ((2 ^ k1 + i) * 2 ^ k2 + mHi) && (subMask (k1 + 1) (2 ^ k1 + i) xLo && subMask k2 mHi xHi))) = false := by
+        rw [← xorRange_false (2 ^ k1)]
+        apply xorRange_congr; intro i _
+        rw [← xorRange_false (2 ^ k2)]
+        apply xorRange_congr; intro mHi _
+        have h1 : 2 ^ k1 ≤ 2 ^ k1 + i := by omega
+        have h2 : ¬ (2 ^ k1 ≤ xLo) := by omega
+        simp [subMask, h1, h2]
+      rw [hL, hR, Bool.xor_false]
+    · have hge : 2 ^ k1 ≤ xLo := by omega
+      have hge2 : ¬ (xLo * 2 ^ k2 + xHi < 2 ^ (k1 + k2)) := by
+        have h1 : 2 ^ k1 * 2 ^ k2 ≤ xLo * 2 ^ k2 := Nat.mul_le_mul_right _ hge
+        rw [hstep_pow] at h1; omega
+      have hx' : xLo - 2 ^ k1 < 2 ^ k1 := by rw [pow_succ'] at hLo; omega
+      have hsub : xLo * 2 ^ k2 + xHi - 2 ^ (k1 + k2) = (xLo - 2 ^ k1) * 2 ^ k2 + xHi := by
+        rw [← hstep_pow, Nat.sub_mul]
+        have h1 : 2 ^ k1 * 2 ^ k2 ≤ xLo * 2 ^ k2 := Nat.mul_le_mul_right _ hge
+        omega
+      rw [if_neg hge2, hsub, ih g (xLo - 2 ^ k1) hx', ih (fun m => g (m + 2 ^ (k1 + k2))) (xLo - 2 ^ k1) hx']
+      have hL : xorRange (2 ^ k1) (fun mLo => xorRange (2 ^ k2) (fun mHi =>
+            g (mLo * 2 ^ k2 + mHi) && (subMask (k1 + 1) mLo xLo && subMask k2 mHi xHi))) =
+          xorRange (2 ^ k1) (fun mLo => xorRange (2 ^ k2) (fun mHi =>
+            g (mLo * 2 ^ k2 + mHi) && (subMask k1 mLo (xLo - 2 ^ k1) && subMask k2 mHi xHi))) := by
+        apply xorRange_congr; intro mLo hmLo
+        apply xorRange_congr; intro mHi _
+        have h1 : ¬ (2 ^ k1 ≤ mLo) := by omega
+        simp [subMask, h1, hge]
+      have hR : xorRange (2 ^ k1) (fun i => xorRange (2 ^ k2) (fun mHi =>
+            g ((2 ^ k1 + i) * 2 ^ k2 + mHi) && (subMask (k1 + 1) (2 ^ k1 + i) xLo && subMask k2 mHi xHi))) =
+          xorRange (2 ^ k1) (fun i => xorRange (2 ^ k2) (fun mHi =>
+            g (i * 2 ^ k2 + mHi + 2 ^ (k1 + k2)) && (subMask k1 i (xLo - 2 ^ k1) && subMask k2 mHi xHi))) := by
+        apply xorRange_congr; intro i _
+        apply xorRange_congr; intro mHi _
+        have h1 : 2 ^ k1 ≤ 2 ^ k1 + i := by omega
+        have hidx : (2 ^ k1 + i) * 2 ^ k2 + mHi = i * 2 ^ k2 + mHi + 2 ^ (k1 + k2) := by
+          rw [Nat.add_mul, hstep_pow]; omega
+        simp [subMask, h1, hge, hidx]
+      rw [hL, hR]
+
+/-- Classical `ClSpec` pointwise XOR of two `cnt`-slot arrays (`cnt` `clXorP` gates, `0` T-cost). -/
+def clXorArrP {n : Nat} (cl0 : Wire) :
+    (cnt s : Nat) → (Fin cnt → Fin s) → (Fin cnt → Fin s) → Straight n s (s + cnt)
+  | 0, s, _, _ => .done
+  | cnt + 1, s, a, b =>
+    castStraight (by omega)
+      ((clXorP cl0 s (a 0) (b 0)).append
+        (clXorArrP cl0 cnt (s + 1)
+          (fun i => Fin.castLE (by omega) (a i.succ))
+          (fun i => Fin.castLE (by omega) (b i.succ))))
+
+def clXorArrOut (cnt s : Nat) (i : Fin cnt) : Fin (s + cnt) :=
+  ⟨s + i.val, by omega⟩
+
+theorem clXorArrP_spec {n : Nat} (cl0 cl1 : Wire) (cnt : Nat) :
+    ∀ (s : Nat) (a b : Fin cnt → Fin s),
+      ClSpec cl0 cl1 (clXorArrP (n := n) cl0 cnt s a b) (fun h h' =>
+        ∀ i : Fin cnt, h' (clXorArrOut cnt s i) = xor (h (a i)) (h (b i))) := by
+  induction cnt with
+  | zero =>
+    intro s _ _
+    exact (clNopP_spec cl0 cl1 s).weaken (fun _ _ _ _ i => Fin.elim0 i)
+  | succ cnt ih =>
+    intro s a b
+    refine (ClSpec.seqCast (by omega) (clXorP_spec cl0 cl1 s (a 0) (b 0))
+      (ih (s + 1)
+        (fun i => Fin.castLE (by omega) (a i.succ))
+        (fun i => Fin.castLE (by omega) (b i.succ)))).weaken ?_
+    intro h h' _ ⟨h1, hp01, hp12, hx0, hrest⟩ i
+    cases i using Fin.cases with
+    | zero =>
+      have hcast : clXorArrOut (cnt + 1) s 0 =
+          Fin.cast (by omega) (Fin.castLE (show s + 1 ≤ s + 1 + cnt by omega) ⟨s, by omega⟩) := by
+        ext; simp [clXorArrOut]
+      rw [hcast, hp12 ⟨s, by omega⟩, hx0]
+    | succ j =>
+      have hcast : clXorArrOut (cnt + 1) s j.succ = Fin.cast (by omega) (clXorArrOut cnt (s + 1) j) := by
+        ext; simp [clXorArrOut]; omega
+      have hrj := hrest j
+      dsimp only at hrj
+      rw [hcast, hrj, hp01 (a j.succ), hp01 (b j.succ)]
+
+/-- Record count of `clMobiusP d`: `d * 2^(d - 1)` (at `d = 6`: `192` classical XORs!). -/
+def mobiusLen : Nat → Nat
+  | 0 => 0
+  | d + 1 => mobiusLen d + mobiusLen d + 2 ^ d
+
+/-- Output slot map of `clMobiusP d` (standalone structural recursion). -/
+def clMobiusOut : (d s : Nat) → (Fin (2 ^ d) → Fin s) → Fin (2 ^ d) → Fin (s + mobiusLen d)
+  | 0, s, f, i => Fin.cast (by simp [mobiusLen]) (f i)
+  | d + 1, s, f, i =>
+    if hi : i.val < 2 ^ d then
+      Fin.cast (by simp only [mobiusLen]; omega)
+        (Fin.castLE (show s + mobiusLen d ≤ s + mobiusLen d + mobiusLen d + 2 ^ d by omega)
+          (clMobiusOut d s (fun j => f ⟨j.val, by rw [pow_succ']; omega⟩) ⟨i.val, hi⟩))
+    else
+      Fin.cast (by simp only [mobiusLen]; omega)
+        (clXorArrOut (2 ^ d) (s + mobiusLen d + mobiusLen d) ⟨i.val - 2 ^ d, by
+          have hlt : i.val < 2 ^ (d + 1) := i.isLt
+          have hp : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by rw [pow_succ']; omega
+          omega⟩)
+
+/-- Recursive classical Möbius transform in `ClSpec` (`0` T-cost, `d * 2^(d-1)` records). -/
+def clMobiusP {n : Nat} (cl0 : Wire) :
+    (d s : Nat) → (Fin (2 ^ d) → Fin s) → Straight n s (s + mobiusLen d)
+  | 0, s, _ => castStraight (by simp [mobiusLen]) (.done : Straight n s s)
+  | d + 1, s, f =>
+    let s1 := s + mobiusLen d
+    let p1 := clMobiusP cl0 d s (fun i => f ⟨i.val, by rw [pow_succ']; omega⟩)
+    let s2 := s1 + mobiusLen d
+    let p2 := clMobiusP cl0 d s1 (fun i => Fin.castLE (by omega) (f ⟨i.val + 2 ^ d, by rw [pow_succ']; omega⟩))
+    let loOut : Fin (2 ^ d) → Fin s2 := fun i => Fin.castLE (by omega) (clMobiusOut d s (fun j => f ⟨j.val, by rw [pow_succ']; omega⟩) i)
+    let hiOut : Fin (2 ^ d) → Fin s2 := clMobiusOut d s1 (fun j => Fin.castLE (by omega) (f ⟨j.val + 2 ^ d, by rw [pow_succ']; omega⟩))
+    let p3 := clXorArrP cl0 (2 ^ d) s2 loOut hiOut
+    castStraight (by simp only [mobiusLen]; omega) ((p1.append p2).append p3)
+
+theorem clMobiusP_spec {n : Nat} (cl0 cl1 : Wire) (d : Nat) :
+    ∀ (s : Nat) (f : Fin (2 ^ d) → Fin s),
+      ClSpec cl0 cl1 (clMobiusP (n := n) cl0 d s f) (fun h h' =>
+        ∀ i : Fin (2 ^ d),
+          h' (clMobiusOut d s f i) =
+            mobius d (fun j => if hj : j < 2 ^ d then h (f ⟨j, hj⟩) else false) i.val) := by
+  induction d with
+  | zero =>
+    intro s f
+    refine (ClSpec.castEnd (by simp [mobiusLen]) (clNopP_spec cl0 cl1 s)).weaken ?_
+    intro h h' hpres _ i
+    have hi0 : i.val = 0 := by omega
+    have hi_eq : i = ⟨0, by decide⟩ := Fin.ext hi0
+    subst hi_eq
+    simpa [clMobiusOut, mobius] using hpres (f ⟨0, by decide⟩)
+  | succ d ih =>
+    intro s f
+    let fLo : Fin (2 ^ d) → Fin s := fun i => f ⟨i.val, by rw [pow_succ']; omega⟩
+    let s1 := s + mobiusLen d
+    let fHi : Fin (2 ^ d) → Fin s1 := fun i => Fin.castLE (by omega) (f ⟨i.val + 2 ^ d, by rw [pow_succ']; omega⟩)
+    let s2 := s1 + mobiusLen d
+    let loOut : Fin (2 ^ d) → Fin s2 := fun i => Fin.castLE (by omega) (clMobiusOut d s fLo i)
+    let hiOut : Fin (2 ^ d) → Fin s2 := clMobiusOut d s1 fHi
+    have hp12 := ClSpec.seq (ih s fLo) (ih s1 fHi)
+    have hlen_m : s2 + 2 ^ d = s + mobiusLen (d + 1) := by simp only [s2, s1, mobiusLen]; omega
+    have hp123 := ClSpec.seqCast hlen_m hp12 (clXorArrP_spec (n := n) cl0 cl1 (2 ^ d) s2 loOut hiOut)
+    refine hp123.weaken ?_
+    intro h h' _ ⟨h2, hp02, hp23, ⟨h1, hp01, hp12', hlo, hhi⟩, hxor⟩ i
+    have hmob_congr : ∀ (a b : Nat → Bool), (∀ j < 2 ^ d, a j = b j) → ∀ m < 2 ^ d, mobius d a m = mobius d b m := by
+      have aux : ∀ k (a b : Nat → Bool), (∀ j < 2 ^ k, a j = b j) → ∀ m < 2 ^ k, mobius k a m = mobius k b m := by
+        intro k; induction k with
+        | zero => intro a b hab m hm; exact hab m hm
+        | succ k ihk =>
+          intro a b hab m hm
+          simp only [mobius]
+          split_ifs with hlt
+          · exact ihk a b (fun j hj => hab j (by rw [pow_succ']; omega)) m hlt
+          · rw [ihk a b (fun j hj => hab j (by rw [pow_succ']; omega)) (m - 2 ^ k) (by rw [pow_succ'] at hm; omega),
+              ihk (fun j => a (j + 2 ^ k)) (fun j => b (j + 2 ^ k))
+                (fun j hj => hab (j + 2 ^ k) (by rw [pow_succ']; omega)) (m - 2 ^ k) (by rw [pow_succ'] at hm; omega)]
+      exact aux d
+    have hlo_eq : ∀ (m : Nat) (hm : m < 2 ^ d),
+        h2 (loOut ⟨m, hm⟩) = mobius d (fun j => if hj : j < 2 ^ (d + 1) then h (f ⟨j, hj⟩) else false) m := by
+      intro m hm
+      have h1' : h2 (loOut ⟨m, hm⟩) = h1 (clMobiusOut d s fLo ⟨m, hm⟩) := hp12' _
+      rw [h1', hlo ⟨m, hm⟩]
+      exact hmob_congr _ _ (fun j hj => by
+        have hj2 : j < 2 ^ (d + 1) := by rw [pow_succ']; omega
+        simp [fLo, hj, hj2]) m hm
+    have hhi_eq : ∀ (m : Nat) (hm : m < 2 ^ d),
+        h2 (hiOut ⟨m, hm⟩) = mobius d (fun j => if hj : j + 2 ^ d < 2 ^ (d + 1) then h (f ⟨j + 2 ^ d, hj⟩) else false) m := by
+      intro m hm
+      rw [hhi ⟨m, hm⟩]
+      exact hmob_congr _ _ (fun j hj => by
+        have hj2 : j + 2 ^ d < 2 ^ (d + 1) := by rw [pow_succ']; omega
+        simp only [hj, hj2, ↓reduceDIte, fHi, hp01]) m hm
+    simp only [clMobiusOut, mobius]
+    split_ifs with hlt
+    · have hc : h' (Fin.cast hlen_m
+          (Fin.castLE (show s + mobiusLen d ≤ s2 + 2 ^ d by simp only [s2, s1]; omega)
+            (clMobiusOut d s fLo ⟨i.val, hlt⟩))) =
+          h2 (loOut ⟨i.val, hlt⟩) := by
+        simpa [loOut] using hp23 (loOut ⟨i.val, hlt⟩)
+      rw [hc, hlo_eq i.val hlt]
+    · have hi' : i.val - 2 ^ d < 2 ^ d := by
+        have hlt2 : i.val < 2 ^ (d + 1) := i.isLt
+        have hp : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by rw [pow_succ']; omega
+        omega
+      have hx := hxor ⟨i.val - 2 ^ d, hi'⟩
+      dsimp only at hx
+      simpa only [hlo_eq _ hi', hhi_eq _ hi'] using hx
+
+attribute [local irreducible] clXorArrP clMobiusP
+
+/-! ## Section 3. 3-Bit Monomial Gadgets (`≤ 4` Toffolis each) & `clQromClearAnf` (`≤ 8` Toffolis!) -/
+
+/-- Number of nonlinear monomial ancillas (and `andFwd` Toffolis) for a half of length `k ≤ 3`. -/
+def anfHalfAnc : Nat → Nat
+  | 0 => 0
+  | 1 => 0
+  | 2 => 1
+  | 3 => 4
+  | _ => 0
+
+/-- Total ANF monomial ancillas (and Toffolis) for address width `w ∈ [1, 6]`:
+    `w = 1 → 0, w = 2 → 0, w = 3 → 1, w = 4 → 2, w = 5 → 5, w = 6 → 8`! -/
+def anfTotalAnc (w : Nat) : Nat :=
+  anfHalfAnc (w / 2) + anfHalfAnc (w - w / 2)
+
+/-- Compute all nonlinear monomials of a half-register `xs` (`xs.length ≤ 3`) into `ancs`
+    (`ancs.length = anfHalfAnc xs.length`), using `anfHalfAnc xs.length` Toffolis. -/
+def buildMon3 {n s : Nat} (q y : Wire) :
+    (xs ancs : List Wire) → Straight n s (s + anfHalfAnc xs.length)
+  | [], _ => .done
+  | [_], _ => .done
+  | [b0, b1], [t0] => andFwd q y b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3] =>
+    castStraight (by simp [anfHalfAnc])
+      ((((andFwd q y b1 b2 t0).append (andFwd q y b0 b2 t1)).append
+        (andFwd q y b0 b1 t2)).append (andFwd q y t2 b2 t3))
+  | xs, _ => sampleUniformBits q (anfHalfAnc xs.length) s
+
+/-- Gidney-uncompute all nonlinear monomials of `xs` in reverse order (`0` Toffolis!). -/
+def uncompMon3 {n s : Nat} (q : Wire) :
+    (xs ancs : List Wire) → Straight n s (s + anfHalfAnc xs.length)
+  | [], _ => .done
+  | [_], _ => .done
+  | [b0, b1], [t0] => andUncomp b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3] =>
+    castStraight (by simp [anfHalfAnc])
+      ((((andUncomp t2 b2 t3).append (andUncomp b0 b1 t2)).append
+        (andUncomp b0 b2 t1)).append (andUncomp b1 b2 t0))
+  | xs, _ => sampleUniformBits q (anfHalfAnc xs.length) s
+
+/-- Wire holding nonzero monomial `m ∈ [1, 2^xs.length)` (MSB-first convention matching `subMask`). -/
+def monWire3 : List Wire → List Wire → Nat → Wire
+  | [b0], _, _ => b0
+  | [b0, b1], [t0], m => if m = 1 then b1 else if m = 2 then b0 else t0
+  | [b0, b1, b2], [t0, t1, t2, t3], m =>
+    match m with
+    | 1 => b2
+    | 2 => b1
+    | 3 => t0
+    | 4 => b0
+    | 5 => t1
+    | 6 => t2
+    | _ => t3
+  | _, _, _ => 0
+
+/-- State after `buildMon3 xs ancs`: sets each ancilla to its nonlinear monomial. -/
+def monState3 : List Wire → List Wire → BasisState → BasisState
+  | [b0, b1], [t0], st => st[t0 ↦ (st b0 && st b1)]
+  | [b0, b1, b2], [t0, t1, t2, t3], st =>
+    (((st[t0 ↦ (st b1 && st b2)])[t1 ↦ (st b0 && st b2)])[t2 ↦ (st b0 && st b1)])[t3 ↦ ((st b0 && st b1) && st b2)]
+  | _, _, st => st
+
+theorem monState3_outside (xs ancs : List Wire) (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (st : BasisState) (u : Wire) (hu : u ∉ ancs) : monState3 xs ancs st u = st u := by
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => rfl
+  | [_], [], _, _ => rfl
+  | [b0, b1], [t0], _, _ =>
+    have hne : u ≠ t0 := fun e => hu (by simp [e])
+    simp [monState3, upd, hne]
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hu
+    simp [monState3, upd, hu.1, hu.2.1, hu.2.2.1, hu.2.2.2]
+
+theorem monWire3_mem (xs ancs : List Wire) (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (m : Nat) (hm0 : 1 ≤ m) (hm : m < 2 ^ xs.length) :
+    monWire3 xs ancs m ∈ xs ++ ancs := by
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => simp at hm; omega
+  | [b0], [], _, _ => simp [monWire3]
+  | [b0, b1], [t0], _, _ =>
+    simp only [monWire3]; split_ifs <;> simp
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    simp only [monWire3]
+    match m with
+    | 1 | 2 | 3 | 4 | 5 | 6 | 7 => simp
+    | 0 => omega
+    | m + 8 => simp at hm
+
+theorem monState3_eval (xs ancs : List Wire) (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (hnd : (xs ++ ancs).Nodup) (st : BasisState) (m : Nat) (hm0 : 1 ≤ m) (hm : m < 2 ^ xs.length) :
+    monState3 xs ancs st (monWire3 xs ancs m) = subMask xs.length m (msbVal xs st) := by
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => simp at hm; omega
+  | [b0], [], _, _ =>
+    have hm1 : m = 1 := by simp at hm; omega
+    subst hm1
+    simp only [monState3, monWire3, List.length_singleton, msbVal, pow_zero, Nat.add_zero, subMask]
+    cases st b0 <;> decide
+  | [b0, b1], [t0], _, _ =>
+    simp only [List.cons_append, List.nil_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, not_or] at hnd
+    obtain ⟨⟨h01, h0t⟩, ⟨h1t, _⟩⟩ := hnd
+    have hcases : m = 1 ∨ m = 2 ∨ m = 3 := by simp at hm; omega
+    rcases hcases with rfl | rfl | rfl <;>
+      (simp only [monState3, monWire3, List.length_cons, List.length_nil, msbVal, subMask, upd,
+        h0t, h1t, Ne.symm h0t, Ne.symm h1t, ↓reduceIte, show (2 = 1) = False by decide,
+        show (3 = 1) = False by decide, show (3 = 2) = False by decide];
+       cases st b0 <;> cases st b1 <;> decide)
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    simp only [List.cons_append, List.nil_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, not_or] at hnd
+    obtain ⟨⟨h01, h02, h0t0, h0t1, h0t2, h0t3⟩, ⟨h12, h1t0, h1t1, h1t2, h1t3⟩, ⟨h2t0, h2t1, h2t2, h2t3⟩,
+            ⟨ht01, ht02, ht03⟩, ⟨ht12, ht13⟩, ⟨ht23, _⟩⟩ := hnd
+    have hcases : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 := by simp at hm; omega
+    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (simp only [monState3, monWire3, List.length_cons, List.length_nil, msbVal, subMask, upd,
+        h0t0, h0t1, h0t2, h0t3, h1t0, h1t1, h1t2, h1t3, h2t0, h2t1, h2t2, h2t3,
+        ht01, ht02, ht03, ht12, ht13, ht23,
+        Ne.symm h0t0, Ne.symm h0t1, Ne.symm h0t2, Ne.symm h0t3,
+        Ne.symm h1t0, Ne.symm h1t1, Ne.symm h1t2, Ne.symm h1t3,
+        Ne.symm h2t0, Ne.symm h2t1, Ne.symm h2t2, Ne.symm h2t3,
+        Ne.symm ht01, Ne.symm ht02, Ne.symm ht03, Ne.symm ht12, Ne.symm ht13, Ne.symm ht23, ↓reduceIte];
+       cases st b0 <;> cases st b1 <;> cases st b2 <;> decide)
+
+theorem buildMon3_wf {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (hnd : (q :: y :: (xs ++ ancs)).Nodup) :
+    (buildMon3 (n := n) (s := s) q y xs ancs).WellFormed := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    rintro _ _ rfl _ hp; exact hp
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => trivial
+  | [_], [], _, _ => trivial
+  | [b0, b1], [t0], _, _ =>
+    exact andFwd_wf q y b0 b1 t0 hnd
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    have hcnt := List.nodup_iff_count.mp hnd
+    have mknd (a b c : Wire) (ha' : ∀ u, ([q, y, a, b, c] : List Wire).count u ≤ (q :: y :: ([b0, b1, b2] ++ [t0, t1, t2, t3])).count u) :
+        ([q, y, a, b, c] : List Wire).Nodup :=
+      List.nodup_iff_count.mpr (fun u => le_trans (ha' u) (hcnt u))
+    unfold buildMon3
+    refine hcast _ _ (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf ?_ ?_) ?_) ?_)
+    · exact andFwd_wf q y b1 b2 t0 (mknd b1 b2 t0 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andFwd_wf q y b0 b2 t1 (mknd b0 b2 t1 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andFwd_wf q y b0 b1 t2 (mknd b0 b1 t2 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andFwd_wf q y t2 b2 t3 (mknd t2 b2 t3 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+
+theorem buildMon3_tCount {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((buildMon3 (n := n) (s := s) q y xs ancs).instantiate read h).tCount ≤ 4 * anfHalfAnc xs.length := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => simp [buildMon3, anfHalfAnc, Straight.instantiate, AdaptiveCircuit.tCount]
+  | [_], [], _, _ => simp [buildMon3, anfHalfAnc, Straight.instantiate, AdaptiveCircuit.tCount]
+  | [b0, b1], [t0], _, _ => exact andFwd_tCount q y b0 b1 t0 read h
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold buildMon3; rw [hcast]
+    have h12 := straight_append_tCount_le _ _ read h 4 4 (andFwd_tCount q y b1 b2 t0 read h) (fun h' => andFwd_tCount q y b0 b2 t1 read h')
+    have h123 := straight_append_tCount_le _ _ read h _ 4 h12 (fun h' => andFwd_tCount q y b0 b1 t2 read h')
+    exact (straight_append_tCount_le _ _ read h _ 4 h123 (fun h' => andFwd_tCount q y t2 b2 t3 read h')).trans (by simp [anfHalfAnc])
+
+theorem buildMon3_slots {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    (buildMon3 (n := n) (s := s) q y xs ancs).gateSlots ≤ 84 * anfHalfAnc xs.length := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => simp [buildMon3, Straight.gateSlots]
+  | [_], [], _, _ => simp [buildMon3, Straight.gateSlots]
+  | [b0, b1], [t0], _, _ => exact (andFwd_slots q y b0 b1 t0).trans (by simp [anfHalfAnc])
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold buildMon3; rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
+    have s1 := andFwd_slots (n := n) (s := s) q y b1 b2 t0
+    have s2 := andFwd_slots (n := n) (s := s + 1) q y b0 b2 t1
+    have s3 := andFwd_slots (n := n) (s := s + 1 + 1) q y b0 b1 t2
+    have s4 := andFwd_slots (n := n) (s := s + 1 + 1 + 1) q y t2 b2 t3
+    simp only [List.length_cons, List.length_nil, anfHalfAnc]; omega
+
+theorem buildMon3_removed {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    removed 21 (buildMon3 (n := n) (s := s) q y xs ancs) = 0 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => rfl
+  | [_], [], _, _ => rfl
+  | [b0, b1], [t0], _, _ => exact andFwd_removed q y b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold buildMon3
+    rw [hcast, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      andFwd_removed, andFwd_removed, andFwd_removed, andFwd_removed]
+
+theorem buildMon3_wires {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    ChallengeMigration.straightWires (buildMon3 (n := n) (s := s) q y xs ancs) ⊆ q :: y :: (xs ++ ancs) := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => intro u hu; cases hu
+  | [_], [], _, _ => intro u hu; cases hu
+  | [b0, b1], [t0], _, _ => exact andFwd_wires q y b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold buildMon3; rw [hcast, straightWires_append, straightWires_append, straightWires_append]
+    intro u hu
+    simp only [List.mem_append] at hu
+    rcases hu with ((hu | hu) | hu) | hu
+    · have := andFwd_wires q y b1 b2 t0 hu; simp at this ⊢; tauto
+    · have := andFwd_wires q y b0 b2 t1 hu; simp at this ⊢; tauto
+    · have := andFwd_wires q y b0 b1 t2 hu; simp at this ⊢; tauto
+    · have := andFwd_wires q y t2 b2 t3 hu; simp at this ⊢; tauto
+
+theorem buildMon3_sim {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (hnd : (q :: y :: (xs ++ ancs)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (buildMon3 (n := n) (s := s) q y xs ancs) h
+      (fun _ => True)
+      (fun _ st => st q = false ∧ st y = false ∧ ∀ w ∈ ancs, st w = false)
+      (fun _ st => monState3 xs ancs st) (fun _ _ => false) := by
+  match xs, ancs, hx, ha with
+  | [], [], _, _ =>
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ _ => trivial) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | [_], [], _, _ =>
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ _ => trivial) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | [b0, b1], [t0], _, _ =>
+    exact (andFwd_sim q y b0 b1 t0 hnd read h).weaken (fun _ _ _ => trivial)
+      (fun _ _ _ hv => ⟨hv.1, hv.2.1, hv.2.2 t0 (by simp)⟩) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    have hcnt := List.nodup_iff_count.mp hnd
+    have mknd (a b c : Wire) (ha' : ∀ u, ([q, y, a, b, c] : List Wire).count u ≤ (q :: y :: ([b0, b1, b2] ++ [t0, t1, t2, t3])).count u) :
+        ([q, y, a, b, c] : List Wire).Nodup :=
+      List.nodup_iff_count.mpr (fun u => le_trans (ha' u) (hcnt u))
+    simp only [List.cons_append, List.nil_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, not_or] at hnd
+    obtain ⟨⟨hqy, hq0, hq1, hq2, hqt0, hqt1, hqt2, hqt3⟩,
+            ⟨hy0, hy1, hy2, hyt0, hyt1, hyt2, hyt3⟩,
+            ⟨h01, h02, h0t0, h0t1, h0t2, h0t3⟩,
+            ⟨h12, h1t0, h1t1, h1t2, h1t3⟩,
+            ⟨h2t0, h2t1, h2t2, h2t3⟩,
+            ⟨ht01, ht02, ht03⟩, ⟨ht12, ht13⟩, ⟨ht23, _⟩⟩ := hnd
+    have hs1 := andFwd_sim (n := n) (s := s) q y b1 b2 t0
+      (mknd b1 b2 t0 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h
+    have hs12 : CatHistSim y read
+        ((andFwd (n := n) (s := s) q y b1 b2 t0).append (andFwd q y b0 b2 t1)) h
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ w ∈ ([t0, t1, t2, t3] : List Wire), st w = false)
+        (fun _ st => (st[t0 ↦ (st b1 && st b2)])[t1 ↦ (st b0 && st b2)]) (fun _ _ => false) :=
+      CatHistSim.seq hs1
+        (fun h1 _ _ => andFwd_sim (n := n) (s := s + 1) q y b0 b2 t1
+          (mknd b0 b2 t1 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h1)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => ⟨hv.1, hv.2.1, hv.2.2 t0 (by simp)⟩)
+        (fun _ _ st _ _ _ hv => ⟨by simp [upd, hqt0, hv.1], by simp [upd, hyt0, hv.2.1], by simp [upd, Ne.symm ht01, hv.2.2 t1 (by simp)]⟩)
+        (fun _ _ st _ _ _ _ _ => ⟨by simp [upd, h0t0, h2t0], rfl⟩)
+    have hs123 : CatHistSim y read
+        (((andFwd (n := n) (s := s) q y b1 b2 t0).append (andFwd q y b0 b2 t1)).append (andFwd q y b0 b1 t2)) h
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ w ∈ ([t0, t1, t2, t3] : List Wire), st w = false)
+        (fun _ st => ((st[t0 ↦ (st b1 && st b2)])[t1 ↦ (st b0 && st b2)])[t2 ↦ (st b0 && st b1)]) (fun _ _ => false) :=
+      CatHistSim.seq hs12
+        (fun h2 _ _ => andFwd_sim (n := n) (s := s + 1 + 1) q y b0 b1 t2
+          (mknd b0 b1 t2 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h2)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ hv => ⟨by simp [upd, hqt0, hqt1, hv.1], by simp [upd, hyt0, hyt1, hv.2.1],
+          by simp [upd, Ne.symm ht02, Ne.symm ht12, hv.2.2 t2 (by simp)]⟩)
+        (fun _ _ st _ _ _ _ _ => ⟨by simp [upd, h0t0, h0t1, h1t0, h1t1], rfl⟩)
+    have hs1234 : CatHistSim y read
+        ((((andFwd (n := n) (s := s) q y b1 b2 t0).append (andFwd q y b0 b2 t1)).append (andFwd q y b0 b1 t2)).append (andFwd q y t2 b2 t3)) h
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ w ∈ ([t0, t1, t2, t3] : List Wire), st w = false)
+        (fun _ st => monState3 ([b0, b1, b2]) ([t0, t1, t2, t3]) st) (fun _ _ => false) :=
+      CatHistSim.seq hs123
+        (fun h3 _ _ => andFwd_sim (n := n) (s := s + 1 + 1 + 1) q y t2 b2 t3
+          (mknd t2 b2 t3 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h3)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ hv => ⟨by simp [upd, hqt0, hqt1, hqt2, hv.1], by simp [upd, hyt0, hyt1, hyt2, hv.2.1],
+          by simp [upd, Ne.symm ht03, Ne.symm ht13, Ne.symm ht23, hv.2.2 t3 (by simp)]⟩)
+        (fun _ _ st _ _ _ _ _ => ⟨by simp [monState3, upd, h2t0, h2t1, h2t2], rfl⟩)
+    unfold buildMon3
+    exact (CatHistSim.castEnd _ hs1234).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+theorem uncompMon3_wf {n s : Nat} (q : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (hnd : (xs ++ ancs).Nodup) :
+    (uncompMon3 (n := n) (s := s) q xs ancs).WellFormed := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    rintro _ _ rfl _ hp; exact hp
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => trivial
+  | [_], [], _, _ => trivial
+  | [b0, b1], [t0], _, _ => exact andUncomp_wf b0 b1 t0 hnd
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    have hcnt := List.nodup_iff_count.mp hnd
+    have mknd (a b c : Wire) (ha' : ∀ u, ([a, b, c] : List Wire).count u ≤ ([b0, b1, b2] ++ [t0, t1, t2, t3]).count u) :
+        ([a, b, c] : List Wire).Nodup :=
+      List.nodup_iff_count.mpr (fun u => le_trans (ha' u) (hcnt u))
+    unfold uncompMon3
+    refine hcast _ _ (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf ?_ ?_) ?_) ?_)
+    · exact andUncomp_wf t2 b2 t3 (mknd t2 b2 t3 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andUncomp_wf b0 b1 t2 (mknd b0 b1 t2 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andUncomp_wf b0 b2 t1 (mknd b0 b2 t1 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+    · exact andUncomp_wf b1 b2 t0 (mknd b1 b2 t0 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega))
+
+theorem uncompMon3_tCount {n s : Nat} (q : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((uncompMon3 (n := n) (s := s) q xs ancs).instantiate read h).tCount = 0 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => rfl
+  | [_], [], _, _ => rfl
+  | [b0, b1], [t0], _, _ => exact andUncomp_tCount b0 b1 t0 read h
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold uncompMon3; rw [hcast]
+    have h12 := straight_append_tCount_le _ _ read h 0 0 (le_of_eq (andUncomp_tCount t2 b2 t3 read h)) (fun h' => le_of_eq (andUncomp_tCount b0 b1 t2 read h'))
+    have h123 := straight_append_tCount_le _ _ read h 0 0 h12 (fun h' => le_of_eq (andUncomp_tCount b0 b2 t1 read h'))
+    have h1234 := straight_append_tCount_le _ _ read h 0 0 h123 (fun h' => le_of_eq (andUncomp_tCount b1 b2 t0 read h'))
+    omega
+
+theorem uncompMon3_slots {n s : Nat} (q : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    (uncompMon3 (n := n) (s := s) q xs ancs).gateSlots ≤ 12 * anfHalfAnc xs.length := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => simp [uncompMon3, Straight.gateSlots]
+  | [_], [], _, _ => simp [uncompMon3, Straight.gateSlots]
+  | [b0, b1], [t0], _, _ => exact (andUncomp_slots b0 b1 t0).trans (by simp [anfHalfAnc])
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold uncompMon3; rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
+    have s1 := andUncomp_slots (n := n) (s := s) t2 b2 t3
+    have s2 := andUncomp_slots (n := n) (s := s + 1) b0 b1 t2
+    have s3 := andUncomp_slots (n := n) (s := s + 1 + 1) b0 b2 t1
+    have s4 := andUncomp_slots (n := n) (s := s + 1 + 1 + 1) b1 b2 t0
+    simp only [List.length_cons, List.length_nil, anfHalfAnc]; omega
+
+theorem uncompMon3_removed {n s : Nat} (q : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    removed 21 (uncompMon3 (n := n) (s := s) q xs ancs) = 0 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => rfl
+  | [_], [], _, _ => rfl
+  | [b0, b1], [t0], _, _ => exact andUncomp_removed b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold uncompMon3
+    rw [hcast, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      andUncomp_removed, andUncomp_removed, andUncomp_removed, andUncomp_removed]
+
+theorem uncompMon3_wires {n s : Nat} (q : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length) :
+    ChallengeMigration.straightWires (uncompMon3 (n := n) (s := s) q xs ancs) ⊆ xs ++ ancs := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ rfl _; rfl
+  match xs, ancs, hx, ha with
+  | [], [], _, _ => intro u hu; cases hu
+  | [_], [], _, _ => intro u hu; cases hu
+  | [b0, b1], [t0], _, _ => exact andUncomp_wires b0 b1 t0
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    unfold uncompMon3; rw [hcast, straightWires_append, straightWires_append, straightWires_append]
+    intro u hu
+    simp only [List.mem_append] at hu
+    rcases hu with ((hu | hu) | hu) | hu
+    · have := andUncomp_wires t2 b2 t3 hu; simp at this ⊢; tauto
+    · have := andUncomp_wires b0 b1 t2 hu; simp at this ⊢; tauto
+    · have := andUncomp_wires b0 b2 t1 hu; simp at this ⊢; tauto
+    · have := andUncomp_wires b1 b2 t0 hu; simp at this ⊢; tauto
+
+theorem uncompMon3_sim {n s : Nat} (q y : Wire) (xs ancs : List Wire)
+    (hx : xs.length ≤ 3) (ha : ancs.length = anfHalfAnc xs.length)
+    (hnd : (y :: (xs ++ ancs)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (uncompMon3 (n := n) (s := s) q xs ancs) h
+      (fun _ => True)
+      (fun _ st => ∃ base : BasisState, (∀ w ∈ ancs, base w = false) ∧ st = monState3 xs ancs base)
+      (fun _ st => zeroWires ancs st) (fun _ _ => false) := by
+  match xs, ancs, hx, ha with
+  | [], [], _, _ =>
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ _ => trivial) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | [_], [], _, _ =>
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ _ => trivial) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | [b0, b1], [t0], _, _ =>
+    simp only [List.cons_append, List.nil_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, not_or] at hnd
+    obtain ⟨⟨hy0, hy1, hyt0⟩, ⟨h01, h0t0⟩, ⟨h1t0, _⟩⟩ := hnd
+    have hnd4 : ([y, b0, b1, t0] : List Wire).Nodup := by simp [hy0, hy1, hyt0, h01, h0t0, h1t0]
+    refine (andUncomp_sim y b0 b1 t0 hnd4 read h).weaken (fun _ _ _ => trivial) ?_ (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+    intro _ st _ ⟨base, _, hst⟩
+    rw [hst]; simp [monState3, upd, h0t0, h1t0]
+  | [b0, b1, b2], [t0, t1, t2, t3], _, _ =>
+    have hcnt := List.nodup_iff_count.mp hnd
+    have mknd (a b c : Wire) (ha' : ∀ u, ([y, a, b, c] : List Wire).count u ≤ (y :: ([b0, b1, b2] ++ [t0, t1, t2, t3])).count u) :
+        ([y, a, b, c] : List Wire).Nodup :=
+      List.nodup_iff_count.mpr (fun u => le_trans (ha' u) (hcnt u))
+    simp only [List.cons_append, List.nil_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, not_or] at hnd
+    obtain ⟨⟨hy0, hy1, hy2, hyt0, hyt1, hyt2, hyt3⟩,
+            ⟨h01, h02, h0t0, h0t1, h0t2, h0t3⟩,
+            ⟨h12, h1t0, h1t1, h1t2, h1t3⟩,
+            ⟨h2t0, h2t1, h2t2, h2t3⟩,
+            ⟨ht01, ht02, ht03⟩, ⟨ht12, ht13⟩, ⟨ht23, _⟩⟩ := hnd
+    have hs1 := andUncomp_sim (n := n) (s := s) y t2 b2 t3
+      (mknd t2 b2 t3 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h
+    have hs12 : CatHistSim y read
+        ((andUncomp (n := n) (s := s) t2 b2 t3).append (andUncomp b0 b1 t2)) h
+        (fun _ => True)
+        (fun _ st => ∃ base : BasisState, (∀ w ∈ ([t0, t1, t2, t3] : List Wire), base w = false) ∧ st = monState3 ([b0, b1, b2]) ([t0, t1, t2, t3]) base)
+        (fun _ st => (st[t3 ↦ false])[t2 ↦ false]) (fun _ _ => false) :=
+      CatHistSim.seq hs1
+        (fun h1 _ _ => andUncomp_sim (n := n) (s := s + 1) y b0 b1 t2
+          (mknd b0 b1 t2 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h1)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ st _ _ ⟨base, _, hst⟩ => by
+          rw [hst]; simp [monState3, upd, h2t0, h2t1, h2t2, h2t3, ht23])
+        (fun _ _ st _ _ _ ⟨base, _, hst⟩ => by
+          rw [hst]; simp [monState3, upd, h0t0, h0t1, h0t2, h0t3, h1t0, h1t1, h1t2, h1t3, ht23])
+        (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+    have hs123 : CatHistSim y read
+        (((andUncomp (n := n) (s := s) t2 b2 t3).append (andUncomp b0 b1 t2)).append (andUncomp b0 b2 t1)) h
+        (fun _ => True)
+        (fun _ st => ∃ base : BasisState, (∀ w ∈ ([t0, t1, t2, t3] : List Wire), base w = false) ∧ st = monState3 ([b0, b1, b2]) ([t0, t1, t2, t3]) base)
+        (fun _ st => ((st[t3 ↦ false])[t2 ↦ false])[t1 ↦ false]) (fun _ _ => false) :=
+      CatHistSim.seq hs12
+        (fun h2 _ _ => andUncomp_sim (n := n) (s := s + 1 + 1) y b0 b2 t1
+          (mknd b0 b2 t1 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h2)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ ⟨base, _, hst⟩ => by
+          rw [hst]; simp [monState3, upd, h0t0, h0t1, h0t2, h0t3, h2t0, h2t1, h2t2, h2t3, ht12, ht13])
+        (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+    have hs1234 : CatHistSim y read
+        ((((andUncomp (n := n) (s := s) t2 b2 t3).append (andUncomp b0 b1 t2)).append (andUncomp b0 b2 t1)).append (andUncomp b1 b2 t0)) h
+        (fun _ => True)
+        (fun _ st => ∃ base : BasisState, (∀ w ∈ ([t0, t1, t2, t3] : List Wire), base w = false) ∧ st = monState3 ([b0, b1, b2]) ([t0, t1, t2, t3]) base)
+        (fun _ st => zeroWires [t0, t1, t2, t3] st) (fun _ _ => false) :=
+      CatHistSim.seq hs123
+        (fun h3 _ _ => andUncomp_sim (n := n) (s := s + 1 + 1 + 1) y b1 b2 t0
+          (mknd b1 b2 t0 (fun u => by simp only [List.count_cons, List.count_nil, List.cons_append, List.nil_append]; omega)) read h3)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ ⟨base, _, hst⟩ => by
+          rw [hst]; simp [monState3, upd, h1t0, h1t1, h1t2, h1t3, h2t0, h2t1, h2t2, h2t3, ht01, ht02, ht03])
+        (fun _ _ st _ _ _ _ _ => ⟨by
+          funext u; simp only [zeroWires, upd]
+          by_cases hu0 : u = t0
+          · subst hu0; simp [ht01, ht02, ht03]
+          · by_cases hu1 : u = t1
+            · subst hu1; simp [Ne.symm ht01, ht12, ht13]
+            · by_cases hu2 : u = t2
+              · subst hu2; simp [Ne.symm ht02, Ne.symm ht12, ht23]
+              · by_cases hu3 : u = t3
+                · subst hu3; simp [Ne.symm ht03, Ne.symm ht13, Ne.symm ht23]
+                · simp [hu0, hu1, hu2, hu3], rfl⟩)
+    unfold uncompMon3
+    exact (CatHistSim.castEnd _ hs1234).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+/-- Apply one ANF phase gate for `(mLo, mHi)` (`0` T-cost, `≤ 5` gateSlots). -/
+def anfGate {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (slot : Fin s) (mLo mHi : Nat) : Straight n s s :=
+  if mLo = 0 then
+    if mHi = 0 then clGlobalFlipGate slot q
+    else clZGate slot (monWire3 hi ancHi mHi)
+  else
+    if mHi = 0 then clZGate slot (monWire3 lo ancLo mLo)
+    else clCZGate slot (monWire3 lo ancLo mLo) (monWire3 hi ancHi mHi)
+
+/-- Apply all ANF phase gates for fixed `mLo` and `mHi ∈ [0, cntHi)` (`0` T-cost). -/
+def anfRowGates {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (k2 : Nat) (anfSlot : Fin (2 ^ (lo.length + k2)) → Fin s) (mLo : Nat) (hmLo : mLo < 2 ^ lo.length) :
+    (cntHi : Nat) → (cntHi ≤ 2 ^ k2) → Straight n s s
+  | 0, _ => .done
+  | cntHi + 1, hle =>
+    let g := anfGate q lo ancLo hi ancHi
+      (anfSlot ⟨mLo * 2 ^ k2 + cntHi, by
+        have h1 : (mLo + 1) * 2 ^ k2 ≤ 2 ^ lo.length * 2 ^ k2 := Nat.mul_le_mul_right _ hmLo
+        rw [Nat.add_mul, Nat.one_mul, ← pow_add] at h1; omega⟩)
+      mLo cntHi
+    (anfRowGates q lo ancLo hi ancHi k2 anfSlot mLo hmLo cntHi (by omega)).append g
+
+/-- Apply all `2^(k1+k2)` ANF phase gates for `(mLo, mHi) ∈ [0, cntLo) × [0, 2^k2)` (`0` T-cost). -/
+def anfGridGates {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (k2 : Nat) (anfSlot : Fin (2 ^ (lo.length + k2)) → Fin s) :
+    (cntLo : Nat) → (cntLo ≤ 2 ^ lo.length) → Straight n s s
+  | 0, _ => .done
+  | cntLo + 1, hle =>
+    (anfGridGates q lo ancLo hi ancHi k2 anfSlot cntLo (by omega)).append
+      (anfRowGates q lo ancLo hi ancHi k2 anfSlot cntLo (by omega) (2 ^ k2) le_rfl)
+
+theorem anfGate_wf {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hdisj : (lo ++ ancLo).Disjoint (hi ++ ancHi))
+    (slot : Fin s) (mLo mHi : Nat) (hmLo : mLo < 2 ^ lo.length) (hmHi : mHi < 2 ^ hi.length) :
+    (anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi).WellFormed := by
+  unfold anfGate
+  split_ifs with h0 h1 h2
+  · exact clGlobalFlipGate_wf slot q
+  · trivial
+  · trivial
+  · apply clCZGate_wf
+    have hml := monWire3_mem lo ancLo hlo halo mLo (by omega) hmLo
+    have hmh := monWire3_mem hi ancHi hhi hahi mHi (by omega) hmHi
+    exact fun e => List.disjoint_left.mp hdisj hml (e ▸ hmh)
+
+theorem anfGate_tCount {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (slot : Fin s) (mLo mHi : Nat) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi).instantiate read h).tCount = 0 := by
+  unfold anfGate; split_ifs
+  · exact clGlobalFlipGate_tCount slot q read h
+  · exact clZGate_tCount slot _ read h
+  · exact clZGate_tCount slot _ read h
+  · exact clCZGate_tCount slot _ _ read h
+
+theorem anfGate_slots {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (slot : Fin s) (mLo mHi : Nat) :
+    (anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi).gateSlots ≤ 5 := by
+  unfold anfGate; split_ifs <;> simp [clGlobalFlipGate, clZGate, clCZGate, Straight.gateSlots]
+
+theorem anfGate_removed {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (slot : Fin s) (mLo mHi : Nat) :
+    removed 21 (anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi) = 0 := by
+  unfold anfGate; split_ifs <;> rfl
+
+theorem anfGate_wires {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (slot : Fin s) (mLo mHi : Nat) (hmLo : mLo < 2 ^ lo.length) (hmHi : mHi < 2 ^ hi.length) :
+    ChallengeMigration.straightWires (anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi) ⊆
+      q :: (lo ++ ancLo ++ hi ++ ancHi) := by
+  unfold anfGate; split_ifs with h0 h1 h2
+  · exact (clGlobalFlipGate_wires slot q).trans (by intro u hu; simp at hu ⊢; tauto)
+  · have hmh := monWire3_mem hi ancHi hhi hahi mHi (by omega) hmHi
+    intro u hu; simp [clZGate, ChallengeMigration.straightWires, gateWires] at hu; subst hu
+    simp at hmh ⊢; tauto
+  · have hml := monWire3_mem lo ancLo hlo halo mLo (by omega) hmLo
+    intro u hu; simp [clZGate, ChallengeMigration.straightWires, gateWires] at hu; subst hu
+    simp at hml ⊢; tauto
+  · have hml := monWire3_mem lo ancLo hlo halo mLo (by omega) hmLo
+    have hmh := monWire3_mem hi ancHi hhi hahi mHi (by omega) hmHi
+    intro u hu; have hm := clCZGate_wires slot _ _ hu
+    simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hm hml hmh ⊢
+    rcases hm with rfl | rfl
+    · rcases hml with h | h <;> tauto
+    · rcases hmh with h | h <;> tauto
+
+theorem anfRowGates_props {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hdisj : (lo ++ ancLo).Disjoint (hi ++ ancHi))
+    (anfSlot : Fin (2 ^ (lo.length + hi.length)) → Fin s) (mLo : Nat) (hmLo : mLo < 2 ^ lo.length) :
+    ∀ (cntHi : Nat) (hle : cntHi ≤ 2 ^ hi.length),
+      (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle).WellFormed ∧
+      (∀ read h, ((anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle).instantiate read h).tCount = 0) ∧
+      (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle).gateSlots ≤ 5 * cntHi ∧
+      removed 21 (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle) = 0 ∧
+      ChallengeMigration.straightWires (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle) ⊆
+        q :: (lo ++ ancLo ++ hi ++ ancHi) := by
+  intro cntHi; induction cntHi with
+  | zero =>
+    intro _; exact ⟨trivial, fun _ _ => rfl, by simp [anfRowGates, Straight.gateSlots], rfl, fun u hu => by cases hu⟩
+  | succ cntHi ih =>
+    intro hle
+    obtain ⟨hwf, ht, hsl, hrem, hw⟩ := ih (by omega)
+    have hidx : mLo * 2 ^ hi.length + cntHi < 2 ^ (lo.length + hi.length) := by
+      have h1 : (mLo + 1) * 2 ^ hi.length ≤ 2 ^ lo.length * 2 ^ hi.length := Nat.mul_le_mul_right _ hmLo
+      rw [Nat.add_mul, Nat.one_mul, ← pow_add] at h1; omega
+    let sl := anfSlot ⟨mLo * 2 ^ hi.length + cntHi, hidx⟩
+    refine ⟨YBlindingQrom.straight_append_wf hwf (anfGate_wf q lo ancLo hi ancHi hlo hhi halo hahi hdisj sl mLo cntHi hmLo (by omega)),
+      fun read h => by
+        rw [anfRowGates]
+        have h0 := YBlindingQrom.straight_append_tCount_le
+          (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi (by omega))
+          (anfGate (n := n) q lo ancLo hi ancHi (anfSlot ⟨mLo * 2 ^ hi.length + cntHi, hidx⟩) mLo cntHi)
+          read h 0 0 (le_of_eq (ht read h)) (fun h' => le_of_eq (anfGate_tCount q lo ancLo hi ancHi _ mLo cntHi read h'))
+        omega,
+      by rw [anfRowGates, straight_append_gateSlots]
+         have hgs := anfGate_slots (n := n) q lo ancLo hi ancHi (anfSlot ⟨mLo * 2 ^ hi.length + cntHi, hidx⟩) mLo cntHi
+         omega,
+      by rw [anfRowGates, YBlindingQrom.straight_append_removed, hrem, anfGate_removed],
+      by rw [anfRowGates, straightWires_append]; exact List.append_subset.mpr ⟨hw, anfGate_wires q lo ancLo hi ancHi hlo hhi halo hahi sl mLo cntHi hmLo (by omega)⟩⟩
+
+theorem anfGridGates_props {n s : Nat} (q : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hdisj : (lo ++ ancLo).Disjoint (hi ++ ancHi))
+    (anfSlot : Fin (2 ^ (lo.length + hi.length)) → Fin s) :
+    ∀ (cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length),
+      (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle).WellFormed ∧
+      (∀ read h, ((anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle).instantiate read h).tCount = 0) ∧
+      (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle).gateSlots ≤ 5 * cntLo * 2 ^ hi.length ∧
+      removed 21 (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle) = 0 ∧
+      ChallengeMigration.straightWires (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle) ⊆
+        q :: (lo ++ ancLo ++ hi ++ ancHi) := by
+  intro cntLo; induction cntLo with
+  | zero =>
+    intro _; exact ⟨trivial, fun _ _ => rfl, by simp [anfGridGates, Straight.gateSlots], rfl, fun u hu => by cases hu⟩
+  | succ cntLo ih =>
+    intro hle
+    obtain ⟨hwf, ht, hsl, hrem, hw⟩ := ih (by omega)
+    obtain ⟨rwf, rt, rsl, rrem, rw'⟩ := anfRowGates_props (n := n) q lo ancLo hi ancHi hlo hhi halo hahi hdisj anfSlot cntLo (by omega) (2 ^ hi.length) le_rfl
+    refine ⟨YBlindingQrom.straight_append_wf hwf rwf,
+      fun read h => by
+        rw [anfGridGates]
+        have h0 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 (le_of_eq (ht read h)) (fun h' => le_of_eq (rt read h'))
+        omega,
+      by rw [anfGridGates, straight_append_gateSlots]; have hmul : 5 * (cntLo + 1) * 2 ^ hi.length = 5 * cntLo * 2 ^ hi.length + 5 * 2 ^ hi.length := by ring
+         omega,
+      by rw [anfGridGates, YBlindingQrom.straight_append_removed, hrem, rrem],
+      by rw [anfGridGates, straightWires_append]; exact List.append_subset.mpr ⟨hw, rw'⟩⟩
+
+theorem anfGate_sim {n s : Nat} (q y : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hnd : (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).Nodup)
+    (slot : Fin s) (mLo mHi : Nat) (hmLo : mLo < 2 ^ lo.length) (hmHi : mHi < 2 ^ hi.length)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (anfGate (n := n) q lo ancLo hi ancHi slot mLo mHi) h
+      (fun h' => h' = h)
+      (fun _ st => st q = false ∧
+        (∀ m, 1 ≤ m → m < 2 ^ lo.length → st (monWire3 lo ancLo m) = subMask lo.length m (msbVal lo st)) ∧
+        (∀ m, 1 ≤ m → m < 2 ^ hi.length → st (monWire3 hi ancHi m) = subMask hi.length m (msbVal hi st)))
+      (fun _ st => st)
+      (fun h' st => h' slot && (subMask lo.length mLo (msbVal lo st) && subMask hi.length mHi (msbVal hi st))) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hyq : y ≠ q := by intro e; subst e; have := hcnt y; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hynot : ∀ u ∈ lo ++ ancLo ++ hi ++ ancHi, y ≠ u := fun u hu e => by
+    subst e; have h1 := List.count_pos_iff.mpr hu; have h2 := hcnt y
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h1 h2; omega
+  have hdisj : (lo ++ ancLo).Disjoint (hi ++ ancHi) := by
+    rw [List.disjoint_left]; intro u h1 h2
+    have c1 := List.count_pos_iff.mpr h1; have c2 := List.count_pos_iff.mpr h2; have c3 := hcnt u
+    simp only [List.count_cons, List.count_append] at c1 c2 c3; omega
+  have hsub0 : ∀ d x, subMask d 0 x = true := by
+    intro d; induction d with
+    | zero => intro _; rfl
+    | succ d ihd =>
+      intro x; have h0 : ¬ (2 ^ d ≤ 0) := by have := Nat.two_pow_pos d; omega
+      simp [subMask, h0, ihd]
+  unfold anfGate
+  split_ifs with h0 h1 h2
+  · subst h0; subst h1
+    exact (clGlobalFlipGate_sim y slot q hyq read h).weaken (fun _ _ e => e) (fun _ _ _ hv => hv.1)
+      (fun h' st _ _ _ => ⟨rfl, by simp [hsub0]⟩)
+  · subst h0
+    have hmh := monWire3_mem hi ancHi hhi hahi mHi (by omega) hmHi
+    have hyh : y ≠ monWire3 hi ancHi mHi := hynot _ (by simp at hmh ⊢; tauto)
+    exact (clZGate_sim y slot (monWire3 hi ancHi mHi) hyh read h).weaken (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun h' st _ _ hv => ⟨rfl, by
+        rw [hsub0, Bool.true_and, hv.2.2 mHi (by omega) hmHi]
+        cases h' slot <;> simp⟩)
+  · subst h2
+    have hml := monWire3_mem lo ancLo hlo halo mLo (by omega) hmLo
+    have hyl : y ≠ monWire3 lo ancLo mLo := hynot _ (by simp at hml ⊢; tauto)
+    exact (clZGate_sim y slot (monWire3 lo ancLo mLo) hyl read h).weaken (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun h' st _ _ hv => ⟨rfl, by
+        rw [hsub0, Bool.and_true, hv.2.1 mLo (by omega) hmLo]
+        cases h' slot <;> simp⟩)
+  · have hml := monWire3_mem lo ancLo hlo halo mLo (by omega) hmLo
+    have hmh := monWire3_mem hi ancHi hhi hahi mHi (by omega) hmHi
+    have hyl : y ≠ monWire3 lo ancLo mLo := hynot _ (by simp at hml ⊢; tauto)
+    have hyh : y ≠ monWire3 hi ancHi mHi := hynot _ (by simp at hmh ⊢; tauto)
+    have hne : monWire3 lo ancLo mLo ≠ monWire3 hi ancHi mHi := fun e => List.disjoint_left.mp hdisj hml (e ▸ hmh)
+    exact (clCZGate_sim y slot (monWire3 lo ancLo mLo) (monWire3 hi ancHi mHi) hyl hyh hne read h).weaken
+      (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun h' st _ _ hv => ⟨rfl, by
+        rw [hv.2.1 mLo (by omega) hmLo, hv.2.2 mHi (by omega) hmHi]
+        cases h' slot <;> simp⟩)
+
+theorem anfRowGates_sim {n s : Nat} (q y : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hnd : (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).Nodup)
+    (anfSlot : Fin (2 ^ (lo.length + hi.length)) → Fin s) (mLo : Nat) (hmLo : mLo < 2 ^ lo.length)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ∀ (cntHi : Nat) (hle : cntHi ≤ 2 ^ hi.length),
+      CatHistSim y read (anfRowGates (n := n) q lo ancLo hi ancHi hi.length anfSlot mLo hmLo cntHi hle) h
+        (fun h' => h' = h)
+        (fun _ st => st q = false ∧
+          (∀ m, 1 ≤ m → m < 2 ^ lo.length → st (monWire3 lo ancLo m) = subMask lo.length m (msbVal lo st)) ∧
+          (∀ m, 1 ≤ m → m < 2 ^ hi.length → st (monWire3 hi ancHi m) = subMask hi.length m (msbVal hi st)))
+        (fun _ st => st)
+        (fun h' st => xorRange cntHi (fun mHi =>
+          (if hlt : mLo * 2 ^ hi.length + mHi < 2 ^ (lo.length + hi.length) then h' (anfSlot ⟨_, hlt⟩) else false) &&
+            (subMask lo.length mLo (msbVal lo st) && subMask hi.length mHi (msbVal hi st)))) := by
+  intro cntHi; induction cntHi with
+  | zero =>
+    intro _
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | succ cntHi ih =>
+    intro hle
+    have hidx : mLo * 2 ^ hi.length + cntHi < 2 ^ (lo.length + hi.length) := by
+      have h1 : (mLo + 1) * 2 ^ hi.length ≤ 2 ^ lo.length * 2 ^ hi.length := Nat.mul_le_mul_right _ hmLo
+      rw [Nat.add_mul, Nat.one_mul, ← pow_add] at h1; omega
+    refine CatHistSim.seq (ih (by omega))
+      (fun h1 _ _ => anfGate_sim q y lo ancLo hi ancHi hlo hhi halo hahi hnd (anfSlot ⟨_, hidx⟩) mLo cntHi hmLo (by omega) read h1)
+      (fun _ _ _ _ h1 h2 => h2.trans h1)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ _ _ _ _ hv => hv)
+      (fun h1 h2 st _ _ h1eq h2eq _ => by
+        subst h2eq; subst h1eq
+        exact ⟨rfl, by simp [xorRange, hidx]⟩)
+
+theorem anfGridGates_sim {n s : Nat} (q y : Wire) (lo ancLo hi ancHi : List Wire)
+    (hlo : lo.length ≤ 3) (hhi : hi.length ≤ 3)
+    (halo : ancLo.length = anfHalfAnc lo.length) (hahi : ancHi.length = anfHalfAnc hi.length)
+    (hnd : (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).Nodup)
+    (anfSlot : Fin (2 ^ (lo.length + hi.length)) → Fin s)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ∀ (cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length),
+      CatHistSim y read (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot cntLo hle) h
+        (fun h' => h' = h)
+        (fun _ st => st q = false ∧
+          (∀ m, 1 ≤ m → m < 2 ^ lo.length → st (monWire3 lo ancLo m) = subMask lo.length m (msbVal lo st)) ∧
+          (∀ m, 1 ≤ m → m < 2 ^ hi.length → st (monWire3 hi ancHi m) = subMask hi.length m (msbVal hi st)))
+        (fun _ st => st)
+        (fun h' st => xorRange cntLo (fun mLo => xorRange (2 ^ hi.length) (fun mHi =>
+          (if hlt : mLo * 2 ^ hi.length + mHi < 2 ^ (lo.length + hi.length) then h' (anfSlot ⟨_, hlt⟩) else false) &&
+            (subMask lo.length mLo (msbVal lo st) && subMask hi.length mHi (msbVal hi st))))) := by
+  intro cntLo; induction cntLo with
+  | zero =>
+    intro _
+    exact (CatHistSim.ofDone y read h).weaken (fun _ _ e => e) (fun _ _ _ _ => trivial)
+      (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  | succ cntLo ih =>
+    intro hle
+    refine CatHistSim.seq (ih (by omega))
+      (fun h1 _ _ => anfRowGates_sim q y lo ancLo hi ancHi hlo hhi halo hahi hnd anfSlot cntLo (by omega) read h1 (2 ^ hi.length) le_rfl)
+      (fun _ _ _ _ h1 h2 => h2.trans h1)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ _ _ _ _ hv => hv)
+      (fun h1 h2 st _ _ h1eq h2eq _ => by
+        subst h2eq; subst h1eq
+        exact ⟨rfl, by simp [xorRange]⟩)
+
+/-- Helper: `msbVal (lo ++ hi) st = msbVal lo st * 2 ^ hi.length + msbVal hi st`. -/
+theorem msbVal_append (lo hi : List Wire) (st : BasisState) :
+    msbVal (lo ++ hi) st = msbVal lo st * 2 ^ hi.length + msbVal hi st := by
+  induction lo with
+  | nil => simp [msbVal]
+  | cons a rest ih =>
+    simp only [List.cons_append, msbVal, List.length_append, pow_add, ih, Nat.add_mul]
+    cases st a
+    · simp
+    · simp; ring
+
+theorem straight_append_assoc {n s m₁ m₂ e : Nat}
+    (p : Straight n s m₁) (q : Straight n m₁ m₂) (r : Straight n m₂ e) :
+    (p.append q).append r = p.append (q.append r) := by
+  induction p with
+  | done => rfl
+  | gate g p ih => simp only [Straight.append, ih]
+  | recordGate i v g p ih => simp only [Straight.append, ih]
+  | measure w p ih => simp only [Straight.append, ih]
+
+/-- Endpoint increment of `clQromClearAnf` for address width `w = rest.length + 1 ≤ 6`. -/
+def clQromClearAnfLen (w tmpLen : Nat) : Nat :=
+  tmpLen + 2 ^ w * (2 * tmpLen + 1) + mobiusLen w + 2 * anfTotalAnc w
+
+/-- Optimal 3+3 ANF Split Measured-X Clear (`≤ 8` Toffolis = `32` T-gates for `w = 6`, vs `62` Toffolis!).
+    Replaces `unaryIterRoot` in `clQromClear` with:
+      1. `xMeasureReg tmp` (`0` T)
+      2. `clDotTableP` (`0` T)
+      3. `clMobiusP` (`0` T, computes all `2^w` ANF coefficients)
+      4. `buildMon3 lo ancLo` + `buildMon3 hi ancHi` (`anfTotalAnc w ≤ 8` Toffolis!)
+      5. `anfGridGates` (`clGlobalFlipGate`, `clZGate`, `clCZGate` — `0` T!)
+      6. `uncompMon3 hi ancHi` + `uncompMon3 lo ancLo` (`0` T!). -/
+def clQromClearAnf {n s : Nat} (q y cl0 cl1 : Wire) (a : Wire) (rest ancs tmp : List Wire)
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s) :
+    Straight n s (s + clQromClearAnfLen (rest.length + 1) tmp.length) :=
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let s3 := s2 + mobiusLen w
+  let p1 : Straight n s s1 := xMeasureReg tmp s
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let p2 : Straight n s1 s2 :=
+    clDotTableP cl0 cl1 (2 ^ w) s1 (fun v hv => castVec (by omega) (tbl v hv)) mVec
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  let p3 : Straight n s2 s3 := clMobiusP cl0 w s2 fSlots
+  let anfSlot3 : Fin (2 ^ w) → Fin s3 := clMobiusOut w s2 fSlots
+  let s4 := s3 + anfHalfAnc lo.length
+  let p4 : Straight n s3 s4 := buildMon3 q y lo ancLo
+  let s5 := s4 + anfHalfAnc hi.length
+  let p5 : Straight n s4 s5 := buildMon3 q y hi ancHi
+  let hlo_len : lo.length + hi.length = w := by simp only [lo, hi, addrs, w, List.length_take, List.length_drop, List.length_cons]; omega
+  let anfSlot5 : Fin (2 ^ (lo.length + hi.length)) → Fin s5 :=
+    fun i => Fin.castLE (by omega) (anfSlot3 ⟨i.val, hlo_len ▸ i.isLt⟩)
+  let p6 : Straight n s5 s5 := anfGridGates q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl
+  let s7 := s5 + anfHalfAnc hi.length
+  let p7 : Straight n s5 s7 := uncompMon3 q hi ancHi
+  let s8 := s7 + anfHalfAnc lo.length
+  let p8 : Straight n s7 s8 := uncompMon3 q lo ancLo
+  have hlen_eq : s8 = s + clQromClearAnfLen w tmp.length := by
+    have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+    have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+    simp only [s8, s7, s5, s4, s3, s2, s1, clQromClearAnfLen, anfTotalAnc, hl1, hl2, k1, k2]
+    omega
+  castStraight hlen_eq (((((((p1.append p2).append p3).append p4).append p5).append p6).append p7).append p8)
+
+theorem clQromClearAnf_wf {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (rest ancs tmp : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (hnd : (q :: y :: a :: (rest ++ ancs)).Nodup)
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s) :
+    (clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl).WellFormed := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    rintro _ _ rfl _ hp; exact hp
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  have haddrs_eq : lo ++ hi = addrs := List.take_append_drop k1 addrs
+  have hancs_eq : ancLo ++ ancHi = ancs := by
+    have h2 : ancHi = ancs.drop (anfHalfAnc k1) := by
+      apply List.take_of_length_le; simp only [List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+    rw [h2]; exact List.take_append_drop _ ancs
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hcnt_split : ∀ u, (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).count u = (q :: y :: a :: (rest ++ ancs)).count u := by
+    intro u
+    have ha1 := congrArg (List.count u) haddrs_eq
+    have ha2 := congrArg (List.count u) hancs_eq
+    simp only [List.count_cons, List.count_append, addrs] at ha1 ha2 ⊢; omega
+  have hnd_all : (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by rw [hcnt_split u]; exact hcnt u)
+  have hnd_lo : (q :: y :: (lo ++ ancLo)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by
+      have := List.nodup_iff_count.mp hnd_all u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hnd_hi : (q :: y :: (hi ++ ancHi)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by
+      have := List.nodup_iff_count.mp hnd_all u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hdisj : (lo ++ ancLo).Disjoint (hi ++ ancHi) := by
+    rw [List.disjoint_left]; intro u h1 h2
+    have c1 := List.count_pos_iff.mpr h1; have c2 := List.count_pos_iff.mpr h2
+    have c3 := List.nodup_iff_count.mp hnd_all u
+    simp only [List.count_cons, List.count_append] at c1 c2 c3; omega
+  unfold clQromClearAnf
+  dsimp only
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let s3 := s2 + mobiusLen w
+  let s4 := s3 + anfHalfAnc lo.length
+  let s5 := s4 + anfHalfAnc hi.length
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  have hlo_len : lo.length + hi.length = w := by simp only [lo, hi, addrs, w, List.length_take, List.length_drop, List.length_cons]; omega
+  let anfSlot5 : Fin (2 ^ (lo.length + hi.length)) → Fin s5 :=
+    fun i => Fin.castLE (by omega) (clMobiusOut w s2 fSlots ⟨i.val, hlo_len ▸ i.isLt⟩)
+  obtain ⟨_, hsd2, _, _⟩ := (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots).exists_eval
+  have hgrid := (anfGridGates_props (n := n) (s := s5) q lo ancLo hi ancHi hlo3 hhi3 halo hahi hdisj anfSlot5 (2 ^ lo.length) le_rfl).1
+  refine hcast _ _ (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+    (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf
+      (xMeasureReg_wf tmp s) hsd2.wf) hsd3.wf)
+      (buildMon3_wf q y lo ancLo hlo3 halo hnd_lo))
+      (buildMon3_wf q y hi ancHi hhi3 hahi hnd_hi))
+      hgrid)
+      (uncompMon3_wf q hi ancHi hhi3 hahi (List.nodup_cons.mp (List.nodup_cons.mp hnd_hi).2).2))
+      (uncompMon3_wf q lo ancLo hlo3 halo (List.nodup_cons.mp (List.nodup_cons.mp hnd_lo).2).2))
+
+theorem clQromClearAnf_tCount {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (rest ancs tmp : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl).instantiate read h).tCount ≤
+      4 * anfTotalAnc (rest.length + 1) := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+    rintro _ _ rfl _; rfl
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  unfold clQromClearAnf; dsimp only; rw [hcast]
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let s3 := s2 + mobiusLen w
+  let s4 := s3 + anfHalfAnc lo.length
+  let s5 := s4 + anfHalfAnc hi.length
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  have hlo_len : lo.length + hi.length = w := by simp only [lo, hi, addrs, w, List.length_take, List.length_drop, List.length_cons]; omega
+  let anfSlot5 : Fin (2 ^ (lo.length + hi.length)) → Fin s5 :=
+    fun i => Fin.castLE (by omega) (clMobiusOut w s2 fSlots ⟨i.val, hlo_len ▸ i.isLt⟩)
+  have h1 : ((xMeasureReg (n := n) tmp s).instantiate read h).tCount ≤ 0 := by rw [xMeasureReg_tCount]
+  have h2 : ∀ h', ((clDotTableP (n := n) cl0 cl1 (2 ^ w) s1 tbl1 mVec).instantiate read h').tCount ≤ 0 := fun h' => by
+    obtain ⟨_, hsd, _, _⟩ := (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec).exists_eval; rw [hsd.t0]
+  have h3 : ∀ h', ((clMobiusP (n := n) cl0 w s2 fSlots).instantiate read h').tCount ≤ 0 := fun h' => by
+    obtain ⟨_, hsd, _, _⟩ := (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots).exists_eval; rw [hsd.t0]
+  have h4 : ∀ h', ((buildMon3 (n := n) (s := s3) q y lo ancLo).instantiate read h').tCount ≤ 4 * anfHalfAnc lo.length :=
+    fun h' => buildMon3_tCount q y lo ancLo hlo3 halo read h'
+  have h5 : ∀ h', ((buildMon3 (n := n) (s := s4) q y hi ancHi).instantiate read h').tCount ≤ 4 * anfHalfAnc hi.length :=
+    fun h' => buildMon3_tCount q y hi ancHi hhi3 hahi read h'
+  have h6 : ∀ h', ((anfGridGates (n := n) (s := s5) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl).instantiate read h').tCount ≤ 0 := by
+    intro h'
+    have aux : ∀ (cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length),
+        ((anfGridGates (n := n) (s := s5) q lo ancLo hi ancHi hi.length anfSlot5 cntLo hle).instantiate read h').tCount = 0 := by
+      intro cntLo; induction cntLo with
+      | zero => intro _; rfl
+      | succ cntLo ih =>
+        intro hle
+        have hrow : ∀ (cntHi : Nat) (hle' : cntHi ≤ 2 ^ hi.length) (hh : Fin s5 → Bool),
+            ((anfRowGates (n := n) (s := s5) q lo ancLo hi ancHi hi.length anfSlot5 cntLo (by omega) cntHi hle').instantiate read hh).tCount = 0 := by
+          intro cntHi; induction cntHi with
+          | zero => intro _ _; rfl
+          | succ cntHi ihr =>
+            intro hle' hh
+            rw [anfRowGates]
+            refine Nat.le_zero.mp (YBlindingQrom.straight_append_tCount_le _ _ read hh 0 0
+              (le_of_eq (ihr (by omega) hh))
+              (fun h'' => le_of_eq (anfGate_tCount q lo ancLo hi ancHi _ cntLo cntHi read h'')))
+        rw [anfGridGates]
+        refine Nat.le_zero.mp (YBlindingQrom.straight_append_tCount_le _ _ read h' 0 0
+          (le_of_eq (ih (by omega)))
+          (fun h'' => le_of_eq (hrow (2 ^ hi.length) le_rfl h'')))
+    exact le_of_eq (aux (2 ^ lo.length) le_rfl)
+  have h7 : ∀ h', ((uncompMon3 (n := n) (s := s5) q hi ancHi).instantiate read h').tCount ≤ 0 :=
+    fun h' => le_of_eq (uncompMon3_tCount q hi ancHi hhi3 hahi read h')
+  have h8 : ∀ h', ((uncompMon3 (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo).instantiate read h').tCount ≤ 0 :=
+    fun h' => le_of_eq (uncompMon3_tCount q lo ancLo hlo3 halo read h')
+  have t12 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 h1 h2
+  have t123 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 t12 h3
+  have t1234 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ t123 h4
+  have t12345 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ t1234 h5
+  have t123456 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t12345 h6
+  have t1234567 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t123456 h7
+  have t12345678 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t1234567 h8
+  exact t12345678.trans (by simp only [anfTotalAnc, hl1, hl2, w, k1, k2]; omega)
+
+theorem clQromClearAnf_removed {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (rest ancs tmp : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s) :
+    removed 21 (clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl) = 0 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ rfl _; rfl
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  have hgrid_rem : ∀ (s' cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length) (sf : Fin (2 ^ (lo.length + hi.length)) → Fin s'),
+      removed 21 (anfGridGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo hle) = 0 := by
+    intro s' cntLo; induction cntLo with
+    | zero => intro _ _; rfl
+    | succ cntLo ih =>
+      intro hle sf
+      have hrow_rem : ∀ (cntHi : Nat) (hle' : cntHi ≤ 2 ^ hi.length),
+          removed 21 (anfRowGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo (by omega) cntHi hle') = 0 := by
+        intro cntHi; induction cntHi with
+        | zero => intro _; rfl
+        | succ cntHi ihr =>
+          intro hle'; rw [anfRowGates, YBlindingQrom.straight_append_removed, ihr (by omega), anfGate_removed]
+      rw [anfGridGates, YBlindingQrom.straight_append_removed, ih (by omega) sf, hrow_rem (2 ^ hi.length) le_rfl]
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  unfold clQromClearAnf; dsimp only
+  obtain ⟨_, hsd2, _, _⟩ := (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots).exists_eval
+  rw [hcast, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    xMeasureReg_removed, hsd2.rem0, hsd3.rem0,
+    buildMon3_removed q y lo ancLo hlo3 halo, buildMon3_removed q y hi ancHi hhi3 hahi,
+    hgrid_rem _ (2 ^ lo.length) le_rfl,
+    uncompMon3_removed q hi ancHi hhi3 hahi, uncompMon3_removed q lo ancLo hlo3 halo]
+
+theorem clQromClearAnf_slots {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (rest ancs tmp : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s) :
+    (clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl).gateSlots ≤
+      6 * (2 ^ (rest.length + 1) * (2 * tmp.length + 1)) +
+        6 * mobiusLen (rest.length + 1) + 5 * 2 ^ (rest.length + 1) + 96 * anfTotalAnc (rest.length + 1) := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ rfl _; rfl
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  have hgrid_sl : ∀ (s' cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length) (sf : Fin (2 ^ (lo.length + hi.length)) → Fin s'),
+      (anfGridGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo hle).gateSlots ≤ 5 * cntLo * 2 ^ hi.length := by
+    intro s' cntLo; induction cntLo with
+    | zero => intro _ _; simp [anfGridGates, Straight.gateSlots]
+    | succ cntLo ih =>
+      intro hle sf
+      have hrow_sl : ∀ (cntHi : Nat) (hle' : cntHi ≤ 2 ^ hi.length),
+          (anfRowGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo (by omega) cntHi hle').gateSlots ≤ 5 * cntHi := by
+        intro cntHi; induction cntHi with
+        | zero => intro _; simp [anfRowGates, Straight.gateSlots]
+        | succ cntHi ihr =>
+          intro hle'; rw [anfRowGates, straight_append_gateSlots]
+          have h1 := ihr (by omega)
+          have h2 : (anfGate (n := n) q lo ancLo hi ancHi
+              (sf ⟨cntLo * 2 ^ hi.length + cntHi, by
+                have hm : (cntLo + 1) * 2 ^ hi.length ≤ 2 ^ lo.length * 2 ^ hi.length := Nat.mul_le_mul_right _ (by omega)
+                rw [Nat.add_mul, Nat.one_mul, ← pow_add] at hm; omega⟩) cntLo cntHi).gateSlots ≤ 5 :=
+            anfGate_slots q lo ancLo hi ancHi _ cntLo cntHi
+          omega
+      rw [anfGridGates, straight_append_gateSlots]
+      have h1 := ih (by omega) sf
+      have h2 := hrow_sl (2 ^ hi.length) le_rfl
+      have hmul : 5 * (cntLo + 1) * 2 ^ hi.length = 5 * cntLo * 2 ^ hi.length + 5 * 2 ^ hi.length := by ring
+      omega
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let s3 := s2 + mobiusLen w
+  let s4 := s3 + anfHalfAnc lo.length
+  let s5 := s4 + anfHalfAnc hi.length
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  have hlo_len : lo.length + hi.length = w := by rw [hl1, hl2]; omega
+  let anfSlot5 : Fin (2 ^ (lo.length + hi.length)) → Fin s5 := fun i =>
+    Fin.castLE (by omega) (clMobiusOut w s2 fSlots ⟨i.val, by rw [← hlo_len]; exact i.isLt⟩)
+  unfold clQromClearAnf; dsimp only
+  rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+    straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+    xMeasureReg_slots]
+  have h2 := (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec).slots
+  have h3 := (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots).slots
+  have h4 := buildMon3_slots (n := n) (s := s3) q y lo ancLo hlo3 halo
+  have h5 := buildMon3_slots (n := n) (s := s4) q y hi ancHi hhi3 hahi
+  have h6 := hgrid_sl s5 (2 ^ lo.length) le_rfl anfSlot5
+  have h7 := uncompMon3_slots (n := n) (s := s5) q hi ancHi hhi3 hahi
+  have h8 := uncompMon3_slots (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo hlo3 halo
+  have hpow : 2 ^ lo.length * 2 ^ hi.length = 2 ^ w := by rw [← pow_add, hl1, hl2]; congr 1; omega
+  have h5pow : 5 * 2 ^ lo.length * 2 ^ hi.length = 5 * 2 ^ w := by rw [Nat.mul_assoc, hpow]
+  rw [h5pow] at h6
+  have htot_anc : anfHalfAnc lo.length + anfHalfAnc hi.length = anfTotalAnc w := by
+    simp only [anfTotalAnc, hl1, hl2, k1, k2]
+  dsimp only [s1, s2, s3, s4, s5, mVec, tbl1, fSlots, anfSlot5, lo, hi, ancLo, ancHi, addrs, k1, k2, w] at h2 h3 h4 h5 h6 h7 h8 htot_anc ⊢
+  omega
+
+theorem clQromClearAnf_wires {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (rest ancs tmp S : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (hq : q ∈ S) (hy : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S)
+    (ha : a ∈ S) (hrest : rest ⊆ S) (hanc : ancs ⊆ S) (htmp : tmp ⊆ S)
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s) :
+    ChallengeMigration.straightWires (clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl) ⊆ S := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ rfl _; rfl
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  have hloS : lo ⊆ S := fun u hu => by
+    have hm := List.mem_of_mem_take hu; simp only [addrs, List.mem_cons] at hm; rcases hm with rfl | hm; exact ha; exact hrest hm
+  have hhiS : hi ⊆ S := fun u hu => by
+    have hm := List.mem_of_mem_drop hu; simp only [addrs, List.mem_cons] at hm; rcases hm with rfl | hm; exact ha; exact hrest hm
+  have haloS : ancLo ⊆ S := fun u hu => hanc (List.mem_of_mem_take hu)
+  have hahiS : ancHi ⊆ S := fun u hu => hanc (List.mem_of_mem_drop (List.mem_of_mem_take hu))
+  have hgrid_w : ∀ (s' cntLo : Nat) (hle : cntLo ≤ 2 ^ lo.length) (sf : Fin (2 ^ (lo.length + hi.length)) → Fin s'),
+      ChallengeMigration.straightWires (anfGridGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo hle) ⊆ S := by
+    intro s' cntLo; induction cntLo with
+    | zero => intro _ _ u hu; cases hu
+    | succ cntLo ih =>
+      intro hle sf
+      have hrow_w : ∀ (cntHi : Nat) (hle' : cntHi ≤ 2 ^ hi.length),
+          ChallengeMigration.straightWires (anfRowGates (n := n) (s := s') q lo ancLo hi ancHi hi.length sf cntLo (by omega) cntHi hle') ⊆ S := by
+        intro cntHi; induction cntHi with
+        | zero => intro _ u hu; cases hu
+        | succ cntHi ihr =>
+          intro hle' u hu
+          rw [anfRowGates, straightWires_append, List.mem_append] at hu
+          rcases hu with hu | hu
+          · exact ihr (by omega) hu
+          · have hm := anfGate_wires q lo ancLo hi ancHi hlo3 hhi3 halo hahi _ cntLo cntHi (by omega) (by omega) hu
+            simp only [List.mem_cons, List.mem_append] at hm
+            rcases hm with rfl | ((h | h) | h) | h
+            · exact hq
+            · exact hloS h
+            · exact haloS h
+            · exact hhiS h
+            · exact hahiS h
+      intro u hu
+      rw [anfGridGates, straightWires_append, List.mem_append] at hu
+      rcases hu with hu | hu
+      · exact ih (by omega) sf hu
+      · exact hrow_w (2 ^ hi.length) le_rfl hu
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  unfold clQromClearAnf; dsimp only
+  obtain ⟨_, hsd2, _, _⟩ := (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots).exists_eval
+  intro u hu
+  rw [hcast, straightWires_append, straightWires_append, straightWires_append, straightWires_append,
+    straightWires_append, straightWires_append, straightWires_append] at hu
+  simp only [List.mem_append] at hu
+  rcases hu with ((((((hu | hu) | hu) | hu) | hu) | hu) | hu) | hu
+  · exact htmp (xMeasureReg_wires tmp s hu)
+  · have hm := hsd2.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · have hm := hsd3.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · have hm := buildMon3_wires q y lo ancLo hlo3 halo hu; simp only [List.mem_cons, List.mem_append] at hm
+    rcases hm with rfl | rfl | h | h; exact hq; exact hy; exact hloS h; exact haloS h
+  · have hm := buildMon3_wires q y hi ancHi hhi3 hahi hu; simp only [List.mem_cons, List.mem_append] at hm
+    rcases hm with rfl | rfl | h | h; exact hq; exact hy; exact hhiS h; exact hahiS h
+  · exact hgrid_w _ (2 ^ lo.length) le_rfl _ hu
+  · have hm := uncompMon3_wires q hi ancHi hhi3 hahi hu; simp only [List.mem_append] at hm
+    rcases hm with h | h; exact hhiS h; exact hahiS h
+  · have hm := uncompMon3_wires q lo ancLo hlo3 halo hu; simp only [List.mem_append] at hm
+    rcases hm with h | h; exact hloS h; exact haloS h
+
+/-- Exact `CatHistSim` for `clQromClearAnf`: drop-in replacement for `clQromClear_sim` (`≤ 8` Toffolis for `w = 6`!). -/
+theorem clQromClearAnf_sim {n s : Nat} (q y cl0 cl1 a : Wire) (hne : cl0 ≠ cl1)
+    (hcl0y : cl0 ≠ y) (hcl1y : cl1 ≠ y)
+    (rest ancs tmp : List Wire) (hw : rest.length ≤ 5)
+    (hlen : ancs.length = anfTotalAnc (rest.length + 1))
+    (hnd : (q :: y :: a :: (rest ++ ancs ++ tmp)).Nodup)
+    (hcl0_not_tmp : cl0 ∉ tmp) (hcl1_not_tmp : cl1 ∉ tmp)
+    (tbl : ∀ v, v < 2 ^ (rest.length + 1) → ClVec tmp.length s)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (clQromClearAnf (n := n) q y cl0 cl1 a rest ancs tmp tbl) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        (∀ w ∈ ancs, st w = false) ∧
+        ∀ i : Fin tmp.length,
+          st (tmp[i.val]) = h (tbl (msbVal (a :: rest) st) (by simpa using msbVal_lt (a :: rest) st) i))
+      (fun _ st => zeroWires tmp st)
+      (fun _ _ => false) := by
+  let w := rest.length + 1
+  let addrs := a :: rest
+  let k1 := w / 2
+  let k2 := w - k1
+  let lo := addrs.take k1
+  let hi := addrs.drop k1
+  let ancLo := ancs.take (anfHalfAnc k1)
+  let ancHi := (ancs.drop (anfHalfAnc k1)).take (anfHalfAnc k2)
+  have hl1 : lo.length = k1 := by simp only [lo, addrs, w, k1, List.length_take, List.length_cons]; omega
+  have hl2 : hi.length = k2 := by simp only [hi, addrs, w, k1, k2, List.length_drop, List.length_cons]
+  have hlo3 : lo.length ≤ 3 := by omega
+  have hhi3 : hi.length ≤ 3 := by omega
+  have halo : ancLo.length = anfHalfAnc lo.length := by
+    rw [hl1]; simp only [ancLo, List.length_take, hlen, anfTotalAnc, w, k1]; omega
+  have hahi : ancHi.length = anfHalfAnc hi.length := by
+    rw [hl2]; simp only [ancHi, List.length_take, List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+  have haddrs_eq : lo ++ hi = addrs := List.take_append_drop k1 addrs
+  have hancs_eq : ancLo ++ ancHi = ancs := by
+    have h2 : ancHi = ancs.drop (anfHalfAnc k1) := by
+      apply List.take_of_length_le; simp only [List.length_drop, hlen, anfTotalAnc, w, k1, k2]; omega
+    rw [h2]; exact List.take_append_drop _ ancs
+  have hcnt := List.nodup_iff_count.mp hnd
+  have htmp_nd : tmp.Nodup :=
+    List.nodup_iff_count.mpr (fun u => by have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hnot_tmp : ∀ u ∈ q :: y :: a :: (rest ++ ancs), u ∉ tmp := fun u hu hmt => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmt; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hy_not_tmp : y ∉ tmp := hnot_tmp y (by simp)
+  have hcnt_split : ∀ u, (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).count u = (q :: y :: a :: (rest ++ ancs)).count u := by
+    intro u
+    have ha1 := congrArg (List.count u) haddrs_eq
+    have ha2 := congrArg (List.count u) hancs_eq
+    simp only [List.count_cons, List.count_append, addrs] at ha1 ha2 ⊢; omega
+  have hnd_all : (q :: y :: (lo ++ ancLo ++ hi ++ ancHi)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by
+      rw [hcnt_split u]; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hcnt_all := List.nodup_iff_count.mp hnd_all
+  have hnd_lo : (q :: y :: (lo ++ ancLo)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by have := hcnt_all u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hnd_hi : (q :: y :: (hi ++ ancHi)).Nodup :=
+    List.nodup_iff_count.mpr (fun u => by have := hcnt_all u; simp only [List.count_cons, List.count_append] at this ⊢; omega)
+  have hnd_lo2 : (lo ++ ancLo).Nodup := (List.nodup_cons.mp (List.nodup_cons.mp hnd_lo).2).2
+  have hnd_hi2 : (hi ++ ancHi).Nodup := (List.nodup_cons.mp (List.nodup_cons.mp hnd_hi).2).2
+  have hnot_ancLo : ∀ u ∈ q :: y :: (lo ++ hi ++ ancHi), u ∉ ancLo := fun u hu hm => by
+    have c1 := List.count_pos_iff.mpr hu; have c2 := List.count_pos_iff.mpr hm; have c3 := hcnt_all u
+    simp only [List.count_cons, List.count_append] at c1 c3; omega
+  have hnot_ancHi : ∀ u ∈ q :: y :: (lo ++ ancLo ++ hi), u ∉ ancHi := fun u hu hm => by
+    have c1 := List.count_pos_iff.mpr hu; have c2 := List.count_pos_iff.mpr hm; have c3 := hcnt_all u
+    simp only [List.count_cons, List.count_append] at c1 c3; omega
+  have hancLo_sub : ∀ u ∈ ancLo, u ∈ ancs := fun u hu => hancs_eq ▸ List.mem_append_left _ hu
+  have hancHi_sub : ∀ u ∈ ancHi, u ∈ ancs := fun u hu => hancs_eq ▸ List.mem_append_right _ hu
+  let s1 := s + tmp.length
+  let s2 := s1 + 2 ^ w * (2 * tmp.length + 1)
+  let s3 := s2 + mobiusLen w
+  let mVec : ClVec tmp.length s1 := slotVec tmp.length s 0 1 s1 (fun i => by omega)
+  let tbl1 : ∀ v, v < 2 ^ w → ClVec tmp.length s1 := fun v hv => castVec (by omega) (tbl v hv)
+  let fSlots : Fin (2 ^ w) → Fin s2 := fun i => clDotTableSlot tmp.length (2 ^ w) s1 i.val i.isLt
+  let anfSlot3 : Fin (2 ^ w) → Fin s3 := clMobiusOut w s2 fSlots
+  -- Stage 1+2: xMeasureReg tmp ++ clDotTableP
+  have hp12 : CatHistSim y read
+      ((xMeasureReg (n := n) tmp s).append (clDotTableP cl0 cl1 (2 ^ w) s1 tbl1 mVec)) h
+      (fun h2 =>
+        ∀ v (hv : v < 2 ^ w),
+          h2 (clDotTableSlot tmp.length (2 ^ w) s1 v hv) =
+            clVecDot (castVec (by omega) (tbl v hv)) (castVec (by omega) mVec) h2)
+      (fun _ st => st cl0 = false ∧ st cl1 = false)
+      (fun _ st => zeroWires tmp st)
+      (fun h2 st => xMeasDot tmp s s2 (by omega) h2 st) := by
+    refine CatHistSim.seq (xMeasureReg_sim y tmp hy_not_tmp read s h)
+      (fun h1 _ _ => CatHistSim.ofClSpec hcl0y hcl1y
+        (clDotTableP_spec (n := n) cl0 cl1 hne (2 ^ w) s1 tbl1 mVec) read h1)
+      (fun h1 h2 _ hpr2 _ hdot v hv => by
+        rw [hdot v hv]
+        exact (clVecDot_castVec (show s1 ≤ s2 by omega) (tbl1 v hv) mVec h1 h2 hpr2).symm)
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ st _ _ _ ⟨hc0, hc1⟩ =>
+        ⟨(zeroWires_outside tmp st cl0 hcl0_not_tmp).trans hc0,
+         (zeroWires_outside tmp st cl1 hcl1_not_tmp).trans hc1⟩)
+      (fun h1 h2 st _ hpr2 _ _ _ => by
+        refine ⟨rfl, ?_⟩
+        rw [Bool.xor_false]
+        have heq_dot : ∀ (l : List Wire) (s0 e1 e2 : Nat) (h1e : s0 + l.length ≤ e1) (hle : e1 ≤ e2)
+            (f1 : Fin e1 → Bool) (f2 : Fin e2 → Bool)
+            (hpr : ∀ i : Fin e1, f2 (Fin.castLE hle i) = f1 i) (st0 : BasisState),
+            xMeasDot l s0 e1 h1e f1 st0 = xMeasDot l s0 e2 (le_trans h1e hle) f2 st0 := by
+          intro l; induction l with
+          | nil => intro _ _ _ _ _ _ _ _ _; rfl
+          | cons u us ihw =>
+            intro s0 e1 e2 h1e hle f1 f2 hpr st0
+            simp only [xMeasDot]
+            have h0 : f1 ⟨s0, by simp at h1e; omega⟩ = f2 ⟨s0, by simp at h1e; omega⟩ :=
+              (hpr ⟨s0, by simp at h1e; omega⟩).symm
+            rw [h0, ihw (s0 + 1) e1 e2 (by simp at h1e; omega) hle f1 f2 hpr (st0[u ↦ false])]
+        exact heq_dot tmp s s1 s2 le_rfl (by omega) h1 h2 hpr2 st)
+  -- Stage 3: clMobiusP
+  have hp123 : CatHistSim y read
+      (((xMeasureReg (n := n) tmp s).append (clDotTableP cl0 cl1 (2 ^ w) s1 tbl1 mVec)).append
+        (clMobiusP cl0 w s2 fSlots)) h
+      (fun h3 =>
+        (∀ v (hv : v < 2 ^ w),
+          h3 (Fin.castLE (by omega) (fSlots ⟨v, hv⟩)) =
+            clVecDot (castVec (by omega) (tbl v hv)) (castVec (by omega) mVec) h3) ∧
+        ∀ i : Fin (2 ^ w),
+          h3 (anfSlot3 i) = mobius w (fun j => if hj : j < 2 ^ w then h3 (Fin.castLE (by omega) (fSlots ⟨j, hj⟩)) else false) i.val)
+      (fun _ st => st cl0 = false ∧ st cl1 = false)
+      (fun _ st => zeroWires tmp st)
+      (fun h3 st => xMeasDot tmp s s3 (by omega) h3 st) := by
+    refine CatHistSim.seq hp12
+      (fun h2 _ _ => CatHistSim.ofClSpec hcl0y hcl1y (clMobiusP_spec (n := n) cl0 cl1 w s2 fSlots) read h2)
+      (fun h2 h3 _ hpr3 hdot hmob => by
+        refine ⟨fun v hv => ?_, fun i => ?_⟩
+        · rw [hpr3 (fSlots ⟨v, hv⟩), hdot v hv]
+          exact (clVecDot_castVec (show s2 ≤ s3 by omega) _ _ h2 h3 hpr3).symm
+        · rw [hmob i]
+          have hcongr : ∀ k (a b : Nat → Bool), (∀ j < 2 ^ k, a j = b j) → ∀ m < 2 ^ k, mobius k a m = mobius k b m := by
+            intro k; induction k with
+            | zero => intro a b hab m hm; exact hab m hm
+            | succ k ihk =>
+              intro a b hab m hm; simp only [mobius]; split_ifs with hlt
+              · exact ihk a b (fun j hj => hab j (by rw [pow_succ']; omega)) m hlt
+              · rw [ihk a b (fun j hj => hab j (by rw [pow_succ']; omega)) (m - 2 ^ k) (by rw [pow_succ'] at hm; omega),
+                  ihk (fun j => a (j + 2 ^ k)) (fun j => b (j + 2 ^ k))
+                    (fun j hj => hab (j + 2 ^ k) (by rw [pow_succ']; omega)) (m - 2 ^ k) (by rw [pow_succ'] at hm; omega)]
+          exact hcongr w _ _ (fun j hj => by simp [hj, hpr3 (fSlots ⟨j, hj⟩)]) i.val i.isLt)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ st _ _ _ ⟨hc0, hc1⟩ =>
+        ⟨(zeroWires_outside tmp st cl0 hcl0_not_tmp).trans hc0,
+         (zeroWires_outside tmp st cl1 hcl1_not_tmp).trans hc1⟩)
+      (fun h2 h3 st _ hpr3 _ _ _ => by
+        refine ⟨rfl, ?_⟩; rw [Bool.xor_false]
+        have heq_dot : ∀ (l : List Wire) (s0 e1 e2 : Nat) (h1e : s0 + l.length ≤ e1) (hle : e1 ≤ e2)
+            (f1 : Fin e1 → Bool) (f2 : Fin e2 → Bool)
+            (hpr : ∀ i : Fin e1, f2 (Fin.castLE hle i) = f1 i) (st0 : BasisState),
+            xMeasDot l s0 e1 h1e f1 st0 = xMeasDot l s0 e2 (le_trans h1e hle) f2 st0 := by
+          intro l; induction l with
+          | nil => intro _ _ _ _ _ _ _ _ _; rfl
+          | cons u us ihw =>
+            intro s0 e1 e2 h1e hle f1 f2 hpr st0
+            simp only [xMeasDot]
+            have h0 : f1 ⟨s0, by simp at h1e; omega⟩ = f2 ⟨s0, by simp at h1e; omega⟩ :=
+              (hpr ⟨s0, by simp at h1e; omega⟩).symm
+            rw [h0, ihw (s0 + 1) e1 e2 (by simp at h1e; omega) hle f1 f2 hpr (st0[u ↦ false])]
+        exact heq_dot tmp s s2 s3 (by omega) (by omega) h2 h3 hpr3 st)
+  -- Stage 4..8: buildMon3 lo ++ buildMon3 hi ++ anfGridGates ++ uncompMon3 hi ++ uncompMon3 lo
+  let s4 := s3 + anfHalfAnc lo.length
+  let s5 := s4 + anfHalfAnc hi.length
+  let hlo_len : lo.length + hi.length = w := by simp only [lo, hi, addrs, w, List.length_take, List.length_drop, List.length_cons]; omega
+  let anfSlot5 : Fin (2 ^ (lo.length + hi.length)) → Fin s5 :=
+    fun i => Fin.castLE (by omega) (anfSlot3 ⟨i.val, hlo_len ▸ i.isLt⟩)
+  have hphase_step (h3 : Fin s3 → Bool) :
+      CatHistSim y read
+        (((((buildMon3 (n := n) (s := s3) q y lo ancLo).append
+          (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+          (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)).append
+          (uncompMon3 (n := n) (s := s5) q hi ancHi)).append
+          (uncompMon3 (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo)) h3
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ u ∈ ancs, st u = false)
+        (fun _ st => st)
+        (fun _ st =>
+          evalAnf (lo.length + hi.length)
+            (fun m => if hm : m < 2 ^ (lo.length + hi.length) then h3 (anfSlot3 ⟨m, hlo_len ▸ hm⟩) else false)
+            (msbVal (a :: rest) st)) := by
+    have hb1 := buildMon3_sim (n := n) (s := s3) q y lo ancLo hlo3 halo hnd_lo read h3
+    have hb12' : CatHistSim y read
+        ((buildMon3 (n := n) (s := s3) q y lo ancLo).append (buildMon3 (n := n) (s := s4) q y hi ancHi)) h3
+        (fun h5 => ∀ i : Fin s3, h5 (Fin.castLE (by omega) i) = h3 i)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ u ∈ ancs, st u = false)
+        (fun _ st => monState3 hi ancHi (monState3 lo ancLo st)) (fun _ _ => false) := by
+      refine CatHistSim.seq hb1
+        (fun h4 _ _ => buildMon3_sim (n := n) (s := s4) q y hi ancHi hhi3 hahi hnd_hi read h4)
+        (fun h4 h5 hpr34 hpr45 _ _ i => by
+          have h1 := hpr45 (Fin.castLE (show s3 ≤ s4 by omega) i)
+          have h2 := hpr34 i
+          exact h1.trans h2)
+        (fun _ _ _ _ _ hv => ⟨hv.1, hv.2.1, fun u hu => hv.2.2 u (hancLo_sub u hu)⟩)
+        (fun _ _ st _ _ _ hv => ⟨
+          (monState3_outside lo ancLo hlo3 halo st q (hnot_ancLo q (by simp))).trans hv.1,
+          (monState3_outside lo ancLo hlo3 halo st y (hnot_ancLo y (by simp))).trans hv.2.1,
+          fun u hu => (monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu]))).trans (hv.2.2 u (hancHi_sub u hu))⟩)
+        (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+    have hb123 : CatHistSim y read
+        (((buildMon3 (n := n) (s := s3) q y lo ancLo).append (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+          (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)) h3
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ u ∈ ancs, st u = false)
+        (fun _ st => monState3 hi ancHi (monState3 lo ancLo st))
+        (fun _ st =>
+          evalAnf (lo.length + hi.length)
+            (fun m => if hm : m < 2 ^ (lo.length + hi.length) then h3 (anfSlot3 ⟨m, hlo_len ▸ hm⟩) else false)
+            (msbVal (a :: rest) st)) := by
+      refine CatHistSim.seq hb12'
+        (fun h5 _ _ => anfGridGates_sim q y lo ancLo hi ancHi hlo3 hhi3 halo hahi hnd_all anfSlot5 read h5 (2 ^ lo.length) le_rfl)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ hv => by
+          have hq1 : monState3 hi ancHi (monState3 lo ancLo st) q = false :=
+            (monState3_outside hi ancHi hhi3 hahi _ q (hnot_ancHi q (by simp))).trans
+              ((monState3_outside lo ancLo hlo3 halo st q (hnot_ancLo q (by simp))).trans hv.1)
+          have hlo_msb : msbVal lo (monState3 hi ancHi (monState3 lo ancLo st)) = msbVal lo st :=
+            msbVal_congr lo _ st (fun u hu =>
+              (monState3_outside hi ancHi hhi3 hahi _ u (hnot_ancHi u (by simp [hu]))).trans
+                (monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu]))))
+          have hhi_msb : msbVal hi (monState3 hi ancHi (monState3 lo ancLo st)) = msbVal hi (monState3 lo ancLo st) :=
+            msbVal_congr hi _ _ (fun u hu => monState3_outside hi ancHi hhi3 hahi _ u (hnot_ancHi u (by simp [hu])))
+          refine ⟨hq1, fun m hm0 hm => ?_, fun m hm0 hm => ?_⟩
+          · have hml := monWire3_mem lo ancLo hlo3 halo m hm0 hm
+            rw [monState3_outside hi ancHi hhi3 hahi _ _ (hnot_ancHi _ (by simp at hml ⊢; tauto)),
+              monState3_eval lo ancLo hlo3 halo hnd_lo2 st m hm0 hm, hlo_msb]
+          · rw [monState3_eval hi ancHi hhi3 hahi hnd_hi2 (monState3 lo ancLo st) m hm0 hm, hhi_msb])
+        (fun h5 h6 st _ _ hpr35 h56 _ => by
+          subst h56
+          refine ⟨rfl, ?_⟩
+          rw [Bool.false_xor]
+          have hlo_msb : msbVal lo (monState3 hi ancHi (monState3 lo ancLo st)) = msbVal lo st :=
+            msbVal_congr lo _ st (fun u hu =>
+              (monState3_outside hi ancHi hhi3 hahi _ u (hnot_ancHi u (by simp [hu]))).trans
+                (monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu]))))
+          have hhi_msb : msbVal hi (monState3 hi ancHi (monState3 lo ancLo st)) = msbVal hi st :=
+            msbVal_congr hi _ st (fun u hu =>
+              (monState3_outside hi ancHi hhi3 hahi _ u (hnot_ancHi u (by simp [hu]))).trans
+                (monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu]))))
+          have hmv_split : msbVal (a :: rest) st = msbVal lo st * 2 ^ hi.length + msbVal hi st := by
+            have h1 : a :: rest = lo ++ hi := haddrs_eq.symm
+            rw [h1, msbVal_append]
+          rw [hmv_split, evalAnf_split lo.length hi.length _ (msbVal lo st) (msbVal hi st) (msbVal_lt lo st) (msbVal_lt hi st)]
+          rw [hlo_msb, hhi_msb]
+          apply xorRange_congr; intro mLo _
+          apply xorRange_congr; intro mHi _
+          congr 1; split_ifs with hlt
+          · exact hpr35 (anfSlot3 ⟨_, hlo_len ▸ hlt⟩)
+          · rfl)
+    have hnd_hi_y : (y :: (hi ++ ancHi)).Nodup := (List.nodup_cons.mp hnd_hi).2
+    have hnd_lo_y : (y :: (lo ++ ancLo)).Nodup := (List.nodup_cons.mp hnd_lo).2
+    have hb1234 : CatHistSim y read
+        ((((buildMon3 (n := n) (s := s3) q y lo ancLo).append (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+          (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)).append
+          (uncompMon3 (n := n) (s := s5) q hi ancHi)) h3
+        (fun _ => True)
+        (fun _ st => st q = false ∧ st y = false ∧ ∀ u ∈ ancs, st u = false)
+        (fun _ st => monState3 lo ancLo st)
+        (fun _ st =>
+          evalAnf (lo.length + hi.length)
+            (fun m => if hm : m < 2 ^ (lo.length + hi.length) then h3 (anfSlot3 ⟨m, hlo_len ▸ hm⟩) else false)
+            (msbVal (a :: rest) st)) :=
+      CatHistSim.seq hb123
+        (fun h5 _ _ => uncompMon3_sim (n := n) (s := s5) q y hi ancHi hhi3 hahi hnd_hi_y read h5)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ hv => hv)
+        (fun _ _ st _ _ _ hv => ⟨monState3 lo ancLo st,
+          fun u hu => (monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu]))).trans (hv.2.2 u (hancHi_sub u hu)),
+          rfl⟩)
+        (fun _ _ st _ _ _ _ hv => by
+          refine ⟨?_, by simp⟩
+          funext u
+          by_cases hu : u ∈ ancHi
+          · rw [zeroWires_mem ancHi _ u hu, monState3_outside lo ancLo hlo3 halo st u (hnot_ancLo u (by simp [hu])),
+              hv.2.2 u (hancHi_sub u hu)]
+          · rw [zeroWires_outside ancHi _ u hu, monState3_outside hi ancHi hhi3 hahi _ u hu])
+    refine CatHistSim.seq hb1234
+      (fun h7 _ _ => uncompMon3_sim (n := n) (s := s5 + anfHalfAnc hi.length) q y lo ancLo hlo3 halo hnd_lo_y read h7)
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ st _ _ _ hv => ⟨st, fun u hu => hv.2.2 u (hancLo_sub u hu), rfl⟩)
+      (fun _ _ st _ _ _ _ hv => by
+        refine ⟨?_, by simp⟩
+        funext u
+        by_cases hu : u ∈ ancLo
+        · rw [zeroWires_mem ancLo _ u hu, hv.2.2 u (hancLo_sub u hu)]
+        · rw [zeroWires_outside ancLo _ u hu, monState3_outside lo ancLo hlo3 halo st u hu])
+  -- Combine Stage 1..3 with Stage 4..8!
+  have hall : CatHistSim y read
+      ((((xMeasureReg (n := n) tmp s).append (clDotTableP cl0 cl1 (2 ^ w) s1 tbl1 mVec)).append
+        (clMobiusP cl0 w s2 fSlots)).append
+        (((((buildMon3 (n := n) (s := s3) q y lo ancLo).append
+          (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+          (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)).append
+          (uncompMon3 (n := n) (s := s5) q hi ancHi)).append
+          (uncompMon3 (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo))) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        (∀ w ∈ ancs, st w = false) ∧
+        ∀ i : Fin tmp.length,
+          st (tmp[i.val]) = h (tbl (msbVal (a :: rest) st) (by simpa using msbVal_lt (a :: rest) st) i))
+      (fun _ st => zeroWires tmp st)
+      (fun _ _ => false) := CatHistSim.seq hp123
+    (fun h3 _ _ => hphase_step h3)
+    (fun _ _ _ _ _ _ => trivial)
+    (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _, _⟩ => ⟨hc0, hc1⟩)
+    (fun _ _ st _ _ _ ⟨hq0, hy0, _, _, hanc0, _⟩ =>
+      ⟨(zeroWires_outside tmp st q (hnot_tmp q (by simp))).trans hq0,
+       (zeroWires_outside tmp st y hy_not_tmp).trans hy0,
+       fun u hu => (zeroWires_outside tmp st u (hnot_tmp u (by simp [hu]))).trans (hanc0 u hu)⟩)
+    (fun h3 _ st hpr03 _ ⟨hdot, hmob⟩ _ ⟨_, _, _, _, _, hmatch⟩ => by
+      refine ⟨rfl, ?_⟩
+      have hmv_eq : msbVal (a :: rest) (zeroWires tmp st) = msbVal (a :: rest) st :=
+        msbVal_congr (a :: rest) _ st (fun u hu => zeroWires_outside tmp st u (hnot_tmp u (by
+          simp only [List.mem_cons, List.mem_append] at hu ⊢; tauto)))
+      have hlt : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
+      have hlt' : msbVal (a :: rest) st < 2 ^ (lo.length + hi.length) := hlo_len.symm ▸ hlt
+      rw [hmv_eq]
+      have heval_eq :
+          evalAnf (lo.length + hi.length)
+            (fun m => if hm : m < 2 ^ (lo.length + hi.length) then h3 (anfSlot3 ⟨m, hlo_len ▸ hm⟩) else false)
+            (msbVal (a :: rest) st) =
+          evalAnf w (mobius w (fun j => if hj : j < 2 ^ w then h3 (Fin.castLE (by omega) (fSlots ⟨j, hj⟩)) else false))
+            (msbVal (a :: rest) st) := by
+        have h1 : ∀ d1 d2 (heq : d1 = d2) (g1 g2 : Nat → Bool) (x : Nat),
+            x < 2 ^ d1 → (∀ m < 2 ^ d1, g1 m = g2 m) → evalAnf d1 g1 x = evalAnf d2 g2 x := by
+          intro d1 d2 heq; subst heq; exact fun g1 g2 x hx hfg => evalAnf_congr d1 g1 g2 hfg x hx
+        exact h1 _ _ hlo_len _ _ _ hlt' (fun m hm => by
+          have hm' : m < 2 ^ w := hlo_len ▸ hm
+          simp only [hm, ↓reduceDIte, hmob ⟨m, hm'⟩])
+      rw [heval_eq, evalAnf_mobius w _ _ hlt, dif_pos hlt, hdot _ hlt]
+      have hmatch3 : ∀ i : Fin tmp.length,
+          st (tmp[i.val]) = h3 (castVec (show s ≤ s3 by omega) (tbl (msbVal (a :: rest) st) hlt) i) := fun i => by
+        rw [hmatch i]; simp only [castVec]; exact (hpr03 (tbl (msbVal (a :: rest) st) hlt i)).symm
+      have hxdot := xMeasDot_eq_clVecDot tmp htmp_nd s s3 (by omega)
+        (castVec (show s ≤ s3 by omega) (tbl (msbVal (a :: rest) st) hlt)) h3 st hmatch3
+      have hvec_eq : clVecDot (castVec (show s ≤ s3 by omega) (tbl (msbVal (a :: rest) st) hlt))
+          (castVec (show s1 ≤ s3 by omega) mVec) h3 =
+          clVecDot (castVec (show s ≤ s3 by omega) (tbl (msbVal (a :: rest) st) hlt))
+            (slotVec tmp.length s 0 1 s3 (fun i => by omega)) h3 := by
+        have hc : ∀ (m : Nat) (a1 a2 b1 b2 : ClVec m s3),
+            (∀ i, a1 i = a2 i) → (∀ i, b1 i = b2 i) → clVecDot a1 b1 h3 = clVecDot a2 b2 h3 := by
+          intro m; induction m with
+          | zero => intro _ _ _ _ _ _; rfl
+          | succ m ihm =>
+            intro a1 a2 b1 b2 ha' hb'
+            simp only [clVecDot, ha' 0, hb' 0]
+            exact congrArg _ (ihm _ _ _ _ (fun i => ha' i.succ) (fun i => hb' i.succ))
+        exact hc tmp.length _ _ _ _ (fun _ => rfl) (fun _ => Fin.ext rfl)
+      rw [hxdot, ← hvec_eq, Bool.xor_self])
+  unfold clQromClearAnf
+  dsimp only
+  have hassoc :
+      (((((((xMeasureReg (n := n) tmp s).append (clDotTableP cl0 cl1 (2 ^ w) s1 tbl1 mVec)).append
+        (clMobiusP cl0 w s2 fSlots)).append
+        (buildMon3 (n := n) (s := s3) q y lo ancLo)).append
+        (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+        (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)).append
+        (uncompMon3 (n := n) (s := s5) q hi ancHi)).append
+        (uncompMon3 (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo) =
+      (((xMeasureReg (n := n) tmp s).append (clDotTableP cl0 cl1 (2 ^ w) s1 tbl1 mVec)).append
+        (clMobiusP cl0 w s2 fSlots)).append
+        (((((buildMon3 (n := n) (s := s3) q y lo ancLo).append
+          (buildMon3 (n := n) (s := s4) q y hi ancHi)).append
+          (anfGridGates (n := n) q lo ancLo hi ancHi hi.length anfSlot5 (2 ^ lo.length) le_rfl)).append
+          (uncompMon3 (n := n) (s := s5) q hi ancHi)).append
+          (uncompMon3 (n := n) (s := s5 + anfHalfAnc hi.length) q lo ancLo)) := by
+    simp only [straight_append_assoc]
+  rw [hassoc]
+  exact (CatHistSim.castEnd _ hall).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+attribute [local irreducible] clQromClearAnf
+attribute [local irreducible] clConstVecP clAddVecP clNotVecP clMuxVecP clAddModPGen clAddModP
+  clAnyBitP clNegModPGen clNegModP clNegModPOut clMul2PowModGen clMul2PowModP
+  clDotTableP clQromLoad clQromClear winAddMeas winAddProg exactRSubMeas exactRSubProg yBlindExactRSub
+
+/-! ============================================================================
+    PART B: ZERO-`K0` PARITY UNIFORMITY & SIGNED BOOTH-7 Y-BLINDING (V3)
+    ============================================================================ -/
+
+/-! ## Section B.1. Parametric Zero-`K0` Parity Uniformity & Bijection -/
+
+/-- Helper: An even integer strictly between `0` and `2 * p` cannot be divisible by odd `p`. -/
+theorem even_in_open_2p_not_dvd_odd {p a : Nat}
+    (hodd : p % 2 = 1) (hpos : 0 < a) (hlt : a < 2 * p) (heven : a % 2 = 0) :
+    a % p ≠ 0 := by
+  intro hdvd
+  have hdiv : p ∣ a := Nat.dvd_of_mod_eq_zero hdvd
+  rcases hdiv with ⟨q, hq⟩
+  have hq0 : q ≠ 0 := by
+    intro h0; subst h0; omega
+  have hq2 : q < 2 := by
+    cases Nat.lt_or_ge q 2 with
+    | inl h => exact h
+    | inr h2 =>
+      have : 2 * p ≤ p * q := by
+        calc 2 * p = p * 2 := Nat.mul_comm 2 p
+          _ ≤ p * q := Nat.mul_le_mul_left p h2
+      omega
+  have hq1 : q = 1 := by omega
+  subst hq1
+  omega
+
+/-- Zero-`K0` Parity Uniformity Theorem (Div-Pre):
+    At every chunk boundary `1 ≤ s < n` with `2 * c + 2^s ≤ 2^n`, the doubled partial
+    multiplier `M2 = 2^n + 2 * (X % 2^s) - 2^s` lies strictly in `(0, 2*p)` and is EVEN,
+    hence `M2 % p ≠ 0` for EVERY `X : Nat`. -/
+theorem zero_k0_parity_uniformity_div {n c p s : Nat}
+    (hp : p + c = 2 ^ n) (hodd : p % 2 = 1)
+    (hs_pos : 1 ≤ s) (hs_lt : s < n) (hsmall : 2 * c + 2 ^ s ≤ 2 ^ n) (X : Nat) :
+    let M2 := 2 ^ n + 2 * (X % 2 ^ s) - 2 ^ s
+    0 < M2 ∧ M2 < 2 * p ∧ M2 % 2 = 0 ∧ M2 % p ≠ 0 := by
+  dsimp only
+  have hpow_pos : 0 < 2 ^ s := Nat.pow_pos (by omega : 0 < 2)
+  have hrem_lt : X % 2 ^ s < 2 ^ s := Nat.mod_lt X hpow_pos
+  have h2s_dvd : 2 ∣ 2 ^ s := by
+    obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
+    exact ⟨2 ^ s', by rw [Nat.pow_succ]; omega⟩
+  have h2n_dvd : 2 ∣ 2 ^ n := by
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    exact ⟨2 ^ n', by rw [Nat.pow_succ]; omega⟩
+  have h2s_le_2n : 2 ^ s < 2 ^ n := Nat.pow_lt_pow_right (by omega) hs_lt
+  have hpos : 0 < 2 ^ n + 2 * (X % 2 ^ s) - 2 ^ s := by omega
+  have hlt : 2 ^ n + 2 * (X % 2 ^ s) - 2 ^ s < 2 * p := by omega
+  have heven : (2 ^ n + 2 * (X % 2 ^ s) - 2 ^ s) % 2 = 0 := by
+    rcases h2s_dvd with ⟨a, ha⟩
+    rcases h2n_dvd with ⟨b, hb⟩
+    omega
+  exact ⟨hpos, hlt, heven, even_in_open_2p_not_dvd_odd hodd hpos hlt heven⟩
+
+/-- Helper: An odd multiple of `2^s` (`s < n`) cannot equal `2^n`. -/
+theorem odd_mul_pow2_ne_pow2 {s n k : Nat} (hsn : s < n) :
+    (2 * k + 1) * 2 ^ s ≠ 2 ^ n := by
+  intro h
+  obtain ⟨d, hd⟩ : ∃ d, n = s + (d + 1) := ⟨n - s - 1, by omega⟩
+  rw [hd, Nat.pow_add] at h
+  have hpos : 0 < 2 ^ s := Nat.pow_pos (by omega)
+  have hmul : (2 * k + 1) * 2 ^ s = 2 ^ (d + 1) * 2 ^ s := by
+    rw [Nat.mul_comm (2 ^ (d + 1)) (2 ^ s)]; exact h
+  have hcancel : 2 * k + 1 = 2 ^ (d + 1) := Nat.eq_of_mul_eq_mul_right hpos hmul
+  rw [Nat.pow_succ] at hcancel
+  omega
+
+/-- Zero-`K0` Parity Uniformity Theorem (Mul-Post):
+    At every boundary `1 ≤ s < n` (for `X < p`, `p = 2^n - c` odd, `2 * c < 2^n`),
+    the doubled remaining multiplier `D2 = 2 * (X - X % 2^s) + 2^s - 2^n` (in `Int`)
+    is EVEN, NONZERO, and satisfies `|D2| < 2*p`, hence `D2 % p ≠ 0` for ALL `X < p`. -/
+theorem zero_k0_parity_uniformity_mul {n c p s : Nat}
+    (hp : p + c = 2 ^ n) (hodd : p % 2 = 1)
+    (hs_pos : 1 ≤ s) (hs_lt : s < n) (hc_small : 2 * c < 2 ^ n) {X : Nat} (hX : X < p) :
+    let D2 : Int := (2 * (X - X % 2 ^ s) + 2 ^ s : Nat) - (2 ^ n : Nat)
+    D2 ≠ 0 ∧ D2.natAbs < 2 * p ∧ D2.natAbs % 2 = 0 ∧ D2 % (p : Int) ≠ 0 := by
+  dsimp only
+  have hdiv_eq : X - X % 2 ^ s = (X / 2 ^ s) * 2 ^ s := by
+    have hdm := Nat.div_add_mod X (2 ^ s)
+    rw [Nat.mul_comm] at hdm
+    omega
+  have hlhs_eq : 2 * (X - X % 2 ^ s) + 2 ^ s = (2 * (X / 2 ^ s) + 1) * 2 ^ s := by
+    rw [hdiv_eq]
+    calc 2 * ((X / 2 ^ s) * 2 ^ s) + 2 ^ s
+        = (2 * (X / 2 ^ s)) * 2 ^ s + 1 * 2 ^ s := by rw [Nat.mul_assoc, Nat.one_mul]
+      _ = (2 * (X / 2 ^ s) + 1) * 2 ^ s := by rw [Nat.add_mul]
+  have hne_nat : 2 * (X - X % 2 ^ s) + 2 ^ s ≠ 2 ^ n := by
+    rw [hlhs_eq]; exact odd_mul_pow2_ne_pow2 hs_lt
+  have hne : ((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat) ≠ 0 := by omega
+  have h2s_dvd : 2 ∣ 2 ^ s := by
+    obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
+    exact ⟨2 ^ s', by rw [Nat.pow_succ]; omega⟩
+  have h2n_dvd : 2 ∣ 2 ^ n := by
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    exact ⟨2 ^ n', by rw [Nat.pow_succ]; omega⟩
+  have habs_lt : (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)).natAbs < 2 * p := by
+    have hle : X - X % 2 ^ s ≤ X := Nat.sub_le X (X % 2 ^ s)
+    have h2s_le_half : 2 * 2 ^ s ≤ 2 ^ n := by
+      obtain ⟨d, hd⟩ : ∃ d, n = s + (d + 1) := ⟨n - s - 1, by omega⟩
+      rw [hd, Nat.pow_add, Nat.pow_succ]
+      have h1 : 1 ≤ 2 ^ d := Nat.one_le_pow d 2 (by omega)
+      have h2 : 2 ^ s * 2 ≤ 2 ^ s * (2 ^ d * 2) := Nat.mul_le_mul_left (2 ^ s) (by omega)
+      omega
+    omega
+  have habs_pos : 0 < (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)).natAbs := by omega
+  have habs_even : (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)).natAbs % 2 = 0 := by
+    rcases h2s_dvd with ⟨a, ha⟩
+    rcases h2n_dvd with ⟨b, hb⟩
+    omega
+  have hmod_ne_nat : (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)).natAbs % p ≠ 0 :=
+    even_in_open_2p_not_dvd_odd hodd habs_pos habs_lt habs_even
+  have hmod_ne : (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)) % (p : Int) ≠ 0 := by
+    intro h0
+    have hdvd : (p : Int) ∣ (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)) :=
+      Int.dvd_of_emod_eq_zero h0
+    have hdvd_nat : p ∣ (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ n : Nat)).natAbs :=
+      Int.ofNat_dvd_left.mp hdvd
+    exact hmod_ne_nat (Nat.mod_eq_zero_of_dvd hdvd_nat)
+  exact ⟨hne, habs_lt, habs_even, hmod_ne⟩
+
+/-- Affine blinding map `k ↦ (y + k * M) % p` is injective on `[0, p)` whenever `gcd(M, p) = 1`. -/
+theorem mod_mul_bijective_inj {p M y : Nat}
+    (hcop : Nat.gcd M p = 1) :
+    ∀ a b, a < p → b < p → (y + a * M) % p = (y + b * M) % p → a = b := by
+  intro a b ha hb heq
+  have aux : ∀ u v, v ≤ u → u < p → (y + u * M) % p = (y + v * M) % p → u = v := by
+    intro u v hvu hu hEq
+    have hsub : (y + u * M) - (y + v * M) = (u - v) * M := by
+      rw [Nat.sub_mul]; omega
+    have hle_y : y + v * M ≤ y + u * M := Nat.add_le_add_left (Nat.mul_le_mul_right M hvu) y
+    have hmod0 : ((y + u * M) - (y + v * M)) % p = 0 := by
+      have hda := Nat.div_add_mod (y + u * M) p
+      have hdb := Nat.div_add_mod (y + v * M) p
+      have hqle : (y + v * M) / p ≤ (y + u * M) / p := Nat.div_le_div_right hle_y
+      have hdiff : (y + u * M) - (y + v * M) = p * ((y + u * M) / p - (y + v * M) / p) := by
+        rw [Nat.mul_sub]; omega
+      rw [hdiff, Nat.mul_mod_right]
+    rw [hsub] at hmod0
+    have hdvd_prod : p ∣ (u - v) * M := Nat.dvd_of_mod_eq_zero hmod0
+    have hcop' : Nat.Coprime p M := by rw [Nat.Coprime, Nat.gcd_comm]; exact hcop
+    have hdvd_diff : p ∣ (u - v) := hcop'.dvd_of_dvd_mul_right hdvd_prod
+    have hz : u - v = 0 := Nat.eq_zero_of_dvd_of_lt hdvd_diff (by omega)
+    omega
+  by_cases hle : b ≤ a
+  · exact aux a b hle ha heq
+  · exact (aux b a (by omega) hb heq.symm).symm
+
+/-- secp256k1 specializations of Zero-`K0` Parity Uniformity. -/
+theorem secp256k1_p_odd : ECDSAAdd.p % 2 = 1 := by
+  have hp := p_add_cNat
+  have hc : cNat % 2 = 1 := by unfold cNat; decide
+  have h2 : (2 ^ 256 : Nat) % 2 = 0 := by decide
+  omega
+
+def secp256k1_inv2 : Nat := (ECDSAAdd.p + 1) / 2
+
+theorem secp256k1_inv2_lt : secp256k1_inv2 < ECDSAAdd.p := by
+  unfold secp256k1_inv2
+  have hp := p_add_cNat
+  have hc : cNat < 2 ^ 34 := by unfold cNat; decide
+  omega
+
+theorem secp256k1_two_mul_inv2_fp : ((2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)) = 1 := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hodd := secp256k1_p_odd
+  have heq : 2 * secp256k1_inv2 = ECDSAAdd.p + 1 := by unfold secp256k1_inv2; omega
+  calc ((2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp))
+      = ((2 * secp256k1_inv2 : Nat) : ECDSAAdd.Fp) := by rw [Nat.cast_mul]; rfl
+    _ = ((ECDSAAdd.p + 1 : Nat) : ECDSAAdd.Fp) := by rw [heq]
+    _ = 1 := by rw [Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_one]
+
+theorem fp_two_ne_zero : (2 : ECDSAAdd.Fp) ≠ 0 := by
+  intro h
+  have h1 : (2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp) = 0 * (secp256k1_inv2 : ECDSAAdd.Fp) :=
+    congrArg (· * (secp256k1_inv2 : ECDSAAdd.Fp)) h
+  rw [zero_mul, secp256k1_two_mul_inv2_fp] at h1
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
+  exact one_ne_zero h1
+
+theorem fp_inv2_ne_zero : (secp256k1_inv2 : ECDSAAdd.Fp) ≠ 0 := by
+  intro h
+  have h1 : (2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp) = (2 : ECDSAAdd.Fp) * 0 :=
+    congrArg ((2 : ECDSAAdd.Fp) * ·) h
+  rw [mul_zero, secp256k1_two_mul_inv2_fp] at h1
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
+  exact one_ne_zero h1
+
+theorem fp_ne_zero_of_nat_mod_ne {M : Nat} (h : M % ECDSAAdd.p ≠ 0) : (M : ECDSAAdd.Fp) ≠ 0 := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  intro hz
+  have hv := congrArg ZMod.val hz
+  rw [ZMod.val_natCast, ZMod.val_zero] at hv
+  exact h hv
+
+theorem fp_ne_zero_of_int_mod_ne {M : Int} (h : M % (ECDSAAdd.p : Int) ≠ 0) : (M : ECDSAAdd.Fp) ≠ 0 := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  intro hz
+  have hdvd : (ECDSAAdd.p : Int) ∣ M := (ZMod.intCast_zmod_eq_zero_iff_dvd M ECDSAAdd.p).mp hz
+  exact h (Int.emod_eq_zero_of_dvd hdvd)
+
+theorem secp256k1_zero_k0_div_ok {s : Nat} (hs1 : 1 ≤ s) (hs2 : s ≤ 252) (X : Nat) :
+    (2 ^ 256 + 2 * (X % 2 ^ s) - 2 ^ s) % ECDSAAdd.p ≠ 0 := by
+  have hsmall : 2 * cNat + 2 ^ s ≤ 2 ^ 256 := by
+    have hpow : 2 ^ s ≤ 2 ^ 252 := Nat.pow_le_pow_right (by decide) hs2
+    have hc : 2 * cNat + 2 ^ 252 ≤ 2 ^ 256 := by unfold cNat; decide
+    omega
+  exact (zero_k0_parity_uniformity_div p_add_cNat secp256k1_p_odd hs1 (by omega) hsmall X).2.2.2
+
+theorem secp256k1_zero_k0_mul_ok {s : Nat} (hs1 : 1 ≤ s) (hs2 : s ≤ 255) {X : Nat} (hX : X < ECDSAAdd.p) :
+    (((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ 256 : Nat)) % (ECDSAAdd.p : Int) ≠ 0 := by
+  have hc_small : 2 * cNat < 2 ^ 256 := by unfold cNat; decide
+  exact (zero_k0_parity_uniformity_mul p_add_cNat secp256k1_p_odd hs1 (by omega) hc_small hX).2.2.2
+
+/-! ## Section B.2. Classical Mod-`p` Primitives (`clAffineTableP`, `clDiv2ModP`, `clMulConstModP`) & `winAddSignedProg` -/
+
+/-- secp256k1 affine classical table `T[0..cnt-1]` with `T[v] = (cur0 + v * step) % p` (`0` T-gates). -/
+def clAffineTableP {n : Nat} (cl0 cl1 : Wire) (cnt s : Nat) (step cur0 : ClVec 256 s) :
+    Straight n s (s + 3589 * cnt) :=
+  castStraight (by omega) (clTableAuxGen cl0 cl1 256 cNat cnt s step cur0)
+
+def clAffineTablePEntry (cnt s : Nat) (cur0 : ClVec 256 s) (v : Nat) (hv : v < cnt) :
+    ClVec 256 (s + 3589 * cnt) :=
+  fun i => Fin.cast (by omega) (clTableAuxGenEntry 256 cnt s cur0 v hv i)
+
+theorem clAffineTableP_spec {n : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (cnt s : Nat)
+    (step cur0 : ClVec 256 s) :
+    ClSpec cl0 cl1 (clAffineTableP (n := n) cl0 cl1 cnt s step cur0) (fun h h' =>
+      clVecVal step h < ECDSAAdd.p → clVecVal cur0 h < ECDSAAdd.p →
+      ∀ v (hv : v < cnt),
+        clVecVal (clAffineTablePEntry cnt s cur0 v hv) h' =
+          (clVecVal cur0 h + v * clVecVal step h) % ECDSAAdd.p) := by
+  refine (ClSpec.castEnd (show s + (5 + 14 * 256) * cnt = s + 3589 * cnt by omega)
+    (clTableAuxGen_spec (n := n) cl0 cl1 hne 256 (by decide) ECDSAAdd.p cNat p_pos p_add_cNat cnt s step cur0)).weaken ?_
+  intro h h' _ hp hs hc v hv
+  have h1 := hp hs hc v hv
+  rw [← h1]; apply clVecVal_congr_end; intro i; rfl
+
+attribute [local irreducible] clAffineTableP
+
+/-- Classical division by 2 mod `p`: `div2ModP(a) = (a / 2 + if a % 2 = 1 then (p+1)/2 else 0) % p` (`0` T-gates).
+    Length: `1 + 256 + 256 + 768 + 3589 = 4870`. -/
+def clDiv2ModP {n : Nat} (cl0 cl1 : Wire) (s : Nat) (a : ClVec 256 s) :
+    Straight n s (s + 4870) :=
+  let s1 := s + 1
+  let p1 : Straight n s s1 := clConstP cl0 s false
+  let halfA : ClVec 256 s1 := fun i =>
+    if h : i.val + 1 < 256 then Fin.castLE (by omega) (a ⟨i.val + 1, h⟩) else ⟨s, by omega⟩
+  let s2 := s1 + 256
+  let p2 : Straight n s1 s2 := clConstVecP cl0 256 s1 secp256k1_inv2
+  let inv2Vec : ClVec 256 s2 := slotVec 256 s1 0 1 s2 (fun i => by omega)
+  let s3 := s2 + 256
+  let p3 : Straight n s2 s3 := clConstVecP cl0 256 s2 0
+  let zeroVec : ClVec 256 s3 := slotVec 256 s2 0 1 s3 (fun i => by omega)
+  let s4 := s3 + 768
+  let p4 : Straight n s3 s4 :=
+    castStraight (by omega) (clMuxVecP cl0 cl1 256 s3 (Fin.castLE (by omega) (a 0))
+      (castVec (by omega) inv2Vec) zeroVec)
+  let muxOut : ClVec 256 s4 := fun i => Fin.cast (by omega) (slotVec 256 s3 2 3 (s3 + 3 * 256) (fun j => by omega) i)
+  let p5 : Straight n s4 (s4 + 3589) := clAddModP cl0 cl1 s4 (castVec (by omega) halfA) muxOut
+  castStraight (by omega) ((((p1.append p2).append p3).append p4).append p5)
+
+def clDiv2ModPOut (s : Nat) : ClVec 256 (s + 4870) :=
+  fun i => Fin.cast (by omega) (clAddModPOut (s + 1 + 256 + 256 + 768) i)
+
+private theorem clVecVal_half_shift {s : Nat} (a : ClVec 256 s) (z : Fin s) (h : Fin s → Bool)
+    (hz : h z = false) :
+    clVecVal (fun i : Fin 256 => if hi : i.val + 1 < 256 then a ⟨i.val + 1, hi⟩ else z) h =
+      clVecVal a h / 2 := by
+  have haux : ∀ (m : Nat) (v : ClVec (m + 1) s),
+      clVecVal (fun i : Fin (m + 1) => if hi : i.val + 1 < m + 1 then v ⟨i.val + 1, hi⟩ else z) h =
+        clVecVal v h / 2 := by
+    intro m; induction m with
+    | zero =>
+      intro v
+      simp only [clVecVal, Fin.val_zero, Nat.zero_add, lt_self_iff_false, ↓reduceDIte, hz,
+        Bool.toNat_false, Nat.mul_zero, Nat.add_zero]
+      cases h (v 0) <;> rfl
+    | succ m ih =>
+      intro v
+      have hrec := ih (fun i => v i.succ)
+      have htail : clVecVal (fun i : Fin (m + 1) =>
+            if hi : i.succ.val + 1 < m + 2 then v ⟨i.succ.val + 1, hi⟩ else z) h =
+          clVecVal (fun i : Fin (m + 1) =>
+            if hi : i.val + 1 < m + 1 then v (Fin.succ ⟨i.val + 1, hi⟩) else z) h := by
+        apply clVecVal_congr_end; intro i
+        simp only [Fin.val_succ, Nat.add_lt_add_iff_right]
+        split_ifs with h1 <;> rfl
+      conv_lhs => rw [clVecVal]
+      simp only [Fin.val_zero, Nat.zero_add, Nat.one_lt_succ_succ, ↓reduceDIte]
+      rw [htail, hrec]
+      conv_rhs => rw [clVecVal]
+      have hpar : ((h (v 0)).toNat + 2 * clVecVal (fun i => v i.succ) h) / 2 =
+          clVecVal (fun i => v i.succ) h := by
+        cases h (v 0)
+        · simp
+        · simp; omega
+      rw [hpar]
+      have hsucc0 : (⟨1, by omega⟩ : Fin (m + 2)) = Fin.succ (0 : Fin (m + 1)) := Fin.ext rfl
+      rw [hsucc0]
+      set tailVal := clVecVal (fun i => v i.succ) h with htailVal
+      have htail_unfold : tailVal = (h (v (Fin.succ 0))).toNat + 2 * clVecVal (fun i => v i.succ.succ) h := rfl
+      have hdiv2 : tailVal / 2 = clVecVal (fun i => v i.succ.succ) h := by
+        rw [htail_unfold]
+        cases h (v (Fin.succ 0))
+        · simp
+        · simp; omega
+      rw [hdiv2, htail_unfold]
+  exact haux 255 a
+
+theorem clDiv2ModP_spec {n : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (s : Nat) (a : ClVec 256 s) :
+    ClSpec cl0 cl1 (clDiv2ModP (n := n) cl0 cl1 s a) (fun h h' =>
+      clVecVal a h < ECDSAAdd.p →
+      clVecVal (clDiv2ModPOut s) h' < ECDSAAdd.p ∧
+      (clVecVal (clDiv2ModPOut s) h' : ECDSAAdd.Fp) = (secp256k1_inv2 : ECDSAAdd.Fp) * (clVecVal a h : ECDSAAdd.Fp)) := by
+  let s1 := s + 1
+  let halfA : ClVec 256 s1 := fun i =>
+    if h : i.val + 1 < 256 then Fin.castLE (by omega) (a ⟨i.val + 1, h⟩) else ⟨s, by omega⟩
+  let s2 := s1 + 256
+  let inv2Vec : ClVec 256 s2 := slotVec 256 s1 0 1 s2 (fun i => by omega)
+  let s3 := s2 + 256
+  let zeroVec : ClVec 256 s3 := slotVec 256 s2 0 1 s3 (fun i => by omega)
+  let s4 := s3 + 768
+  let muxOut : ClVec 256 s4 := fun i => Fin.cast (by omega) (slotVec 256 s3 2 3 (s3 + 3 * 256) (fun j => by omega) i)
+  have hsp1 := clConstP_spec (n := n) cl0 cl1 s false
+  have hsp2 := clConstVecP_spec (n := n) cl0 cl1 256 s1 secp256k1_inv2
+  have hsp3 := clConstVecP_spec (n := n) cl0 cl1 256 s2 0
+  have hsp4 := ClSpec.castEnd (show s3 + 3 * 256 = s4 by omega)
+    (clMuxVecP_spec (n := n) cl0 cl1 hne 256 s3 (Fin.castLE (by omega) (a 0)) (castVec (by omega) inv2Vec) zeroVec)
+  have hsp5 := clAddModP_spec (n := n) cl0 cl1 hne s4 (castVec (by omega) halfA) muxOut
+  unfold clDiv2ModP
+  refine (ClSpec.castEnd (by omega) ((((hsp1.seq hsp2).seq hsp3).seq hsp4).seq hsp5)).weaken ?_
+  intro h h5 _ ⟨h4, hp04, _, ⟨h3, hp03, hp34, ⟨h2, hp02, hp23, ⟨h1, hp01, hp12, hz1, hinv2⟩, hzero3⟩, hmux4⟩, hadd5⟩ ha_lt
+  have h1s : h1 ⟨s, by omega⟩ = false := hz1
+  have ha1 : clVecVal (castVec (show s ≤ s1 by omega) a) h1 = clVecVal a h := clVecVal_castVec _ a h h1 hp01
+  have hhalf1 : clVecVal halfA h1 = clVecVal a h / 2 := by
+    have hshift := clVecVal_half_shift (castVec (show s ≤ s1 by omega) a) ⟨s, by omega⟩ h1 h1s
+    rw [ha1] at hshift; exact hshift
+  have hp14 : ∀ i : Fin s1, h4 (Fin.castLE (show s1 ≤ s4 by omega) i) = h1 i := fun i => by
+    have p34 : h4 (Fin.castLE (show s1 ≤ s4 by omega) i) = h3 (Fin.castLE (show s1 ≤ s3 by omega) i) :=
+      hp34 (Fin.castLE (show s1 ≤ s3 by omega) i)
+    have p23 : h3 (Fin.castLE (show s1 ≤ s3 by omega) i) = h2 (Fin.castLE (show s1 ≤ s2 by omega) i) :=
+      hp23 (Fin.castLE (show s1 ≤ s2 by omega) i)
+    exact p34.trans (p23.trans (hp12 i))
+  have hhalf4 : clVecVal (castVec (show s1 ≤ s4 by omega) halfA) h4 = clVecVal a h / 2 :=
+    (clVecVal_castVec (show s1 ≤ s4 by omega) halfA h1 h4 hp14).trans hhalf1
+  have hinv3 : clVecVal (castVec (show s2 ≤ s3 by omega) inv2Vec) h3 = secp256k1_inv2 := by
+    rw [clVecVal_castVec _ inv2Vec h2 h3 hp23, hinv2, Nat.mod_eq_of_lt (secp256k1_inv2_lt.trans p_lt_two256)]
+  have hzero3' : clVecVal zeroVec h3 = 0 := by rw [hzero3, Nat.zero_mod]
+  have hsel3 : h3 (Fin.castLE (show s ≤ s3 by omega) (a 0)) = h (a 0) := hp03 (a 0)
+  have hmux4_val : clVecVal muxOut h4 = if h (a 0) then secp256k1_inv2 else 0 := by
+    have hcongr : clVecVal muxOut h4 =
+        clVecVal (slotVec 256 s3 2 3 (s3 + 3 * 256) (fun j => by omega)) (fun j => h4 (Fin.cast (show s3 + 3 * 256 = s4 by omega) j)) := by
+      apply clVecVal_congr_end; intro i; rfl
+    rw [hcongr, hmux4, hsel3, hinv3, hzero3']
+  have hhalf_lt : clVecVal (castVec (show s1 ≤ s4 by omega) halfA) h4 < ECDSAAdd.p := by
+    rw [hhalf4]; omega
+  have hmux_lt : clVecVal muxOut h4 < ECDSAAdd.p := by
+    rw [hmux4_val]; split_ifs; exact secp256k1_inv2_lt; exact p_pos
+  have hadd5_val : clVecVal (clDiv2ModPOut s) h5 =
+      (clVecVal a h / 2 + if h (a 0) then secp256k1_inv2 else 0) % ECDSAAdd.p := by
+    have hcongr : clVecVal (clDiv2ModPOut s) h5 =
+        clVecVal (clAddModPOut s4) (fun j => h5 (Fin.cast (show s4 + 3589 = s + 4870 by omega) j)) := by
+      apply clVecVal_congr_end; intro i; rfl
+    rw [hcongr, hadd5 hhalf_lt hmux_lt, hhalf4, hmux4_val]
+  refine ⟨by rw [hadd5_val]; exact Nat.mod_lt _ p_pos, ?_⟩
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hpar : clVecVal a h = 2 * (clVecVal a h / 2) + (h (a 0)).toNat := by
+    have hmod2 : clVecVal a h % 2 = (h (a 0)).toNat := by
+      rw [clVecVal]
+      cases h (a 0) <;> simp
+    have hdm := Nat.div_add_mod (clVecVal a h) 2
+    omega
+  have haux : ∀ (pMod inv2 aval : Nat) [NeZero pMod] (b0 : Bool),
+      ((2 : ZMod pMod) * (inv2 : ZMod pMod) = 1) →
+      aval = 2 * (aval / 2) + b0.toNat →
+      (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod) = (inv2 : ZMod pMod) * (aval : ZMod pMod) := by
+    intro pMod inv2 aval _ b0 hinv hp
+    have h2m : (2 : ZMod pMod) * (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod) = (aval : ZMod pMod) := by
+      rw [ZMod.natCast_mod, Nat.cast_add]
+      cases b0 with
+      | false =>
+        simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_zero, add_zero]
+        conv_rhs => rw [hp]
+        rw [Bool.toNat_false, Nat.add_zero, Nat.cast_mul, Nat.cast_two]
+      | true =>
+        simp only [↓reduceIte, mul_add, hinv]
+        conv_rhs => rw [hp]
+        rw [Bool.toNat_true, Nat.cast_add, Nat.cast_mul, Nat.cast_two, Nat.cast_one]
+    calc (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod)
+        = 1 * (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod) := (one_mul _).symm
+      _ = ((2 : ZMod pMod) * (inv2 : ZMod pMod)) * (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod) := by rw [hinv]
+      _ = (inv2 : ZMod pMod) * ((2 : ZMod pMod) * (((aval / 2 + if b0 then inv2 else 0) % pMod : Nat) : ZMod pMod)) := by ring
+      _ = (inv2 : ZMod pMod) * (aval : ZMod pMod) := by rw [h2m]
+  rw [hadd5_val]
+  exact haux ECDSAAdd.p secp256k1_inv2 (clVecVal a h) (h (a 0)) secp256k1_two_mul_inv2_fp hpar
+
+attribute [local irreducible] clDiv2ModP
+
+/-- MSB-first binary expansion of length `len` for `x % 2^len`. -/
+def natToBitsMSB : Nat → Nat → List Bool
+  | 0, _ => []
+  | len + 1, x => natToBitsMSB len (x / 2) ++ [decide (x % 2 = 1)]
+
+def bitsMSBVal : List Bool → Nat
+  | [] => 0
+  | b :: bs => bitsMSBVal bs + if b then 2 ^ bs.length else 0
+
+theorem bitsMSBVal_append_singleton (bs : List Bool) (b : Bool) :
+    bitsMSBVal (bs ++ [b]) = 2 * bitsMSBVal bs + b.toNat := by
+  induction bs with
+  | nil => cases b <;> rfl
+  | cons a bs ih =>
+    simp only [List.cons_append, bitsMSBVal, List.length_append, List.length_singleton, ih, pow_succ']
+    cases a
+    · simp
+    · simp; omega
+
+theorem bitsMSBVal_natToBitsMSB (len : Nat) :
+    ∀ x : Nat, bitsMSBVal (natToBitsMSB len x) = x % 2 ^ len := by
+  induction len with
+  | zero => intro _; simp [natToBitsMSB, bitsMSBVal, Nat.mod_one]
+  | succ len ih =>
+    intro x
+    rw [natToBitsMSB, bitsMSBVal_append_singleton, ih (x / 2), pow_succ']
+    have hmod2 : (decide (x % 2 = 1)).toNat = x % 2 := by
+      rcases Nat.mod_two_eq_zero_or_one x with h0 | h1
+      · simp [h0]
+      · simp [h1]
+    rw [hmod2]
+    have h1 := Nat.div_add_mod x 2
+    have h2 := Nat.div_add_mod (x / 2) (2 ^ len)
+    have hlt : 2 * ((x / 2) % 2 ^ len) + x % 2 < 2 * 2 ^ len := by
+      have := Nat.mod_lt (x / 2) (Nat.two_pow_pos len)
+      have := Nat.mod_lt x (by decide : 0 < 2); omega
+    have hdiv : x = (2 * ((x / 2) % 2 ^ len) + x % 2) + (2 * 2 ^ len) * ((x / 2) / 2 ^ len) := by
+      calc x = 2 * (x / 2) + x % 2 := h1.symm
+        _ = 2 * (2 ^ len * ((x / 2) / 2 ^ len) + (x / 2) % 2 ^ len) + x % 2 := by rw [h2]
+        _ = (2 * ((x / 2) % 2 ^ len) + x % 2) + (2 * 2 ^ len) * ((x / 2) / 2 ^ len) := by ring
+    conv_rhs => rw [hdiv]
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+
+theorem natToBitsMSB_length (len x : Nat) : (natToBitsMSB len x).length = len := by
+  induction len generalizing x with
+  | zero => rfl
+  | succ len ih => simp [natToBitsMSB, ih]
+
+/-- Endpoint increment of `clMulBitsLoop`. -/
+def mulBitsLen : List Bool → Nat
+  | [] => 0
+  | false :: bs => 3589 + mulBitsLen bs
+  | true :: bs => 3589 + 3589 + mulBitsLen bs
+
+theorem mulBitsLen_le (bs : List Bool) : mulBitsLen bs ≤ 7178 * bs.length := by
+  induction bs with
+  | nil => simp [mulBitsLen]
+  | cons b bs ih => cases b <;> simp [mulBitsLen] <;> omega
+
+/-- Classical double-and-add loop computing `(2^bs.length * acc + bitsMSBVal bs * a) % p` (`0` T-gates). -/
+def clMulBitsLoop {n : Nat} (cl0 cl1 : Wire) :
+    (bs : List Bool) → (s : Nat) → ClVec 256 s → ClVec 256 s → Straight n s (s + mulBitsLen bs)
+  | [], s, _, _ => castStraight (by simp [mulBitsLen]) (clNopP s)
+  | false :: bs, s, a, acc =>
+    let p1 : Straight n s (s + 3589) := clAddModP cl0 cl1 s acc acc
+    let p2 := clMulBitsLoop cl0 cl1 bs (s + 3589) (castVec (by omega) a) (clAddModPOut s)
+    castStraight (by simp only [mulBitsLen]; omega) (p1.append p2)
+  | true :: bs, s, a, acc =>
+    let p1 : Straight n s (s + 3589) := clAddModP cl0 cl1 s acc acc
+    let p2 : Straight n (s + 3589) (s + 3589 + 3589) := clAddModP cl0 cl1 (s + 3589) (clAddModPOut s) (castVec (by omega) a)
+    let p3 := clMulBitsLoop cl0 cl1 bs (s + 3589 + 3589) (castVec (by omega) a) (clAddModPOut (s + 3589))
+    castStraight (by simp only [mulBitsLen]; omega) ((p1.append p2).append p3)
+
+def clMulBitsLoopOut : (bs : List Bool) → (s : Nat) → ClVec 256 s → ClVec 256 (s + mulBitsLen bs)
+  | [], s, acc => fun i => Fin.cast (by simp [mulBitsLen]) (acc i)
+  | false :: bs, s, _ => fun i => Fin.cast (by simp only [mulBitsLen]; omega) (clMulBitsLoopOut bs (s + 3589) (clAddModPOut s) i)
+  | true :: bs, s, _ => fun i => Fin.cast (by simp only [mulBitsLen]; omega) (clMulBitsLoopOut bs (s + 3589 + 3589) (clAddModPOut (s + 3589)) i)
+
+private theorem mod_mulBits_false (pMod : Nat) [NeZero pMod] (pw acc v a : Nat) :
+    (pw * ((acc + acc) % pMod) + v * a) % pMod = (2 * pw * acc + v * a) % pMod := by
+  have hfp : ((pw * ((acc + acc) % pMod) + v * a : Nat) : ZMod pMod) =
+      ((2 * pw * acc + v * a : Nat) : ZMod pMod) := by
+    simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]; ring
+  have hv := congrArg ZMod.val hfp
+  simpa only [ZMod.val_natCast] using hv
+
+private theorem mod_mulBits_true (pMod : Nat) [NeZero pMod] (pw acc v a : Nat) :
+    (pw * (((acc + acc) % pMod + a) % pMod) + v * a) % pMod =
+      (2 * pw * acc + (v + pw) * a) % pMod := by
+  have hfp : ((pw * (((acc + acc) % pMod + a) % pMod) + v * a : Nat) : ZMod pMod) =
+      ((2 * pw * acc + (v + pw) * a : Nat) : ZMod pMod) := by
+    simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]; ring
+  have hv := congrArg ZMod.val hfp
+  simpa only [ZMod.val_natCast] using hv
+
+theorem clMulBitsLoop_spec {n : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (bs : List Bool) :
+    ∀ (s : Nat) (a acc : ClVec 256 s),
+      ClSpec cl0 cl1 (clMulBitsLoop (n := n) cl0 cl1 bs s a acc) (fun h h' =>
+        clVecVal a h < ECDSAAdd.p → clVecVal acc h < ECDSAAdd.p →
+        clVecVal (clMulBitsLoopOut bs s acc) h' =
+          (2 ^ bs.length * clVecVal acc h + bitsMSBVal bs * clVecVal a h) % ECDSAAdd.p) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  induction bs with
+  | nil =>
+    intro s a acc
+    refine (ClSpec.castEnd (by simp [mulBitsLen]) (clNopP_spec cl0 cl1 s)).weaken ?_
+    intro h h' hpres _ _ hacc
+    have hcongr : clVecVal (clMulBitsLoopOut [] s acc) h' = clVecVal acc h := by
+      have hc : clVecVal (clMulBitsLoopOut [] s acc) h' = clVecVal (castVec (show s ≤ s + mulBitsLen [] by simp [mulBitsLen]) acc) h' := by
+        apply clVecVal_congr_end; intro i; rfl
+      rw [hc, clVecVal_castVec _ acc h h' hpres]
+    rw [hcongr]; simp [bitsMSBVal, Nat.mod_eq_of_lt hacc]
+  | cons b bs ih =>
+    cases b with
+    | false =>
+      intro s a acc
+      refine (ClSpec.seqCast (by simp only [mulBitsLen]; omega)
+        (clAddModP_spec (n := n) cl0 cl1 hne s acc acc)
+        (ih (s + 3589) (castVec (by omega) a) (clAddModPOut s))).weaken ?_
+      intro h h' _ ⟨h1, hp01, _, hadd1, hrest⟩ ha hacc
+      have ha1 : clVecVal (castVec (show s ≤ s + 3589 by omega) a) h1 = clVecVal a h := clVecVal_castVec _ a h h1 hp01
+      have hacc1 : clVecVal (clAddModPOut s) h1 = (clVecVal acc h + clVecVal acc h) % ECDSAAdd.p := hadd1 hacc hacc
+      have hcongr : clVecVal (clMulBitsLoopOut (false :: bs) s acc) h' =
+          clVecVal (clMulBitsLoopOut bs (s + 3589) (clAddModPOut s)) (fun j => h' (Fin.cast (by simp only [mulBitsLen]; omega) j)) := by
+        apply clVecVal_congr_end; intro i; rfl
+      rw [hcongr, hrest (by rw [ha1]; exact ha) (by rw [hacc1]; exact Nat.mod_lt _ p_pos), ha1, hacc1]
+      simp only [List.length_cons, pow_succ', bitsMSBVal, Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
+      exact mod_mulBits_false ECDSAAdd.p (2 ^ bs.length) (clVecVal acc h) (bitsMSBVal bs) (clVecVal a h)
+    | true =>
+      intro s a acc
+      have hp12 := (clAddModP_spec (n := n) cl0 cl1 hne s acc acc).seq
+        (clAddModP_spec (n := n) cl0 cl1 hne (s + 3589) (clAddModPOut s) (castVec (by omega) a))
+      refine (ClSpec.seqCast (by simp only [mulBitsLen]; omega) hp12
+        (ih (s + 3589 + 3589) (castVec (by omega) a) (clAddModPOut (s + 3589)))).weaken ?_
+      intro h h' _ ⟨h2, hp02, _, ⟨h1, hp01, _, hadd1, hadd2⟩, hrest⟩ ha hacc
+      have ha1 : clVecVal (castVec (show s ≤ s + 3589 by omega) a) h1 = clVecVal a h := clVecVal_castVec _ a h h1 hp01
+      have ha2 : clVecVal (castVec (show s ≤ s + 3589 + 3589 by omega) a) h2 = clVecVal a h := clVecVal_castVec _ a h h2 hp02
+      have hd1 : clVecVal (clAddModPOut s) h1 = (clVecVal acc h + clVecVal acc h) % ECDSAAdd.p := hadd1 hacc hacc
+      have hd2 : clVecVal (clAddModPOut (s + 3589)) h2 = ((clVecVal acc h + clVecVal acc h) % ECDSAAdd.p + clVecVal a h) % ECDSAAdd.p := by
+        rw [hadd2 (by rw [hd1]; exact Nat.mod_lt _ p_pos) (by rw [ha1]; exact ha), hd1, ha1]
+      have hcongr : clVecVal (clMulBitsLoopOut (true :: bs) s acc) h' =
+          clVecVal (clMulBitsLoopOut bs (s + 3589 + 3589) (clAddModPOut (s + 3589)))
+            (fun j => h' (Fin.cast (by simp only [mulBitsLen]; omega) j)) := by
+        apply clVecVal_congr_end; intro i; rfl
+      rw [hcongr, hrest (by rw [ha2]; exact ha) (by rw [hd2]; exact Nat.mod_lt _ p_pos), ha2, hd2]
+      simp only [List.length_cons, pow_succ', bitsMSBVal, ↓reduceIte]
+      exact mod_mulBits_true ECDSAAdd.p (2 ^ bs.length) (clVecVal acc h) (bitsMSBVal bs) (clVecVal a h)
+
+/-- Classical multiplication by a constant `K < 2^len` mod `p`: `(K * a) % p` (`0` T-gates). -/
+def clMulConstModP {n : Nat} (cl0 cl1 : Wire) (len K s : Nat) (a : ClVec 256 s) :
+    Straight n s (s + 256 + mulBitsLen (natToBitsMSB len K)) :=
+  (clConstVecP cl0 256 s 0).append
+    (clMulBitsLoop cl0 cl1 (natToBitsMSB len K) (s + 256) (castVec (by omega) a)
+      (slotVec 256 s 0 1 (s + 256) (fun i => by omega)))
+
+def clMulConstModPOut (len K s : Nat) : ClVec 256 (s + 256 + mulBitsLen (natToBitsMSB len K)) :=
+  clMulBitsLoopOut (natToBitsMSB len K) (s + 256) (slotVec 256 s 0 1 (s + 256) (fun i => by omega))
+
+theorem clMulConstModP_spec {n : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (len K s : Nat)
+    (hK : K < 2 ^ len) (a : ClVec 256 s) :
+    ClSpec cl0 cl1 (clMulConstModP (n := n) cl0 cl1 len K s a) (fun h h' =>
+      clVecVal a h < ECDSAAdd.p →
+      clVecVal (clMulConstModPOut len K s) h' = (K * clVecVal a h) % ECDSAAdd.p) := by
+  refine ((clConstVecP_spec (n := n) cl0 cl1 256 s 0).seq
+    (clMulBitsLoop_spec (n := n) cl0 cl1 hne (natToBitsMSB len K) (s + 256)
+      (castVec (by omega) a) (slotVec 256 s 0 1 (s + 256) (fun i => by omega)))).weaken ?_
+  intro h h' _ ⟨h1, hp01, _, hz1, hloop⟩ ha
+  have ha1 : clVecVal (castVec (show s ≤ s + 256 by omega) a) h1 = clVecVal a h := clVecVal_castVec _ a h h1 hp01
+  have hz1' : clVecVal (slotVec 256 s 0 1 (s + 256) (fun i => by omega)) h1 = 0 := by rw [hz1, Nat.zero_mod]
+  rw [clMulConstModPOut, hloop (by rw [ha1]; exact ha) (by rw [hz1']; exact p_pos),
+    hz1', Nat.mul_zero, Nat.zero_add, ha1, bitsMSBVal_natToBitsMSB, Nat.mod_eq_of_lt hK]
+
+attribute [local irreducible] clMulBitsLoop clMulConstModP clMulConstModPOut
+  clDiv2ModPOut clAddModPOut clAffineTablePEntry clMul2PowModPOut
+
+private theorem clVecVal_fin_cast {m s1 s2 : Nat} (h1 h2 : s1 = s2) (v : ClVec m s1) (h : Fin s2 → Bool) :
+    clVecVal (fun i => Fin.cast h1 (v i)) h = clVecVal v (fun j => h (Fin.cast h2 j)) := by
+  cases h1; rfl
+
+/-- Signed windowed modular addition/subtraction goodness predicate. -/
+def GoodWindowedSigned (fk fw : Nat) (neg : Bool) (Tmp Y : Nat) : Prop :=
+  if neg then cNat ≤ Y ∧ GoodWindowedAdd fk fw Tmp (2 ^ 256 - 1 - Y)
+  else GoodWindowedAdd fk fw Tmp Y
+
+instance (fk fw : Nat) (neg : Bool) (Tmp Y : Nat) : Decidable (GoodWindowedSigned fk fw neg Tmp Y) := by
+  unfold GoodWindowedSigned; infer_instance
+
+/-- Pure arithmetic soundness of `ctrlNotReg neg yReg ; winAddProg ; ctrlNotReg neg yReg` when `neg = true`. -/
+theorem signed_sub_complement_exact {Tmp Y : Nat}
+    (hTmp : Tmp < ECDSAAdd.p) (hY : Y < ECDSAAdd.p) (hYc : cNat ≤ Y)
+    (hgap : (2 ^ 256 - 1 - Y) + Tmp < ECDSAAdd.p ∨ 2 ^ 256 ≤ (2 ^ 256 - 1 - Y) + Tmp) :
+    2 ^ 256 - 1 - ((2 ^ 256 - 1 - Y) + Tmp) % ECDSAAdd.p = (Y + ECDSAAdd.p - Tmp) % ECDSAAdd.p := by
+  have hp := p_add_cNat
+  have hplt := p_lt_two256
+  have hY'_lt : 2 ^ 256 - 1 - Y < ECDSAAdd.p := by omega
+  rcases hgap with hlt | hge
+  · have hm : ((2 ^ 256 - 1 - Y) + Tmp) % ECDSAAdd.p = (2 ^ 256 - 1 - Y) + Tmp := Nat.mod_eq_of_lt hlt
+    rw [hm]
+    have hsub_lt : Y - Tmp < ECDSAAdd.p := by omega
+    have hmod_r : (Y + ECDSAAdd.p - Tmp) % ECDSAAdd.p = Y - Tmp := by
+      have heq : Y + ECDSAAdd.p - Tmp = (Y - Tmp) + ECDSAAdd.p := by omega
+      rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt hsub_lt]
+    rw [hmod_r]; omega
+  · have hsum_lt : (2 ^ 256 - 1 - Y) + Tmp < 2 * ECDSAAdd.p := by omega
+    have hm : ((2 ^ 256 - 1 - Y) + Tmp) % ECDSAAdd.p = (2 ^ 256 - 1 - Y) + Tmp - ECDSAAdd.p := by
+      have heq : (2 ^ 256 - 1 - Y) + Tmp = ((2 ^ 256 - 1 - Y) + Tmp - ECDSAAdd.p) + ECDSAAdd.p := by omega
+      conv_lhs => rw [heq]
+      rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    rw [hm]
+    have hmod_r : (Y + ECDSAAdd.p - Tmp) % ECDSAAdd.p = Y + ECDSAAdd.p - Tmp := Nat.mod_eq_of_lt (by omega)
+    rw [hmod_r]; omega
+
+/-- Signed windowed modular add/sub (`0` extra Toffolis over `winAddProg`!):
+    when `st neg = false`, maps `Y ↦ (Y + Tmp) % p`;
+    when `st neg = true`, maps `Y ↦ (Y + p - Tmp) % p`! -/
+def winAddSignedProg {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    Straight n s (s + winAddMeas fk fw tmp yReg carry cout cin zpad) :=
+  ((ctrlNotReg neg yReg).append (winAddProg q y fk fw tmp yReg carry cout cin zpad)).append
+    (ctrlNotReg neg yReg)
+
+theorem winAddSignedProg_wf {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: neg :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup) :
+    (winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad).WellFormed := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hneg_ny : neg ∉ yReg := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt neg
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+    simp only [List.count_cons, List.count_append] at this ⊢; omega
+  exact YBlindingQrom.straight_append_wf
+    (YBlindingQrom.straight_append_wf (ctrlNotReg_wf neg yReg hneg_ny)
+      (winAddProg_wf q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win))
+    (ctrlNotReg_wf neg yReg hneg_ny)
+
+theorem winAddSignedProg_tCount {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad).instantiate read h).tCount ≤
+      4 * (256 + (fw - 1) + fk) := by
+  unfold winAddSignedProg
+  have h1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 (4 * (256 + (fw - 1) + fk))
+    (le_of_eq (ctrlNotReg_tCount neg yReg read h))
+    (fun h1 => winAddProg_tCount q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h1)
+  exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 h1
+    (fun h2 => le_of_eq (ctrlNotReg_tCount neg yReg read h2))).trans (by omega)
+
+theorem winAddSignedProg_slots {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) :
+    (winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad).gateSlots ≤
+      512 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk) := by
+  unfold winAddSignedProg
+  rw [straight_append_gateSlots, straight_append_gateSlots, ctrlNotReg_slots, ctrlNotReg_slots, hy]
+  have hw := winAddProg_slots (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar
+  omega
+
+theorem winAddSignedProg_removed {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    removed 21 (winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad) = 0 := by
+  unfold winAddSignedProg
+  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    ctrlNotReg_removed, winAddProg_removed, ctrlNotReg_removed]
+
+theorem winAddSignedProg_wires {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hq : q ∈ S) (hyS : y ∈ S) (hneg : neg ∈ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    ChallengeMigration.straightWires (winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad) ⊆ S := by
+  have hyRegS : yReg ⊆ S := fun u hu => hsub (by simp [hu])
+  intro u hu
+  unfold winAddSignedProg at hu
+  rw [straightWires_append, straightWires_append, List.mem_append, List.mem_append] at hu
+  rcases hu with (hu | hu) | hu
+  · have hm := ctrlNotReg_wires neg yReg hu; rcases List.mem_cons.mp hm with rfl | hm; exact hneg; exact hyRegS hm
+  · exact winAddProg_wires q y fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
+  · have hm := ctrlNotReg_wires neg yReg hu; rcases List.mem_cons.mp hm with rfl | hm; exact hneg; exact hyRegS hm
+
+theorem winAddSignedProg_sim {n s : Nat} (q y : Wire) (fk fw : Nat) (neg : Wire)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: neg :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (winAddSignedProg (n := n) (s := s) q y fk fw neg tmp yReg carry cout cin zpad) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (st neg) (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        let newY := if st neg then (ECDSAAdd.regValue yReg st + ECDSAAdd.p - ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+                    else (ECDSAAdd.regValue yReg st + ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+        setRegVal yReg newY st)
+      (fun _ _ => false) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnot_y : ∀ u ∈ q :: y :: neg :: cout :: cin :: zpad :: (tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hy_ne_neg : y ≠ neg := fun e => by
+    subst e; have := hcnt y; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hy_not_y : y ∉ yReg := hnot_y y (by simp)
+  have hneg_ny : neg ∉ yReg := hnot_y neg (by simp)
+  have htmp_same : ∀ (b : Bool) (st : BasisState), ECDSAAdd.regValue tmp (flipWires b yReg st) = ECDSAAdd.regValue tmp st :=
+    fun b st => ECDSAAdd.Arithmetic.regValue_congr tmp _ _ (fun u hu => flipWires_outside b yReg st u (hnot_y u (by simp [hu])))
+  have h12 : CatHistSim y read
+      ((ctrlNotReg (n := n) (s := s) neg yReg).append (winAddProg q y fk fw tmp yReg carry cout cin zpad)) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (st neg) (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        let y' := if st neg then 2 ^ 256 - 1 - ECDSAAdd.regValue yReg st else ECDSAAdd.regValue yReg st
+        setRegVal yReg ((y' + ECDSAAdd.regValue tmp st) % ECDSAAdd.p) (flipWires (st neg) yReg st))
+      (fun _ _ => false) := by
+    refine CatHistSim.seq (ctrlNotReg_sim y neg yReg hy_ne_neg hy_not_y hneg_ny read h)
+      (fun h1 _ _ => winAddProg_sim q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h1)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ st _ _ _ ⟨hq0, hy0, hco, hci, hzp, hca, htlt, hylt, hgs⟩ => by
+        refine ⟨(flipWires_outside _ yReg st q (hnot_y q (by simp))).trans hq0,
+          (flipWires_outside _ yReg st y hy_not_y).trans hy0,
+          (flipWires_outside _ yReg st cout (hnot_y cout (by simp))).trans hco,
+          (flipWires_outside _ yReg st cin (hnot_y cin (by simp))).trans hci,
+          (flipWires_outside _ yReg st zpad (hnot_y zpad (by simp))).trans hzp,
+          fun w hw => (flipWires_outside _ yReg st w (hnot_y w (by simp [hw]))).trans (hca w hw),
+          by rw [htmp_same]; exact htlt, ?_, ?_⟩
+        · cases hn : st neg with
+          | false => rw [flipWires_false]; exact hylt
+          | true =>
+            rw [regValue_flipWires_true yReg hy_nd, hy]
+            simp only [GoodWindowedSigned, hn, ↓reduceIte] at hgs
+            have hp := p_add_cNat; omega
+        · cases hn : st neg with
+          | false =>
+            rw [flipWires_false]
+            simpa only [GoodWindowedSigned, hn, Bool.false_eq_true, ↓reduceIte] using hgs
+          | true =>
+            rw [regValue_flipWires_true yReg hy_nd, hy, htmp_same]
+            simp only [GoodWindowedSigned, hn, ↓reduceIte] at hgs
+            exact hgs.2)
+      (fun _ _ st _ _ _ _ _ => by
+        rw [htmp_same]
+        refine ⟨?_, rfl⟩
+        cases hn : st neg with
+        | false => simp [flipWires_false]
+        | true => simp [regValue_flipWires_true yReg hy_nd, hy])
+  unfold winAddSignedProg
+  refine CatHistSim.seq h12 (fun h2 _ _ => ctrlNotReg_sim y neg yReg hy_ne_neg hy_not_y hneg_ny read h2)
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+    (fun _ _ st _ _ _ _ ⟨_, _, _, _, _, _, htlt, hylt, hgs⟩ => by
+      let y' := if st neg then 2 ^ 256 - 1 - ECDSAAdd.regValue yReg st else ECDSAAdd.regValue yReg st
+      have hneg_same : (setRegVal yReg ((y' + ECDSAAdd.regValue tmp st) % ECDSAAdd.p) (flipWires (st neg) yReg st)) neg = st neg := by
+        rw [setRegVal_outside yReg _ _ neg hneg_ny, flipWires_outside _ yReg st neg hneg_ny]
+      change flipWires ((setRegVal yReg ((y' + ECDSAAdd.regValue tmp st) % ECDSAAdd.p) (flipWires (st neg) yReg st)) neg) yReg
+          (setRegVal yReg ((y' + ECDSAAdd.regValue tmp st) % ECDSAAdd.p) (flipWires (st neg) yReg st)) = _ ∧ _
+      rw [hneg_same]
+      refine ⟨?_, rfl⟩
+      dsimp only [y']
+      cases hn : st neg with
+      | false =>
+        simp only [Bool.false_eq_true, ↓reduceIte, flipWires_false]
+      | true =>
+        simp only [↓reduceIte]
+        have hlt256 : ((2 ^ 256 - 1 - ECDSAAdd.regValue yReg st + ECDSAAdd.regValue tmp st) % ECDSAAdd.p) < 2 ^ yReg.length := by
+          rw [hy]; exact (Nat.mod_lt _ p_pos).trans p_lt_two256
+        rw [setRegVal_flipWires_true yReg hy_nd _ hlt256, hy]
+        simp only [GoodWindowedSigned, hn, ↓reduceIte] at hgs
+        rw [signed_sub_complement_exact htlt hylt hgs.1 hgs.2.1]
+        apply setRegVal_eq_of_regValue yReg hy_nd
+        · rw [setRegVal_regValue yReg hy_nd, setRegVal_regValue yReg hy_nd]
+        · intro u hu
+          rw [setRegVal_outside yReg _ _ u hu, flipWires_outside true yReg st u hu, setRegVal_outside yReg _ st u hu])
+
+attribute [local irreducible] winAddSignedProg
+
+/-- Universal linear-coupled bad-cardinality bound for `GoodWindowedSigned` over a SINGLE coin `k : Fp`
+    (ZERO `k0` coin!): even though `Tmp(k)` and `Y_in(k)` BOTH depend linearly on `k`, as long as
+    `M_in ≠ 0` and `M_out ≠ 0` in `Fp`, at most `2 * cNat + cNat * 2^(256 - fw) + 2^(256 - fk)` values
+    of `k : Fp` fail! -/
+private theorem zmod_lin_add_val (pMod : Nat) [NeZero pMod] (M_in M_out Y_off k : ZMod pMod) :
+    ((M_in * k + Y_off).val + ((M_out - M_in) * k).val) % pMod = (M_out * k + Y_off).val := by
+  have hfp : (((M_in * k + Y_off).val + ((M_out - M_in) * k).val : Nat) : ZMod pMod) = M_out * k + Y_off := by
+    rw [Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]; ring
+  have hv := congrArg ZMod.val hfp
+  simpa only [ZMod.val_natCast] using hv
+
+private theorem zmod_lin_sub_val (pMod : Nat) [NeZero pMod] (M_in M_out Y_off k : ZMod pMod) :
+    ((M_in * k + Y_off).val + pMod - ((M_in - M_out) * k).val) % pMod = (M_out * k + Y_off).val := by
+  have hlt := ZMod.val_lt ((M_in - M_out) * k)
+  have hfp : (((M_in * k + Y_off).val + pMod - ((M_in - M_out) * k).val : Nat) : ZMod pMod) = M_out * k + Y_off := by
+    rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val,
+      ZMod.natCast_self]; ring
+  have hv := congrArg ZMod.val hfp
+  simpa only [ZMod.val_natCast] using hv
+
+theorem windowedSigned_linear_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
+    (neg : Bool) (M_in M_out Y_off : ECDSAAdd.Fp)
+    (hMin : M_in ≠ 0) (hMout : M_out ≠ 0) :
+    (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+      let yIn := (M_in * k + Y_off).val
+      let tmp := (if neg then (M_in - M_out) * k else (M_out - M_in) * k).val
+      ¬ GoodWindowedSigned fk fw neg tmp yIn)).card ≤
+      2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk) := by
+  classical
+  have hp := p_add_cNat
+  have hplt := p_lt_two256
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
+  have haff_inj : ∀ (M : ECDSAAdd.Fp), M ≠ 0 → Function.Injective (fun k : ECDSAAdd.Fp => M * k + Y_off) := by
+    intro M hM a b heq
+    exact mul_left_cancel₀ hM (add_right_cancel heq)
+  have hcard_lt : ∀ (M : ECDSAAdd.Fp) (hM : M ≠ 0) (B : Nat),
+      (Finset.univ.filter (fun k : ECDSAAdd.Fp => (M * k + Y_off).val < B)).card ≤ B := by
+    intro M hM B
+    by_cases hB : B = 0
+    · subst hB
+      have hempty : Finset.univ.filter (fun k : ECDSAAdd.Fp => (M * k + Y_off).val < 0) = ∅ := by ext k; simp
+      rw [hempty, Finset.card_empty]
+    · let g : ECDSAAdd.Fp → Fin B := fun k =>
+        if h : (M * k + Y_off).val < B then ⟨(M * k + Y_off).val, h⟩ else ⟨0, by omega⟩
+      have hinj : Set.InjOn g (Finset.univ.filter (fun k : ECDSAAdd.Fp => (M * k + Y_off).val < B) : Set ECDSAAdd.Fp) := by
+        intro a ha b hb heq
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+        simp only [g, ha, hb, ↓reduceDIte, Fin.mk.injEq] at heq
+        exact haff_inj M hM ((ZMod.val_injective ECDSAAdd.p) heq)
+      simpa only [Finset.card_univ, Fintype.card_fin] using
+        Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hinj
+  have hcard_top : ∀ (M : ECDSAAdd.Fp) (hM : M ≠ 0) (B : Nat),
+      (Finset.univ.filter (fun k : ECDSAAdd.Fp => ECDSAAdd.p < (M * k + Y_off).val + B)).card ≤ B := by
+    intro M hM B
+    by_cases hB : B = 0
+    · subst hB
+      have hempty : Finset.univ.filter (fun k : ECDSAAdd.Fp => ECDSAAdd.p < (M * k + Y_off).val + 0) = ∅ := by
+        ext k; simp; have := ZMod.val_lt (M * k + Y_off); omega
+      rw [hempty, Finset.card_empty]
+    · let g : ECDSAAdd.Fp → Fin B := fun k =>
+        if h : ECDSAAdd.p < (M * k + Y_off).val + B then ⟨(M * k + Y_off).val + B - ECDSAAdd.p - 1, by
+          have := ZMod.val_lt (M * k + Y_off); omega⟩
+        else ⟨0, by omega⟩
+      have hinj : Set.InjOn g (Finset.univ.filter (fun k : ECDSAAdd.Fp => ECDSAAdd.p < (M * k + Y_off).val + B) : Set ECDSAAdd.Fp) := by
+        intro a ha b hb heq
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+        dsimp only [g] at heq
+        rw [dif_pos ha, dif_pos hb] at heq
+        simp only [Fin.mk.injEq] at heq
+        have ha_lt := ZMod.val_lt (M * a + Y_off)
+        have hb_lt := ZMod.val_lt (M * b + Y_off)
+        have hveq : (M * a + Y_off).val = (M * b + Y_off).val := by omega
+        exact haff_inj M hM (ZMod.val_injective ECDSAAdd.p hveq)
+      simpa only [Finset.card_univ, Fintype.card_fin] using
+        Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hinj
+  have hcard_mod_lo : ∀ (M : ECDSAAdd.Fp) (hM : M ≠ 0),
+      (Finset.univ.filter (fun k : ECDSAAdd.Fp => (M * k + Y_off).val % 2 ^ fw < cNat)).card ≤ cNat * 2 ^ (256 - fw) := by
+    intro M hM
+    have hpow_mul : 2 ^ fw * 2 ^ (256 - fw) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
+    have hpos : 0 < cNat * 2 ^ (256 - fw) := Nat.mul_pos (by unfold cNat; decide) (Nat.two_pow_pos _)
+    let g : ECDSAAdd.Fp → Fin (cNat * 2 ^ (256 - fw)) := fun k =>
+      if h : (M * k + Y_off).val % 2 ^ fw < cNat then
+        ⟨((M * k + Y_off).val / 2 ^ fw) * cNat + (M * k + Y_off).val % 2 ^ fw, by
+          have hq : (M * k + Y_off).val / 2 ^ fw < 2 ^ (256 - fw) := by
+            have hlt256 : (M * k + Y_off).val < 2 ^ fw * 2 ^ (256 - fw) := hpow_mul.symm ▸ (ZMod.val_lt _).trans hplt
+            exact Nat.div_lt_of_lt_mul hlt256
+          have hmul : ((M * k + Y_off).val / 2 ^ fw + 1) * cNat ≤ 2 ^ (256 - fw) * cNat :=
+            Nat.mul_le_mul_right cNat hq
+          rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (2 ^ (256 - fw)) cNat] at hmul; omega⟩
+      else ⟨0, hpos⟩
+    have hinj : Set.InjOn g (Finset.univ.filter (fun k : ECDSAAdd.Fp => (M * k + Y_off).val % 2 ^ fw < cNat) : Set ECDSAAdd.Fp) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      simp only [g, ha, hb, ↓reduceDIte, Fin.mk.injEq] at heq
+      have hrem : (M * a + Y_off).val % 2 ^ fw = (M * b + Y_off).val % 2 ^ fw := by
+        have h1 := congrArg (· % cNat) heq
+        dsimp only at h1
+        rw [Nat.mul_add_mod_self_right, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h1
+        exact h1
+      have hquot : (M * a + Y_off).val / 2 ^ fw = (M * b + Y_off).val / 2 ^ fw := by
+        have hcpos : 0 < cNat := by unfold cNat; decide
+        have hmul : ((M * a + Y_off).val / 2 ^ fw) * cNat = ((M * b + Y_off).val / 2 ^ fw) * cNat := by omega
+        exact Nat.eq_of_mul_eq_mul_right hcpos hmul
+      have hda := Nat.div_add_mod (M * a + Y_off).val (2 ^ fw)
+      have hdb := Nat.div_add_mod (M * b + Y_off).val (2 ^ fw)
+      exact haff_inj M hM ((ZMod.val_injective ECDSAAdd.p) (by rw [← hda, ← hdb, hquot, hrem]))
+    simpa only [Finset.card_univ, Fintype.card_fin] using
+      Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hinj
+  have hcard_mod_hi : ∀ (M : ECDSAAdd.Fp) (hM : M ≠ 0),
+      (Finset.univ.filter (fun k : ECDSAAdd.Fp => 2 ^ fw ≤ (M * k + Y_off).val % 2 ^ fw + cNat)).card ≤ cNat * 2 ^ (256 - fw) := by
+    intro M hM
+    have hpow_mul : 2 ^ fw * 2 ^ (256 - fw) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
+    have hpos : 0 < cNat * 2 ^ (256 - fw) := Nat.mul_pos (by unfold cNat; decide) (Nat.two_pow_pos _)
+    let g : ECDSAAdd.Fp → Fin (cNat * 2 ^ (256 - fw)) := fun k =>
+      if h : 2 ^ fw ≤ (M * k + Y_off).val % 2 ^ fw + cNat then
+        ⟨((M * k + Y_off).val / 2 ^ fw) * cNat + (2 ^ fw - 1 - (M * k + Y_off).val % 2 ^ fw), by
+          have hr_lt : (M * k + Y_off).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+          have hr_inv : 2 ^ fw - 1 - (M * k + Y_off).val % 2 ^ fw < cNat := by omega
+          have hq : (M * k + Y_off).val / 2 ^ fw < 2 ^ (256 - fw) := by
+            have hlt256 : (M * k + Y_off).val < 2 ^ fw * 2 ^ (256 - fw) := hpow_mul.symm ▸ (ZMod.val_lt _).trans hplt
+            exact Nat.div_lt_of_lt_mul hlt256
+          have hmul : ((M * k + Y_off).val / 2 ^ fw + 1) * cNat ≤ 2 ^ (256 - fw) * cNat :=
+            Nat.mul_le_mul_right cNat hq
+          rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (2 ^ (256 - fw)) cNat] at hmul; omega⟩
+      else ⟨0, hpos⟩
+    have hinj : Set.InjOn g (Finset.univ.filter (fun k : ECDSAAdd.Fp => 2 ^ fw ≤ (M * k + Y_off).val % 2 ^ fw + cNat) : Set ECDSAAdd.Fp) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      simp only [g, ha, hb, ↓reduceDIte, Fin.mk.injEq] at heq
+      have hra : (M * a + Y_off).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+      have hrb : (M * b + Y_off).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+      have hrem_inv : 2 ^ fw - 1 - (M * a + Y_off).val % 2 ^ fw = 2 ^ fw - 1 - (M * b + Y_off).val % 2 ^ fw := by
+        have h1 := congrArg (· % cNat) heq
+        dsimp only at h1
+        have h1a : 2 ^ fw - 1 - (M * a + Y_off).val % 2 ^ fw < cNat := by omega
+        have h1b : 2 ^ fw - 1 - (M * b + Y_off).val % 2 ^ fw < cNat := by omega
+        rw [Nat.mul_add_mod_self_right, Nat.mul_add_mod_self_right,
+          Nat.mod_eq_of_lt h1a, Nat.mod_eq_of_lt h1b] at h1
+        exact h1
+      have hrem : (M * a + Y_off).val % 2 ^ fw = (M * b + Y_off).val % 2 ^ fw := by omega
+      have hquot : (M * a + Y_off).val / 2 ^ fw = (M * b + Y_off).val / 2 ^ fw := by
+        have hcpos : 0 < cNat := by unfold cNat; decide
+        have hmul : ((M * a + Y_off).val / 2 ^ fw) * cNat = ((M * b + Y_off).val / 2 ^ fw) * cNat := by omega
+        exact Nat.eq_of_mul_eq_mul_right hcpos hmul
+      have hda := Nat.div_add_mod (M * a + Y_off).val (2 ^ fw)
+      have hdb := Nat.div_add_mod (M * b + Y_off).val (2 ^ fw)
+      exact haff_inj M hM ((ZMod.val_injective ECDSAAdd.p) (by rw [← hda, ← hdb, hquot, hrem]))
+    simpa only [Finset.card_univ, Fintype.card_fin] using
+      Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hinj
+  cases neg with
+  | false =>
+    let S1 := Finset.univ.filter (fun k : ECDSAAdd.Fp => (M_out * k + Y_off).val < cNat)
+    let S2 := Finset.univ.filter (fun k : ECDSAAdd.Fp => (M_out * k + Y_off).val % 2 ^ fw < cNat)
+    let S3 := Finset.univ.filter (fun k : ECDSAAdd.Fp => ECDSAAdd.p < (M_in * k + Y_off).val + 2 ^ (256 - fk))
+    have hsub : Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+        ¬ GoodWindowedSigned fk fw false (((M_out - M_in) * k).val) ((M_in * k + Y_off).val)) ⊆ (S1 ∪ S2) ∪ S3 := by
+      intro k hk
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodWindowedSigned, Bool.false_eq_true, ↓reduceIte,
+        GoodWindowedAdd, Finset.mem_union, S1, S2, S3] at hk ⊢
+      have hsum_mod : ((M_in * k + Y_off).val + ((M_out - M_in) * k).val) % ECDSAAdd.p = (M_out * k + Y_off).val :=
+        zmod_lin_add_val ECDSAAdd.p M_in M_out Y_off k
+      by_contra hnot
+      push_neg at hnot
+      obtain ⟨⟨h1, h2⟩, h3⟩ := hnot
+      apply hk
+      refine ⟨?_, by rw [hsum_mod]; exact h2, h3⟩
+      by_contra hgap
+      push_neg at hgap
+      have hmod_sub : ((M_in * k + Y_off).val + ((M_out - M_in) * k).val) % ECDSAAdd.p =
+          ((M_in * k + Y_off).val + ((M_out - M_in) * k).val) - ECDSAAdd.p := by
+        have h1lt := ZMod.val_lt (M_in * k + Y_off)
+        have h2lt := ZMod.val_lt ((M_out - M_in) * k)
+        have heq : (M_in * k + Y_off).val + ((M_out - M_in) * k).val =
+            ((M_in * k + Y_off).val + ((M_out - M_in) * k).val - ECDSAAdd.p) + ECDSAAdd.p := by omega
+        conv_lhs => rw [heq]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [hmod_sub] at hsum_mod; omega
+    have hcard := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+      (Nat.add_le_add ((Finset.card_union_le _ _).trans
+        (Nat.add_le_add (hcard_lt M_out hMout cNat) (hcard_mod_lo M_out hMout)))
+        (hcard_top M_in hMin (2 ^ (256 - fk)))))
+    exact hcard.trans (by omega)
+  | true =>
+    let S1 := Finset.univ.filter (fun k : ECDSAAdd.Fp => (M_in * k + Y_off).val < cNat + 2 ^ (256 - fk))
+    let S2 := Finset.univ.filter (fun k : ECDSAAdd.Fp => (M_out * k + Y_off).val < cNat)
+    let S3 := Finset.univ.filter (fun k : ECDSAAdd.Fp => 2 ^ fw ≤ (M_out * k + Y_off).val % 2 ^ fw + cNat)
+    have hsub : Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+        ¬ GoodWindowedSigned fk fw true (((M_in - M_out) * k).val) ((M_in * k + Y_off).val)) ⊆ (S1 ∪ S2) ∪ S3 := by
+      intro k hk
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodWindowedSigned, ↓reduceIte,
+        GoodWindowedAdd, Finset.mem_union, S1, S2, S3] at hk ⊢
+      have hyIn_lt : (M_in * k + Y_off).val < ECDSAAdd.p := ZMod.val_lt _
+      have htmp_lt : ((M_in - M_out) * k).val < ECDSAAdd.p := ZMod.val_lt _
+      have hyOut_lt : (M_out * k + Y_off).val < ECDSAAdd.p := ZMod.val_lt _
+      have hsub_mod : ((M_in * k + Y_off).val + ECDSAAdd.p - ((M_in - M_out) * k).val) % ECDSAAdd.p =
+          (M_out * k + Y_off).val :=
+        zmod_lin_sub_val ECDSAAdd.p M_in M_out Y_off k
+      by_contra hnot
+      push_neg at hnot
+      obtain ⟨⟨h1, h2⟩, h3⟩ := hnot
+      have hpow_pos : 0 < 2 ^ (256 - fk) := Nat.two_pow_pos _
+      have hYc : cNat ≤ (M_in * k + Y_off).val := by omega
+      have hgap : 2 ^ 256 - 1 - (M_in * k + Y_off).val + ((M_in - M_out) * k).val < ECDSAAdd.p ∨
+          2 ^ 256 ≤ 2 ^ 256 - 1 - (M_in * k + Y_off).val + ((M_in - M_out) * k).val := by
+        by_contra hbad
+        push_neg at hbad
+        have hdiff_lt : (M_in * k + Y_off).val - ((M_in - M_out) * k).val < cNat := by omega
+        have hge_tmp : ((M_in - M_out) * k).val ≤ (M_in * k + Y_off).val := by omega
+        have heq_sub : ((M_in * k + Y_off).val + ECDSAAdd.p - ((M_in - M_out) * k).val) % ECDSAAdd.p =
+            (M_in * k + Y_off).val - ((M_in - M_out) * k).val := by
+          have heq : (M_in * k + Y_off).val + ECDSAAdd.p - ((M_in - M_out) * k).val =
+              ((M_in * k + Y_off).val - ((M_in - M_out) * k).val) + ECDSAAdd.p := by omega
+          rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        rw [heq_sub] at hsub_mod; omega
+      have hcompl := signed_sub_complement_exact htmp_lt hyIn_lt hYc hgap
+      rw [hsub_mod] at hcompl
+      have hmod_val : ((2 ^ 256 - 1 - (M_in * k + Y_off).val + ((M_in - M_out) * k).val) % ECDSAAdd.p) =
+          2 ^ 256 - 1 - (M_out * k + Y_off).val := by
+        have hlt256 : ((2 ^ 256 - 1 - (M_in * k + Y_off).val + ((M_in - M_out) * k).val) % ECDSAAdd.p) < 2 ^ 256 :=
+          (Nat.mod_lt _ p_pos).trans hplt
+        omega
+      have hmod_fw : (2 ^ 256 - 1 - (M_out * k + Y_off).val) % 2 ^ fw =
+          2 ^ fw - 1 - (M_out * k + Y_off).val % 2 ^ fw := by
+        have hpow_mul : 2 ^ fw * 2 ^ (256 - fw) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
+        have hq : (M_out * k + Y_off).val / 2 ^ fw < 2 ^ (256 - fw) := by
+          have hlt256 : (M_out * k + Y_off).val < 2 ^ fw * 2 ^ (256 - fw) := hpow_mul.symm ▸ hyOut_lt.trans hplt
+          exact Nat.div_lt_of_lt_mul hlt256
+        have hr : (M_out * k + Y_off).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+        have hdm := Nat.div_add_mod (M_out * k + Y_off).val (2 ^ fw)
+        have hdecomp : 2 ^ 256 - 1 - (M_out * k + Y_off).val =
+            (2 ^ fw - 1 - (M_out * k + Y_off).val % 2 ^ fw) +
+              2 ^ fw * (2 ^ (256 - fw) - 1 - (M_out * k + Y_off).val / 2 ^ fw) := by
+          have hmul1 : 2 ^ fw * (2 ^ (256 - fw) - 1 - (M_out * k + Y_off).val / 2 ^ fw) +
+              2 ^ fw * ((M_out * k + Y_off).val / 2 ^ fw) + 2 ^ fw = 2 ^ fw * 2 ^ (256 - fw) := by
+            have h1 : 2 ^ (256 - fw) - 1 - (M_out * k + Y_off).val / 2 ^ fw + ((M_out * k + Y_off).val / 2 ^ fw) + 1 =
+                2 ^ (256 - fw) := by omega
+            calc 2 ^ fw * (2 ^ (256 - fw) - 1 - (M_out * k + Y_off).val / 2 ^ fw) +
+                  2 ^ fw * ((M_out * k + Y_off).val / 2 ^ fw) + 2 ^ fw
+                = 2 ^ fw * (2 ^ (256 - fw) - 1 - (M_out * k + Y_off).val / 2 ^ fw +
+                  ((M_out * k + Y_off).val / 2 ^ fw) + 1) := by ring
+              _ = 2 ^ fw * 2 ^ (256 - fw) := by rw [h1]
+          omega
+        rw [hdecomp, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+      apply hk
+      refine ⟨hYc, hgap, ?_, by omega⟩
+      rw [hmod_val, hmod_fw]; omega
+    have hcard := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+      (Nat.add_le_add ((Finset.card_union_le _ _).trans
+        (Nat.add_le_add (hcard_lt M_in hMin (cNat + 2 ^ (256 - fk))) (hcard_lt M_out hMout cNat)))
+        (hcard_mod_hi M_out hMout)))
+    exact hcard.trans (by omega)
+
+/-! ## Section B.3. Zero-`K0` Signed Booth-7 Y-Blinding (`yBlindDivPreV3` & `yBlindMulPostV3`) -/
+
+/-- A signed Booth chunk with sign wire `neg` (MSB) and `w = rest.length + 1` MSB-first address wires `a :: rest`. -/
+structure SignedChunk where
+  neg : Wire
+  a : Wire
+  rest : List Wire
+
+/-- Unsigned integer value of a `(ch.rest.length + 2)`-bit signed chunk on basis state `st`. -/
+def SignedChunk.uVal (ch : SignedChunk) (st : BasisState) : Nat :=
+  msbVal (ch.neg :: ch.a :: ch.rest) st
+
+theorem SignedChunk.uVal_eq (ch : SignedChunk) (st : BasisState) :
+    ch.uVal st = (if st ch.neg then 2 ^ (ch.rest.length + 1) else 0) + msbVal (ch.a :: ch.rest) st := rfl
+
+theorem SignedChunk.uVal_lt (ch : SignedChunk) (st : BasisState) :
+    ch.uVal st < 2 ^ (ch.rest.length + 2) := by
+  simpa [SignedChunk.uVal] using msbVal_lt (ch.neg :: ch.a :: ch.rest) st
+
+/-- Split an LSB-first wire register `xs` into up to `fuel` signed chunks of width `w` (`w ≥ 2`). -/
+def splitSignedW (w : Nat) : Nat → List Wire → List SignedChunk
+  | 0, _ => []
+  | _ + 1, [] => []
+  | fuel + 1, xs =>
+    match (xs.take w).reverse with
+    | neg :: a :: rest => ⟨neg, a, rest⟩ :: splitSignedW w fuel (xs.drop w)
+    | _ => []
+
+/-- `36 × 7 + 1 × 4 = 37` signed chunks covering a 256-bit register `xReg`. -/
+def splitSigned7_4 (x : List Wire) : List SignedChunk := splitSignedW 7 37 x
+
+/-- `35 × 7 = 245` signed chunks covering `xReg[6..250]` (for `yBlindMulPostV3`). -/
+def splitSigned7_35 (x : List Wire) : List SignedChunk := splitSignedW 7 35 x
+
+/-- Unsigned value reconstructed from a list of `SignedChunk`s (LSB-first). -/
+def signedChunksVal : List SignedChunk → BasisState → Nat
+  | [], _ => 0
+  | ch :: cs, st => ch.uVal st + 2 ^ (ch.rest.length + 2) * signedChunksVal cs st
+
+/-- Total bit width covered by a list of `SignedChunk`s. -/
+def signedChunksBits : List SignedChunk → Nat
+  | [] => 0
+  | ch :: cs => (ch.rest.length + 2) + signedChunksBits cs
+
+theorem splitSignedW_props (w : Nat) (hw : 2 ≤ w) :
+    ∀ (fuel : Nat) (xs : List Wire),
+      xs.length ≤ fuel * w →
+      (∀ k, k < xs.length → xs.length - k = 1 → False) → True := fun _ _ _ _ => trivial
+
+theorem splitSignedW_chunksVal (w : Nat) (hw : 2 ≤ w) :
+    ∀ (fuel : Nat) (xs : List Wire) (st : BasisState),
+      xs.length ≤ fuel * w →
+      (xs.length = 0 ∨ 2 ≤ xs.length % w ∨ xs.length % w = 0) →
+      signedChunksVal (splitSignedW w fuel xs) st = ECDSAAdd.regValue xs st ∧
+      signedChunksBits (splitSignedW w fuel xs) = xs.length := by
+  intro fuel; induction fuel with
+  | zero =>
+    intro xs st hle _
+    have hnil : xs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    subst hnil; simp [splitSignedW, signedChunksVal, signedChunksBits, ECDSAAdd.regValue]
+  | succ f ih =>
+    intro xs st hle hrem
+    cases xs with
+    | nil => simp [splitSignedW, signedChunksVal, signedChunksBits, ECDSAAdd.regValue]
+    | cons x0 xs' =>
+      have hlen_ge2 : 2 ≤ ((x0 :: xs').take w).length := by
+        simp only [List.length_take, List.length_cons]
+        by_cases hfull : w ≤ xs'.length + 1
+        · omega
+        · have hmod : (xs'.length + 1) % w = xs'.length + 1 := Nat.mod_eq_of_lt (by omega)
+          rcases hrem with h0 | h2 | h0
+          · simp at h0
+          · simp only [List.length_cons, hmod] at h2; omega
+          · simp only [List.length_cons, hmod] at h0; omega
+      cases hrev : ((x0 :: xs').take w).reverse with
+      | nil =>
+        have := congrArg List.length hrev; rw [List.length_reverse] at this; simp only [List.length_nil] at this; omega
+      | cons neg tl =>
+        cases tl with
+        | nil =>
+          have := congrArg List.length hrev; rw [List.length_reverse] at this; simp only [List.length_cons, List.length_nil] at this; omega
+        | cons a rest =>
+          simp only [splitSignedW, hrev, signedChunksVal, signedChunksBits]
+          have hlen_ch : rest.length + 2 = ((x0 :: xs').take w).length := by
+            have := congrArg List.length hrev
+            simp only [List.length_reverse, List.length_cons] at this; omega
+          have hmsb : SignedChunk.uVal ⟨neg, a, rest⟩ st = ECDSAAdd.regValue ((x0 :: xs').take w) st := by
+            rw [SignedChunk.uVal, ← hrev, msbVal_reverse_eq_regValue]
+          by_cases hfull : w ≤ (x0 :: xs').length
+          · have htk_len : ((x0 :: xs').take w).length = w := by simp only [List.length_take]; omega
+            have hdrop_len : ((x0 :: xs').drop w).length ≤ f * w := by
+              simp only [List.length_drop, Nat.succ_mul] at hle ⊢; omega
+            have hdrop_rem : ((x0 :: xs').drop w).length = 0 ∨ 2 ≤ ((x0 :: xs').drop w).length % w ∨ ((x0 :: xs').drop w).length % w = 0 := by
+              simp only [List.length_drop]
+              have hmod_sub : ((x0 :: xs').length - w) % w = (x0 :: xs').length % w := by
+                have heq : (x0 :: xs').length = ((x0 :: xs').length - w) + w := by omega
+                conv_rhs => rw [heq, Nat.add_mod_right]
+              rw [hmod_sub]
+              rcases hrem with h0 | h2 | h0
+              · omega
+              · exact Or.inr (Or.inl h2)
+              · exact Or.inr (Or.inr h0)
+            obtain ⟨hv_rec, hb_rec⟩ := ih ((x0 :: xs').drop w) st hdrop_len hdrop_rem
+            rw [hv_rec, hb_rec, hmsb, hlen_ch, htk_len]
+            have htd := regValue_take_drop (x0 :: xs') w st hfull
+            rw [htd.1, htd.2]
+            have hd := Nat.div_add_mod (ECDSAAdd.regValue (x0 :: xs') st) (2 ^ w)
+            refine ⟨by omega, by simp only [List.length_drop]; omega⟩
+          · have hdrop_nil : (x0 :: xs').drop w = [] := List.drop_eq_nil_of_le (by omega)
+            have htk_all : (x0 :: xs').take w = x0 :: xs' := List.take_of_length_le (by omega)
+            rw [hdrop_nil, hmsb, hlen_ch, htk_all]
+            cases f <;> simp [splitSignedW, signedChunksVal, signedChunksBits]
+
+theorem splitSignedW_length_le (w : Nat) :
+    ∀ (fuel : Nat) (xs : List Wire), (splitSignedW w fuel xs).length ≤ fuel := by
+  intro fuel; induction fuel with
+  | zero => intro _; simp [splitSignedW]
+  | succ f ih =>
+    intro xs; cases xs with
+    | nil => simp [splitSignedW]
+    | cons x0 xs' =>
+      simp only [splitSignedW]
+      cases ((x0 :: xs').take w).reverse with
+      | nil => simp
+      | cons neg tl =>
+        cases tl with
+        | nil => simp
+        | cons a rest => simp only [List.length_cons]; have := ih ((x0 :: xs').drop w); omega
+
+theorem splitSignedW_chunk_props (w : Nat) :
+    ∀ (fuel : Nat) (xs : List Wire) (ch : SignedChunk),
+      ch ∈ splitSignedW w fuel xs →
+      ch.rest.length + 2 ≤ w ∧ ∀ u, (ch.neg :: ch.a :: ch.rest).count u ≤ xs.count u := by
+  intro fuel; induction fuel with
+  | zero => intro _ _ h; simp [splitSignedW] at h
+  | succ f ih =>
+    intro xs ch hch
+    cases xs with
+    | nil => simp [splitSignedW] at hch
+    | cons x0 xs' =>
+      simp only [splitSignedW] at hch
+      cases hrev : ((x0 :: xs').take w).reverse with
+      | nil => rw [hrev] at hch; simp at hch
+      | cons neg tl =>
+        cases tl with
+        | nil => rw [hrev] at hch; simp at hch
+        | cons a rest =>
+          rw [hrev] at hch
+          rcases List.mem_cons.mp hch with rfl | htl
+          · constructor
+            · have hlen := congrArg List.length hrev
+              rw [List.length_reverse, List.length_take] at hlen
+              simp only [List.length_cons] at hlen
+              have hmin := Nat.min_le_left w (xs'.length + 1)
+              dsimp only; omega
+            · intro u
+              have hc1 : (neg :: a :: rest).count u = ((x0 :: xs').take w).count u := by
+                rw [← hrev, List.count_reverse]
+              rw [hc1]; exact (List.take_sublist w (x0 :: xs')).count_le u
+          · obtain ⟨hl, hcnt⟩ := ih ((x0 :: xs').drop w) ch htl
+            exact ⟨hl, fun u => (hcnt u).trans ((List.drop_sublist w (x0 :: xs')).count_le u)⟩
+
+theorem splitSignedW_exact_widths (w : Nat) (hw : 2 ≤ w) :
+    ∀ (fuel : Nat) (xs : List Wire),
+      xs.length = fuel * w →
+      (splitSignedW w fuel xs).length = fuel ∧
+      ∀ ch ∈ splitSignedW w fuel xs, ch.rest.length + 2 = w := by
+  intro fuel; induction fuel with
+  | zero => intro xs hx; have : xs = [] := List.eq_nil_of_length_eq_zero (by omega); subst this; simp [splitSignedW]
+  | succ f ih =>
+    intro xs hx
+    cases xs with
+    | nil => simp at hx; omega
+    | cons x0 xs' =>
+      have hfull : w ≤ (x0 :: xs').length := by rw [hx, Nat.succ_mul]; omega
+      have htk_len : ((x0 :: xs').take w).length = w := by simp only [List.length_take]; omega
+      cases hrev : ((x0 :: xs').take w).reverse with
+      | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk_len] at this; simp at this; omega
+      | cons neg tl =>
+        cases tl with
+        | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk_len] at this; simp at this; omega
+        | cons a rest =>
+          have hlen_ch : rest.length + 2 = w := by
+            have := congrArg List.length hrev
+            rw [List.length_reverse, htk_len] at this; simp only [List.length_cons] at this; omega
+          have hdrop_len : ((x0 :: xs').drop w).length = f * w := by
+            simp only [List.length_drop, hx, Nat.succ_mul]; omega
+          obtain ⟨hlen_rec, hw_rec⟩ := ih ((x0 :: xs').drop w) hdrop_len
+          dsimp only [splitSignedW]; rw [hrev]; dsimp only
+          simp only [List.length_cons, hlen_rec]
+          refine ⟨trivial, fun ch hch => ?_⟩
+          rcases List.mem_cons.mp hch with rfl | htl
+          · exact hlen_ch
+          · exact hw_rec ch htl
+
+/-- Exact width decomposition of `splitSigned7_4` on a 256-bit register: 36 chunks of 7 bits + 1 chunk of 4 bits! -/
+theorem splitSigned7_4_tSum (fk fw : Nat) (x : List Wire) (hx : x.length = 256) :
+    ((splitSigned7_4 x).map (fun ch =>
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1))).sum =
+      36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) + (4 * 6 + 4 * (256 + (fw - 1) + fk) + 4 * 1) := by
+  have hsplit : splitSigned7_4 x = splitSignedW 7 36 (x.take 252) ++ splitSignedW 7 1 (x.drop 252) := by
+    have haux : ∀ (f : Nat) (xs : List Wire), xs.length = f * 7 + 4 →
+        splitSignedW 7 (f + 1) xs = splitSignedW 7 f (xs.take (f * 7)) ++ splitSignedW 7 1 (xs.drop (f * 7)) := by
+      intro f; induction f with
+      | zero => intro xs _; simp [splitSignedW]
+      | succ f ih =>
+        intro xs hxl
+        cases xs with
+        | nil => simp at hxl
+        | cons x0 xs' =>
+          have htk_eq : ((x0 :: xs').take ((f + 1) * 7)).take 7 = (x0 :: xs').take 7 := by
+            rw [List.take_take]; congr 1; omega
+          have htk_len : ((x0 :: xs').take 7).length = 7 := by rw [List.length_take, hxl, Nat.min_eq_left (by omega)]
+          cases hrev : ((x0 :: xs').take 7).reverse with
+          | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk_len] at this; simp at this
+          | cons neg tl =>
+            cases tl with
+            | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk_len] at this; simp at this
+            | cons a rest =>
+              have hdrop_tk : ((x0 :: xs').take ((f + 1) * 7)).drop 7 = ((x0 :: xs').drop 7).take (f * 7) := by
+                rw [List.drop_take]; congr 1; omega
+              have hdrop_dr : ((x0 :: xs').drop 7).drop (f * 7) = (x0 :: xs').drop ((f + 1) * 7) := by
+                rw [List.drop_drop]; congr 1; omega
+              have hdl : ((x0 :: xs').drop 7).length = f * 7 + 4 := by
+                simp only [List.length_drop, hxl, Nat.succ_mul]; omega
+              have hrec := ih ((x0 :: xs').drop 7) hdl
+              have hnonnil : (x0 :: xs').take ((f + 1) * 7) ≠ [] := by
+                intro h; have := congrArg List.length h; rw [List.length_take, hxl, Nat.min_eq_left (by omega)] at this; simp at this
+              cases htk_cons : (x0 :: xs').take ((f + 1) * 7) with
+              | nil => exact absurd htk_cons hnonnil
+              | cons y0 ys' =>
+                have hrev2 : ((y0 :: ys').take 7).reverse = neg :: a :: rest := by
+                  rw [← htk_cons, htk_eq, hrev]
+                have hdrop2 : (y0 :: ys').drop 7 = ((x0 :: xs').drop 7).take (f * 7) := by
+                  rw [← htk_cons, hdrop_tk]
+                simp only [splitSignedW, hrev, hrev2, hdrop2, List.cons_append]
+                rw [hrec, hdrop_dr]
+    exact haux 36 x hx
+  rw [hsplit, List.map_append, List.sum_append]
+  have h36 := splitSignedW_exact_widths 7 (by decide) 36 (x.take 252) (by simp [hx])
+  have hsum36 : ((splitSignedW 7 36 (x.take 252)).map (fun ch =>
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1))).sum =
+      36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) := by
+    have hconst : ∀ ch ∈ splitSignedW 7 36 (x.take 252),
+        4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1) =
+          4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8 := fun ch hch => by
+      have hw := h36.2 ch hch
+      have hr5 : ch.rest.length = 5 := by omega
+      rw [hr5]; simp [anfTotalAnc, anfHalfAnc]
+    have hmap : (splitSignedW 7 36 (x.take 252)).map (fun ch =>
+        4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1)) =
+        List.replicate (splitSignedW 7 36 (x.take 252)).length (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) := by
+      apply List.ext_getElem
+      · simp
+      · intro i h1 h2; simp only [List.getElem_map, List.getElem_replicate]; exact hconst _ (List.getElem_mem _)
+    rw [hmap, List.sum_replicate, smul_eq_mul, h36.1]
+  have htail4 : ((splitSignedW 7 1 (x.drop 252)).map (fun ch =>
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1))).sum =
+      4 * 6 + 4 * (256 + (fw - 1) + fk) + 4 * 1 := by
+    have hdl : (x.drop 252).length = 4 := by simp [hx]
+    cases hd : x.drop 252 with
+    | nil => rw [hd] at hdl; simp at hdl
+    | cons d0 ds =>
+      have htk4 : ((d0 :: ds).take 7).length = 4 := by rw [← hd, List.length_take, hdl]; decide
+      cases hrev : ((d0 :: ds).take 7).reverse with
+      | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk4] at this; simp at this
+      | cons neg tl =>
+        cases tl with
+        | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk4] at this; simp at this
+        | cons a rest =>
+          have hr2 : rest.length = 2 := by
+            have := congrArg List.length hrev; rw [List.length_reverse, htk4] at this; simp only [List.length_cons] at this; omega
+          simp only [splitSignedW, hrev, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+            Nat.add_zero, hr2, anfTotalAnc, anfHalfAnc]
+          norm_num
+  rw [hsum36, htail4]
+
+theorem splitSigned7_35_tSum (fk fw : Nat) (x : List Wire) (hx : x.length = 245) :
+    ((splitSigned7_35 x).map (fun ch =>
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1))).sum =
+      35 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) := by
+  have h35 := splitSignedW_exact_widths 7 (by decide) 35 x (by omega)
+  have hmap : (splitSigned7_35 x).map (fun ch =>
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1)) =
+      List.replicate (splitSigned7_35 x).length (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) := by
+    apply List.ext_getElem
+    · simp
+    · intro i h1 h2
+      simp only [List.getElem_map, List.getElem_replicate]
+      have hw := h35.2 ((splitSigned7_35 x)[i]'(by simpa using h1)) (List.getElem_mem _)
+      have hr5 : ((splitSigned7_35 x)[i]'(by simpa using h1)).rest.length = 5 := by omega
+      rw [hr5]; simp [anfTotalAnc, anfHalfAnc]
+  rw [hmap, List.sum_replicate, smul_eq_mul, splitSigned7_35, h35.1]
+
+/-- Endpoint increment of one signed Booth chunk step (`yBlindSignedChunk`). -/
+def signedChunkStepLen (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) (restLen : Nat) : Nat :=
+  3589 + 3589 * 2 ^ (restLen + 1) +
+  4 * (2 ^ restLen - 1) +
+  winAddMeas fk fw tmp yReg carry cout cin zpad +
+  clQromClearAnfLen (restLen + 1) tmp.length +
+  3589 * (restLen + 2)
+
+/-- Single signed Booth chunk step (`subMode = false` adds `(2*u - (2^(w+1)-1)) * base`,
+    `subMode = true` subtracts it). Uses `clQromLoad` + `winAddSignedProg` + **`clQromClearAnf`** (`8` Tof!). -/
+def yBlindSignedChunk {n s : Nat} (q y cl0 cl1 : Wire) (subMode : Bool) (fk fw : Nat)
+    (ch : SignedChunk) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (base : ClVec 256 s) :
+    Straight n s (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length) :=
+  let w := ch.rest.length + 1
+  let cnt := 2 ^ w
+  let ancLoad := carry.take ch.rest.length
+  let ancClear := carry.take (anfTotalAnc w)
+  let pPre : Straight n s s :=
+    (Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))
+  let s1a := s + 3589
+  let p1a : Straight n s s1a := clAddModP cl0 cl1 s base base
+  let s1 := s1a + 3589 * cnt
+  let p1b : Straight n s1a s1 := clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base)
+  let tbl : ∀ v, v < cnt → ClVec tmp.length s1 :=
+    fun v hv i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩
+  let s2 := s1 + 4 * (2 ^ ch.rest.length - 1)
+  let p2 : Straight n s1 s2 := clQromLoad q y ch.a ch.rest ancLoad tmp tbl
+  let s3 := s2 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let pWin : Straight n s2 s3 := winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad
+  let p3 : Straight n s2 s3 :=
+    if subMode then
+      ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append pWin).append (.gate (.literal (.X ch.neg)) .done)
+    else pWin
+  let s4 := s3 + clQromClearAnfLen w tmp.length
+  let tbl3 : ∀ v, v < cnt → ClVec tmp.length s3 := fun v hv => castVec (by omega) (tbl v hv)
+  let p4 : Straight n s3 s4 := clQromClearAnf q y cl0 cl1 ch.a ch.rest ancClear tmp tbl3
+  let pPost : Straight n s4 s4 :=
+    (ctrlNotReg ch.neg (ch.a :: ch.rest)).append (.gate (.literal (.X ch.neg)) .done)
+  let p5 : Straight n s4 (s4 + 3589 * (w + 1)) :=
+    clMul2PowModP cl0 cl1 (w + 1) s4 (castVec (by omega) base)
+  castStraight (by unfold signedChunkStepLen; dsimp only [s1a, s1, s2, s3, s4, w, cnt]; omega)
+    (((((((pPre.append p1a).append p1b).append p2).append p3).append p4).append pPost).append p5)
+
+/-- Output `ClVec 256` carrying `(2^(ch.rest.length + 2) * base) % p` after `yBlindSignedChunk`. -/
+def yBlindSignedChunkBaseOut (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (restLen s : Nat) (base : ClVec 256 s) :
+    ClVec 256 (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad restLen) :=
+  let w := restLen + 1
+  let cnt := 2 ^ w
+  let s4 := s + 3589 + 3589 * cnt + 4 * (2 ^ restLen - 1) +
+    winAddMeas fk fw tmp yReg carry cout cin zpad + clQromClearAnfLen w tmp.length
+  fun i => Fin.cast (by unfold signedChunkStepLen; dsimp only [s4, w, cnt]; omega)
+    (clMul2PowModPOut (w + 1) s4 (castVec (by omega) base) i)
+
+/-- Single Pauli `X` gate lemmas (used for `pPre`/`pPost`/`subMode` sign flips). -/
+private theorem singleX_wf {n s : Nat} (w : Wire) : (Straight.gate (n := n) (start := s) (.literal (.X w)) .done).WellFormed :=
+  ⟨trivial, trivial⟩
+
+private theorem singleX_tCount {n s : Nat} (w : Wire) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((Straight.gate (n := n) (start := s) (.literal (.X w)) .done).instantiate read h).tCount = 0 := rfl
+
+private theorem singleX_removed {n s : Nat} (w : Wire) :
+    removed 21 (Straight.gate (n := n) (start := s) (.literal (.X w)) .done) = 0 := rfl
+
+private theorem singleX_slots {n s : Nat} (w : Wire) :
+    (Straight.gate (n := n) (start := s) (.literal (.X w)) .done).gateSlots = 1 := rfl
+
+private theorem singleX_wires {n s : Nat} (w : Wire) :
+    ChallengeMigration.straightWires (Straight.gate (n := n) (start := s) (.literal (.X w)) .done) ⊆ [w] := by
+  intro u hu; simp [ChallengeMigration.straightWires, templateGateWires, gateWires] at hu ⊢; exact hu
+
+private theorem singleX_sim {n s : Nat} (y w : Wire) (hwy : y ≠ w) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (.gate (.literal (.X w)) .done : Straight n s s) h
+      (fun h' => h' = h) (fun _ _ => True) (fun _ st => st[w ↦ !st w]) (fun _ _ => false) :=
+  CatHistSim.ofLitGate y (.X w) (by simp [gateWires, hwy]) read h
+    (fun st => st[w ↦ !st w]) (fun _ => false) (fun _ => True)
+    (fun st _ => by simp only [applyGate_X_ket, Bool.false_eq_true, ↓reduceIte, one_smul])
+
+theorem yBlindSignedChunk_wf {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hw : ch.rest.length ≤ 5)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup) :
+    (yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base).WellFormed := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
+    rintro _ _ rfl _; rfl
+  have hneg_naddr : ch.neg ∉ ch.a :: ch.rest := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt ch.neg
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h1 h2; omega
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  have hnd_ld : (q :: y :: ch.a :: (ch.rest ++ carry.take ch.rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u
+    have h1 := (List.take_sublist ch.rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: ch.a :: (ch.rest ++ carry.take (anfTotalAnc (ch.rest.length + 1)))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u
+    have h1 := (List.take_sublist (anfTotalAnc (ch.rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: ch.neg :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  unfold yBlindSignedChunk
+  rw [hcast]
+  obtain ⟨_, hsd1a, _, _⟩ := (clAddModP_spec (n := n) cl0 cl1 hne s base base).exists_eval
+  obtain ⟨_, hsd1b, _, _⟩ := (clAffineTableP_spec (n := n) cl0 cl1 hne (2 ^ (ch.rest.length + 1)) (s + 3589) (clAddModPOut s) (castVec (by omega) base)).exists_eval
+  obtain ⟨_, hsd5, _, _⟩ := (clMul2PowModP_spec (n := n) cl0 cl1 hne (ch.rest.length + 1 + 1) _ _).exists_eval
+  have hwin := winAddSignedProg_wf (n := n) (s := s + 3589 + 3589 * 2 ^ (ch.rest.length + 1) + 4 * (2 ^ ch.rest.length - 1))
+    q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win
+  have hp3_wf : (if subMode then
+      ((Straight.gate (n := n) (start := s + 3589 + 3589 * 2 ^ (ch.rest.length + 1) + 4 * (2 ^ ch.rest.length - 1)) (.literal (.X ch.neg)) .done).append
+        (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+        (.gate (.literal (.X ch.neg)) .done)
+    else winAddSignedProg (n := n) (s := s + 3589 + 3589 * 2 ^ (ch.rest.length + 1) + 4 * (2 ^ ch.rest.length - 1)) q y fk fw ch.neg tmp yReg carry cout cin zpad).WellFormed := by
+    cases subMode
+    · exact hwin
+    · exact YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf (singleX_wf ch.neg) hwin) (singleX_wf ch.neg)
+  apply YBlindingQrom.straight_append_wf
+  · apply YBlindingQrom.straight_append_wf
+    · apply YBlindingQrom.straight_append_wf
+      · apply YBlindingQrom.straight_append_wf
+        · apply YBlindingQrom.straight_append_wf
+          · apply YBlindingQrom.straight_append_wf
+            · apply YBlindingQrom.straight_append_wf
+              · exact YBlindingQrom.straight_append_wf (singleX_wf ch.neg) (ctrlNotReg_wf ch.neg (ch.a :: ch.rest) hneg_naddr)
+              · exact hsd1a.wf
+            · exact hsd1b.wf
+          · exact clQromLoad_wf q y ch.a ch.rest _ tmp hlen_ld hnd_ld _
+        · exact hp3_wf
+      · exact clQromClearAnf_wf q y cl0 cl1 ch.a hne ch.rest _ tmp hw hlen_cl hnd_cl _
+    · exact YBlindingQrom.straight_append_wf (ctrlNotReg_wf ch.neg (ch.a :: ch.rest) hneg_naddr) (singleX_wf ch.neg)
+  · exact hsd5.wf
+
+theorem yBlindSignedChunk_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hw : ch.rest.length ≤ 5) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base).instantiate read h).tCount ≤
+      4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1) := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+    rintro _ _ rfl _; rfl
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  unfold yBlindSignedChunk; rw [hcast]
+  let w := ch.rest.length + 1
+  let cnt := 2 ^ w
+  let s1a := s + 3589
+  let s1 := s1a + 3589 * cnt
+  let s2 := s1 + 4 * (2 ^ ch.rest.length - 1)
+  let s3 := s2 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s4 := s3 + clQromClearAnfLen w tmp.length
+  have tPre : (((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).instantiate read h).tCount ≤ 0 :=
+    YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 (le_of_eq (singleX_tCount ch.neg read h))
+      (fun h' => le_of_eq (ctrlNotReg_tCount ch.neg (ch.a :: ch.rest) read h'))
+  have t1a : ∀ h', ((clAddModP (n := n) cl0 cl1 s base base).instantiate read h').tCount ≤ 0 := fun h' => by
+    obtain ⟨_, hsd, _, _⟩ := (clAddModP_spec (n := n) cl0 cl1 hne s base base).exists_eval; rw [hsd.t0]
+  have t1b : ∀ h', ((clAffineTableP (n := n) cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base)).instantiate read h').tCount ≤ 0 := fun h' => by
+    obtain ⟨_, hsd, _, _⟩ := (clAffineTableP_spec (n := n) cl0 cl1 hne cnt s1a (clAddModPOut s) (castVec (by omega) base)).exists_eval; rw [hsd.t0]
+  have t2 : ∀ h', ((clQromLoad (n := n) (s := s1) q y ch.a ch.rest (carry.take ch.rest.length) tmp
+      (fun v hv i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩)).instantiate read h').tCount ≤
+      4 * (2 ^ w - 2) := fun h' => clQromLoad_tCount q y ch.a ch.rest _ tmp hlen_ld _ read h'
+  have t3 : ∀ h', ((if subMode then
+        ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+          (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+          (.gate (.literal (.X ch.neg)) .done)
+      else winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad).instantiate read h').tCount ≤
+      4 * (256 + (fw - 1) + fk) := fun h' => by
+    cases subMode
+    · exact winAddSignedProg_tCount q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h'
+    · have ha := YBlindingQrom.straight_append_tCount_le _ _ read h' 0 (4 * (256 + (fw - 1) + fk))
+        (le_of_eq (singleX_tCount ch.neg read h'))
+        (fun h'' => winAddSignedProg_tCount q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h'')
+      exact (YBlindingQrom.straight_append_tCount_le _ _ read h' _ 0 ha
+        (fun h'' => le_of_eq (singleX_tCount ch.neg read h''))).trans (by omega)
+  have t4 : ∀ h', ((clQromClearAnf (n := n) (s := s3) q y cl0 cl1 ch.a ch.rest (carry.take (anfTotalAnc w)) tmp
+      (fun v hv => castVec (show s1 ≤ s3 by omega) (fun i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩))).instantiate read h').tCount ≤
+      4 * anfTotalAnc w := fun h' => clQromClearAnf_tCount q y cl0 cl1 ch.a hne ch.rest _ tmp hw hlen_cl _ read h'
+  have tPost : ∀ h', (((ctrlNotReg (n := n) (s := s4) ch.neg (ch.a :: ch.rest)).append (.gate (.literal (.X ch.neg)) .done)).instantiate read h').tCount ≤ 0 := fun h' =>
+    YBlindingQrom.straight_append_tCount_le _ _ read h' 0 0 (le_of_eq (ctrlNotReg_tCount ch.neg (ch.a :: ch.rest) read h'))
+      (fun h'' => le_of_eq (singleX_tCount ch.neg read h''))
+  have t5 : ∀ h', ((clMul2PowModP (n := n) cl0 cl1 (w + 1) s4 (castVec (by omega) base)).instantiate read h').tCount ≤ 0 := fun h' => by
+    obtain ⟨_, hsd, _, _⟩ := (clMul2PowModP_spec (n := n) cl0 cl1 hne (w + 1) s4 (castVec (by omega) base)).exists_eval; rw [hsd.t0]
+  have c1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 tPre t1a
+  have c2 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 0 c1 t1b
+  have c3 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ c2 t2
+  have c4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c3 t3
+  have c5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c4 t4
+  have c6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 c5 tPost
+  exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 c6 t5).trans (by dsimp only [w]; omega)
+
+theorem yBlindSignedChunk_removed {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s) (hcar : carry.length = 256) (hw : ch.rest.length ≤ 5) :
+    removed 21 (yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base) = 0 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ rfl _; rfl
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  let w := ch.rest.length + 1
+  let cnt := 2 ^ w
+  let s1a := s + 3589
+  let s1 := s1a + 3589 * cnt
+  let s2 := s1 + 4 * (2 ^ ch.rest.length - 1)
+  let s3 := s2 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s4 := s3 + clQromClearAnfLen w tmp.length
+  unfold yBlindSignedChunk; rw [hcast]
+  obtain ⟨_, hsd1a, _, _⟩ := (clAddModP_spec (n := n) cl0 cl1 hne s base base).exists_eval
+  obtain ⟨_, hsd1b, _, _⟩ := (clAffineTableP_spec (n := n) cl0 cl1 hne cnt s1a (clAddModPOut s) (castVec (by omega) base)).exists_eval
+  obtain ⟨_, hsd5, _, _⟩ := (clMul2PowModP_spec (n := n) cl0 cl1 hne (w + 1) s4 (castVec (by omega) base)).exists_eval
+  have hr3 : removed 21 (if subMode then
+      ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append (winAddSignedProg (s := s2) q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+        (.gate (.literal (.X ch.neg)) .done)
+    else winAddSignedProg (s := s2) q y fk fw ch.neg tmp yReg carry cout cin zpad) = 0 := by
+    cases subMode
+    · exact winAddSignedProg_removed q y fk fw ch.neg tmp yReg carry cout cin zpad
+    · simp only [↓reduceIte]
+      rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+        singleX_removed, winAddSignedProg_removed, singleX_removed]
+  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    YBlindingQrom.straight_append_removed, singleX_removed, ctrlNotReg_removed, hsd1a.rem0, hsd1b.rem0,
+    clQromLoad_removed q y ch.a ch.rest _ tmp hlen_ld _, hr3,
+    clQromClearAnf_removed q y cl0 cl1 ch.a hne ch.rest _ tmp hw hlen_cl _,
+    ctrlNotReg_removed, singleX_removed, hsd5.rem0]
+
+theorem yBlindSignedChunk_slots {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hw : ch.rest.length ≤ 5) :
+    (yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base).gateSlots ≤
+      6 * (3589 + 3589 * 2 ^ (ch.rest.length + 1) + 3589 * (ch.rest.length + 2)) +
+      (2 ^ (ch.rest.length + 1) * 256 + 100 * (2 ^ (ch.rest.length + 1) - 1)) +
+      (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+      (6 * (2 ^ (ch.rest.length + 1) * 513) + 6 * mobiusLen (ch.rest.length + 1) +
+        5 * 2 ^ (ch.rest.length + 1) + 96 * anfTotalAnc (ch.rest.length + 1)) + 20 := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ rfl _; rfl
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  let w := ch.rest.length + 1
+  let cnt := 2 ^ w
+  let s1a := s + 3589
+  let s1 := s1a + 3589 * cnt
+  let s2 := s1 + 4 * (2 ^ ch.rest.length - 1)
+  let s3 := s2 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s4 := s3 + clQromClearAnfLen w tmp.length
+  unfold yBlindSignedChunk; rw [hcast]
+  rw [straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+    straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+    straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots,
+    singleX_slots, ctrlNotReg_slots, ctrlNotReg_slots, singleX_slots]
+  have h1a := (clAddModP_spec (n := n) cl0 cl1 hne s base base).slots
+  have h1b := (clAffineTableP_spec (n := n) cl0 cl1 hne cnt s1a (clAddModPOut s) (castVec (by omega) base)).slots
+  have h2 := (clQromLoad_slots (n := n) (s := s1) q y ch.a ch.rest (carry.take ch.rest.length) tmp hlen_ld
+    (fun v hv i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩)).trans
+    (le_of_eq (by rw [htmp]))
+  have h3 : (if subMode then
+      ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append (winAddSignedProg (s := s2) q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+        (.gate (.literal (.X ch.neg)) .done)
+    else winAddSignedProg (s := s2) q y fk fw ch.neg tmp yReg carry cout cin zpad).gateSlots ≤
+      514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk) := by
+    have hw3 := winAddSignedProg_slots (n := n) (s := s2)
+      q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar
+    cases subMode
+    · simp only [Bool.false_eq_true, ↓reduceIte]; omega
+    · simp only [↓reduceIte, straight_append_gateSlots, singleX_slots]; omega
+  have h4 := (clQromClearAnf_slots (n := n) (s := s3) q y cl0 cl1 ch.a hne ch.rest (carry.take (anfTotalAnc w)) tmp hw hlen_cl
+    (fun v hv => castVec (show s1 ≤ s3 by omega) (fun i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩))).trans
+    (le_of_eq (by rw [htmp]))
+  have h5 := (clMul2PowModP_spec (n := n) cl0 cl1 hne (w + 1) s4 (castVec (by omega) base)).slots
+  simp only [List.length_cons] at *
+  dsimp only [s1a, s1, s2, s3, s4, w, cnt] at h1a h1b h2 h3 h4 h5 ⊢
+  omega
+
+theorem yBlindSignedChunk_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry S : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hw : ch.rest.length ≤ 5)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S)
+    (hneg : ch.neg ∈ S) (ha : ch.a ∈ S) (hrest : ch.rest ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    ChallengeMigration.straightWires
+      (yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base) ⊆ S := by
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ rfl _; rfl
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  have htmpS : tmp ⊆ S := fun u hu => hsub (by simp [hu])
+  have hcarS : carry ⊆ S := fun u hu => hsub (by simp [hu])
+  have haddrS : (ch.neg :: ch.a :: ch.rest) ⊆ S := fun u hu => by
+    rcases List.mem_cons.mp hu with rfl | hu
+    · exact hneg
+    · rcases List.mem_cons.mp hu with rfl | hu; exact ha; exact hrest hu
+  unfold yBlindSignedChunk
+  obtain ⟨_, hsd1a, _, _⟩ := (clAddModP_spec (n := n) cl0 cl1 hne s base base).exists_eval
+  obtain ⟨_, hsd1b, _, _⟩ := (clAffineTableP_spec (n := n) cl0 cl1 hne (2 ^ (ch.rest.length + 1)) (s + 3589) (clAddModPOut s) (castVec (by omega) base)).exists_eval
+  obtain ⟨_, hsd5, _, _⟩ := (clMul2PowModP_spec (n := n) cl0 cl1 hne (ch.rest.length + 1 + 1)
+    (s + 3589 + 3589 * 2 ^ (ch.rest.length + 1) + 4 * (2 ^ ch.rest.length - 1) +
+      winAddMeas fk fw tmp yReg carry cout cin zpad + clQromClearAnfLen (ch.rest.length + 1) tmp.length)
+    (castVec (by omega) base)).exists_eval
+  intro u hu
+  rw [hcast, straightWires_append, straightWires_append, straightWires_append, straightWires_append,
+    straightWires_append, straightWires_append, straightWires_append] at hu
+  simp only [List.mem_append] at hu
+  rcases hu with ((((((hu | hu) | hu) | hu) | hu) | hu) | hu) | hu
+  · rw [straightWires_append, List.mem_append] at hu
+    rcases hu with hu | hu
+    · have hm := singleX_wires ch.neg hu; simp at hm; exact hm ▸ hneg
+    · exact haddrS (ctrlNotReg_wires ch.neg (ch.a :: ch.rest) hu)
+  · have hm := hsd1a.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · have hm := hsd1b.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · exact clQromLoad_wires q y ch.a ch.rest _ tmp S hlen_ld hq hyS ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+  · cases subMode
+    · exact winAddSignedProg_wires q y fk fw ch.neg tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hneg hsub hu
+    · simp only [↓reduceIte, straightWires_append, List.mem_append] at hu
+      rcases hu with (hu | hu) | hu
+      · have hm := singleX_wires ch.neg hu; simp at hm; exact hm ▸ hneg
+      · exact winAddSignedProg_wires q y fk fw ch.neg tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hneg hsub hu
+      · have hm := singleX_wires ch.neg hu; simp at hm; exact hm ▸ hneg
+  · exact clQromClearAnf_wires q y cl0 cl1 ch.a hne ch.rest _ tmp S hw hlen_cl hq hyS hcl0 hcl1 ha hrest
+      (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+  · rw [straightWires_append, List.mem_append] at hu
+    rcases hu with hu | hu
+    · exact haddrS (ctrlNotReg_wires ch.neg (ch.a :: ch.rest) hu)
+    · have hm := singleX_wires ch.neg hu; simp at hm; exact hm ▸ hneg
+  · have hm := hsd5.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+
+/-- Pure signed chunk transition values (for `yBlindSignedChunk_sim` and `GoodSignedChunks`). -/
+def signedChunkEffNeg (subMode : Bool) (ch : SignedChunk) (st : BasisState) : Bool :=
+  if subMode then st ch.neg else !st ch.neg
+
+def signedChunkAddrVal (ch : SignedChunk) (st : BasisState) : Nat :=
+  if st ch.neg then msbVal (ch.a :: ch.rest) st else 2 ^ (ch.rest.length + 1) - 1 - msbVal (ch.a :: ch.rest) st
+
+def signedChunkTmpVal (ch : SignedChunk) (baseVal : Nat) (st : BasisState) : Nat :=
+  ((2 * signedChunkAddrVal ch st + 1) * baseVal) % ECDSAAdd.p
+
+def signedChunkNextY (subMode : Bool) (ch : SignedChunk) (baseVal yVal : Nat) (st : BasisState) : Nat :=
+  let tmpVal := signedChunkTmpVal ch baseVal st
+  if signedChunkEffNeg subMode ch st then (yVal + ECDSAAdd.p - tmpVal) % ECDSAAdd.p
+  else (yVal + tmpVal) % ECDSAAdd.p
+
+private theorem zmod_odd_mul (pMod : Nat) [NeZero pMod] (base v : Nat) :
+    (base + v * ((base + base) % pMod)) % pMod = ((2 * v + 1) * base) % pMod := by
+  have hfp : ((base + v * ((base + base) % pMod) : Nat) : ZMod pMod) = (((2 * v + 1) * base : Nat) : ZMod pMod) := by
+    simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]; ring
+  have hv := congrArg ZMod.val hfp
+  simpa only [ZMod.val_natCast] using hv
+
+/-- Exact `CatHistSim` for `yBlindSignedChunk`! -/
+theorem yBlindSignedChunk_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (ch : SignedChunk) (tmp yReg carry : List Wire)
+    (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hw : ch.rest.length ≤ 5)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) (hbase_lt : clVecVal base h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base) h
+      (fun h' => clVecVal (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base) h' =
+        (2 ^ (ch.rest.length + 2) * clVecVal base h) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st)
+          (signedChunkTmpVal ch (clVecVal base h) st) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st)
+      (fun _ _ => false) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hcl0y : cl0 ≠ y := fun e => by subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcl1y : cl1 ≠ y := fun e => by subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hy_ne_neg : y ≠ ch.neg := fun e => by subst e; have := hcnt ch.neg; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hy_naddr : y ∉ ch.a :: ch.rest := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt y; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h1 h2; omega
+  have hneg_naddr : ch.neg ∉ ch.a :: ch.rest := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt ch.neg; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h1 h2; omega
+  have haddr_nd : (ch.a :: ch.rest).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have htmp_nd : tmp.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hcl0_ntmp : cl0 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl0; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hcl1_ntmp : cl1 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl1; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hanc_le : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+    have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+        ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+    rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+  have hlen_ld : (carry.take ch.rest.length).length = ch.rest.length := by simp [hcar]; omega
+  have hlen_cl : (carry.take (anfTotalAnc (ch.rest.length + 1))).length = anfTotalAnc (ch.rest.length + 1) := by
+    simp [hcar]; omega
+  have hnd_ld : (q :: y :: ch.a :: (ch.rest ++ carry.take ch.rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u
+    have h1 := (List.take_sublist ch.rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: ch.a :: (ch.rest ++ carry.take (anfTotalAnc (ch.rest.length + 1)) ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u
+    have h1 := (List.take_sublist (anfTotalAnc (ch.rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: ch.neg :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnot_pre : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry), u ≠ ch.neg ∧ u ∉ ch.a :: ch.rest := fun u hu => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2
+    refine ⟨fun e => by subst e; simp only [beq_self_eq_true, if_true] at h2; omega,
+            fun hm => by have h3 := List.count_pos_iff.mpr hm; simp only [List.count_cons] at h3; omega⟩
+  have hnot_tmp : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ yReg ++ carry), u ∉ tmp := fun u hu hmt => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmt; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  let w := ch.rest.length + 1
+  let cnt := 2 ^ w
+  let s1a := s + 3589
+  let s1 := s1a + 3589 * cnt
+  let s2 := s1 + 4 * (2 ^ ch.rest.length - 1)
+  let s3 := s2 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s4 := s3 + clQromClearAnfLen w tmp.length
+  let tbl : ∀ v, v < cnt → ClVec tmp.length s1 :=
+    fun v hv i => clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩
+  let tbl3 : ∀ v, v < cnt → ClVec tmp.length s3 := fun v hv => castVec (by omega) (tbl v hv)
+  let preSt (st : BasisState) : BasisState := flipWires (!st ch.neg) (ch.a :: ch.rest) (st[ch.neg ↦ !st ch.neg])
+  have hpre_out : ∀ st u, u ≠ ch.neg → u ∉ ch.a :: ch.rest → preSt st u = st u := fun st u hne' hna => by
+    dsimp only [preSt]; rw [flipWires_outside _ _ _ u hna]; simp [upd, hne']
+  have hpre_neg : ∀ st, preSt st ch.neg = !st ch.neg := fun st => by
+    dsimp only [preSt]; rw [flipWires_outside _ _ _ ch.neg hneg_naddr]; simp [upd]
+  have hpre_addr : ∀ st, msbVal (ch.a :: ch.rest) (preSt st) = signedChunkAddrVal ch st := fun st => by
+    dsimp only [preSt, signedChunkAddrVal]
+    have hbase_eq : ∀ b : Bool, msbVal (ch.a :: ch.rest) (st[ch.neg ↦ b]) = msbVal (ch.a :: ch.rest) st := fun b =>
+      msbVal_congr _ _ _ (fun u hu => by have : u ≠ ch.neg := fun e => hneg_naddr (e ▸ hu); simp [upd, this])
+    cases hn : st ch.neg with
+    | true => simp only [Bool.not_true, ↓reduceIte, flipWires_false, hbase_eq]
+    | false =>
+      simp only [Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+      rw [msbVal_flipWires_true (ch.a :: ch.rest) haddr_nd, hbase_eq]; rfl
+  have hpre_y : ∀ st, ECDSAAdd.regValue yReg (preSt st) = ECDSAAdd.regValue yReg st := fun st =>
+    ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun u hu => hpre_out st u (hnot_pre u (by simp [hu])).1 (hnot_pre u (by simp [hu])).2)
+  have hpre_invol : ∀ st, (flipWires ((preSt st) ch.neg) (ch.a :: ch.rest) (preSt st))[ch.neg ↦ !(flipWires ((preSt st) ch.neg) (ch.a :: ch.rest) (preSt st)) ch.neg] = st := fun st => by
+    rw [hpre_neg]; dsimp only [preSt]
+    rw [flipWires_invol (!st ch.neg) (ch.a :: ch.rest) haddr_nd]
+    funext u; by_cases hu : u = ch.neg <;> simp [upd, hu]
+  -- Stage 0: `pPre`
+  have hpPre : CatHistSim y read
+      ((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))) h
+      (fun h' => h' = h) (fun _ _ => True) (fun _ st => preSt st) (fun _ _ => false) :=
+    CatHistSim.seq (singleX_sim y ch.neg hy_ne_neg read h)
+      (fun h1 _ _ => ctrlNotReg_sim y ch.neg (ch.a :: ch.rest) hy_ne_neg hy_naddr hneg_naddr read h1)
+      (fun _ _ _ _ h1 h2 => h2.trans h1) (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ _ => trivial)
+      (fun _ _ st _ _ _ _ _ => ⟨by simp [preSt, upd], rfl⟩)
+  -- Stage 1: `pPre ; p1a ; p1b` (computes `tbl[v] = ((2*v + 1) * base) % p`)
+  have h1a := CatHistSim.ofClSpec hcl0y hcl1y (clAddModP_spec (n := n) cl0 cl1 hne s base base) read h
+  have hp01 : CatHistSim y read
+      ((((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+        (clAddModP cl0 cl1 s base base)).append
+        (clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base))) h
+      (fun h1 => ∀ v (hv : v < cnt), clVecVal (tbl v hv) h1 = ((2 * v + 1) * clVecVal base h) % ECDSAAdd.p)
+      (fun _ st => st cl0 = false ∧ st cl1 = false)
+      (fun _ st => preSt st) (fun _ _ => false) := by
+    have h0a : CatHistSim y read
+        (((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+          (clAddModP cl0 cl1 s base base)) h
+        (fun h1a => clVecVal (clAddModPOut s) h1a = (clVecVal base h + clVecVal base h) % ECDSAAdd.p)
+        (fun _ st => st cl0 = false ∧ st cl1 = false) (fun _ st => preSt st) (fun _ _ => false) :=
+      CatHistSim.seq hpPre
+        (fun h' _ _ => CatHistSim.ofClSpec hcl0y hcl1y (clAddModP_spec (n := n) cl0 cl1 hne s base base) read h')
+        (fun _ _ _ _ h1 h2 => by subst h1; exact h2 hbase_lt hbase_lt)
+        (fun _ _ _ _ _ _ => trivial)
+        (fun _ _ st _ _ _ ⟨hc0, hc1⟩ =>
+          ⟨(hpre_out st cl0 (hnot_pre cl0 (by simp)).1 (hnot_pre cl0 (by simp)).2).trans hc0,
+           (hpre_out st cl1 (hnot_pre cl1 (by simp)).1 (hnot_pre cl1 (by simp)).2).trans hc1⟩)
+        (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+    have hsp1b := clAffineTableP_spec (n := n) cl0 cl1 hne cnt s1a (clAddModPOut s) (castVec (by omega) base)
+    refine CatHistSim.seq h0a
+      (fun h1a _ _ => CatHistSim.ofClSpec hcl0y hcl1y hsp1b read h1a)
+      (fun h1a h1 hpr1 _ hstep htbl => by
+        have hb1a : clVecVal (castVec (show s ≤ s1a by omega) base) h1a = clVecVal base h :=
+          clVecVal_castVec _ base h h1a hpr1
+        have hstep_lt : clVecVal (clAddModPOut s) h1a < ECDSAAdd.p := by rw [hstep]; exact Nat.mod_lt _ p_pos
+        intro v hv
+        have he := htbl hstep_lt (by rw [hb1a]; exact hbase_lt) v hv
+        have hcongr : clVecVal (tbl v hv) h1 = clVecVal (clAffineTablePEntry cnt s1a (castVec (by omega) base) v hv) h1 := by
+          have aux : ∀ (m : Nat) (hm : m = 256) (u : ClVec 256 s1),
+              clVecVal (fun i : Fin m => u ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩) h1 = clVecVal u h1 := by
+            rintro _ rfl u; apply clVecVal_congr_end; intro i
+            exact congrArg h1 (congrArg u (Fin.ext (Nat.mod_eq_of_lt i.isLt)))
+          exact aux tmp.length htmp _
+        rw [hcongr, he, hb1a, hstep]
+        haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+        exact zmod_odd_mul ECDSAAdd.p (clVecVal base h) v)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ st _ _ _ ⟨hc0, hc1⟩ =>
+        ⟨(hpre_out st cl0 (hnot_pre cl0 (by simp)).1 (hnot_pre cl0 (by simp)).2).trans hc0,
+         (hpre_out st cl1 (hnot_pre cl1 (by simp)).1 (hnot_pre cl1 (by simp)).2).trans hc1⟩)
+      (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+  -- Helper: `p3` (`winAddSignedProg` with optional `X ch.neg` wrapper for `subMode`)
+  have hp3_sim : ∀ (h2 : Fin s2 → Bool),
+      CatHistSim y read
+        (if subMode then
+            ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+              (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+              (.gate (.literal (.X ch.neg)) .done)
+          else winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad) h2
+        (fun _ => True)
+        (fun _ st =>
+          st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+          (∀ w ∈ carry, st w = false) ∧
+          ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧
+          ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+          GoodWindowedSigned fk fw (if subMode then !st ch.neg else st ch.neg) (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+        (fun _ st =>
+          let newY := if (if subMode then !st ch.neg else st ch.neg)
+                      then (ECDSAAdd.regValue yReg st + ECDSAAdd.p - ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+                      else (ECDSAAdd.regValue yReg st + ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+          setRegVal yReg newY st)
+        (fun _ _ => false) := fun h2 => by
+    cases subMode with
+    | false =>
+      simpa only [Bool.false_eq_true, ↓reduceIte] using
+        winAddSignedProg_sim (n := n) (s := s2) q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h2
+    | true =>
+      simp only [↓reduceIte]
+      have hneg_ne : ∀ u ∈ q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry), u ≠ ch.neg :=
+        fun u hu => (hnot_pre u (by
+          simp only [List.mem_cons, List.mem_append] at hu ⊢
+          rcases hu with rfl | rfl | rfl | rfl | rfl | (h | h) | h
+          · left; rfl
+          · right; left; rfl
+          · right; right; right; right; left; rfl
+          · right; right; right; right; right; left; rfl
+          · right; right; right; right; right; right; left; rfl
+          · right; right; right; right; right; right; right; left; left; exact h
+          · right; right; right; right; right; right; right; left; right; exact h
+          · right; right; right; right; right; right; right; right; exact h)).1
+      have htmp_x : ∀ st, ECDSAAdd.regValue tmp (st[ch.neg ↦ !st ch.neg]) = ECDSAAdd.regValue tmp st := fun st =>
+        ECDSAAdd.Arithmetic.regValue_congr tmp _ _ (fun u hu => by simp [upd, hneg_ne u (by simp [hu])])
+      have hy_x : ∀ st, ECDSAAdd.regValue yReg (st[ch.neg ↦ !st ch.neg]) = ECDSAAdd.regValue yReg st := fun st =>
+        ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun u hu => by simp [upd, hneg_ne u (by simp [hu])])
+      have h3a : CatHistSim y read
+          ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+            (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)) h2
+          (fun _ => True)
+          (fun _ st =>
+            st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+            (∀ w ∈ carry, st w = false) ∧
+            ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧
+            ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+            GoodWindowedSigned fk fw (!st ch.neg) (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+          (fun _ st =>
+            let newY := if !st ch.neg
+                        then (ECDSAAdd.regValue yReg st + ECDSAAdd.p - ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+                        else (ECDSAAdd.regValue yReg st + ECDSAAdd.regValue tmp st) % ECDSAAdd.p
+            setRegVal yReg newY (st[ch.neg ↦ !st ch.neg]))
+          (fun _ _ => false) :=
+        CatHistSim.seq (singleX_sim y ch.neg hy_ne_neg read h2)
+          (fun h2' _ _ => winAddSignedProg_sim q y fk fw ch.neg tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h2')
+          (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial)
+          (fun _ _ st _ _ _ ⟨hq0, hy0, hco, hci, hzp, hca, htlt, hylt, hgs⟩ =>
+            ⟨by simp [upd, hneg_ne q (by simp), hq0],
+             by simp [upd, hneg_ne y (by simp), hy0],
+             by simp [upd, hneg_ne cout (by simp), hco],
+             by simp [upd, hneg_ne cin (by simp), hci],
+             by simp [upd, hneg_ne zpad (by simp), hzp],
+             fun w hw => by simp [upd, hneg_ne w (by simp [hw]), hca w hw],
+             by rw [htmp_x]; exact htlt, by rw [hy_x]; exact hylt,
+             by simp [upd, htmp_x, hy_x]; exact hgs⟩)
+          (fun _ _ st _ _ _ _ _ => ⟨by simp [upd, htmp_x, hy_x], rfl⟩)
+      exact CatHistSim.seq h3a (fun h3 _ _ => singleX_sim y ch.neg hy_ne_neg read h3)
+        (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+        (fun _ _ st _ _ _ _ _ => ⟨by
+          funext u
+          by_cases hu : u = ch.neg
+          · subst hu; simp only [upd, ↓reduceIte]
+            rw [setRegVal_outside yReg _ _ ch.neg (hnot_y ch.neg (by simp)),
+              setRegVal_outside yReg _ _ ch.neg (hnot_y ch.neg (by simp))]; simp [upd]
+          · simp only [upd, if_neg hu]
+            by_cases huy : u ∈ yReg
+            · exact setRegVal_mem_indep yReg _ _ _ u huy
+            · rw [setRegVal_outside yReg _ _ u huy, setRegVal_outside yReg _ _ u huy]; simp [upd, hu], rfl⟩)
+  -- Compose `hp01 ; clQromLoad ; p3 ; clQromClearAnf ; pPost ; clMul2PowModP`
+  have hp02 : CatHistSim y read
+      (((((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+        (clAddModP cl0 cl1 s base base)).append
+        (clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base))).append
+        (clQromLoad q y ch.a ch.rest (carry.take ch.rest.length) tmp tbl)) h
+      (fun h2 => ∀ v (hv : v < cnt), clVecVal (castVec (show s1 ≤ s2 by omega) (tbl v hv)) h2 = ((2 * v + 1) * clVecVal base h) % ECDSAAdd.p)
+      (fun _ st => st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧ (∀ w ∈ carry, st w = false))
+      (fun h2 st => xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) (by
+        have := msbVal_lt (ch.a :: ch.rest) (preSt st); rw [hpre_addr] at this; exact this))) h2 (preSt st))
+      (fun _ _ => false) := by
+    refine CatHistSim.seq hp01
+      (fun h1 _ _ => clQromLoad_sim q y ch.a ch.rest (carry.take ch.rest.length) tmp hlen_ld hnd_ld tbl read h1)
+      (fun h1 h2 _ hpr2 htbl _ v hv => (clVecVal_castVec (show s1 ≤ s2 by omega) (tbl v hv) h1 h2 hpr2).trans (htbl v hv))
+      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _⟩ => ⟨hc0, hc1⟩)
+      (fun _ _ st _ _ _ ⟨hq0, hy0, _, _, hca⟩ =>
+        ⟨(hpre_out st q (hnot_pre q (by simp)).1 (hnot_pre q (by simp)).2).trans hq0,
+         (hpre_out st y (hnot_pre y (by simp)).1 (hnot_pre y (by simp)).2).trans hy0,
+         fun w hw => (hpre_out st w (hnot_pre w (by simp [List.mem_of_mem_take hw])).1 (hnot_pre w (by simp [List.mem_of_mem_take hw])).2).trans (hca w (List.mem_of_mem_take hw))⟩)
+      (fun h1 h2 st _ hpr2 _ _ _ => by
+        refine ⟨?_, rfl⟩
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s1) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s1 ≤ s2 by omega) v) h2 s0 = xorWordBasis true ws v h1 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr2 (v 0)]; exact ih _ _
+        rw [hcast_x]
+        have htbl_eq : ∀ {v1 v2} (h1 : v1 < cnt) (h2 : v2 < cnt), v1 = v2 → tbl v1 h1 = tbl v2 h2 := by
+          rintro _ _ _ _ rfl; rfl
+        exact congrArg (fun v => xorWordBasis true tmp v h1 (preSt st)) (htbl_eq _ _ (hpre_addr st)))
+  have hp03 : CatHistSim y read
+      ((((((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+        (clAddModP cl0 cl1 s base base)).append
+        (clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base))).append
+        (clQromLoad q y ch.a ch.rest (carry.take ch.rest.length) tmp tbl)).append
+        (if subMode then
+            ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+              (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+              (.gate (.literal (.X ch.neg)) .done)
+          else winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)) h
+      (fun h3 => ∀ v (hv : v < cnt), clVecVal (tbl3 v hv) h3 = ((2 * v + 1) * clVecVal base h) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st)
+          (signedChunkTmpVal ch (clVecVal base h) st) (ECDSAAdd.regValue yReg st))
+      (fun h3 st =>
+        setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st)
+          (xorWordBasis true tmp (tbl3 (signedChunkAddrVal ch st) (by
+            have := msbVal_lt (ch.a :: ch.rest) (preSt st); rw [hpre_addr] at this; exact this)) h3 (preSt st)))
+      (fun _ _ => false) := by
+    refine CatHistSim.seq hp02 (fun h2 _ _ => hp3_sim h2)
+      (fun h2 h3 _ hpr3 htbl _ v hv => by
+        have hcv : clVecVal (tbl3 v hv) h3 = clVecVal (castVec (show s1 ≤ s2 by omega) (tbl v hv)) h2 :=
+          clVecVal_castVec (show s2 ≤ s3 by omega) (castVec (show s1 ≤ s2 by omega) (tbl v hv)) h2 h3 hpr3
+        exact hcv.trans (htbl v hv))
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, _, hca, _, _⟩ => ⟨hq0, hy0, hc0, hc1, hca⟩)
+      (fun h2 _ st _ _ htbl ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, hylt, hgs⟩ => by
+        have haddr_lt : signedChunkAddrVal ch st < cnt := by
+          have := msbVal_lt (ch.a :: ch.rest) (preSt st); rw [hpre_addr] at this; exact this
+        have htmp_clean : ∀ w ∈ tmp, preSt st w = false := fun w hw =>
+          (hpre_out st w (hnot_pre w (by simp [hw])).1 (hnot_pre w (by simp [hw])).2).trans (htmp0 w hw)
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) =
+            signedChunkTmpVal ch (clVecVal base h) st := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s2 _ h2 (preSt st) htmp_clean, htbl _ haddr_lt]; rfl
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) =
+            ECDSAAdd.regValue yReg st := by
+          rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ (preSt st) (fun u hu => xorWordBasis_outside true tmp _ h2 (preSt st) u (hnot_tmp u (by simp [hu]))), hpre_y]
+        have hneg_val : (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) ch.neg = !st ch.neg := by
+          rw [xorWordBasis_outside true tmp _ h2 (preSt st) ch.neg (hnot_tmp ch.neg (by simp)), hpre_neg]
+        have heff : (if subMode then !(!st ch.neg) else !st ch.neg) = signedChunkEffNeg subMode ch st := by
+          cases subMode <;> simp [signedChunkEffNeg]
+        refine ⟨(xorWordBasis_outside true tmp _ h2 (preSt st) q (hnot_tmp q (by simp))).trans ((hpre_out st q (hnot_pre q (by simp)).1 (hnot_pre q (by simp)).2).trans hq0),
+          (xorWordBasis_outside true tmp _ h2 (preSt st) y (hnot_tmp y (by simp))).trans ((hpre_out st y (hnot_pre y (by simp)).1 (hnot_pre y (by simp)).2).trans hy0),
+          (xorWordBasis_outside true tmp _ h2 (preSt st) cout (hnot_tmp cout (by simp))).trans ((hpre_out st cout (hnot_pre cout (by simp)).1 (hnot_pre cout (by simp)).2).trans hco),
+          (xorWordBasis_outside true tmp _ h2 (preSt st) cin (hnot_tmp cin (by simp))).trans ((hpre_out st cin (hnot_pre cin (by simp)).1 (hnot_pre cin (by simp)).2).trans hci),
+          (xorWordBasis_outside true tmp _ h2 (preSt st) zpad (hnot_tmp zpad (by simp))).trans ((hpre_out st zpad (hnot_pre zpad (by simp)).1 (hnot_pre zpad (by simp)).2).trans hzp),
+          fun w hw => (xorWordBasis_outside true tmp _ h2 (preSt st) w (hnot_tmp w (by simp [hw]))).trans ((hpre_out st w (hnot_pre w (by simp [hw])).1 (hnot_pre w (by simp [hw])).2).trans (hca w hw)),
+          by rw [htmp_val]; exact Nat.mod_lt _ p_pos,
+          by rw [hy_same]; exact hylt,
+          by rw [htmp_val, hy_same, hneg_val, heff]; exact hgs⟩)
+      (fun h2 h3 st _ hpr3 htbl _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
+        have haddr_lt : signedChunkAddrVal ch st < cnt := by
+          have := msbVal_lt (ch.a :: ch.rest) (preSt st); rw [hpre_addr] at this; exact this
+        have htmp_clean : ∀ w ∈ tmp, preSt st w = false := fun w hw =>
+          (hpre_out st w (hnot_pre w (by simp [hw])).1 (hnot_pre w (by simp [hw])).2).trans (htmp0 w hw)
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) =
+            signedChunkTmpVal ch (clVecVal base h) st := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s2 _ h2 (preSt st) htmp_clean, htbl _ haddr_lt]; rfl
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) =
+            ECDSAAdd.regValue yReg st := by
+          rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ (preSt st) (fun u hu => xorWordBasis_outside true tmp _ h2 (preSt st) u (hnot_tmp u (by simp [hu]))), hpre_y]
+        have hneg_val : (xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st)) ch.neg = !st ch.neg := by
+          rw [xorWordBasis_outside true tmp _ h2 (preSt st) ch.neg (hnot_tmp ch.neg (by simp)), hpre_neg]
+        have heff : (if subMode then !(!st ch.neg) else !st ch.neg) = signedChunkEffNeg subMode ch st := by
+          cases subMode <;> simp [signedChunkEffNeg]
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s2) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s2 ≤ s3 by omega) v) h3 s0 = xorWordBasis true ws v h2 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr3 (v 0)]; exact ih _ _
+        refine ⟨?_, rfl⟩
+        rw [htmp_val, hy_same, hneg_val, heff]
+        have hx_eq : xorWordBasis true tmp (tbl3 (signedChunkAddrVal ch st) haddr_lt) h3 (preSt st) =
+            xorWordBasis true tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) h2 (preSt st) :=
+          hcast_x tmp (castVec (show s1 ≤ s2 by omega) (tbl (signedChunkAddrVal ch st) haddr_lt)) (preSt st)
+        rw [hx_eq]; rfl)
+  -- Stage 4: `clQromClearAnf` uncomputes `tmp` back to `|0⟩`!
+  have hp04 : CatHistSim y read
+      (((((((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+        (clAddModP cl0 cl1 s base base)).append
+        (clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base))).append
+        (clQromLoad q y ch.a ch.rest (carry.take ch.rest.length) tmp tbl)).append
+        (if subMode then
+            ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+              (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+              (.gate (.literal (.X ch.neg)) .done)
+          else winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+        (clQromClearAnf q y cl0 cl1 ch.a ch.rest (carry.take (anfTotalAnc w)) tmp tbl3)) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st)
+          (signedChunkTmpVal ch (clVecVal base h) st) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) (preSt st))
+      (fun _ _ => false) := by
+    refine CatHistSim.seq hp03
+      (fun h3 _ _ => clQromClearAnf_sim q y cl0 cl1 ch.a hne hcl0y hcl1y ch.rest (carry.take (anfTotalAnc w)) tmp hw hlen_cl hnd_cl hcl0_ntmp hcl1_ntmp tbl3 read h3)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+      (fun h3 _ st _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, htmp0, hca, _, _⟩ => by
+        have haddr_lt : signedChunkAddrVal ch st < cnt := by
+          have := msbVal_lt (ch.a :: ch.rest) (preSt st); rw [hpre_addr] at this; exact this
+        have haddr_same : msbVal (ch.a :: ch.rest)
+            (setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st)
+              (xorWordBasis true tmp (tbl3 (signedChunkAddrVal ch st) haddr_lt) h3 (preSt st))) =
+            signedChunkAddrVal ch st := by
+          rw [msbVal_congr (ch.a :: ch.rest) _ (preSt st) (fun u hu => by
+            rw [setRegVal_outside yReg _ _ u (hnot_y u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*])),
+              xorWordBasis_outside true tmp _ h3 (preSt st) u (hnot_tmp u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*]))]), hpre_addr]
+        refine ⟨by rw [setRegVal_outside yReg _ _ q (hnot_y q (by simp)), xorWordBasis_outside true tmp _ h3 (preSt st) q (hnot_tmp q (by simp))]; exact (hpre_out st q (hnot_pre q (by simp)).1 (hnot_pre q (by simp)).2).trans hq0,
+          by rw [setRegVal_outside yReg _ _ y (hnot_y y (by simp)), xorWordBasis_outside true tmp _ h3 (preSt st) y (hnot_tmp y (by simp))]; exact (hpre_out st y (hnot_pre y (by simp)).1 (hnot_pre y (by simp)).2).trans hy0,
+          by rw [setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp)), xorWordBasis_outside true tmp _ h3 (preSt st) cl0 (hnot_tmp cl0 (by simp))]; exact (hpre_out st cl0 (hnot_pre cl0 (by simp)).1 (hnot_pre cl0 (by simp)).2).trans hc0,
+          by rw [setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp)), xorWordBasis_outside true tmp _ h3 (preSt st) cl1 (hnot_tmp cl1 (by simp))]; exact (hpre_out st cl1 (hnot_pre cl1 (by simp)).1 (hnot_pre cl1 (by simp)).2).trans hc1,
+          fun w hw => by
+            have hwc : w ∈ carry := List.mem_of_mem_take hw
+            rw [setRegVal_outside yReg _ _ w (hnot_y w (by simp [hwc])), xorWordBasis_outside true tmp _ h3 (preSt st) w (hnot_tmp w (by simp [hwc]))]
+            exact (hpre_out st w (hnot_pre w (by simp [hwc])).1 (hnot_pre w (by simp [hwc])).2).trans (hca w hwc),
+          fun i => by
+            have hwi_tmp : tmp[i.val]'i.isLt ∈ tmp := List.getElem_mem i.isLt
+            rw [setRegVal_outside yReg _ _ (tmp[i.val]'i.isLt) (hnot_y _ (by simp [hwi_tmp])),
+              xorWordBasis_mem_zero tmp htmp_nd _ h3 (preSt st)
+                (fun u hu => (hpre_out st u (hnot_pre u (by simp [hu])).1 (hnot_pre u (by simp [hu])).2).trans (htmp0 u hu)) i]
+            have htbl3_eq : ∀ {v1 v2} (h1 : v1 < cnt) (h2 : v2 < cnt), v1 = v2 → tbl3 v1 h1 = tbl3 v2 h2 := by
+              rintro _ _ _ _ rfl; rfl
+            exact congrArg h3 (congrFun (htbl3_eq _ _ haddr_same.symm) i)⟩)
+      (fun h3 _ st _ _ _ _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
+        refine ⟨?_, rfl⟩
+        funext u
+        by_cases hu : u ∈ tmp
+        · rw [zeroWires_mem tmp _ u hu, setRegVal_outside yReg _ _ u (hnot_y u (by simp [hu])),
+            hpre_out st u (hnot_pre u (by simp [hu])).1 (hnot_pre u (by simp [hu])).2, htmp0 u hu]
+        · rw [zeroWires_outside tmp _ u hu]
+          by_cases huy : u ∈ yReg
+          · exact setRegVal_mem_indep yReg _ _ _ u huy
+          · rw [setRegVal_outside yReg _ _ u huy, setRegVal_outside yReg _ _ u huy,
+              xorWordBasis_outside true tmp _ h3 (preSt st) u hu])
+  -- Stage 5: `pPost` restores `ch.a :: ch.rest` and `ch.neg` back to `st`!
+  have hp05 : CatHistSim y read
+      ((((((((Straight.gate (n := n) (start := s) (.literal (.X ch.neg)) .done).append (ctrlNotReg ch.neg (ch.a :: ch.rest))).append
+        (clAddModP cl0 cl1 s base base)).append
+        (clAffineTableP cl0 cl1 cnt s1a (clAddModPOut s) (castVec (by omega) base))).append
+        (clQromLoad q y ch.a ch.rest (carry.take ch.rest.length) tmp tbl)).append
+        (if subMode then
+            ((Straight.gate (n := n) (start := s2) (.literal (.X ch.neg)) .done).append
+              (winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+              (.gate (.literal (.X ch.neg)) .done)
+          else winAddSignedProg q y fk fw ch.neg tmp yReg carry cout cin zpad)).append
+        (clQromClearAnf q y cl0 cl1 ch.a ch.rest (carry.take (anfTotalAnc w)) tmp tbl3)).append
+        ((ctrlNotReg ch.neg (ch.a :: ch.rest)).append (.gate (.literal (.X ch.neg)) .done))) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st)
+          (signedChunkTmpVal ch (clVecVal base h) st) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st)
+      (fun _ _ => false) := by
+    have hpPost_sim : ∀ (h4 : Fin s4 → Bool),
+        CatHistSim y read ((ctrlNotReg (n := n) (s := s4) ch.neg (ch.a :: ch.rest)).append (.gate (.literal (.X ch.neg)) .done)) h4
+          (fun _ => True) (fun _ _ => True)
+          (fun _ st => (flipWires (st ch.neg) (ch.a :: ch.rest) st)[ch.neg ↦ !(flipWires (st ch.neg) (ch.a :: ch.rest) st) ch.neg])
+          (fun _ _ => false) := fun h4 =>
+      CatHistSim.seq (ctrlNotReg_sim y ch.neg (ch.a :: ch.rest) hy_ne_neg hy_naddr hneg_naddr read h4)
+        (fun h4' _ _ => singleX_sim y ch.neg hy_ne_neg read h4')
+        (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ _ => trivial)
+        (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+    refine CatHistSim.seq hp04 (fun h4 _ _ => hpPost_sim h4)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+      (fun _ _ st _ _ _ _ _ => by
+        refine ⟨?_, rfl⟩
+        funext u
+        by_cases huy : u ∈ yReg
+        · have hne_n : u ≠ ch.neg := (hnot_pre u (by simp [huy])).1
+          have hna : u ∉ ch.a :: ch.rest := (hnot_pre u (by simp [huy])).2
+          simp only [upd, if_neg hne_n, flipWires_outside _ _ _ u hna]
+          exact setRegVal_mem_indep yReg _ _ _ u huy
+        · have hneg_s : (setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) (preSt st)) ch.neg = (preSt st) ch.neg :=
+            setRegVal_outside yReg _ _ ch.neg (hnot_y ch.neg (by simp))
+          rw [hneg_s, setRegVal_outside yReg _ _ u huy]
+          by_cases hun : u = ch.neg
+          · subst hun; simp only [upd, ↓reduceIte]; rw [flipWires_outside _ _ _ ch.neg hneg_naddr, hneg_s, hpre_neg, Bool.not_not]
+          · simp only [upd, if_neg hun]
+            by_cases hua : u ∈ ch.a :: ch.rest
+            · have hf1 := hpre_invol st
+              have hfu := congrFun hf1 u
+              simp only [upd, if_neg hun] at hfu
+              rw [← hfu]
+              cases hn : preSt st ch.neg
+              · simp only [flipWires_false, setRegVal_outside yReg _ _ u huy]
+              · rw [flipWires_mem (ch.a :: ch.rest) haddr_nd _ u hua, flipWires_mem (ch.a :: ch.rest) haddr_nd _ u hua,
+                  setRegVal_outside yReg _ _ u huy]
+            · rw [flipWires_outside _ _ _ u hua, setRegVal_outside yReg _ _ u huy, hpre_out st u hun hua])
+  -- Stage 6: `clMul2PowModP` advances `base`
+  have hsp5 := clMul2PowModP_spec (n := n) cl0 cl1 hne (w + 1) s4 (castVec (by omega) base)
+  have hp06 := CatHistSim.seq hp05
+    (fun h4 _ _ => CatHistSim.ofClSpec hcl0y hcl1y hsp5 read h4)
+    (fun h4 h5 hpr4 _ _ hmul => by
+      have hb4 : clVecVal (castVec (show s ≤ s4 by omega) base) h4 = clVecVal base h := clVecVal_castVec _ base h h4 hpr4
+      exact (hmul (by rw [hb4]; exact hbase_lt)).trans (by rw [hb4]))
+    (fun _ _ _ _ _ hv => hv)
+    (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ =>
+      ⟨(setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+       (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1⟩)
+    (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+  unfold yBlindSignedChunk; dsimp only
+  refine (CatHistSim.castEnd _ hp06).weaken ?_ (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  intro h' _ hm
+  have hcongr : clVecVal (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base) h' =
+      clVecVal (clMul2PowModPOut (w + 1) s4 (castVec (by omega) base))
+        (fun j => h' (Fin.cast (by unfold signedChunkStepLen; dsimp only [s4, s3, s2, s1, s1a, w, cnt]; omega) j)) := by
+    unfold yBlindSignedChunkBaseOut
+    exact clVecVal_fin_cast _ _ (clMul2PowModPOut (w + 1) s4 (castVec (by omega) base)) h'
+  rw [hcongr, hm]
+
+attribute [local irreducible] signedChunkStepLen yBlindSignedChunk
+
+/-- Total endpoint increment of `yBlindSignedChunksLoop`. -/
+def signedChunksTotalLen (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    List SignedChunk → Nat
+  | [] => 0
+  | ch :: cs => signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length +
+      signedChunksTotalLen fk fw tmp yReg carry cout cin zpad cs
+
+/-- Recursive loop over signed Booth chunks (`yBlindSignedChunksLoop`). -/
+def yBlindSignedChunksLoop {n : Nat} (q y cl0 cl1 : Wire) (subMode : Bool) (fk fw : Nat)
+    (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    (chunks : List SignedChunk) → (s : Nat) → ClVec 256 s →
+    Straight n s (s + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad chunks)
+  | [], s, _ => castStraight (by simp [signedChunksTotalLen]) (.done : Straight n s s)
+  | ch :: cs, s, base =>
+    let step := yBlindSignedChunk (n := n) q y cl0 cl1 subMode fk fw ch tmp yReg carry cout cin zpad base
+    let base' := yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base
+    let restProg := yBlindSignedChunksLoop q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad cs _ base'
+    castStraight (by simp only [signedChunksTotalLen]; omega) (step.append restProg)
+
+def yBlindSignedChunksLoopBaseOut (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    (chunks : List SignedChunk) → (s : Nat) → ClVec 256 s →
+    ClVec 256 (s + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad chunks)
+  | [], s, base => fun i => Fin.cast (by simp [signedChunksTotalLen]) (base i)
+  | ch :: cs, s, base =>
+    let base' := yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base
+    fun i => Fin.cast (by simp only [signedChunksTotalLen]; omega)
+      (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad cs _ base' i)
+
+/-- Recursive goodness predicate across all signed chunks. -/
+def GoodSignedChunks (subMode : Bool) (fk fw : Nat) : List SignedChunk → Nat → Nat → BasisState → Prop
+  | [], _, _, _ => True
+  | ch :: cs, baseVal, yVal, st =>
+    GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st) (signedChunkTmpVal ch baseVal st) yVal ∧
+    GoodSignedChunks subMode fk fw cs ((2 ^ (ch.rest.length + 2) * baseVal) % ECDSAAdd.p)
+      (signedChunkNextY subMode ch baseVal yVal st) st
+
+instance instDecidableGoodSignedChunks (subMode : Bool) (fk fw : Nat) :
+    ∀ (chunks : List SignedChunk) (baseVal yVal : Nat) (st : BasisState),
+      Decidable (GoodSignedChunks subMode fk fw chunks baseVal yVal st)
+  | [], _, _, _ => isTrue trivial
+  | ch :: cs, baseVal, yVal, st =>
+    letI := instDecidableGoodSignedChunks subMode fk fw cs ((2 ^ (ch.rest.length + 2) * baseVal) % ECDSAAdd.p)
+      (signedChunkNextY subMode ch baseVal yVal st) st
+    inferInstanceAs (Decidable (_ ∧ _))
+
+/-- Pure modular-arithmetic effect of `yBlindSignedChunksLoop` in `ZMod pMod` (parametric over `pMod`!). -/
+private theorem signedChunk_delta_fp (pMod : Nat) [NeZero pMod] (subMode : Bool) (ch : SignedChunk)
+    (baseVal yVal : Nat) (st : BasisState) (hy : yVal < pMod) :
+    let w := ch.rest.length + 1
+    let effNeg := signedChunkEffNeg subMode ch st
+    let tmpVal := ((2 * signedChunkAddrVal ch st + 1) * baseVal) % pMod
+    let nextY := if effNeg then (yVal + pMod - tmpVal) % pMod else (yVal + tmpVal) % pMod
+    (nextY : ZMod pMod) =
+      if subMode then (yVal : ZMod pMod) - ((2 * (ch.uVal st : ZMod pMod) - ((2 ^ (w + 1) - 1 : Nat) : ZMod pMod)) * (baseVal : ZMod pMod))
+      else (yVal : ZMod pMod) + ((2 * (ch.uVal st : ZMod pMod) - ((2 ^ (w + 1) - 1 : Nat) : ZMod pMod)) * (baseVal : ZMod pMod)) := by
+  intro w effNeg tmpVal nextY
+  have htmp_lt : tmpVal < pMod := Nat.mod_lt _ (NeZero.pos pMod)
+  have hlow_lt : msbVal (ch.a :: ch.rest) st < 2 ^ w := by simpa [w] using msbVal_lt (ch.a :: ch.rest) st
+  have hpow_ge : 1 ≤ 2 ^ w := Nat.one_le_pow w 2 (by decide)
+  have hpow2_eq : (2 ^ (w + 1) : Nat) = 2 * 2 ^ w := by rw [pow_succ']
+  have hpow2_ge : 1 ≤ 2 ^ (w + 1) := by omega
+  have hnext_fp : (nextY : ZMod pMod) = if effNeg then (yVal : ZMod pMod) - (tmpVal : ZMod pMod) else (yVal : ZMod pMod) + (tmpVal : ZMod pMod) := by
+    dsimp only [nextY]; split_ifs
+    · rw [ZMod.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; ring
+    · rw [ZMod.natCast_mod, Nat.cast_add]
+  have htmp_fp : (tmpVal : ZMod pMod) = (2 * (signedChunkAddrVal ch st : ZMod pMod) + 1) * (baseVal : ZMod pMod) := by
+    dsimp only [tmpVal]; rw [ZMod.natCast_mod, Nat.cast_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_two, Nat.cast_one]
+  rw [hnext_fp, htmp_fp]
+  have hu_eq : (ch.uVal st : ZMod pMod) = (if st ch.neg then ((2 ^ w : Nat) : ZMod pMod) else 0) + (msbVal (ch.a :: ch.rest) st : ZMod pMod) := by
+    rw [SignedChunk.uVal_eq, Nat.cast_add]; cases st ch.neg <;> simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_zero, w]
+  have h2m1 : ((2 ^ (w + 1) - 1 : Nat) : ZMod pMod) = 2 * ((2 ^ w : Nat) : ZMod pMod) - 1 := by
+    rw [Nat.cast_sub hpow2_ge, hpow2_eq, Nat.cast_mul, Nat.cast_two, Nat.cast_one]
+  dsimp only [effNeg, signedChunkEffNeg, signedChunkAddrVal]
+  cases hn : st ch.neg with
+  | true =>
+    simp only [hn, Bool.not_true, ↓reduceIte] at hu_eq ⊢
+    dsimp only [w] at hu_eq h2m1 ⊢
+    cases subMode <;> simp only [Bool.false_eq_true, ↓reduceIte, hu_eq, h2m1] <;> ring
+  | false =>
+    simp only [hn, Bool.not_false, Bool.false_eq_true, ↓reduceIte, zero_add] at hu_eq ⊢
+    have hflip_cast : ((2 ^ (ch.rest.length + 1) - 1 - msbVal (ch.a :: ch.rest) st : Nat) : ZMod pMod) =
+        ((2 ^ (ch.rest.length + 1) : Nat) : ZMod pMod) - 1 - (msbVal (ch.a :: ch.rest) st : ZMod pMod) := by
+      rw [Nat.cast_sub (by dsimp only [w] at hlow_lt; omega), Nat.cast_sub (by dsimp only [w] at hpow_ge; exact hpow_ge), Nat.cast_one]
+    dsimp only [w] at hu_eq h2m1 ⊢
+    cases subMode <;> simp only [Bool.false_eq_true, ↓reduceIte, hu_eq, h2m1, hflip_cast] <;> ring
+
+/-- Pure modular-arithmetic loop transition for `yBlindSignedChunksLoop`. -/
+def signedChunksAfterY (subMode : Bool) (chunks : List SignedChunk) (baseVal yVal : Nat) (st : BasisState) : Nat :=
+  let delta := (2 * signedChunksVal chunks st + 1 : Nat) -- placeholder unused; compute via `ZMod` exact formula below!
+  match chunks with
+  | [] => yVal % ECDSAAdd.p
+  | ch :: cs => signedChunksAfterY subMode cs ((2 ^ (ch.rest.length + 2) * baseVal) % ECDSAAdd.p)
+      (signedChunkNextY subMode ch baseVal yVal st) st
+
+theorem signedChunksAfterY_fp (subMode : Bool) :
+    ∀ (chunks : List SignedChunk) (baseVal yVal : Nat) (st : BasisState),
+      yVal < ECDSAAdd.p →
+      (signedChunksAfterY subMode chunks baseVal yVal st : ECDSAAdd.Fp) =
+        if subMode then
+          (yVal : ECDSAAdd.Fp) - ((2 * (signedChunksVal chunks st : ECDSAAdd.Fp) - ((2 ^ signedChunksBits chunks - 1 : Nat) : ECDSAAdd.Fp)) * (baseVal : ECDSAAdd.Fp))
+        else
+          (yVal : ECDSAAdd.Fp) + ((2 * (signedChunksVal chunks st : ECDSAAdd.Fp) - ((2 ^ signedChunksBits chunks - 1 : Nat) : ECDSAAdd.Fp)) * (baseVal : ECDSAAdd.Fp)) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hcombine : ∀ (pMod : Nat) [NeZero pMod] (subM : Bool) (y b u1 u2 pw1 pw2 : Nat),
+      1 ≤ pw1 → 1 ≤ pw2 →
+      let s1 := if subM then (y : ZMod pMod) - (2 * (u1 : ZMod pMod) - ((pw1 - 1 : Nat) : ZMod pMod)) * (b : ZMod pMod)
+                else (y : ZMod pMod) + (2 * (u1 : ZMod pMod) - ((pw1 - 1 : Nat) : ZMod pMod)) * (b : ZMod pMod)
+      let s2 := if subM then s1 - (2 * (u2 : ZMod pMod) - ((pw2 - 1 : Nat) : ZMod pMod)) * (((pw1 * b) % pMod : Nat) : ZMod pMod)
+                else s1 + (2 * (u2 : ZMod pMod) - ((pw2 - 1 : Nat) : ZMod pMod)) * (((pw1 * b) % pMod : Nat) : ZMod pMod)
+      s2 = if subM then (y : ZMod pMod) - (2 * ((u1 + pw1 * u2 : Nat) : ZMod pMod) - ((pw1 * pw2 - 1 : Nat) : ZMod pMod)) * (b : ZMod pMod)
+           else (y : ZMod pMod) + (2 * ((u1 + pw1 * u2 : Nat) : ZMod pMod) - ((pw1 * pw2 - 1 : Nat) : ZMod pMod)) * (b : ZMod pMod) := by
+    intro pMod _ subM y b u1 u2 pw1 pw2 h1 h2
+    have h12 : 1 ≤ pw1 * pw2 := Nat.mul_pos h1 h2
+    simp only [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, Nat.cast_sub h1, Nat.cast_sub h2, Nat.cast_sub h12, Nat.cast_one]
+    cases subM <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> ring
+  intro chunks; induction chunks with
+  | nil =>
+    intro baseVal yVal st hy
+    have h0 : (yVal : ECDSAAdd.Fp) - ((2 * (0 : ECDSAAdd.Fp) - ((1 - 1 : Nat) : ECDSAAdd.Fp)) * (baseVal : ECDSAAdd.Fp)) = (yVal : ECDSAAdd.Fp) ∧
+        (yVal : ECDSAAdd.Fp) + ((2 * (0 : ECDSAAdd.Fp) - ((1 - 1 : Nat) : ECDSAAdd.Fp)) * (baseVal : ECDSAAdd.Fp)) = (yVal : ECDSAAdd.Fp) := by
+      simp
+    simp only [signedChunksAfterY, Nat.mod_eq_of_lt hy, signedChunksVal, signedChunksBits, pow_zero, Nat.cast_zero]
+    cases subMode <;> simp [h0]
+  | cons ch cs ih =>
+    intro baseVal yVal st hy
+    rw [signedChunksAfterY]
+    have hnext_lt : signedChunkNextY subMode ch baseVal yVal st < ECDSAAdd.p := by
+      unfold signedChunkNextY; split_ifs <;> exact Nat.mod_lt _ p_pos
+    rw [ih _ _ st hnext_lt]
+    have hstep := signedChunk_delta_fp ECDSAAdd.p subMode ch baseVal yVal st hy
+    change (signedChunkNextY subMode ch baseVal yVal st : ECDSAAdd.Fp) = _ at hstep
+    rw [hstep]
+    simp only [signedChunksVal, signedChunksBits]
+    rw [show ch.rest.length + 1 + 1 = ch.rest.length + 2 by omega,
+        show 2 ^ (ch.rest.length + 2 + signedChunksBits cs) = 2 ^ (ch.rest.length + 2) * 2 ^ signedChunksBits cs from pow_add 2 _ _]
+    have hc := hcombine ECDSAAdd.p subMode yVal baseVal (ch.uVal st) (signedChunksVal cs st)
+      (2 ^ (ch.rest.length + 2)) (2 ^ signedChunksBits cs) (Nat.two_pow_pos _) (Nat.two_pow_pos _)
+    cases subMode <;> simpa only [Bool.false_eq_true, ↓reduceIte] using hc
+
+theorem signedChunksAfterY_lt (subMode : Bool) (chunks : List SignedChunk) (baseVal yVal : Nat) (st : BasisState) :
+    signedChunksAfterY subMode chunks baseVal yVal st < ECDSAAdd.p := by
+  cases chunks with
+  | nil => exact Nat.mod_lt _ p_pos
+  | cons ch cs => exact signedChunksAfterY_lt subMode cs _ _ st
+
+theorem yBlindSignedChunksLoop_wf {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (chunks : List SignedChunk)
+    (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5)
+    (hchunks_nd : ∀ ch ∈ chunks,
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup) :
+    ∀ (s : Nat) (base : ClVec 256 s),
+      (yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base).WellFormed := by
+  induction chunks with
+  | nil => intro s base; simp [yBlindSignedChunksLoop, castStraight, Straight.WellFormed]
+  | cons ch cs ih =>
+    intro s base
+    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
+      rintro _ _ rfl _; rfl
+    simp only [yBlindSignedChunksLoop, hcast]
+    exact YBlindingQrom.straight_append_wf
+      (yBlindSignedChunk_wf q y cl0 cl1 hne subMode fk fw ch tmp yReg carry cout cin zpad base
+        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) (hchunks_nd ch List.mem_cons_self))
+      (ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
+          (fun c hc => hchunks_nd c (List.mem_cons_of_mem _ hc)) _ _)
+
+theorem yBlindSignedChunksLoop_tCount {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (chunks : List SignedChunk) (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5)
+    (read : ConstantBit n → Bool) :
+    ∀ (s : Nat) (base : ClVec 256 s) (h : Fin s → Bool),
+      ((yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base).instantiate read h).tCount ≤
+        (chunks.map (fun ch =>
+          4 * (2 ^ (ch.rest.length + 1) - 2) + 4 * (256 + (fw - 1) + fk) + 4 * anfTotalAnc (ch.rest.length + 1))).sum := by
+  induction chunks with
+  | nil => intro s base h; simp [yBlindSignedChunksLoop, castStraight, Straight.instantiate, AdaptiveCircuit.tCount]
+  | cons ch cs ih =>
+    intro s base h
+    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+        ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+      rintro _ _ rfl _; rfl
+    simp only [yBlindSignedChunksLoop, hcast, List.map_cons, List.sum_cons]
+    exact YBlindingQrom.straight_append_tCount_le _ _ read h _ _
+      (yBlindSignedChunk_tCount q y cl0 cl1 hne subMode fk fw ch tmp yReg carry cout cin zpad base
+        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) read h)
+      (fun h1 => ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc)) _ _ h1)
+
+theorem yBlindSignedChunksLoop_removed {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hcar : carry.length = 256) (chunks : List SignedChunk) (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5) :
+    ∀ (s : Nat) (base : ClVec 256 s),
+      removed 21 (yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base) = 0 := by
+  induction chunks with
+  | nil => intro s base; rfl
+  | cons ch cs ih =>
+    intro s base
+    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+      rintro _ _ rfl _; rfl
+    simp only [yBlindSignedChunksLoop, hcast]
+    rw [YBlindingQrom.straight_append_removed,
+      yBlindSignedChunk_removed q y cl0 cl1 hne subMode fk fw ch tmp yReg carry cout cin zpad base hcar (hchunks_len ch List.mem_cons_self),
+      ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc)) _ _]
+
+theorem yBlindSignedChunksLoop_wires {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S)
+    (chunks : List SignedChunk)
+    (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5)
+    (hchunks_sub : ∀ ch ∈ chunks, ch.neg ∈ S ∧ ch.a ∈ S ∧ ch.rest ⊆ S) :
+    ∀ (s : Nat) (base : ClVec 256 s),
+      ChallengeMigration.straightWires
+        (yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base) ⊆ S := by
+  induction chunks with
+  | nil => intro s base u hu; simp [yBlindSignedChunksLoop, castStraight, ChallengeMigration.straightWires] at hu
+  | cons ch cs ih =>
+    intro s base u hu
+    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+        ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+      rintro _ _ rfl _; rfl
+    simp only [yBlindSignedChunksLoop, hcast] at hu
+    rw [straightWires_append, List.mem_append] at hu
+    rcases hu with hu | hu
+    · have hc := hchunks_sub ch List.mem_cons_self
+      exact yBlindSignedChunk_wires q y cl0 cl1 hne subMode fk fw ch tmp yReg carry S cout cin zpad base
+        hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) hq hyS hcl0 hcl1 hc.1 hc.2.1 hc.2.2 hsub hu
+    · exact ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
+        (fun c hc => hchunks_sub c (List.mem_cons_of_mem _ hc)) _ _ hu
+
+theorem yBlindSignedChunksLoop_slots {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (chunks : List SignedChunk) (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5) :
+    ∀ (s : Nat) (base : ClVec 256 s),
+      (yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base).gateSlots ≤
+        chunks.length * (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+          (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+          (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) := by
+  induction chunks with
+  | nil => intro s base; simp [yBlindSignedChunksLoop, castStraight, Straight.gateSlots]
+  | cons ch cs ih =>
+    intro s base
+    have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+      rintro _ _ rfl _; rfl
+    simp only [yBlindSignedChunksLoop, hcast, straight_append_gateSlots, List.length_cons]
+    have hw := hchunks_len ch List.mem_cons_self
+    have h1 := yBlindSignedChunk_slots (n := n) q y cl0 cl1 hne subMode fk fw ch tmp yReg carry cout cin zpad base
+      hfk hfw_lo hfw_hi htmp hy hcar hw
+    have h2 := ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
+      (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length)
+      (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base)
+    have hpow : 2 ^ (ch.rest.length + 1) ≤ 64 :=
+      show 2 ^ (ch.rest.length + 1) ≤ 2 ^ 6 from Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
+    have hmob : mobiusLen (ch.rest.length + 1) ≤ mobiusLen 6 := by
+      have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+          ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+      rcases hcases with h | h | h | h | h | h <;> simp [h, mobiusLen]
+    have hanc : anfTotalAnc (ch.rest.length + 1) ≤ 8 := by
+      have hcases : ch.rest.length = 0 ∨ ch.rest.length = 1 ∨ ch.rest.length = 2 ∨
+          ch.rest.length = 3 ∨ ch.rest.length = 4 ∨ ch.rest.length = 5 := by omega
+      rcases hcases with h | h | h | h | h | h <;> simp [h, anfTotalAnc, anfHalfAnc]
+    have hsucc : (cs.length + 1) * (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+        (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+        (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) =
+      cs.length * (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+        (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+        (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) +
+      (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+        (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+        (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) := by ring
+    omega
+
+theorem yBlindSignedChunksLoop_sim {n : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (subMode : Bool) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hy_nd : yReg.Nodup)
+    (chunks : List SignedChunk)
+    (hchunks_len : ∀ ch ∈ chunks, ch.rest.length ≤ 5)
+    (hchunks_nd : ∀ ch ∈ chunks,
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) :
+    ∀ (s : Nat) (base : ClVec 256 s) (h : Fin s → Bool),
+      clVecVal base h < ECDSAAdd.p →
+      CatHistSim y read
+        (yBlindSignedChunksLoop (n := n) q y cl0 cl1 subMode fk fw tmp yReg carry cout cin zpad chunks s base) h
+        (fun h' => clVecVal (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad chunks s base) h' =
+          (2 ^ signedChunksBits chunks * clVecVal base h) % ECDSAAdd.p)
+        (fun _ st =>
+          st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+          st cout = false ∧ st cin = false ∧ st zpad = false ∧
+          (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+          ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+          GoodSignedChunks subMode fk fw chunks (clVecVal base h) (ECDSAAdd.regValue yReg st) st)
+        (fun _ st => setRegVal yReg (signedChunksAfterY subMode chunks (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st)
+        (fun _ _ => false) := by
+  induction chunks with
+  | nil =>
+    intro s base h hbase_lt
+    unfold yBlindSignedChunksLoop
+    refine (CatHistSim.castEnd _ (CatHistSim.ofDone y read h)).weaken
+      (fun h' _ heq => by
+        have hc : clVecVal (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad List.nil s base) h' = clVecVal base h := by
+          subst heq; apply clVecVal_congr_end; intro i; rfl
+        rw [hc]; simp [signedChunksBits, Nat.mod_eq_of_lt hbase_lt])
+      (fun _ _ _ _ => trivial)
+      (fun _ st _ _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => ⟨by
+        simp only [signedChunksAfterY, Nat.mod_eq_of_lt hylt]
+        exact setRegVal_of_basis yReg hy_nd (ECDSAAdd.regValue yReg st) (by rw [hy]; exact hylt.trans p_lt_two256) st st rfl (fun _ _ => rfl), rfl⟩)
+  | cons ch cs ih =>
+    intro s base h hbase_lt
+    have hnd0 := hchunks_nd ch List.mem_cons_self
+    have hcnt0 := List.nodup_iff_count.mp hnd0
+    have hnot_y0 : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ carry), u ∉ yReg :=
+      fun u hu hmy => by
+        have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt0 u
+        simp only [List.count_cons, List.count_append] at h1 h3; omega
+    have hcongr_chunks : ∀ (l : List SignedChunk),
+        (∀ c ∈ l, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg) →
+        ∀ (bVal yVal newY : Nat) (st : BasisState),
+          (GoodSignedChunks subMode fk fw l bVal yVal (setRegVal yReg newY st) ↔ GoodSignedChunks subMode fk fw l bVal yVal st) ∧
+          signedChunksAfterY subMode l bVal yVal (setRegVal yReg newY st) = signedChunksAfterY subMode l bVal yVal st := by
+      intro l; induction l with
+      | nil => intro _ _ _ _ _; exact ⟨Iff.rfl, rfl⟩
+      | cons c ctl ihl =>
+        intro hd bVal yVal newY st
+        have hneg_eq : (setRegVal yReg newY st) c.neg = st c.neg :=
+          setRegVal_outside yReg newY st c.neg (hd c List.mem_cons_self c.neg List.mem_cons_self)
+        have hmsb_eq : msbVal (c.a :: c.rest) (setRegVal yReg newY st) = msbVal (c.a :: c.rest) st :=
+          msbVal_congr _ _ _ (fun u hu => setRegVal_outside yReg newY st u (hd c List.mem_cons_self u (List.mem_cons_of_mem _ hu)))
+        have heff : signedChunkEffNeg subMode c (setRegVal yReg newY st) = signedChunkEffNeg subMode c st := by
+          simp [signedChunkEffNeg, hneg_eq]
+        have htmp_eq : signedChunkTmpVal c bVal (setRegVal yReg newY st) = signedChunkTmpVal c bVal st := by
+          simp [signedChunkTmpVal, signedChunkAddrVal, hneg_eq, hmsb_eq]
+        have hnxt_eq : signedChunkNextY subMode c bVal yVal (setRegVal yReg newY st) = signedChunkNextY subMode c bVal yVal st := by
+          simp [signedChunkNextY, heff, htmp_eq]
+        have hrec := ihl (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc')) ((2 ^ (c.rest.length + 2) * bVal) % ECDSAAdd.p) (signedChunkNextY subMode c bVal yVal st) newY st
+        exact ⟨by simp only [GoodSignedChunks, heff, htmp_eq, hnxt_eq]; exact and_congr_right (fun _ => hrec.1),
+               by simp only [signedChunksAfterY, hnxt_eq]; exact hrec.2⟩
+    have hdisj_cs : ∀ c ∈ cs, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg := fun c hc u hu hmy => by
+      have hcntc := List.nodup_iff_count.mp (hchunks_nd c (List.mem_cons_of_mem _ hc))
+      have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcntc u
+      simp only [List.count_cons, List.count_append] at h1 h3; omega
+    have hstep := yBlindSignedChunk_sim (n := n) q y cl0 cl1 hne subMode fk fw ch tmp yReg carry cout cin zpad base
+      hfk hfw_lo hfw_hi htmp hy hcar (hchunks_len ch List.mem_cons_self) hnd0 read h hbase_lt
+    have hseq := CatHistSim.seq hstep
+      (fun h1 _ hbase1 => ih (fun c hc => hchunks_len c (List.mem_cons_of_mem _ hc))
+        (fun c hc => hchunks_nd c (List.mem_cons_of_mem _ hc))
+        (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length)
+        (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base) h1
+        (by rw [hbase1]; exact Nat.mod_lt _ p_pos))
+      (Hout := fun h2 =>
+        clVecVal (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad cs
+          (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length)
+          (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base)) h2 =
+          (2 ^ signedChunksBits (ch :: cs) * clVecVal base h) % ECDSAAdd.p)
+      (Vout := fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodSignedChunks subMode fk fw (ch :: cs) (clVecVal base h) (ECDSAAdd.regValue yReg st) st)
+      (Fout := fun _ st =>
+        setRegVal yReg (signedChunksAfterY subMode (ch :: cs) (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st)
+      (Pout := fun _ _ => false)
+      (fun h1 h2 _ _ hbase1 hbase2 => by
+        dsimp only
+        rw [hbase2, hbase1, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
+        simp only [signedChunksBits, pow_add]
+        exact congrArg (· % ECDSAAdd.p) (by ring))
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgc⟩ =>
+        ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgc.1⟩)
+      (fun h1 _ st _ _ hbase1 ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgc⟩ => by
+        have hnxt_lt : signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st < ECDSAAdd.p := by
+          unfold signedChunkNextY; split_ifs <;> exact Nat.mod_lt _ p_pos
+        have hry : ECDSAAdd.regValue yReg (setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st) =
+            signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st := by
+          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hnxt_lt.trans p_lt_two256)]
+        refine ⟨(setRegVal_outside yReg _ _ q (hnot_y0 q (by simp))).trans hq0,
+          (setRegVal_outside yReg _ _ y (hnot_y0 y (by simp))).trans hy0,
+          (setRegVal_outside yReg _ _ cl0 (hnot_y0 cl0 (by simp))).trans hc0,
+          (setRegVal_outside yReg _ _ cl1 (hnot_y0 cl1 (by simp))).trans hc1,
+          (setRegVal_outside yReg _ _ cout (hnot_y0 cout (by simp))).trans hco,
+          (setRegVal_outside yReg _ _ cin (hnot_y0 cin (by simp))).trans hci,
+          (setRegVal_outside yReg _ _ zpad (hnot_y0 zpad (by simp))).trans hzp,
+          fun w hw => (setRegVal_outside yReg _ _ w (hnot_y0 w (by simp [hw]))).trans (htmp0 w hw),
+          fun w hw => (setRegVal_outside yReg _ _ w (hnot_y0 w (by simp [hw]))).trans (hca w hw),
+          by rw [hry]; exact hnxt_lt,
+          by rw [hbase1, hry, (hcongr_chunks cs hdisj_cs _ _ _ st).1]; exact hgc.2⟩)
+      (fun h1 _ st _ _ hbase1 _ _ => by
+        have hnxt_lt : signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st < ECDSAAdd.p := by
+          unfold signedChunkNextY; split_ifs <;> exact Nat.mod_lt _ p_pos
+        have hry : ECDSAAdd.regValue yReg (setRegVal yReg (signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st) st) =
+            signedChunkNextY subMode ch (clVecVal base h) (ECDSAAdd.regValue yReg st) st := by
+          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hnxt_lt.trans p_lt_two256)]
+        refine ⟨?_, rfl⟩
+        dsimp only
+        rw [setRegVal_setRegVal yReg hy_nd, hbase1, hry, (hcongr_chunks cs hdisj_cs _ _ _ st).2, signedChunksAfterY])
+    unfold yBlindSignedChunksLoop
+    refine (CatHistSim.castEnd _ hseq).weaken ?_ (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+    intro h' _ hm
+    have hc : clVecVal (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad (ch :: cs) s base) h' =
+        clVecVal (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad cs
+            (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length)
+            (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base))
+          (fun j => h' (Fin.cast (by simp only [signedChunksTotalLen]; omega) j)) := by
+      conv_lhs => unfold yBlindSignedChunksLoopBaseOut
+      exact clVecVal_fin_cast _ _
+        (yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad cs
+          (s + signedChunkStepLen fk fw tmp yReg carry cout cin zpad ch.rest.length)
+          (yBlindSignedChunkBaseOut fk fw tmp yReg carry cout cin zpad ch.rest.length s base)) h'
+    rw [hc, hm]
+
+attribute [local irreducible] signedChunksTotalLen yBlindSignedChunksLoop yBlindSignedChunksLoopBaseOut
+
+/-! ### `yBlindDivPreV3`: Zero-`K0` Pre-DIV Y-Blinding (`16,428` Tof at `fk=34, fw=66`!) -/
+
+def c1DivConst : Nat := 2 ^ 31 + 488
+
+theorem c1DivConst_lt : c1DivConst < 2 ^ 32 := by unfold c1DivConst; decide
+
+theorem c1DivConst_fp : (2 : ECDSAAdd.Fp) * (c1DivConst : ECDSAAdd.Fp) = ((2 ^ 256 - 1 : Nat) : ECDSAAdd.Fp) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have heq : 2 ^ 256 - 1 = ECDSAAdd.p + 2 * c1DivConst := by
+    have hp := p_add_cNat; unfold cNat c1DivConst at *; omega
+  rw [heq, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_mul, Nat.cast_two]
+
+def yBlindDivPreV3Len (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
+  (256 + mulBitsLen (natToBitsMSB 32 c1DivConst)) +
+  exactRSubMeas tmp yReg carry cout cin zpad +
+  4870 +
+  signedChunksTotalLen fk fw tmp yReg carry cout cin zpad (splitSigned7_4 xReg)
+
+attribute [local irreducible] yBlindDivPreV3Len
+
+/-- Zero-`K0` Pre-DIV Y-blinding (`yBlindDivPreV3`): transforms `(X, Y) ↦ (X, (X * k + p - Y) % p)`
+    using ONLY a single coin `kVec : ClVec 256 s` (ZERO `k0` coin!).
+    - Stage 0: `C_K ← ((2^31 + 488) * k) % p` (`0` T-gates) + `yBlindExactRSub(C_K)` (`766` Tof, `0` failure).
+    - Stage 1: `k_half ← div2ModP(k)` (`0` T-gates) + `36×7 + 1×4` signed Booth-7 chunks using `clQromClearAnf` (`15,662` Tof).
+    - Total at `(fk=34, fw=66)`: **`16,428` Tof (`65,712` T-gates)**! -/
+def yBlindDivPreV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (htmp : tmp.length = 256) (kVec : ClVec 256 s) :
+    Straight n s (s + yBlindDivPreV3Len fk fw xReg tmp yReg carry cout cin zpad) :=
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let p1 : Straight n s s1 :=
+    castStraight (by omega) (clMulConstModP cl0 cl1 32 c1DivConst s kVec)
+  let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let p2 : Straight n s1 s2 := yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec
+  let s3 := s2 + 4870
+  let p3 : Straight n s2 s3 := clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec)
+  let p4 := yBlindSignedChunksLoop q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad
+    (splitSigned7_4 xReg) s3 (clDiv2ModPOut s2)
+  castStraight (by unfold yBlindDivPreV3Len; dsimp only [s1, s2, s3]; omega)
+    (((p1.append p2).append p3).append p4)
+
+/-- Single-coin (`0` `k0`) goodness predicate for `yBlindDivPreV3`. -/
+def GoodYBlindDivPreV3 (fk fw : Nat) (xReg : List Wire) (kVal yVal : Nat) (st : BasisState) : Prop :=
+  let cK := (c1DivConst * kVal) % ECDSAAdd.p
+  let y0 := (cK + ECDSAAdd.p - yVal) % ECDSAAdd.p
+  let kHalf := (secp256k1_inv2 * kVal) % ECDSAAdd.p
+  GoodSignedChunks false fk fw (splitSigned7_4 xReg) kHalf y0 st
+
+instance instDecidableGoodYBlindDivPreV3 (fk fw : Nat) (xReg : List Wire) (kVal yVal : Nat) (st : BasisState) :
+    Decidable (GoodYBlindDivPreV3 fk fw xReg kVal yVal st) := by
+  unfold GoodYBlindDivPreV3; infer_instance
+
+theorem yBlindDivPreV3_wf {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
+    (kVec : ClVec 256 s) :
+    (yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec).WellFormed := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  have hch_nd : ∀ ch ∈ splitSigned7_4 xReg,
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup := by
+    intro ch hch; apply List.nodup_iff_count.mpr; intro u
+    have h1 := (splitSignedW_chunk_props 7 37 xReg ch hch).2 u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
+    rintro _ _ _ rfl _; rfl
+  unfold yBlindDivPreV3
+  rw [hcast]
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
+  apply YBlindingQrom.straight_append_wf
+  · apply YBlindingQrom.straight_append_wf
+    · apply YBlindingQrom.straight_append_wf
+      · rw [hcast]; exact hsd1.wf
+      · exact yBlindExactRSub_wf q y tmp yReg carry cout cin zpad htmp _ hnd_win
+    · exact hsd3.wf
+  · exact yBlindSignedChunksLoop_wf q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hch_len hch_nd _ _
+
+theorem yBlindDivPreV3_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (kVec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec).instantiate read h).tCount ≤
+      4 * 766 + 36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
+        (4 * 6 + 4 * (256 + (fw - 1) + fk) + 4 * 1) := by
+  have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1) (hh : Fin s0 → Bool),
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
+    rintro _ _ _ rfl _ _; rfl
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  unfold yBlindDivPreV3; rw [hcast]
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  have t1 : ((castStraight (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
+      (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).instantiate read h).tCount ≤ 0 := by
+    rw [hcast]; obtain ⟨_, hsd, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval; rw [hsd.t0]
+  have t2 : ∀ h1, ((yBlindExactRSub (n := n) (s := s1) q y tmp yReg carry cout cin zpad htmp cKVec).instantiate read h1).tCount ≤ 4 * 766 := fun h1 =>
+    yBlindExactRSub_tCount q y tmp yReg carry cout cin zpad htmp hy hcar cKVec read h1
+  have t3 : ∀ h2, ((clDiv2ModP (n := n) cl0 cl1 s2 (castVec (by omega) kVec)).instantiate read h2).tCount ≤ 0 := fun h2 => by
+    obtain ⟨_, hsd, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval; rw [hsd.t0]
+  have t4 : ∀ h3, ((yBlindSignedChunksLoop (n := n) q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad
+      (splitSigned7_4 xReg) (s2 + 4870) (clDiv2ModPOut s2)).instantiate read h3).tCount ≤
+      36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) + (4 * 6 + 4 * (256 + (fw - 1) + fk) + 4 * 1) := fun h3 => by
+    rw [← splitSigned7_4_tSum fk fw xReg hx]
+    exact yBlindSignedChunksLoop_tCount q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad
+      hfk hfw_lo hfw_hi htmp hy hcar _ hch_len read (s2 + 4870) (clDiv2ModPOut s2) h3
+  have c12 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 (4 * 766) t1 t2
+  have c123 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 c12 t3
+  exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c123 t4).trans (by omega)
+
+theorem yBlindDivPreV3_removed {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (htmp : tmp.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s) :
+    removed 21 (yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec) = 0 := by
+  have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ _ rfl _; rfl
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  unfold yBlindDivPreV3; rw [hcast]
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
+  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    hcast, hsd1.rem0, yBlindExactRSub_removed, hsd3.rem0,
+    yBlindSignedChunksLoop_removed q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad hcar _ hch_len _ _]
+
+theorem yBlindDivPreV3_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (kVec : ClVec 256 s)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (hx : xReg ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    ChallengeMigration.straightWires
+      (yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec) ⊆ S := by
+  have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ _ rfl _; rfl
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  have hch_sub : ∀ ch ∈ splitSigned7_4 xReg, ch.neg ∈ S ∧ ch.a ∈ S ∧ ch.rest ⊆ S := fun ch hch => by
+    have hcnt := (splitSignedW_chunk_props 7 37 xReg ch hch).2
+    refine ⟨hx (List.count_pos_iff.mp (by have := hcnt ch.neg; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega)),
+      hx (List.count_pos_iff.mp (by have := hcnt ch.a; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega)),
+      fun u hu => hx (List.count_pos_iff.mp (by have h1 := List.count_pos_iff.mpr hu; have := hcnt u; simp only [List.count_cons] at this; omega))⟩
+  unfold yBlindDivPreV3
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
+  obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
+  intro u hu
+  rw [hcast, straightWires_append, straightWires_append, straightWires_append] at hu
+  simp only [List.mem_append] at hu
+  rcases hu with ((hu | hu) | hu) | hu
+  · rw [hcast] at hu; have hm := hsd1.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · exact yBlindExactRSub_wires q y tmp yReg carry S cout cin zpad htmp _ hq hyS hsub hu
+  · have hm := hsd3.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+  · exact yBlindSignedChunksLoop_wires q y cl0 cl1 hne false fk fw tmp yReg carry S cout cin zpad
+      hfk hfw_lo hfw_hi htmp hy hcar hq hyS hcl0 hcl1 hsub _ hch_len hch_sub _ _ hu
+
+theorem yBlindDivPreV3_slots {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (kVec : ClVec 256 s) :
+    (yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec).gateSlots ≤
+      6 * (256 + 7178 * 32) + (2 * 256 + 12 * (66 * 256 + 37) + 72 * 766) + 6 * 4870 +
+      37 * (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+        (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+        (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) := by
+  have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  unfold yBlindDivPreV3
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, hcast]
+  have h1 := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).slots
+  have h1m : mulBitsLen (natToBitsMSB 32 c1DivConst) ≤ 7178 * 32 := by
+    have := mulBitsLen_le (natToBitsMSB 32 c1DivConst); rw [natToBitsMSB_length] at this; exact this
+  have h1' : (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec).gateSlots ≤ 6 * (256 + 7178 * 32) :=
+    h1.trans (by omega)
+  have h2 := yBlindExactRSub_slots (n := n) (s := s1) q y tmp yReg carry cout cin zpad htmp hy hcar
+    (fun i => Fin.cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s i))
+  have h3' : (clDiv2ModP (n := n) cl0 cl1 s2 (castVec (by omega) kVec)).gateSlots ≤ 6 * 4870 :=
+    (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).slots.trans (by omega)
+  have h4 := yBlindSignedChunksLoop_slots (n := n) q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad
+    hfk hfw_lo hfw_hi htmp hy hcar (splitSigned7_4 xReg) hch_len (s2 + 4870) (clDiv2ModPOut s2)
+  have hlen37 : (splitSigned7_4 xReg).length ≤ 37 := splitSignedW_length_le 7 37 xReg
+  have h4' := h4.trans (Nat.mul_le_mul_right _ hlen37)
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h1' h2) h3') h4'
+
+private theorem mod_divPreV3_arith (pMod inv2 X Y k : Nat) [NeZero pMod] (hY : Y < pMod)
+    (h2inv : (2 : ZMod pMod) * (inv2 : ZMod pMod) = 1)
+    (hc1 : (2 : ZMod pMod) * (c1DivConst : ZMod pMod) = ((2 ^ 256 - 1 : Nat) : ZMod pMod)) :
+    let cK := (c1DivConst * k) % pMod
+    let y0 := (cK + pMod - Y) % pMod
+    let kHalf := (inv2 * k) % pMod
+    ((y0 : ZMod pMod) + ((2 * (X : ZMod pMod) - ((2 ^ 256 - 1 : Nat) : ZMod pMod)) * (kHalf : ZMod pMod))).val =
+      (X * k + pMod - Y) % pMod := by
+  intro cK y0 kHalf
+  have hfp : ((y0 : ZMod pMod) + ((2 * (X : ZMod pMod) - ((2 ^ 256 - 1 : Nat) : ZMod pMod)) * (kHalf : ZMod pMod))) =
+      ((X * k + pMod - Y : Nat) : ZMod pMod) := by
+    have hy0 : (y0 : ZMod pMod) = (c1DivConst : ZMod pMod) * (k : ZMod pMod) - (Y : ZMod pMod) := by
+      dsimp only [y0, cK]
+      rw [ZMod.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_self]; ring
+    have hkh : (kHalf : ZMod pMod) = (inv2 : ZMod pMod) * (k : ZMod pMod) := by
+      dsimp only [kHalf]; rw [ZMod.natCast_mod, Nat.cast_mul]
+    have hsub : ((X * k + pMod - Y : Nat) : ZMod pMod) = (X : ZMod pMod) * (k : ZMod pMod) - (Y : ZMod pMod) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self]; ring
+    have h2m1_kh : ((2 ^ 256 - 1 : Nat) : ZMod pMod) * ((inv2 : ZMod pMod) * (k : ZMod pMod)) =
+        (c1DivConst : ZMod pMod) * (k : ZMod pMod) := by
+      rw [← hc1]
+      calc (2 : ZMod pMod) * (c1DivConst : ZMod pMod) * ((inv2 : ZMod pMod) * (k : ZMod pMod))
+          = ((2 : ZMod pMod) * (inv2 : ZMod pMod)) * ((c1DivConst : ZMod pMod) * (k : ZMod pMod)) := by ring
+        _ = (c1DivConst : ZMod pMod) * (k : ZMod pMod) := by rw [h2inv, one_mul]
+    have h2x_kh : (2 : ZMod pMod) * (X : ZMod pMod) * ((inv2 : ZMod pMod) * (k : ZMod pMod)) =
+        (X : ZMod pMod) * (k : ZMod pMod) := by
+      calc (2 : ZMod pMod) * (X : ZMod pMod) * ((inv2 : ZMod pMod) * (k : ZMod pMod))
+          = ((2 : ZMod pMod) * (inv2 : ZMod pMod)) * ((X : ZMod pMod) * (k : ZMod pMod)) := by ring
+        _ = (X : ZMod pMod) * (k : ZMod pMod) := by rw [h2inv, one_mul]
+    rw [hy0, hkh, hsub, sub_mul, h2x_kh, h2m1_kh]; ring
+  rw [hfp, ZMod.val_natCast]
+
+/-- Exact simulation of `yBlindDivPreV3`: maps `yReg` from `Y` to `(X * k + p - Y) % p` using ONLY `kVec`! -/
+theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
+    (kVec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool)
+    (hk_lt : clVecVal kVec h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodYBlindDivPreV3 fk fw xReg (clVecVal kVec h) (ECDSAAdd.regValue yReg st) st)
+      (fun _ st =>
+        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hcl0y : cl0 ≠ y := fun e => by subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcl1y : cl1 ≠ y := fun e => by subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hch_len : ∀ ch ∈ splitSigned7_4 xReg, ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
+  have hch_nd : ∀ ch ∈ splitSigned7_4 xReg,
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup := by
+    intro ch hch; apply List.nodup_iff_count.mpr; intro u
+    have h1 := (splitSignedW_chunk_props 7 37 xReg ch hch).2 u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hdisj_x : ∀ c ∈ splitSigned7_4 xReg, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg := fun c hc u hu hmy => by
+    have h1 := (splitSignedW_chunk_props 7 37 xReg c hc).2 u; have h2 := List.count_pos_iff.mpr hu
+    exact hnot_y u (by simp [List.count_pos_iff.mp (show 0 < xReg.count u by omega)]) hmy
+  have hcongr_gsc : ∀ (l : List SignedChunk), (∀ c ∈ l, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg) →
+      ∀ (bVal yVal newY : Nat) (st : BasisState),
+        (GoodSignedChunks false fk fw l bVal yVal (setRegVal yReg newY st) ↔ GoodSignedChunks false fk fw l bVal yVal st) ∧
+        signedChunksAfterY false l bVal yVal (setRegVal yReg newY st) = signedChunksAfterY false l bVal yVal st := by
+    intro l; induction l with
+    | nil => intro _ _ _ _ _; exact ⟨Iff.rfl, rfl⟩
+    | cons c ctl ih =>
+      intro hd bVal yVal newY st
+      have hneg := setRegVal_outside yReg newY st c.neg (hd c List.mem_cons_self c.neg List.mem_cons_self)
+      have hmsb := msbVal_congr _ _ _ (fun u hu => setRegVal_outside yReg newY st u (hd c List.mem_cons_self u (List.mem_cons_of_mem _ hu)))
+      have heff : signedChunkEffNeg false c (setRegVal yReg newY st) = signedChunkEffNeg false c st := by simp [signedChunkEffNeg, hneg]
+      have htmp_eq : signedChunkTmpVal c bVal (setRegVal yReg newY st) = signedChunkTmpVal c bVal st := by simp [signedChunkTmpVal, signedChunkAddrVal, hneg, hmsb]
+      have hnxt : signedChunkNextY false c bVal yVal (setRegVal yReg newY st) = signedChunkNextY false c bVal yVal st := by simp [signedChunkNextY, heff, htmp_eq]
+      have hr := ih (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc'))
+        ((2 ^ (c.rest.length + 2) * bVal) % ECDSAAdd.p) (signedChunkNextY false c bVal yVal st) newY st
+      exact ⟨by simp only [GoodSignedChunks, heff, htmp_eq, hnxt]; exact and_congr_right (fun _ => hr.1),
+             by simp only [signedChunksAfterY, hnxt]; exact hr.2⟩
+  let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
+  let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
+  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s3 := s2 + 4870
+  have hp1 := CatHistSim.ofClSpec hcl0y hcl1y
+    (ClSpec.castEnd (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
+      (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec)) read h
+  have hp12 : CatHistSim y read
+      ((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
+        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+      (fun _ st =>
+        setRegVal yReg (((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+    refine CatHistSim.seq hp1
+      (fun h1 _ hck1 => yBlindExactRSub_sim q y tmp yReg carry cout cin zpad htmp hy hcar cKVec hnd_win read h1 (by
+        have hc : clVecVal cKVec h1 = (c1DivConst * clVecVal kVec h) % ECDSAAdd.p := by
+          have h0 := clVecVal_fin_cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
+            (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s) h1
+          rw [h0, hck1 hk_lt]
+        rw [hc]; exact Nat.mod_lt _ p_pos))
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _⟩ => ⟨hc0, hc1⟩)
+      (fun _ _ _ _ _ _ ⟨hq0, hy0, _, _, hco, hci, htmp0, hca, hylt⟩ => ⟨hq0, hy0, hco, hci, htmp0, hca, hylt⟩)
+      (fun h1 _ st _ _ hck1 _ _ => by
+        have hc : clVecVal cKVec h1 = (c1DivConst * clVecVal kVec h) % ECDSAAdd.p := by
+          have h0 := clVecVal_fin_cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
+            (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s) h1
+          rw [h0, hck1 hk_lt]
+        rw [hc]; exact ⟨rfl, rfl⟩)
+  have hp123 : CatHistSim y read
+      (((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
+        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)).append
+        (clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec))) h
+      (fun h3 => clVecVal (clDiv2ModPOut s2) h3 = (secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+      (fun _ st =>
+        setRegVal yReg (((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+    have hsp_div := clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)
+    refine CatHistSim.seq hp12
+      (fun h2 _ _ => CatHistSim.ofClSpec hcl0y hcl1y hsp_div read h2)
+      (fun h2 h3 hpr2 _ _ hdiv => by
+        have hk2 : clVecVal (castVec (show s ≤ s2 by omega) kVec) h2 = clVecVal kVec h := clVecVal_castVec _ kVec h h2 hpr2
+        obtain ⟨hlt, hfp⟩ := hdiv (by rw [hk2]; exact hk_lt)
+        rw [hk2] at hfp
+        have hv := congrArg ZMod.val hfp
+        rw [ZMod.val_natCast_of_lt hlt, ← Nat.cast_mul, ZMod.val_natCast] at hv
+        exact hv)
+      (fun _ _ _ _ _ hv => hv)
+      (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _⟩ =>
+        ⟨(setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+         (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1⟩)
+      (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+  have hp1234 : CatHistSim y read
+      ((((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
+        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)).append
+        (clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec))).append
+        (yBlindSignedChunksLoop q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad (splitSigned7_4 xReg) s3 (clDiv2ModPOut s2))) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodYBlindDivPreV3 fk fw xReg (clVecVal kVec h) (ECDSAAdd.regValue yReg st) st)
+      (fun _ st =>
+        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) :=
+    CatHistSim.seq hp123
+    (fun h3 _ hkh3 => yBlindSignedChunksLoop_sim q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad
+      hfk hfw_lo hfw_hi htmp hy hcar hy_nd (splitSigned7_4 xReg) hch_len hch_nd read s3 (clDiv2ModPOut s2) h3
+      (by rw [hkh3]; exact Nat.mod_lt _ p_pos))
+    (fun _ _ _ _ _ _ => trivial)
+    (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, _, htmp0, hca, hylt, _⟩ => ⟨hq0, hy0, hc0, hc1, hco, hci, htmp0, hca, hylt⟩)
+    (fun h3 _ st _ _ hkh3 ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
+      let y0 := ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
+      have hy0_lt : y0 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hry : ECDSAAdd.regValue yReg (setRegVal yReg y0 st) = y0 := by
+        rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy0_lt.trans p_lt_two256)]
+      refine ⟨(setRegVal_outside yReg _ _ q (hnot_y q (by simp))).trans hq0,
+        (setRegVal_outside yReg _ _ y (hnot_y y (by simp))).trans hy0,
+        (setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+        (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1,
+        (setRegVal_outside yReg _ _ cout (hnot_y cout (by simp))).trans hco,
+        (setRegVal_outside yReg _ _ cin (hnot_y cin (by simp))).trans hci,
+        (setRegVal_outside yReg _ _ zpad (hnot_y zpad (by simp))).trans hzp,
+        fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
+        fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
+        by rw [hry]; exact hy0_lt,
+        by rw [hkh3, hry, (hcongr_gsc _ hdisj_x _ _ _ st).1]; exact hgood⟩)
+    (fun h3 _ st _ _ hkh3 _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
+      let y0 := ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
+      have hy0_lt : y0 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hry : ECDSAAdd.regValue yReg (setRegVal yReg y0 st) = y0 := by
+        rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy0_lt.trans p_lt_two256)]
+      refine ⟨?_, rfl⟩
+      rw [setRegVal_setRegVal yReg hy_nd, hkh3, hry, (hcongr_gsc _ hdisj_x _ _ _ st).2]
+      have hval_lt : signedChunksAfterY false (splitSigned7_4 xReg) ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p) y0 st < ECDSAAdd.p :=
+        signedChunksAfterY_lt false _ _ _ st
+      have hfp := signedChunksAfterY_fp false (splitSigned7_4 xReg) ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p) y0 st hy0_lt
+      simp only [Bool.false_eq_true, ↓reduceIte] at hfp
+      obtain ⟨hv_x, hb_x⟩ := splitSignedW_chunksVal 7 (by decide) 37 xReg st (by omega) (by rw [hx]; right; left; decide)
+      change signedChunksVal (splitSigned7_4 xReg) st = ECDSAAdd.regValue xReg st at hv_x
+      change signedChunksBits (splitSigned7_4 xReg) = xReg.length at hb_x
+      rw [hv_x, hb_x, hx] at hfp
+      have hnat_eq : signedChunksAfterY false (splitSigned7_4 xReg) ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p) y0 st =
+          (ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p := by
+        have h1 := congrArg ZMod.val hfp
+        rw [ZMod.val_natCast_of_lt hval_lt] at h1
+        rw [h1]
+        exact mod_divPreV3_arith ECDSAAdd.p secp256k1_inv2 (ECDSAAdd.regValue xReg st) (ECDSAAdd.regValue yReg st)
+          (clVecVal kVec h) hylt secp256k1_two_mul_inv2_fp c1DivConst_fp
+      rw [hnat_eq])
+  unfold yBlindDivPreV3
+  exact (CatHistSim.castEnd _ hp1234).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+attribute [local irreducible] yBlindDivPreV3
+
+/-! ### `yBlindMulPostV3`: Method 2 — Fused 6b Chunk 0 + 35×7b Signed + 5b Exact Tail (`16,101` Tof!) -/
+
+def c1TailConst : Nat := 2 ^ 32 + 913
+
+theorem c1TailConst_lt : c1TailConst < 2 ^ 33 := by unfold c1TailConst; decide
+
+theorem c1TailConst_fp : (c1TailConst : ECDSAAdd.Fp) = ((2 ^ 256 - 2 ^ 6 : Nat) : ECDSAAdd.Fp) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have heq : 2 ^ 256 - 2 ^ 6 = ECDSAAdd.p + c1TailConst := by
+    have hp := p_add_cNat; unfold cNat c1TailConst at *; omega
+  rw [heq, Nat.cast_add, ZMod.natCast_self, zero_add]
+
+/-- Value loaded by `yBlindFusedChunk0` for `v < 64`: `(-C_K^{tail} - v * k) % p`. -/
+def fusedChunk0TmpVal (kVal v : Nat) : Nat :=
+  let cTail := (c1TailConst * ((secp256k1_inv2 * kVal) % ECDSAAdd.p)) % ECDSAAdd.p
+  let negCT := if cTail = 0 then 0 else ECDSAAdd.p - cTail
+  let negK := if kVal = 0 then 0 else ECDSAAdd.p - kVal
+  (negCT + v * negK) % ECDSAAdd.p
+
+/-- Classical 5-stage prep for `yBlindFusedChunk0` (factored & marked `irreducible` so `CatHistSim` stays shallow). -/
+def yBlindFusedChunk0PreLen (restLen : Nat) : Nat :=
+  4870 +
+  (256 + mulBitsLen (natToBitsMSB 33 c1TailConst)) +
+  3330 + 3330 +
+  3589 * 2 ^ (restLen + 1)
+
+def yBlindFusedChunk0Pre {n s : Nat} (cl0 cl1 : Wire) (restLen : Nat) (kVec : ClVec 256 s) :
+    Straight n s (s + yBlindFusedChunk0PreLen restLen) :=
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 4870
+  let p1 : Straight n s s1 := clDiv2ModP cl0 cl1 s kVec
+  let kHalf := clDiv2ModPOut s
+  let s2 := s1 + (256 + mulBitsLen (natToBitsMSB 33 c1TailConst))
+  let p2 : Straight n s1 s2 := castStraight (by omega) (clMulConstModP cl0 cl1 33 c1TailConst s1 kHalf)
+  let cTailVec : ClVec 256 s2 := fun i => Fin.cast (by omega) (clMulConstModPOut 33 c1TailConst s1 i)
+  let s3 := s2 + 3330
+  let p3 : Straight n s2 s3 := clNegModP cl0 cl1 s2 cTailVec
+  let negCTail := clNegModPOut s2
+  let s4 := s3 + 3330
+  let p4 : Straight n s3 s4 := clNegModP cl0 cl1 s3 (castVec (by omega) kVec)
+  let negK := clNegModPOut s3
+  let p5 : Straight n s4 (s4 + 3589 * cnt) := clAffineTableP cl0 cl1 cnt s4 negK (castVec (by omega) negCTail)
+  castStraight (by unfold yBlindFusedChunk0PreLen; dsimp only [s1, s2, s3, s4, cnt]; omega)
+    ((((p1.append p2).append p3).append p4).append p5)
+
+def yBlindFusedChunk0PreKHalf (restLen s : Nat) : ClVec 256 (s + yBlindFusedChunk0PreLen restLen) :=
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 4870
+  let s2 := s1 + (256 + mulBitsLen (natToBitsMSB 33 c1TailConst))
+  let s3 := s2 + 3330
+  let s4 := s3 + 3330
+  fun i => Fin.cast (by unfold yBlindFusedChunk0PreLen; dsimp only [s1, s2, s3, s4, cnt]; omega)
+    (castVec (show s1 ≤ s4 + 3589 * cnt by omega) (clDiv2ModPOut s) i)
+
+def yBlindFusedChunk0PreTbl (tmpLen restLen s : Nat) (v : Nat) (hv : v < 2 ^ (restLen + 1)) :
+    ClVec tmpLen (s + yBlindFusedChunk0PreLen restLen) :=
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 4870
+  let s2 := s1 + (256 + mulBitsLen (natToBitsMSB 33 c1TailConst))
+  let s3 := s2 + 3330
+  let s4 := s3 + 3330
+  fun i => Fin.cast (by unfold yBlindFusedChunk0PreLen; dsimp only [s1, s2, s3, s4, cnt]; omega)
+    (clAffineTablePEntry cnt s4 (castVec (by omega) (clNegModPOut s2)) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩)
+
+theorem yBlindFusedChunk0Pre_spec {n s : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (tmpLen restLen : Nat) (htmp : tmpLen = 256) (kVec : ClVec 256 s) :
+    ClSpec cl0 cl1 (yBlindFusedChunk0Pre (n := n) cl0 cl1 restLen kVec)
+      (fun hh h5 =>
+        clVecVal kVec hh < ECDSAAdd.p →
+        clVecVal (yBlindFusedChunk0PreKHalf restLen s) h5 = (secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p ∧
+        ∀ v (hv : v < 2 ^ (restLen + 1)),
+          clVecVal (yBlindFusedChunk0PreTbl tmpLen restLen s v hv) h5 = fusedChunk0TmpVal (clVecVal kVec hh) v) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 4870
+  let s2 := s1 + (256 + mulBitsLen (natToBitsMSB 33 c1TailConst))
+  let s3 := s2 + 3330
+  let s4 := s3 + 3330
+  let s5raw := s4 + 3589 * cnt
+  let tblRaw : ∀ v, v < cnt → ClVec tmpLen s5raw :=
+    fun v hv i => clAffineTablePEntry cnt s4 (castVec (by omega) (clNegModPOut s2)) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩
+  have hcl15 : ClSpec cl0 cl1
+      (((((clDiv2ModP (n := n) cl0 cl1 s kVec).append
+        (castStraight (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega)
+          (clMulConstModP cl0 cl1 33 c1TailConst s1 (clDiv2ModPOut s)))).append
+        (clNegModP cl0 cl1 s2 (fun i => Fin.cast (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega) (clMulConstModPOut 33 c1TailConst s1 i)))).append
+        (clNegModP cl0 cl1 s3 (castVec (show s ≤ s3 by omega) kVec))).append
+        (clAffineTableP cl0 cl1 cnt s4 (clNegModPOut s3) (castVec (show s3 ≤ s4 by omega) (clNegModPOut s2))))
+      (fun hh h5 =>
+        clVecVal kVec hh < ECDSAAdd.p →
+        clVecVal (castVec (show s1 ≤ s5raw by omega) (clDiv2ModPOut s)) h5 = (secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p ∧
+        ∀ v (hv : v < cnt), clVecVal (tblRaw v hv) h5 = fusedChunk0TmpVal (clVecVal kVec hh) v) := by
+    have sp1 := clDiv2ModP_spec (n := n) cl0 cl1 hne s kVec
+    have sp2 := ClSpec.castEnd (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega)
+      (clMulConstModP_spec (n := n) cl0 cl1 hne 33 c1TailConst s1 c1TailConst_lt (clDiv2ModPOut s))
+    have sp3 := clNegModP_spec (n := n) cl0 cl1 hne s2 (fun i => Fin.cast (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega) (clMulConstModPOut 33 c1TailConst s1 i))
+    have sp4 := clNegModP_spec (n := n) cl0 cl1 hne s3 (castVec (show s ≤ s3 by omega) kVec)
+    have sp5 := clAffineTableP_spec (n := n) cl0 cl1 hne cnt s4 (clNegModPOut s3) (castVec (show s3 ≤ s4 by omega) (clNegModPOut s2))
+    refine ((((sp1.seq sp2).seq sp3).seq sp4).seq sp5).weaken ?_
+    intro hh h5 _ ⟨h4, _, hp45, ⟨h3, hp03, hp34, ⟨h2, _, hp23, ⟨h1, _, hp12, hdiv1, hmul2⟩, hneg3⟩, hneg4⟩, htbl5⟩ hkl
+    obtain ⟨hkh_lt, hkh_fp⟩ := hdiv1 hkl
+    have hkh1 : clVecVal (clDiv2ModPOut s) h1 = (secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p := by
+      have hv := congrArg ZMod.val hkh_fp
+      rw [ZMod.val_natCast_of_lt hkh_lt, ← Nat.cast_mul, ZMod.val_natCast] at hv; exact hv
+    have hp15 : ∀ i : Fin s1, h5 (Fin.castLE (show s1 ≤ s5raw by omega) i) = h1 i := fun i =>
+      (hp45 (Fin.castLE (by omega) i)).trans ((hp34 (Fin.castLE (by omega) i)).trans ((hp23 (Fin.castLE (by omega) i)).trans (hp12 i)))
+    have hct2 : clVecVal (fun i => Fin.cast (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega) (clMulConstModPOut 33 c1TailConst s1 i)) h2 =
+        (c1TailConst * ((secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p)) % ECDSAAdd.p := by
+      have hc := clVecVal_fin_cast (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega)
+        (show s1 + 256 + mulBitsLen (natToBitsMSB 33 c1TailConst) = s2 by omega) (clMulConstModPOut 33 c1TailConst s1) h2
+      rw [hc, hmul2 hkh_lt, hkh1]
+    have hnegct3 : clVecVal (clNegModPOut s2) h3 =
+        let cTail := (c1TailConst * ((secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p)) % ECDSAAdd.p
+        if cTail = 0 then 0 else ECDSAAdd.p - cTail := by
+      rw [hneg3 (by rw [hct2]; exact Nat.mod_lt _ p_pos), hct2]
+    have hnegct4 : clVecVal (castVec (show s3 ≤ s4 by omega) (clNegModPOut s2)) h4 =
+        let cTail := (c1TailConst * ((secp256k1_inv2 * clVecVal kVec hh) % ECDSAAdd.p)) % ECDSAAdd.p
+        if cTail = 0 then 0 else ECDSAAdd.p - cTail :=
+      (clVecVal_castVec _ _ h3 h4 hp34).trans hnegct3
+    have hk3 : clVecVal (castVec (show s ≤ s3 by omega) kVec) h3 = clVecVal kVec hh := clVecVal_castVec _ kVec hh h3 hp03
+    have hnegk4 : clVecVal (clNegModPOut s3) h4 = if clVecVal kVec hh = 0 then 0 else ECDSAAdd.p - clVecVal kVec hh := by
+      rw [hneg4 (by rw [hk3]; exact hkl), hk3]
+    refine ⟨(clVecVal_castVec (show s1 ≤ s5raw by omega) (clDiv2ModPOut s) h1 h5 hp15).trans hkh1, fun v hv => ?_⟩
+    have hnk_lt : clVecVal (clNegModPOut s3) h4 < ECDSAAdd.p := by rw [hnegk4]; split_ifs; exact p_pos; omega
+    have hnct_lt : clVecVal (castVec (show s3 ≤ s4 by omega) (clNegModPOut s2)) h4 < ECDSAAdd.p := by
+      rw [hnegct4]; dsimp only; split_ifs; exact p_pos; omega
+    have hcongr : clVecVal (tblRaw v hv) h5 = clVecVal (clAffineTablePEntry cnt s4 (castVec (by omega) (clNegModPOut s2)) v hv) h5 := by
+      have aux : ∀ (m : Nat) (hm : m = 256) (u : ClVec 256 s5raw),
+          clVecVal (fun i : Fin m => u ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩) h5 = clVecVal u h5 := by
+        rintro _ rfl u; apply clVecVal_congr_end; intro i
+        exact congrArg h5 (congrArg u (Fin.ext (Nat.mod_eq_of_lt i.isLt)))
+      exact aux tmpLen htmp _
+    rw [hcongr, htbl5 hnk_lt hnct_lt v hv, hnegct4, hnegk4]; rfl
+  unfold yBlindFusedChunk0Pre
+  refine (ClSpec.castEnd _ hcl15).weaken ?_
+  intro hh h5 _ hres hkl
+  obtain ⟨hkh, htbl⟩ := hres hkl
+  refine ⟨?_, fun v hv => ?_⟩
+  · have hc : clVecVal (yBlindFusedChunk0PreKHalf restLen s) h5 =
+        clVecVal (castVec (show s1 ≤ s5raw by omega) (clDiv2ModPOut s))
+          (fun j => h5 (Fin.cast (by unfold yBlindFusedChunk0PreLen; dsimp only [s5raw, s4, s3, s2, s1, cnt]; omega) j)) := by
+      unfold yBlindFusedChunk0PreKHalf
+      exact clVecVal_fin_cast _ _ (castVec (show s1 ≤ s5raw by omega) (clDiv2ModPOut s)) h5
+    rw [hc, hkh]
+  · have hc : clVecVal (yBlindFusedChunk0PreTbl tmpLen restLen s v hv) h5 =
+        clVecVal (tblRaw v hv)
+          (fun j => h5 (Fin.cast (by unfold yBlindFusedChunk0PreLen; dsimp only [s5raw, s4, s3, s2, s1, cnt]; omega) j)) := by
+      unfold yBlindFusedChunk0PreTbl
+      exact clVecVal_fin_cast _ _ (tblRaw v hv) h5
+    rw [hc, htbl v hv]
+
+theorem yBlindFusedChunk0Pre_slots {n s : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (restLen : Nat) (kVec : ClVec 256 s) :
+    (yBlindFusedChunk0Pre (n := n) cl0 cl1 restLen kVec).gateSlots ≤
+      6 * (4870 + 256 + 7178 * 33 + 3330 + 3330 + 3589 * 2 ^ (restLen + 1)) := by
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 4870
+  let s2 := s1 + (256 + mulBitsLen (natToBitsMSB 33 c1TailConst))
+  let s3 := s2 + 3330
+  let s4 := s3 + 3330
+  unfold yBlindFusedChunk0Pre
+  rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, hcast_sl]
+  have sl1 := (clDiv2ModP_spec (n := n) cl0 cl1 hne s kVec).slots
+  have sl2 := (clMulConstModP_spec (n := n) cl0 cl1 hne 33 c1TailConst s1 c1TailConst_lt (clDiv2ModPOut s)).slots
+  have sl2m : mulBitsLen (natToBitsMSB 33 c1TailConst) ≤ 7178 * 33 := by
+    have := mulBitsLen_le (natToBitsMSB 33 c1TailConst); rw [natToBitsMSB_length] at this; exact this
+  have sl3 := (clNegModP_spec (n := n) cl0 cl1 hne s2 (fun i => Fin.cast (by omega) (clMulConstModPOut 33 c1TailConst s1 i))).slots
+  have sl4 := (clNegModP_spec (n := n) cl0 cl1 hne s3 (castVec (by omega) kVec)).slots
+  have sl5 := (clAffineTableP_spec (n := n) cl0 cl1 hne cnt s4 (clNegModPOut s3) (castVec (by omega) (clNegModPOut s2))).slots
+  have htot := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add sl1 sl2) sl3) sl4) sl5
+  exact htot.trans (by dsimp only [cnt]; omega)
+
+attribute [local irreducible] yBlindFusedChunk0PreLen yBlindFusedChunk0Pre yBlindFusedChunk0PreKHalf yBlindFusedChunk0PreTbl
+
+/-- Stage 0 of `yBlindMulPostV3` (`yBlindFusedChunk0`): unsigned 6-bit Chunk 0 absorbing `-C_K^{tail}`!
+    Computes `Y ← (Y - C_K^{tail} - (X % 64) * k) % p` in `62 + 355 + 8 = 425` Tof (eliminating `-C_K`
+    pre-shift AND jumping directly to `s = 6` with ZERO `s = 0` edge case!). -/
+def yBlindFusedChunk0Len (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) (restLen : Nat) : Nat :=
+  yBlindFusedChunk0PreLen restLen +
+  4 * (2 ^ restLen - 1) +
+  winAddMeas fk fw tmp yReg carry cout cin zpad +
+  clQromClearAnfLen (restLen + 1) tmp.length +
+  3589 * 6
+
+def yBlindFusedChunk0 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
+    (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (kVec : ClVec 256 s) :
+    Straight n s (s + yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad rest.length) :=
+  let w := rest.length + 1
+  let ancLoad := carry.take rest.length
+  let ancClear := carry.take (anfTotalAnc w)
+  let s5 := s + yBlindFusedChunk0PreLen rest.length
+  let pPre : Straight n s s5 := yBlindFusedChunk0Pre cl0 cl1 rest.length kVec
+  let kHalf := yBlindFusedChunk0PreKHalf rest.length s
+  let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindFusedChunk0PreTbl tmp.length rest.length s
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let p6 : Straight n s5 s6 := clQromLoad q y a rest ancLoad tmp tbl
+  let s7 := s6 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let p7 : Straight n s6 s7 := winAddProg q y fk fw tmp yReg carry cout cin zpad
+  let s8 := s7 + clQromClearAnfLen w tmp.length
+  let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
+  let p8 : Straight n s7 s8 := clQromClearAnf q y cl0 cl1 a rest ancClear tmp tbl7
+  let p9 : Straight n s8 (s8 + 3589 * 6) := clMul2PowModP cl0 cl1 6 s8 (castVec (by omega) kHalf)
+  castStraight (by unfold yBlindFusedChunk0Len; dsimp only [s5, s6, s7, s8, w]; omega)
+    ((((pPre.append p6).append p7).append p8).append p9)
+
+def yBlindFusedChunk0BaseOut (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (restLen s : Nat) :
+    ClVec 256 (s + yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad restLen) :=
+  let w := restLen + 1
+  let s5 := s + yBlindFusedChunk0PreLen restLen
+  let s8 := s5 + 4 * (2 ^ restLen - 1) + winAddMeas fk fw tmp yReg carry cout cin zpad + clQromClearAnfLen w tmp.length
+  fun i => Fin.cast (by unfold yBlindFusedChunk0Len; dsimp only [s5, s8, w]; omega)
+    (clMul2PowModPOut 6 s8 (castVec (by omega) (yBlindFusedChunk0PreKHalf restLen s)) i)
+
+/-- Value loaded by `yBlindExactTailChunk5` for `v < 32`: `((2*v - 31) * base) % p`. -/
+def exactTail5TmpVal (baseVal v : Nat) : Nat :=
+  let mul32 := (2 ^ 5 * baseVal) % ECDSAAdd.p
+  let neg32 := if mul32 = 0 then 0 else ECDSAAdd.p - mul32
+  let neg31 := (baseVal + neg32) % ECDSAAdd.p
+  let step2 := (baseVal + baseVal) % ECDSAAdd.p
+  (neg31 + v * step2) % ECDSAAdd.p
+
+/-- Classical 5-stage prep for `yBlindExactTailChunk5` (factored & marked `irreducible`). -/
+def yBlindExactTailChunk5PreLen (restLen : Nat) : Nat :=
+  3589 + (3589 * 5) + 3330 + 3589 + 3589 * 2 ^ (restLen + 1)
+
+def yBlindExactTailChunk5Pre {n s : Nat} (cl0 cl1 : Wire) (restLen : Nat) (base : ClVec 256 s) :
+    Straight n s (s + yBlindExactTailChunk5PreLen restLen) :=
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 3589
+  let p1 : Straight n s s1 := clAddModP cl0 cl1 s base base
+  let step2 := clAddModPOut s
+  let s2 := s1 + 3589 * 5
+  let p2 : Straight n s1 s2 := clMul2PowModP cl0 cl1 5 s1 (castVec (by omega) base)
+  let mul32 := clMul2PowModPOut 5 s1 (castVec (by omega) base)
+  let s3 := s2 + 3330
+  let p3 : Straight n s2 s3 := clNegModP cl0 cl1 s2 mul32
+  let neg32 := clNegModPOut s2
+  let s4 := s3 + 3589
+  let p4 : Straight n s3 s4 := clAddModP cl0 cl1 s3 (castVec (by omega) base) neg32
+  let neg31 := clAddModPOut s3
+  let p5 : Straight n s4 (s4 + 3589 * cnt) := clAffineTableP cl0 cl1 cnt s4 (castVec (by omega) step2) neg31
+  castStraight (by unfold yBlindExactTailChunk5PreLen; dsimp only [s1, s2, s3, s4, cnt]; omega)
+    ((((p1.append p2).append p3).append p4).append p5)
+
+def yBlindExactTailChunk5PreTbl (tmpLen restLen s : Nat) (v : Nat) (hv : v < 2 ^ (restLen + 1)) :
+    ClVec tmpLen (s + yBlindExactTailChunk5PreLen restLen) :=
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 3589
+  let s2 := s1 + 3589 * 5
+  let s3 := s2 + 3330
+  let s4 := s3 + 3589
+  fun i => Fin.cast (by unfold yBlindExactTailChunk5PreLen; dsimp only [s1, s2, s3, s4, cnt]; omega)
+    (clAffineTablePEntry cnt s4 (clAddModPOut s3) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩)
+
+theorem yBlindExactTailChunk5Pre_spec {n s : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (tmpLen restLen : Nat) (htmp : tmpLen = 256) (base : ClVec 256 s) :
+    ClSpec cl0 cl1 (yBlindExactTailChunk5Pre (n := n) cl0 cl1 restLen base)
+      (fun hh h5 =>
+        clVecVal base hh < ECDSAAdd.p →
+        ∀ v (hv : v < 2 ^ (restLen + 1)),
+          clVecVal (yBlindExactTailChunk5PreTbl tmpLen restLen s v hv) h5 = exactTail5TmpVal (clVecVal base hh) v) := by
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 3589
+  let s2 := s1 + 3589 * 5
+  let s3 := s2 + 3330
+  let s4 := s3 + 3589
+  let s5raw := s4 + 3589 * cnt
+  let tblRaw : ∀ v, v < cnt → ClVec tmpLen s5raw :=
+    fun v hv i => clAffineTablePEntry cnt s4 (clAddModPOut s3) v hv ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩
+  have hcl15 : ClSpec cl0 cl1
+      (((((clAddModP (n := n) cl0 cl1 s base base).append
+        (clMul2PowModP cl0 cl1 5 s1 (castVec (show s ≤ s1 by omega) base))).append
+        (clNegModP cl0 cl1 s2 (clMul2PowModPOut 5 s1 (castVec (show s ≤ s1 by omega) base)))).append
+        (clAddModP cl0 cl1 s3 (castVec (show s ≤ s3 by omega) base) (clNegModPOut s2))).append
+        (clAffineTableP cl0 cl1 cnt s4 (castVec (show s1 ≤ s4 by omega) (clAddModPOut s)) (clAddModPOut s3)))
+      (fun hh h5 =>
+        clVecVal base hh < ECDSAAdd.p →
+        ∀ v (hv : v < cnt), clVecVal (tblRaw v hv) h5 = exactTail5TmpVal (clVecVal base hh) v) := by
+    have sp1 := clAddModP_spec (n := n) cl0 cl1 hne s base base
+    have sp2 := clMul2PowModP_spec (n := n) cl0 cl1 hne 5 s1 (castVec (show s ≤ s1 by omega) base)
+    have sp3 := clNegModP_spec (n := n) cl0 cl1 hne s2 (clMul2PowModPOut 5 s1 (castVec (show s ≤ s1 by omega) base))
+    have sp4 := clAddModP_spec (n := n) cl0 cl1 hne s3 (castVec (show s ≤ s3 by omega) base) (clNegModPOut s2)
+    have sp5 := clAffineTableP_spec (n := n) cl0 cl1 hne cnt s4 (castVec (show s1 ≤ s4 by omega) (clAddModPOut s)) (clAddModPOut s3)
+    refine ((((sp1.seq sp2).seq sp3).seq sp4).seq sp5).weaken ?_
+    intro hh h5 _ ⟨h4, _, _, ⟨h3, hp03, hp34, ⟨h2, _, hp23, ⟨h1, hp01, hp12, hst1, hm2⟩, hn3⟩, ha4⟩, ht5⟩ hbl v hv
+    have hb1 : clVecVal (castVec (show s ≤ s1 by omega) base) h1 = clVecVal base hh := clVecVal_castVec _ base hh h1 hp01
+    have hb3 : clVecVal (castVec (show s ≤ s3 by omega) base) h3 = clVecVal base hh := clVecVal_castVec _ base hh h3 hp03
+    have hst1' : clVecVal (clAddModPOut s) h1 = (clVecVal base hh + clVecVal base hh) % ECDSAAdd.p := hst1 hbl hbl
+    have hm2' : clVecVal (clMul2PowModPOut 5 s1 (castVec (by omega) base)) h2 = (2 ^ 5 * clVecVal base hh) % ECDSAAdd.p := by
+      rw [hm2 (by rw [hb1]; exact hbl), hb1]
+    have hn3' : clVecVal (clNegModPOut s2) h3 =
+        let m32 := (2 ^ 5 * clVecVal base hh) % ECDSAAdd.p
+        if m32 = 0 then 0 else ECDSAAdd.p - m32 := by
+      rw [hn3 (by rw [hm2']; exact Nat.mod_lt _ p_pos), hm2']
+    have hn3_lt : clVecVal (clNegModPOut s2) h3 < ECDSAAdd.p := by rw [hn3']; dsimp only; split_ifs; exact p_pos; omega
+    have ha4' : clVecVal (clAddModPOut s3) h4 =
+        (clVecVal base hh + (let m32 := (2 ^ 5 * clVecVal base hh) % ECDSAAdd.p; if m32 = 0 then 0 else ECDSAAdd.p - m32)) % ECDSAAdd.p := by
+      rw [ha4 (by rw [hb3]; exact hbl) hn3_lt, hb3, hn3']
+    have hp14 : ∀ i : Fin s1, h4 (Fin.castLE (show s1 ≤ s4 by omega) i) = h1 i := fun i =>
+      (hp34 (Fin.castLE (by omega) i)).trans ((hp23 (Fin.castLE (by omega) i)).trans (hp12 i))
+    have hst4 : clVecVal (castVec (show s1 ≤ s4 by omega) (clAddModPOut s)) h4 = (clVecVal base hh + clVecVal base hh) % ECDSAAdd.p :=
+      (clVecVal_castVec _ _ h1 h4 hp14).trans hst1'
+    have hcongr : clVecVal (tblRaw v hv) h5 = clVecVal (clAffineTablePEntry cnt s4 (clAddModPOut s3) v hv) h5 := by
+      have aux : ∀ (m : Nat) (hm : m = 256) (u : ClVec 256 s5raw),
+          clVecVal (fun i : Fin m => u ⟨i.val % 256, Nat.mod_lt _ (by decide)⟩) h5 = clVecVal u h5 := by
+        rintro _ rfl u; apply clVecVal_congr_end; intro i
+        exact congrArg h5 (congrArg u (Fin.ext (Nat.mod_eq_of_lt i.isLt)))
+      exact aux tmpLen htmp _
+    rw [hcongr, ht5 (by rw [hst4]; exact Nat.mod_lt _ p_pos) (by rw [ha4']; exact Nat.mod_lt _ p_pos) v hv, ha4', hst4]; rfl
+  unfold yBlindExactTailChunk5Pre
+  refine (ClSpec.castEnd _ hcl15).weaken ?_
+  intro hh h5 _ hres hbl v hv
+  have hc : clVecVal (yBlindExactTailChunk5PreTbl tmpLen restLen s v hv) h5 =
+      clVecVal (tblRaw v hv)
+        (fun j => h5 (Fin.cast (by unfold yBlindExactTailChunk5PreLen; dsimp only [s5raw, s4, s3, s2, s1, cnt]; omega) j)) := by
+    unfold yBlindExactTailChunk5PreTbl
+    exact clVecVal_fin_cast _ _ (tblRaw v hv) h5
+  rw [hc, hres hbl v hv]
+
+theorem yBlindExactTailChunk5Pre_slots {n s : Nat} (cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (restLen : Nat) (base : ClVec 256 s) :
+    (yBlindExactTailChunk5Pre (n := n) cl0 cl1 restLen base).gateSlots ≤
+      6 * (3589 + 3589 * 5 + 3330 + 3589 + 3589 * 2 ^ (restLen + 1)) := by
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  let cnt := 2 ^ (restLen + 1)
+  let s1 := s + 3589
+  let s2 := s1 + 3589 * 5
+  let s3 := s2 + 3330
+  let s4 := s3 + 3589
+  unfold yBlindExactTailChunk5Pre
+  rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
+  have sl1 := (clAddModP_spec (n := n) cl0 cl1 hne s base base).slots
+  have sl2 := (clMul2PowModP_spec (n := n) cl0 cl1 hne 5 s1 (castVec (by omega) base)).slots
+  have sl3 := (clNegModP_spec (n := n) cl0 cl1 hne s2 (clMul2PowModPOut 5 s1 (castVec (by omega) base))).slots
+  have sl4 := (clAddModP_spec (n := n) cl0 cl1 hne s3 (castVec (by omega) base) (clNegModPOut s2)).slots
+  have sl5 := (clAffineTableP_spec (n := n) cl0 cl1 hne cnt s4 (castVec (by omega) (clAddModPOut s)) (clAddModPOut s3)).slots
+  have htot := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add sl1 sl2) sl3) sl4) sl5
+  exact htot.trans (by dsimp only [cnt]; omega)
+
+attribute [local irreducible] yBlindExactTailChunk5PreLen yBlindExactTailChunk5Pre yBlindExactTailChunk5PreTbl
+
+/-- Stage 2 of `yBlindMulPostV3` (`yBlindExactTailChunk5`): exact unsigned 5-bit tail chunk!
+    Computes `T[v] = ((2*v - 31) * base) % p` (`v < 32`), QROM-loads `T[u]` (`30` Tof), runs
+    `exactRSubProg` (`yReg ← (T[u] - yReg) % p`, `766` Tof, **`0%` failure even at `Y_out = 0`**),
+    and clears `tmp` via `clQromClearAnf` (`5` Tof) -> total **`801` Tof**! -/
+def yBlindExactTailChunk5Len (tmp yReg carry : List Wire) (cout cin zpad : Wire) (restLen : Nat) : Nat :=
+  yBlindExactTailChunk5PreLen restLen +
+  4 * (2 ^ restLen - 1) +
+  exactRSubMeas tmp yReg carry cout cin zpad +
+  clQromClearAnfLen (restLen + 1) tmp.length
+
+def yBlindExactTailChunk5 {n s : Nat} (q y cl0 cl1 : Wire)
+    (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s) :
+    Straight n s (s + yBlindExactTailChunk5Len tmp yReg carry cout cin zpad rest.length) :=
+  let w := rest.length + 1
+  let ancLoad := carry.take rest.length
+  let ancClear := carry.take (anfTotalAnc w)
+  let s5 := s + yBlindExactTailChunk5PreLen rest.length
+  let pPre : Straight n s s5 := yBlindExactTailChunk5Pre cl0 cl1 rest.length base
+  let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindExactTailChunk5PreTbl tmp.length rest.length s
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let p6 : Straight n s5 s6 := clQromLoad q y a rest ancLoad tmp tbl
+  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
+  let p7 : Straight n s6 s7 := exactRSubProg q y tmp yReg carry cout cin zpad
+  let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
+  let p8 : Straight n s7 (s7 + clQromClearAnfLen w tmp.length) := clQromClearAnf q y cl0 cl1 a rest ancClear tmp tbl7
+  castStraight (by unfold yBlindExactTailChunk5Len; dsimp only [s5, s6, s7, w]; omega)
+    (((pPre.append p6).append p7).append p8)
+
+/-- Helpers to extract the MSB-first 6-bit head `(a0, rest0)` and 5-bit tail `(a36, rest36)` from a 256-bit `xReg`. -/
+def headChunk6 (xReg : List Wire) : Wire × List Wire :=
+  match (xReg.take 6).reverse with
+  | a :: rest => (a, rest)
+  | [] => (0, [])
+
+def tailChunk5 (xReg : List Wire) : Wire × List Wire :=
+  match (xReg.drop 251).reverse with
+  | a :: rest => (a, rest)
+  | [] => (0, [])
+
+theorem headChunk6_props (xReg : List Wire) (hx : xReg.length = 256) :
+    let ch := headChunk6 xReg
+    ch.2.length = 5 ∧ (∀ u, (ch.1 :: ch.2).count u ≤ xReg.count u) ∧
+    ∀ st, msbVal (ch.1 :: ch.2) st = ECDSAAdd.regValue xReg st % 2 ^ 6 := by
+  have hlen : (xReg.take 6).length = 6 := by simp [hx]
+  cases hrev : (xReg.take 6).reverse with
+  | nil => have := congrArg List.length hrev; simp [hlen] at this
+  | cons a rest =>
+    have hr5 : rest.length = 5 := by have := congrArg List.length hrev; simp [hlen] at this; omega
+    simp only [headChunk6, hrev]
+    refine ⟨hr5, fun u => by rw [← hrev, List.count_reverse]; exact (List.take_sublist 6 xReg).count_le u, fun st => ?_⟩
+    rw [← hrev, msbVal_reverse_eq_regValue, (regValue_take_drop xReg 6 st (by omega)).1]
+
+theorem tailChunk5_props (xReg : List Wire) (hx : xReg.length = 256) :
+    let ch := tailChunk5 xReg
+    ch.2.length = 4 ∧ (∀ u, (ch.1 :: ch.2).count u ≤ xReg.count u) ∧
+    ∀ st, msbVal (ch.1 :: ch.2) st = ECDSAAdd.regValue xReg st / 2 ^ 251 := by
+  have hlen : (xReg.drop 251).length = 5 := by simp [hx]
+  cases hrev : (xReg.drop 251).reverse with
+  | nil => have := congrArg List.length hrev; simp [hlen] at this
+  | cons a rest =>
+    have hr4 : rest.length = 4 := by have := congrArg List.length hrev; simp [hlen] at this; omega
+    simp only [tailChunk5, hrev]
+    refine ⟨hr4, fun u => by rw [← hrev, List.count_reverse]; exact (List.drop_sublist 251 xReg).count_le u, fun st => ?_⟩
+    rw [← hrev, msbVal_reverse_eq_regValue, (regValue_take_drop xReg 251 st (by omega)).2]
+
+/-- Properties & exact simulation of `yBlindFusedChunk0` and `yBlindExactTailChunk5`. -/
+theorem yBlindFusedChunk0_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (a : Wire) (rest tmp yReg carry S : List Wire) (cout cin zpad : Wire) (kVec : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr5 : rest.length = 5)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (ha : a ∈ S) (hrest : rest ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    (yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec).WellFormed ∧
+    removed 21 (yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec) = 0 ∧
+    (∀ read h, ((yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec).instantiate read h).tCount ≤
+      4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) ∧
+    (yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec).gateSlots ≤
+      6 * (4870 + 256 + 7178 * 33 + 3330 + 3330 + 3589 * 64 + 3589 * 6) +
+      (64 * 256 + 100 * 63) + (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+      (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) ∧
+    ChallengeMigration.straightWires
+      (yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec) ⊆ S := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hlen_ld : (carry.take rest.length).length = rest.length := by simp [hcar, hr5]
+  have hlen_cl : (carry.take (anfTotalAnc (rest.length + 1))).length = anfTotalAnc (rest.length + 1) := by
+    simp [hcar, hr5, anfTotalAnc, anfHalfAnc]
+  have hnd_ld : (q :: y :: a :: (rest ++ carry.take rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: a :: (rest ++ carry.take (anfTotalAnc (rest.length + 1)))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist (anfTotalAnc (rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have htmpS : tmp ⊆ S := fun u hu => hsub (by simp [hu])
+  have hcarS : carry ⊆ S := fun u hu => hsub (by simp [hu])
+  have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1) read hh,
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
+    rintro _ _ _ rfl _ _ _; rfl
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ _ rfl _; rfl
+  let w := rest.length + 1
+  let s5 := s + yBlindFusedChunk0PreLen rest.length
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let s7 := s6 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s8 := s7 + clQromClearAnfLen w tmp.length
+  obtain ⟨_, hsdPre, _, _⟩ := (yBlindFusedChunk0Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp kVec).exists_eval
+  obtain ⟨_, hsd9, _, _⟩ := (clMul2PowModP_spec (n := n) cl0 cl1 hne 6 s8 (castVec (by omega) (yBlindFusedChunk0PreKHalf rest.length s))).exists_eval
+  unfold yBlindFusedChunk0
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hcast_wf]
+    apply YBlindingQrom.straight_append_wf
+    · apply YBlindingQrom.straight_append_wf
+      · apply YBlindingQrom.straight_append_wf
+        · apply YBlindingQrom.straight_append_wf
+          · exact hsdPre.wf
+          · exact clQromLoad_wf q y a rest _ tmp hlen_ld hnd_ld _
+        · exact winAddProg_wf q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win
+      · exact clQromClearAnf_wf q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl hnd_cl _
+    · exact hsd9.wf
+  · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      hsdPre.rem0, clQromLoad_removed q y a rest _ tmp hlen_ld _, winAddProg_removed,
+      clQromClearAnf_removed q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _, hsd9.rem0]
+  · intro read h; rw [hcast_t]
+    have tPre : ((yBlindFusedChunk0Pre (n := n) cl0 cl1 rest.length kVec).instantiate read h).tCount ≤ 0 := by rw [hsdPre.t0]
+    have t6 : ∀ h', ((clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
+        (yBlindFusedChunk0PreTbl tmp.length rest.length s)).instantiate read h').tCount ≤ 4 * (2 ^ w - 2) :=
+      fun h' => clQromLoad_tCount q y a rest _ tmp hlen_ld _ read h'
+    have t7 : ∀ h', ((winAddProg (n := n) (s := s6) q y fk fw tmp yReg carry cout cin zpad).instantiate read h').tCount ≤ 4 * (256 + (fw - 1) + fk) := fun h' =>
+      winAddProg_tCount q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h'
+    have t8 : ∀ h', ((clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
+        (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindFusedChunk0PreTbl tmp.length rest.length s v hv))).instantiate read h').tCount ≤ 4 * anfTotalAnc w :=
+      fun h' => clQromClearAnf_tCount q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _ read h'
+    have t9 : ∀ h', ((clMul2PowModP (n := n) cl0 cl1 6 s8 _).instantiate read h').tCount ≤ 0 := fun h' => by rw [hsd9.t0]
+    have c1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ tPre t6
+    have c2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c1 t7
+    have c3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c2 t8
+    exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 c3 t9).trans (by dsimp only [w]; rw [hr5]; simp [anfTotalAnc, anfHalfAnc])
+  · rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
+    have slPre : (yBlindFusedChunk0Pre (n := n) cl0 cl1 rest.length kVec).gateSlots ≤
+        6 * (4870 + 256 + 7178 * 33 + 3330 + 3330 + 3589 * 64) :=
+      (yBlindFusedChunk0Pre_slots (n := n) cl0 cl1 hne rest.length kVec).trans (by rw [hr5]; omega)
+    have sl6 : (clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
+        (yBlindFusedChunk0PreTbl tmp.length rest.length s)).gateSlots ≤ 64 * 256 + 100 * 63 :=
+      (clQromLoad_slots (n := n) (s := s5) q y a rest (carry.take rest.length) tmp hlen_ld _).trans (by rw [htmp, hr5]; norm_num)
+    have sl7 := winAddProg_slots (n := n) (s := s6) q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar
+    have sl8 : (clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
+        (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindFusedChunk0PreTbl tmp.length rest.length s v hv))).gateSlots ≤
+        6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8 :=
+      (clQromClearAnf_slots (n := n) (s := s7) q y cl0 cl1 a hne rest (carry.take (anfTotalAnc w)) tmp (by omega) hlen_cl _).trans
+        (by
+          rw [htmp, hr5]
+          change 6 * (2 ^ 6 * (2 * 256 + 1)) + 6 * mobiusLen 6 + 5 * 2 ^ 6 + 96 * anfTotalAnc 6 ≤ _
+          have ha6 : anfTotalAnc 6 = 8 := by decide
+          rw [ha6]; omega)
+    have sl9 := (clMul2PowModP_spec (n := n) cl0 cl1 hne 6 s8 (castVec (by omega) (yBlindFusedChunk0PreKHalf rest.length s))).slots
+    have htot := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add slPre sl6) sl7) sl8) sl9
+    exact htot.trans (by omega)
+  · intro u hu
+    rw [hcast_w, straightWires_append, straightWires_append, straightWires_append, straightWires_append] at hu
+    simp only [List.mem_append] at hu
+    rcases hu with (((hu | hu) | hu) | hu) | hu
+    · have hm := hsdPre.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+    · exact clQromLoad_wires q y a rest _ tmp S hlen_ld hq hyS ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+    · exact winAddProg_wires q y fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
+    · exact clQromClearAnf_wires q y cl0 cl1 a hne rest _ tmp S (by omega) hlen_cl hq hyS hcl0 hcl1 ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+    · have hm := hsd9.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+
+theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (a : Wire) (rest tmp yReg carry S : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr4 : rest.length = 4)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (ha : a ∈ S) (hrest : rest ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).WellFormed ∧
+    removed 21 (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) = 0 ∧
+    (∀ read h, ((yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).instantiate read h).tCount ≤
+      4 * 30 + 4 * 766 + 4 * 5) ∧
+    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).gateSlots ≤
+      6 * (3589 + 3589 * 5 + 3330 + 3589 + 3589 * 32) +
+      (32 * 256 + 100 * 31) + (12 * (66 * 256 + 37) + 72 * 766) +
+      (6 * (32 * 513) + 6 * mobiusLen 5 + 5 * 32 + 96 * 5) ∧
+    ChallengeMigration.straightWires
+      (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) ⊆ S := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hlen_ld : (carry.take rest.length).length = rest.length := by simp [hcar, hr4]
+  have hlen_cl : (carry.take (anfTotalAnc (rest.length + 1))).length = anfTotalAnc (rest.length + 1) := by
+    simp [hcar, hr4, anfTotalAnc, anfHalfAnc]
+  have hnd_ld : (q :: y :: a :: (rest ++ carry.take rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: a :: (rest ++ carry.take (anfTotalAnc (rest.length + 1)))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist (anfTotalAnc (rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have htmpS : tmp ⊆ S := fun u hu => hsub (by simp [hu])
+  have hcarS : carry ⊆ S := fun u hu => hsub (by simp [hu])
+  have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_t : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1) read hh,
+      ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
+    rintro _ _ _ rfl _ _ _; rfl
+  have hcast_sl : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    rintro _ _ _ rfl _; rfl
+  have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    rintro _ _ _ rfl _; rfl
+  let w := rest.length + 1
+  let s5 := s + yBlindExactTailChunk5PreLen rest.length
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
+  obtain ⟨_, hsdPre, _, _⟩ := (yBlindExactTailChunk5Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp base).exists_eval
+  unfold yBlindExactTailChunk5
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hcast_wf]
+    apply YBlindingQrom.straight_append_wf
+    · apply YBlindingQrom.straight_append_wf
+      · apply YBlindingQrom.straight_append_wf
+        · exact hsdPre.wf
+        · exact clQromLoad_wf q y a rest _ tmp hlen_ld hnd_ld _
+      · exact exactRSubProg_wf q y tmp yReg carry cout cin zpad hnd_win
+    · exact clQromClearAnf_wf q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl hnd_cl _
+  · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+      YBlindingQrom.straight_append_removed, hsdPre.rem0,
+      clQromLoad_removed q y a rest _ tmp hlen_ld _, exactRSubProg_removed,
+      clQromClearAnf_removed q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _]
+  · intro read h; rw [hcast_t]
+    have tPre : ((yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).instantiate read h).tCount ≤ 0 := by rw [hsdPre.t0]
+    have t6 : ∀ h', ((clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
+        (yBlindExactTailChunk5PreTbl tmp.length rest.length s)).instantiate read h').tCount ≤ 4 * (2 ^ w - 2) :=
+      fun h' => clQromLoad_tCount q y a rest _ tmp hlen_ld _ read h'
+    have t7 : ∀ h', ((exactRSubProg (n := n) (s := s6) q y tmp yReg carry cout cin zpad).instantiate read h').tCount ≤ 4 * 766 := fun h' =>
+      exactRSubProg_tCount q y tmp yReg carry cout cin zpad htmp hy hcar read h'
+    have t8 : ∀ h', ((clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
+        (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindExactTailChunk5PreTbl tmp.length rest.length s v hv))).instantiate read h').tCount ≤ 4 * anfTotalAnc w :=
+      fun h' => clQromClearAnf_tCount q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _ read h'
+    have c1 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 _ tPre t6
+    have c2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c1 t7
+    exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c2 t8).trans (by dsimp only [w]; rw [hr4]; simp [anfTotalAnc, anfHalfAnc])
+  · rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots]
+    have slPre : (yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).gateSlots ≤
+        6 * (3589 + 3589 * 5 + 3330 + 3589 + 3589 * 32) :=
+      (yBlindExactTailChunk5Pre_slots (n := n) cl0 cl1 hne rest.length base).trans (by rw [hr4]; omega)
+    have sl6 : (clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
+        (yBlindExactTailChunk5PreTbl tmp.length rest.length s)).gateSlots ≤ 32 * 256 + 100 * 31 :=
+      (clQromLoad_slots (n := n) (s := s5) q y a rest (carry.take rest.length) tmp hlen_ld _).trans (by rw [htmp, hr4]; norm_num)
+    have sl7 := exactRSubProg_slots (n := n) (s := s6) q y tmp yReg carry cout cin zpad htmp hy hcar
+    have sl8 : (clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
+        (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindExactTailChunk5PreTbl tmp.length rest.length s v hv))).gateSlots ≤
+        6 * (32 * 513) + 6 * mobiusLen 5 + 5 * 32 + 96 * 5 :=
+      (clQromClearAnf_slots (n := n) (s := s7) q y cl0 cl1 a hne rest (carry.take (anfTotalAnc w)) tmp (by omega) hlen_cl _).trans
+        (by
+          rw [htmp, hr4]
+          change 6 * (2 ^ 5 * (2 * 256 + 1)) + 6 * mobiusLen 5 + 5 * 2 ^ 5 + 96 * anfTotalAnc 5 ≤ _
+          have ha5 : anfTotalAnc 5 = 5 := by decide
+          rw [ha5]; omega)
+    have htot := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add slPre sl6) sl7) sl8
+    exact htot.trans (by omega)
+  · intro u hu
+    rw [hcast_w, straightWires_append, straightWires_append, straightWires_append] at hu
+    simp only [List.mem_append] at hu
+    rcases hu with ((hu | hu) | hu) | hu
+    · have hm := hsdPre.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
+    · exact clQromLoad_wires q y a rest _ tmp S hlen_ld hq hyS ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+    · exact exactRSubProg_wires q y tmp yReg carry S cout cin zpad hq hyS hsub hu
+    · exact clQromClearAnf_wires q y cl0 cl1 a hne rest _ tmp S (by omega) hlen_cl hq hyS hcl0 hcl1 ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
+
+theorem yBlindFusedChunk0_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (kVec : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr5 : rest.length = 5)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) (hk_lt : clVecVal kVec h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad kVec) h
+      (fun h' => clVecVal (yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad rest.length s) h' =
+        (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedAdd fk fw (fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
+      (fun _ st =>
+        setRegVal yReg ((ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hcl0y : cl0 ≠ y := fun e => by subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcl1y : cl1 ≠ y := fun e => by subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have htmp_nd : tmp.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hcl0_ntmp : cl0 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl0; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hcl1_ntmp : cl1 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl1; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hlen_ld : (carry.take rest.length).length = rest.length := by simp [hcar, hr5]
+  have hlen_cl : (carry.take (anfTotalAnc (rest.length + 1))).length = anfTotalAnc (rest.length + 1) := by
+    simp [hcar, hr5, anfTotalAnc, anfHalfAnc]
+  have hnd_ld : (q :: y :: a :: (rest ++ carry.take rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: a :: (rest ++ carry.take (anfTotalAnc (rest.length + 1)) ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist (anfTotalAnc (rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnot_tmp : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ yReg ++ carry), u ∉ tmp := fun u hu hmt => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmt; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  let w := rest.length + 1
+  let s5 := s + yBlindFusedChunk0PreLen rest.length
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let s7 := s6 + winAddMeas fk fw tmp yReg carry cout cin zpad
+  let s8 := s7 + clQromClearAnfLen w tmp.length
+  let kHalf := yBlindFusedChunk0PreKHalf rest.length s
+  let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindFusedChunk0PreTbl tmp.length rest.length s
+  let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
+  have hp5 := CatHistSim.ofClSpec hcl0y hcl1y (yBlindFusedChunk0Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp kVec) read h
+  have hp6 : CatHistSim y read
+      ((yBlindFusedChunk0Pre (n := n) cl0 cl1 rest.length kVec).append
+        (clQromLoad q y a rest (carry.take rest.length) tmp tbl)) h
+      (fun h6 =>
+        clVecVal (castVec (show s5 ≤ s6 by omega) kHalf) h6 = (secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p ∧
+        ∀ v (hv : v < 2 ^ w), clVecVal (castVec (show s5 ≤ s6 by omega) (tbl v hv)) h6 = fusedChunk0TmpVal (clVecVal kVec h) v)
+      (fun _ st => st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧ (∀ w ∈ carry, st w = false))
+      (fun h6 st => xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st)
+      (fun _ _ => false) :=
+    CatHistSim.seq hp5
+      (fun h5 _ _ => clQromLoad_sim q y a rest (carry.take rest.length) tmp hlen_ld hnd_ld tbl read h5)
+      (fun h5 h6 _ hpr6 hcl _ => by
+        obtain ⟨hkh, htbl⟩ := hcl hk_lt
+        exact ⟨(clVecVal_castVec (show s5 ≤ s6 by omega) kHalf h5 h6 hpr6).trans hkh,
+         fun v hv => (clVecVal_castVec (show s5 ≤ s6 by omega) (tbl v hv) h5 h6 hpr6).trans (htbl v hv)⟩)
+      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _⟩ => ⟨hc0, hc1⟩)
+      (fun _ _ _ _ _ _ ⟨hq0, hy0, _, _, hca⟩ => ⟨hq0, hy0, fun w hw => hca w (List.mem_of_mem_take hw)⟩)
+      (fun h5 h6 st _ hpr6 _ _ _ => by
+        refine ⟨?_, rfl⟩
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s5) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s5 ≤ s6 by omega) v) h6 s0 = xorWordBasis true ws v h5 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr6 (v 0)]; exact ih _ _
+        rw [hcast_x])
+  have hp7 : CatHistSim y read
+      (((yBlindFusedChunk0Pre (n := n) cl0 cl1 rest.length kVec).append
+        (clQromLoad q y a rest (carry.take rest.length) tmp tbl)).append
+        (winAddProg q y fk fw tmp yReg carry cout cin zpad)) h
+      (fun h7 => clVecVal (castVec (show s5 ≤ s7 by omega) kHalf) h7 = (secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedAdd fk fw (fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
+      (fun h7 st =>
+        setRegVal yReg ((ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) % ECDSAAdd.p)
+          (xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st)) h7 st))
+      (fun _ _ => false) :=
+    CatHistSim.seq hp6
+      (fun h6 _ _ => winAddProg_sim q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h6)
+      (fun h6 h7 _ hpr7 h6p _ =>
+        (clVecVal_castVec (show s6 ≤ s7 by omega) (castVec (show s5 ≤ s6 by omega) kHalf) h6 h7 hpr7).trans h6p.1)
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, _, hca, _, _⟩ => ⟨hq0, hy0, hc0, hc1, hca⟩)
+      (fun h6 _ st _ _ h6p ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, hylt, hgw⟩ => by
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st) := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, h6p.2]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ st (fun u hu => xorWordBasis_outside true tmp _ h6 st u (hnot_tmp u (by simp [hu])))
+        refine ⟨(xorWordBasis_outside true tmp _ h6 st q (hnot_tmp q (by simp))).trans hq0,
+          (xorWordBasis_outside true tmp _ h6 st y (hnot_tmp y (by simp))).trans hy0,
+          (xorWordBasis_outside true tmp _ h6 st cout (hnot_tmp cout (by simp))).trans hco,
+          (xorWordBasis_outside true tmp _ h6 st cin (hnot_tmp cin (by simp))).trans hci,
+          (xorWordBasis_outside true tmp _ h6 st zpad (hnot_tmp zpad (by simp))).trans hzp,
+          fun w hw => (xorWordBasis_outside true tmp _ h6 st w (hnot_tmp w (by simp [hw]))).trans (hca w hw),
+          by rw [htmp_val]; exact Nat.mod_lt _ p_pos,
+          by rw [hy_same]; exact hylt,
+          by rw [htmp_val, hy_same]; exact hgw⟩)
+      (fun h6 h7 st _ hpr7 h6p _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st) := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, h6p.2]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ st (fun u hu => xorWordBasis_outside true tmp _ h6 st u (hnot_tmp u (by simp [hu])))
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s6) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s6 ≤ s7 by omega) v) h7 s0 = xorWordBasis true ws v h6 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr7 (v 0)]; exact ih _ _
+        refine ⟨?_, rfl⟩
+        rw [htmp_val, hy_same]
+        have hlt_a : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
+        have hx_eq : xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) hlt_a) h7 st =
+            xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) hlt_a)) h6 st :=
+          hcast_x tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) hlt_a)) st
+        rw [hx_eq])
+  have hp8 : CatHistSim y read
+      ((((yBlindFusedChunk0Pre (n := n) cl0 cl1 rest.length kVec).append
+        (clQromLoad q y a rest (carry.take rest.length) tmp tbl)).append
+        (winAddProg q y fk fw tmp yReg carry cout cin zpad)).append
+        (clQromClearAnf q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp tbl7)) h
+      (fun h8 => clVecVal (castVec (show s5 ≤ s8 by omega) kHalf) h8 = (secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedAdd fk fw (fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
+      (fun _ st => setRegVal yReg ((ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) % ECDSAAdd.p) st)
+      (fun _ _ => false) :=
+    CatHistSim.seq hp7
+      (fun h7 _ _ => clQromClearAnf_sim q y cl0 cl1 a hne hcl0y hcl1y rest (carry.take (anfTotalAnc w)) tmp (by omega) hlen_cl hnd_cl hcl0_ntmp hcl1_ntmp tbl7 read h7)
+      (fun h7 h8 _ hpr8 hkh7 _ =>
+        (clVecVal_castVec (show s7 ≤ s8 by omega) (castVec (show s5 ≤ s7 by omega) kHalf) h7 h8 hpr8).trans hkh7)
+      (fun _ _ _ _ _ hv => hv)
+      (fun h7 _ st _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, htmp0, hca, _, _⟩ => by
+        have hlt_a : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
+        have haddr_same : msbVal (a :: rest)
+            (setRegVal yReg ((ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) % ECDSAAdd.p)
+              (xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) hlt_a) h7 st)) = msbVal (a :: rest) st :=
+          msbVal_congr (a :: rest) _ st (fun u hu => by
+            rw [setRegVal_outside yReg _ _ u (hnot_y u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*])),
+              xorWordBasis_outside true tmp _ h7 st u (hnot_tmp u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*]))])
+        refine ⟨by rw [setRegVal_outside yReg _ _ q (hnot_y q (by simp)), xorWordBasis_outside true tmp _ h7 st q (hnot_tmp q (by simp))]; exact hq0,
+          by rw [setRegVal_outside yReg _ _ y (hnot_y y (by simp)), xorWordBasis_outside true tmp _ h7 st y (hnot_tmp y (by simp))]; exact hy0,
+          by rw [setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp)), xorWordBasis_outside true tmp _ h7 st cl0 (hnot_tmp cl0 (by simp))]; exact hc0,
+          by rw [setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp)), xorWordBasis_outside true tmp _ h7 st cl1 (hnot_tmp cl1 (by simp))]; exact hc1,
+          fun w hw => by
+            have hwc := List.mem_of_mem_take hw
+            rw [setRegVal_outside yReg _ _ w (hnot_y w (by simp [hwc])), xorWordBasis_outside true tmp _ h7 st w (hnot_tmp w (by simp [hwc]))]; exact hca w hwc,
+          fun i => by
+            have hwi : tmp[i.val]'i.isLt ∈ tmp := List.getElem_mem i.isLt
+            rw [setRegVal_outside yReg _ _ (tmp[i.val]'i.isLt) (hnot_y _ (by simp [hwi])),
+              xorWordBasis_mem_zero tmp htmp_nd _ h7 st htmp0 i]
+            have htbl7_eq : ∀ {v1 v2} (h1 : v1 < 2 ^ w) (h2 : v2 < 2 ^ w), v1 = v2 → tbl7 v1 h1 = tbl7 v2 h2 := by
+              rintro _ _ _ _ rfl; rfl
+            exact congrArg h7 (congrFun (htbl7_eq _ _ haddr_same.symm) i)⟩)
+      (fun h7 _ st _ _ _ _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
+        refine ⟨?_, rfl⟩
+        funext u
+        by_cases hu : u ∈ tmp
+        · rw [zeroWires_mem tmp _ u hu, setRegVal_outside yReg _ _ u (hnot_y u (by simp [hu])), htmp0 u hu]
+        · rw [zeroWires_outside tmp _ u hu]
+          by_cases huy : u ∈ yReg
+          · exact setRegVal_mem_indep yReg _ _ _ u huy
+          · rw [setRegVal_outside yReg _ _ u huy, setRegVal_outside yReg _ _ u huy, xorWordBasis_outside true tmp _ h7 st u hu])
+  have hsp9 := clMul2PowModP_spec (n := n) cl0 cl1 hne 6 s8 (castVec (show s5 ≤ s8 by omega) kHalf)
+  have hp9 := CatHistSim.seq hp8
+    (fun h8 _ _ => CatHistSim.ofClSpec hcl0y hcl1y hsp9 read h8)
+    (Hout := fun h9 =>
+      clVecVal (clMul2PowModPOut 6 s8 (castVec (show s5 ≤ s8 by omega) kHalf)) h9 =
+        (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p)
+    (Vout := fun _ st =>
+      st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+      st cout = false ∧ st cin = false ∧ st zpad = false ∧
+      (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+      ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+      GoodWindowedAdd fk fw (fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
+    (Fout := fun _ st =>
+      setRegVal yReg ((ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (a :: rest) st)) % ECDSAAdd.p) st)
+    (Pout := fun _ _ => false)
+    (fun h8 h9 _ _ hkh8 hmul => by dsimp only; exact (hmul (by rw [hkh8]; exact Nat.mod_lt _ p_pos)).trans (by rw [hkh8]))
+    (fun _ _ _ _ _ hv => hv)
+    (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ =>
+      ⟨(setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+       (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1⟩)
+    (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
+  unfold yBlindFusedChunk0; dsimp only
+  refine (CatHistSim.castEnd _ hp9).weaken ?_ (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+  intro h' _ hm
+  have hc : clVecVal (yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad rest.length s) h' =
+      clVecVal (clMul2PowModPOut 6 s8 (castVec (show s5 ≤ s8 by omega) kHalf))
+        (fun j => h' (Fin.cast (by unfold yBlindFusedChunk0Len; dsimp only [s8, s7, s6, s5, w]; omega) j)) := by
+    unfold yBlindFusedChunk0BaseOut
+    exact clVecVal_fin_cast _ _ (clMul2PowModPOut 6 s8 (castVec (show s5 ≤ s8 by omega) kHalf)) h'
+  rw [hc, hm]
+
+theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr4 : rest.length = 4)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) (hbase_lt : clVecVal base h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+      (fun _ st =>
+        setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hcl0y : cl0 ≠ y := fun e => by subst e; have := hcnt cl0; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcl1y : cl1 ≠ y := fun e => by subst e; have := hcnt cl1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have htmp_nd : tmp.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hcl0_ntmp : cl0 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl0; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hcl1_ntmp : cl1 ∉ tmp := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt cl1; simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hlen_ld : (carry.take rest.length).length = rest.length := by simp [hcar, hr4]
+  have hlen_cl : (carry.take (anfTotalAnc (rest.length + 1))).length = anfTotalAnc (rest.length + 1) := by
+    simp [hcar, hr4, anfTotalAnc, anfHalfAnc]
+  have hnd_ld : (q :: y :: a :: (rest ++ carry.take rest.length ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist rest.length carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_cl : (q :: y :: a :: (rest ++ carry.take (anfTotalAnc (rest.length + 1)) ++ tmp)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := (List.take_sublist (anfTotalAnc (rest.length + 1)) carry).count_le u
+    have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnd_win : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h2 := hcnt u; simp only [List.count_cons, List.count_append] at h2 ⊢; omega
+  have hnot_tmp : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ yReg ++ carry), u ∉ tmp := fun u hu hmt => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmt; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  let w := rest.length + 1
+  let s5 := s + yBlindExactTailChunk5PreLen rest.length
+  let s6 := s5 + 4 * (2 ^ rest.length - 1)
+  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
+  let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindExactTailChunk5PreTbl tmp.length rest.length s
+  let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
+  have hp5 := CatHistSim.ofClSpec hcl0y hcl1y (yBlindExactTailChunk5Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp base) read h
+  have hp6 : CatHistSim y read
+      ((yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).append
+        (clQromLoad q y a rest (carry.take rest.length) tmp tbl)) h
+      (fun h6 => ∀ v (hv : v < 2 ^ w), clVecVal (castVec (show s5 ≤ s6 by omega) (tbl v hv)) h6 = exactTail5TmpVal (clVecVal base h) v)
+      (fun _ st => st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧ (∀ w ∈ carry, st w = false))
+      (fun h6 st => xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st)
+      (fun _ _ => false) :=
+    CatHistSim.seq hp5
+      (fun h5 _ _ => clQromLoad_sim q y a rest (carry.take rest.length) tmp hlen_ld hnd_ld tbl read h5)
+      (fun h5 h6 _ hpr6 htbl _ v hv => (clVecVal_castVec (show s5 ≤ s6 by omega) (tbl v hv) h5 h6 hpr6).trans (htbl hbase_lt v hv))
+      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _⟩ => ⟨hc0, hc1⟩)
+      (fun _ _ _ _ _ _ ⟨hq0, hy0, _, _, hca⟩ => ⟨hq0, hy0, fun w hw => hca w (List.mem_of_mem_take hw)⟩)
+      (fun h5 h6 st _ hpr6 _ _ _ => by
+        refine ⟨?_, rfl⟩
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s5) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s5 ≤ s6 by omega) v) h6 s0 = xorWordBasis true ws v h5 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr6 (v 0)]; exact ih _ _
+        rw [hcast_x])
+  have hp7 : CatHistSim y read
+      (((yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).append
+        (clQromLoad q y a rest (carry.take rest.length) tmp tbl)).append
+        (exactRSubProg q y tmp yReg carry cout cin zpad)) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+      (fun h7 st =>
+        setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p)
+          (xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st)) h7 st))
+      (fun _ _ => false) :=
+    CatHistSim.seq hp6
+      (fun h6 _ _ => exactRSubProg_sim q y tmp yReg carry cout cin zpad htmp hy hcar hnd_win read h6)
+      (fun _ _ _ _ _ _ => trivial)
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, hca, _⟩ => ⟨hq0, hy0, hc0, hc1, hca⟩)
+      (fun h6 _ st _ _ htbl ⟨hq0, hy0, _, _, hco, hci, htmp0, hca, hylt⟩ => by
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, htbl]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ st (fun u hu => xorWordBasis_outside true tmp _ h6 st u (hnot_tmp u (by simp [hu])))
+        refine ⟨(xorWordBasis_outside true tmp _ h6 st q (hnot_tmp q (by simp))).trans hq0,
+          (xorWordBasis_outside true tmp _ h6 st y (hnot_tmp y (by simp))).trans hy0,
+          (xorWordBasis_outside true tmp _ h6 st cout (hnot_tmp cout (by simp))).trans hco,
+          (xorWordBasis_outside true tmp _ h6 st cin (hnot_tmp cin (by simp))).trans hci,
+          fun w hw => (xorWordBasis_outside true tmp _ h6 st w (hnot_tmp w (by simp [hw]))).trans (hca w hw),
+          by rw [htmp_val]; exact Nat.mod_lt _ p_pos,
+          by rw [hy_same]; exact hylt⟩)
+      (fun h6 h7 st _ hpr7 htbl _ ⟨_, _, _, _, _, _, htmp0, _, _⟩ => by
+        have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) := by
+          rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, htbl]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
+            ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ st (fun u hu => xorWordBasis_outside true tmp _ h6 st u (hnot_tmp u (by simp [hu])))
+        have hcast_x : ∀ (ws : List Wire) (v : ClVec ws.length s6) (s0 : BasisState),
+            xorWordBasis true ws (castVec (show s6 ≤ s7 by omega) v) h7 s0 = xorWordBasis true ws v h6 s0 := by
+          intro ws; induction ws with
+          | nil => intro _ _; rfl
+          | cons u us ih => intro v s0; simp only [xorWordBasis, castVec, hpr7 (v 0)]; exact ih _ _
+        refine ⟨?_, rfl⟩
+        rw [htmp_val, hy_same]
+        have hlt_a : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
+        have hx_eq : xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) hlt_a) h7 st =
+            xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) hlt_a)) h6 st :=
+          hcast_x tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) hlt_a)) st
+        rw [hx_eq])
+  have hp8 := CatHistSim.seq hp7
+    (fun h7 _ _ => clQromClearAnf_sim q y cl0 cl1 a hne hcl0y hcl1y rest (carry.take (anfTotalAnc w)) tmp (by omega) hlen_cl hnd_cl hcl0_ntmp hcl1_ntmp tbl7 read h7)
+    (Hout := fun _ => True)
+    (Vout := fun _ st =>
+      st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+      st cout = false ∧ st cin = false ∧
+      (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+      ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+    (Fout := fun _ st =>
+      setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+    (Pout := fun _ _ => false)
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+    (fun h7 _ st _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, htmp0, hca, _⟩ => by
+      have hlt_a : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
+      have haddr_same : msbVal (a :: rest)
+          (setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p)
+            (xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) hlt_a) h7 st)) = msbVal (a :: rest) st :=
+        msbVal_congr (a :: rest) _ st (fun u hu => by
+          rw [setRegVal_outside yReg _ _ u (hnot_y u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*])),
+            xorWordBasis_outside true tmp _ h7 st u (hnot_tmp u (by rcases List.mem_cons.mp hu with rfl | hm <;> simp [*]))])
+      refine ⟨by rw [setRegVal_outside yReg _ _ q (hnot_y q (by simp)), xorWordBasis_outside true tmp _ h7 st q (hnot_tmp q (by simp))]; exact hq0,
+        by rw [setRegVal_outside yReg _ _ y (hnot_y y (by simp)), xorWordBasis_outside true tmp _ h7 st y (hnot_tmp y (by simp))]; exact hy0,
+        by rw [setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp)), xorWordBasis_outside true tmp _ h7 st cl0 (hnot_tmp cl0 (by simp))]; exact hc0,
+        by rw [setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp)), xorWordBasis_outside true tmp _ h7 st cl1 (hnot_tmp cl1 (by simp))]; exact hc1,
+        fun w hw => by
+          have hwc := List.mem_of_mem_take hw
+          rw [setRegVal_outside yReg _ _ w (hnot_y w (by simp [hwc])), xorWordBasis_outside true tmp _ h7 st w (hnot_tmp w (by simp [hwc]))]; exact hca w hwc,
+        fun i => by
+          have hwi : tmp[i.val]'i.isLt ∈ tmp := List.getElem_mem i.isLt
+          rw [setRegVal_outside yReg _ _ (tmp[i.val]'i.isLt) (hnot_y _ (by simp [hwi])),
+            xorWordBasis_mem_zero tmp htmp_nd _ h7 st htmp0 i]
+          have htbl7_eq : ∀ {v1 v2} (h1 : v1 < 2 ^ w) (h2 : v2 < 2 ^ w), v1 = v2 → tbl7 v1 h1 = tbl7 v2 h2 := by
+            rintro _ _ _ _ rfl; rfl
+          exact congrArg h7 (congrFun (htbl7_eq _ _ haddr_same.symm) i)⟩)
+    (fun h7 _ st _ _ _ _ ⟨_, _, _, _, _, _, htmp0, _, _⟩ => by
+      refine ⟨?_, rfl⟩
+      funext u
+      dsimp only
+      by_cases hu : u ∈ tmp
+      · rw [zeroWires_mem tmp _ u hu, setRegVal_outside yReg _ _ u (hnot_y u (by simp [hu])), htmp0 u hu]
+      · rw [zeroWires_outside tmp _ u hu]
+        by_cases huy : u ∈ yReg
+        · exact setRegVal_mem_indep yReg _ _ _ u huy
+        · rw [setRegVal_outside yReg _ _ u huy, setRegVal_outside yReg _ _ u huy, xorWordBasis_outside true tmp _ h7 st u hu])
+  unfold yBlindExactTailChunk5
+  exact (CatHistSim.castEnd _ hp8).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+attribute [local irreducible] yBlindFusedChunk0Len yBlindFusedChunk0 yBlindFusedChunk0BaseOut yBlindExactTailChunk5Len yBlindExactTailChunk5
+
+def yBlindMulPostV3Len (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
+  yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad (headChunk6 xReg).2.length +
+  signedChunksTotalLen fk fw tmp yReg carry cout cin zpad (splitSigned7_35 ((xReg.drop 6).take 245)) +
+  yBlindExactTailChunk5Len tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length
+
+attribute [local irreducible] yBlindMulPostV3Len
+
+/-- Zero-`K0` Post-MUL Y-unblinding (`yBlindMulPostV3`, Method 2): transforms `(X, yIn) ↦ (X, (X * k + p - yIn) % p)`
+    using ONLY a single coin `kVec : ClVec 256 s` (ZERO `k0` coin, ZERO `X = C_1` edge case, `0%` failure at `Y_out = 0`!):
+    - Stage 0 (`yBlindFusedChunk0`): unsigned 6b `X[0..5]` absorbing `-C_K^{tail}` (`425` Tof).
+    - Stage 1 (`yBlindSignedChunksLoop`): 35 × 7b signed chunks on `X[6..250]` (`14,875` Tof).
+    - Stage 2 (`yBlindExactTailChunk5`): exact 5b tail `X[251..255]` (`30 + 766 + 5 = 801` Tof).
+    - Total at `(fk=34, fw=66)`: **`16,101` Tof (`64,404` T-gates)**! -/
+def yBlindMulPostV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) (kVec : ClVec 256 s) :
+    Straight n s (s + yBlindMulPostV3Len fk fw xReg tmp yReg carry cout cin zpad) :=
+  let h0 := headChunk6 xReg
+  let mid := splitSigned7_35 ((xReg.drop 6).take 245)
+  let t5 := tailChunk5 xReg
+  let s1 := s + yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad h0.2.length
+  let p1 : Straight n s s1 := yBlindFusedChunk0 q y cl0 cl1 fk fw h0.1 h0.2 tmp yReg carry cout cin zpad kVec
+  let b1 : ClVec 256 s1 := yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad h0.2.length s
+  let s2 := s1 + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad mid
+  let p2 : Straight n s1 s2 := yBlindSignedChunksLoop q y cl0 cl1 true fk fw tmp yReg carry cout cin zpad mid s1 b1
+  let b2 : ClVec 256 s2 := yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad mid s1 b1
+  let p3 := yBlindExactTailChunk5 q y cl0 cl1 t5.1 t5.2 tmp yReg carry cout cin zpad b2
+  castStraight (by unfold yBlindMulPostV3Len; dsimp only [s1, s2, h0, mid, t5]; omega)
+    ((p1.append p2).append p3)
+
+/-- Single-coin (`0` `k0`) goodness predicate for `yBlindMulPostV3`. -/
+def GoodYBlindMulPostV3 (fk fw : Nat) (xReg : List Wire) (kVal yIn : Nat) (st : BasisState) : Prop :=
+  let tmp0 := fusedChunk0TmpVal kVal (msbVal ((headChunk6 xReg).1 :: (headChunk6 xReg).2) st)
+  let y1 := (yIn + tmp0) % ECDSAAdd.p
+  let b1 := (2 ^ 6 * ((secp256k1_inv2 * kVal) % ECDSAAdd.p)) % ECDSAAdd.p
+  GoodWindowedAdd fk fw tmp0 yIn ∧
+  GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245)) b1 y1 st
+
+instance instDecidableGoodYBlindMulPostV3 (fk fw : Nat) (xReg : List Wire) (kVal yIn : Nat) (st : BasisState) :
+    Decidable (GoodYBlindMulPostV3 fk fw xReg kVal yIn st) := by
+  unfold GoodYBlindMulPostV3; infer_instance
+
+theorem yBlindMulPostV3_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (hxS : xReg ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S)
+    (kVec : ClVec 256 s) :
+    (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec).WellFormed ∧
+    removed 21 (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec) = 0 ∧
+    (∀ read h, ((yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec).instantiate read h).tCount ≤
+      (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
+      35 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
+      (4 * 30 + 4 * 766 + 4 * 5)) ∧
+    (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec).gateSlots ≤
+      6 * (4870 + 256 + 7178 * 33 + 3330 + 3330 + 3589 * 64 + 3589 * 6) +
+      (64 * 256 + 100 * 63) + (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+      (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) +
+      35 * (6 * (3589 + 3589 * 64 + 3589 * 7) + (64 * 256 + 100 * 63) +
+        (514 + 12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
+        (6 * (64 * 513) + 6 * mobiusLen 6 + 5 * 64 + 96 * 8) + 20) +
+      6 * (3589 + 3589 * 5 + 3330 + 3589 + 3589 * 32) +
+      (32 * 256 + 100 * 31) + (12 * (66 * 256 + 37) + 72 * 766) +
+      (6 * (32 * 513) + 6 * mobiusLen 5 + 5 * 32 + 96 * 5) ∧
+    ChallengeMigration.straightWires
+      (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec) ⊆ S := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  obtain ⟨hh_len, hh_cnt, _⟩ := headChunk6_props xReg hx
+  obtain ⟨ht_len, ht_cnt, _⟩ := tailChunk5_props xReg hx
+  have hmid_len : ((xReg.drop 6).take 245).length = 245 := by simp [hx]
+  have hmid_cnt : ∀ u, ((xReg.drop 6).take 245).count u ≤ xReg.count u := fun u =>
+    ((List.take_sublist 245 (xReg.drop 6)).trans (List.drop_sublist 6 xReg)).count_le u
+  have hch_len : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245), ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).1; omega
+  have hch_nd : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245),
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup := by
+    intro ch hch; apply List.nodup_iff_count.mpr; intro u
+    have h1 := ((splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).2 u).trans (hmid_cnt u); have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hch_sub : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245), ch.neg ∈ S ∧ ch.a ∈ S ∧ ch.rest ⊆ S := fun ch hch => by
+    have hc := fun u => ((splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).2 u).trans (hmid_cnt u)
+    refine ⟨hxS (List.count_pos_iff.mp (by have := hc ch.neg; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega)),
+      hxS (List.count_pos_iff.mp (by have := hc ch.a; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega)),
+      fun u hu => hxS (List.count_pos_iff.mp (by have h1 := List.count_pos_iff.mpr hu; have := hc u; simp only [List.count_cons] at this; omega))⟩
+  have hnd_h0 : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (headChunk6 xReg).1 :: ((headChunk6 xReg).2 ++ tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := hh_cnt u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hnd_t5 : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (tailChunk5 xReg).1 :: ((tailChunk5 xReg).2 ++ tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := ht_cnt u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hh_aS : (headChunk6 xReg).1 ∈ S := hxS (List.count_pos_iff.mp (by have := hh_cnt (headChunk6 xReg).1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega))
+  have hh_rS : (headChunk6 xReg).2 ⊆ S := fun u hu => hxS (List.count_pos_iff.mp (by have h1 := List.count_pos_iff.mpr hu; have := hh_cnt u; simp only [List.count_cons] at this; omega))
+  have ht_aS : (tailChunk5 xReg).1 ∈ S := hxS (List.count_pos_iff.mp (by have := ht_cnt (tailChunk5 xReg).1; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega))
+  have ht_rS : (tailChunk5 xReg).2 ⊆ S := fun u hu => hxS (List.count_pos_iff.mp (by have h1 := List.count_pos_iff.mpr hu; have := ht_cnt u; simp only [List.count_cons] at this; omega))
+  have hp1 := yBlindFusedChunk0_props (n := n) q y cl0 cl1 hne fk fw (headChunk6 xReg).1 (headChunk6 xReg).2 tmp yReg carry S cout cin zpad kVec
+    hfk hfw_lo hfw_hi htmp hy hcar hh_len hnd_h0 hq hyS hcl0 hcl1 hh_aS hh_rS hsub
+  let s1 := s + yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad (headChunk6 xReg).2.length
+  let mid := splitSigned7_35 ((xReg.drop 6).take 245)
+  let s2 := s1 + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad mid
+  let b1 := yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad (headChunk6 xReg).2.length s
+  let b2 := yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad mid s1 b1
+  have hp3 := yBlindExactTailChunk5_props (n := n) q y cl0 cl1 hne (tailChunk5 xReg).1 (tailChunk5 xReg).2 tmp yReg carry S cout cin zpad b2
+    htmp hy hcar ht_len hnd_t5 hq hyS hcl0 hcl1 ht_aS ht_rS hsub
+  have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by rintro _ _ rfl _; rfl
+  have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by rintro _ _ rfl _; rfl
+  have hcast_t : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1) read h, ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by rintro _ _ rfl _ _ _; rfl
+  have hcast_sl : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by rintro _ _ rfl _; rfl
+  have hcast_w : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by rintro _ _ rfl _; rfl
+  unfold yBlindMulPostV3; dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hcast_wf]
+    exact YBlindingQrom.straight_append_wf (YBlindingQrom.straight_append_wf hp1.1
+      (yBlindSignedChunksLoop_wf q y cl0 cl1 hne true fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar mid hch_len hch_nd s1 b1)) hp3.1
+  · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, hp1.2.1,
+      yBlindSignedChunksLoop_removed q y cl0 cl1 hne true fk fw tmp yReg carry cout cin zpad hcar mid hch_len s1 b1, hp3.2.1]
+  · intro read h; rw [hcast_t]
+    have t2 : ∀ h1, ((yBlindSignedChunksLoop (n := n) q y cl0 cl1 true fk fw tmp yReg carry cout cin zpad mid s1 b1).instantiate read h1).tCount ≤
+        35 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) := fun h1 => by
+      rw [← splitSigned7_35_tSum fk fw ((xReg.drop 6).take 245) hmid_len]
+      exact yBlindSignedChunksLoop_tCount q y cl0 cl1 hne true fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar mid hch_len read s1 b1 h1
+    have c12 := YBlindingQrom.straight_append_tCount_le _ _ read h _ _ (hp1.2.2.1 read h) t2
+    exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c12 (fun h2 => hp3.2.2.1 read h2)).trans (by omega)
+  · rw [hcast_sl, straight_append_gateSlots, straight_append_gateSlots]
+    have sl1 := hp1.2.2.2.1
+    have sl2 := (yBlindSignedChunksLoop_slots (n := n) q y cl0 cl1 hne true fk fw tmp yReg carry cout cin zpad
+      hfk hfw_lo hfw_hi htmp hy hcar mid hch_len s1 b1).trans (Nat.mul_le_mul_right _ (splitSignedW_length_le 7 35 ((xReg.drop 6).take 245)))
+    have sl3 := hp3.2.2.2.1
+    exact (Nat.add_le_add (Nat.add_le_add sl1 sl2) sl3).trans (by omega)
+  · intro u hu; rw [hcast_w, straightWires_append, straightWires_append, List.mem_append, List.mem_append] at hu
+    rcases hu with (hu | hu) | hu
+    · exact hp1.2.2.2.2 hu
+    · exact yBlindSignedChunksLoop_wires q y cl0 cl1 hne true fk fw tmp yReg carry S cout cin zpad
+        hfk hfw_lo hfw_hi htmp hy hcar hq hyS hcl0 hcl1 hsub mid hch_len hch_sub s1 b1 hu
+    · exact hp3.2.2.2.2 hu
+
+private theorem mod_mulPostV3_arith (pMod inv2 X yIn k : Nat) [NeZero pMod]
+    (hyIn : yIn < pMod) (hk : k < pMod)
+    (h2inv : (2 : ZMod pMod) * (inv2 : ZMod pMod) = 1)
+    (hct : (c1TailConst : ZMod pMod) = ((2 ^ 256 - 2 ^ 6 : Nat) : ZMod pMod)) :
+    let kHalf : Nat := (inv2 * k) % pMod
+    let cTail : Nat := (c1TailConst * kHalf) % pMod
+    let negCT : Nat := if cTail = 0 then 0 else pMod - cTail
+    let negK : Nat := if k = 0 then 0 else pMod - k
+    let tmp0 : Nat := (negCT + (X % 2 ^ 6) * negK) % pMod
+    let y1 : Nat := (yIn + tmp0) % pMod
+    let b1 : Nat := (2 ^ 6 * kHalf) % pMod
+    let xMid : Nat := (X / 2 ^ 6) % 2 ^ 245
+    let y2 : ZMod pMod := (y1 : ZMod pMod) - ((2 * (xMid : ZMod pMod) - ((2 ^ 245 - 1 : Nat) : ZMod pMod)) * (b1 : ZMod pMod))
+    let b2 : Nat := (2 ^ 245 * b1) % pMod
+    let m32 : Nat := (2 ^ 5 * b2) % pMod
+    let neg32 : Nat := if m32 = 0 then 0 else pMod - m32
+    let neg31 : Nat := (b2 + neg32) % pMod
+    let step2 : Nat := (b2 + b2) % pMod
+    let t36 : Nat := (neg31 + (X / 2 ^ 251) * step2) % pMod
+    ((t36 : ZMod pMod) - y2).val = (X * k + pMod - yIn) % pMod := by
+  intro kHalf cTail negCT negK tmp0 y1 b1 xMid y2 b2 m32 neg32 neg31 step2 t36
+  have hneg_cast : ∀ a : Nat, a < pMod → ((if a = 0 then 0 else pMod - a : Nat) : ZMod pMod) = -(a : ZMod pMod) := by
+    intro a ha; split_ifs with h0
+    · simp [h0]
+    · rw [Nat.cast_sub (by omega), ZMod.natCast_self]; ring
+  have hkh : (kHalf : ZMod pMod) = (inv2 : ZMod pMod) * (k : ZMod pMod) := by
+    dsimp only [kHalf]; rw [ZMod.natCast_mod, Nat.cast_mul]
+  have hct_lt : cTail < pMod := Nat.mod_lt _ (NeZero.pos pMod)
+  have hm32_lt : m32 < pMod := Nat.mod_lt _ (NeZero.pos pMod)
+  have htmp0 : (tmp0 : ZMod pMod) = -(((2 ^ 256 - 2 ^ 6 : Nat) : ZMod pMod) * (kHalf : ZMod pMod)) - ((X % 2 ^ 6 : Nat) : ZMod pMod) * (k : ZMod pMod) := by
+    dsimp only [tmp0, negCT, negK]
+    rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, hneg_cast cTail hct_lt, hneg_cast k hk]
+    dsimp only [cTail]; rw [ZMod.natCast_mod, Nat.cast_mul, hct]; ring
+  have hb1 : (b1 : ZMod pMod) = ((2 ^ 6 : Nat) : ZMod pMod) * (kHalf : ZMod pMod) := by
+    dsimp only [b1]; rw [ZMod.natCast_mod, Nat.cast_mul]
+  have hb2 : (b2 : ZMod pMod) = ((2 ^ 251 : Nat) : ZMod pMod) * (kHalf : ZMod pMod) := by
+    dsimp only [b2]; rw [ZMod.natCast_mod, Nat.cast_mul, hb1, ← mul_assoc, ← Nat.cast_mul, ← pow_add]
+  have ht36 : (t36 : ZMod pMod) = (2 * ((X / 2 ^ 251 : Nat) : ZMod pMod) - ((2 ^ 5 - 1 : Nat) : ZMod pMod)) * (b2 : ZMod pMod) := by
+    dsimp only [t36, neg31, neg32, step2]
+    simp only [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, hneg_cast m32 hm32_lt, m32,
+      Nat.cast_sub (by decide : 1 ≤ 2 ^ 5), Nat.cast_one]
+    ring
+  -- Express `X = X % 2^6 + 2^6 * xMid + 2^251 * (X / 2^251)`!
+  have hX_split : X = X % 2 ^ 6 + 2 ^ 6 * xMid + 2 ^ 251 * (X / 2 ^ 251) := by
+    have h1 := Nat.div_add_mod X (2 ^ 6)
+    have h2 := Nat.div_add_mod (X / 2 ^ 6) (2 ^ 245)
+    have hdiv : (X / 2 ^ 6) / 2 ^ 245 = X / 2 ^ 251 := by rw [Nat.div_div_eq_div_mul, ← pow_add]
+    have hpow : 2 ^ 6 * 2 ^ 245 = 2 ^ 251 := by rw [← pow_add]
+    dsimp only [xMid]; rw [hdiv] at h2
+    calc X = 2 ^ 6 * (X / 2 ^ 6) + X % 2 ^ 6 := h1.symm
+      _ = 2 ^ 6 * (2 ^ 245 * (X / 2 ^ 251) + (X / 2 ^ 6) % 2 ^ 245) + X % 2 ^ 6 := by rw [h2]
+      _ = X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245) + (2 ^ 6 * 2 ^ 245) * (X / 2 ^ 251) := by ring
+      _ = X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245) + 2 ^ 251 * (X / 2 ^ 251) := by rw [hpow]
+  have h256_sub : ((2 ^ 256 - 2 ^ 6 : Nat) : ZMod pMod) = ((2 ^ 256 : Nat) : ZMod pMod) - ((2 ^ 6 : Nat) : ZMod pMod) :=
+    Nat.cast_sub (Nat.pow_le_pow_right (by decide) (by decide))
+  have h245_sub : ((2 ^ 245 - 1 : Nat) : ZMod pMod) = ((2 ^ 245 : Nat) : ZMod pMod) - 1 := by
+    rw [Nat.cast_sub (by decide), Nat.cast_one]
+  have h5_sub : ((2 ^ 5 - 1 : Nat) : ZMod pMod) = ((2 ^ 5 : Nat) : ZMod pMod) - 1 := by
+    rw [Nat.cast_sub (by decide), Nat.cast_one]
+  have hpow6_245 : ((2 ^ 245 : Nat) : ZMod pMod) * ((2 ^ 6 : Nat) : ZMod pMod) = ((2 ^ 251 : Nat) : ZMod pMod) := by
+    rw [← Nat.cast_mul, ← pow_add]
+  have hpow5_251 : ((2 ^ 5 : Nat) : ZMod pMod) * ((2 ^ 251 : Nat) : ZMod pMod) = ((2 ^ 256 : Nat) : ZMod pMod) := by
+    rw [← Nat.cast_mul, ← pow_add]
+  have h2kh : (2 : ZMod pMod) * (kHalf : ZMod pMod) = (k : ZMod pMod) := by
+    rw [hkh, ← mul_assoc, h2inv, one_mul]
+  have hy1_cast : (y1 : ZMod pMod) = (yIn : ZMod pMod) + (tmp0 : ZMod pMod) := by
+    dsimp only [y1]; rw [ZMod.natCast_mod, Nat.cast_add]
+  have hfp : ((t36 : ZMod pMod) - y2) = ((X * k + pMod - yIn : Nat) : ZMod pMod) := by
+    rw [ht36]
+    dsimp only [y2]
+    rw [hy1_cast, htmp0, hb1, hb2, h256_sub, h245_sub, h5_sub]
+    have hsub_r : ((X * k + pMod - yIn : Nat) : ZMod pMod) = (X : ZMod pMod) * (k : ZMod pMod) - (yIn : ZMod pMod) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self]; ring
+    rw [hsub_r]
+    have hX_fp : (X : ZMod pMod) = ((X % 2 ^ 6 : Nat) : ZMod pMod) + ((2 ^ 6 : Nat) : ZMod pMod) * (xMid : ZMod pMod) +
+        ((2 ^ 251 : Nat) : ZMod pMod) * ((X / 2 ^ 251 : Nat) : ZMod pMod) := by
+      conv_lhs => rw [hX_split]
+      simp only [Nat.cast_add, Nat.cast_mul]
+    rw [hX_fp]
+    calc (2 * ((X / 2 ^ 251 : Nat) : ZMod pMod) - (((2 ^ 5 : Nat) : ZMod pMod) - 1)) * (((2 ^ 251 : Nat) : ZMod pMod) * (kHalf : ZMod pMod)) -
+          ((yIn : ZMod pMod) + (-((((2 ^ 256 : Nat) : ZMod pMod) - ((2 ^ 6 : Nat) : ZMod pMod)) * (kHalf : ZMod pMod)) - ((X % 2 ^ 6 : Nat) : ZMod pMod) * (k : ZMod pMod)) -
+            (2 * (xMid : ZMod pMod) - (((2 ^ 245 : Nat) : ZMod pMod) - 1)) * (((2 ^ 6 : Nat) : ZMod pMod) * (kHalf : ZMod pMod)))
+        = (((X / 2 ^ 251 : Nat) : ZMod pMod) * ((2 ^ 251 : Nat) : ZMod pMod) + (xMid : ZMod pMod) * ((2 ^ 6 : Nat) : ZMod pMod)) * ((2 : ZMod pMod) * (kHalf : ZMod pMod)) +
+          ((X % 2 ^ 6 : Nat) : ZMod pMod) * (k : ZMod pMod) - (yIn : ZMod pMod) +
+          ((((2 ^ 256 : Nat) : ZMod pMod) - ((2 ^ 5 : Nat) : ZMod pMod) * ((2 ^ 251 : Nat) : ZMod pMod)) +
+            (((2 ^ 251 : Nat) : ZMod pMod) - ((2 ^ 245 : Nat) : ZMod pMod) * ((2 ^ 6 : Nat) : ZMod pMod))) * (kHalf : ZMod pMod) := by ring
+      _ = (((X % 2 ^ 6 : Nat) : ZMod pMod) + ((2 ^ 6 : Nat) : ZMod pMod) * (xMid : ZMod pMod) +
+            ((2 ^ 251 : Nat) : ZMod pMod) * ((X / 2 ^ 251 : Nat) : ZMod pMod)) * (k : ZMod pMod) - (yIn : ZMod pMod) := by
+          rw [h2kh, hpow5_251, hpow6_245]; ring
+  rw [hfp, ZMod.val_natCast]
+
+/-- Exact simulation of `yBlindMulPostV3`: maps `yReg` from `yIn` to `(X * k + p - yIn) % p` using ONLY `kVec`! -/
+theorem yBlindMulPostV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
+    (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
+    (kVec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool)
+    (hk_lt : clVecVal kVec h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodYBlindMulPostV3 fk fw xReg (clVecVal kVec h) (ECDSAAdd.regValue yReg st) st)
+      (fun _ st =>
+        setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnot_y : ∀ u ∈ q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ carry), u ∉ yReg := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  obtain ⟨hh_len, hh_cnt, hh_val⟩ := headChunk6_props xReg hx
+  obtain ⟨ht_len, ht_cnt, ht_val⟩ := tailChunk5_props xReg hx
+  have hmid_len : ((xReg.drop 6).take 245).length = 245 := by simp [hx]
+  have hmid_cnt : ∀ u, ((xReg.drop 6).take 245).count u ≤ xReg.count u := fun u =>
+    ((List.take_sublist 245 (xReg.drop 6)).trans (List.drop_sublist 6 xReg)).count_le u
+  have hch_len : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245), ch.rest.length ≤ 5 := fun ch hch => by
+    have := (splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).1; omega
+  have hch_nd : ∀ ch ∈ splitSigned7_35 ((xReg.drop 6).take 245),
+      (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: ch.neg :: ch.a :: (ch.rest ++ tmp ++ yReg ++ carry)).Nodup := by
+    intro ch hch; apply List.nodup_iff_count.mpr; intro u
+    have h1 := ((splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) ch hch).2 u).trans (hmid_cnt u); have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hnd_h0 : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (headChunk6 xReg).1 :: ((headChunk6 xReg).2 ++ tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := hh_cnt u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hnd_t5 : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (tailChunk5 xReg).1 :: ((tailChunk5 xReg).2 ++ tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have h1 := ht_cnt u; have h2 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h2 ⊢; omega
+  have hdisj_mid : ∀ c ∈ splitSigned7_35 ((xReg.drop 6).take 245), ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg := fun c hc u hu hmy => by
+    have h1 := ((splitSignedW_chunk_props 7 35 ((xReg.drop 6).take 245) c hc).2 u).trans (hmid_cnt u); have h2 := List.count_pos_iff.mpr hu
+    exact hnot_y u (by simp [List.count_pos_iff.mp (show 0 < xReg.count u by omega)]) hmy
+  have hcongr_gsc : ∀ (l : List SignedChunk), (∀ c ∈ l, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ yReg) →
+      ∀ (bVal yVal newY : Nat) (st : BasisState),
+        (GoodSignedChunks true fk fw l bVal yVal (setRegVal yReg newY st) ↔ GoodSignedChunks true fk fw l bVal yVal st) ∧
+        signedChunksAfterY true l bVal yVal (setRegVal yReg newY st) = signedChunksAfterY true l bVal yVal st := by
+    intro l; induction l with
+    | nil => intro _ _ _ _ _; exact ⟨Iff.rfl, rfl⟩
+    | cons c ctl ih =>
+      intro hd bVal yVal newY st
+      have hneg := setRegVal_outside yReg newY st c.neg (hd c List.mem_cons_self c.neg List.mem_cons_self)
+      have hmsb := msbVal_congr _ _ _ (fun u hu => setRegVal_outside yReg newY st u (hd c List.mem_cons_self u (List.mem_cons_of_mem _ hu)))
+      have heff : signedChunkEffNeg true c (setRegVal yReg newY st) = signedChunkEffNeg true c st := by simp [signedChunkEffNeg, hneg]
+      have htmp_eq : signedChunkTmpVal c bVal (setRegVal yReg newY st) = signedChunkTmpVal c bVal st := by simp [signedChunkTmpVal, signedChunkAddrVal, hneg, hmsb]
+      have hnxt : signedChunkNextY true c bVal yVal (setRegVal yReg newY st) = signedChunkNextY true c bVal yVal st := by simp [signedChunkNextY, heff, htmp_eq]
+      have hr := ih (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc'))
+        ((2 ^ (c.rest.length + 2) * bVal) % ECDSAAdd.p) (signedChunkNextY true c bVal yVal st) newY st
+      exact ⟨by simp only [GoodSignedChunks, heff, htmp_eq, hnxt]; exact and_congr_right (fun _ => hr.1),
+             by simp only [signedChunksAfterY, hnxt]; exact hr.2⟩
+  have hdisj_t5 : ∀ u ∈ (tailChunk5 xReg).1 :: (tailChunk5 xReg).2, u ∉ yReg := fun u hu hmy => by
+    have h1 := ht_cnt u; have h2 := List.count_pos_iff.mpr hu
+    exact hnot_y u (by simp [List.count_pos_iff.mp (show 0 < xReg.count u by omega)]) hmy
+  let h0 := headChunk6 xReg
+  let mid := splitSigned7_35 ((xReg.drop 6).take 245)
+  let t5 := tailChunk5 xReg
+  let s1 := s + yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad h0.2.length
+  let b1 := yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad h0.2.length s
+  let s2 := s1 + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad mid
+  let b2 := yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad mid s1 b1
+  have hp1 := yBlindFusedChunk0_sim (n := n) q y cl0 cl1 hne fk fw h0.1 h0.2 tmp yReg carry cout cin zpad kVec
+    hfk hfw_lo hfw_hi htmp hy hcar hh_len hnd_h0 read h hk_lt
+  have hp12 : CatHistSim y read
+      ((yBlindFusedChunk0 (n := n) q y cl0 cl1 fk fw h0.1 h0.2 tmp yReg carry cout cin zpad kVec).append
+        (yBlindSignedChunksLoop q y cl0 cl1 true fk fw tmp yReg carry cout cin zpad mid s1 b1)) h
+      (fun h2 => clVecVal b2 h2 = (2 ^ 245 * ((2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p)) % ECDSAAdd.p)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodYBlindMulPostV3 fk fw xReg (clVecVal kVec h) (ECDSAAdd.regValue yReg st) st)
+      (fun _ st =>
+        let tmp0 := fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)
+        let y1 := (ECDSAAdd.regValue yReg st + tmp0) % ECDSAAdd.p
+        let b1v := (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p
+        setRegVal yReg (signedChunksAfterY true mid b1v y1 st) st)
+      (fun _ _ => false) := by
+    have hmid_bits : signedChunksBits mid = 245 := by
+      have := (splitSignedW_chunksVal 7 (by decide) 35 ((xReg.drop 6).take 245) (fun _ => false) (by omega) (by rw [hmid_len]; right; right; decide)).2
+      rw [hmid_len] at this; exact this
+    refine CatHistSim.seq hp1
+      (fun h1 _ hb1 => yBlindSignedChunksLoop_sim q y cl0 cl1 hne true fk fw tmp yReg carry cout cin zpad
+        hfk hfw_lo hfw_hi htmp hy hcar hy_nd mid hch_len hch_nd read s1 b1 h1 (by rw [hb1]; exact Nat.mod_lt _ p_pos))
+      (fun _ _ _ _ hb1 hb2 => by rw [hb2, hmid_bits, hb1])
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgood⟩ =>
+        ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgood.1⟩)
+      (fun h1 _ st _ _ hb1 ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
+        let y1 := (ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)) % ECDSAAdd.p
+        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
+          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
+        refine ⟨(setRegVal_outside yReg _ _ q (hnot_y q (by simp))).trans hq0,
+          (setRegVal_outside yReg _ _ y (hnot_y y (by simp))).trans hy0,
+          (setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+          (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1,
+          (setRegVal_outside yReg _ _ cout (hnot_y cout (by simp))).trans hco,
+          (setRegVal_outside yReg _ _ cin (hnot_y cin (by simp))).trans hci,
+          (setRegVal_outside yReg _ _ zpad (hnot_y zpad (by simp))).trans hzp,
+          fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
+          fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
+          by rw [hry]; exact hy1_lt,
+          by rw [hb1, hry, (hcongr_gsc mid hdisj_mid _ _ _ st).1]; exact hgood.2⟩)
+      (fun h1 _ st _ _ hb1 _ _ => by
+        let y1 := (ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)) % ECDSAAdd.p
+        have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+        have hry : ECDSAAdd.regValue yReg (setRegVal yReg y1 st) = y1 := by
+          rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy1_lt.trans p_lt_two256)]
+        refine ⟨?_, rfl⟩
+        rw [setRegVal_setRegVal yReg hy_nd, hb1, hry, (hcongr_gsc mid hdisj_mid _ _ _ st).2])
+  have hp123 := CatHistSim.seq hp12
+    (fun h2 _ hb2 => yBlindExactTailChunk5_sim q y cl0 cl1 hne t5.1 t5.2 tmp yReg carry cout cin zpad b2
+      htmp hy hcar ht_len hnd_t5 read h2 (by rw [hb2]; exact Nat.mod_lt _ p_pos))
+    (Hout := fun _ => True)
+    (Vout := fun _ st =>
+      st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
+      st cout = false ∧ st cin = false ∧ st zpad = false ∧
+      (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+      ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+      GoodYBlindMulPostV3 fk fw xReg (clVecVal kVec h) (ECDSAAdd.regValue yReg st) st)
+    (Fout := fun _ st =>
+      setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+    (Pout := fun _ _ => false)
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
+    (fun _ _ st _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, _, htmp0, hca, _, _⟩ => by
+      let tmp0 := fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)
+      let y1 := (ECDSAAdd.regValue yReg st + tmp0) % ECDSAAdd.p
+      let b1v := (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p
+      let y2v := signedChunksAfterY true mid b1v y1 st
+      have hy2_lt : y2v < ECDSAAdd.p := signedChunksAfterY_lt true _ _ _ st
+      have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2v st) = y2v := by
+        rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
+      refine ⟨(setRegVal_outside yReg _ _ q (hnot_y q (by simp))).trans hq0,
+        (setRegVal_outside yReg _ _ y (hnot_y y (by simp))).trans hy0,
+        (setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
+        (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1,
+        (setRegVal_outside yReg _ _ cout (hnot_y cout (by simp))).trans hco,
+        (setRegVal_outside yReg _ _ cin (hnot_y cin (by simp))).trans hci,
+        fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
+        fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
+        by rw [hry]; exact hy2_lt⟩)
+    (fun h2 _ st _ _ hb2 _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
+      let tmp0 := fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)
+      let y1 := (ECDSAAdd.regValue yReg st + tmp0) % ECDSAAdd.p
+      let b1v := (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p
+      let y2v := signedChunksAfterY true mid b1v y1 st
+      have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hy2_lt : y2v < ECDSAAdd.p := signedChunksAfterY_lt true _ _ _ st
+      have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2v st) = y2v := by
+        rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
+      have ht5_same : msbVal (t5.1 :: t5.2) (setRegVal yReg y2v st) = msbVal (t5.1 :: t5.2) st :=
+        msbVal_congr (t5.1 :: t5.2) _ st (fun u hu => setRegVal_outside yReg y2v st u (hdisj_t5 u hu))
+      refine ⟨?_, rfl⟩
+      dsimp only
+      rw [setRegVal_setRegVal yReg hy_nd, hb2, hry, ht5_same]
+      obtain ⟨hv_mid, hb_mid⟩ := splitSignedW_chunksVal 7 (by decide) 35 ((xReg.drop 6).take 245) st (by omega) (by rw [hmid_len]; right; right; decide)
+      have hmid_val : ECDSAAdd.regValue ((xReg.drop 6).take 245) st = (ECDSAAdd.regValue xReg st / 2 ^ 6) % 2 ^ 245 := by
+        rw [(regValue_take_drop (xReg.drop 6) 245 st (by simp [hx])).1, (regValue_take_drop xReg 6 st (by omega)).2]
+      have hy2_fp := signedChunksAfterY_fp true mid b1v y1 st hy1_lt
+      simp only [↓reduceIte] at hy2_fp
+      change signedChunksVal mid st = ECDSAAdd.regValue ((xReg.drop 6).take 245) st at hv_mid
+      change signedChunksBits mid = ((xReg.drop 6).take 245).length at hb_mid
+      rw [hv_mid, hmid_val, hb_mid, hmid_len] at hy2_fp
+      have hsub_mod : ∀ (pMod a b : Nat) [NeZero pMod], b < pMod →
+          (a + pMod - b) % pMod = ((a : ZMod pMod) - (b : ZMod pMod)).val := by
+        intro pMod a b _ hb
+        have hfp : ((a + pMod - b : Nat) : ZMod pMod) = (a : ZMod pMod) - (b : ZMod pMod) := by
+          rw [Nat.cast_sub (Nat.le_trans (Nat.le_of_lt hb) (Nat.le_add_left _ _)), Nat.cast_add, ZMod.natCast_self, add_zero]
+        rw [← hfp, ZMod.val_natCast]
+      have hsub_eq : (exactTail5TmpVal ((2 ^ 245 * b1v) % ECDSAAdd.p) (msbVal (t5.1 :: t5.2) st) + ECDSAAdd.p - y2v) % ECDSAAdd.p =
+          ((exactTail5TmpVal ((2 ^ 245 * b1v) % ECDSAAdd.p) (msbVal (t5.1 :: t5.2) st) : ECDSAAdd.Fp) - (y2v : ECDSAAdd.Fp)).val :=
+        hsub_mod ECDSAAdd.p _ y2v hy2_lt
+      rw [hsub_eq, hy2_fp]
+      dsimp only [y1, tmp0, h0, t5]
+      rw [hh_val st, ht_val st]
+      exact congrArg (setRegVal yReg · st)
+        (mod_mulPostV3_arith ECDSAAdd.p secp256k1_inv2 (ECDSAAdd.regValue xReg st) (ECDSAAdd.regValue yReg st)
+          (clVecVal kVec h) hylt hk_lt secp256k1_two_mul_inv2_fp c1TailConst_fp))
+  unfold yBlindMulPostV3
+  exact (CatHistSim.castEnd _ hp123).weaken (fun _ _ _ => trivial) (fun _ _ _ hv => hv) (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+attribute [local irreducible] yBlindMulPostV3
+
+/-- Verified total Toffoli / T-gate count of `yBlindDivPreV3 + yBlindMulPostV3` at `(fk=34, fw=66)`:
+    `16,428 + 16,101 = 32,529` Toffolis = `130,116` T-gates (vs `43,436` baseline, saving `10,907` Tof/win!). -/
+theorem yBlindV3_total_tCount_34_66 {n s1 s2 : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+    (xReg tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: (xReg ++ tmp ++ yReg ++ carry)).Nodup)
+    (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (hxS : xReg ⊆ S)
+    (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S)
+    (k1 : ClVec 256 s1) (k2 : ClVec 256 s2)
+    (read : ConstantBit n → Bool) (h1 : Fin s1 → Bool) (h2 : Fin s2 → Bool) :
+    ((yBlindDivPreV3 (n := n) q y cl0 cl1 34 66 xReg tmp yReg carry cout cin zpad htmp k1).instantiate read h1).tCount +
+    ((yBlindMulPostV3 (n := n) q y cl0 cl1 34 66 xReg tmp yReg carry cout cin zpad k2).instantiate read h2).tCount ≤
+      4 * 32529 := by
+  have hd := yBlindDivPreV3_tCount (n := n) q y cl0 cl1 hne 34 66 xReg tmp yReg carry cout cin zpad
+    (by decide) (by decide) (by decide) hx htmp hy hcar k1 read h1
+  have hm := (yBlindMulPostV3_props (n := n) q y cl0 cl1 hne 34 66 xReg tmp yReg carry S cout cin zpad
+    (by decide) (by decide) (by decide) hx htmp hy hcar hnd hq hyS hcl0 hcl1 hxS hsub k2).2.2.1 read h2
+  omega
+
+/-! ## Section B.4. Zero-`K0` Single-Coin (`k ∈ Fin (2^256)`) Failure-Cardinality Theorems -/
+
+/-- Next `Fp` multiplier after one signed chunk `ch` at bit shift `shift`. -/
+def signedStepM (subMode : Bool) (shift : Nat) (ch : SignedChunk) (M : ECDSAAdd.Fp) (st : BasisState) : ECDSAAdd.Fp :=
+  let delta : ECDSAAdd.Fp :=
+    (2 * (ch.uVal st : ECDSAAdd.Fp) - ((2 ^ (ch.rest.length + 2) - 1 : Nat) : ECDSAAdd.Fp)) *
+      ((2 ^ shift : Nat) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
+  if subMode then M - delta else M + delta
+
+/-- Predicate asserting that every boundary multiplier along `chunks` starting at `(shift, M)` is nonzero in `Fp`. -/
+def AllBoundaryMNonZero (subMode : Bool) : List SignedChunk → Nat → ECDSAAdd.Fp → BasisState → Prop
+  | [], _, M, _ => M ≠ 0
+  | ch :: cs, shift, M, st =>
+    M ≠ 0 ∧ AllBoundaryMNonZero subMode cs (shift + (ch.rest.length + 2)) (signedStepM subMode shift ch M st) st
+
+theorem allBoundaryMNonZero_head {subMode : Bool} {chunks : List SignedChunk} {shift : Nat} {M : ECDSAAdd.Fp} {st : BasisState}
+    (h : AllBoundaryMNonZero subMode chunks shift M st) : M ≠ 0 := by
+  cases chunks with
+  | nil => exact h
+  | cons _ _ => exact h.1
+
+private theorem gsc_nil {fk fw : Nat} (subMode : Bool) (st : BasisState) (Y_off : ECDSAAdd.Fp)
+    (shift : Nat) (M : ECDSAAdd.Fp) :
+    (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+      ¬ GoodSignedChunks subMode fk fw List.nil
+        ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+        ((M * k + Y_off).val) st)).card ≤
+      0 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  have hempty : Finset.univ.filter (fun k : ECDSAAdd.Fp => ¬ GoodSignedChunks subMode fk fw List.nil
+      ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p) ((M * k + Y_off).val) st) = ∅ := by
+    ext k; simp [GoodSignedChunks]
+  rw [hempty, Finset.card_empty]; simp
+
+private theorem gsc_htmp (subMode : Bool) (st : BasisState) (sh : Nat) (ch : SignedChunk) (M k : ECDSAAdd.Fp) :
+    let M' := signedStepM subMode sh ch M st
+    let effNeg := signedChunkEffNeg subMode ch st
+    let baseV := (2 ^ sh * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p
+    ((2 * signedChunkAddrVal ch st + 1) * baseV) % ECDSAAdd.p =
+      (if effNeg then (M - M') * k else (M' - M) * k).val := by
+  intro M' effNeg baseV
+  have hlow_lt : msbVal (ch.a :: ch.rest) st < 2 ^ (ch.rest.length + 1) := by
+    simpa using msbVal_lt (ch.a :: ch.rest) st
+  have hpow_ge : 1 ≤ 2 ^ (ch.rest.length + 1) := Nat.one_le_pow _ 2 (by decide)
+  have hpow2_eq : (2 ^ (ch.rest.length + 2) : Nat) = 2 * 2 ^ (ch.rest.length + 1) := by rw [pow_succ']
+  have hpow2_ge : 1 ≤ 2 ^ (ch.rest.length + 2) := by omega
+  have hu_eq : (ch.uVal st : ECDSAAdd.Fp) =
+      (if st ch.neg then ((2 ^ (ch.rest.length + 1) : Nat) : ECDSAAdd.Fp) else 0) + (msbVal (ch.a :: ch.rest) st : ECDSAAdd.Fp) := by
+    rw [SignedChunk.uVal_eq, Nat.cast_add]; cases st ch.neg <;> simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_zero]
+  have h2m1 : ((2 ^ (ch.rest.length + 2) - 1 : Nat) : ECDSAAdd.Fp) = 2 * ((2 ^ (ch.rest.length + 1) : Nat) : ECDSAAdd.Fp) - 1 := by
+    rw [Nat.cast_sub hpow2_ge, hpow2_eq, Nat.cast_mul, Nat.cast_two, Nat.cast_one]
+  have hbv : (baseV : ECDSAAdd.Fp) = ((2 ^ sh : Nat) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp) * k := by
+    dsimp only [baseV]
+    rw [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val]; ring
+  have hfp : ((((2 * signedChunkAddrVal ch st + 1) * baseV : Nat) : ECDSAAdd.Fp)) =
+      if effNeg then (M - M') * k else (M' - M) * k := by
+    rw [Nat.cast_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_two, Nat.cast_one, hbv]
+    dsimp only [effNeg, signedChunkEffNeg, signedChunkAddrVal, M', signedStepM]
+    cases hn : st ch.neg with
+    | true =>
+      simp only [hn, Bool.not_true, ↓reduceIte] at hu_eq ⊢
+      cases subMode <;> simp only [Bool.false_eq_true, ↓reduceIte, hu_eq, h2m1] <;> ring
+    | false =>
+      simp only [hn, Bool.not_false, Bool.false_eq_true, ↓reduceIte, zero_add] at hu_eq ⊢
+      have hflip : ((2 ^ (ch.rest.length + 1) - 1 - msbVal (ch.a :: ch.rest) st : Nat) : ECDSAAdd.Fp) =
+          ((2 ^ (ch.rest.length + 1) : Nat) : ECDSAAdd.Fp) - 1 - (msbVal (ch.a :: ch.rest) st : ECDSAAdd.Fp) := by
+        rw [Nat.cast_sub (by omega), Nat.cast_sub hpow_ge, Nat.cast_one]
+      cases subMode <;> simp only [Bool.false_eq_true, ↓reduceIte, hu_eq, h2m1, hflip] <;> ring
+  have hv := congrArg ZMod.val hfp; simpa only [ZMod.val_natCast] using hv
+
+private theorem card_filter_le_add {α : Type*} (s : Finset α) (r p q : α → Prop)
+    [DecidablePred r] [DecidablePred p] [DecidablePred q]
+    (h : ∀ x ∈ s, r x → p x ∨ q x) :
+    (s.filter r).card ≤ (s.filter p).card + (s.filter q).card := by
+  classical
+  have hsub : s.filter r ⊆ s.filter p ∪ s.filter q := by
+    intro x hx
+    rw [Finset.mem_filter] at hx
+    rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
+    rcases h x hx.1 hx.2 with hp | hq
+    · exact Or.inl ⟨hx.1, hp⟩
+    · exact Or.inr ⟨hx.1, hq⟩
+  exact (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
+
+private theorem gsc_step_base (pMod sh w x : Nat) :
+    (2 ^ w * ((2 ^ sh * x) % pMod)) % pMod = (2 ^ (sh + w) * x) % pMod := by
+  rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod, ← Nat.mul_assoc, ← pow_add, Nat.add_comm w sh]
+
+private theorem gsc_hnxt (subMode : Bool) (st : BasisState) (Y_off : ECDSAAdd.Fp)
+    (ch : SignedChunk) (shift : Nat) (M k : ECDSAAdd.Fp) :
+    let M' := signedStepM subMode shift ch M st
+    signedChunkNextY subMode ch ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+      ((M * k + Y_off).val) st = (M' * k + Y_off).val := by
+  intro M'
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  have htmp_eq : signedChunkTmpVal ch ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p) st =
+      (if signedChunkEffNeg subMode ch st then (M - M') * k else (M' - M) * k).val :=
+    gsc_htmp subMode st shift ch M k
+  unfold signedChunkNextY; rw [htmp_eq]
+  cases h : signedChunkEffNeg subMode ch st
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    exact zmod_lin_add_val ECDSAAdd.p M M' Y_off k
+  · simp only [↓reduceIte]
+    exact zmod_lin_sub_val ECDSAAdd.p M M' Y_off k
+
+private theorem gsc_imp {fk fw : Nat} (subMode : Bool) (st : BasisState) (Y_off : ECDSAAdd.Fp)
+    (ch : SignedChunk) (cs : List SignedChunk) (shift : Nat) (M k : ECDSAAdd.Fp) :
+    let M' := signedStepM subMode shift ch M st
+    ¬ GoodSignedChunks subMode fk fw (ch :: cs)
+        ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+        ((M * k + Y_off).val) st →
+    (let yIn := (M * k + Y_off).val
+     let tmp := (if signedChunkEffNeg subMode ch st then (M - M') * k else (M' - M) * k).val
+     ¬ GoodWindowedSigned fk fw (signedChunkEffNeg subMode ch st) tmp yIn) ∨
+    ¬ GoodSignedChunks subMode fk fw cs
+        ((2 ^ (shift + (ch.rest.length + 2)) * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+        ((M' * k + Y_off).val) st := by
+  intro M' hk
+  simp only [GoodSignedChunks, not_and_or] at hk
+  have hstep_base := gsc_step_base ECDSAAdd.p shift (ch.rest.length + 2) ((secp256k1_inv2 * k.val) % ECDSAAdd.p)
+  have htmp_eq : signedChunkTmpVal ch ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p) st =
+      (if signedChunkEffNeg subMode ch st then (M - M') * k else (M' - M) * k).val :=
+    gsc_htmp subMode st shift ch M k
+  have hnxt_eq := gsc_hnxt subMode st Y_off ch shift M k
+  rcases hk with h1 | h2
+  · left; rw [← htmp_eq]; exact h1
+  · right; rw [← hnxt_eq, ← hstep_base]; exact h2
+
+/-- Inductive zero-`K0` failure-cardinality bound across any list of signed chunks! -/
+theorem goodSignedChunks_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
+    (subMode : Bool) (st : BasisState) (Y_off : ECDSAAdd.Fp) :
+    ∀ (chunks : List SignedChunk) (shift : Nat) (M : ECDSAAdd.Fp),
+      AllBoundaryMNonZero subMode chunks shift M st →
+      (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+        ¬ GoodSignedChunks subMode fk fw chunks
+          ((2 ^ shift * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+          ((M * k + Y_off).val) st)).card ≤
+        chunks.length * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  intro chunks; induction chunks with
+  | nil => intro shift M _; exact gsc_nil subMode st Y_off shift M
+  | cons ch cs ih =>
+    intro shift M ⟨hM, hrest⟩
+    let M' := signedStepM subMode shift ch M st
+    have hM' : M' ≠ 0 := allBoundaryMNonZero_head hrest
+    have h1 := windowedSigned_linear_bad_card hfk hfw_hi (signedChunkEffNeg subMode ch st) M M' Y_off hM hM'
+    have h2 := ih (shift + (ch.rest.length + 2)) M' hrest
+    have htot := (card_filter_le_add Finset.univ _ _ _ (fun k _ hk => gsc_imp subMode st Y_off ch cs shift M k hk)).trans
+      (Nat.add_le_add h1 h2)
+    rw [List.length_cons, Nat.succ_mul, Nat.add_comm]
+    exact htot
+
+/-- Helper: boundary multiplier formula along `splitSignedW` for Div-Pre (`subMode = false`). -/
+private theorem divPre_boundaries_nonzero (xReg : List Wire) (st : BasisState)
+    (hx : xReg.length = 256) (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
+    AllBoundaryMNonZero false (splitSigned7_4 xReg) 0 (c1DivConst : ECDSAAdd.Fp) st := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
+  let X := ECDSAAdd.regValue xReg st
+  let M_of (s : Nat) : ECDSAAdd.Fp := ((2 ^ 256 + 2 * (X % 2 ^ s) - 2 ^ s : Nat) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
+  have hM0 : M_of 0 = (c1DivConst : ECDSAAdd.Fp) := by
+    dsimp only [M_of]
+    simp only [pow_zero, Nat.mod_one, Nat.mul_zero, Nat.add_zero]
+    rw [← c1DivConst_fp]
+    calc ((2 : ECDSAAdd.Fp) * (c1DivConst : ECDSAAdd.Fp)) * (secp256k1_inv2 : ECDSAAdd.Fp)
+        = ((2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)) * (c1DivConst : ECDSAAdd.Fp) := mul_right_comm _ _ _
+      _ = (c1DivConst : ECDSAAdd.Fp) := by rw [secp256k1_two_mul_inv2_fp, one_mul]
+  have hM_nz : ∀ s : Nat, (s = 0 ∨ (1 ≤ s ∧ s ≤ 252) ∨ s = 256) → M_of s ≠ 0 := by
+    intro s hs
+    rcases hs with rfl | ⟨hs1, hs2⟩ | rfl
+    · rw [hM0]
+      apply fp_ne_zero_of_nat_mod_ne
+      have hlt : c1DivConst < ECDSAAdd.p := by have := p_add_cNat; unfold cNat c1DivConst at *; omega
+      rw [Nat.mod_eq_of_lt hlt]; unfold c1DivConst; decide
+    · exact mul_ne_zero (fp_ne_zero_of_nat_mod_ne (secp256k1_zero_k0_div_ok hs1 hs2 X)) fp_inv2_ne_zero
+    · have hXlt : X < 2 ^ 256 := by simpa [hx] using ECDSAAdd.Arithmetic.regValue_lt xReg st
+      have heq : 2 ^ 256 + 2 * (X % 2 ^ 256) - 2 ^ 256 = 2 * X := by rw [Nat.mod_eq_of_lt hXlt]; omega
+      dsimp only [M_of]; rw [heq, Nat.cast_mul, Nat.cast_two]
+      have hsimpl : ((2 : ECDSAAdd.Fp) * (X : ECDSAAdd.Fp)) * (secp256k1_inv2 : ECDSAAdd.Fp) = (X : ECDSAAdd.Fp) := by
+        calc ((2 : ECDSAAdd.Fp) * (X : ECDSAAdd.Fp)) * (secp256k1_inv2 : ECDSAAdd.Fp)
+            = ((2 : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)) * (X : ECDSAAdd.Fp) := mul_right_comm _ _ _
+          _ = (X : ECDSAAdd.Fp) := by rw [secp256k1_two_mul_inv2_fp, one_mul]
+      rw [hsimpl]; exact hx_nz
+  -- Step relation: adding signed chunk covering `xReg[s .. s + w - 1]` maps `M_of s` to `M_of (s + w)`!
+  have hstep_M : ∀ (pMod : Nat) [NeZero pMod] (s w inv2 : Nat),
+      s + w ≤ 256 → 2 ≤ w →
+      let u := (X / 2 ^ s) % 2 ^ w
+      ((2 ^ 256 + 2 * (X % 2 ^ s) - 2 ^ s : Nat) : ZMod pMod) * (inv2 : ZMod pMod) +
+        (2 * (u : ZMod pMod) - ((2 ^ w - 1 : Nat) : ZMod pMod)) * ((2 ^ s : Nat) : ZMod pMod) * (inv2 : ZMod pMod) =
+      ((2 ^ 256 + 2 * (X % 2 ^ (s + w)) - 2 ^ (s + w) : Nat) : ZMod pMod) * (inv2 : ZMod pMod) := by
+    intro pMod _ s w inv2 hsw hw u
+    have h1 : 2 ^ s ≤ 2 ^ 256 := Nat.pow_le_pow_right (by decide) (by omega)
+    have h2 : 2 ^ (s + w) ≤ 2 ^ 256 := Nat.pow_le_pow_right (by decide) hsw
+    have hmod_step : X % 2 ^ (s + w) = X % 2 ^ s + 2 ^ s * u := by
+      dsimp only [u]
+      have hdm := Nat.div_add_mod X (2 ^ s)
+      have hdm2 := Nat.div_add_mod (X / 2 ^ s) (2 ^ w)
+      have hdiv : (X / 2 ^ s) / 2 ^ w = X / 2 ^ (s + w) := by rw [Nat.div_div_eq_div_mul, ← pow_add]
+      have hlt : X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ w) < 2 ^ (s + w) := by
+        have ha := Nat.mod_lt X (Nat.two_pow_pos s)
+        have hb := Nat.mod_lt (X / 2 ^ s) (Nat.two_pow_pos w)
+        have hmul : ((X / 2 ^ s) % 2 ^ w + 1) * 2 ^ s ≤ 2 ^ w * 2 ^ s := Nat.mul_le_mul_right _ hb
+        rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm _ (2 ^ s), Nat.mul_comm (2 ^ w), ← pow_add] at hmul; omega
+      have hdecomp : X = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ w)) + 2 ^ (s + w) * (X / 2 ^ (s + w)) := by
+        rw [hdiv] at hdm2
+        calc X = 2 ^ s * (X / 2 ^ s) + X % 2 ^ s := hdm.symm
+          _ = 2 ^ s * (2 ^ w * (X / 2 ^ (s + w)) + (X / 2 ^ s) % 2 ^ w) + X % 2 ^ s := by rw [hdm2]
+          _ = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ w)) + (2 ^ s * 2 ^ w) * (X / 2 ^ (s + w)) := by ring
+          _ = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ w)) + 2 ^ (s + w) * (X / 2 ^ (s + w)) := by rw [← pow_add]
+      conv_lhs => rw [hdecomp]
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+    rw [Nat.cast_sub (le_trans h1 (Nat.le_add_right _ _)), Nat.cast_add, Nat.cast_mul, Nat.cast_two,
+      Nat.cast_sub (le_trans h2 (Nat.le_add_right _ _)), Nat.cast_add, Nat.cast_mul, Nat.cast_two,
+      Nat.cast_sub (Nat.one_le_pow w 2 (by decide)), Nat.cast_one,
+      hmod_step, Nat.cast_add, Nat.cast_mul, pow_add, Nat.cast_mul]
+    ring
+  -- Induction over `fuel` slices of `xReg.drop s`!
+  have haux : ∀ (fuel s : Nat), s + fuel * 7 = 259 → s ≤ 256 → (s = 0 ∨ (1 ≤ s ∧ s ≤ 252) ∨ s = 256) →
+      AllBoundaryMNonZero false (splitSignedW 7 fuel (xReg.drop s)) s (M_of s) st := by
+    intro fuel; induction fuel with
+    | zero => intro s h1; omega
+    | succ f ih =>
+      intro s hsum hsle hsr
+      by_cases hlast : s = 252
+      · subst hlast
+        have hf0 : f = 0 := by omega
+        subst hf0
+        have hdl : (xReg.drop 252).length = 4 := by simp [hx]
+        cases hd : xReg.drop 252 with
+        | nil => rw [hd] at hdl; simp at hdl
+        | cons d0 ds =>
+          have htk : ((d0 :: ds).take 7).length = 4 := by rw [← hd, List.length_take, hdl]; decide
+          cases hrev : ((d0 :: ds).take 7).reverse with
+          | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+          | cons neg tl =>
+            cases tl with
+            | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+            | cons a rest =>
+              have hr2 : rest.length = 2 := by have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp only [List.length_cons] at this; omega
+              have hu : SignedChunk.uVal ⟨neg, a, rest⟩ st = (X / 2 ^ 252) % 2 ^ 4 := by
+                rw [SignedChunk.uVal, ← hrev, msbVal_reverse_eq_regValue]
+                have htake_all : (d0 :: ds).take 7 = xReg.drop 252 := by rw [← hd]; exact List.take_of_length_le (by omega)
+                rw [htake_all, (regValue_take_drop xReg 252 st (by omega)).2]
+                have hlt16 : X / 2 ^ 252 < 2 ^ 4 := by
+                  have hXlt : X < 2 ^ 252 * 2 ^ 4 := by
+                    have h1 : 2 ^ 252 * 2 ^ 4 = 2 ^ 256 := by decide
+                    rw [h1]; simpa [hx] using ECDSAAdd.Arithmetic.regValue_lt xReg st
+                  exact Nat.div_lt_of_lt_mul hXlt
+                rw [Nat.mod_eq_of_lt hlt16]
+              have hnext : signedStepM false 252 ⟨neg, a, rest⟩ (M_of 252) st = M_of 256 := by
+                dsimp only [signedStepM, M_of]; simp only [Bool.false_eq_true, ↓reduceIte, hr2, hu]
+                exact hstep_M ECDSAAdd.p 252 4 secp256k1_inv2 (by decide) (by decide)
+              simp only [splitSignedW, hrev, AllBoundaryMNonZero, hnext, hr2]
+              exact ⟨hM_nz 252 hsr, hM_nz 256 (Or.inr (Or.inr rfl))⟩
+      · have hs_le_245 : s ≤ 245 := by omega
+        have hdl : (xReg.drop s).length = 256 - s := by simp [hx]
+        cases hd : xReg.drop s with
+        | nil => rw [hd] at hdl; simp at hdl; omega
+        | cons d0 ds =>
+          have htk : ((d0 :: ds).take 7).length = 7 := by rw [← hd, List.length_take, hdl]; omega
+          cases hrev : ((d0 :: ds).take 7).reverse with
+          | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+          | cons neg tl =>
+            cases tl with
+            | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+            | cons a rest =>
+              have hr5 : rest.length = 5 := by have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp only [List.length_cons] at this; omega
+              have hu : SignedChunk.uVal ⟨neg, a, rest⟩ st = (X / 2 ^ s) % 2 ^ 7 := by
+                rw [SignedChunk.uVal, ← hrev, msbVal_reverse_eq_regValue, ← hd,
+                  (regValue_take_drop (xReg.drop s) 7 st (by omega)).1, (regValue_take_drop xReg s st (by omega)).2]
+              have hnext : signedStepM false s ⟨neg, a, rest⟩ (M_of s) st = M_of (s + 7) := by
+                dsimp only [signedStepM, M_of]; simp only [Bool.false_eq_true, ↓reduceIte, hr5, hu]
+                exact hstep_M ECDSAAdd.p s 7 secp256k1_inv2 (by omega) (by decide)
+              have hdrop_eq : (d0 :: ds).drop 7 = xReg.drop (s + 7) := by rw [← hd, List.drop_drop]
+              simp only [splitSignedW, hrev, AllBoundaryMNonZero, hnext, hr5, hdrop_eq]
+              exact ⟨hM_nz s hsr, ih (s + 7) (by omega) (by omega) (Or.inr (Or.inl ⟨by omega, by omega⟩))⟩
+  rw [← hM0]
+  have := haux 37 0 (by decide) (by decide) (Or.inl rfl)
+  simpa [splitSigned7_4] using this
+
+/-- Zero-`K0` failure-cardinality theorem for `yBlindDivPreV3` over a SINGLE coin `k ∈ Fin (2^256)`!
+    At most `cNat + 37 * (2 * cNat + cNat * 2^(256 - fw) + 2^(256 - fk))` coins `k ∈ Fin (2^256)` fail! -/
+theorem yBlindDivPreV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
+    (xReg : List Wire) (hx : xReg.length = 256) (Y : Nat) (hY : Y < ECDSAAdd.p) (st : BasisState)
+    (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
+    (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+      ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 fk fw xReg k.val Y st))).card ≤
+      cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  let S_hi := Finset.univ.filter (fun k : Fin (2 ^ 256) => ECDSAAdd.p ≤ k.val)
+  let S_bad := Finset.univ.filter (fun k : Fin (2 ^ 256) => k.val < ECDSAAdd.p ∧ ¬ GoodYBlindDivPreV3 fk fw xReg k.val Y st)
+  have hsub : Finset.univ.filter (fun k : Fin (2 ^ 256) => ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 fk fw xReg k.val Y st)) ⊆ S_hi ∪ S_bad := by
+    intro k hk; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S_hi, S_bad] at hk ⊢
+    by_cases hlt : k.val < ECDSAAdd.p
+    · right; exact ⟨hlt, fun hg => hk ⟨hlt, hg⟩⟩
+    · left; omega
+  have hhi_card : S_hi.card = cNat := by
+    have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx' : x ∈ S_hi) =>
+        (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx').2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
+      (s := S_hi) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)
+      (fun a ha b hb heq => by
+        simp only [S_hi, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+        simp only [Fin.mk.injEq] at heq; exact Fin.ext (by omega))
+      (fun j _ => ⟨⟨ECDSAAdd.p + j.val, by have := j.isLt; have := p_add_cNat; omega⟩,
+        by simp only [S_hi, Finset.mem_filter, Finset.mem_univ, true_and]; omega, Fin.ext (by simp)⟩)
+    simpa [Fintype.card_fin] using h1
+  have hbad_le : S_bad.card ≤ 37 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+    let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k => (k.val : ECDSAAdd.Fp)
+    have hinj : Set.InjOn f (S_bad : Set (Fin (2 ^ 256))) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S_bad, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      have hv := congrArg ZMod.val heq
+      simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv
+      exact Fin.ext hv
+    have hmaps : Set.MapsTo f (S_bad : Set (Fin (2 ^ 256)))
+        (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+          ¬ GoodSignedChunks false fk fw (splitSigned7_4 xReg)
+            ((2 ^ 0 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+            (((c1DivConst : ECDSAAdd.Fp) * k + (-(Y : ECDSAAdd.Fp))).val) st) : Set ECDSAAdd.Fp) := by
+      intro k hk
+      simp only [Finset.mem_coe, S_bad, Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindDivPreV3] at hk ⊢
+      have hkval : (f k).val = k.val := by simp [f, ZMod.val_natCast, Nat.mod_eq_of_lt hk.1]
+      have hkh : (2 ^ 0 * ((secp256k1_inv2 * (f k).val) % ECDSAAdd.p)) % ECDSAAdd.p = (secp256k1_inv2 * k.val) % ECDSAAdd.p := by
+        rw [hkval, pow_zero, Nat.one_mul, Nat.mod_mod]
+      have hy0 : (((c1DivConst : ECDSAAdd.Fp) * f k + -(Y : ECDSAAdd.Fp))).val =
+          ((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p := by
+        have hfp : (((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y : Nat) : ECDSAAdd.Fp) =
+            (c1DivConst : ECDSAAdd.Fp) * f k + -(Y : ECDSAAdd.Fp) := by
+          rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_self, add_zero, sub_eq_add_neg]
+        rw [← hfp, ZMod.val_natCast]
+      rw [hkh, hy0]; exact hk.2
+    exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
+      ((goodSignedChunks_bad_card hfk hfw_hi false st (-(Y : ECDSAAdd.Fp)) (splitSigned7_4 xReg) 0 (c1DivConst : ECDSAAdd.Fp)
+        (divPre_boundaries_nonzero xReg st hx hx_nz)).trans
+        (Nat.mul_le_mul_right _ (splitSignedW_length_le 7 37 xReg)))
+  have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hbad_le))
+  exact htot
+
+/-- Helper: boundary multiplier formula along `splitSigned7_35` for Mul-Post Method 2 (`subMode = true`, `s = 6, 13, ..., 251`). -/
+private theorem mulPost_boundaries_nonzero (xReg : List Wire) (st : BasisState)
+    (hx : xReg.length = 256) (hXlt : ECDSAAdd.regValue xReg st < ECDSAAdd.p) :
+    let X := ECDSAAdd.regValue xReg st
+    let M_of (s : Nat) : ECDSAAdd.Fp :=
+      ((((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
+    M_of 6 ≠ 0 ∧ AllBoundaryMNonZero true (splitSigned7_35 ((xReg.drop 6).take 245)) 6 (M_of 6) st := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
+  intro X M_of
+  have hM_nz : ∀ s : Nat, 1 ≤ s → s ≤ 255 → M_of s ≠ 0 := fun s hs1 hs2 =>
+    mul_ne_zero (fp_ne_zero_of_int_mod_ne (secp256k1_zero_k0_mul_ok hs1 hs2 hXlt)) fp_inv2_ne_zero
+  have hstep_M : ∀ (pMod : Nat) [NeZero pMod] (s inv2 : Nat),
+      s + 7 ≤ 256 →
+      let u : Nat := (X / 2 ^ s) % 2 ^ 7
+      ((((2 * (X - X % 2 ^ s) + 2 ^ s : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ZMod pMod) * (inv2 : ZMod pMod) -
+        (2 * (u : ZMod pMod) - ((2 ^ 7 - 1 : Nat) : ZMod pMod)) * ((2 ^ s : Nat) : ZMod pMod) * (inv2 : ZMod pMod) =
+      ((((2 * (X - X % 2 ^ (s + 7)) + 2 ^ (s + 7) : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ZMod pMod) * (inv2 : ZMod pMod) := by
+    intro pMod _ s inv2 hsw u
+    have hmod_step : X % 2 ^ (s + 7) = X % 2 ^ s + 2 ^ s * u := by
+      dsimp only [u]
+      have hdm := Nat.div_add_mod X (2 ^ s)
+      have hdm2 := Nat.div_add_mod (X / 2 ^ s) (2 ^ 7)
+      have hdiv : (X / 2 ^ s) / 2 ^ 7 = X / 2 ^ (s + 7) := by rw [Nat.div_div_eq_div_mul, ← pow_add]
+      have hlt : X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ 7) < 2 ^ (s + 7) := by
+        have ha := Nat.mod_lt X (Nat.two_pow_pos s)
+        have hb := Nat.mod_lt (X / 2 ^ s) (Nat.two_pow_pos 7)
+        have hmul : ((X / 2 ^ s) % 2 ^ 7 + 1) * 2 ^ s ≤ 2 ^ 7 * 2 ^ s := Nat.mul_le_mul_right _ hb
+        rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm _ (2 ^ s), Nat.mul_comm (2 ^ 7), ← pow_add] at hmul; omega
+      have hdecomp : X = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ 7)) + 2 ^ (s + 7) * (X / 2 ^ (s + 7)) := by
+        rw [hdiv] at hdm2
+        calc X = 2 ^ s * (X / 2 ^ s) + X % 2 ^ s := hdm.symm
+          _ = 2 ^ s * (2 ^ 7 * (X / 2 ^ (s + 7)) + (X / 2 ^ s) % 2 ^ 7) + X % 2 ^ s := by rw [hdm2]
+          _ = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ 7)) + (2 ^ s * 2 ^ 7) * (X / 2 ^ (s + 7)) := by ring
+          _ = (X % 2 ^ s + 2 ^ s * ((X / 2 ^ s) % 2 ^ 7)) + 2 ^ (s + 7) * (X / 2 ^ (s + 7)) := by rw [← pow_add]
+      conv_lhs => rw [hdecomp]
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+    rw [hmod_step]
+    have hle1 : X % 2 ^ s ≤ X := Nat.mod_le X _
+    have hle2 : X % 2 ^ s + 2 ^ s * u ≤ X := hmod_step ▸ Nat.mod_le X _
+    rw [Int.cast_sub, Int.cast_natCast, Int.cast_natCast, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hle1, Nat.cast_sub hle2,
+      Nat.cast_sub (by decide : 1 ≤ 2 ^ 7), Nat.cast_two, Nat.cast_one, pow_add]
+    ring
+  have haux : ∀ (fuel s : Nat), 6 ≤ s → s + fuel * 7 = 251 →
+      AllBoundaryMNonZero true (splitSignedW 7 fuel ((xReg.drop s).take (fuel * 7))) s (M_of s) st := by
+    intro fuel; induction fuel with
+    | zero => intro s hs1 hsum; simp [splitSignedW, AllBoundaryMNonZero]; exact hM_nz s (by omega) (by omega)
+    | succ f ih =>
+      intro s hs1 hsum
+      have hlen_sub : ((xReg.drop s).take ((f + 1) * 7)).length = (f + 1) * 7 := by simp [hx]; omega
+      cases hd : (xReg.drop s).take ((f + 1) * 7) with
+      | nil => rw [hd] at hlen_sub; simp at hlen_sub
+      | cons d0 ds =>
+        have htk : ((d0 :: ds).take 7).length = 7 := by rw [← hd, List.length_take, hlen_sub]; omega
+        cases hrev : ((d0 :: ds).take 7).reverse with
+        | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+        | cons neg tl =>
+          cases tl with
+          | nil => have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp at this
+          | cons a rest =>
+            have hr5 : rest.length = 5 := by have := congrArg List.length hrev; rw [List.length_reverse, htk] at this; simp only [List.length_cons] at this; omega
+            have htk_eq : (d0 :: ds).take 7 = (xReg.drop s).take 7 := by
+              rw [← hd, List.take_take]; congr 1; omega
+            have hdrop_eq : (d0 :: ds).drop 7 = (xReg.drop (s + 7)).take (f * 7) := by
+              rw [← hd, List.drop_take, List.drop_drop]; congr 1; omega
+            have hu : SignedChunk.uVal ⟨neg, a, rest⟩ st = (X / 2 ^ s) % 2 ^ 7 := by
+              rw [SignedChunk.uVal, ← hrev, msbVal_reverse_eq_regValue, htk_eq,
+                (regValue_take_drop (xReg.drop s) 7 st (by simp [hx]; omega)).1, (regValue_take_drop xReg s st (by omega)).2]
+            have hnext : signedStepM true s ⟨neg, a, rest⟩ (M_of s) st = M_of (s + 7) := by
+              dsimp only [signedStepM, M_of]; simp only [↓reduceIte, hr5, hu]
+              exact hstep_M ECDSAAdd.p s secp256k1_inv2 (by omega)
+            simp only [splitSignedW, hrev, AllBoundaryMNonZero, hnext, hr5, hdrop_eq]
+            exact ⟨hM_nz s (by omega) (by omega), ih (s + 7) (by omega) (by omega)⟩
+  exact ⟨hM_nz 6 (by decide) (by decide), haux 35 6 (by decide) (by decide)⟩
+
+/-- Zero-`K0` failure-cardinality theorem for `yBlindMulPostV3` over a SINGLE coin `k ∈ Fin (2^256)`!
+    Works for EVERY `0 < X < p` and EVERY `0 ≤ Y_out < p` (including `Y_out = 0`!), ZERO `X = C_1` edge case!
+    At most `cNat + 36 * (2 * cNat + cNat * 2^(256 - fw) + 2^(256 - fk))` coins `k ∈ Fin (2^256)` fail! -/
+theorem yBlindMulPostV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
+    (xReg : List Wire) (hx : xReg.length = 256) (Y_out : Nat) (hY : Y_out < ECDSAAdd.p) (st : BasisState)
+    (hXlt : ECDSAAdd.regValue xReg st < ECDSAAdd.p)
+    (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
+    (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+      ¬ (k.val < ECDSAAdd.p ∧
+         GoodYBlindMulPostV3 fk fw xReg k.val ((ECDSAAdd.regValue xReg st * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p) st))).card ≤
+      cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  let X := ECDSAAdd.regValue xReg st
+  let M6 : ECDSAAdd.Fp := ((((2 * (X - X % 2 ^ 6) + 2 ^ 6 : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
+  obtain ⟨hM6_nz, hbd_mid⟩ := mulPost_boundaries_nonzero xReg st hx hXlt
+  obtain ⟨_, _, hh_val⟩ := headChunk6_props xReg hx
+  let S_hi := Finset.univ.filter (fun k : Fin (2 ^ 256) => ECDSAAdd.p ≤ k.val)
+  let S_c0 := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+    k.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw (fusedChunk0TmpVal k.val (X % 2 ^ 6)) ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p))
+  let S_mid := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+    k.val < ECDSAAdd.p ∧
+    ¬ GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245))
+      ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+      (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p) st)
+  have hsub : Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+      ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindMulPostV3 fk fw xReg k.val ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p) st)) ⊆
+      (S_hi ∪ S_c0) ∪ S_mid := by
+    intro k hk
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindMulPostV3, hh_val st,
+      Finset.mem_union, S_hi, S_c0, S_mid] at hk ⊢
+    by_cases hlt : k.val < ECDSAAdd.p
+    · by_cases hc0 : GoodWindowedAdd fk fw (fusedChunk0TmpVal k.val (X % 2 ^ 6)) ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p)
+      · right; exact ⟨hlt, fun hm => hk ⟨hlt, hc0, hm⟩⟩
+      · left; right; exact ⟨hlt, hc0⟩
+    · left; left; omega
+  have hhi_card : S_hi.card = cNat := by
+    have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx' : x ∈ S_hi) =>
+        (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx').2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
+      (s := S_hi) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)
+      (fun a ha b hb heq => by
+        simp only [S_hi, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+        simp only [Fin.mk.injEq] at heq; exact Fin.ext (by omega))
+      (fun j _ => ⟨⟨ECDSAAdd.p + j.val, by have := j.isLt; have := p_add_cNat; omega⟩,
+        by simp only [S_hi, Finset.mem_filter, Finset.mem_univ, true_and]; omega, Fin.ext (by simp)⟩)
+    simpa [Fintype.card_fin] using h1
+  -- Pure ZMod identity connecting `fusedChunk0TmpVal` to `(M6 - X) * k`!
+  have hc0_arith : ∀ (pMod inv2 kv : Nat) [NeZero pMod], kv < pMod →
+      (2 : ZMod pMod) * (inv2 : ZMod pMod) = 1 →
+      (c1TailConst : ZMod pMod) = ((2 ^ 256 - 2 ^ 6 : Nat) : ZMod pMod) →
+      let cTail := (c1TailConst * ((inv2 * kv) % pMod)) % pMod
+      let negCT := if cTail = 0 then 0 else pMod - cTail
+      let negK := if kv = 0 then 0 else pMod - kv
+      let tmp0 : Nat := (negCT + (X % 2 ^ 6) * negK) % pMod
+      let M6p : ZMod pMod := ((((2 * (X - X % 2 ^ 6) + 2 ^ 6 : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ZMod pMod) * (inv2 : ZMod pMod)
+      (tmp0 : ZMod pMod) = (M6p - (X : ZMod pMod)) * (kv : ZMod pMod) := by
+    intro pMod inv2 kv _ hkv h2inv hct cTail negCT negK tmp0 M6p
+    have hneg_cast : ∀ a : Nat, a < pMod → ((if a = 0 then 0 else pMod - a : Nat) : ZMod pMod) = -(a : ZMod pMod) := by
+      intro a ha; split_ifs with h0
+      · simp [h0]
+      · rw [Nat.cast_sub (by omega), ZMod.natCast_self]; ring
+    have hct_lt : cTail < pMod := Nat.mod_lt _ (NeZero.pos pMod)
+    have hle6 : X % 2 ^ 6 ≤ X := Nat.mod_le X _
+    dsimp only [tmp0, negCT, negK, M6p]
+    rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, hneg_cast cTail hct_lt, hneg_cast kv hkv]
+    dsimp only [cTail]
+    rw [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul, hct,
+      Nat.cast_sub (Nat.pow_le_pow_right (by decide) (by decide)),
+      Int.cast_sub, Int.cast_natCast, Int.cast_natCast, Nat.cast_add, Nat.cast_mul, Nat.cast_sub hle6, Nat.cast_two]
+    have h2m : (2 : ZMod pMod) * ((inv2 : ZMod pMod) * (kv : ZMod pMod)) = (kv : ZMod pMod) := by
+      rw [← mul_assoc, h2inv, one_mul]
+    calc -((((2 ^ 256 : Nat) : ZMod pMod) - ((2 ^ 6 : Nat) : ZMod pMod)) * ((inv2 : ZMod pMod) * (kv : ZMod pMod))) +
+          ((X % 2 ^ 6 : Nat) : ZMod pMod) * -(kv : ZMod pMod)
+        = ((((2 ^ 6 : Nat) : ZMod pMod) - ((2 ^ 256 : Nat) : ZMod pMod)) * (inv2 : ZMod pMod)) * (kv : ZMod pMod) -
+          ((X % 2 ^ 6 : Nat) : ZMod pMod) * ((2 : ZMod pMod) * ((inv2 : ZMod pMod) * (kv : ZMod pMod))) := by rw [h2m]; ring
+      _ = ((2 * ((X : ZMod pMod) - ((X % 2 ^ 6 : Nat) : ZMod pMod)) + ((2 ^ 6 : Nat) : ZMod pMod) - ((2 ^ 256 : Nat) : ZMod pMod)) * (inv2 : ZMod pMod) -
+          (X : ZMod pMod)) * (kv : ZMod pMod) + (X : ZMod pMod) * (kv : ZMod pMod) - (X : ZMod pMod) * ((2 : ZMod pMod) * ((inv2 : ZMod pMod) * (kv : ZMod pMod))) := by ring
+      _ = ((2 * ((X : ZMod pMod) - ((X % 2 ^ 6 : Nat) : ZMod pMod)) + ((2 ^ 6 : Nat) : ZMod pMod) - ((2 ^ 256 : Nat) : ZMod pMod)) * (inv2 : ZMod pMod) -
+          (X : ZMod pMod)) * (kv : ZMod pMod) := by rw [h2m]; ring
+  let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k => (k.val : ECDSAAdd.Fp)
+  have hc0_le : S_c0.card ≤ 2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk) := by
+    have hinj : Set.InjOn f (S_c0 : Set (Fin (2 ^ 256))) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S_c0, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      have hv := congrArg ZMod.val heq
+      simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv; exact Fin.ext hv
+    have hmaps : Set.MapsTo f (S_c0 : Set (Fin (2 ^ 256)))
+        (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+          let yIn := ((X : ECDSAAdd.Fp) * k + (-(Y_out : ECDSAAdd.Fp))).val
+          let tmp := ((M6 - (X : ECDSAAdd.Fp)) * k).val
+          ¬ GoodWindowedSigned fk fw false tmp yIn) : Set ECDSAAdd.Fp) := by
+      intro k hk
+      simp only [Finset.mem_coe, S_c0, Finset.mem_filter, Finset.mem_univ, true_and, GoodWindowedSigned, Bool.false_eq_true, ↓reduceIte] at hk ⊢
+      have htmp_eq : ((M6 - (X : ECDSAAdd.Fp)) * f k).val = fusedChunk0TmpVal k.val (X % 2 ^ 6) := by
+        have h1 := hc0_arith ECDSAAdd.p secp256k1_inv2 k.val hk.1 secp256k1_two_mul_inv2_fp c1TailConst_fp
+        have hv := congrArg ZMod.val h1
+        rw [ZMod.val_natCast_of_lt (Nat.mod_lt _ p_pos)] at hv; exact hv.symm
+      have hyin_eq : ((X : ECDSAAdd.Fp) * f k + -(Y_out : ECDSAAdd.Fp)).val = (X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p := by
+        have hfp : ((X * k.val + ECDSAAdd.p - Y_out : Nat) : ECDSAAdd.Fp) = (X : ECDSAAdd.Fp) * f k + -(Y_out : ECDSAAdd.Fp) := by
+          rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, add_zero, sub_eq_add_neg]
+        rw [← hfp, ZMod.val_natCast]
+      rw [htmp_eq, hyin_eq]; exact hk.2
+    exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
+      (windowedSigned_linear_bad_card hfk hfw_hi false (X : ECDSAAdd.Fp) M6 (-(Y_out : ECDSAAdd.Fp)) hx_nz hM6_nz)
+  have hmid_le : S_mid.card ≤ 35 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+    have hinj : Set.InjOn f (S_mid : Set (Fin (2 ^ 256))) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S_mid, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      have hv := congrArg ZMod.val heq
+      simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv; exact Fin.ext hv
+    have hmaps : Set.MapsTo f (S_mid : Set (Fin (2 ^ 256)))
+        (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
+          ¬ GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245))
+            ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+            ((M6 * k + (-(Y_out : ECDSAAdd.Fp))).val) st) : Set ECDSAAdd.Fp) := by
+      intro k hk
+      simp only [Finset.mem_coe, S_mid, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
+      have hkval : (f k).val = k.val := by simp [f, ZMod.val_natCast, Nat.mod_eq_of_lt hk.1]
+      have hy1_eq : (M6 * f k + -(Y_out : ECDSAAdd.Fp)).val =
+          ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p := by
+        have htmp_fp := hc0_arith ECDSAAdd.p secp256k1_inv2 k.val hk.1 secp256k1_two_mul_inv2_fp c1TailConst_fp
+        have hfp : (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6) : Nat) : ECDSAAdd.Fp) =
+            M6 * f k + -(Y_out : ECDSAAdd.Fp) := by
+          rw [Nat.cast_add, ZMod.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, add_zero]
+          change (X : ECDSAAdd.Fp) * f k - (Y_out : ECDSAAdd.Fp) + (fusedChunk0TmpVal k.val (X % 2 ^ 6) : ECDSAAdd.Fp) = _
+          unfold fusedChunk0TmpVal
+          rw [htmp_fp]
+          exact (fun (a b c d : ECDSAAdd.Fp) => (by ring : a * d - b + (c - a) * d = c * d + -b))
+            (X : ECDSAAdd.Fp) (Y_out : ECDSAAdd.Fp) M6 (f k)
+        rw [← hfp, ZMod.val_natCast]
+      rw [hkval, hy1_eq]; exact hk.2
+    exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
+      ((goodSignedChunks_bad_card hfk hfw_hi true st (-(Y_out : ECDSAAdd.Fp))
+        (splitSigned7_35 ((xReg.drop 6).take 245)) 6 M6 hbd_mid).trans
+        (Nat.mul_le_mul_right _ (splitSignedW_length_le 7 35 ((xReg.drop 6).take 245))))
+  have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hc0_le)) hmid_le))
+  exact htot.trans (by
+    let B := 2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)
+    change cNat + B + 35 * B ≤ cNat + 36 * B; omega)
+
+end
+end ShorECDLP.Entrant.AnfQromAndBooth7
+end MergePart_AnfQromAndBooth7
