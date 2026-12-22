@@ -1319,7 +1319,7 @@ theorem windowedModAdd_physical {fk fw : Nat} (tmp y carry : List Wire) (cout ci
   exact ⟨⟨addInPlace_physical _ _ _ _ h1,
     ⟨⟨maskedConstant_physical cout _ cNat hcout_not, addInPlace_physical _ _ _ _ h2_nd⟩,
       maskedConstant_physical cout _ cNat hcout_not⟩⟩,
-    compareLt_physical none _ _ _ cin cout h3_nd (by simp)⟩
+    ShorECDLP.Entrant.YBlinding.compareLt_physical none _ _ _ cin cout h3_nd (by simp)⟩
 
 theorem windowedModAdd_wires {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
     (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
@@ -7801,6 +7801,900 @@ theorem yBlindExactRSub_sim {n s : Nat} (q y : Wire) (tmp yReg carry : List Wire
           by rw [xorWordBasis_clean_regValue tmp htmp_nd s kv h st htmp0, hkv_val]; exact hk_lt,
           hy_same.symm ▸ hylt⟩)
       (fun h1 _ st _ _ h1eq _ ⟨_, _, _, _, htmp0, _, _⟩ => by
+        rw [h1eq]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp kv h st) = ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun u hu => xorWordBasis_outside true tmp kv h st u (hdisj_yt u hu))
+        rw [xorWordBasis_clean_regValue tmp htmp_nd s kv h st htmp0, hkv_val, hy_same]
+        exact ⟨rfl, rfl⟩)
+  exact CatHistSim.seq hp12 (fun h2 _ _ => clLoadWord_sim y tmp hy_not_tmp (castVec (by omega) kv) read h2)
+    (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv) (fun _ _ _ _ _ _ _ => trivial)
+    (fun h1 h2 st hpr1 _ _ h2eq _ => by
+      rw [h2eq, hcast_xor _ (by omega) h1 hpr1,
+        setRegVal_xorWordBasis_comm tmp yReg hdisj_yt s kv h _ (xorWordBasis true tmp kv h st),
+        xorWordBasis_involution tmp htmp_nd s kv h st]
+      exact ⟨rfl, rfl⟩)
+
+
+/-! ## Windowed Modular Reverse-Subtraction `windowedModRSub` (`256 + (fw - 1) + fk` Tof) -/
+
+/-- Sufficient condition for `(fk, fw)` windowed modular reverse-subtraction `y ← (Tmp - Y) mod p`:
+    1. Bottom-`fw` fold safety on `D = (Tmp - Y) mod p`: `D % 2^fw + cNat < 2^fw`,
+    2. Top-`fk` borrow-uncomputation safety on `Y`: `Y + 2^(256 - fk) ≤ p`.
+    Note: NO `cNat` gap condition and ONLY one-sided `fk` condition! -/
+def GoodWindowedRSub (fk fw : Nat) (Tmp Y : Nat) : Prop :=
+  ((Tmp + ECDSAAdd.p - Y) % ECDSAAdd.p) % 2 ^ fw + cNat < 2 ^ fw ∧
+  Y + 2 ^ (256 - fk) ≤ ECDSAAdd.p
+
+instance (fk fw Tmp Y : Nat) : Decidable (GoodWindowedRSub fk fw Tmp Y) := by
+  unfold GoodWindowedRSub; infer_instance
+
+/-- Pure arithmetic soundness of `windowedModRSub` under `GoodWindowedRSub`. -/
+theorem windowedModRSub_arith_exact {fk fw Tmp Y : Nat}
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : fw ≤ 256)
+    (hTmp : Tmp < ECDSAAdd.p) (hY : Y < ECDSAAdd.p)
+    (hgood : GoodWindowedRSub fk fw Tmp Y) :
+    let sum257 := Tmp + (2 ^ 256 - 1 - Y) + 1
+    let cout : Bool := !(decide (2 ^ 256 ≤ sum257))
+    let r := sum257 % 2 ^ 256
+    let lo_new := 2 ^ fw - 1 - ((2 ^ fw - 1 - r % 2 ^ fw + if cout then cNat else 0) % 2 ^ fw)
+    let y_out := (r / 2 ^ fw) * 2 ^ fw + lo_new
+    y_out = (Tmp + ECDSAAdd.p - Y) % ECDSAAdd.p ∧
+    decide (Tmp / 2 ^ (256 - fk) < y_out / 2 ^ (256 - fk)) = cout := by
+  have hp256 := p_add_cNat
+  have hplt := p_lt_two256
+  obtain ⟨hlo, htop⟩ := hgood
+  have hcfw : cNat < 2 ^ fw := by
+    have h1 : cNat < 2 ^ 34 := by unfold cNat; decide
+    have h2 : 2 ^ 34 ≤ 2 ^ fw := Nat.pow_le_pow_right (by decide) hfw_lo
+    omega
+  have hpow_pos : 0 < 2 ^ fw := Nat.two_pow_pos fw
+  have hshift_pos : 0 < 2 ^ (256 - fk) := Nat.two_pow_pos (256 - fk)
+  dsimp only
+  by_cases hc : Y ≤ Tmp
+  · -- `Y ≤ Tmp`: `sum257 = 2^256 + (Tmp - Y) ≥ 2^256`, `cout = false`, `r = Tmp - Y = D`
+    have hge : 2 ^ 256 ≤ Tmp + (2 ^ 256 - 1 - Y) + 1 := by omega
+    have hcout : (!decide (2 ^ 256 ≤ Tmp + (2 ^ 256 - 1 - Y) + 1)) = false := by
+      rw [decide_eq_true hge]; rfl
+    rw [hcout]; simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
+    have hD : (Tmp + ECDSAAdd.p - Y) % ECDSAAdd.p = Tmp - Y := by
+      have hsub : Tmp + ECDSAAdd.p - Y = (Tmp - Y) + ECDSAAdd.p := by omega
+      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    have hr : (Tmp + (2 ^ 256 - 1 - Y) + 1) % 2 ^ 256 = Tmp - Y := by
+      have hsub : Tmp + (2 ^ 256 - 1 - Y) + 1 = (Tmp - Y) + 2 ^ 256 := by omega
+      rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    rw [hr, hD]
+    have hlt_fw : (Tmp - Y) % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ hpow_pos
+    have hmod_inv : (2 ^ fw - 1 - (Tmp - Y) % 2 ^ fw) % 2 ^ fw = 2 ^ fw - 1 - (Tmp - Y) % 2 ^ fw :=
+      Nat.mod_eq_of_lt (by omega)
+    rw [hmod_inv]
+    have hdiv := Nat.div_add_mod (Tmp - Y) (2 ^ fw)
+    have hy_out : (Tmp - Y) / 2 ^ fw * 2 ^ fw + (2 ^ fw - 1 - (2 ^ fw - 1 - (Tmp - Y) % 2 ^ fw)) = Tmp - Y := by
+      rw [Nat.mul_comm]; omega
+    refine ⟨hy_out, ?_⟩
+    rw [hy_out, decide_eq_false_iff_not, Nat.not_lt]
+    exact Nat.div_le_div_right (by omega)
+  · -- `Tmp < Y`: `sum257 = 2^256 - (Y - Tmp) < 2^256`, `cout = true`, `r = D + cNat`
+    have hltY : Tmp < Y := by omega
+    have hlt256 : Tmp + (2 ^ 256 - 1 - Y) + 1 < 2 ^ 256 := by omega
+    have hcout : (!decide (2 ^ 256 ≤ Tmp + (2 ^ 256 - 1 - Y) + 1)) = true := by
+      rw [decide_eq_false (by omega : ¬ (2 ^ 256 ≤ Tmp + (2 ^ 256 - 1 - Y) + 1))]; rfl
+    rw [hcout]; simp only [↓reduceIte]
+    have hD : (Tmp + ECDSAAdd.p - Y) % ECDSAAdd.p = Tmp + ECDSAAdd.p - Y :=
+      Nat.mod_eq_of_lt (by omega)
+    set D := Tmp + ECDSAAdd.p - Y
+    rw [hD] at hlo ⊢
+    have hr : (Tmp + (2 ^ 256 - 1 - Y) + 1) % 2 ^ 256 = D + cNat := by
+      rw [Nat.mod_eq_of_lt hlt256]; omega
+    rw [hr]
+    have hD_split : D = 2 ^ fw * (D / 2 ^ fw) + D % 2 ^ fw := (Nat.div_add_mod D (2 ^ fw)).symm
+    have hr_div : (D + cNat) / 2 ^ fw = D / 2 ^ fw := by
+      have h1 : D + cNat = (D % 2 ^ fw + cNat) + 2 ^ fw * (D / 2 ^ fw) := by omega
+      rw [h1, Nat.add_mul_div_left _ _ hpow_pos, Nat.div_eq_of_lt hlo, Nat.zero_add]
+    have hr_mod : (D + cNat) % 2 ^ fw = D % 2 ^ fw + cNat := by
+      have h1 : D + cNat = (D % 2 ^ fw + cNat) + 2 ^ fw * (D / 2 ^ fw) := by omega
+      rw [h1, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlo]
+    rw [hr_div, hr_mod]
+    have hsub_add : 2 ^ fw - 1 - (D % 2 ^ fw + cNat) + cNat = 2 ^ fw - 1 - D % 2 ^ fw := by omega
+    rw [hsub_add, Nat.mod_eq_of_lt (by omega)]
+    have hD_mod_lt : D % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ hpow_pos
+    have hy_out : D / 2 ^ fw * 2 ^ fw + (2 ^ fw - 1 - (2 ^ fw - 1 - D % 2 ^ fw)) = D := by
+      rw [Nat.mul_comm]; omega
+    refine ⟨hy_out, ?_⟩
+    rw [hy_out, decide_eq_true_iff]
+    have hdiff : Tmp + 2 ^ (256 - fk) ≤ D := by omega
+    have hdiv_le : (Tmp + 2 ^ (256 - fk)) / 2 ^ (256 - fk) ≤ D / 2 ^ (256 - fk) :=
+      Nat.div_le_div_right hdiff
+    rw [Nat.add_div_right _ hshift_pos] at hdiv_le
+    omega
+
+/-- Windowed modular reverse-subtraction circuit: computes `y ← (tmp - y) mod p` using
+    `256 + (fw - 1) + fk` Toffolis (vs `766` for `exactRSub`), reusing the exact same wires! -/
+def windowedModRSub (fk fw : Nat) (tmp y carry : List Wire) (cout cin zpad : Wire) : ECDSAAdd.Program :=
+  ECDSAAdd.Arithmetic.notRegister y ++
+  [ECDSAAdd.Instr.X cin] ++
+  addInPlace (tmp ++ [zpad]) (y ++ [cout]) carry cin ++
+  [ECDSAAdd.Instr.X cin, ECDSAAdd.Instr.X cout] ++
+  ECDSAAdd.Arithmetic.notRegister (y.take fw) ++
+  maskedAddConst cout ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cin cNat ++
+  ECDSAAdd.Arithmetic.notRegister (y.take fw) ++
+  compareLt none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout
+
+theorem windowedModRSub_counts {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : y.length = 256) (hcar : carry.length = 256) :
+    ECDSAAdd.toffoliCount (windowedModRSub fk fw tmp y carry cout cin zpad) = 256 + (fw - 1) + fk ∧
+    ECDSAAdd.measurementCount (windowedModRSub fk fw tmp y carry cout cin zpad) = 256 + (fw - 1) + fk := by
+  have h1 := addInPlace_counts (tmp ++ [zpad]) (y ++ [cout]) carry cin
+    (by simp [htmp, hy]) (by simp [hy, hcar])
+  have h2 := maskedAddConst_counts cout cin ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cNat
+    (by simp [hcar, hy]; omega) (by simp [hcar, hy]; omega)
+  have h3 := compareLt_counts none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout
+    (by simp [htmp, hy]) (by simp [hcar, hy]; omega)
+  have hn1 := notRegister_counts y
+  have hn2 := notRegister_counts (y.take fw)
+  simp only [windowedModRSub, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+    ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, hn1.1, hn1.2, hn2.1, hn2.2,
+    h1.1, h1.2, h2.1, h2.2, h3.1, h3.2.1, List.length_append, List.length_singleton,
+    List.length_take, List.length_drop, htmp, hy, hcar, Option.isSome_none, Bool.false_eq_true,
+    ↓reduceIte, Nat.add_zero]
+  omega
+
+theorem windowedModRSub_slots {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : y.length = 256) (hcar : carry.length = 256) :
+    ECDSAAdd.Challenge.gateSlots (windowedModRSub fk fw tmp y carry cout cin zpad) ≤
+      12 * 257 + 16 * fw + 12 * fk + 263 := by
+  have h1 := ECDSAAdd.Baselines.addInPlace_gateSlots_le (tmp ++ [zpad]) (y ++ [cout]) carry cin
+  have hm := ECDSAAdd.Baselines.maskedConstant_gateSlots_le cout ((carry.drop fw).take fw) cNat
+  have h2 := ECDSAAdd.Baselines.addInPlace_gateSlots_le ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cin
+  have h3 := ECDSAAdd.Baselines.compareLt_gateSlots_le none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout
+  have hn1 := exactRSub_not_slots y
+  have hn2 := exactRSub_not_slots (y.take fw)
+  have hx1 : ECDSAAdd.Challenge.gateSlots [ECDSAAdd.Instr.X cin] = 1 := rfl
+  have hx2 : ECDSAAdd.Challenge.gateSlots [ECDSAAdd.Instr.X cin, ECDSAAdd.Instr.X cout] = 2 := rfl
+  simp only [windowedModRSub, maskedAddConst, ECDSAAdd.Challenge.gateSlots_append, hn1, hn2, hx1, hx2]
+  simp only [List.length_append, List.length_singleton, List.length_take, List.length_drop, htmp, hy, hcar] at h1 hm h2 h3 ⊢
+  omega
+
+theorem windowedModRSub_physical {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
+    (hnd : (cout :: cin :: zpad :: (tmp ++ y ++ carry)).Nodup)
+    (hfw_hi : 2 * fw ≤ 256) (hcar : carry.length = 256) :
+    ECDSAAdd.Arithmetic.GatePhysical (windowedModRSub fk fw tmp y carry cout cin zpad) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have h1 : (cin :: (tmp ++ [zpad]) ++ (y ++ [cout]) ++ carry).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have := hcnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
+  have hct_nd : (carry.drop fw).take fw ⊆ carry := fun q hq =>
+    List.mem_of_mem_drop (List.mem_of_mem_take hq)
+  have hcout_not : cout ∉ (carry.drop fw).take fw := fun hm => by
+    have h1 := List.count_pos_iff.mpr (hct_nd hm); have h2 := hcnt cout
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have h2_nd : (cin :: ((carry.drop fw).take fw) ++ (y.take fw) ++ (carry.take (fw - 1))).Nodup := by
+    have hc_nd : carry.Nodup := by
+      apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+      simp only [List.count_cons, List.count_append] at this ⊢; omega
+    have hy_nd : y.Nodup := by
+      apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+      simp only [List.count_cons, List.count_append] at this ⊢; omega
+    have hdisj : List.Disjoint ((carry.drop fw).take fw) (carry.take (fw - 1)) := by
+      intro q hq1 hq2
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hq1
+      obtain ⟨j, hj, heq⟩ := List.mem_iff_getElem.mp hq2
+      simp only [List.length_take, List.length_drop, hcar] at hi hj
+      simp only [List.getElem_take, List.getElem_drop] at heq
+      have hidx := (List.Nodup.getElem_inj_iff hc_nd).mp heq; omega
+    have hyc : List.Disjoint y carry := fun q hqy hqc => by
+      have h1 := List.count_pos_iff.mpr hqy; have h2 := List.count_pos_iff.mpr hqc; have h3 := hcnt q
+      simp only [List.count_cons, List.count_append] at h3; omega
+    have hsub2 : carry.take (fw - 1) ⊆ carry := fun q hq => List.mem_of_mem_take hq
+    have hsuby : y.take fw ⊆ y := fun q hq => List.mem_of_mem_take hq
+    have hcin_not : ∀ q ∈ ((carry.drop fw).take fw) ++ (y.take fw) ++ (carry.take (fw - 1)), cin ≠ q := by
+      intro q hq e; subst e; have h2 := hcnt cin; simp only [List.mem_append] at hq
+      have hpos : 0 < y.count cin + carry.count cin := by
+        rcases hq with (h | h) | h
+        · have := List.count_pos_iff.mpr (hct_nd h); omega
+        · have := List.count_pos_iff.mpr (hsuby h); omega
+        · have := List.count_pos_iff.mpr (hsub2 h); omega
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    refine List.nodup_cons.mpr ⟨fun hm => hcin_not cin hm rfl, ?_⟩
+    change (((carry.drop fw).take fw ++ y.take fw) ++ carry.take (fw - 1)).Nodup
+    rw [List.nodup_append', List.nodup_append']
+    refine ⟨⟨hc_nd.drop.take, hy_nd.take, fun q hqa hqy => hyc (hsuby hqy) (hct_nd hqa)⟩, hc_nd.take, fun q hab hqc => ?_⟩
+    rcases List.mem_append.mp hab with hqa | hqy
+    · exact hdisj hqa hqc
+    · exact hyc (hsuby hqy) (hsub2 hqc)
+  have h3_nd : (cout :: cin :: ((tmp.drop (256 - fk)) ++ (y.drop (256 - fk)) ++ (carry.take fk))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have hq := hcnt q
+    have hle1 : (tmp.drop (256 - fk)).count q ≤ tmp.count q := (List.drop_sublist _ tmp).count_le q
+    have hle2 : (y.drop (256 - fk)).count q ≤ y.count q := (List.drop_sublist _ y).count_le q
+    have hle3 : (carry.take fk).count q ≤ carry.count q := (List.take_sublist _ carry).count_le q
+    simp only [List.count_cons, List.count_append] at hq ⊢; omega
+  simp only [windowedModRSub, maskedAddConst, gatePhysical_append]
+  refine ⟨⟨⟨⟨⟨⟨⟨exactRSub_not_physical y,
+    fun i hi => by simp at hi; subst hi; trivial⟩,
+    addInPlace_physical _ _ _ _ h1⟩,
+    fun i hi => by simp at hi; rcases hi with rfl | rfl <;> trivial⟩,
+    exactRSub_not_physical (y.take fw)⟩,
+    ⟨⟨maskedConstant_physical cout _ cNat hcout_not, addInPlace_physical _ _ _ _ h2_nd⟩,
+      maskedConstant_physical cout _ cNat hcout_not⟩⟩,
+    exactRSub_not_physical (y.take fw)⟩,
+    ShorECDLP.Entrant.YBlinding.compareLt_physical none _ _ _ cin cout h3_nd (by simp)⟩
+
+theorem windowedModRSub_wires {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : y.length = 256) (hcar : carry.length = 256) :
+    ECDSAAdd.wires (windowedModRSub fk fw tmp y carry cout cin zpad) ⊆
+      (cout :: cin :: zpad :: (tmp ++ y ++ carry)).toFinset := by
+  intro w hw
+  simp only [windowedModRSub, maskedAddConst, ECDSAAdd.wires_append, Finset.mem_union] at hw
+  have h1 := addInPlace_wires (tmp ++ [zpad]) (y ++ [cout]) carry cin
+    (by simp [htmp, hy]) (by simp [hy, hcar])
+  have h2 := addInPlace_wires ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cin
+    (by simp [hcar, hy]; omega) (by simp [hcar, hy]; omega)
+  have h3 := (compareLt_wires none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout
+    (by simp [htmp, hy]) (by simp [hcar, hy]; omega)).1
+  rcases hw with (((((((h | h) | h) | h) | h) | ((h | h) | h)) | h) | h)
+  · rw [notRegister_wires] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢; tauto
+  · simp [ECDSAAdd.wires, ECDSAAdd.Instr.wires] at h ⊢; tauto
+  · rw [h1] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append, List.mem_singleton] at h ⊢; tauto
+  · simp [ECDSAAdd.wires, ECDSAAdd.Instr.wires] at h ⊢; tauto
+  · rw [notRegister_wires] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢
+    right; right; right; left; right; exact List.mem_of_mem_take h
+  · have hm := maskedConstant_wires_subset cout ((carry.drop fw).take fw) cNat h
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+    rcases hm with rfl | hmem
+    · left; rfl
+    · right; right; right; right; exact List.mem_of_mem_drop (List.mem_of_mem_take hmem)
+  · rw [h2] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢
+    rcases h with rfl | ((h | h) | h)
+    · right; left; rfl
+    · right; right; right; right; exact List.mem_of_mem_drop (List.mem_of_mem_take h)
+    · right; right; right; left; right; exact List.mem_of_mem_take h
+    · right; right; right; right; exact List.mem_of_mem_take h
+  · have hm := maskedConstant_wires_subset cout ((carry.drop fw).take fw) cNat h
+    simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+    rcases hm with rfl | hmem
+    · left; rfl
+    · right; right; right; right; exact List.mem_of_mem_drop (List.mem_of_mem_take hmem)
+  · rw [notRegister_wires] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢
+    right; right; right; left; right; exact List.mem_of_mem_take h
+  · rw [h3] at h; simp only [Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢
+    rcases h with rfl | rfl | ((h | h) | h)
+    · left; rfl
+    · right; left; rfl
+    · right; right; right; left; left; exact List.mem_of_mem_drop h
+    · right; right; right; left; right; exact List.mem_of_mem_drop h
+    · right; right; right; right; exact List.mem_of_mem_take h
+
+/-- Exact correctness of `windowedModRSub` under `GoodWindowedRSub fk fw Tmp Y`:
+    updates `y` to `(Tmp + p - Y) % p`, preserves `tmp`, resets `cout, cin, zpad, carry` to `false`,
+    and preserves all wires outside `y` and phase. -/
+theorem windowedModRSub_correct {fk fw : Nat} (tmp y carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : y.length = 256) (hcar : carry.length = 256)
+    (hnd : (cout :: cin :: zpad :: (tmp ++ y ++ carry)).Nodup)
+    (s : ECDSAAdd.State) (m : List Bool)
+    (hTmp_lt : ECDSAAdd.regValue tmp s.basis < ECDSAAdd.p)
+    (hY_lt : ECDSAAdd.regValue y s.basis < ECDSAAdd.p)
+    (hcout0 : s.basis cout = false) (hcin0 : s.basis cin = false) (hzpad0 : s.basis zpad = false)
+    (hcar0 : ∀ w ∈ carry, s.basis w = false)
+    (hgood : GoodWindowedRSub fk fw (ECDSAAdd.regValue tmp s.basis) (ECDSAAdd.regValue y s.basis)) :
+    let res := ECDSAAdd.run (windowedModRSub fk fw tmp y carry cout cin zpad) m s
+    res.phase = s.phase ∧
+    ECDSAAdd.regValue y res.basis = (ECDSAAdd.regValue tmp s.basis + ECDSAAdd.p - ECDSAAdd.regValue y s.basis) % ECDSAAdd.p ∧
+    (∀ w, w ∉ y → res.basis w = s.basis w) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hp256 := p_add_cNat
+  have hplt := p_lt_two256
+  set Tmp := ECDSAAdd.regValue tmp s.basis
+  set Y := ECDSAAdd.regValue y s.basis
+  have hy_nd : y.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+    simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hcar_nd : carry.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+    simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnot_y : ∀ u ∈ [cout, cin, zpad] ++ tmp ++ carry, u ∉ y := fun u hu hmy => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmy; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append, List.count_nil] at h1 h3; omega
+  have hcin_ne_cout : cin ≠ cout := fun e => by
+    subst e; have := hcnt cin; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcin_ne_zpad : cin ≠ zpad := fun e => by
+    subst e; have := hcnt cin; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hcout_ne_zpad : cout ≠ zpad := fun e => by
+    subst e; have := hcnt cout; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hsplit (p q : ECDSAAdd.Program) (r : List Bool) (st : ECDSAAdd.State) :
+      ∃ r1 r2, ECDSAAdd.run (p ++ q) r st = ECDSAAdd.run q r2 (ECDSAAdd.run p r1 st) := ⟨_, _, ECDSAAdd.run_append p q r st⟩
+  dsimp only; rw [windowedModRSub]
+  obtain ⟨m17, m8, hr⟩ := hsplit _ _ m s; rw [hr]; clear hr
+  obtain ⟨m16, m7, hr⟩ := hsplit _ _ m17 s; rw [hr]; clear hr
+  obtain ⟨m15, m6, hr⟩ := hsplit _ _ m16 s; rw [hr]; clear hr
+  obtain ⟨m14, m5, hr⟩ := hsplit _ _ m15 s; rw [hr]; clear hr
+  obtain ⟨m13, m4, hr⟩ := hsplit _ _ m14 s; rw [hr]; clear hr
+  obtain ⟨m12, m3, hr⟩ := hsplit _ _ m13 s; rw [hr]; clear hr
+  obtain ⟨m1, m2, hr⟩ := hsplit _ _ m12 s; rw [hr]; clear hr
+  -- Step 1: `notRegister y`
+  set s1 := ECDSAAdd.run (ECDSAAdd.Arithmetic.notRegister y) m1 s
+  have hs1_eq : s1 = ⟨s.phase, fun w => if w ∈ y then !s.basis w else s.basis w⟩ := notRegister_correct y hy_nd s m1
+  have hs1_y : ECDSAAdd.regValue y s1.basis = 2 ^ 256 - 1 - Y := by
+    rw [hs1_eq]; dsimp only
+    rw [ECDSAAdd.Arithmetic.regValue_congr y _ (fun w => !s.basis w) (fun w hw => by simp [hw]), regValue_complement, hy]
+  have hs1_off : ∀ w, w ∉ y → s1.basis w = s.basis w := fun w hw => by rw [hs1_eq]; simp [hw]
+  -- Step 2: `[X cin]`
+  set s2 := ECDSAAdd.run [ECDSAAdd.Instr.X cin] m2 s1
+  have hs2_ph : s2.phase = s.phase := by simp [s2, ECDSAAdd.run, hs1_eq]
+  have hs2_cin : s2.basis cin = true := by simp [s2, ECDSAAdd.run, ECDSAAdd.writeBit, hs1_off cin (hnot_y cin (by simp)), hcin0]
+  have hs2_off : ∀ w, w ≠ cin → s2.basis w = s1.basis w := fun w hw => by simp [s2, ECDSAAdd.run, ECDSAAdd.writeBit, hw]
+  have hs2_y : ECDSAAdd.regValue y s2.basis = 2 ^ 256 - 1 - Y := by
+    rw [← hs1_y]; apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+    exact hs2_off w (fun e => hnot_y cin (by simp) (e ▸ hw))
+  have hs2_tmp : ECDSAAdd.regValue tmp s2.basis = Tmp := by
+    apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+    have hne : w ≠ cin := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cin
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    exact (hs2_off w hne).trans (hs1_off w (hnot_y w (by simp [hw])))
+  have hs2_cout : s2.basis cout = false := (hs2_off cout hcin_ne_cout.symm).trans ((hs1_off cout (hnot_y cout (by simp))).trans hcout0)
+  have hs2_zpad : s2.basis zpad = false := (hs2_off zpad hcin_ne_zpad.symm).trans ((hs1_off zpad (hnot_y zpad (by simp))).trans hzpad0)
+  have hs2_car0 : ∀ w ∈ carry, s2.basis w = false := fun w hw => by
+    have hne : w ≠ cin := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cin
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    exact (hs2_off w hne).trans ((hs1_off w (hnot_y w (by simp [hw]))).trans (hcar0 w hw))
+  -- Step 3: `addInPlace (tmp ++ [zpad]) (y ++ [cout]) carry cin`
+  have h1_nd : (cin :: (tmp ++ [zpad]) ++ (y ++ [cout]) ++ carry).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have := hcnt q
+    simp only [List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
+  set s3 := ECDSAAdd.run (addInPlace (tmp ++ [zpad]) (y ++ [cout]) carry cin) m3 s2
+  obtain ⟨hp3, hfr3, hsum3⟩ := addInPlace_correct (tmp ++ [zpad]) (y ++ [cout]) carry cin
+    h1_nd (by simp [htmp, hy]) (by simp [hy, hcar]) s2 m3 hs2_car0
+  have htmp_ext : ECDSAAdd.regValue (tmp ++ [zpad]) s2.basis = Tmp := by
+    rw [ECDSAAdd.Arithmetic.regValue_append, hs2_tmp]; simp [ECDSAAdd.regValue, hs2_zpad]
+  have hy_ext : ECDSAAdd.regValue (y ++ [cout]) s2.basis = 2 ^ 256 - 1 - Y := by
+    rw [ECDSAAdd.Arithmetic.regValue_append, hs2_y]; simp [ECDSAAdd.regValue, hs2_cout]
+  rw [htmp_ext, hy_ext, hs2_cin, List.length_append, List.length_singleton, hy, Bool.toNat_true] at hsum3
+  set sum257 := Tmp + (2 ^ 256 - 1 - Y) + 1
+  have hsum_lt : sum257 < 2 ^ (256 + 1) := by rw [pow_succ]; omega
+  rw [Nat.mod_eq_of_lt hsum_lt] at hsum3
+  have hs3_yc : ECDSAAdd.regValue y s3.basis + 2 ^ 256 * (s3.basis cout).toNat = sum257 := by
+    change ECDSAAdd.regValue (y ++ [cout]) s3.basis = sum257 at hsum3
+    rw [ECDSAAdd.Arithmetic.regValue_append, hy] at hsum3
+    have hlast : ECDSAAdd.regValue [cout] s3.basis = (s3.basis cout).toNat := by
+      cases hc : s3.basis cout <;> simp [ECDSAAdd.regValue, hc]
+    rw [hlast] at hsum3; omega
+  have hs3_y_lt : ECDSAAdd.regValue y s3.basis < 2 ^ 256 := by
+    have h := ECDSAAdd.Arithmetic.regValue_lt y s3.basis; rwa [hy] at h
+  have hs3_cout : s3.basis cout = decide (2 ^ 256 ≤ sum257) := by
+    cases hc : s3.basis cout
+    · simp only [hc, Bool.toNat_false, Nat.mul_zero, Nat.add_zero] at hs3_yc
+      exact (decide_eq_false (by omega)).symm
+    · simp only [hc, Bool.toNat_true, Nat.mul_one] at hs3_yc
+      exact (decide_eq_true (by omega)).symm
+  have hs3_y : ECDSAAdd.regValue y s3.basis = sum257 % 2 ^ 256 := by
+    cases hc : s3.basis cout
+    · simp only [hc, Bool.toNat_false, Nat.mul_zero, Nat.add_zero] at hs3_yc
+      rw [← hs3_yc, Nat.mod_eq_of_lt hs3_y_lt]
+    · simp only [hc, Bool.toNat_true, Nat.mul_one] at hs3_yc
+      have : sum257 = ECDSAAdd.regValue y s3.basis + 2 ^ 256 := by omega
+      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hs3_y_lt]
+  have hs3_off_yc : ∀ w, w ∉ y ++ [cout] → s3.basis w = s2.basis w := hfr3
+  -- Step 4: `[X cin, X cout]`
+  set s4 := ECDSAAdd.run [ECDSAAdd.Instr.X cin, ECDSAAdd.Instr.X cout] m4 s3
+  have hs4_ph : s4.phase = s3.phase := by simp [s4, ECDSAAdd.run]
+  have hs4_cin : s4.basis cin = false := by
+    have hcin_not : cin ∉ y ++ [cout] := fun hm => by
+      simp only [List.mem_append, List.mem_singleton] at hm
+      rcases hm with h | h
+      · exact hnot_y cin (by simp) h
+      · exact hcin_ne_cout h
+    simp [s4, ECDSAAdd.run, ECDSAAdd.writeBit, hcin_ne_cout, hs3_off_yc cin hcin_not, hs2_cin]
+  have hs4_cout : s4.basis cout = !(decide (2 ^ 256 ≤ sum257)) := by
+    simp [s4, ECDSAAdd.run, ECDSAAdd.writeBit, hcin_ne_cout.symm, hs3_cout]
+  have hs4_off : ∀ w, w ≠ cin → w ≠ cout → s4.basis w = s3.basis w := fun w h1 h2 => by
+    simp [s4, ECDSAAdd.run, ECDSAAdd.writeBit, h1, h2]
+  have hs4_y : ECDSAAdd.regValue y s4.basis = sum257 % 2 ^ 256 := by
+    rw [← hs3_y]; apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+    exact hs4_off w (fun e => hnot_y cin (by simp) (e ▸ hw)) (fun e => hnot_y cout (by simp) (e ▸ hw))
+  have hs4_car0 : ∀ w ∈ carry, s4.basis w = false := fun w hw => by
+    have hne1 : w ≠ cin := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cin
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    have hne2 : w ≠ cout := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cout
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    have hnot : w ∉ y ++ [cout] := fun hm => by
+      simp only [List.mem_append, List.mem_singleton] at hm
+      rcases hm with h | h
+      · exact hnot_y w (by simp [hw]) h
+      · exact hne2 h
+    exact (hs4_off w hne1 hne2).trans ((hs3_off_yc w hnot).trans (hs2_car0 w hw))
+  -- Step 5: `notRegister (y.take fw)`
+  set s5 := ECDSAAdd.run (ECDSAAdd.Arithmetic.notRegister (y.take fw)) m5 s4
+  have hs5_eq : s5 = ⟨s4.phase, fun w => if w ∈ y.take fw then !s4.basis w else s4.basis w⟩ :=
+    notRegister_correct (y.take fw) hy_nd.take s4 m5
+  have hs5_off : ∀ w, w ∉ y.take fw → s5.basis w = s4.basis w := fun w hw => by rw [hs5_eq]; simp [hw]
+  have htd4 := regValue_take_drop y fw s4.basis (by omega)
+  have hs5_ytake : ECDSAAdd.regValue (y.take fw) s5.basis = 2 ^ fw - 1 - (sum257 % 2 ^ 256) % 2 ^ fw := by
+    rw [hs5_eq]; dsimp only
+    rw [ECDSAAdd.Arithmetic.regValue_congr (y.take fw) _ (fun w => !s4.basis w) (fun w hw => by simp [hw]),
+      regValue_complement, List.length_take, hy, Nat.min_eq_left (by omega), htd4.1, hs4_y]
+  have hnot_ytake : ∀ w, w ∉ y → w ∉ y.take fw := fun w hw hm => hw (List.mem_of_mem_take hm)
+  have hs5_cout : s5.basis cout = s4.basis cout := hs5_off cout (hnot_ytake cout (hnot_y cout (by simp)))
+  have hs5_cin : s5.basis cin = false := (hs5_off cin (hnot_ytake cin (hnot_y cin (by simp)))).trans hs4_cin
+  have hs5_car0 : ∀ w ∈ carry, s5.basis w = false := fun w hw =>
+    (hs5_off w (hnot_ytake w (hnot_y w (by simp [hw])))).trans (hs4_car0 w hw)
+  -- Step 6: `maskedAddConst`
+  let P6 := maskedAddConst cout ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cin cNat
+  set s6 := ECDSAAdd.run P6 m6 s5
+  have h2_nd : (cout :: cin :: (((carry.drop fw).take fw) ++ (y.take fw) ++ (carry.take (fw - 1)))).Nodup := by
+    have hdisj : List.Disjoint ((carry.drop fw).take fw) (carry.take (fw - 1)) := by
+      intro q hq1 hq2
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hq1
+      obtain ⟨j, hj, heq⟩ := List.mem_iff_getElem.mp hq2
+      simp only [List.length_take, List.length_drop, hcar] at hi hj
+      simp only [List.getElem_take, List.getElem_drop] at heq
+      have hidx := (List.Nodup.getElem_inj_iff hcar_nd).mp heq; omega
+    have hyc : List.Disjoint y carry := fun q hqy hqc => hnot_y q (by simp [hqc]) hqy
+    have hsub1 : (carry.drop fw).take fw ⊆ carry := fun q hq => List.mem_of_mem_drop (List.mem_of_mem_take hq)
+    have hsub2 : carry.take (fw - 1) ⊆ carry := fun q hq => List.mem_of_mem_take hq
+    have hsuby : y.take fw ⊆ y := fun q hq => List.mem_of_mem_take hq
+    have hrest_nd : (((carry.drop fw).take fw) ++ (y.take fw) ++ (carry.take (fw - 1))).Nodup := by
+      rw [List.nodup_append', List.nodup_append']
+      refine ⟨⟨hcar_nd.drop.take, hy_nd.take, fun q hqa hqy => hyc (hsuby hqy) (hsub1 hqa)⟩, hcar_nd.take, fun q hab hqc => ?_⟩
+      rcases List.mem_append.mp hab with hqa | hqy
+      · exact hdisj hqa hqc
+      · exact hyc (hsuby hqy) (hsub2 hqc)
+    have hnot_mem (z : Wire) (hz : z = cout ∨ z = cin) :
+        z ∉ ((carry.drop fw).take fw) ++ (y.take fw) ++ (carry.take (fw - 1)) := by
+      intro hm; simp only [List.mem_append] at hm
+      have hpos : 0 < y.count z + carry.count z := by
+        rcases hm with (h | h) | h
+        · have := List.count_pos_iff.mpr (hsub1 h); omega
+        · have := List.count_pos_iff.mpr (hsuby h); omega
+        · have := List.count_pos_iff.mpr (hsub2 h); omega
+      have h2 := hcnt z
+      rcases hz with rfl | rfl <;> (simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega)
+    refine List.nodup_cons.mpr ⟨fun hm => ?_, List.nodup_cons.mpr ⟨hnot_mem cin (Or.inr rfl), hrest_nd⟩⟩
+    rcases List.mem_cons.mp hm with rfl | hm'
+    · exact hcin_ne_cout.symm rfl
+    · exact hnot_mem cout (Or.inl rfl) hm'
+  have hc_lt_fw : cNat < 2 ^ ((carry.drop fw).take fw).length := by
+    have hlen : ((carry.drop fw).take fw).length = fw := by simp [hcar]; omega
+    rw [hlen]
+    have h1 : cNat < 2 ^ 34 := by unfold cNat; decide
+    have h2 : 2 ^ 34 ≤ 2 ^ fw := Nat.pow_le_pow_right (by decide) hfw_lo
+    omega
+  obtain ⟨hp6, hpost6⟩ := maskedAddConst_spec cout cin ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1))
+    h2_nd (by simp [hcar, hy]; omega) (by simp [hcar, hy]; omega) cNat hc_lt_fw
+    (s5.basis cout) (ECDSAAdd.regValue (y.take fw) s5.basis) s5 m6
+    ⟨⟨⟨⟨rfl, (regValue_zero _ _).mpr (fun w hw => hs5_car0 w (List.mem_of_mem_drop (List.mem_of_mem_take hw)))⟩,
+      rfl⟩, hs5_cin⟩, (regValue_zero _ _).mpr (fun w hw => hs5_car0 w (List.mem_of_mem_take hw))⟩
+  simp only [ECDSAAdd.Holds.holds] at hpost6
+  have h6_wires_sub : ECDSAAdd.wires P6 ⊆
+      (cout :: cin :: ((carry.drop fw).take fw ++ y.take fw ++ carry.take (fw - 1))).toFinset := by
+    intro w hw
+    simp only [P6, maskedAddConst, ECDSAAdd.wires_append, Finset.mem_union] at hw
+    have ha := addInPlace_wires ((carry.drop fw).take fw) (y.take fw) (carry.take (fw - 1)) cin
+      (by simp [hcar, hy]; omega) (by simp [hcar, hy]; omega)
+    rcases hw with (h | h) | h
+    · have hm := maskedConstant_wires_subset cout _ cNat h
+      simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢; tauto
+    · rw [ha] at h; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h ⊢; tauto
+    · have hm := maskedConstant_wires_subset cout _ cNat h
+      simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢; tauto
+  have hdisj_ydrop_ytake : ∀ w ∈ y.drop fw, w ∉ y.take fw := fun w hw htake => by
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp htake
+    obtain ⟨j, hj, heq⟩ := List.mem_iff_getElem.mp hw
+    simp only [List.length_take, List.length_drop, hy] at hi hj
+    simp only [List.getElem_take, List.getElem_drop] at heq
+    have hidx := (List.Nodup.getElem_inj_iff hy_nd).mp heq; omega
+  have hs6_y_hi : ECDSAAdd.regValue (y.drop fw) s6.basis = ECDSAAdd.regValue (y.drop fw) s4.basis := by
+    apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+    have hnot_p6 : w ∉ ECDSAAdd.wires P6 := fun hmem => by
+      have hsub := List.mem_toFinset.mp (h6_wires_sub hmem)
+      simp only [List.mem_cons, List.mem_append] at hsub
+      have hwy : w ∈ y := List.mem_of_mem_drop hw
+      have h1 := List.count_pos_iff.mpr hwy; have h3 := hcnt w
+      rcases hsub with rfl | rfl | ((h | h) | h)
+      · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h3; omega
+      · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h3; omega
+      · have := List.count_pos_iff.mpr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+        simp only [List.count_cons, List.count_append] at h3; omega
+      · exact hdisj_ydrop_ytake w hw h
+      · have := List.count_pos_iff.mpr (List.mem_of_mem_take h)
+        simp only [List.count_cons, List.count_append] at h3; omega
+    exact (ECDSAAdd.run_preserves_outside P6 m6 s5 w hnot_p6).trans (hs5_off w (hdisj_ydrop_ytake w hw))
+  have hs6_car0 : ∀ w ∈ carry, s6.basis w = false := fun w hw => by
+    by_cases h1 : w ∈ (carry.drop fw).take fw
+    · exact (regValue_zero _ _).mp hpost6.1.1.1.2 w h1
+    · by_cases h2 : w ∈ carry.take (fw - 1)
+      · exact (regValue_zero _ _).mp hpost6.2 w h2
+      · apply (ECDSAAdd.run_preserves_outside P6 m6 s5 w ?_).trans (hs5_car0 w hw)
+        intro hmem; have hsub := List.mem_toFinset.mp (h6_wires_sub hmem)
+        simp only [List.mem_cons, List.mem_append] at hsub
+        have hwc := List.count_pos_iff.mpr hw; have h3 := hcnt w
+        rcases hsub with rfl | rfl | ((h | h) | h)
+        · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h3; omega
+        · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h3; omega
+        · exact h1 h
+        · exact hnot_y w (by simp [hw]) (List.mem_of_mem_take h)
+        · exact h2 h
+  -- Step 7: `notRegister (y.take fw)`
+  set s7 := ECDSAAdd.run (ECDSAAdd.Arithmetic.notRegister (y.take fw)) m7 s6
+  have hs7_eq : s7 = ⟨s6.phase, fun w => if w ∈ y.take fw then !s6.basis w else s6.basis w⟩ :=
+    notRegister_correct (y.take fw) hy_nd.take s6 m7
+  have hs7_off : ∀ w, w ∉ y.take fw → s7.basis w = s6.basis w := fun w hw => by rw [hs7_eq]; simp [hw]
+  have hs7_ytake : ECDSAAdd.regValue (y.take fw) s7.basis =
+      2 ^ fw - 1 - ((2 ^ fw - 1 - (sum257 % 2 ^ 256) % 2 ^ fw + if s4.basis cout then cNat else 0) % 2 ^ fw) := by
+    rw [hs7_eq]; dsimp only
+    rw [ECDSAAdd.Arithmetic.regValue_congr (y.take fw) _ (fun w => !s6.basis w) (fun w hw => by simp [hw]),
+      regValue_complement, List.length_take, hy, Nat.min_eq_left (by omega), hpost6.1.1.2,
+      List.length_take, hy, Nat.min_eq_left (by omega), hs5_ytake, hs5_cout]
+  have hs7_yhi : ECDSAAdd.regValue (y.drop fw) s7.basis = (sum257 % 2 ^ 256) / 2 ^ fw := by
+    rw [← hs4_y, ← htd4.2, ← hs6_y_hi]
+    apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw; exact hs7_off w (hdisj_ydrop_ytake w hw)
+  have htd7 := regValue_take_drop y fw s7.basis (by omega)
+  have hs7_y : ECDSAAdd.regValue y s7.basis = (Tmp + ECDSAAdd.p - Y) % ECDSAAdd.p ∧
+      decide (Tmp / 2 ^ (256 - fk) < ECDSAAdd.regValue y s7.basis / 2 ^ (256 - fk)) = s4.basis cout := by
+    have harith := windowedModRSub_arith_exact hfk hfw_lo (by omega) hTmp_lt hY_lt hgood
+    have hy7_split : ECDSAAdd.regValue y s7.basis =
+        ECDSAAdd.regValue (y.drop fw) s7.basis * 2 ^ fw + ECDSAAdd.regValue (y.take fw) s7.basis := by
+      have h := Nat.div_add_mod (ECDSAAdd.regValue y s7.basis) (2 ^ fw)
+      rw [← htd7.1, ← htd7.2, Nat.mul_comm] at h; omega
+    rw [hy7_split, hs7_yhi, hs7_ytake, hs4_cout]
+    exact harith
+  have hs7_cout : s7.basis cout = s4.basis cout :=
+    (hs7_off cout (hnot_ytake cout (hnot_y cout (by simp)))).trans (hpost6.1.1.1.1.trans hs5_cout)
+  have hs7_cin : s7.basis cin = false :=
+    (hs7_off cin (hnot_ytake cin (hnot_y cin (by simp)))).trans hpost6.1.2
+  have hs7_car0 : ∀ w ∈ carry, s7.basis w = false := fun w hw =>
+    (hs7_off w (hnot_ytake w (hnot_y w (by simp [hw])))).trans (hs6_car0 w hw)
+  have hs7_tmp : ECDSAAdd.regValue tmp s7.basis = Tmp := by
+    apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+    have hw_not_y : w ∉ y := hnot_y w (by simp [hw])
+    have hw_ne_cin : w ≠ cin := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cin
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    have hw_ne_cout : w ≠ cout := fun e => by
+      rw [e] at hw; have h1 := List.count_pos_iff.mpr hw; have h2 := hcnt cout
+      simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    have hw_not_p6 : w ∉ ECDSAAdd.wires P6 := fun hmem => by
+      have hsub := List.mem_toFinset.mp (h6_wires_sub hmem)
+      simp only [List.mem_cons, List.mem_append] at hsub
+      have h1 := List.count_pos_iff.mpr hw; have h3 := hcnt w
+      rcases hsub with rfl | rfl | ((h | h) | h)
+      · exact hw_ne_cout rfl
+      · exact hw_ne_cin rfl
+      · have := List.count_pos_iff.mpr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+        simp only [List.count_cons, List.count_append] at h3; omega
+      · exact hw_not_y (List.mem_of_mem_take h)
+      · have := List.count_pos_iff.mpr (List.mem_of_mem_take h)
+        simp only [List.count_cons, List.count_append] at h3; omega
+    have hw_not_yc : w ∉ y ++ [cout] := fun hm => by
+      simp only [List.mem_append, List.mem_singleton] at hm
+      rcases hm with h | h
+      · exact hw_not_y h
+      · exact hw_ne_cout h
+    exact (hs7_off w (hnot_ytake w hw_not_y)).trans
+      ((ECDSAAdd.run_preserves_outside P6 m6 s5 w hw_not_p6).trans
+        ((hs5_off w (hnot_ytake w hw_not_y)).trans
+          ((hs4_off w hw_ne_cin hw_ne_cout).trans
+            ((hs3_off_yc w hw_not_yc).trans
+              ((hs2_off w hw_ne_cin).trans (hs1_off w hw_not_y))))))
+  -- Step 8: `compareLt none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout`
+  have h3_nd : (cout :: cin :: ((tmp.drop (256 - fk)) ++ (y.drop (256 - fk)) ++ (carry.take fk))).Nodup := by
+    apply List.nodup_iff_count.mpr; intro q; have hq := hcnt q
+    have hle1 : (tmp.drop (256 - fk)).count q ≤ tmp.count q := (List.drop_sublist _ tmp).count_le q
+    have hle2 : (y.drop (256 - fk)).count q ≤ y.count q := (List.drop_sublist _ y).count_le q
+    have hle3 : (carry.take fk).count q ≤ carry.count q := (List.take_sublist _ carry).count_le q
+    simp only [List.count_cons, List.count_append] at hq ⊢; omega
+  set s8 := ECDSAAdd.run (compareLt none (tmp.drop (256 - fk)) (y.drop (256 - fk)) (carry.take fk) cin cout) m8 s7
+  obtain ⟨hp8, hfr8, hval8⟩ := compareLt_correct none (tmp.drop (256 - fk)) (y.drop (256 - fk))
+    (carry.take fk) cin cout h3_nd (by simp) (by simp [htmp, hy]) (by simp [hcar, hy]; omega)
+    s7 m8 hs7_cin (fun w hw => hs7_car0 w (List.mem_of_mem_take hw))
+  refine ⟨hp8.trans (by rw [hs7_eq]; exact hp6.trans (by rw [hs5_eq]; exact hs4_ph.trans (hp3.trans hs2_ph))), ?_, ?_⟩
+  · have hy8 : ECDSAAdd.regValue y s8.basis = ECDSAAdd.regValue y s7.basis := by
+      apply ECDSAAdd.Arithmetic.regValue_congr; intro w hw
+      exact hfr8 w (fun e => hnot_y cout (by simp) (e ▸ hw))
+    rw [hy8, hs7_y.1]
+  · intro w hwy
+    by_cases hwc : w = cout
+    · subst hwc
+      rw [hval8, (regValue_take_drop tmp (256 - fk) s7.basis (by omega)).2,
+        (regValue_take_drop y (256 - fk) s7.basis (by omega)).2, hs7_tmp, hs7_y.2, hs7_cout]
+      simp [controlValue, hcout0]
+    · rw [hfr8 w hwc]
+      by_cases hwci : w = cin
+      · subst hwci; exact hs7_cin.trans hcin0.symm
+      · by_cases hwca : w ∈ carry
+        · exact (hs7_car0 w hwca).trans (hcar0 w hwca).symm
+        · have hw_not_p6 : w ∉ ECDSAAdd.wires P6 := fun hmem => by
+            have hsub := List.mem_toFinset.mp (h6_wires_sub hmem)
+            simp only [List.mem_cons, List.mem_append] at hsub
+            rcases hsub with rfl | rfl | ((h | h) | h)
+            · exact hwc rfl
+            · exact hwci rfl
+            · exact hwca (List.mem_of_mem_drop (List.mem_of_mem_take h))
+            · exact hwy (List.mem_of_mem_take h)
+            · exact hwca (List.mem_of_mem_take h)
+          have hw_not_yc : w ∉ y ++ [cout] := fun hm => by
+            simp only [List.mem_append, List.mem_singleton] at hm
+            rcases hm with h | h
+            · exact hwy h
+            · exact hwc h
+          exact (hs7_off w (hnot_ytake w hwy)).trans
+            ((ECDSAAdd.run_preserves_outside P6 m6 s5 w hw_not_p6).trans
+              ((hs5_off w (hnot_ytake w hwy)).trans
+                ((hs4_off w hwci hwc).trans
+                  ((hs3_off_yc w hw_not_yc).trans
+                    ((hs2_off w hwci).trans (hs1_off w hwy))))))
+
+/-- Endpoint increment of compiling `windowedModRSub` with `CatProg.compileProg`. -/
+def winRSubMeas (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
+  let P := windowedModRSub fk fw tmp yReg carry cout cin zpad
+  ECDSAAdd.measurementCount P + ECDSAAdd.toffoliCount (ECDSAAdd.Baselines.normalizeProgram P)
+
+theorem winRSubMeas_le {fk fw : Nat} (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) :
+    winRSubMeas fk fw tmp yReg carry cout cin zpad ≤ 2 * (256 + (fw - 1) + fk) := by
+  have hc := windowedModRSub_counts (fk := fk) (fw := fw) tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar
+  have hle := toffoliCount_normalizeProgram_le (windowedModRSub fk fw tmp yReg carry cout cin zpad)
+  unfold winRSubMeas; dsimp only; omega
+
+def winRSubProg {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    Straight n s (s + winRSubMeas fk fw tmp yReg carry cout cin zpad) :=
+  castStraight (by
+    have hf := CatProg.compileProg_finish (n := n) (start := s) q y (windowedModRSub fk fw tmp yReg carry cout cin zpad)
+    unfold winRSubMeas; dsimp only; omega)
+    (CatProg.compileProg (n := n) (start := s) q y (windowedModRSub fk fw tmp yReg carry cout cin zpad)).prog
+
+attribute [local irreducible] winRSubMeas winRSubProg
+
+/-- Windowed classical-constant modular reverse-subtract: `yReg ← (k - Y) % p` (`256 + (fw - 1) + fk` Tof!). -/
+def yBlindWinRSub {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (htmp : tmp.length = 256) (kVec : ClVec 256 s) :
+    Straight n s (s + winRSubMeas fk fw tmp yReg carry cout cin zpad) :=
+  let kv := vec256ToTmp htmp kVec
+  ((clLoadWord tmp kv).append (winRSubProg q y fk fw tmp yReg carry cout cin zpad)).append
+    (clLoadWord tmp (castVec (by omega) kv))
+
+theorem winRSubProg_wf {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup) :
+    (winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad).WellFormed := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hLnd : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hqy : q ≠ y := by intro e; subst e; have := hcnt q; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hq_not : q ∉ ECDSAAdd.wires (windowedModRSub fk fw tmp yReg carry cout cin zpad) := fun hm => by
+    have h1 := List.mem_toFinset.mp (windowedModRSub_wires tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hm)
+    have h2 := List.count_pos_iff.mpr h1; have h3 := hcnt q
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2 h3; omega
+  have hy_not : y ∉ ECDSAAdd.wires (windowedModRSub fk fw tmp yReg carry cout cin zpad) := fun hm => by
+    have h1 := List.mem_toFinset.mp (windowedModRSub_wires tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hm)
+    have h2 := List.count_pos_iff.mpr h1; have h3 := hcnt y
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2 h3; omega
+  rw [winRSubProg]
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), p.WellFormed → (castStraight heq p).WellFormed := by
+    intro e1 e2 heq p hp; subst heq; exact hp
+  exact hcast _ _ (CatProg.compileProg_wellFormed q y _ hq_not hy_not hqy (windowedModRSub_physical tmp yReg carry cout cin zpad hLnd hfw_hi hcar))
+
+theorem winRSubProg_tCount {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad).instantiate read h).tCount ≤
+      4 * (256 + (fw - 1) + fk) := by
+  rw [winRSubProg]
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
+    intro e1 e2 heq p; subst heq; rfl
+  rw [hcast]
+  have h1 := CatProg.compileProg_tCount q y (windowedModRSub fk fw tmp yReg carry cout cin zpad) read h
+  have h2 := toffoliCount_normalizeProgram_le (windowedModRSub fk fw tmp yReg carry cout cin zpad)
+  have hc := (windowedModRSub_counts tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar).1
+  omega
+
+theorem winRSubProg_slots {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) :
+    (winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad).gateSlots ≤
+      12 * (12 * 257 + 16 * fw + 12 * fk + 263) + 72 * (256 + (fw - 1) + fk) := by
+  rw [winRSubProg]
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).gateSlots = p.gateSlots := by
+    intro e1 e2 heq p; subst heq; rfl
+  rw [hcast]
+  have hle := CatProg.compileProg_slots (n := n) (start := s) q y (windowedModRSub fk fw tmp yReg carry cout cin zpad)
+  have hsl := windowedModRSub_slots tmp yReg carry cout cin zpad hfk hfw_hi htmp hy hcar
+  have htc := (windowedModRSub_counts tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar).1
+  omega
+
+theorem winRSubProg_removed {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) :
+    removed 21 (winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad) = 0 := by
+  rw [winRSubProg]
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by
+    intro e1 e2 heq p; subst heq; rfl
+  rw [hcast]; exact CatProg.compileProg_removed18 q y _
+
+theorem winRSubProg_wires {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hq : q ∈ S) (hyS : y ∈ S) (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    ChallengeMigration.straightWires (winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad) ⊆ S := by
+  rw [winRSubProg]
+  have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1),
+      ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
+    intro e1 e2 heq p; subst heq; rfl
+  rw [hcast]
+  refine CatProg.compileProg_wires q y _ S ?_ hq hyS
+  intro u hu
+  have hm := List.mem_toFinset.mp (windowedModRSub_wires tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hu)
+  exact List.mem_toFinset.mpr (hsub hm)
+
+theorem winRSubProg_sim {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
+    (hnd : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    CatHistSim y read (winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧ ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+      (fun _ st => setRegVal yReg ((ECDSAAdd.regValue tmp st + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hLnd : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hqy : q ≠ y := by intro e; subst e; have := hcnt q; simp only [List.count_cons, beq_self_eq_true, if_true] at this; omega
+  have hq_not : q ∉ ECDSAAdd.wires (windowedModRSub fk fw tmp yReg carry cout cin zpad) := fun hm => by
+    have h1 := List.mem_toFinset.mp (windowedModRSub_wires tmp yReg carry cout cin zpad hfk (by omega) hfw_hi htmp hy hcar hm)
+    have h2 := List.count_pos_iff.mpr h1; have h3 := hcnt q
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2 h3; omega
+  have hy_not : y ∉ ECDSAAdd.wires (windowedModRSub fk fw tmp yReg carry cout cin zpad) := fun hm => by
+    have h1 := List.mem_toFinset.mp (windowedModRSub_wires tmp yReg carry cout cin zpad hfk (by omega) hfw_hi htmp hy hcar hm)
+    have h2 := List.count_pos_iff.mpr h1; have h3 := hcnt y
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2 h3; omega
+  have hcomp := CatHistSim.ofCompileProg q y (windowedModRSub fk fw tmp yReg carry cout cin zpad)
+    hq_not hy_not hqy (windowedModRSub_physical tmp yReg carry cout cin zpad hLnd hfw_hi hcar) read h
+    (fun st => st cout = false ∧ st cin = false ∧ st zpad = false ∧ (∀ w ∈ carry, st w = false) ∧
+      ECDSAAdd.regValue tmp st < ECDSAAdd.p ∧ ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+      GoodWindowedRSub fk fw (ECDSAAdd.regValue tmp st) (ECDSAAdd.regValue yReg st))
+    (fun st => setRegVal yReg ((ECDSAAdd.regValue tmp st + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+    (fun _ => false)
+    (fun st ms ⟨hco, hci, hzp, hca, htm, hyl, hgd⟩ => by
+      have hc := windowedModRSub_correct tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hLnd
+        ⟨false, st⟩ ms htm hyl hco hci hzp hca hgd
+      refine ⟨hc.1, ?_⟩
+      exact setRegVal_of_basis yReg hy_nd _ (hy ▸ (Nat.mod_lt _ p_pos).trans p_lt_two256)
+        st (ECDSAAdd.run _ ms ⟨false, st⟩).basis hc.2.1 hc.2.2)
+  rw [winRSubProg]
+  exact (CatHistSim.castEnd _ hcomp).weaken (fun _ _ _ => trivial)
+    (fun _ _ _ ⟨hq0, hy0, hco, hci, hzp, hca, htm, hyl, hgd⟩ => ⟨hq0, hy0, hco, hci, hzp, hca, htm, hyl, hgd⟩)
+    (fun _ _ _ _ _ => ⟨rfl, rfl⟩)
+
+theorem yBlindWinRSub_wf {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s)
+    (hnd : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup) :
+    (yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec).WellFormed :=
+  straight_append_wf
+    (straight_append_wf (clLoadWord_wf tmp _) (winRSubProg_wf q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd))
+    (clLoadWord_wf tmp _)
+
+theorem yBlindWinRSub_tCount {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) :
+    ((yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec).instantiate read h).tCount ≤
+      4 * (256 + (fw - 1) + fk) := by
+  unfold yBlindWinRSub
+  have h1 : ((clLoadWord (n := n) tmp (vec256ToTmp htmp kVec)).instantiate read h).tCount ≤ 0 := by rw [clLoadWord_tCount]
+  have h2 : ∀ h1, ((winRSubProg (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad).instantiate read h1).tCount ≤
+      4 * (256 + (fw - 1) + fk) :=
+    fun h1 => winRSubProg_tCount q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h1
+  have h3 : ∀ h2 : Fin (s + winRSubMeas fk fw tmp yReg carry cout cin zpad) → Bool,
+      ((clLoadWord (n := n) tmp (castVec (by omega) (vec256ToTmp htmp kVec))).instantiate read h2).tCount ≤ 0 :=
+    fun h2 => by rw [clLoadWord_tCount]
+  exact (straight_append_tCount_le _ _ read h _ _ (straight_append_tCount_le _ _ read h _ _ h1 h2) h3).trans (by omega)
+
+theorem yBlindWinRSub_slots {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s) :
+    (yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec).gateSlots ≤
+      2 * 256 + 12 * (12 * 257 + 16 * fw + 12 * fk + 263) + 72 * (256 + (fw - 1) + fk) := by
+  unfold yBlindWinRSub
+  rw [straight_append_gateSlots, straight_append_gateSlots, clLoadWord_slots, clLoadWord_slots, htmp]
+  have h2 := winRSubProg_slots (n := n) (s := s) q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar; omega
+
+theorem yBlindWinRSub_removed {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (htmp : tmp.length = 256) (kVec : ClVec 256 s) :
+    removed 21 (yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec) = 0 := by
+  unfold yBlindWinRSub
+  rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
+    clLoadWord_removed, clLoadWord_removed, winRSubProg_removed]
+
+theorem yBlindWinRSub_wires {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry S : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s)
+    (hq : q ∈ S) (hyS : y ∈ S) (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
+    ChallengeMigration.straightWires (yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec) ⊆ S := by
+  unfold yBlindWinRSub; intro u hu
+  rw [straightWires_append, List.mem_append] at hu
+  rcases hu with hu | hu
+  · rw [straightWires_append, List.mem_append] at hu
+    rcases hu with hu | hu
+    · exact hsub (by have := clLoadWord_wires tmp _ hu; simp [this])
+    · exact winRSubProg_wires q y fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
+  · exact hsub (by have := clLoadWord_wires tmp _ hu; simp [this])
+
+theorem yBlindWinRSub_sim {n s : Nat} (q y : Wire) (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
+    (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (kVec : ClVec 256 s)
+    (hnd : (q :: y :: cout :: cin :: zpad :: (tmp ++ yReg ++ carry)).Nodup)
+    (read : ConstantBit n → Bool) (h : Fin s → Bool) (hk_lt : clVecVal kVec h < ECDSAAdd.p) :
+    CatHistSim y read (yBlindWinRSub (n := n) q y fk fw tmp yReg carry cout cin zpad htmp kVec) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw (clVecVal kVec h) (ECDSAAdd.regValue yReg st))
+      (fun _ st => setRegVal yReg ((clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
+      (fun _ _ => false) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have htmp_nd : tmp.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnot_tmp : ∀ u ∈ q :: y :: cout :: cin :: zpad :: (yReg ++ carry), u ∉ tmp := fun u hu hmt => by
+    have h1 := List.count_pos_iff.mpr hu; have h2 := List.count_pos_iff.mpr hmt; have h3 := hcnt u
+    simp only [List.count_cons, List.count_append] at h1 h3; omega
+  have hdisj_yt : ∀ u ∈ yReg, u ∉ tmp := fun u hu => hnot_tmp u (by simp [hu])
+  have hy_not_tmp : y ∉ tmp := hnot_tmp y (by simp)
+  let kv := vec256ToTmp htmp kVec
+  have hkv_val : clVecVal kv h = clVecVal kVec h := clVecVal_vec256ToTmp htmp kVec h
+  have hcast_xor : ∀ (e : Nat) (hle : s ≤ e) (h' : Fin e → Bool)
+      (hpr : ∀ i : Fin s, h' (Fin.castLE hle i) = h i) (st : BasisState),
+      xorWordBasis true tmp (castVec hle kv) h' st = xorWordBasis true tmp kv h st := by
+    intro e hle h' hpr st
+    have hg : ∀ (ws : List Wire) (v : ClVec ws.length s) (s0 : BasisState),
+        xorWordBasis true ws (castVec hle v) h' s0 = xorWordBasis true ws v h s0 := by
+      intro ws; induction ws with
+      | nil => intro _ _; rfl
+      | cons w ws ih => intro v s0; simp only [xorWordBasis, castVec, hpr (v 0)]; exact ih _ _
+    exact hg tmp kv st
+  unfold yBlindWinRSub
+  have hp12 : CatHistSim y read ((clLoadWord (n := n) tmp kv).append (winRSubProg q y fk fw tmp yReg carry cout cin zpad)) h
+      (fun _ => True)
+      (fun _ st =>
+        st q = false ∧ st y = false ∧ st cout = false ∧ st cin = false ∧ st zpad = false ∧
+        (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw (clVecVal kVec h) (ECDSAAdd.regValue yReg st))
+      (fun _ st => setRegVal yReg ((clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) (xorWordBasis true tmp kv h st))
+      (fun _ _ => false) := by
+    refine CatHistSim.seq (clLoadWord_sim y tmp hy_not_tmp kv read h)
+      (fun h1 _ h1eq => h1eq ▸ winRSubProg_sim q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd read h)
+      (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ _ => trivial)
+      (fun h1 _ st _ _ h1eq ⟨hq0, hy0, hco, hci, hzp, htmp0, hca, hylt, hgd⟩ => by
+        rw [h1eq]
+        have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp kv h st) = ECDSAAdd.regValue yReg st :=
+          ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun u hu => xorWordBasis_outside true tmp kv h st u (hdisj_yt u hu))
+        refine ⟨(xorWordBasis_outside true tmp kv h st q (hnot_tmp q (by simp))).trans hq0,
+          (xorWordBasis_outside true tmp kv h st y hy_not_tmp).trans hy0,
+          (xorWordBasis_outside true tmp kv h st cout (hnot_tmp cout (by simp))).trans hco,
+          (xorWordBasis_outside true tmp kv h st cin (hnot_tmp cin (by simp))).trans hci,
+          (xorWordBasis_outside true tmp kv h st zpad (hnot_tmp zpad (by simp))).trans hzp,
+          fun w hw => (xorWordBasis_outside true tmp kv h st w (hnot_tmp w (by simp [hw]))).trans (hca w hw),
+          by rw [xorWordBasis_clean_regValue tmp htmp_nd s kv h st htmp0, hkv_val]; exact hk_lt,
+          hy_same.symm ▸ hylt,
+          by rw [xorWordBasis_clean_regValue tmp htmp_nd s kv h st htmp0, hkv_val, hy_same]; exact hgd⟩)
+      (fun h1 _ st _ _ h1eq _ ⟨_, _, _, _, _, htmp0, _, _, _⟩ => by
         rw [h1eq]
         have hy_same : ECDSAAdd.regValue yReg (xorWordBasis true tmp kv h st) = ECDSAAdd.regValue yReg st :=
           ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun u hu => xorWordBasis_outside true tmp kv h st u (hdisj_yt u hu))

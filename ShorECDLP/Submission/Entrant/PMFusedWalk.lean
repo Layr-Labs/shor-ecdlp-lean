@@ -4521,7 +4521,9 @@ theorem headD_mem_of_pos {α : Type*} [Inhabited α] (l : List α) (h : 0 < l.le
 
 /-- Abstract fold-delta recombination (`O(1)` proof, avoids expanding 256-bit `decide` terms in `omega`). -/
 theorem foldDelta_recombine (sumLo fw : Nat) (p1 p2 m1 : Bool)
-    (hlo : cNat ≤ sumLo % 2 ^ fw) (hhi : sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)
+    (hlo : m1 = true → cNat ≤ sumLo % 2 ^ fw)
+    (hhi1 : p1 = true → sumLo % 2 ^ fw + cNat < 2 ^ fw)
+    (hhi2 : p2 = true → sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)
     (hc_lt : 2 * cNat < 2 ^ fw) :
     (sumLo % 2 ^ fw + foldDelta fw p1 p2 m1) % 2 ^ fw + 2 ^ fw * (sumLo / 2 ^ fw) =
       if p1 then sumLo + cNat else if p2 then sumLo + 2 * cNat else if m1 then sumLo - cNat else sumLo := by
@@ -4530,14 +4532,15 @@ theorem foldDelta_recombine (sumLo fw : Nat) (p1 p2 m1 : Bool)
   cases p1 <;> cases p2 <;> cases m1 <;>
     simp only [foldDelta, Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
   · rw [Nat.mod_eq_of_lt hmod]; omega
-  · rw [Nat.mod_eq_sub_mod (by omega), show sumLo % 2 ^ fw + (2 ^ fw - cNat) - 2 ^ fw = sumLo % 2 ^ fw - cNat by omega,
+  · have := hlo rfl
+    rw [Nat.mod_eq_sub_mod (by omega), show sumLo % 2 ^ fw + (2 ^ fw - cNat) - 2 ^ fw = sumLo % 2 ^ fw - cNat by omega,
       Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi2 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi2 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi1 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi1 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi1 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · have := hhi1 rfl; rw [Nat.mod_eq_of_lt (by omega)]; omega
 
 /-- Trailing `false` measurement bits never change `run p m s`! -/
 theorem run_append_false (p : Program) (m : List Bool) (s : State) :
@@ -4951,8 +4954,17 @@ theorem pmAddHalve_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (h
 def GoodPMAddHalve (ck fk fw : Nat) (sign : Bool) (T S : Nat) : Prop :=
   let T1 := if sign then 2 ^ 256 - 1 - T else T
   let sumLo := (T1 + S) % 2 ^ 256
+  let ov := decide (2 ^ 256 ≤ T1 + S)
+  let par := decide (sumLo % 2 = 1)
+  let nsP := (!sign) && par
+  let sP := par ^^ nsP
+  let minusF := (!ov) && nsP
+  let plus2F := ov && sP
+  let plusF := par ^^ sign ^^ minusF
   GoodChunkedAdd3 ck T1 ∧
-  cNat ≤ sumLo % 2 ^ fw ∧ sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw ∧
+  (minusF = true → cNat ≤ sumLo % 2 ^ fw) ∧
+  ((plusF = true → sumLo % 2 ^ fw + cNat < 2 ^ fw) ∧
+   (plus2F = true → sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)) ∧
   cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 ∧
   cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256
 
@@ -5383,7 +5395,7 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     have hc_lt_fw : 2 * cNat < 2 ^ fw := by
       have h35 : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
       exact h35.trans_le (Nat.pow_le_pow_right (by decide) hfw_lo)
-    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1 hc_lt_fw
+    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1.1 hgood.2.2.1.2 hc_lt_fw
   -- Phase 5: `P5` uncomputes `plus2F, minusF, nsP` and sets `par ← topB` via standalone `pmAddHalve_selUncomp_spec`!
   have hs4_not_tgt (u : Wire) (hu : u ∈ [sign, ov, par, nsP, sP, minusF, plus2F]) : s4.basis u = s3.basis u :=
     hfr4 u (fun hm => hnot_tgt u (Or.inl hu) (List.mem_of_mem_take hm))
@@ -5498,14 +5510,14 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
     (hα : α ≠ 0) (hγ : (if sign then α - β else α + β) ≠ 0) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMAddHalve ck fk fw sign (α * κ).val (β * κ).val)).card ≤
-      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 4 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
+      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
   let γ : ECDSAAdd.Fp := if sign then α - β else α + β
   -- Split failure into 3 pure single-coordinate sets:
   -- B1 (in T = α * κ): `¬ GoodChunkedAdd3 ck T1` (`≤ 2 * 2^(256 - ck)`)
   -- B2 (in T = α * κ): `¬ (cNat ≤ T1 ∧ T1 + 2^(256 - fk) + 2*cNat < 2^256)` (`≤ 2^(256 - fk) + 3 * cNat`)
-  -- B3 (in U = γ * κ): `U < 3 * cNat ∨ p - 3 * cNat ≤ U ∨ U % 2^fw < 2 * cNat ∨ 2^fw - 2 * cNat ≤ U % 2^fw`
+  -- B3 (in U = γ * κ): exact sign/ov-dependent fold boundary (`≤ 2 * cNat * 2^(256 - fw) + 6 * cNat`)
   let B1 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     ¬ GoodChunkedAdd3 ck (if sign then 2 ^ 256 - 1 - (α * κ).val else (α * κ).val))
   let B2 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
@@ -5513,7 +5525,7 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
     ¬ (cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256))
   let B3 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let U := (γ * κ).val
-    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨ U % 2 ^ fw < 2 * cNat ∨ 2 ^ fw ≤ U % 2 ^ fw + 2 * cNat)
+    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨ U % 2 ^ fw < cNat ∨ (sign = true ∧ 2 ^ fw ≤ U % 2 ^ fw + cNat))
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMAddHalve ck fk fw sign (α * κ).val (β * κ).val) ⊆ B1 ∪ B2 ∪ B3 := by
     intro κ hκ
@@ -5523,8 +5535,18 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
     obtain ⟨⟨h1, h2a, h2b⟩, h3a, h3b, h3c, h3d⟩ := hnot
     apply hκ
     have h4 :
-        let sumLo := ((if sign then 2 ^ 256 - 1 - (α * κ).val else (α * κ).val) + (β * κ).val) % 2 ^ 256
-        cNat ≤ sumLo % 2 ^ fw ∧ sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw ∧
+        let T1 := if sign then 2 ^ 256 - 1 - (α * κ).val else (α * κ).val
+        let sumLo := (T1 + (β * κ).val) % 2 ^ 256
+        let ov := decide (2 ^ 256 ≤ T1 + (β * κ).val)
+        let par := decide (sumLo % 2 = 1)
+        let nsP := (!sign) && par
+        let sP := par ^^ nsP
+        let minusF := (!ov) && nsP
+        let plus2F := ov && sP
+        let plusF := par ^^ sign ^^ minusF
+        (minusF = true → cNat ≤ sumLo % 2 ^ fw) ∧
+        ((plusF = true → sumLo % 2 ^ fw + cNat < 2 ^ fw) ∧
+         (plus2F = true → sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)) ∧
         cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 := by
       dsimp only
       have hp := p_add_cNat
@@ -5542,7 +5564,11 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
         by_cases hsum_p : (α * κ).val + (β * κ).val < ECDSAAdd.p
         · have hU : (γ * κ).val = (α * κ).val + (β * κ).val := by rw [hU_eq, Nat.mod_eq_of_lt hsum_p]
           have hlo : ((α * κ).val + (β * κ).val) % 2 ^ 256 = (γ * κ).val := by rw [Nat.mod_eq_of_lt (by omega), hU]
-          rw [hlo]; exact ⟨by omega, by omega, by omega, by omega⟩
+          have hov : decide (2 ^ 256 ≤ (α * κ).val + (β * κ).val) = false := decide_eq_false (by omega)
+          rw [hov, hlo]
+          refine ⟨fun _ => by omega, ⟨fun hf => ?_, fun hf => ?_⟩, by omega, by omega⟩
+          · cases decide ((γ * κ).val % 2 = 1) <;> simp at hf
+          · cases decide ((γ * κ).val % 2 = 1) <;> simp at hf
         · by_cases hsum_256 : (α * κ).val + (β * κ).val < 2 ^ 256
           · have hU : (γ * κ).val = (α * κ).val + (β * κ).val - ECDSAAdd.p := by
               rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
@@ -5551,13 +5577,15 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
               rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
             have hlo : ((α * κ).val + (β * κ).val) % 2 ^ 256 = (γ * κ).val - cNat := by
               rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-            rw [hlo]
+            have hov : decide (2 ^ 256 ≤ (α * κ).val + (β * κ).val) = true := decide_eq_true (by omega)
             have hmod_sub : ((γ * κ).val - cNat) % 2 ^ fw = (γ * κ).val % 2 ^ fw - cNat := by
               have hdiv := Nat.div_add_mod (γ * κ).val (2 ^ fw)
               have heq : (γ * κ).val - cNat = ((γ * κ).val % 2 ^ fw - cNat) + 2 ^ fw * ((γ * κ).val / 2 ^ fw) := by omega
               rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega)]
-            rw [hmod_sub]
-            exact ⟨by omega, by omega, by omega, by omega⟩
+            rw [hov, hlo, hmod_sub]
+            have hm_lt : (γ * κ).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+            refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => ?_⟩, by omega, by omega⟩
+            cases decide (((γ * κ).val - cNat) % 2 = 1) <;> simp at hf
       · -- sign = true: `γ = α - β`, `U = (T + p - S) % p`, `sumLo = (2^256 - 1 - T + S) % 2^256`
         have hU_eq : (γ * κ).val = ((α * κ).val + ECDSAAdd.p - (β * κ).val) % ECDSAAdd.p := by
           have h1 : γ * κ = α * κ - β * κ := by dsimp only [γ]; rw [hsi]; simp only [↓reduceIte, sub_mul]
@@ -5565,13 +5593,14 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
             rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, add_zero]
           rw [h1, h2, ZMod.val_natCast]
         simp only [hsi, ↓reduceIte] at h3a h3b h3c h3d ⊢
+        have h3d' : (γ * κ).val % 2 ^ fw + cNat < 2 ^ fw := h3d trivial
         by_cases hST : (β * κ).val ≤ (α * κ).val
         · have hU : (γ * κ).val = (α * κ).val - (β * κ).val := by
             rw [hU_eq, Nat.mod_eq_sub_mod (by omega), show (α * κ).val + ECDSAAdd.p - (β * κ).val - ECDSAAdd.p = (α * κ).val - (β * κ).val by omega,
               Nat.mod_eq_of_lt (by omega)]
           have hlo : (2 ^ 256 - 1 - (α * κ).val + (β * κ).val) % 2 ^ 256 = 2 ^ 256 - 1 - (γ * κ).val := by
             rw [Nat.mod_eq_of_lt (by omega)]; omega
-          rw [hlo]
+          have hov : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - (α * κ).val + (β * κ).val) = false := decide_eq_false (by omega)
           have hmod_comp : (2 ^ 256 - 1 - (γ * κ).val) % 2 ^ fw = 2 ^ fw - 1 - (γ * κ).val % 2 ^ fw := by
             have hq_lt : (γ * κ).val / 2 ^ fw < 2 ^ (256 - fw) := by
               rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; omega
@@ -5585,14 +5614,14 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
             have heq : 2 ^ 256 - 1 - (γ * κ).val = (2 ^ fw - 1 - (γ * κ).val % 2 ^ fw) + 2 ^ fw * (2 ^ (256 - fw) - 1 - (γ * κ).val / 2 ^ fw) := by
               have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega
             rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega)]
-          rw [hmod_comp]
-          exact ⟨by omega, by omega, by omega, by omega⟩
+          rw [hov, hlo, hmod_comp]
+          refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => by simp at hf⟩, by omega, by omega⟩
         · have hU : (γ * κ).val = ECDSAAdd.p - ((β * κ).val - (α * κ).val) := by
             rw [hU_eq, show (α * κ).val + ECDSAAdd.p - (β * κ).val = ECDSAAdd.p - ((β * κ).val - (α * κ).val) by omega,
               Nat.mod_eq_of_lt (by omega)]
           have hlo : (2 ^ 256 - 1 - (α * κ).val + (β * κ).val) % 2 ^ 256 = ECDSAAdd.p - 1 - (γ * κ).val := by
             rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-          rw [hlo]
+          have hov : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - (α * κ).val + (β * κ).val) = true := decide_eq_true (by omega)
           have hmod_comp : (ECDSAAdd.p - 1 - (γ * κ).val) % 2 ^ fw = 2 ^ fw - 1 - cNat - (γ * κ).val % 2 ^ fw := by
             have hq_lt : (γ * κ).val / 2 ^ fw < 2 ^ (256 - fw) := by
               rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; omega
@@ -5606,8 +5635,8 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
             have heq : ECDSAAdd.p - 1 - (γ * κ).val = (2 ^ fw - 1 - cNat - (γ * κ).val % 2 ^ fw) + 2 ^ fw * (2 ^ (256 - fw) - 1 - (γ * κ).val / 2 ^ fw) := by
               have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega
             rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega)]
-          rw [hmod_comp]
-          exact ⟨by omega, by omega, by omega, by omega⟩
+          rw [hov, hlo, hmod_comp]
+          refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun _ => by omega⟩, by omega, by omega⟩
     exact ⟨h1, h4.1, h4.2.1, h4.2.2.1, h4.2.2.2, h2a, h2b⟩
   -- Now bound `B1.card`, `B2.card`, `B3.card` via bijections `κ ↦ α * κ` and `κ ↦ γ * κ`!
   have hB1 : B1.card ≤ 2 * 2 ^ (256 - ck) := by
@@ -5668,14 +5697,14 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
           exact ZMod.val_injective _ heq
         simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
     exact (Finset.card_le_card_of_injOn f hmaps hinj).trans hS2
-  have hB3 : B3.card ≤ 4 * cNat * 2 ^ (256 - fw) + 6 * cNat := by
+  have hB3 : B3.card ≤ 2 * cNat * 2 ^ (256 - fw) + 6 * cNat := by
     let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun κ => γ * κ
     have hinj : Set.InjOn f (B3 : Set ECDSAAdd.Fp) := fun a _ b _ heq => mul_left_cancel₀ hγ heq
     let S3a := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val < 3 * cNat ∨ ECDSAAdd.p ≤ z.val + 3 * cNat)
-    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val % 2 ^ fw < 2 * cNat ∨ 2 ^ fw ≤ z.val % 2 ^ fw + 2 * cNat)
+    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val % 2 ^ fw < cNat ∨ 2 ^ fw ≤ z.val % 2 ^ fw + cNat)
     have hmaps : Set.MapsTo f (B3 : Set ECDSAAdd.Fp) ((S3a ∪ S3b : Finset ECDSAAdd.Fp) : Set ECDSAAdd.Fp) := by
       intro κ hκ; simp only [Finset.mem_coe, B3, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S3a, S3b, f] at hκ ⊢
-      rcases hκ with h | h | h | h
+      rcases hκ with h | h | h | ⟨_, h⟩
       · exact Or.inl (Or.inl h)
       · exact Or.inl (Or.inr h)
       · exact Or.inr (Or.inl h)
@@ -5702,14 +5731,14 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
           rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at heq
           exact ZMod.val_injective _ (by omega)
       simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
-    have hc3b : S3b.card ≤ 4 * cNat * 2 ^ (256 - fw) := by
-      have hc_pos : 0 < 2 * cNat := by unfold cNat; decide
-      let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (4 * cNat) := fun z =>
+    have hc3b : S3b.card ≤ 2 * cNat * 2 ^ (256 - fw) := by
+      have hc_pos : 0 < cNat := by unfold cNat; decide
+      let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (2 * cNat) := fun z =>
         (⟨z.val / 2 ^ fw, by
             rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]
             exact z.isLt.trans p_lt_two256⟩,
-         if h1 : z.val % 2 ^ fw < 2 * cNat then ⟨z.val % 2 ^ fw, by omega⟩
-         else ⟨2 * cNat + (2 ^ fw - 1 - z.val % 2 ^ fw) % (2 * cNat), by
+         if h1 : z.val % 2 ^ fw < cNat then ⟨z.val % 2 ^ fw, by omega⟩
+         else ⟨cNat + (2 ^ fw - 1 - z.val % 2 ^ fw) % cNat, by
            have := Nat.mod_lt (2 ^ fw - 1 - z.val % 2 ^ fw) hc_pos; omega⟩)
       have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
         intro a ha b hb heq
@@ -5725,10 +5754,10 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
           · dsimp only at hr; omega
           · dsimp only at hr; omega
           · dsimp only at hr
-            have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + 2 * cNat := by rcases ha with h | h; omega; exact h
-            have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + 2 * cNat := by rcases hb with h | h; omega; exact h
-            have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % (2 * cNat) = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
-            have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % (2 * cNat) = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+            have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + cNat := by rcases ha with h | h; omega; exact h
+            have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + cNat := by rcases hb with h | h; omega; exact h
+            have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+            have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
             rw [hma, hmb] at hr; omega
         exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hmod_eq])
       have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
@@ -6259,11 +6288,19 @@ theorem pmDoubleAdd_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
 
 /-- Goodness predicate for `pmDoubleAdd` on `(T, S) ∈ [0, p)^2` with sign bit `sign`. -/
 def GoodPMDoubleAdd (ck fk fw : Nat) (sign : Bool) (T S : Nat) : Prop :=
+  let dOut := decide (2 ^ 255 ≤ T)
   let Tdbl := (2 * T) % 2 ^ 256
   let T1 := if sign then 2 ^ 256 - 1 - Tdbl else Tdbl
   let sumLo := (T1 + S) % 2 ^ 256
+  let addOut := decide (2 ^ 256 ≤ T1 + S)
+  let routed := dOut && (sign ^^ addOut)
+  let minusF := routed && sign
+  let plus2F := routed ^^ minusF
+  let plusF := addOut ^^ dOut ^^ minusF
   GoodChunkedAdd3 ck T1 ∧
-  cNat ≤ sumLo % 2 ^ fw ∧ sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw ∧
+  (minusF = true → cNat ≤ sumLo % 2 ^ fw) ∧
+  ((plusF = true → sumLo % 2 ^ fw + cNat < 2 ^ fw) ∧
+   (plus2F = true → sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)) ∧
   cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 ∧
   cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256
 
@@ -6686,7 +6723,7 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80)
     have hc_lt_fw : 2 * cNat < 2 ^ fw := by
       have h35 : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
       exact h35.trans_le (Nat.pow_le_pow_right (by decide) hfw_lo)
-    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1 hc_lt_fw
+    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1.1 hgood.2.2.1.2 hc_lt_fw
   have hs5_b0 : s5.basis (tgt.headD 0) = decide (xFold % 2 = 1) := by
     rw [regValue_headD_parity tgt s5.basis (by omega), hs5_tgt]
   -- Phase 6: uncompute `firstC, plus2F, minusF, routed` and clear `dOut ← false`, restore `addOut ← aB`!
@@ -6839,7 +6876,7 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
     (hα : α ≠ 0) (hγ : (if sign then 2 * α - β else 2 * α + β) ≠ 0) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMDoubleAdd ck fk fw sign (α * κ).val (β * κ).val)).card ≤
-      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 5 * cNat * 2 ^ (256 - fw) + 10 * cNat := by
+      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
   let γ : ECDSAAdd.Fp := if sign then 2 * α - β else 2 * α + β
@@ -6854,19 +6891,29 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
     ¬ (cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256))
   let B3 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let U := (γ * κ).val
-    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨ U % 2 ^ fw < 3 * cNat ∨ 2 ^ fw ≤ U % 2 ^ fw + 2 * cNat)
+    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨
+      (if sign then U % 2 ^ fw < cNat ∨ 2 ^ fw ≤ U % 2 ^ fw + cNat else U % 2 ^ fw < 2 * cNat))
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMDoubleAdd ck fk fw sign (α * κ).val (β * κ).val) ⊆ B1 ∪ B2 ∪ B3 := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, B3] at hκ ⊢
     by_contra hnot
     push_neg at hnot
-    obtain ⟨⟨h1, h2a, h2b⟩, h3a, h3b, h3c, h3d⟩ := hnot
+    obtain ⟨⟨h1, h2a, h2b⟩, h3a, h3b, h3m⟩ := hnot
     apply hκ
     have h4 :
+        let dOut := decide (2 ^ 255 ≤ (α * κ).val)
         let Tdbl := (2 * (α * κ).val) % 2 ^ 256
-        let sumLo := ((if sign then 2 ^ 256 - 1 - Tdbl else Tdbl) + (β * κ).val) % 2 ^ 256
-        cNat ≤ sumLo % 2 ^ fw ∧ sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw ∧
+        let T1 := if sign then 2 ^ 256 - 1 - Tdbl else Tdbl
+        let sumLo := (T1 + (β * κ).val) % 2 ^ 256
+        let addOut := decide (2 ^ 256 ≤ T1 + (β * κ).val)
+        let routed := dOut && (sign ^^ addOut)
+        let minusF := routed && sign
+        let plus2F := routed ^^ minusF
+        let plusF := addOut ^^ dOut ^^ minusF
+        (minusF = true → cNat ≤ sumLo % 2 ^ fw) ∧
+        ((plusF = true → sumLo % 2 ^ fw + cNat < 2 ^ fw) ∧
+         (plus2F = true → sumLo % 2 ^ fw + 2 * cNat < 2 ^ fw)) ∧
         cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 := by
       dsimp only
       have hp := p_add_cNat
@@ -6877,13 +6924,12 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
         exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
       set Tdbl := (2 * (α * κ).val) % 2 ^ 256
       have hTdbl_lt : Tdbl < 2 ^ 256 := Nat.mod_lt _ (Nat.two_pow_pos 256)
-      have hmod_sub_c (x : Nat) (hx_lo : 3 * cNat ≤ x % 2 ^ fw) (k : Nat) (hk : k ≤ 2) :
+      have hmod_sub_c (x : Nat) (k : Nat) (hx_lo : k * cNat ≤ x % 2 ^ fw) :
           (x - k * cNat) % 2 ^ fw = x % 2 ^ fw - k * cNat := by
-        have hk2 : k * cNat ≤ 2 * cNat := Nat.mul_le_mul_right cNat hk
         have hdiv := Nat.div_add_mod x (2 ^ fw)
         have heq : x - k * cNat = (x % 2 ^ fw - k * cNat) + 2 ^ fw * (x / 2 ^ fw) := by omega
         rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt x (Nat.two_pow_pos fw); omega)]
-      have hmod_comp (x : Nat) (hx_lt : x < ECDSAAdd.p) (d : Nat) (hd : d ≤ cNat) (hx_hi : x % 2 ^ fw + 2 * cNat < 2 ^ fw) :
+      have hmod_comp (x : Nat) (hx_lt : x < ECDSAAdd.p) (d : Nat) (hd : d ≤ cNat) (hx_hi : x % 2 ^ fw + d < 2 ^ fw) :
           (2 ^ 256 - 1 - d - x) % 2 ^ fw = 2 ^ fw - 1 - d - x % 2 ^ fw := by
         have hq_lt : x / 2 ^ fw < 2 ^ (256 - fw) := by
           rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; omega
@@ -6903,50 +6949,69 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
             dsimp only [γ]; rw [hsi]; simp only [Bool.false_eq_true, ↓reduceIte]
             rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, add_mul, mul_assoc]
           rw [h1, ZMod.val_natCast]
-        simp only [hsi, Bool.false_eq_true, ↓reduceIte] at h3a h3b h3c h3d ⊢
+        simp only [hsi, Bool.false_eq_true, ↓reduceIte] at h3a h3b h3m ⊢
+        have h3c : 2 * cNat ≤ (γ * κ).val % 2 ^ fw := by omega
+        have hm_lt : (γ * κ).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
         by_cases hq0 : 2 * (α * κ).val + (β * κ).val < ECDSAAdd.p
         · have hU : (γ * κ).val = 2 * (α * κ).val + (β * κ).val := by rw [hU_eq, Nat.mod_eq_of_lt hq0]
-          have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val := by
-            have : Tdbl = 2 * (α * κ).val := Nat.mod_eq_of_lt (by omega)
-            rw [this, Nat.mod_eq_of_lt (by omega), hU]
-          rw [hlo]; exact ⟨by omega, by omega, by omega, by omega⟩
+          have htd : Tdbl = 2 * (α * κ).val := Nat.mod_eq_of_lt (by omega)
+          have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val := by rw [htd, Nat.mod_eq_of_lt (by omega), hU]
+          have hd0 : decide (2 ^ 255 ≤ (α * κ).val) = false := decide_eq_false (by omega)
+          have ha0 : decide (2 ^ 256 ≤ Tdbl + (β * κ).val) = false := decide_eq_false (by omega)
+          rw [hd0, ha0, hlo]
+          exact ⟨fun hf => by simp at hf, ⟨fun hf => by simp at hf, fun hf => by simp at hf⟩, by omega, by omega⟩
         · by_cases hq1 : 2 * (α * κ).val + (β * κ).val < 2 * ECDSAAdd.p
           · have hU : (γ * κ).val = 2 * (α * κ).val + (β * κ).val - ECDSAAdd.p := by
               rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
             by_cases h256 : 2 * (α * κ).val + (β * κ).val < 2 ^ 256
             · omega
-            · have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val - cNat := by
-                by_cases hd : 2 * (α * κ).val < 2 ^ 256
-                · have htd : Tdbl = 2 * (α * κ).val := Nat.mod_eq_of_lt hd
+            · by_cases hd : 2 * (α * κ).val < 2 ^ 256
+              · have htd : Tdbl = 2 * (α * κ).val := Nat.mod_eq_of_lt hd
+                have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val - cNat := by
                   rw [htd, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-                · have htd : Tdbl = 2 * (α * κ).val - 2 ^ 256 := by
-                    dsimp only [Tdbl]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+                have hd0 : decide (2 ^ 255 ≤ (α * κ).val) = false := decide_eq_false (by omega)
+                have ha1 : decide (2 ^ 256 ≤ Tdbl + (β * κ).val) = true := decide_eq_true (by omega)
+                have hm1 : ((γ * κ).val - cNat) % 2 ^ fw = (γ * κ).val % 2 ^ fw - cNat := by
+                  simpa only [Nat.one_mul] using hmod_sub_c (γ * κ).val 1 (by omega)
+                rw [hd0, ha1, hlo, hm1]
+                exact ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => by simp at hf⟩, by omega, by omega⟩
+              · have htd : Tdbl = 2 * (α * κ).val - 2 ^ 256 := by
+                  dsimp only [Tdbl]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+                have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val - cNat := by
                   rw [htd, Nat.mod_eq_of_lt (by omega)]; omega
-              rw [hlo]
-              have hm1 : ((γ * κ).val - cNat) % 2 ^ fw = (γ * κ).val % 2 ^ fw - cNat := by
-                simpa only [Nat.one_mul] using hmod_sub_c _ h3c 1 (by decide)
-              rw [hm1]; exact ⟨by omega, by omega, by omega, by omega⟩
+                have hd1 : decide (2 ^ 255 ≤ (α * κ).val) = true := decide_eq_true (by omega)
+                have ha0 : decide (2 ^ 256 ≤ Tdbl + (β * κ).val) = false := decide_eq_false (by omega)
+                have hm1 : ((γ * κ).val - cNat) % 2 ^ fw = (γ * κ).val % 2 ^ fw - cNat := by
+                  simpa only [Nat.one_mul] using hmod_sub_c (γ * κ).val 1 (by omega)
+                rw [hd1, ha0, hlo, hm1]
+                exact ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => by simp at hf⟩, by omega, by omega⟩
           · have hU : (γ * κ).val = 2 * (α * κ).val + (β * κ).val - 2 * ECDSAAdd.p := by
               rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_sub_mod (by omega),
                 show 2 * (α * κ).val + (β * κ).val - ECDSAAdd.p - ECDSAAdd.p = 2 * (α * κ).val + (β * κ).val - 2 * ECDSAAdd.p by omega,
                 Nat.mod_eq_of_lt (by omega)]
             by_cases h512 : 2 * (α * κ).val + (β * κ).val < 2 * 2 ^ 256
             · omega
-            · have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val - 2 * cNat := by
-                have htd : Tdbl = 2 * (α * κ).val - 2 ^ 256 := by
-                  dsimp only [Tdbl]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+            · have htd : Tdbl = 2 * (α * κ).val - 2 ^ 256 := by
+                dsimp only [Tdbl]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+              have hlo : (Tdbl + (β * κ).val) % 2 ^ 256 = (γ * κ).val - 2 * cNat := by
                 rw [htd, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-              rw [hlo, hmod_sub_c _ h3c 2 (by decide)]
-              exact ⟨by omega, by omega, by omega, by omega⟩
+              have hd1 : decide (2 ^ 255 ≤ (α * κ).val) = true := decide_eq_true (by omega)
+              have ha1 : decide (2 ^ 256 ≤ Tdbl + (β * κ).val) = true := decide_eq_true (by omega)
+              rw [hd1, ha1, hlo, hmod_sub_c _ 2 (by omega)]
+              exact ⟨fun hf => by simp at hf, ⟨fun hf => by simp at hf, fun _ => by omega⟩, by omega, by omega⟩
       · have hU_eq : (γ * κ).val = (2 * (α * κ).val + ECDSAAdd.p - (β * κ).val) % ECDSAAdd.p := by
           have h1 : γ * κ = ((2 * (α * κ).val + ECDSAAdd.p - (β * κ).val : Nat) : ECDSAAdd.Fp) := by
             dsimp only [γ]; rw [hsi]; simp only [↓reduceIte]
             rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_self,
               ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, add_zero, sub_mul, mul_assoc]
           rw [h1, ZMod.val_natCast]
-        simp only [hsi, ↓reduceIte] at h3a h3b h3c h3d ⊢
+        simp only [hsi, ↓reduceIte] at h3a h3b h3m ⊢
+        have h3c : cNat ≤ (γ * κ).val % 2 ^ fw := by omega
+        have h3d : (γ * κ).val % 2 ^ fw + cNat < 2 ^ fw := by omega
+        have hm_lt : (γ * κ).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
         by_cases hd : 2 * (α * κ).val < 2 ^ 256
         · have htd : Tdbl = 2 * (α * κ).val := Nat.mod_eq_of_lt hd
+          have hd0 : decide (2 ^ 255 ≤ (α * κ).val) = false := decide_eq_false (by omega)
           by_cases hST : (β * κ).val ≤ 2 * (α * κ).val
           · have hU : (γ * κ).val = 2 * (α * κ).val - (β * κ).val := by
               by_cases hlt : 2 * (α * κ).val - (β * κ).val < ECDSAAdd.p
@@ -6959,17 +7024,20 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
                 omega
             have hlo : (2 ^ 256 - 1 - Tdbl + (β * κ).val) % 2 ^ 256 = 2 ^ 256 - 1 - 0 - (γ * κ).val := by
               rw [htd, Nat.mod_eq_of_lt (by omega)]; omega
-            rw [hlo, hmod_comp _ (ZMod.val_lt (γ * κ)) 0 (by omega) h3d]
-            exact ⟨by omega, by omega, by omega, by omega⟩
+            have ha0 : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - Tdbl + (β * κ).val) = false := decide_eq_false (by omega)
+            rw [hd0, ha0, hlo]
+            exact ⟨fun hf => by simp at hf, ⟨fun hf => by simp at hf, fun hf => by simp at hf⟩, by omega, by omega⟩
           · have hU : (γ * κ).val = ECDSAAdd.p - ((β * κ).val - 2 * (α * κ).val) := by
               rw [hU_eq, show 2 * (α * κ).val + ECDSAAdd.p - (β * κ).val = ECDSAAdd.p - ((β * κ).val - 2 * (α * κ).val) by omega,
                 Nat.mod_eq_of_lt (by omega)]
             have hlo : (2 ^ 256 - 1 - Tdbl + (β * κ).val) % 2 ^ 256 = 2 ^ 256 - 1 - cNat - (γ * κ).val := by
               rw [htd, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-            rw [hlo, hmod_comp _ (ZMod.val_lt (γ * κ)) cNat (by omega) h3d]
-            exact ⟨by omega, by omega, by omega, by omega⟩
+            have ha1 : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - Tdbl + (β * κ).val) = true := decide_eq_true (by omega)
+            rw [hd0, ha1, hlo, hmod_comp _ (ZMod.val_lt (γ * κ)) cNat (by omega) h3d]
+            exact ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => by simp at hf⟩, by omega, by omega⟩
         · have htd : Tdbl = 2 * (α * κ).val - 2 ^ 256 := by
             dsimp only [Tdbl]; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+          have hd1 : decide (2 ^ 255 ≤ (α * κ).val) = true := decide_eq_true (by omega)
           by_cases hST : (β * κ).val ≤ Tdbl
           · have hU : (γ * κ).val = Tdbl - (β * κ).val + cNat := by
               rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_sub_mod (by omega),
@@ -6977,15 +7045,15 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
                 Nat.mod_eq_of_lt (by omega)]
             have hlo : (2 ^ 256 - 1 - Tdbl + (β * κ).val) % 2 ^ 256 = 2 ^ 256 - 1 - (γ * κ).val + cNat := by
               rw [Nat.mod_eq_of_lt (by omega)]; omega
-            rw [hlo]
+            have ha0 : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - Tdbl + (β * κ).val) = false := decide_eq_false (by omega)
             have hmod_plus_c : (2 ^ 256 - 1 - (γ * κ).val + cNat) % 2 ^ fw = 2 ^ fw - 1 - (γ * κ).val % 2 ^ fw + cNat := by
               have h1 := hmod_comp ((γ * κ).val - cNat) (by omega) 0 (by omega) (by
-                rw [show (γ * κ).val - cNat = (γ * κ).val - 1 * cNat by omega, hmod_sub_c _ h3c 1 (by decide)]; omega)
+                rw [show (γ * κ).val - cNat = (γ * κ).val - 1 * cNat by omega, hmod_sub_c _ 1 (by omega)]; omega)
               rw [show 2 ^ 256 - 1 - 0 - ((γ * κ).val - cNat) = 2 ^ 256 - 1 - (γ * κ).val + cNat by omega,
-                show (γ * κ).val - cNat = (γ * κ).val - 1 * cNat by omega, hmod_sub_c _ h3c 1 (by decide)] at h1
+                show (γ * κ).val - cNat = (γ * κ).val - 1 * cNat by omega, hmod_sub_c _ 1 (by omega)] at h1
               rw [h1]; omega
-            rw [hmod_plus_c]
-            exact ⟨by omega, by omega, by omega, by omega⟩
+            rw [hd1, ha0, hlo, hmod_plus_c]
+            exact ⟨fun _ => by omega, ⟨fun hf => by simp at hf, fun hf => by simp at hf⟩, by omega, by omega⟩
           · by_cases hUhi : 2 ^ 256 - ((β * κ).val - Tdbl) < ECDSAAdd.p
             · have hU : (γ * κ).val = 2 ^ 256 - ((β * κ).val - Tdbl) := by
                 rw [hU_eq, Nat.mod_eq_sub_mod (by omega),
@@ -6993,8 +7061,9 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
                   Nat.mod_eq_of_lt hUhi]
               have hlo : (2 ^ 256 - 1 - Tdbl + (β * κ).val) % 2 ^ 256 = 2 ^ 256 - 1 - 0 - (γ * κ).val := by
                 rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-              rw [hlo, hmod_comp _ (ZMod.val_lt (γ * κ)) 0 (by omega) h3d]
-              exact ⟨by omega, by omega, by omega, by omega⟩
+              have ha1 : decide (2 ^ 256 ≤ 2 ^ 256 - 1 - Tdbl + (β * κ).val) = true := decide_eq_true (by omega)
+              rw [hd1, ha1, hlo]
+              exact ⟨fun hf => by simp at hf, ⟨fun hf => by simp at hf, fun hf => by simp at hf⟩, by omega, by omega⟩
             · have hU : (γ * κ).val = 2 ^ 256 - ((β * κ).val - Tdbl) - ECDSAAdd.p := by
                 rw [hU_eq, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_sub_mod (by omega),
                   show 2 * (α * κ).val + ECDSAAdd.p - (β * κ).val - ECDSAAdd.p - ECDSAAdd.p = 2 ^ 256 - ((β * κ).val - Tdbl) - ECDSAAdd.p by omega,
@@ -7223,18 +7292,18 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
         simp only [B2, Finset.mem_filter, Finset.mem_univ, true_and] at hκ
         simp only [T2set, Finset.mem_filter, Finset.mem_univ, true_and]
         exact ⟨hTdbl_even (α * κ).val, hκ⟩) hM).trans (by omega)
-  have hB3 : B3.card ≤ 5 * cNat * 2 ^ (256 - fw) + 6 * cNat := by
+  have hB3 : B3.card ≤ 2 * cNat * 2 ^ (256 - fw) + 6 * cNat := by
     let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun κ => γ * κ
     have hinj : Set.InjOn f (B3 : Set ECDSAAdd.Fp) := fun a _ b _ heq => mul_left_cancel₀ hγ heq
     let S3a := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val < 3 * cNat ∨ ECDSAAdd.p ≤ z.val + 3 * cNat)
-    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val % 2 ^ fw < 3 * cNat ∨ 2 ^ fw ≤ z.val % 2 ^ fw + 2 * cNat)
+    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp =>
+      if sign then z.val % 2 ^ fw < cNat ∨ 2 ^ fw ≤ z.val % 2 ^ fw + cNat else z.val % 2 ^ fw < 2 * cNat)
     have hmaps : Set.MapsTo f (B3 : Set ECDSAAdd.Fp) ((S3a ∪ S3b : Finset ECDSAAdd.Fp) : Set ECDSAAdd.Fp) := by
       intro κ hκ; simp only [Finset.mem_coe, B3, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S3a, S3b, f] at hκ ⊢
-      rcases hκ with h | h | h | h
+      rcases hκ with h | h | h
       · exact Or.inl (Or.inl h)
       · exact Or.inl (Or.inr h)
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr h)
+      · exact Or.inr h
     have hc3a : S3a.card ≤ 6 * cNat := by
       have hc_pos : 0 < 3 * cNat := by unfold cNat; decide
       let g : ECDSAAdd.Fp → Fin (6 * cNat) := fun z =>
@@ -7258,34 +7327,47 @@ theorem pmDoubleAdd_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 25
           have hmb : (ECDSAAdd.p - 1 - b.val) % (3 * cNat) = ECDSAAdd.p - 1 - b.val := Nat.mod_eq_of_lt (by omega)
           rw [hma, hmb] at heq'; exact ZMod.val_injective _ (by omega)
       simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
-    have hc3b : S3b.card ≤ 5 * cNat * 2 ^ (256 - fw) := by
-      have hc2_pos : 0 < 2 * cNat := by unfold cNat; decide
-      let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (5 * cNat) := fun z =>
-        (⟨z.val / 2 ^ fw, by rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; exact z.isLt.trans p_lt_two256⟩,
-         if h1 : z.val % 2 ^ fw < 3 * cNat then ⟨z.val % 2 ^ fw, by omega⟩
-         else ⟨3 * cNat + (2 ^ fw - 1 - z.val % 2 ^ fw) % (2 * cNat), by have := Nat.mod_lt (2 ^ fw - 1 - z.val % 2 ^ fw) hc2_pos; omega⟩)
-      have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
-        intro a ha b hb heq
-        simp only [Finset.mem_coe, S3b, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
-        have hr := congrArg (fun x => x.2.val) heq
-        dsimp only [g] at hr
-        have ham : ZMod.val a % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
-        have hbm : ZMod.val b % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
-        have hmod_eq : ZMod.val a % 2 ^ fw = ZMod.val b % 2 ^ fw := by
-          split_ifs at hr with h1 h2 h2
-          · exact hr
-          · dsimp only at hr; omega
-          · dsimp only at hr; omega
-          · dsimp only at hr
-            have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + 2 * cNat := by rcases ha with h | h; omega; exact h
-            have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + 2 * cNat := by rcases hb with h | h; omega; exact h
-            have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % (2 * cNat) = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
-            have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % (2 * cNat) = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
-            rw [hma, hmb] at hr; omega
-        exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hmod_eq])
-      have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
-      simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard; rw [Nat.mul_comm] at hcard; exact hcard
+    have hc3b : S3b.card ≤ 2 * cNat * 2 ^ (256 - fw) := by
+      have hc1_pos : 0 < cNat := by unfold cNat; decide
+      cases hsi : sign
+      · let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (2 * cNat) := fun z =>
+          (⟨z.val / 2 ^ fw, by rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; exact z.isLt.trans p_lt_two256⟩,
+           ⟨(z.val % 2 ^ fw) % (2 * cNat), Nat.mod_lt _ (by omega)⟩)
+        have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
+          intro a ha b hb heq
+          simp only [Finset.mem_coe, S3b, hsi, Bool.false_eq_true, ↓reduceIte, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
+          have hr := congrArg (fun x => x.2.val) heq
+          simp only [g, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at hr
+          exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hr])
+        have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+        simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard; rw [Nat.mul_comm] at hcard; exact hcard
+      · let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (2 * cNat) := fun z =>
+          (⟨z.val / 2 ^ fw, by rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]; exact z.isLt.trans p_lt_two256⟩,
+           if h1 : z.val % 2 ^ fw < cNat then ⟨z.val % 2 ^ fw, by omega⟩
+           else ⟨cNat + (2 ^ fw - 1 - z.val % 2 ^ fw) % cNat, by have := Nat.mod_lt (2 ^ fw - 1 - z.val % 2 ^ fw) hc1_pos; omega⟩)
+        have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
+          intro a ha b hb heq
+          simp only [Finset.mem_coe, S3b, hsi, ↓reduceIte, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
+          have hr := congrArg (fun x => x.2.val) heq
+          dsimp only [g] at hr
+          have ham : ZMod.val a % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+          have hbm : ZMod.val b % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+          have hmod_eq : ZMod.val a % 2 ^ fw = ZMod.val b % 2 ^ fw := by
+            split_ifs at hr with h1 h2 h2
+            · exact hr
+            · dsimp only at hr; omega
+            · dsimp only at hr; omega
+            · dsimp only at hr
+              have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + cNat := by rcases ha with h | h; omega; exact h
+              have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + cNat := by rcases hb with h | h; omega; exact h
+              have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+              have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+              rw [hma, hmb] at hr; omega
+          exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hmod_eq])
+        have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+        simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard; rw [Nat.mul_comm] at hcard; exact hcard
     exact (Finset.card_le_card_of_injOn f hmaps hinj).trans ((Finset.card_union_le S3a S3b).trans (by omega))
   have htot := (Finset.card_le_card hsub).trans
     ((Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add hB1 hB2)) hB3))
@@ -10992,7 +11074,7 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ)).card ≤
       3 * cNat * 2 ^ 170 +
-      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 4 * cNat * 2 ^ (256 - fw) + 9 * cNat) := by
+      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
@@ -11011,13 +11093,13 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     · left; exact h0
   have hS0 := goodStep1_bad_card hx_ne
   have hSt : ∀ t ∈ Finset.Ico 2 450,
-      (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 4 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
+      (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
     intro t ht
     have ht2 : 2 ≤ t := (Finset.mem_Ico.mp ht).1
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     exact pmAddHalve_bad_card hck hfk hfw hfw_hi _ _ _ hnd.1 hnd.2.1
   have hbi : ((Finset.Ico 2 450).biUnion St).card ≤
-      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 4 * cNat * 2 ^ (256 - fw) + 9 * cNat) :=
+      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ hSt).trans (by simp))
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add hS0 hbi))
 
@@ -11027,7 +11109,7 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ)).card ≤
       3 * cNat * 2 ^ 170 +
-      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 5 * cNat * 2 ^ (256 - fw) + 10 * cNat) := by
+      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
@@ -11048,13 +11130,13 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     · left; exact h0
   have hS0 := goodStep1_bad_card hx_ne
   have hSt : ∀ t ∈ Finset.Ico 2 450,
-      (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 5 * cNat * 2 ^ (256 - fw) + 10 * cNat := by
+      (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat := by
     intro t ht
     have ht2 : 2 ≤ t := (Finset.mem_Ico.mp ht).1
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     exact pmDoubleAdd_bad_card hck hfk hfw hfw_hi _ _ _ hnd.2.2.1 hnd.2.2.2
   have hbi : ((Finset.Ico 2 450).biUnion St).card ≤
-      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 5 * cNat * 2 ^ (256 - fw) + 10 * cNat) :=
+      448 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ hSt).trans (by simp))
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add hS0 hbi))
 
