@@ -253,9 +253,9 @@ def xRSubLayout : MeasuredCanonicalModLayout where
   cin := cleanData793[513]'(by rw [cleanData793_len]; decide)
   flag := cleanData793[514]'(by rw [cleanData793_len]; decide)
 
-/-- Tuned windowed reverse-subtraction parameters (`fk = 32, fw = 65` -> `352` Tof/call vs `766` exact!). -/
-def rsubFK : Nat := 30
-def rsubFW : Nat := 62
+/-- Tuned windowed reverse-subtraction parameters (`fk = 28, fw = 61` -> `344` Tof/call vs `766` exact!). -/
+def rsubFK : Nat := 28
+def rsubFW : Nat := 61
 
 def lowQXRSub : ECDSAAdd.Program :=
   windowedModRSub rsubFK rsubFW xRSubLayout.src xRSubLayout.out xRSubLayout.carry
@@ -337,7 +337,7 @@ private theorem xRSubLayout_win_nodup :
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [MeasuredCanonicalModLayout.wires, List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
 
-theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 347 ∧ ECDSAAdd.measurementCount lowQXRSub = 347 := by
+theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 344 ∧ ECDSAAdd.measurementCount lowQXRSub = 344 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     xRSubLayout.src xRSubLayout.out xRSubLayout.carry xRSubLayout.high xRSubLayout.cin xRSubLayout.flag
     (by decide) (by decide) (by decide) xRSubLayout_widths.src xRSubLayout_widths.out xRSubLayout_widths.carry
@@ -503,7 +503,7 @@ theorem yRSubLayout_win_nodup :
   · have hzy : pointY.count w = 0 := List.count_eq_zero.mpr hwy
     simp only [yRSubLayout, List.count_cons, List.count_append, List.count_nil, hzy] at hc1 ⊢; omega
 
-theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 347 ∧ ECDSAAdd.measurementCount lowQYRSub = 347 := by
+theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 344 ∧ ECDSAAdd.measurementCount lowQYRSub = 344 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     yRSubLayout.src yRSubLayout.out yRSubLayout.carry yRSubLayout.high yRSubLayout.cin yRSubLayout.flag
     (by decide) (by decide) (by decide) yRSubLayout_widths.src yRSubLayout_widths.out yRSubLayout_widths.carry
@@ -1525,8 +1525,8 @@ private theorem regValue_pullState (f : Wire → Wire) (R : List Wire) (bs : Bas
     rw [List.map_cons, ecdsa_regValue_cons, ecdsa_regValue_cons, ih]
     rfl
 
-/-- Tuned `PMFusedWalk` parameters `(ck = 32, fk = 32, fw = 66)` (`579,758` Tof/call = `2,319,032` T/call). -/
-def pmCK : Nat := 28
+/-- Tuned `PMFusedWalk` parameters `(ck = 27, fk = 28, fw = 61)` (`553,860` Tof/call = `2,215,440` T/call). -/
+def pmCK : Nat := 27
 def pmFK : Nat := 28
 def pmFW : Nat := 61
 
@@ -1537,10 +1537,10 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 554736 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 308773 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 554736 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 308773 := by
+    ECDSAAdd.toffoliCount pmDivPhys = 553860 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 307897 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 553860 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 307897 := by
   have h := pmDivMul460_counts pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -3709,7 +3709,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadTripleXOpt256 hk s).WellFormed ∧
     removed 21 (loadTripleXOpt256 hk s) = 0 ∧
     (∀ read h, ((loadTripleXOpt256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 347)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 344)) ∧
     (loadTripleXOpt256 hk s).gateSlots ≤ 200000000 ∧
     ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3782,7 +3782,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstep.2.2.1 read h')
     have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t1
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t2
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t2
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t3
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3870,7 +3870,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadPairXYClear256 hk s).WellFormed ∧
     removed 21 (loadPairXYClear256 hk s) = 0 ∧
     (∀ read h, ((loadPairXYClear256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 347 + (ss3Nodes k + 512) + 2 * (k - 1) + 347)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 344 + (ss3Nodes k + 512) + 2 * (k - 1) + 344)) ∧
     (loadPairXYClear256 hk s).gateSlots ≤ 400000000 ∧
     ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3963,7 +3963,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h (4 * (2 * (k - 1))) (4 * (ss3Nodes k + 512))
       ((compileProgFixed_tCount _ s read h).trans (le_of_eq (by rw [hcnt_f.1])))
       (fun h' => hstepX.2.2.1 read h')
-    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t1
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t1
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t2
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3972,7 +3972,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstepY.2.2.1 read h')
     have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t4
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t5
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t5
       (fun h' => (compileProgFixed_tCount lowQYRSub _ read h').trans (le_of_eq (by rw [lowQYRSub_counts.1])))
     have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t6
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -5259,7 +5259,7 @@ def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5199104 else 5637072 := by
+      if k = 16 then 5188612 else 5626580 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5303,7 +5303,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     yBlindDivPreV3_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len
       (castVec (by omega) k1) read h')
-  have h4 := straight_append_tCount_le _ _ read h _ (4 * 554736) h3 (fun h' =>
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 553860) h3 (fun h' =>
     (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
   have h5 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h4 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
@@ -5320,7 +5320,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h10 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h9 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h11 := straight_append_tCount_le _ _ read h _ (4 * 554736) h10 (fun h' =>
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 553860) h10 (fun h' =>
     (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
   have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
     (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
@@ -5558,7 +5558,7 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5199104 else 5637072) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5188612 else 5626580) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
     ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk (start + 513)
@@ -5674,20 +5674,21 @@ def GoodRSubPoint (xP yP xC yC : ShorECDLP.Fp) : Prop :=
   let X2 : ECDSAAdd.Fp := ((xC - Secp256k1.genericX xP yP xC yC).val : ECDSAAdd.Fp)
   let xR : ECDSAAdd.Fp := ((Secp256k1.genericX xP yP xC yC).val : ECDSAAdd.Fp)
   let negYR : ECDSAAdd.Fp := ((-Secp256k1.genericY xP yP xC yC).val : ECDSAAdd.Fp)
-  (GoodRSubTop (xP.val : ECDSAAdd.Fp) ∧
-   GoodRSubTop (yP.val : ECDSAAdd.Fp) ∧
-   GoodRSubTop X1 ∧
-   GoodRSubTop (X1 + lam * lam) ∧
-   GoodRSubTop lam ∧
-   GoodRSubTop X2 ∧
-   GoodRSubTop (lam * X2)) ∧
-  (GoodRSubFold X1 ∧
-   GoodRSubFold Y1 ∧
-   GoodRSubFold lam ∧
-   GoodRSubFold (X1 + lam * lam) ∧
-   GoodRSubFold X2 ∧
-   GoodRSubFold xR ∧
-   GoodRSubFold negYR)
+  ((GoodRSubTop (xP.val : ECDSAAdd.Fp) ∧
+    GoodRSubTop (yP.val : ECDSAAdd.Fp) ∧
+    GoodRSubTop X1 ∧
+    GoodRSubTop (X1 + lam * lam) ∧
+    GoodRSubTop lam ∧
+    GoodRSubTop X2 ∧
+    GoodRSubTop (lam * X2)) ∧
+   (GoodRSubFold X1 ∧
+    GoodRSubFold Y1 ∧
+    GoodRSubFold lam ∧
+    GoodRSubFold (X1 + lam * lam) ∧
+    GoodRSubFold X2 ∧
+    GoodRSubFold xR ∧
+    GoodRSubFold negYR)) ∧
+  (GoodRSubTop Y1 ∧ GoodRSubFold (lam * X2))
 
 /-- Deterministic goodness for a single `k`-bit signed window (`k ∈ {16, 17}`) on `Q` and `coeffs`:
     requires `CleanOutside1355`, non-infinity, `GoodPoint P' C`, `GoodStack env460` on both denominators,
@@ -6445,7 +6446,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
       have hlam_eq : lam_of t = ((yC - yP').val : ECDSAAdd.Fp) / ((xC - xP).val : ECDSAAdd.Fp) := by
         simp only [lam_of, hY1_eq, hX1_eq, yP']
       rw [hxP_eq, hyP'_eq, hX1_eq, hY1_eq, hlam_eq, hX2_eq, hxR_eq, hnegYR_eq]
-      exact ⟨hpt_rsub.1, hpt_rsub.2, hco_rsub.1, hco_rsub.2⟩
+      exact ⟨hpt_rsub.1.1, hpt_rsub.1.2, hco_rsub.1, hco_rsub.2⟩
     have hmul_sub_mod (kVal : Nat) (A B : ECDSAAdd.Fp) :
         (A.val * kVal + ECDSAAdd.p - B.val) % ECDSAAdd.p = ((kVal : ECDSAAdd.Fp) * A - B).val := by
       have hcast : ((A.val * kVal + ECDSAAdd.p - B.val : Nat) : ECDSAAdd.Fp) = (kVal : ECDSAAdd.Fp) * A - B := by
@@ -6480,6 +6481,21 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         have hnext_eq : signedChunkNextY subMode c bVal yVal (setRegVal pointY newY st) = signedChunkNextY subMode c bVal yVal st := by simp [signedChunkNextY, heff, htmp_eq]
         simp only [GoodSignedChunks, heff, htmp_eq, hnext_eq]
         exact and_congr_right (fun _ => ih (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc')) _ _ _ _)
+    have hcongr_afterY : ∀ (subMode : Bool) (l : List SignedChunk), (∀ c ∈ l, ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ pointY) →
+        ∀ (bVal yVal newY : Nat) (st : BasisState),
+          signedChunksAfterY subMode l bVal yVal (setRegVal pointY newY st) =
+          signedChunksAfterY subMode l bVal yVal st := by
+      intro subMode l; induction l with
+      | nil => intros; rfl
+      | cons c ctl ih =>
+        intro hd bVal yVal newY st
+        have hneg := setRegVal_outside pointY newY st c.neg (hd c List.mem_cons_self c.neg List.mem_cons_self)
+        have hmsb := msbVal_congr _ _ _ (fun u hu => setRegVal_outside pointY newY st u (hd c List.mem_cons_self u (List.mem_cons_of_mem _ hu)))
+        have heff : signedChunkEffNeg subMode c (setRegVal pointY newY st) = signedChunkEffNeg subMode c st := by simp [signedChunkEffNeg, hneg]
+        have htmp_eq : signedChunkTmpVal c bVal (setRegVal pointY newY st) = signedChunkTmpVal c bVal st := by simp [signedChunkTmpVal, signedChunkAddrVal, hneg, hmsb]
+        have hnext_eq : signedChunkNextY subMode c bVal yVal (setRegVal pointY newY st) = signedChunkNextY subMode c bVal yVal st := by simp [signedChunkNextY, heff, htmp_eq]
+        simp only [signedChunksAfterY, hnext_eq]
+        exact ih (fun c' hc' => hd c' (List.mem_cons_of_mem _ hc')) _ _ _ _
     -- Build the 15-stage `CatHistSim` chain!
     let stXY (vx vy : Nat) (t : BasisState) : BasisState := setRegVal pointY vy (setRegVal pointX vx t)
     have hstXY_cl (vx vy : Nat) (t : BasisState) (hcl : CleanOutside1355 t) : CleanOutside1355 (stXY vx vy t) :=
@@ -6607,7 +6623,7 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
           by rw [hstXY_regY _ _ (ZMod.val_lt _)]; exact ZMod.val_lt _, ?_⟩
         rw [clVecVal_castVec _ k1 h h2 hpr02, hstXY_regY _ _ (ZMod.val_lt _)]
         unfold GoodYBlindDivPreV3; dsimp only [stXY]
-        refine (hcongr_gsc false (splitSigned7_4 pointX) (fun c hc u hu huy => ?_) _ _ _ _).mpr hgb1
+        refine ⟨hgb1.1, (hcongr_gsc false (splitSigned7_4 pointX) (fun c hc u hu huy => ?_) _ _ _ _).mpr hgb1.2⟩
         have h1 := (splitSignedW_chunk_props 7 37 pointX c hc).2 u; have h2 := List.count_pos_iff.mpr hu
         have hux := List.count_pos_iff.mp (show 0 < pointX.count u by omega)
         rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hux
@@ -6874,18 +6890,25 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
         rw [clVecVal_castVec _ k2 h h11 hpr011, hstXY_regY _ _ (ZMod.val_lt _)]
         unfold GoodYBlindMulPostV3; dsimp only [stXY]
         have hh6 := (headChunk6_props pointX pointX_len).2.2
+        have ht5 := (tailChunk5_props pointX pointX_len).2.2
         have hmsb_eq : msbVal ((headChunk6 pointX).1 :: (headChunk6 pointX).2)
               (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t)) =
             msbVal ((headChunk6 pointX).1 :: (headChunk6 pointX).2) (setRegVal pointX (X2_of t).val t) := by
           rw [hh6, hh6, hreg_x_setY]
-        rw [hmsb_eq]
-        refine ⟨hgb2.1, (hcongr_gsc true (splitSigned7_35 ((pointX.drop 6).take 245)) (fun c hc u hu huy => ?_) _ _ _ _).mpr hgb2.2⟩
-        have h1 := ((splitSignedW_chunk_props 7 35 ((pointX.drop 6).take 245) c hc).2 u).trans
-          (((List.take_sublist 245 (pointX.drop 6)).trans (List.drop_sublist 6 pointX)).count_le u)
-        have h2 := List.count_pos_iff.mpr hu
-        have hux := List.count_pos_iff.mp (show 0 < pointX.count u by omega)
-        rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hux
-        rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at huy; omega)
+        have htail_eq : msbVal ((tailChunk5 pointX).1 :: (tailChunk5 pointX).2)
+              (setRegVal pointY (((clVecVal k2 h : ECDSAAdd.Fp) * X2_of t - lam_of t * X2_of t).val) (setRegVal pointX (X2_of t).val t)) =
+            msbVal ((tailChunk5 pointX).1 :: (tailChunk5 pointX).2) (setRegVal pointX (X2_of t).val t) := by
+          rw [ht5, ht5, hreg_x_setY]
+        have hdisj_mid : ∀ c ∈ splitSigned7_35 ((pointX.drop 6).take 245), ∀ u ∈ c.neg :: c.a :: c.rest, u ∉ pointY := by
+          intro c hc u hu huy
+          have h1 := ((splitSignedW_chunk_props 7 35 ((pointX.drop 6).take 245) c hc).2 u).trans
+            (((List.take_sublist 245 (pointX.drop 6)).trans (List.drop_sublist 6 pointX)).count_le u)
+          have h2 := List.count_pos_iff.mpr hu
+          have hux := List.count_pos_iff.mp (show 0 < pointX.count u by omega)
+          rw [pointX, LowQPeripherals.pointX, List.mem_range'_1] at hux
+          rw [pointY, LowQPeripherals.pointY, List.mem_range'_1] at huy; omega
+        rw [hmsb_eq, htail_eq, hcongr_afterY true (splitSigned7_35 ((pointX.drop 6).take 245)) hdisj_mid]
+        exact ⟨hgb2.1, (hcongr_gsc true (splitSigned7_35 ((pointX.drop 6).take 245)) hdisj_mid _ _ _ _).mpr hgb2.2.1, hgb2.2.2⟩)
       (fun h11 h12 t hpr011 hpr1112 _ _ hv => by
         refine ⟨?_, ?_⟩
         · dsimp only
@@ -7082,7 +7105,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 s then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (14699 / 1000000000 : ℝ) := by
+      (2 ^ 512 : ℝ) * (21238 / 1000000000 : ℝ) := by
   classical
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
@@ -7288,15 +7311,16 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         dsimp only [R] at hle
         rw [Finset.card_product, Finset.card_range, Finset.card_range, Nat.mul_comm] at hle
         exact hle
-      let A1 : Nat := (cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
+      let A1 : Nat := (cNat + cNat * 2 ^ (256 - ybFW) + 37 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
           (3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
           331 * 2 ^ (256 - sqcG) +
           (2 ^ (256 - rsubFK) + cNat * 2 ^ (256 - rsubFW) + 2 ^ (256 - rsubFK))
-      let A2 : Nat := (cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
+      let A2 : Nat := (cNat + 2 ^ (256 - ybFK) + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
           (3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat)) +
           cNat * 2 ^ (256 - rsubFW)
+      have hgp_yb := (hgp.2.2.2.2.2 xP yP' xC yC hP'_ns hC hP'_eq hC_eq).2.2.2
       have hBad1_le : (Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1)).card ≤ A1 := by
         let S_yb := Finset.univ.filter (fun k1 : Fin (2 ^ 256) =>
           ¬ (k1.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 ybFK ybFW pointX k1.val Y1.val (setRegVal pointX X1.val s)))
@@ -7323,7 +7347,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
                 · left; right; exact ⟨h1.1, h4⟩
               · left; left; right; exact ⟨h1.1, h3⟩
           · left; left; left; left; exact h1
-        have hA := yBlindDivPreV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len Y1.val Y1.val_lt (setRegVal pointX X1.val s)
+        have hA := yBlindDivPreV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len Y1.val Y1.val_lt hgp_yb.1 (setRegVal pointX X1.val s)
           (by rw [hregX1, ZMod.natCast_zmod_val]; exact hX1_nz)
         have hB : S_nz.card ≤ 1 := by
           refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
@@ -7387,7 +7411,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
               · right; exact ⟨h1.1, fun h4 => hk2 ⟨h1.1, h2, h3, h1.2, h4⟩⟩
               · left; right; exact ⟨h1.1, h3⟩
           · left; left; left; rwa [hyin_eq]
-        have hA := yBlindMulPostV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len (lam * X2).val (lam * X2).val_lt (setRegVal pointX X2.val s)
+        have hA := yBlindMulPostV3_bad_card (fk := ybFK) (fw := ybFW) (by decide) (by decide) pointX pointX_len (lam * X2).val (lam * X2).val_lt hgp_yb.2 (setRegVal pointX X2.val s)
           (by rw [hregX2]; exact ZMod.val_lt _) (by rw [hregX2, ZMod.natCast_zmod_val]; exact hX2_nz)
         have hB : S_nz.card ≤ 1 := by
           refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
@@ -7500,9 +7524,9 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           exact hp
         exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by
           simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact le_rfl))
-      have hNum : (A1 + A2) * 1000000000 ≤ 14699 * 2 ^ 256 := by
+      have hNum : (A1 + A2) * 1000000000 ≤ 21238 * 2 ^ 256 := by
         dsimp only [A1, A2]; norm_num [cNat, ybFK, ybFW, pmCK, pmFK, pmFW, sqcG, rsubFK, rsubFW]
-      have hcard_final : BadAll.card * 1000000000 ≤ 14699 * 2 ^ 512 := by
+      have hcard_final : BadAll.card * 1000000000 ≤ 21238 * 2 ^ 512 := by
         have h1 : BadAll.card ≤ (A1 + A2) * 2 ^ 256 := by
           have hmul1 := Nat.mul_le_mul_right (2 ^ 256) hBad1_le
           have hmul2 := Nat.mul_le_mul_left (2 ^ 256) hBad2_le
@@ -7514,12 +7538,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         calc BadAll.card * 1000000000
             ≤ (A1 + A2) * 2 ^ 256 * 1000000000 := Nat.mul_le_mul_right _ h1
           _ = (A1 + A2) * 1000000000 * 2 ^ 256 := by rw [mul_right_comm]
-          _ ≤ 14699 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
-          _ = 14699 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
+          _ ≤ 21238 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
+          _ = 21238 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
       refine hsum_nat.trans ?_
-      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 14699 * (2 : ℝ) ^ 512 := by
+      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 21238 * (2 : ℝ) ^ 512 := by
         simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using (Nat.cast_le (α := ℝ)).mpr hcard_final
-      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (14699 / 1000000000 : ℝ) := by
+      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (21238 / 1000000000 : ℝ) := by
         rw [mul_div_assoc', le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000)]
         exact hreal.trans_eq (mul_comm _ _)
       exact hdiv
@@ -10340,7 +10364,8 @@ def badList460 (C : Point) : List Point :=
       (pointsListWithX (bf - 2 * cx)).map (fun R => R - C) ++
       pointsListWithSlope cx cy bf ++
       (pointsListWithX (cx - bf)).map (fun R => R - C) ++
-      (pointsListWithY (bf - cy)).map (fun R => R - C)) ++
+      (pointsListWithY (bf - cy)).map (fun R => R - C) ++
+      pointsListWithY (cy - bf)) ++
     BadRSubFold.toList.flatMap (fun (b : Nat) =>
       let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
       pointsListWithX (cx - bf) ++
@@ -10349,7 +10374,8 @@ def badList460 (C : Point) : List Point :=
       (pointsListWithX (bf - 2 * cx)).map (fun R => R - C) ++
       (pointsListWithX (cx - bf)).map (fun R => R - C) ++
       (pointsListWithX bf).map (fun R => R - C) ++
-      (pointsListWithY (-bf)).map (fun R => R - C))
+      (pointsListWithY (-bf)).map (fun R => R - C) ++
+      (pointsListWithY (bf - cy)).map (fun R => R - C))
 
 private theorem flatMap_length_le_mul {α β : Type*} (k : Nat) (xs : List α) (f : α → List β)
     (hf : ∀ a, (f a).length ≤ k) : (xs.flatMap f).length ≤ k * xs.length := by
@@ -10360,8 +10386,8 @@ private theorem flatMap_length_le_mul {α β : Type*} (k : Nat) (xs : List α) (
 theorem badList460_length_le (C : Point) :
     (badList460 C).length ≤
       4 + 8 * badStackOdd460.card +
-      16 * 2 ^ (256 - LowQPeripherals.rsubFK) +
-      16 * YBlinding.cNat * 2 ^ (256 - LowQPeripherals.rsubFW) := by
+      19 * 2 ^ (256 - LowQPeripherals.rsubFK) +
+      19 * YBlinding.cNat * 2 ^ (256 - LowQPeripherals.rsubFW) := by
   cases C with
   | zero => simp [badList460]; omega
   | @some cx cy hnsC =>
@@ -10373,23 +10399,26 @@ theorem badList460_length_le (C : Point) :
         let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
         pointsListWithX bf ++ pointsListWithY bf ++ pointsListWithX (cx - bf) ++
         (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ pointsListWithSlope cx cy bf ++
-        (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C')) ++
+        (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C') ++
+        pointsListWithY (cy - bf)) ++
       BadRSubFold.toList.flatMap (fun (b : Nat) =>
         let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
         pointsListWithX (cx - bf) ++ pointsListWithY (cy - bf) ++ pointsListWithSlope cx cy bf ++
         (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ (pointsListWithX (cx - bf)).map (fun R => R - C') ++
-        (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C'))).length ≤ _
+        (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C') ++
+        (pointsListWithY (bf - cy)).map (fun R => R - C'))).length ≤ _
     simp only [List.length_append, List.length_cons, List.length_nil]
     have h1 := flatMap_length_le_mul 2 BadDenom460.toList (fun b => pointsListWithX (cx - (b : ShorECDLP.Fp)))
       (fun b => pointsListWithX_length_le _)
     have h2 := flatMap_length_le_mul 2 BadDenom460.toList
       (fun b => (pointsListWithX (cx - (b : ShorECDLP.Fp))).map (fun P' => P' - C'))
       (fun b => by rw [List.length_map]; exact pointsListWithX_length_le _)
-    have h3 := flatMap_length_le_mul 16 BadRSubTop.toList (fun b =>
+    have h3 := flatMap_length_le_mul 19 BadRSubTop.toList (fun b =>
       let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
       pointsListWithX bf ++ pointsListWithY bf ++ pointsListWithX (cx - bf) ++
       (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ pointsListWithSlope cx cy bf ++
-      (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C'))
+      (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C') ++
+      pointsListWithY (cy - bf))
       (fun b => by
         simp only [List.length_append, List.length_map]
         have := pointsListWithX_length_le (b : ShorECDLP.Fp)
@@ -10398,12 +10427,14 @@ theorem badList460_length_le (C : Point) :
         have := pointsListWithX_length_le ((b : ShorECDLP.Fp) - 2 * cx)
         have := pointsListWithSlope_length_le cx cy (b : ShorECDLP.Fp)
         have := pointsListWithY_length_le ((b : ShorECDLP.Fp) - cy)
+        have := pointsListWithY_length_le (cy - (b : ShorECDLP.Fp))
         omega)
-    have h4 := flatMap_length_le_mul 16 BadRSubFold.toList (fun b =>
+    have h4 := flatMap_length_le_mul 19 BadRSubFold.toList (fun b =>
       let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
       pointsListWithX (cx - bf) ++ pointsListWithY (cy - bf) ++ pointsListWithSlope cx cy bf ++
       (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ (pointsListWithX (cx - bf)).map (fun R => R - C') ++
-      (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C'))
+      (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C') ++
+      (pointsListWithY (bf - cy)).map (fun R => R - C'))
       (fun b => by
         simp only [List.length_append, List.length_map]
         have := pointsListWithX_length_le (cx - (b : ShorECDLP.Fp))
@@ -10412,6 +10443,7 @@ theorem badList460_length_le (C : Point) :
         have := pointsListWithX_length_le ((b : ShorECDLP.Fp) - 2 * cx)
         have := pointsListWithX_length_le (b : ShorECDLP.Fp)
         have := pointsListWithY_length_le (-(b : ShorECDLP.Fp))
+        have := pointsListWithY_length_le ((b : ShorECDLP.Fp) - cy)
         omega)
     have hlenD : BadDenom460.toList.length = BadDenom460.card := Finset.length_toList _
     have hlenT : BadRSubTop.toList.length = BadRSubTop.card := Finset.length_toList _
@@ -10419,9 +10451,9 @@ theorem badList460_length_le (C : Point) :
     have hbd := badDenom460_card
     have hbt := badRSubTop_card
     have hbf := badRSubFold_card
-    have h3' : 16 * BadRSubTop.card ≤ 16 * 2 ^ (256 - LowQPeripherals.rsubFK) := Nat.mul_le_mul_left 16 hbt
-    have h4' : 16 * BadRSubFold.card ≤ 16 * YBlinding.cNat * 2 ^ (256 - LowQPeripherals.rsubFW) := by
-      have := Nat.mul_le_mul_left 16 hbf; rwa [← Nat.mul_assoc] at this
+    have h3' : 19 * BadRSubTop.card ≤ 19 * 2 ^ (256 - LowQPeripherals.rsubFK) := Nat.mul_le_mul_left 19 hbt
+    have h4' : 19 * BadRSubFold.card ≤ 19 * YBlinding.cNat * 2 ^ (256 - LowQPeripherals.rsubFW) := by
+      have := Nat.mul_le_mul_left 19 hbf; rwa [← Nat.mul_assoc] at this
     dsimp only at h3 h4
     rw [hlenD] at h1 h2; rw [hlenT] at h3; rw [hlenF] at h4
     omega
@@ -10442,12 +10474,14 @@ theorem not_goodPointEnv460_mem_badList460 {P C : Point} (hC_ne : C ≠ 0)
         let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
         pointsListWithX bf ++ pointsListWithY bf ++ pointsListWithX (cx - bf) ++
         (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ pointsListWithSlope cx cy bf ++
-        (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C')) ++
+        (pointsListWithX (cx - bf)).map (fun R => R - C') ++ (pointsListWithY (bf - cy)).map (fun R => R - C') ++
+        pointsListWithY (cy - bf)) ++
       BadRSubFold.toList.flatMap (fun (b : Nat) =>
         let bf : ShorECDLP.Fp := (b : ShorECDLP.Fp)
         pointsListWithX (cx - bf) ++ pointsListWithY (cy - bf) ++ pointsListWithSlope cx cy bf ++
         (pointsListWithX (bf - 2 * cx)).map (fun R => R - C') ++ (pointsListWithX (cx - bf)).map (fun R => R - C') ++
-        (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C'))
+        (pointsListWithX bf).map (fun R => R - C') ++ (pointsListWithY (-bf)).map (fun R => R - C') ++
+        (pointsListWithY (bf - cy)).map (fun R => R - C'))
     by_cases h0 : P = 0; · subst h0; simp
     by_cases h1 : P = C'; · subst h1; simp
     by_cases h2 : P = -C'; · subst h2; simp
@@ -10577,7 +10611,7 @@ theorem not_goodPointEnv460_mem_badList460 {P C : Point} (hC_ne : C ≠ 0)
             Finset.mem_toList.mpr (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (ZMod.val_lt z), hz⟩)
           have hFold_mem (z : ECDSAAdd.Fp) (hz : ¬ GoodRSubFold z) : z.val ∈ BadRSubFold.toList :=
             Finset.mem_toList.mpr (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (ZMod.val_lt z), hz⟩)
-          -- Split on which of the 14 conjuncts of `GoodRSubPoint` failed!
+          -- Split on which of the 16 conjuncts of `GoodRSubPoint` failed!
           by_cases ht1 : GoodRSubTop (x.val : ECDSAAdd.Fp)
           · by_cases ht2 : GoodRSubTop (y.val : ECDSAAdd.Fp)
             · by_cases ht3 : GoodRSubTop X1
@@ -10585,54 +10619,63 @@ theorem not_goodPointEnv460_mem_badList460 {P C : Point} (hC_ne : C ≠ 0)
                 · by_cases ht5 : GoodRSubTop lam
                   · by_cases ht6 : GoodRSubTop X2
                     · by_cases ht7 : GoodRSubTop (lam * X2)
-                      · by_cases hf_1 : GoodRSubFold X1
-                        · by_cases hf_2 : GoodRSubFold Y1
-                          · by_cases hf_3 : GoodRSubFold lam
-                            · by_cases hf_4 : GoodRSubFold (X1 + lam * lam)
-                              · by_cases hf_5 : GoodRSubFold X2
-                                · by_cases hf_6 : GoodRSubFold xR
-                                  · have hf_7 : ¬ GoodRSubFold negYR := fun h7 => hnr ⟨⟨ht1, ht2, ht3, ht4, ht5, ht6, ht7⟩, ⟨hf_1, hf_2, hf_3, hf_4, hf_5, hf_6, h7⟩⟩
-                                    refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨negYR.val, hFold_mem _ hf_7, ?_⟩)
-                                    simp only [List.mem_append]; right
-                                    exact hR_y _ (by rw [hnegYR_id, neg_neg])
-                                  · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨xR.val, hFold_mem _ hf_6, ?_⟩)
-                                    simp only [List.mem_append]; left; right
-                                    exact hR_x _ hxR_id
-                                · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨X2.val, hFold_mem _ hf_5, ?_⟩)
-                                  simp only [List.mem_append]; left; left; right
-                                  exact hR_x _ (by rw [hX2_id]; ring)
-                              · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨(X1 + lam * lam).val, hFold_mem _ hf_4, ?_⟩)
-                                simp only [List.mem_append]; left; left; left; right
-                                exact hR_x _ (by rw [hsum_id]; ring)
-                            · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨lam.val, hFold_mem _ hf_3, ?_⟩)
-                              simp only [List.mem_append]; left; left; left; left; right
-                              exact mem_pointsListWithSlope hnsP hnsC hx_ne hlam_sl
-                          · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨Y1.val, hFold_mem _ hf_2, ?_⟩)
-                            simp only [List.mem_append]; left; left; left; left; left; right
-                            rw [hY1_id, show cy - (cy - y) = y by ring]; exact mem_pointsListWithY hnsP
-                        · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨X1.val, hFold_mem _ hf_1, ?_⟩)
-                          simp only [List.mem_append]; left; left; left; left; left; left
-                          rw [hX1_id, show cx - (cx - x) = x by ring]; exact mem_pointsListWithX hnsP
+                      · by_cases ht8 : GoodRSubTop Y1
+                        · by_cases hf_1 : GoodRSubFold X1
+                          · by_cases hf_2 : GoodRSubFold Y1
+                            · by_cases hf_3 : GoodRSubFold lam
+                              · by_cases hf_4 : GoodRSubFold (X1 + lam * lam)
+                                · by_cases hf_5 : GoodRSubFold X2
+                                  · by_cases hf_6 : GoodRSubFold xR
+                                    · by_cases hf_7 : GoodRSubFold negYR
+                                      · have hf_8 : ¬ GoodRSubFold (lam * X2) := fun h8 =>
+                                          hnr ⟨⟨⟨ht1, ht2, ht3, ht4, ht5, ht6, ht7⟩, ⟨hf_1, hf_2, hf_3, hf_4, hf_5, hf_6, hf_7⟩⟩, ⟨ht8, h8⟩⟩
+                                        refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨(lam * X2).val, hFold_mem _ hf_8, ?_⟩)
+                                        simp only [List.mem_append]; right
+                                        exact hR_y _ (by rw [hlx2_id]; ring)
+                                      · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨negYR.val, hFold_mem _ hf_7, ?_⟩)
+                                        simp only [List.mem_append]; left; right
+                                        exact hR_y _ (by rw [hnegYR_id, neg_neg])
+                                    · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨xR.val, hFold_mem _ hf_6, ?_⟩)
+                                      simp only [List.mem_append]; left; left; right
+                                      exact hR_x _ hxR_id
+                                  · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨X2.val, hFold_mem _ hf_5, ?_⟩)
+                                    simp only [List.mem_append]; left; left; left; right
+                                    exact hR_x _ (by rw [hX2_id]; ring)
+                                · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨(X1 + lam * lam).val, hFold_mem _ hf_4, ?_⟩)
+                                  simp only [List.mem_append]; left; left; left; left; right
+                                  exact hR_x _ (by rw [hsum_id]; ring)
+                              · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨lam.val, hFold_mem _ hf_3, ?_⟩)
+                                simp only [List.mem_append]; left; left; left; left; left; right
+                                exact mem_pointsListWithSlope hnsP hnsC hx_ne hlam_sl
+                            · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨Y1.val, hFold_mem _ hf_2, ?_⟩)
+                              simp only [List.mem_append]; left; left; left; left; left; left; right
+                              rw [hY1_id, show cy - (cy - y) = y by ring]; exact mem_pointsListWithY hnsP
+                          · refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨X1.val, hFold_mem _ hf_1, ?_⟩)
+                            simp only [List.mem_append]; left; left; left; left; left; left; left
+                            rw [hX1_id, show cx - (cx - x) = x by ring]; exact mem_pointsListWithX hnsP
+                        · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨Y1.val, hTop_mem _ ht8, ?_⟩))
+                          simp only [List.mem_append]; right
+                          rw [hY1_id, show cy - (cy - y) = y by ring]; exact mem_pointsListWithY hnsP
                       · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨(lam * X2).val, hTop_mem _ ht7, ?_⟩))
-                        simp only [List.mem_append]; right
+                        simp only [List.mem_append]; left; right
                         exact hR_y _ (by rw [hlx2_id]; ring)
                     · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨X2.val, hTop_mem _ ht6, ?_⟩))
-                      simp only [List.mem_append]; left; right
+                      simp only [List.mem_append]; left; left; right
                       exact hR_x _ (by rw [hX2_id]; ring)
                   · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨lam.val, hTop_mem _ ht5, ?_⟩))
-                    simp only [List.mem_append]; left; left; right
+                    simp only [List.mem_append]; left; left; left; right
                     exact mem_pointsListWithSlope hnsP hnsC hx_ne hlam_sl
                 · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨(X1 + lam * lam).val, hTop_mem _ ht4, ?_⟩))
-                  simp only [List.mem_append]; left; left; left; right
+                  simp only [List.mem_append]; left; left; left; left; right
                   exact hR_x _ (by rw [hsum_id]; ring)
               · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨X1.val, hTop_mem _ ht3, ?_⟩))
-                simp only [List.mem_append]; left; left; left; left; right
+                simp only [List.mem_append]; left; left; left; left; left; right
                 rw [hX1_id, show cx - (cx - x) = x by ring]; exact mem_pointsListWithX hnsP
             · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨(y.val : ECDSAAdd.Fp).val, hTop_mem _ ht2, ?_⟩))
-              simp only [List.mem_append]; left; left; left; left; left; right
+              simp only [List.mem_append]; left; left; left; left; left; left; right
               rw [ZMod.val_natCast_of_lt (hp_eq ▸ ZMod.val_lt _), ZMod.natCast_zmod_val]; exact mem_pointsListWithY hnsP
           · refine List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨(x.val : ECDSAAdd.Fp).val, hTop_mem _ ht1, ?_⟩))
-            simp only [List.mem_append]; left; left; left; left; left; left
+            simp only [List.mem_append]; left; left; left; left; left; left; left
             rw [ZMod.val_natCast_of_lt (hp_eq ▸ ZMod.val_lt _), ZMod.natCast_zmod_val]; exact mem_pointsListWithX hnsP
         · set b : Nat := (cx - Secp256k1.genericX x y cx cy).val
           have hb_pos : 0 < b := Nat.pos_of_ne_zero (fun hb0 => sub_ne_zero.mpr hgx_ne.symm ((ZMod.val_eq_zero _).mp hb0))
@@ -13978,7 +14021,10 @@ private theorem bodyCore_yBlindPrePostV3_le (xReg tmp yReg carry : List ECDSAAdd
     (hx : xReg.length = 256) (ht : tmp.length = 256) (hy : yReg.length = 256) (hc : carry.length = 256) :
     yBlindDivPreV3Len ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13000000 ∧
     yBlindMulPostV3Len ybFK ybFW xReg tmp yReg carry cout cin zpad ≤ 13000000 := by
-  have hexR := bodyCore_exactRSubMeas_le tmp yReg carry cout cin zpad ht hy hc
+  have hwinR : winRSubMeas ybFK ybFW tmp yReg carry cout cin zpad ≤ 800 := by
+    have h := winRSubMeas_le (fk := ybFK) (fw := ybFW) tmp yReg carry cout cin zpad
+      (by decide) (by decide) (by decide) ht hy hc
+    exact h.trans (by unfold ybFK ybFW; decide)
   have hwin : winAddMeas ybFK ybFW tmp yReg carry cout cin zpad ≤ 800 := by
     have h := winAddMeas_le (fk := ybFK) (fw := ybFW) tmp yReg carry cout cin zpad
       (by decide) (by decide) (by decide) ht hy hc
@@ -14021,7 +14067,7 @@ private theorem bodyCore_yBlindPrePostV3_le (xReg tmp yReg carry : List ECDSAAdd
   have hf0 : yBlindFusedChunk0Len ybFK ybFW tmp yReg carry cout cin zpad (headChunk6 xReg).2.length ≤ 600000 := by
     rw [hh6]; unfold yBlindFusedChunk0Len yBlindFusedChunk0PreLen; rw [ht]
     have ha := hanf 5 (le_refl 5); omega
-  have ht5l : yBlindExactTailChunk5Len tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length ≤ 200000 := by
+  have ht5l : yBlindExactTailChunk5Len ybFK ybFW tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length ≤ 200000 := by
     rw [ht5]; unfold yBlindExactTailChunk5Len yBlindExactTailChunk5PreLen; rw [ht]
     have ha := hanf 4 (by decide); omega
   constructor
@@ -14085,7 +14131,7 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5199104 else 5637072) ∧
+      if k = 16 then 5188612 else 5626580) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
     ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
@@ -14122,7 +14168,7 @@ theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Na
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5199104 else 5637072) ∧
+      if k = 16 then 5188612 else 5626580) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
     ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := signedBodyDet1355_static k hk (start + 513)
@@ -14320,7 +14366,7 @@ theorem signedGoodCoins_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 (signFlipState k s) then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (14699 / 1000000000 : ℝ) :=
+      (2 ^ 512 : ℝ) * (21238 / 1000000000 : ℝ) :=
   goodCoins1355_avg_le k coeffs Q (signFlipState k s) hdet
 
 end

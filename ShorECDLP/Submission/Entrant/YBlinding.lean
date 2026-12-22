@@ -13718,7 +13718,7 @@ theorem c1DivConst_fp : (2 : ECDSAAdd.Fp) * (c1DivConst : ECDSAAdd.Fp) = ((2 ^ 2
 
 def yBlindDivPreV3Len (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
   (256 + mulBitsLen (natToBitsMSB 32 c1DivConst)) +
-  exactRSubMeas tmp yReg carry cout cin zpad +
+  winRSubMeas fk fw tmp yReg carry cout cin zpad +
   4870 +
   signedChunksTotalLen fk fw tmp yReg carry cout cin zpad (splitSigned7_4 xReg)
 
@@ -13726,9 +13726,8 @@ attribute [local irreducible] yBlindDivPreV3Len
 
 /-- Zero-`K0` Pre-DIV Y-blinding (`yBlindDivPreV3`): transforms `(X, Y) ↦ (X, (X * k + p - Y) % p)`
     using ONLY a single coin `kVec : ClVec 256 s` (ZERO `k0` coin!).
-    - Stage 0: `C_K ← ((2^31 + 488) * k) % p` (`0` T-gates) + `yBlindExactRSub(C_K)` (`766` Tof, `0` failure).
-    - Stage 1: `k_half ← div2ModP(k)` (`0` T-gates) + `36×7 + 1×4` signed Booth-7 chunks using `clQromClearAnf` (`15,662` Tof).
-    - Total at `(fk=34, fw=66)`: **`16,428` Tof (`65,712` T-gates)**! -/
+    - Stage 0: `C_K ← ((2^31 + 488) * k) % p` (`0` T-gates) + `yBlindWinRSub(C_K)` (`256 + (fw - 1) + fk` Tof).
+    - Stage 1: `k_half ← div2ModP(k)` (`0` T-gates) + `36×7 + 1×4` signed Booth-7 chunks using `clQromClearAnf`. -/
 def yBlindDivPreV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
     (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire)
     (htmp : tmp.length = 256) (kVec : ClVec 256 s) :
@@ -13737,8 +13736,8 @@ def yBlindDivPreV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
   let p1 : Straight n s s1 :=
     castStraight (by omega) (clMulConstModP cl0 cl1 32 c1DivConst s kVec)
   let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
-  let p2 : Straight n s1 s2 := yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
+  let p2 : Straight n s1 s2 := yBlindWinRSub q y fk fw tmp yReg carry cout cin zpad htmp cKVec
   let s3 := s2 + 4870
   let p3 : Straight n s2 s3 := clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec)
   let p4 := yBlindSignedChunksLoop q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad
@@ -13751,6 +13750,7 @@ def GoodYBlindDivPreV3 (fk fw : Nat) (xReg : List Wire) (kVal yVal : Nat) (st : 
   let cK := (c1DivConst * kVal) % ECDSAAdd.p
   let y0 := (cK + ECDSAAdd.p - yVal) % ECDSAAdd.p
   let kHalf := (secp256k1_inv2 * kVal) % ECDSAAdd.p
+  GoodWindowedRSub fk fw cK yVal ∧
   GoodSignedChunks false fk fw (splitSigned7_4 xReg) kHalf y0 st
 
 instance instDecidableGoodYBlindDivPreV3 (fk fw : Nat) (xReg : List Wire) (kVal yVal : Nat) (st : BasisState) :
@@ -13779,14 +13779,14 @@ theorem yBlindDivPreV3_wf {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (
   unfold yBlindDivPreV3
   rw [hcast]
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
   obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
   apply YBlindingQrom.straight_append_wf
   · apply YBlindingQrom.straight_append_wf
     · apply YBlindingQrom.straight_append_wf
       · rw [hcast]; exact hsd1.wf
-      · exact yBlindExactRSub_wf q y tmp yReg carry cout cin zpad htmp _ hnd_win
+      · exact yBlindWinRSub_wf q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hnd_win
     · exact hsd3.wf
   · exact yBlindSignedChunksLoop_wf q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hch_len hch_nd _ _
 
@@ -13796,7 +13796,7 @@ theorem yBlindDivPreV3_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
     (hx : xReg.length = 256) (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256)
     (kVec : ClVec 256 s) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((yBlindDivPreV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad htmp kVec).instantiate read h).tCount ≤
-      4 * 766 + 36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
+      4 * (256 + (fw - 1) + fk) + 36 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
         (4 * 6 + 4 * (256 + (fw - 1) + fk) + 4 * 1) := by
   have hcast : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight n s0 e1) (hh : Fin s0 → Bool),
       ((castStraight heq p).instantiate read hh).tCount = (p.instantiate read hh).tCount := by
@@ -13806,12 +13806,13 @@ theorem yBlindDivPreV3_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
   unfold yBlindDivPreV3; rw [hcast]
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
   let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   have t1 : ((castStraight (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
       (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).instantiate read h).tCount ≤ 0 := by
     rw [hcast]; obtain ⟨_, hsd, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval; rw [hsd.t0]
-  have t2 : ∀ h1, ((yBlindExactRSub (n := n) (s := s1) q y tmp yReg carry cout cin zpad htmp cKVec).instantiate read h1).tCount ≤ 4 * 766 := fun h1 =>
-    yBlindExactRSub_tCount q y tmp yReg carry cout cin zpad htmp hy hcar cKVec read h1
+  have t2 : ∀ h1, ((yBlindWinRSub (n := n) (s := s1) q y fk fw tmp yReg carry cout cin zpad htmp cKVec).instantiate read h1).tCount ≤
+      4 * (256 + (fw - 1) + fk) := fun h1 =>
+    yBlindWinRSub_tCount q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar cKVec read h1
   have t3 : ∀ h2, ((clDiv2ModP (n := n) cl0 cl1 s2 (castVec (by omega) kVec)).instantiate read h2).tCount ≤ 0 := fun h2 => by
     obtain ⟨_, hsd, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval; rw [hsd.t0]
   have t4 : ∀ h3, ((yBlindSignedChunksLoop (n := n) q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad
@@ -13820,7 +13821,7 @@ theorem yBlindDivPreV3_tCount {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
     rw [← splitSigned7_4_tSum fk fw xReg hx]
     exact yBlindSignedChunksLoop_tCount q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad
       hfk hfw_lo hfw_hi htmp hy hcar _ hch_len read (s2 + 4870) (clDiv2ModPOut s2) h3
-  have c12 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 (4 * 766) t1 t2
+  have c12 := YBlindingQrom.straight_append_tCount_le _ _ read h 0 (4 * (256 + (fw - 1) + fk)) t1 t2
   have c123 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 c12 t3
   exact (YBlindingQrom.straight_append_tCount_le _ _ read h _ _ c123 t4).trans (by omega)
 
@@ -13834,11 +13835,11 @@ theorem yBlindDivPreV3_removed {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ c
     have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
   unfold yBlindDivPreV3; rw [hcast]
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
   obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
   rw [YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
-    hcast, hsd1.rem0, yBlindExactRSub_removed, hsd3.rem0,
+    hcast, hsd1.rem0, yBlindWinRSub_removed, hsd3.rem0,
     yBlindSignedChunksLoop_removed q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad hcar _ hch_len _ _]
 
 theorem yBlindDivPreV3_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
@@ -13862,7 +13863,7 @@ theorem yBlindDivPreV3_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1
       fun u hu => hx (List.count_pos_iff.mp (by have h1 := List.count_pos_iff.mpr hu; have := hcnt u; simp only [List.count_cons] at this; omega))⟩
   unfold yBlindDivPreV3
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   obtain ⟨_, hsd1, _, _⟩ := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).exists_eval
   obtain ⟨_, hsd3, _, _⟩ := (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).exists_eval
   intro u hu
@@ -13870,7 +13871,7 @@ theorem yBlindDivPreV3_wires {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1
   simp only [List.mem_append] at hu
   rcases hu with ((hu | hu) | hu) | hu
   · rw [hcast] at hu; have hm := hsd1.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
-  · exact yBlindExactRSub_wires q y tmp yReg carry S cout cin zpad htmp _ hq hyS hsub hu
+  · exact yBlindWinRSub_wires q y fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar _ hq hyS hsub hu
   · have hm := hsd3.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
   · exact yBlindSignedChunksLoop_wires q y cl0 cl1 hne false fk fw tmp yReg carry S cout cin zpad
       hfk hfw_lo hfw_hi htmp hy hcar hq hyS hcl0 hcl1 hsub _ hch_len hch_sub _ _ hu
@@ -13891,15 +13892,18 @@ theorem yBlindDivPreV3_slots {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1
     have := (splitSignedW_chunk_props 7 37 xReg ch hch).1; omega
   unfold yBlindDivPreV3
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   rw [hcast, straight_append_gateSlots, straight_append_gateSlots, straight_append_gateSlots, hcast]
   have h1 := (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec).slots
   have h1m : mulBitsLen (natToBitsMSB 32 c1DivConst) ≤ 7178 * 32 := by
     have := mulBitsLen_le (natToBitsMSB 32 c1DivConst); rw [natToBitsMSB_length] at this; exact this
   have h1' : (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec).gateSlots ≤ 6 * (256 + 7178 * 32) :=
     h1.trans (by omega)
-  have h2 := yBlindExactRSub_slots (n := n) (s := s1) q y tmp yReg carry cout cin zpad htmp hy hcar
-    (fun i => Fin.cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s i))
+  have h2 : (yBlindWinRSub (n := n) (s := s1) q y fk fw tmp yReg carry cout cin zpad htmp
+      (fun i => Fin.cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s i))).gateSlots ≤
+      2 * 256 + 12 * (66 * 256 + 37) + 72 * 766 :=
+    (yBlindWinRSub_slots (n := n) (s := s1) q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar
+      (fun i => Fin.cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s i))).trans (by omega)
   have h3' : (clDiv2ModP (n := n) cl0 cl1 s2 (castVec (by omega) kVec)).gateSlots ≤ 6 * 4870 :=
     (clDiv2ModP_spec (n := n) cl0 cl1 hne s2 (castVec (by omega) kVec)).slots.trans (by omega)
   have h4 := yBlindSignedChunksLoop_slots (n := n) q y cl0 cl1 hne false fk fw tmp yReg carry cout cin zpad
@@ -13999,32 +14003,38 @@ theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) 
              by simp only [signedChunksAfterY, hnxt]; exact hr.2⟩
   let s1 := s + (256 + mulBitsLen (natToBitsMSB 32 c1DivConst))
   let cKVec : ClVec 256 s1 := fun i => Fin.cast (by omega) (clMulConstModPOut 32 c1DivConst s i)
-  let s2 := s1 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s2 := s1 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   let s3 := s2 + 4870
   have hp1 := CatHistSim.ofClSpec hcl0y hcl1y
     (ClSpec.castEnd (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
       (clMulConstModP_spec (n := n) cl0 cl1 hne 32 c1DivConst s c1DivConst_lt kVec)) read h
   have hp12 : CatHistSim y read
       ((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
-        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)) h
+        (yBlindWinRSub q y fk fw tmp yReg carry cout cin zpad htmp cKVec)) h
       (fun _ => True)
       (fun _ st =>
         st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p) (ECDSAAdd.regValue yReg st))
       (fun _ st =>
         setRegVal yReg (((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
       (fun _ _ => false) := by
     refine CatHistSim.seq hp1
-      (fun h1 _ hck1 => yBlindExactRSub_sim q y tmp yReg carry cout cin zpad htmp hy hcar cKVec hnd_win read h1 (by
+      (fun h1 _ hck1 => yBlindWinRSub_sim q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar cKVec hnd_win read h1 (by
         have hc : clVecVal cKVec h1 = (c1DivConst * clVecVal kVec h) % ECDSAAdd.p := by
           have h0 := clVecVal_fin_cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
             (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s) h1
           rw [h0, hck1 hk_lt]
         rw [hc]; exact Nat.mod_lt _ p_pos))
       (fun _ _ _ _ _ _ => trivial)
-      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _⟩ => ⟨hc0, hc1⟩)
-      (fun _ _ _ _ _ _ ⟨hq0, hy0, _, _, hco, hci, htmp0, hca, hylt⟩ => ⟨hq0, hy0, hco, hci, htmp0, hca, hylt⟩)
+      (fun _ _ _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ => ⟨hc0, hc1⟩)
+      (fun h1 _ _ _ _ hck1 ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, hylt, hgw⟩ => by
+        have hc : clVecVal cKVec h1 = (c1DivConst * clVecVal kVec h) % ECDSAAdd.p := by
+          have h0 := clVecVal_fin_cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
+            (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega) (clMulConstModPOut 32 c1DivConst s) h1
+          rw [h0, hck1 hk_lt]
+        exact ⟨hq0, hy0, hco, hci, hzp, htmp0, hca, hylt, hc.symm ▸ hgw⟩)
       (fun h1 _ st _ _ hck1 _ _ => by
         have hc : clVecVal cKVec h1 = (c1DivConst * clVecVal kVec h) % ECDSAAdd.p := by
           have h0 := clVecVal_fin_cast (show s + 256 + mulBitsLen (natToBitsMSB 32 c1DivConst) = s1 by omega)
@@ -14033,13 +14043,14 @@ theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) 
         rw [hc]; exact ⟨rfl, rfl⟩)
   have hp123 : CatHistSim y read
       (((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
-        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)).append
+        (yBlindWinRSub q y fk fw tmp yReg carry cout cin zpad htmp cKVec)).append
         (clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec))) h
       (fun h3 => clVecVal (clDiv2ModPOut s2) h3 = (secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)
       (fun _ st =>
         st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧ (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p) (ECDSAAdd.regValue yReg st))
       (fun _ st =>
         setRegVal yReg (((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
       (fun _ _ => false) := by
@@ -14054,13 +14065,13 @@ theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) 
         rw [ZMod.val_natCast_of_lt hlt, ← Nat.cast_mul, ZMod.val_natCast] at hv
         exact hv)
       (fun _ _ _ _ _ hv => hv)
-      (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _⟩ =>
+      (fun _ _ st _ _ _ ⟨_, _, hc0, hc1, _, _, _, _, _, _, _⟩ =>
         ⟨(setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
          (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1⟩)
       (fun _ _ _ _ _ _ _ _ => ⟨rfl, rfl⟩)
   have hp1234 : CatHistSim y read
       ((((castStraight (by omega) (clMulConstModP (n := n) cl0 cl1 32 c1DivConst s kVec)).append
-        (yBlindExactRSub q y tmp yReg carry cout cin zpad htmp cKVec)).append
+        (yBlindWinRSub q y fk fw tmp yReg carry cout cin zpad htmp cKVec)).append
         (clDiv2ModP cl0 cl1 s2 (castVec (by omega) kVec))).append
         (yBlindSignedChunksLoop q y cl0 cl1 false fk fw tmp yReg carry cout cin zpad (splitSigned7_4 xReg) s3 (clDiv2ModPOut s2))) h
       (fun _ => True)
@@ -14078,7 +14089,8 @@ theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) 
       hfk hfw_lo hfw_hi htmp hy hcar hy_nd (splitSigned7_4 xReg) hch_len hch_nd read s3 (clDiv2ModPOut s2) h3
       (by rw [hkh3]; exact Nat.mod_lt _ p_pos))
     (fun _ _ _ _ _ _ => trivial)
-    (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, _, htmp0, hca, hylt, _⟩ => ⟨hq0, hy0, hc0, hc1, hco, hci, htmp0, hca, hylt⟩)
+    (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgood⟩ =>
+      ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, hylt, hgood.1⟩)
     (fun h3 _ st _ _ hkh3 ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
       let y0 := ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
       have hy0_lt : y0 < ECDSAAdd.p := Nat.mod_lt _ p_pos
@@ -14094,7 +14106,7 @@ theorem yBlindDivPreV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) 
         fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
         fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
         by rw [hry]; exact hy0_lt,
-        by rw [hkh3, hry, (hcongr_gsc _ hdisj_x _ _ _ st).1]; exact hgood⟩)
+        by rw [hkh3, hry, (hcongr_gsc _ hdisj_x _ _ _ st).1]; exact hgood.2⟩)
     (fun h3 _ st _ _ hkh3 _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
       let y0 := ((c1DivConst * clVecVal kVec h) % ECDSAAdd.p + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p
       have hy0_lt : y0 < ECDSAAdd.p := Nat.mod_lt _ p_pos
@@ -14468,19 +14480,19 @@ theorem yBlindExactTailChunk5Pre_slots {n s : Nat} (cl0 cl1 : Wire) (hne : cl0 �
 
 attribute [local irreducible] yBlindExactTailChunk5PreLen yBlindExactTailChunk5Pre yBlindExactTailChunk5PreTbl
 
-/-- Stage 2 of `yBlindMulPostV3` (`yBlindExactTailChunk5`): exact unsigned 5-bit tail chunk!
+/-- Stage 2 of `yBlindMulPostV3` (`yBlindExactTailChunk5`): windowed unsigned 5-bit tail chunk!
     Computes `T[v] = ((2*v - 31) * base) % p` (`v < 32`), QROM-loads `T[u]` (`30` Tof), runs
-    `exactRSubProg` (`yReg ← (T[u] - yReg) % p`, `766` Tof, **`0%` failure even at `Y_out = 0`**),
-    and clears `tmp` via `clQromClearAnf` (`5` Tof) -> total **`801` Tof**! -/
-def yBlindExactTailChunk5Len (tmp yReg carry : List Wire) (cout cin zpad : Wire) (restLen : Nat) : Nat :=
+    `winRSubProg` (`yReg ← (T[u] - yReg) % p`, `256 + (fw - 1) + fk` Tof),
+    and clears `tmp` via `clQromClearAnf` (`5` Tof)! -/
+def yBlindExactTailChunk5Len (fk fw : Nat) (tmp yReg carry : List Wire) (cout cin zpad : Wire) (restLen : Nat) : Nat :=
   yBlindExactTailChunk5PreLen restLen +
   4 * (2 ^ restLen - 1) +
-  exactRSubMeas tmp yReg carry cout cin zpad +
+  winRSubMeas fk fw tmp yReg carry cout cin zpad +
   clQromClearAnfLen (restLen + 1) tmp.length
 
-def yBlindExactTailChunk5 {n s : Nat} (q y cl0 cl1 : Wire)
+def yBlindExactTailChunk5 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
     (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s) :
-    Straight n s (s + yBlindExactTailChunk5Len tmp yReg carry cout cin zpad rest.length) :=
+    Straight n s (s + yBlindExactTailChunk5Len fk fw tmp yReg carry cout cin zpad rest.length) :=
   let w := rest.length + 1
   let ancLoad := carry.take rest.length
   let ancClear := carry.take (anfTotalAnc w)
@@ -14489,8 +14501,8 @@ def yBlindExactTailChunk5 {n s : Nat} (q y cl0 cl1 : Wire)
   let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindExactTailChunk5PreTbl tmp.length rest.length s
   let s6 := s5 + 4 * (2 ^ rest.length - 1)
   let p6 : Straight n s5 s6 := clQromLoad q y a rest ancLoad tmp tbl
-  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
-  let p7 : Straight n s6 s7 := exactRSubProg q y tmp yReg carry cout cin zpad
+  let s7 := s6 + winRSubMeas fk fw tmp yReg carry cout cin zpad
+  let p7 : Straight n s6 s7 := winRSubProg q y fk fw tmp yReg carry cout cin zpad
   let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
   let p8 : Straight n s7 (s7 + clQromClearAnfLen w tmp.length) := clQromClearAnf q y cl0 cl1 a rest ancClear tmp tbl7
   castStraight (by unfold yBlindExactTailChunk5Len; dsimp only [s5, s6, s7, w]; omega)
@@ -14645,22 +14657,23 @@ theorem yBlindFusedChunk0_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ 
     · exact clQromClearAnf_wires q y cl0 cl1 a hne rest _ tmp S (by omega) hlen_cl hq hyS hcl0 hcl1 ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
     · have hm := hsd9.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
 
-theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
     (a : Wire) (rest tmp yReg carry S : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 1 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
     (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr4 : rest.length = 4)
     (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
     (hq : q ∈ S) (hyS : y ∈ S) (hcl0 : cl0 ∈ S) (hcl1 : cl1 ∈ S) (ha : a ∈ S) (hrest : rest ⊆ S)
     (hsub : (cout :: cin :: zpad :: (tmp ++ yReg ++ carry)) ⊆ S) :
-    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).WellFormed ∧
-    removed 21 (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) = 0 ∧
-    (∀ read h, ((yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).instantiate read h).tCount ≤
-      4 * 30 + 4 * 766 + 4 * 5) ∧
-    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base).gateSlots ≤
+    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base).WellFormed ∧
+    removed 21 (yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base) = 0 ∧
+    (∀ read h, ((yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base).instantiate read h).tCount ≤
+      4 * 30 + 4 * (256 + (fw - 1) + fk) + 4 * 5) ∧
+    (yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base).gateSlots ≤
       6 * (3589 + 3589 * 5 + 3330 + 3589 + 3589 * 32) +
       (32 * 256 + 100 * 31) + (12 * (66 * 256 + 37) + 72 * 766) +
       (6 * (32 * 513) + 6 * mobiusLen 5 + 5 * 32 + 96 * 5) ∧
     ChallengeMigration.straightWires
-      (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) ⊆ S := by
+      (yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base) ⊆ S := by
   have hcnt := List.nodup_iff_count.mp hnd
   have hlen_ld : (carry.take rest.length).length = rest.length := by simp [hcar, hr4]
   have hlen_cl : (carry.take (anfTotalAnc (rest.length + 1))).length = anfTotalAnc (rest.length + 1) := by
@@ -14690,7 +14703,7 @@ theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 
   let w := rest.length + 1
   let s5 := s + yBlindExactTailChunk5PreLen rest.length
   let s6 := s5 + 4 * (2 ^ rest.length - 1)
-  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s7 := s6 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   obtain ⟨_, hsdPre, _, _⟩ := (yBlindExactTailChunk5Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp base).exists_eval
   unfold yBlindExactTailChunk5
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -14700,19 +14713,20 @@ theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 
       · apply YBlindingQrom.straight_append_wf
         · exact hsdPre.wf
         · exact clQromLoad_wf q y a rest _ tmp hlen_ld hnd_ld _
-      · exact exactRSubProg_wf q y tmp yReg carry cout cin zpad hnd_win
+      · exact winRSubProg_wf q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win
     · exact clQromClearAnf_wf q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl hnd_cl _
   · rw [hcast_rem, YBlindingQrom.straight_append_removed, YBlindingQrom.straight_append_removed,
       YBlindingQrom.straight_append_removed, hsdPre.rem0,
-      clQromLoad_removed q y a rest _ tmp hlen_ld _, exactRSubProg_removed,
+      clQromLoad_removed q y a rest _ tmp hlen_ld _, winRSubProg_removed,
       clQromClearAnf_removed q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _]
   · intro read h; rw [hcast_t]
     have tPre : ((yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).instantiate read h).tCount ≤ 0 := by rw [hsdPre.t0]
     have t6 : ∀ h', ((clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
         (yBlindExactTailChunk5PreTbl tmp.length rest.length s)).instantiate read h').tCount ≤ 4 * (2 ^ w - 2) :=
       fun h' => clQromLoad_tCount q y a rest _ tmp hlen_ld _ read h'
-    have t7 : ∀ h', ((exactRSubProg (n := n) (s := s6) q y tmp yReg carry cout cin zpad).instantiate read h').tCount ≤ 4 * 766 := fun h' =>
-      exactRSubProg_tCount q y tmp yReg carry cout cin zpad htmp hy hcar read h'
+    have t7 : ∀ h', ((winRSubProg (n := n) (s := s6) q y fk fw tmp yReg carry cout cin zpad).instantiate read h').tCount ≤
+        4 * (256 + (fw - 1) + fk) := fun h' =>
+      winRSubProg_tCount q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar read h'
     have t8 : ∀ h', ((clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
         (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindExactTailChunk5PreTbl tmp.length rest.length s v hv))).instantiate read h').tCount ≤ 4 * anfTotalAnc w :=
       fun h' => clQromClearAnf_tCount q y cl0 cl1 a hne rest _ tmp (by omega) hlen_cl _ read h'
@@ -14726,7 +14740,9 @@ theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 
     have sl6 : (clQromLoad (n := n) (s := s5) q y a rest (carry.take rest.length) tmp
         (yBlindExactTailChunk5PreTbl tmp.length rest.length s)).gateSlots ≤ 32 * 256 + 100 * 31 :=
       (clQromLoad_slots (n := n) (s := s5) q y a rest (carry.take rest.length) tmp hlen_ld _).trans (by rw [htmp, hr4]; norm_num)
-    have sl7 := exactRSubProg_slots (n := n) (s := s6) q y tmp yReg carry cout cin zpad htmp hy hcar
+    have sl7 : (winRSubProg (n := n) (s := s6) q y fk fw tmp yReg carry cout cin zpad).gateSlots ≤
+        12 * (66 * 256 + 37) + 72 * 766 :=
+      (winRSubProg_slots (n := n) (s := s6) q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar).trans (by omega)
     have sl8 : (clQromClearAnf (n := n) (s := s7) q y cl0 cl1 a rest (carry.take (anfTotalAnc w)) tmp
         (fun v hv => castVec (show s5 ≤ s7 by omega) (yBlindExactTailChunk5PreTbl tmp.length rest.length s v hv))).gateSlots ≤
         6 * (32 * 513) + 6 * mobiusLen 5 + 5 * 32 + 96 * 5 :=
@@ -14744,7 +14760,7 @@ theorem yBlindExactTailChunk5_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 
     rcases hu with ((hu | hu) | hu) | hu
     · have hm := hsdPre.wires hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hm; rcases hm with rfl | rfl <;> assumption
     · exact clQromLoad_wires q y a rest _ tmp S hlen_ld hq hyS ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
-    · exact exactRSubProg_wires q y tmp yReg carry S cout cin zpad hq hyS hsub hu
+    · exact winRSubProg_wires q y fk fw tmp yReg carry S cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hq hyS hsub hu
     · exact clQromClearAnf_wires q y cl0 cl1 a hne rest _ tmp S (by omega) hlen_cl hq hyS hcl0 hcl1 ha hrest (fun v hv => hcarS (List.mem_of_mem_take hv)) htmpS _ hu
 
 theorem yBlindFusedChunk0_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
@@ -14964,18 +14980,20 @@ theorem yBlindFusedChunk0_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
     exact clVecVal_fin_cast _ _ (clMul2PowModPOut 6 s8 (castVec (show s5 ≤ s8 by omega) kHalf)) h'
   rw [hc, hm]
 
-theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
+theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1) (fk fw : Nat)
     (a : Wire) (rest tmp yReg carry : List Wire) (cout cin zpad : Wire) (base : ClVec 256 s)
+    (hfk : fk ≤ 256) (hfw_lo : 34 ≤ fw) (hfw_hi : 2 * fw ≤ 256)
     (htmp : tmp.length = 256) (hy : yReg.length = 256) (hcar : carry.length = 256) (hr4 : rest.length = 4)
     (hnd : (q :: y :: cl0 :: cl1 :: cout :: cin :: zpad :: a :: (rest ++ tmp ++ yReg ++ carry)).Nodup)
     (read : ConstantBit n → Bool) (h : Fin s → Bool) (hbase_lt : clVecVal base h < ECDSAAdd.p) :
-    CatHistSim y read (yBlindExactTailChunk5 (n := n) q y cl0 cl1 a rest tmp yReg carry cout cin zpad base) h
+    CatHistSim y read (yBlindExactTailChunk5 (n := n) q y cl0 cl1 fk fw a rest tmp yReg carry cout cin zpad base) h
       (fun _ => True)
       (fun _ st =>
         st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
         (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw (exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
       (fun _ st =>
         setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
       (fun _ _ => false) := by
@@ -15010,7 +15028,7 @@ theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 �
   let w := rest.length + 1
   let s5 := s + yBlindExactTailChunk5PreLen rest.length
   let s6 := s5 + 4 * (2 ^ rest.length - 1)
-  let s7 := s6 + exactRSubMeas tmp yReg carry cout cin zpad
+  let s7 := s6 + winRSubMeas fk fw tmp yReg carry cout cin zpad
   let tbl : ∀ v, v < 2 ^ w → ClVec tmp.length s5 := yBlindExactTailChunk5PreTbl tmp.length rest.length s
   let tbl7 : ∀ v, v < 2 ^ w → ClVec tmp.length s7 := fun v hv => castVec (by omega) (tbl v hv)
   have hp5 := CatHistSim.ofClSpec hcl0y hcl1y (yBlindExactTailChunk5Pre_spec (n := n) cl0 cl1 hne tmp.length rest.length htmp base) read h
@@ -15037,22 +15055,23 @@ theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 �
   have hp7 : CatHistSim y read
       (((yBlindExactTailChunk5Pre (n := n) cl0 cl1 rest.length base).append
         (clQromLoad q y a rest (carry.take rest.length) tmp tbl)).append
-        (exactRSubProg q y tmp yReg carry cout cin zpad)) h
+        (winRSubProg q y fk fw tmp yReg carry cout cin zpad)) h
       (fun _ => True)
       (fun _ st =>
         st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-        st cout = false ∧ st cin = false ∧
+        st cout = false ∧ st cin = false ∧ st zpad = false ∧
         (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-        ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+        ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+        GoodWindowedRSub fk fw (exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
       (fun h7 st =>
         setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p)
           (xorWordBasis true tmp (tbl7 (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st)) h7 st))
       (fun _ _ => false) :=
     CatHistSim.seq hp6
-      (fun h6 _ _ => exactRSubProg_sim q y tmp yReg carry cout cin zpad htmp hy hcar hnd_win read h6)
+      (fun h6 _ _ => winRSubProg_sim q y fk fw tmp yReg carry cout cin zpad hfk hfw_lo hfw_hi htmp hy hcar hnd_win read h6)
       (fun _ _ _ _ _ _ => trivial)
-      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, hca, _⟩ => ⟨hq0, hy0, hc0, hc1, hca⟩)
-      (fun h6 _ st _ _ htbl ⟨hq0, hy0, _, _, hco, hci, htmp0, hca, hylt⟩ => by
+      (fun _ _ _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, _, hca, _, _⟩ => ⟨hq0, hy0, hc0, hc1, hca⟩)
+      (fun h6 _ st _ _ htbl ⟨hq0, hy0, _, _, hco, hci, hzp, htmp0, hca, hylt, hgw⟩ => by
         have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
             exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) := by
           rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, htbl]
@@ -15063,10 +15082,12 @@ theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 �
           (xorWordBasis_outside true tmp _ h6 st y (hnot_tmp y (by simp))).trans hy0,
           (xorWordBasis_outside true tmp _ h6 st cout (hnot_tmp cout (by simp))).trans hco,
           (xorWordBasis_outside true tmp _ h6 st cin (hnot_tmp cin (by simp))).trans hci,
+          (xorWordBasis_outside true tmp _ h6 st zpad (hnot_tmp zpad (by simp))).trans hzp,
           fun w hw => (xorWordBasis_outside true tmp _ h6 st w (hnot_tmp w (by simp [hw]))).trans (hca w hw),
           by rw [htmp_val]; exact Nat.mod_lt _ p_pos,
-          by rw [hy_same]; exact hylt⟩)
-      (fun h6 h7 st _ hpr7 htbl _ ⟨_, _, _, _, _, _, htmp0, _, _⟩ => by
+          by rw [hy_same]; exact hylt,
+          by rw [htmp_val, hy_same]; exact hgw⟩)
+      (fun h6 h7 st _ hpr7 htbl _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
         have htmp_val : ECDSAAdd.regValue tmp (xorWordBasis true tmp (castVec (show s5 ≤ s6 by omega) (tbl (msbVal (a :: rest) st) (by simpa [w] using msbVal_lt (a :: rest) st))) h6 st) =
             exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) := by
           rw [xorWordBasis_clean_regValue tmp htmp_nd s6 _ h6 st htmp0, htbl]
@@ -15090,14 +15111,15 @@ theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 �
     (Hout := fun _ => True)
     (Vout := fun _ st =>
       st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
-      st cout = false ∧ st cin = false ∧
+      st cout = false ∧ st cin = false ∧ st zpad = false ∧
       (∀ w ∈ tmp, st w = false) ∧ (∀ w ∈ carry, st w = false) ∧
-      ECDSAAdd.regValue yReg st < ECDSAAdd.p)
+      ECDSAAdd.regValue yReg st < ECDSAAdd.p ∧
+      GoodWindowedRSub fk fw (exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st)) (ECDSAAdd.regValue yReg st))
     (Fout := fun _ st =>
       setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
     (Pout := fun _ _ => false)
     (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-    (fun h7 _ st _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, htmp0, hca, _⟩ => by
+    (fun h7 _ st _ _ _ ⟨hq0, hy0, hc0, hc1, _, _, _, htmp0, hca, _, _⟩ => by
       have hlt_a : msbVal (a :: rest) st < 2 ^ w := by simpa [w] using msbVal_lt (a :: rest) st
       have haddr_same : msbVal (a :: rest)
           (setRegVal yReg ((exactTail5TmpVal (clVecVal base h) (msbVal (a :: rest) st) + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p)
@@ -15119,7 +15141,7 @@ theorem yBlindExactTailChunk5_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 �
           have htbl7_eq : ∀ {v1 v2} (h1 : v1 < 2 ^ w) (h2 : v2 < 2 ^ w), v1 = v2 → tbl7 v1 h1 = tbl7 v2 h2 := by
             rintro _ _ _ _ rfl; rfl
           exact congrArg h7 (congrFun (htbl7_eq _ _ haddr_same.symm) i)⟩)
-    (fun h7 _ st _ _ _ _ ⟨_, _, _, _, _, _, htmp0, _, _⟩ => by
+    (fun h7 _ st _ _ _ _ ⟨_, _, _, _, _, _, _, htmp0, _, _, _⟩ => by
       refine ⟨?_, rfl⟩
       funext u
       dsimp only
@@ -15137,16 +15159,12 @@ attribute [local irreducible] yBlindFusedChunk0Len yBlindFusedChunk0 yBlindFused
 def yBlindMulPostV3Len (fk fw : Nat) (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) : Nat :=
   yBlindFusedChunk0Len fk fw tmp yReg carry cout cin zpad (headChunk6 xReg).2.length +
   signedChunksTotalLen fk fw tmp yReg carry cout cin zpad (splitSigned7_35 ((xReg.drop 6).take 245)) +
-  yBlindExactTailChunk5Len tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length
+  yBlindExactTailChunk5Len fk fw tmp yReg carry cout cin zpad (tailChunk5 xReg).2.length
 
 attribute [local irreducible] yBlindMulPostV3Len
 
 /-- Zero-`K0` Post-MUL Y-unblinding (`yBlindMulPostV3`, Method 2): transforms `(X, yIn) ↦ (X, (X * k + p - yIn) % p)`
-    using ONLY a single coin `kVec : ClVec 256 s` (ZERO `k0` coin, ZERO `X = C_1` edge case, `0%` failure at `Y_out = 0`!):
-    - Stage 0 (`yBlindFusedChunk0`): unsigned 6b `X[0..5]` absorbing `-C_K^{tail}` (`425` Tof).
-    - Stage 1 (`yBlindSignedChunksLoop`): 35 × 7b signed chunks on `X[6..250]` (`14,875` Tof).
-    - Stage 2 (`yBlindExactTailChunk5`): exact 5b tail `X[251..255]` (`30 + 766 + 5 = 801` Tof).
-    - Total at `(fk=34, fw=66)`: **`16,101` Tof (`64,404` T-gates)**! -/
+    using ONLY a single coin `kVec : ClVec 256 s`! -/
 def yBlindMulPostV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
     (xReg tmp yReg carry : List Wire) (cout cin zpad : Wire) (kVec : ClVec 256 s) :
     Straight n s (s + yBlindMulPostV3Len fk fw xReg tmp yReg carry cout cin zpad) :=
@@ -15159,7 +15177,7 @@ def yBlindMulPostV3 {n s : Nat} (q y cl0 cl1 : Wire) (fk fw : Nat)
   let s2 := s1 + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad mid
   let p2 : Straight n s1 s2 := yBlindSignedChunksLoop q y cl0 cl1 true fk fw tmp yReg carry cout cin zpad mid s1 b1
   let b2 : ClVec 256 s2 := yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad mid s1 b1
-  let p3 := yBlindExactTailChunk5 q y cl0 cl1 t5.1 t5.2 tmp yReg carry cout cin zpad b2
+  let p3 := yBlindExactTailChunk5 q y cl0 cl1 fk fw t5.1 t5.2 tmp yReg carry cout cin zpad b2
   castStraight (by unfold yBlindMulPostV3Len; dsimp only [s1, s2, h0, mid, t5]; omega)
     ((p1.append p2).append p3)
 
@@ -15168,8 +15186,13 @@ def GoodYBlindMulPostV3 (fk fw : Nat) (xReg : List Wire) (kVal yIn : Nat) (st : 
   let tmp0 := fusedChunk0TmpVal kVal (msbVal ((headChunk6 xReg).1 :: (headChunk6 xReg).2) st)
   let y1 := (yIn + tmp0) % ECDSAAdd.p
   let b1 := (2 ^ 6 * ((secp256k1_inv2 * kVal) % ECDSAAdd.p)) % ECDSAAdd.p
+  let mid := splitSigned7_35 ((xReg.drop 6).take 245)
+  let y2 := signedChunksAfterY true mid b1 y1 st
+  let b2 := (2 ^ 245 * b1) % ECDSAAdd.p
+  let t36 := exactTail5TmpVal b2 (msbVal ((tailChunk5 xReg).1 :: (tailChunk5 xReg).2) st)
   GoodWindowedAdd fk fw tmp0 yIn ∧
-  GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245)) b1 y1 st
+  GoodSignedChunks true fk fw mid b1 y1 st ∧
+  GoodWindowedRSub fk fw t36 y2
 
 instance instDecidableGoodYBlindMulPostV3 (fk fw : Nat) (xReg : List Wire) (kVal yIn : Nat) (st : BasisState) :
     Decidable (GoodYBlindMulPostV3 fk fw xReg kVal yIn st) := by
@@ -15188,7 +15211,7 @@ theorem yBlindMulPostV3_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
     (∀ read h, ((yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec).instantiate read h).tCount ≤
       (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
       35 * (4 * 62 + 4 * (256 + (fw - 1) + fk) + 4 * 8) +
-      (4 * 30 + 4 * 766 + 4 * 5)) ∧
+      (4 * 30 + 4 * (256 + (fw - 1) + fk) + 4 * 5)) ∧
     (yBlindMulPostV3 (n := n) q y cl0 cl1 fk fw xReg tmp yReg carry cout cin zpad kVec).gateSlots ≤
       6 * (4870 + 256 + 7178 * 33 + 3330 + 3330 + 3589 * 64 + 3589 * 6) +
       (64 * 256 + 100 * 63) + (12 * (12 * 257 + 14 * fw + 12 * fk + 4) + 72 * (256 + (fw - 1) + fk)) +
@@ -15236,8 +15259,8 @@ theorem yBlindMulPostV3_props {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl
   let s2 := s1 + signedChunksTotalLen fk fw tmp yReg carry cout cin zpad mid
   let b1 := yBlindFusedChunk0BaseOut fk fw tmp yReg carry cout cin zpad (headChunk6 xReg).2.length s
   let b2 := yBlindSignedChunksLoopBaseOut fk fw tmp yReg carry cout cin zpad mid s1 b1
-  have hp3 := yBlindExactTailChunk5_props (n := n) q y cl0 cl1 hne (tailChunk5 xReg).1 (tailChunk5 xReg).2 tmp yReg carry S cout cin zpad b2
-    htmp hy hcar ht_len hnd_t5 hq hyS hcl0 hcl1 ht_aS ht_rS hsub
+  have hp3 := yBlindExactTailChunk5_props (n := n) q y cl0 cl1 hne fk fw (tailChunk5 xReg).1 (tailChunk5 xReg).2 tmp yReg carry S cout cin zpad b2
+    hfk hfw_lo hfw_hi htmp hy hcar ht_len hnd_t5 hq hyS hcl0 hcl1 ht_aS ht_rS hsub
   have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by rintro _ _ rfl _; rfl
   have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1), removed 21 (castStraight heq p) = removed 21 p := by rintro _ _ rfl _; rfl
   have hcast_t : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n s e1) read h, ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by rintro _ _ rfl _ _ _; rfl
@@ -15477,7 +15500,7 @@ theorem yBlindMulPostV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
           fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
           fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
           by rw [hry]; exact hy1_lt,
-          by rw [hb1, hry, (hcongr_gsc mid hdisj_mid _ _ _ st).1]; exact hgood.2⟩)
+          by rw [hb1, hry, (hcongr_gsc mid hdisj_mid _ _ _ st).1]; exact hgood.2.1⟩)
       (fun h1 _ st _ _ hb1 _ _ => by
         let y1 := (ECDSAAdd.regValue yReg st + fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)) % ECDSAAdd.p
         have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
@@ -15486,8 +15509,8 @@ theorem yBlindMulPostV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
         refine ⟨?_, rfl⟩
         rw [setRegVal_setRegVal yReg hy_nd, hb1, hry, (hcongr_gsc mid hdisj_mid _ _ _ st).2])
   have hp123 := CatHistSim.seq hp12
-    (fun h2 _ hb2 => yBlindExactTailChunk5_sim q y cl0 cl1 hne t5.1 t5.2 tmp yReg carry cout cin zpad b2
-      htmp hy hcar ht_len hnd_t5 read h2 (by rw [hb2]; exact Nat.mod_lt _ p_pos))
+    (fun h2 _ hb2 => yBlindExactTailChunk5_sim q y cl0 cl1 hne fk fw t5.1 t5.2 tmp yReg carry cout cin zpad b2
+      hfk hfw_lo hfw_hi htmp hy hcar ht_len hnd_t5 read h2 (by rw [hb2]; exact Nat.mod_lt _ p_pos))
     (Hout := fun _ => True)
     (Vout := fun _ st =>
       st q = false ∧ st y = false ∧ st cl0 = false ∧ st cl1 = false ∧
@@ -15499,7 +15522,7 @@ theorem yBlindMulPostV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
       setRegVal yReg ((ECDSAAdd.regValue xReg st * clVecVal kVec h + ECDSAAdd.p - ECDSAAdd.regValue yReg st) % ECDSAAdd.p) st)
     (Pout := fun _ _ => false)
     (fun _ _ _ _ _ _ => trivial) (fun _ _ _ _ _ hv => hv)
-    (fun _ _ st _ _ _ ⟨hq0, hy0, hc0, hc1, hco, hci, _, htmp0, hca, _, _⟩ => by
+    (fun h2 _ st _ _ hb2 ⟨hq0, hy0, hc0, hc1, hco, hci, hzp, htmp0, hca, _, hgood⟩ => by
       let tmp0 := fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)
       let y1 := (ECDSAAdd.regValue yReg st + tmp0) % ECDSAAdd.p
       let b1v := (2 ^ 6 * ((secp256k1_inv2 * clVecVal kVec h) % ECDSAAdd.p)) % ECDSAAdd.p
@@ -15507,15 +15530,19 @@ theorem yBlindMulPostV3_sim {n s : Nat} (q y cl0 cl1 : Wire) (hne : cl0 ≠ cl1)
       have hy2_lt : y2v < ECDSAAdd.p := signedChunksAfterY_lt true _ _ _ st
       have hry : ECDSAAdd.regValue yReg (setRegVal yReg y2v st) = y2v := by
         rw [setRegVal_regValue yReg hy_nd, hy, Nat.mod_eq_of_lt (hy2_lt.trans p_lt_two256)]
+      have ht5_same : msbVal (t5.1 :: t5.2) (setRegVal yReg y2v st) = msbVal (t5.1 :: t5.2) st :=
+        msbVal_congr (t5.1 :: t5.2) _ st (fun u hu => setRegVal_outside yReg y2v st u (hdisj_t5 u hu))
       refine ⟨(setRegVal_outside yReg _ _ q (hnot_y q (by simp))).trans hq0,
         (setRegVal_outside yReg _ _ y (hnot_y y (by simp))).trans hy0,
         (setRegVal_outside yReg _ _ cl0 (hnot_y cl0 (by simp))).trans hc0,
         (setRegVal_outside yReg _ _ cl1 (hnot_y cl1 (by simp))).trans hc1,
         (setRegVal_outside yReg _ _ cout (hnot_y cout (by simp))).trans hco,
         (setRegVal_outside yReg _ _ cin (hnot_y cin (by simp))).trans hci,
+        (setRegVal_outside yReg _ _ zpad (hnot_y zpad (by simp))).trans hzp,
         fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (htmp0 w hw),
         fun w hw => (setRegVal_outside yReg _ _ w (hnot_y w (by simp [hw]))).trans (hca w hw),
-        by rw [hry]; exact hy2_lt⟩)
+        by rw [hry]; exact hy2_lt,
+        by rw [hb2, hry, ht5_same]; exact hgood.2.2⟩)
     (fun h2 _ st _ _ hb2 _ ⟨_, _, _, _, _, _, _, _, _, hylt, _⟩ => by
       let tmp0 := fusedChunk0TmpVal (clVecVal kVec h) (msbVal (h0.1 :: h0.2) st)
       let y1 := (ECDSAAdd.regValue yReg st + tmp0) % ECDSAAdd.p
@@ -15858,18 +15885,28 @@ private theorem divPre_boundaries_nonzero (xReg : List Wire) (st : BasisState)
 /-- Zero-`K0` failure-cardinality theorem for `yBlindDivPreV3` over a SINGLE coin `k ∈ Fin (2^256)`!
     At most `cNat + 37 * (2 * cNat + cNat * 2^(256 - fw) + 2^(256 - fk))` coins `k ∈ Fin (2^256)` fail! -/
 theorem yBlindDivPreV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
-    (xReg : List Wire) (hx : xReg.length = 256) (Y : Nat) (hY : Y < ECDSAAdd.p) (st : BasisState)
+    (xReg : List Wire) (hx : xReg.length = 256) (Y : Nat) (hY : Y < ECDSAAdd.p)
+    (hY_top : Y + 2 ^ (256 - fk) ≤ ECDSAAdd.p) (st : BasisState)
     (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
     (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
       ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 fk fw xReg k.val Y st))).card ≤
-      cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+      cNat + cNat * 2 ^ (256 - fw) + 37 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
   let S_hi := Finset.univ.filter (fun k : Fin (2 ^ 256) => ECDSAAdd.p ≤ k.val)
-  let S_bad := Finset.univ.filter (fun k : Fin (2 ^ 256) => k.val < ECDSAAdd.p ∧ ¬ GoodYBlindDivPreV3 fk fw xReg k.val Y st)
-  have hsub : Finset.univ.filter (fun k : Fin (2 ^ 256) => ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 fk fw xReg k.val Y st)) ⊆ S_hi ∪ S_bad := by
-    intro k hk; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S_hi, S_bad] at hk ⊢
+  let S_r0 := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+    k.val < ECDSAAdd.p ∧ ¬ GoodWindowedRSub fk fw ((c1DivConst * k.val) % ECDSAAdd.p) Y)
+  let S_bad := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+    k.val < ECDSAAdd.p ∧ ¬ GoodSignedChunks false fk fw (splitSigned7_4 xReg)
+      ((secp256k1_inv2 * k.val) % ECDSAAdd.p) (((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p) st)
+  have hsub : Finset.univ.filter (fun k : Fin (2 ^ 256) => ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindDivPreV3 fk fw xReg k.val Y st)) ⊆
+      (S_hi ∪ S_r0) ∪ S_bad := by
+    intro k hk; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S_hi, S_r0, S_bad, GoodYBlindDivPreV3] at hk ⊢
     by_cases hlt : k.val < ECDSAAdd.p
-    · right; exact ⟨hlt, fun hg => hk ⟨hlt, hg⟩⟩
-    · left; omega
+    · by_cases hr0 : GoodWindowedRSub fk fw ((c1DivConst * k.val) % ECDSAAdd.p) Y
+      · right; exact ⟨hlt, fun hg => hk ⟨hlt, hr0, hg⟩⟩
+      · left; right; exact ⟨hlt, hr0⟩
+    · left; left; omega
   have hhi_card : S_hi.card = cNat := by
     have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx' : x ∈ S_hi) =>
         (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx').2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
@@ -15881,6 +15918,51 @@ theorem yBlindDivPreV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw �
       (fun j _ => ⟨⟨ECDSAAdd.p + j.val, by have := j.isLt; have := p_add_cNat; omega⟩,
         by simp only [S_hi, Finset.mem_filter, Finset.mem_univ, true_and]; omega, Fin.ext (by simp)⟩)
     simpa [Fintype.card_fin] using h1
+  have hc1_nz : (c1DivConst : ECDSAAdd.Fp) ≠ 0 := by
+    intro h0; have hv := congrArg ZMod.val h0
+    have hlt : c1DivConst < ECDSAAdd.p := c1DivConst_lt.trans (by norm_num [ECDSAAdd.p])
+    rw [ZMod.val_natCast_of_lt hlt, ZMod.val_zero] at hv
+    exact absurd hv (by unfold c1DivConst; decide)
+  have hr0_le : S_r0.card ≤ cNat * 2 ^ (256 - fw) := by
+    let R : Finset (Nat × Nat) := Finset.range (2 ^ (256 - fw)) ×ˢ Finset.range cNat
+    let g' : Fin (2 ^ 256) → Nat × Nat := fun k =>
+      let y0 := ((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p
+      (y0 / 2 ^ fw, 2 ^ fw - 1 - y0 % 2 ^ fw)
+    have hmaps : Set.MapsTo g' (S_r0 : Set (Fin (2 ^ 256))) (R : Set (Nat × Nat)) := by
+      intro k hk
+      simp only [Finset.mem_coe, S_r0, R, Finset.mem_filter, Finset.mem_univ, true_and, GoodWindowedRSub,
+        Finset.mem_product, Finset.mem_range, g'] at hk ⊢
+      have hfail : ¬ (((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p) % 2 ^ fw + cNat < 2 ^ fw :=
+        fun hf => hk.2 ⟨hf, hY_top⟩
+      set y0 := ((c1DivConst * k.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p
+      have hy0_lt : y0 < 2 ^ 256 := (Nat.mod_lt _ p_pos).trans p_lt_two256
+      have hpow : 2 ^ fw * 2 ^ (256 - fw) = 2 ^ 256 := by rw [← pow_add, Nat.add_sub_cancel' hfw_hi]
+      have hmod := Nat.mod_lt y0 (Nat.two_pow_pos fw)
+      exact ⟨Nat.div_lt_of_lt_mul (hpow.symm ▸ hy0_lt), by omega⟩
+    have hinj : Set.InjOn g' (S_r0 : Set (Fin (2 ^ 256))) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S_r0, Finset.mem_filter, Finset.mem_univ, true_and, g'] at ha hb heq
+      have hpair := Prod.mk.inj heq
+      set ya := ((c1DivConst * a.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p
+      set yb := ((c1DivConst * b.val) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p
+      have hma := Nat.mod_lt ya (Nat.two_pow_pos fw)
+      have hmb := Nat.mod_lt yb (Nat.two_pow_pos fw)
+      have hr : ya % 2 ^ fw = yb % 2 ^ fw := by have := hpair.2; omega
+      have hy_eq : ya = yb := by
+        rw [← Nat.div_add_mod ya (2 ^ fw), ← Nat.div_add_mod yb (2 ^ fw), hpair.1, hr]
+      have hcast_y : ∀ x : Nat, ((((c1DivConst * x) % ECDSAAdd.p + ECDSAAdd.p - Y) % ECDSAAdd.p : Nat) : ECDSAAdd.Fp) =
+          (c1DivConst : ECDSAAdd.Fp) * (x : ECDSAAdd.Fp) - (Y : ECDSAAdd.Fp) := fun x => by
+        rw [ZMod.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_self]; ring
+      have hfp : (c1DivConst : ECDSAAdd.Fp) * (a.val : ECDSAAdd.Fp) - (Y : ECDSAAdd.Fp) =
+          (c1DivConst : ECDSAAdd.Fp) * (b.val : ECDSAAdd.Fp) - (Y : ECDSAAdd.Fp) := by
+        rw [← hcast_y a.val, ← hcast_y b.val]; exact congrArg (fun n : Nat => (n : ECDSAAdd.Fp)) hy_eq
+      have hmul := mul_left_cancel₀ hc1_nz (sub_left_inj.mp hfp)
+      have hv := congrArg ZMod.val hmul
+      rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
+    have hle := Finset.card_le_card_of_injOn g' hmaps hinj
+    dsimp only [R] at hle
+    rw [Finset.card_product, Finset.card_range, Finset.card_range, Nat.mul_comm] at hle
+    exact hle
   have hbad_le : S_bad.card ≤ 37 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
     let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k => (k.val : ECDSAAdd.Fp)
     have hinj : Set.InjOn f (S_bad : Set (Fin (2 ^ 256))) := by
@@ -15895,7 +15977,7 @@ theorem yBlindDivPreV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw �
             ((2 ^ 0 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
             (((c1DivConst : ECDSAAdd.Fp) * k + (-(Y : ECDSAAdd.Fp))).val) st) : Set ECDSAAdd.Fp) := by
       intro k hk
-      simp only [Finset.mem_coe, S_bad, Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindDivPreV3] at hk ⊢
+      simp only [Finset.mem_coe, S_bad, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
       have hkval : (f k).val = k.val := by simp [f, ZMod.val_natCast, Nat.mod_eq_of_lt hk.1]
       have hkh : (2 ^ 0 * ((secp256k1_inv2 * (f k).val) % ECDSAAdd.p)) % ECDSAAdd.p = (secp256k1_inv2 * k.val) % ECDSAAdd.p := by
         rw [hkval, pow_zero, Nat.one_mul, Nat.mod_mod]
@@ -15910,8 +15992,8 @@ theorem yBlindDivPreV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw �
       ((goodSignedChunks_bad_card hfk hfw_hi false st (-(Y : ECDSAAdd.Fp)) (splitSigned7_4 xReg) 0 (c1DivConst : ECDSAAdd.Fp)
         (divPre_boundaries_nonzero xReg st hx hx_nz)).trans
         (Nat.mul_le_mul_right _ (splitSignedW_length_le 7 37 xReg)))
-  have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hbad_le))
-  exact htot
+  exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hr0_le)) hbad_le))
 
 /-- Helper: boundary multiplier formula along `splitSigned7_35` for Mul-Post Method 2 (`subMode = true`, `s = 6, 13, ..., 251`). -/
 private theorem mulPost_boundaries_nonzero (xReg : List Wire) (st : BasisState)
@@ -15993,36 +16075,54 @@ private theorem mulPost_boundaries_nonzero (xReg : List Wire) (st : BasisState)
     Works for EVERY `0 < X < p` and EVERY `0 ≤ Y_out < p` (including `Y_out = 0`!), ZERO `X = C_1` edge case!
     At most `cNat + 36 * (2 * cNat + cNat * 2^(256 - fw) + 2^(256 - fk))` coins `k ∈ Fin (2^256)` fail! -/
 theorem yBlindMulPostV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw ≤ 256)
-    (xReg : List Wire) (hx : xReg.length = 256) (Y_out : Nat) (hY : Y_out < ECDSAAdd.p) (st : BasisState)
+    (xReg : List Wire) (hx : xReg.length = 256) (Y_out : Nat) (hY : Y_out < ECDSAAdd.p)
+    (hY_fold : Y_out % 2 ^ fw + cNat < 2 ^ fw) (st : BasisState)
     (hXlt : ECDSAAdd.regValue xReg st < ECDSAAdd.p)
     (hx_nz : (ECDSAAdd.regValue xReg st : ECDSAAdd.Fp) ≠ 0) :
     (Finset.univ.filter (fun k : Fin (2 ^ 256) =>
       ¬ (k.val < ECDSAAdd.p ∧
          GoodYBlindMulPostV3 fk fw xReg k.val ((ECDSAAdd.regValue xReg st * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p) st))).card ≤
-      cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+      cNat + 2 ^ (256 - fk) + 36 * (2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
   let X := ECDSAAdd.regValue xReg st
   let M6 : ECDSAAdd.Fp := ((((2 * (X - X % 2 ^ 6) + 2 ^ 6 : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
+  let M251 : ECDSAAdd.Fp := ((((2 * (X - X % 2 ^ 251) + 2 ^ 251 : Nat) : Int) - (2 ^ 256 : Nat) : Int) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp)
   obtain ⟨hM6_nz, hbd_mid⟩ := mulPost_boundaries_nonzero xReg st hx hXlt
+  have hM251_nz : M251 ≠ 0 :=
+    mul_ne_zero (fp_ne_zero_of_int_mod_ne (secp256k1_zero_k0_mul_ok (by decide) (by decide) hXlt)) fp_inv2_ne_zero
   obtain ⟨_, _, hh_val⟩ := headChunk6_props xReg hx
+  obtain ⟨_, _, ht_val⟩ := tailChunk5_props xReg hx
+  let mid := splitSigned7_35 ((xReg.drop 6).take 245)
   let S_hi := Finset.univ.filter (fun k : Fin (2 ^ 256) => ECDSAAdd.p ≤ k.val)
   let S_c0 := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
     k.val < ECDSAAdd.p ∧ ¬ GoodWindowedAdd fk fw (fusedChunk0TmpVal k.val (X % 2 ^ 6)) ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p))
   let S_mid := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
     k.val < ECDSAAdd.p ∧
-    ¬ GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245))
+    ¬ GoodSignedChunks true fk fw mid
       ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
       (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p) st)
+  let S_tail := Finset.univ.filter (fun k : Fin (2 ^ 256) =>
+    let b1 := (2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p
+    let y1 := ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p
+    let y2 := signedChunksAfterY true mid b1 y1 st
+    let b2 := (2 ^ 245 * b1) % ECDSAAdd.p
+    k.val < ECDSAAdd.p ∧ ¬ GoodWindowedRSub fk fw (exactTail5TmpVal b2 (X / 2 ^ 251)) y2)
   have hsub : Finset.univ.filter (fun k : Fin (2 ^ 256) =>
       ¬ (k.val < ECDSAAdd.p ∧ GoodYBlindMulPostV3 fk fw xReg k.val ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p) st)) ⊆
-      (S_hi ∪ S_c0) ∪ S_mid := by
+      ((S_hi ∪ S_c0) ∪ S_mid) ∪ S_tail := by
     intro k hk
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindMulPostV3, hh_val st,
-      Finset.mem_union, S_hi, S_c0, S_mid] at hk ⊢
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodYBlindMulPostV3, hh_val st, ht_val st,
+      Finset.mem_union, S_hi, S_c0, S_mid, S_tail] at hk ⊢
     by_cases hlt : k.val < ECDSAAdd.p
     · by_cases hc0 : GoodWindowedAdd fk fw (fusedChunk0TmpVal k.val (X % 2 ^ 6)) ((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p)
-      · right; exact ⟨hlt, fun hm => hk ⟨hlt, hc0, hm⟩⟩
-      · left; right; exact ⟨hlt, hc0⟩
-    · left; left; omega
+      · by_cases hm : GoodSignedChunks true fk fw mid
+            ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+            (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p) st
+        · right; exact ⟨hlt, fun ht => hk ⟨hlt, hc0, hm, ht⟩⟩
+        · left; right; exact ⟨hlt, hm⟩
+      · left; left; right; exact ⟨hlt, hc0⟩
+    · left; left; left; omega
   have hhi_card : S_hi.card = cNat := by
     have h1 := Finset.card_bij (fun (x : Fin (2 ^ 256)) (hx' : x ∈ S_hi) =>
         (⟨x.val - ECDSAAdd.p, by have hge := (Finset.mem_filter.mp hx').2; have := x.isLt; have := p_add_cNat; omega⟩ : Fin cNat))
@@ -16099,7 +16199,7 @@ theorem yBlindMulPostV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw �
       simp only [f, ZMod.val_natCast, Nat.mod_eq_of_lt ha.1, Nat.mod_eq_of_lt hb.1] at hv; exact Fin.ext hv
     have hmaps : Set.MapsTo f (S_mid : Set (Fin (2 ^ 256)))
         (Finset.univ.filter (fun k : ECDSAAdd.Fp =>
-          ¬ GoodSignedChunks true fk fw (splitSigned7_35 ((xReg.drop 6).take 245))
+          ¬ GoodSignedChunks true fk fw mid
             ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
             ((M6 * k + (-(Y_out : ECDSAAdd.Fp))).val) st) : Set ECDSAAdd.Fp) := by
       intro k hk
@@ -16120,13 +16220,131 @@ theorem yBlindMulPostV3_bad_card {fk fw : Nat} (hfk : fk ≤ 256) (hfw_hi : fw �
       rw [hkval, hy1_eq]; exact hk.2
     exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
       ((goodSignedChunks_bad_card hfk hfw_hi true st (-(Y_out : ECDSAAdd.Fp))
-        (splitSigned7_35 ((xReg.drop 6).take 245)) 6 M6 hbd_mid).trans
+        mid 6 M6 hbd_mid).trans
         (Nat.mul_le_mul_right _ (splitSignedW_length_le 7 35 ((xReg.drop 6).take 245))))
-  have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
-    (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hc0_le)) hmid_le))
+  have htail_le : S_tail.card ≤ 2 ^ (256 - fk) := by
+    have hmid_len : ((xReg.drop 6).take 245).length = 245 := by simp [hx]
+    obtain ⟨hv_mid, hb_mid⟩ := splitSignedW_chunksVal 7 (by decide) 35 ((xReg.drop 6).take 245) st (by omega) (by rw [hmid_len]; right; right; decide)
+    have hmid_val : ECDSAAdd.regValue ((xReg.drop 6).take 245) st = (X / 2 ^ 6) % 2 ^ 245 := by
+      rw [(regValue_take_drop (xReg.drop 6) 245 st (by simp [hx])).1, (regValue_take_drop xReg 6 st (by omega)).2]
+    have hy2_eq_fp : ∀ (kv : Nat), kv < ECDSAAdd.p →
+        let b1 := (2 ^ 6 * ((secp256k1_inv2 * kv) % ECDSAAdd.p)) % ECDSAAdd.p
+        let y1 := ((X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal kv (X % 2 ^ 6)) % ECDSAAdd.p
+        (signedChunksAfterY true mid b1 y1 st : ECDSAAdd.Fp) = M251 * (kv : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) := by
+      intro kv hkv b1 y1
+      have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hy2_fp := signedChunksAfterY_fp true mid b1 y1 st hy1_lt
+      simp only [↓reduceIte] at hy2_fp
+      change signedChunksVal mid st = ECDSAAdd.regValue ((xReg.drop 6).take 245) st at hv_mid
+      change signedChunksBits mid = ((xReg.drop 6).take 245).length at hb_mid
+      rw [hv_mid, hmid_val, hb_mid, hmid_len] at hy2_fp
+      have hy1_fp : (y1 : ECDSAAdd.Fp) = M6 * (kv : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) := by
+        have htmp_fp := hc0_arith ECDSAAdd.p secp256k1_inv2 kv hkv secp256k1_two_mul_inv2_fp c1TailConst_fp
+        dsimp only [y1]
+        rw [ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, add_zero]
+        change (X : ECDSAAdd.Fp) * (kv : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) + (fusedChunk0TmpVal kv (X % 2 ^ 6) : ECDSAAdd.Fp) = _
+        unfold fusedChunk0TmpVal; rw [htmp_fp]; ring
+      have hb1_fp : (b1 : ECDSAAdd.Fp) = ((2 ^ 6 : Nat) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp) * (kv : ECDSAAdd.Fp) := by
+        dsimp only [b1]; rw [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul]; ring
+      have hmod251 : X % 2 ^ 251 = X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245) := by
+        have h1 := Nat.div_add_mod X (2 ^ 6)
+        have h2 := Nat.div_add_mod (X / 2 ^ 6) (2 ^ 245)
+        have hdiv : (X / 2 ^ 6) / 2 ^ 245 = X / 2 ^ 251 := by rw [Nat.div_div_eq_div_mul, ← pow_add]
+        have hlt : X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245) < 2 ^ 251 := by
+          have ha := Nat.mod_lt X (Nat.two_pow_pos 6)
+          have hb := Nat.mod_lt (X / 2 ^ 6) (Nat.two_pow_pos 245)
+          have hmul : ((X / 2 ^ 6) % 2 ^ 245 + 1) * 2 ^ 6 ≤ 2 ^ 245 * 2 ^ 6 := Nat.mul_le_mul_right _ hb
+          rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm _ (2 ^ 6), Nat.mul_comm (2 ^ 245), ← pow_add] at hmul; omega
+        have hdec : X = (X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245)) + 2 ^ 251 * (X / 2 ^ 251) := by
+          rw [hdiv] at h2
+          calc X = 2 ^ 6 * (X / 2 ^ 6) + X % 2 ^ 6 := h1.symm
+            _ = 2 ^ 6 * (2 ^ 245 * (X / 2 ^ 251) + (X / 2 ^ 6) % 2 ^ 245) + X % 2 ^ 6 := by rw [h2]
+            _ = (X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245)) + (2 ^ 6 * 2 ^ 245) * (X / 2 ^ 251) := by ring
+            _ = (X % 2 ^ 6 + 2 ^ 6 * ((X / 2 ^ 6) % 2 ^ 245)) + 2 ^ 251 * (X / 2 ^ 251) := by rw [← pow_add]
+        conv_lhs => rw [hdec]
+        rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+      rw [hy2_fp, hy1_fp, hb1_fp]
+      dsimp only [M6, M251]
+      have hle6 : X % 2 ^ 6 ≤ X := Nat.mod_le X _
+      have hle251 : X % 2 ^ 251 ≤ X := Nat.mod_le X _
+      rw [hmod251] at hle251 ⊢
+      rw [Int.cast_sub, Int.cast_natCast, Int.cast_natCast, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hle6, Nat.cast_sub hle251,
+        Nat.cast_sub (by decide : 1 ≤ 2 ^ 245), Nat.cast_two, Nat.cast_one]
+      have hpow : ((2 ^ 245 : Nat) : ECDSAAdd.Fp) * ((2 ^ 6 : Nat) : ECDSAAdd.Fp) = ((2 ^ 251 : Nat) : ECDSAAdd.Fp) := by
+        rw [← Nat.cast_mul, ← pow_add]
+      calc (2 * ((X : ECDSAAdd.Fp) - ((X % 2 ^ 6 : Nat) : ECDSAAdd.Fp)) + ((2 ^ 6 : Nat) : ECDSAAdd.Fp) - ((2 ^ 256 : Nat) : ECDSAAdd.Fp)) *
+              (secp256k1_inv2 : ECDSAAdd.Fp) * (kv : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) -
+            (2 * (((X / 2 ^ 6) % 2 ^ 245 : Nat) : ECDSAAdd.Fp) - (((2 ^ 245 : Nat) : ECDSAAdd.Fp) - 1)) *
+              (((2 ^ 6 : Nat) : ECDSAAdd.Fp) * (secp256k1_inv2 : ECDSAAdd.Fp) * (kv : ECDSAAdd.Fp))
+          = (2 * ((X : ECDSAAdd.Fp) - (((X % 2 ^ 6 : Nat) : ECDSAAdd.Fp) + ((2 ^ 6 : Nat) : ECDSAAdd.Fp) * (((X / 2 ^ 6) % 2 ^ 245 : Nat) : ECDSAAdd.Fp))) +
+              ((2 ^ 245 : Nat) : ECDSAAdd.Fp) * ((2 ^ 6 : Nat) : ECDSAAdd.Fp) - ((2 ^ 256 : Nat) : ECDSAAdd.Fp)) *
+              (secp256k1_inv2 : ECDSAAdd.Fp) * (kv : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) := by ring
+        _ = _ := by rw [hpow]
+    have htail_out : ∀ (kv : Nat), kv < ECDSAAdd.p →
+        let b1 := (2 ^ 6 * ((secp256k1_inv2 * kv) % ECDSAAdd.p)) % ECDSAAdd.p
+        let y1 := ((X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal kv (X % 2 ^ 6)) % ECDSAAdd.p
+        let y2 := signedChunksAfterY true mid b1 y1 st
+        let b2 := (2 ^ 245 * b1) % ECDSAAdd.p
+        (exactTail5TmpVal b2 (X / 2 ^ 251) + ECDSAAdd.p - y2) % ECDSAAdd.p = Y_out := by
+      intro kv hkv b1 y1 y2 b2
+      have hy2_lt : y2 < ECDSAAdd.p := signedChunksAfterY_lt true _ _ _ st
+      have hyin_lt : (X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hy1_lt : y1 < ECDSAAdd.p := Nat.mod_lt _ p_pos
+      have hy2_fp := signedChunksAfterY_fp true mid b1 y1 st hy1_lt
+      simp only [↓reduceIte] at hy2_fp
+      change signedChunksVal mid st = ECDSAAdd.regValue ((xReg.drop 6).take 245) st at hv_mid
+      change signedChunksBits mid = ((xReg.drop 6).take 245).length at hb_mid
+      rw [hv_mid, hmid_val, hb_mid, hmid_len] at hy2_fp
+      have hsub_mod : (exactTail5TmpVal b2 (X / 2 ^ 251) + ECDSAAdd.p - y2) % ECDSAAdd.p =
+          ((exactTail5TmpVal b2 (X / 2 ^ 251) : ECDSAAdd.Fp) - (y2 : ECDSAAdd.Fp)).val := by
+        have hfp : ((exactTail5TmpVal b2 (X / 2 ^ 251) + ECDSAAdd.p - y2 : Nat) : ECDSAAdd.Fp) =
+            (exactTail5TmpVal b2 (X / 2 ^ 251) : ECDSAAdd.Fp) - (y2 : ECDSAAdd.Fp) := by
+          rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero]
+        rw [← hfp, ZMod.val_natCast]
+      rw [hsub_mod, hy2_fp]
+      have hma := mod_mulPostV3_arith ECDSAAdd.p secp256k1_inv2 X ((X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p) kv
+        hyin_lt hkv secp256k1_two_mul_inv2_fp c1TailConst_fp
+      have hcancel : (X * kv + ECDSAAdd.p - (X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p) % ECDSAAdd.p = Y_out := by
+        have hfp : ((X * kv + ECDSAAdd.p - (X * kv + ECDSAAdd.p - Y_out) % ECDSAAdd.p : Nat) : ECDSAAdd.Fp) = (Y_out : ECDSAAdd.Fp) := by
+          rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero, ZMod.natCast_mod,
+            Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, add_zero]; ring
+        have hv := congrArg ZMod.val hfp
+        rw [ZMod.val_natCast, ZMod.val_natCast_of_lt hY] at hv; exact hv
+      exact hma.trans hcancel
+    have hmaps : Set.MapsTo (fun k : Fin (2 ^ 256) => (M251 * (k.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp)).val)
+        (S_tail : Set (Fin (2 ^ 256)))
+        (Finset.Ico (ECDSAAdd.p - 2 ^ (256 - fk)) ECDSAAdd.p : Set Nat) := by
+      intro k hk
+      simp only [Finset.mem_coe, S_tail, Finset.mem_filter, Finset.mem_univ, true_and, GoodWindowedRSub, Finset.mem_Ico] at hk ⊢
+      have hout := htail_out k.val hk.1
+      have hnot_top : ¬ signedChunksAfterY true mid ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+          (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p) st +
+          2 ^ (256 - fk) ≤ ECDSAAdd.p := fun ht => hk.2 ⟨hout.symm ▸ hY_fold, ht⟩
+      have hy2_lt : signedChunksAfterY true mid ((2 ^ 6 * ((secp256k1_inv2 * k.val) % ECDSAAdd.p)) % ECDSAAdd.p)
+          (((X * k.val + ECDSAAdd.p - Y_out) % ECDSAAdd.p + fusedChunk0TmpVal k.val (X % 2 ^ 6)) % ECDSAAdd.p) st < ECDSAAdd.p :=
+        signedChunksAfterY_lt true _ _ _ st
+      have hval := congrArg ZMod.val (hy2_eq_fp k.val hk.1)
+      rw [ZMod.val_natCast_of_lt hy2_lt] at hval
+      rw [← hval]; omega
+    have hinj : Set.InjOn (fun k : Fin (2 ^ 256) => (M251 * (k.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp)).val) (S_tail : Set (Fin (2 ^ 256))) := by
+      intro a ha b hb heq
+      dsimp only at heq
+      simp only [Finset.mem_coe, S_tail, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+      have hfp : M251 * (a.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) = M251 * (b.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp) := by
+        rw [← ZMod.natCast_zmod_val (M251 * (a.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp)),
+            ← ZMod.natCast_zmod_val (M251 * (b.val : ECDSAAdd.Fp) - (Y_out : ECDSAAdd.Fp)), heq]
+      have h1 := congrArg ZMod.val (mul_left_cancel₀ hM251_nz (sub_left_inj.mp hfp))
+      rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at h1; exact Fin.ext h1
+    exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (by
+      rw [Nat.card_Ico, Nat.sub_le_iff_le_add, Nat.add_comm]
+      exact Nat.le_add_of_sub_le (le_refl (ECDSAAdd.p - 2 ^ (256 - fk))))
+  have htot := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add
+    ((Finset.card_union_le _ _).trans (Nat.add_le_add
+      ((Finset.card_union_le _ _).trans (Nat.add_le_add (le_of_eq hhi_card) hc0_le)) hmid_le)) htail_le))
   exact htot.trans (by
     let B := 2 * cNat + cNat * 2 ^ (256 - fw) + 2 ^ (256 - fk)
-    change cNat + B + 35 * B ≤ cNat + 36 * B; omega)
+    change cNat + B + 35 * B + 2 ^ (256 - fk) ≤ cNat + 2 ^ (256 - fk) + 36 * B; omega)
 
 end
 end ShorECDLP.Entrant.AnfQromAndBooth7

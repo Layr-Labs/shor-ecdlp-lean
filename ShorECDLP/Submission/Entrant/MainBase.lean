@@ -940,6 +940,421 @@ theorem trim18_within {n s e} (p : Straight n s e) (ws : List Wire) (hp : Within
   | recordGate i v g p ih => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
   | measure w p ih => exact ⟨hp.1, ih hp.2⟩
 
+/-! ### Cutoff-26 affine phase trimming (`Trim26`: `16×–32×` smaller `cost26 ≤ 19,160e-9`) -/
+
+def charge26 : Gate → ℝ
+  | .P _ k _ => if 26 < k then (6283186 / 1000000 : ℝ) / 2 ^ (k + 1) else 0
+  | _ => 0
+
+def cost26 {n s e} : Straight n s e → ℝ
+  | .done => 0
+  | .gate (.literal g) p => charge26 g + cost26 p
+  | .gate (.whenBit _ _ g) p => charge26 g + cost26 p
+  | .recordGate _ _ g p => charge26 g + cost26 p
+  | .measure _ p => cost26 p
+
+theorem charge26_nonneg (g : Gate) : 0 ≤ charge26 g := by
+  cases g <;> simp only [charge26] <;> positivity
+
+theorem cost26_nonneg {n s e} (p : Straight n s e) : 0 ≤ cost26 p := by
+  induction p with
+  | done => rfl
+  | gate g p ih => cases g <;> exact add_nonneg (charge26_nonneg _) ih
+  | recordGate i v g p ih => exact add_nonneg (charge26_nonneg _) ih
+  | measure w p ih => exact ih
+
+theorem charge26_false (g : Gate) (h : largePhase 26 g = false) : charge26 g = 0 := by
+  cases g <;> simp_all [largePhase, charge26]
+
+theorem largePhase26_false_of_21 (g : Gate) (h : largePhase 21 g = false) : largePhase 26 g = false := by
+  cases g <;> simp_all [largePhase] <;> omega
+
+theorem removed26_zero_of_21 {n s e} (p : Straight n s e) (h : removed 21 p = 0) : removed 26 p = 0 := by
+  induction p with
+  | done => rfl
+  | measure _ p ih => exact ih h
+  | recordGate _ _ g p ih =>
+    simp only [removed] at h ⊢
+    have hg : largePhase 21 g = false := by cases h1 : largePhase 21 g <;> simp_all
+    rw [largePhase26_false_of_21 g hg]; simp only [Bool.toNat_false, zero_add]; exact ih (by omega)
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      simp only [removed] at h ⊢
+      have hg : largePhase 21 g = false := by cases h1 : largePhase 21 g <;> simp_all
+      rw [largePhase26_false_of_21 g hg]; simp only [Bool.toNat_false, zero_add]; exact ih (by omega)
+    | whenBit _ _ g =>
+      simp only [removed] at h ⊢
+      have hg : largePhase 21 g = false := by cases h1 : largePhase 21 g <;> simp_all
+      rw [largePhase26_false_of_21 g hg]; simp only [Bool.toNat_false, zero_add]; exact ih (by omega)
+
+theorem cost26_zero_of_removed26 {n s e} (p : Straight n s e) (h : removed 26 p = 0) : cost26 p = 0 := by
+  induction p with
+  | done => rfl
+  | measure _ p ih => exact ih h
+  | recordGate _ _ g p ih =>
+    simp only [removed] at h
+    have hg : largePhase 26 g = false := by cases h1 : largePhase 26 g <;> simp_all
+    simp only [cost26, charge26_false g hg, zero_add]; exact ih (by omega)
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      simp only [removed] at h
+      have hg : largePhase 26 g = false := by cases h1 : largePhase 26 g <;> simp_all
+      simp only [cost26, charge26_false g hg, zero_add]; exact ih (by omega)
+    | whenBit _ _ g =>
+      simp only [removed] at h
+      have hg : largePhase 26 g = false := by cases h1 : largePhase 26 g <;> simp_all
+      simp only [cost26, charge26_false g hg, zero_add]; exact ih (by omega)
+
+theorem cost26_zero_of_removed21 {n s e} (p : Straight n s e) (h : removed 21 p = 0) : cost26 p = 0 :=
+  cost26_zero_of_removed26 p (removed26_zero_of_21 p h)
+
+def potential26 (k : Nat) : ℝ := (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ (max 27 k)
+def unit26 : ℝ := (6283186 / 1000000 : ℝ) / 2 ^ 27
+
+theorem cost26_zero_of_residue {n s e} (p : Straight n s e) (h : residue p = 0) : cost26 p = 0 := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih h
+  | recordGate i v g p ih =>
+    have ht : residue p = 0 := by simp only [residue] at h; omega
+    have hg : charge26 g = 0 := by cases g <;> simp_all [residue, tCost, charge26]
+    simp [cost26, hg, ih ht]
+  | gate g p ih =>
+    have ht : residue p = 0 := by cases g <;> simp only [residue] at h <;> omega
+    cases g with
+    | literal g =>
+      have hg : charge26 g = 0 := by cases g <;> simp_all [residue, primitivePhaseCost, charge26]
+      simp [cost26, hg, ih ht]
+    | whenBit r v g =>
+      have hg : charge26 g = 0 := by cases g <;> simp_all [residue, tCost, charge26]
+      simp [cost26, hg, ih ht]
+
+theorem cost26_append {n s m e} (p : Straight n s m) (q : Straight n m e) :
+    cost26 (p.append q) = cost26 p + cost26 q := by
+  induction p with
+  | done => simp [Straight.append, cost26]
+  | gate g p ih => cases g <;> simp [Straight.append, cost26, ih, add_assoc]
+  | recordGate => simp_all [Straight.append, cost26, add_assoc]
+  | measure => simp_all [Straight.append, cost26]
+
+theorem cost26_cast {n s e f} (p : Straight n s e) (h : e = f) : cost26 (castFinish h p) = cost26 p := by
+  subst f; rfl
+
+theorem cost26_prepare {n s e} (ws : List Wire) (p : Straight n s e) :
+    cost26 (prepareOuterBank ws p) = cost26 p := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih => simpa [prepareOuterBank, cost26, charge26] using ih
+
+theorem cost26_reindex {n m s e} (p : Straight n s e) (f : Fin n → Fin m) :
+    cost26 (reindexStraight f p) = cost26 p := by
+  induction p with
+  | done => rfl
+  | gate g p ih => cases g <;> simp_all [reindexStraight, reindexGate, cost26]
+  | recordGate => simp_all [reindexStraight, cost26]
+  | measure => simp_all [reindexStraight, cost26]
+
+theorem charge26_balance (dir : PhaseDir) (w : Wire) (k : Nat) :
+    charge26 (.P dir k w) + potential26 (k + 1) = potential26 k := by
+  by_cases hk : 26 < k
+  · have h1 : max 27 k = k := max_eq_right (by omega)
+    have h2 : max 27 (k + 1) = k + 1 := max_eq_right (by omega)
+    simp only [charge26, hk, if_true, potential26, h1, h2, pow_succ]
+    have hp : (2 : ℝ) ^ k ≠ 0 := by positivity
+    field_simp; ring
+  · have h1 : max 27 k = 27 := max_eq_left (by omega)
+    have h2 : max 27 (k + 1) = 27 := max_eq_left (by omega)
+    simp [charge26, hk, potential26, h1, h2]
+
+theorem cost26_feedback_balance {n s e} (dir : PhaseDir) (w : Wire) (indices : List (Fin s))
+    (k : Nat) (p : Straight n s e) :
+    cost26 (feedbackProgram dir w indices k p) + potential26 (k + indices.length) =
+      potential26 k + cost26 p := by
+  induction indices generalizing k with
+  | nil => simp [feedbackProgram, add_comm]
+  | cons i is ih =>
+    have hi := ih (k + 1)
+    have hc := charge26_balance dir w k
+    have he : k + (i :: is).length = (k + 1) + is.length := by simp; omega
+    simp only [feedbackProgram, cost26, he]
+    linarith
+
+def account26 : Nat → Nat → ℝ
+  | 0, _ => 0
+  | n + 1, p => unit26 - potential26 (p + 2) + account26 n (p + 1)
+
+theorem account26_append (a b p : Nat) :
+    account26 (a + b) p = account26 a p + account26 b (p + a) := by
+  induction a generalizing p with
+  | zero => simp [account26]
+  | succ a ih =>
+    rw [Nat.succ_add]
+    simp only [account26, ih]
+    have he : p + (a + 1) = (p + 1) + a := by omega
+    rw [he]; ring
+
+theorem cost26_fourier_exact (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) :
+    cost26 (fourierProgram n dir ws start prior) = account26 ws.length prior.length := by
+  induction ws generalizing start with
+  | nil => simp [fourierProgram, cost26, account26]
+  | cons w ws ih =>
+    simp only [fourierProgram, cost26_cast]
+    have hi := ih (start + 1) (Fin.last start :: prior.map Fin.castSucc)
+    have hf := cost26_feedback_balance dir w prior 2 (.measure w
+      (fourierProgram n dir ws (start + 1) (Fin.last start :: prior.map Fin.castSucc)))
+    have he : potential26 2 = unit26 := by norm_num [potential26, unit26]
+    simp only [cost26, hi, he, List.length_cons, List.length_map] at hf hi
+    rw [List.length_cons, account26]
+    have hn : 2 + prior.length = prior.length + 2 := by omega
+    rw [hn] at hf
+    linarith
+
+theorem potential26_half (k : Nat) (hk : 27 ≤ k) :
+    2 * potential26 (k + 1) = potential26 k := by
+  have h1 : max 27 k = k := max_eq_right hk
+  have h2 : max 27 (k + 1) = k + 1 := max_eq_right (by omega)
+  simp only [potential26, h1, h2, pow_succ]; ring
+
+theorem account26_geometric (n p : Nat) (hp : 25 ≤ p) :
+    account26 n p + 2 * potential26 (p + 2) = (n : ℝ) * unit26 + 2 * potential26 (p + n + 2) := by
+  induction n generalizing p with
+  | zero => simp [account26]
+  | succ n ih =>
+    have hi := ih (p + 1) (by omega)
+    have hh := potential26_half (p + 2) (by omega)
+    have he : p + 2 + 1 = p + 1 + 2 := by omega
+    rw [he] at hh
+    have he2 : p + (n + 1) + 2 = (p + 1) + n + 2 := by omega
+    simp only [account26, Nat.cast_add, Nat.cast_one, he2]
+    linarith
+
+theorem dropped_sqrt26 {n s e} (read : ConstantBit n → Bool)
+    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
+    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
+    (g : Gate) (hg : largePhase 26 g = true) :
+    Real.sqrt (expectation read p history psi accept) ≤
+      Real.sqrt (expectation read p history (applyGate g psi) accept) +
+        charge26 g * Real.sqrt (normSq psi) := by
+  cases g <;> simp only [largePhase, Bool.false_eq_true, decide_eq_true_eq] at hg
+  case P dir k t =>
+    have hc : charge26 (.P dir k t) = (6283186 / 1000000 : ℝ) / 2 ^ (k + 1) := by
+      simp [charge26, hg]
+    have ha : (phaseAngle dir k / 2) ^ 2 ≤ (charge26 (.P dir k t)) ^ 2 := by
+      rw [hc]
+      have hpi := Real.pi_lt_d6
+      have hb : 2 * Real.pi / (2 : ℝ) ^ k / 2 ≤ (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ (k + 1) := by
+        rw [pow_succ, div_div]
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        linarith
+      have hz : 0 ≤ 2 * Real.pi / (2 : ℝ) ^ k / 2 := by positivity
+      cases dir <;> simp only [phaseAngle, neg_div, neg_sq] <;> nlinarith
+    have hw : Complex.normSq (Complex.exp (Complex.I * ((-(phaseAngle dir k / 2) : ℝ) : ℂ))) = 1 := by
+      rw [Complex.normSq_eq_norm_sq, Complex.norm_exp]; simp
+    let phi := Complex.exp (Complex.I * ((-(phaseAngle dir k / 2) : ℝ) : ℂ)) • applyGate (.P dir k t) psi
+    have hphi : expectation read p history phi accept =
+        expectation read p history (applyGate (.P dir k t) psi) accept := by
+      simp only [phi, AndGadget.expectation_smul, hw, one_mul]
+    have hdiff : normSq (psi - phi) ≤ (charge26 (.P dir k t)) ^ 2 * normSq psi := by
+      have hneg : psi - phi = -(phi - psi) := by abel
+      rw [hneg, normSq_neg]
+      exact (phase_centered_mass dir k t psi).trans (mul_le_mul_of_nonneg_right ha (mass_nonneg psi))
+    have hsplit : psi = phi + (psi - phi) := by abel
+    have hadd := expectation_sqrt_add read p history phi (psi - phi) accept
+    rw [← hsplit, hphi] at hadd
+    have hrem : Real.sqrt (expectation read p history (psi - phi) accept) ≤
+        charge26 (.P dir k t) * Real.sqrt (normSq psi) := by
+      have hle := (expectation_le_mass read p history (psi - phi) accept hp).trans hdiff
+      have hs := Real.sqrt_le_sqrt hle
+      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (charge26_nonneg _)] at hs
+      exact hs
+    linarith
+
+theorem trim26_expectation_sqrt {n s e} (read : ConstantBit n → Bool)
+    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
+    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed) :
+    Real.sqrt (expectation read (trim 26 p) history psi accept) ≤
+      Real.sqrt (expectation read p history psi accept) + cost26 p * Real.sqrt (normSq psi) := by
+  induction p generalizing psi with
+  | done => simp [trim, cost26, expectation]
+  | measure w p ih =>
+    have h0 := ih (Fin.lastCases false history) (xResetKraus w false psi) accept hp
+    have h1 := ih (Fin.lastCases true history) (xResetKraus w true psi) accept hp
+    have hm := normSq_xResetKraus_false_add_true w psi
+    have hc := cost26_nonneg p
+    set E0' := expectation read (trim 26 p) (Fin.lastCases false history) (xResetKraus w false psi) accept
+    set E1' := expectation read (trim 26 p) (Fin.lastCases true history) (xResetKraus w true psi) accept
+    set E0 := expectation read p (Fin.lastCases false history) (xResetKraus w false psi) accept
+    set E1 := expectation read p (Fin.lastCases true history) (xResetKraus w true psi) accept
+    set M0 := normSq (xResetKraus w false psi)
+    set M1 := normSq (xResetKraus w true psi)
+    have hE0' : 0 ≤ E0' := expectation_nonneg _ _ _ _ _
+    have hE1' : 0 ≤ E1' := expectation_nonneg _ _ _ _ _
+    have hE0 : 0 ≤ E0 := expectation_nonneg _ _ _ _ _
+    have hE1 : 0 ≤ E1 := expectation_nonneg _ _ _ _ _
+    have hM0 : 0 ≤ M0 := mass_nonneg _
+    have hM1 : 0 ≤ M1 := mass_nonneg _
+    have hsq0 : E0' ≤ (Real.sqrt E0 + cost26 p * Real.sqrt M0) ^ 2 := by
+      have := pow_le_pow_left₀ (Real.sqrt_nonneg _) h0 2
+      rwa [Real.sq_sqrt hE0'] at this
+    have hsq1 : E1' ≤ (Real.sqrt E1 + cost26 p * Real.sqrt M1) ^ 2 := by
+      have := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+      rwa [Real.sq_sqrt hE1'] at this
+    simp only [trim, cost26, expectation]
+    have hsum : Real.sqrt (E0' + E1') ≤
+        Real.sqrt ((Real.sqrt E0 + cost26 p * Real.sqrt M0) ^ 2 + (Real.sqrt E1 + cost26 p * Real.sqrt M1) ^ 2) :=
+      Real.sqrt_le_sqrt (add_le_add hsq0 hsq1)
+    have hmink := sqrt_sum_sq_add_two (Real.sqrt E0) (Real.sqrt E1)
+      (cost26 p * Real.sqrt M0) (cost26 p * Real.sqrt M1)
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (by positivity) (by positivity)
+    have heq1 : Real.sqrt E0 ^ 2 + Real.sqrt E1 ^ 2 = E0 + E1 := by
+      rw [Real.sq_sqrt hE0, Real.sq_sqrt hE1]
+    have heq2 : Real.sqrt ((cost26 p * Real.sqrt M0) ^ 2 + (cost26 p * Real.sqrt M1) ^ 2) =
+        cost26 p * Real.sqrt (normSq psi) := by
+      rw [mul_pow, mul_pow, Real.sq_sqrt hM0, Real.sq_sqrt hM1, ← mul_add, hm,
+        Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hc]
+    rw [heq1, heq2] at hmink
+    exact hsum.trans hmink
+  | recordGate i v g p ih =>
+    by_cases hg : largePhase 26 g = true
+    · have hi := ih history psi accept hp.2
+      have hs := dropped_sqrt26 read p history psi accept hp.2 g hg
+      have hc := charge26_nonneg g
+      simp only [trim, hg, if_true, cost26, expectation]
+      by_cases hr : history i = v
+      · simp only [hr, if_true, run_singleton]; linarith
+      · simp only [hr, if_false, run_nil, LinearMap.id_coe, id_eq]
+        have : 0 ≤ charge26 g * Real.sqrt (normSq psi) := mul_nonneg hc (Real.sqrt_nonneg _)
+        linarith
+    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+      have hz := charge26_false g hgf
+      have hi := ih history (Quantum.run (if history i = v then [g] else []) psi) accept hp.2
+      have hn : normSq (Quantum.run (if history i = v then [g] else []) psi) = normSq psi := by
+        apply normSq_run
+        split_ifs
+        · simpa [CircuitWellFormed] using hp.1
+        · simp [CircuitWellFormed]
+      rw [hn] at hi
+      simpa only [trim, hgf, Bool.false_eq_true, if_false, cost26, hz, zero_add, expectation] using hi
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : largePhase 26 g = true
+      · have hi := ih history psi accept hp.2
+        have hs := dropped_sqrt26 read p history psi accept hp.2 g hg
+        simp only [trim, hg, if_true, cost26, expectation, TemplateGate.instantiate, run_singleton]
+        linarith
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        have hz := charge26_false g hgf
+        have hi := ih history (Quantum.run [g] psi) accept hp.2
+        have hn : normSq (Quantum.run [g] psi) = normSq psi := by
+          apply normSq_run; simpa [CircuitWellFormed] using hp.1
+        rw [hn] at hi
+        simpa only [trim, hgf, Bool.false_eq_true, if_false, cost26, hz, zero_add, expectation,
+          TemplateGate.instantiate] using hi
+    | whenBit r v g =>
+      by_cases hg : largePhase 26 g = true
+      · have hi := ih history psi accept hp.2
+        have hs := dropped_sqrt26 read p history psi accept hp.2 g hg
+        have hc := charge26_nonneg g
+        simp only [trim, hg, if_true, cost26, expectation, TemplateGate.instantiate]
+        by_cases hr : read r = v
+        · simp only [hr, if_true, run_singleton]; linarith
+        · simp only [hr, if_false, run_nil, LinearMap.id_coe, id_eq]
+          have : 0 ≤ charge26 g * Real.sqrt (normSq psi) := mul_nonneg hc (Real.sqrt_nonneg _)
+          linarith
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        have hz := charge26_false g hgf
+        have hi := ih history (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) accept hp.2
+        have hn : normSq (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) = normSq psi :=
+          normSq_template read (.whenBit r v g) hp.1 psi
+        rw [hn] at hi
+        simpa only [trim, hgf, Bool.false_eq_true, if_false, cost26, hz, zero_add, expectation,
+          TemplateGate.instantiate] using hi
+
+def droppedSlots26 : Nat → Nat → Nat
+  | 0, _ => 0
+  | width + 1, prior => (prior - 25) + droppedSlots26 width (prior + 1)
+
+theorem removed26_cast {n s e f} (p : Straight n s e) (h : e = f) :
+    removed 26 (castFinish h p) = removed 26 p := by subst f; rfl
+
+theorem removed26_feedback {n s e} (dir : PhaseDir) (w : Wire) (indices : List (Fin s))
+    (k : Nat) (p : Straight n s e) :
+    removed 26 (feedbackProgram dir w indices k p) =
+      (indices.length - min indices.length (27 - k)) + removed 26 p := by
+  induction indices generalizing k with
+  | nil => simp [feedbackProgram]
+  | cons i is ih =>
+    simp only [feedbackProgram, removed, largePhase, ih, List.length_cons]
+    by_cases hk : 26 < k
+    · simp only [hk, decide_true, Bool.toNat_true]; omega
+    · simp only [hk, decide_false, Bool.toNat_false]; omega
+
+theorem removed_fourier26 (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) :
+    removed 26 (fourierProgram n dir ws start prior) = droppedSlots26 ws.length prior.length := by
+  induction ws generalizing start with
+  | nil => rfl
+  | cons w ws ih =>
+    simp [fourierProgram, removed26_cast, removed26_feedback, removed, ih, droppedSlots26]; omega
+
+theorem dropped_weight26 (g : Gate) (hg : largePhase 26 g = true) :
+    ConditionalCatalyst.weightedGate g = 1 ∧ ConditionalCatalyst.weightedLiteral g = 1 := by
+  cases g <;> simp only [largePhase, Bool.false_eq_true, decide_eq_true_eq] at hg
+  case P dir k t =>
+    have hk : k ≠ 2 := by omega
+    simp [ConditionalCatalyst.weightedGate, ConditionalCatalyst.weightedLiteral,
+      ConditionalCatalyst.phaseTwoGate_P, hk, tCost]
+
+theorem trim26_t {n s e} (p : Straight n s e) (read : ConstantBit n → Bool) (history : Fin s → Bool) :
+    ((trim 26 p).instantiate read history).tCount ≤ (p.instantiate read history).tCount := by
+  induction p with
+  | done => rfl
+  | gate g p ih =>
+    cases g <;> simp only [trim] <;> split_ifs <;>
+      simp only [Straight.instantiate, AdaptiveCircuit.tCount] <;> (have h := ih history; omega)
+  | recordGate i v g p ih =>
+    simp only [trim]; split_ifs <;>
+      simp only [Straight.instantiate, AdaptiveCircuit.tCount] <;> (have h := ih history; omega)
+  | measure w p ih =>
+    simp only [trim, Straight.instantiate, AdaptiveCircuit.tCount]
+    exact max_le_max (ih _) (ih _)
+
+theorem trim26_slots {n s e} (p : Straight n s e) : (trim 26 p).gateSlots ≤ p.gateSlots := by
+  induction p with
+  | done => exact le_rfl
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trim]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+    | whenBit r v g => simp only [trim]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+  | recordGate i v g p ih => simp only [trim]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+  | measure w p ih => exact ih
+
+theorem trim26_wellFormed {n s e} (p : Straight n s e) (hp : p.WellFormed) :
+    (trim 26 p).WellFormed := by
+  induction p with
+  | done => trivial
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+    | whenBit r v g => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | recordGate i v g p ih => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | measure w p ih => exact ih hp
+
+theorem trim26_within {n s e} (p : Straight n s e) (ws : List Wire) (hp : Within ws p) :
+    Within ws (trim 26 p) := by
+  induction p with
+  | done => trivial
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+    | whenBit r v g => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | recordGate i v g p ih => simp only [trim]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | measure w p ih => exact ⟨hp.1, ih hp.2⟩
+
 end
 end ShorECDLP.Entrant.Trim18
 
@@ -2308,6 +2723,285 @@ theorem axisCat_cost18_exact {n : Nat} (y : Wire) (ws : List (Single.Window n))
     rw [hf, hi]
     simp only [bankPrior, nextPrior, List.length_append, List.length_reverse, List.length_ofFn,
       List.length_map, List.map_cons, List.sum_cons, account18_append]
+    rw [Nat.add_comm w.wires.length prior.length]
+
+/-! ### Cutoff-26 `CatAxis` lemmas -/
+
+theorem cost26_literals {n s e : Nat} (gs : Circuit) (p : Straight n s e)
+    (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    cost26 (AndGadget.literals gs p) = cost26 p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change charge26 g + cost26 (AndGadget.literals gs p) = cost26 p
+    rw [charge26_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+theorem cost26_whenLiterals {n s e : Nat} (r : ConstantBit n) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    cost26 (ConditionalCatalyst.whenLiterals r v gs p) = cost26 p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change charge26 g + cost26 (ConditionalCatalyst.whenLiterals r v gs p) = cost26 p
+    rw [charge26_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+theorem cost26_recordLiterals {n s e : Nat} (i : Fin s) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    cost26 (ConditionalCatalyst.recordLiterals i v gs p) = cost26 p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change charge26 g + cost26 (ConditionalCatalyst.recordLiterals i v gs p) = cost26 p
+    rw [charge26_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+private theorem replacement_largePhase26_false (y : Wire) (g : Gate) (hg : largePhase 26 g = false) :
+    ∀ x ∈ ConditionalCatalyst.replacement y g, largePhase 26 x = false := by
+  intro x hx
+  unfold ConditionalCatalyst.replacement at hx
+  split at hx
+  · simp [Catalyst.kick, controlledZ, largePhase] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  · simp [ConditionalCatalyst.inverseKick, Catalyst.kick, controlledZ, Circuit.adjoint, Gate.adjoint, largePhase] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  · simp only [List.mem_singleton] at hx; subst hx; exact hg
+
+private theorem replacement_of_largePhase26_true (y : Wire) (g : Gate) (hg : largePhase 26 g = true) :
+    ConditionalCatalyst.replacement y g = [g] := by
+  cases g with
+  | P d k t =>
+    simp only [largePhase, decide_eq_true_eq] at hg
+    have hk : k ≠ 2 := by omega
+    unfold ConditionalCatalyst.replacement
+    split <;> simp_all
+  | _ => simp [largePhase] at hg
+
+theorem cost26_compile {n s e : Nat} (y : Wire) (p : Straight n s e) :
+    cost26 (ConditionalCatalyst.compile y p) = cost26 p := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih
+  | recordGate i v g p ih =>
+    by_cases hg : largePhase 26 g = true
+    · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+        ConditionalCatalyst.recordLiterals, cost26, ih]
+    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+      simp only [ConditionalCatalyst.compile, cost26, charge26_false g hgf, zero_add]
+      rw [cost26_recordLiterals i v _ _ (replacement_largePhase26_false y g hgf), ih]
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : largePhase 26 g = true
+      · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+          AndGadget.literals, List.foldr_cons, List.foldr_nil, cost26, ih]
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, cost26, charge26_false g hgf, zero_add]
+        rw [cost26_literals _ _ (replacement_largePhase26_false y g hgf), ih]
+    | whenBit r v g =>
+      by_cases hg : largePhase 26 g = true
+      · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+          ConditionalCatalyst.whenLiterals, cost26, ih]
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, cost26, charge26_false g hgf, zero_add]
+        rw [cost26_whenLiterals r v _ _ (replacement_largePhase26_false y g hgf), ih]
+
+theorem trim26_append {n s m e : Nat} (p : Straight n s m) (q : Straight n m e) :
+    trim 26 (p.append q) = (trim 26 p).append (trim 26 q) := by
+  induction p with
+  | done => rfl
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [Straight.append, trim]; split_ifs <;> simp [Straight.append, ih]
+    | whenBit r v g => simp only [Straight.append, trim]; split_ifs <;> simp [Straight.append, ih]
+  | recordGate i v g p ih => simp only [Straight.append, trim]; split_ifs <;> simp [Straight.append, ih]
+  | measure w p ih => simp only [Straight.append, trim, ih]
+
+theorem trim26_castFinish {n s e f : Nat} (h : e = f) (p : Straight n s e) :
+    trim 26 (castFinish h p) = castFinish h (trim 26 p) := by
+  subst f; rfl
+
+theorem trim26_prepareOuterBank {n s e : Nat} (ws : List Wire) (p : Straight n s e) :
+    trim 26 (prepareOuterBank ws p) = prepareOuterBank ws (trim 26 p) := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    change trim 26 (.gate (.literal (.H w)) (prepareOuterBank ws p)) =
+      .gate (.literal (.H w)) (prepareOuterBank ws (trim 26 p))
+    simp [trim, largePhase, ih]
+
+theorem trim26_literals_false {n s e : Nat} (gs : Circuit) (p : Straight n s e)
+    (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    trim 26 (AndGadget.literals gs p) = AndGadget.literals gs (trim 26 p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change trim 26 (.gate (.literal g) (AndGadget.literals gs p)) =
+      .gate (.literal g) (AndGadget.literals gs (trim 26 p))
+    simp only [trim, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trim26_whenLiterals_false {n s e : Nat} (r : ConstantBit n) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    trim 26 (ConditionalCatalyst.whenLiterals r v gs p) =
+      ConditionalCatalyst.whenLiterals r v gs (trim 26 p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    simp only [ConditionalCatalyst.whenLiterals, trim, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trim26_recordLiterals_false {n s e : Nat} (i : Fin s) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, largePhase 26 g = false) :
+    trim 26 (ConditionalCatalyst.recordLiterals i v gs p) =
+      ConditionalCatalyst.recordLiterals i v gs (trim 26 p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    simp only [ConditionalCatalyst.recordLiterals, trim, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trim26_compile {n s e : Nat} (y : Wire) (p : Straight n s e) :
+    trim 26 (ConditionalCatalyst.compile y p) = ConditionalCatalyst.compile y (trim 26 p) := by
+  induction p with
+  | done => rfl
+  | measure w p ih => simp only [ConditionalCatalyst.compile, trim, ih]
+  | recordGate i v g p ih =>
+    by_cases hg : largePhase 26 g = true
+    · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+        ConditionalCatalyst.recordLiterals, trim, hg, ↓reduceIte, ih]
+    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+      simp only [ConditionalCatalyst.compile, trim, hgf, Bool.false_eq_true, ↓reduceIte]
+      rw [trim26_recordLiterals_false i v _ _ (replacement_largePhase26_false y g hgf), ih]
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : largePhase 26 g = true
+      · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+          AndGadget.literals, List.foldr_cons, List.foldr_nil, trim, hg, ↓reduceIte, ih]
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, trim, hgf, Bool.false_eq_true, ↓reduceIte]
+        rw [trim26_literals_false _ _ (replacement_largePhase26_false y g hgf), ih]
+    | whenBit r v g =>
+      by_cases hg : largePhase 26 g = true
+      · simp only [ConditionalCatalyst.compile, replacement_of_largePhase26_true y g hg,
+          ConditionalCatalyst.whenLiterals, trim, hg, ↓reduceIte, ih]
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, trim, hgf, Bool.false_eq_true, ↓reduceIte]
+        rw [trim26_whenLiterals_false r v _ _ (replacement_largePhase26_false y g hgf), ih]
+
+theorem weight7_trim26 {n s e : Nat} (p : Straight n s e) :
+    ConditionalCatalyst.weight7 (trim 26 p) + removed 26 p = ConditionalCatalyst.weight7 p := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih
+  | recordGate i v g p ih =>
+    by_cases hg : largePhase 26 g = true
+    · have hw := (Trim18.dropped_weight26 g hg).1
+      simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight7, hw]; omega
+    · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+      simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
+        ConditionalCatalyst.weight7]; omega
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : largePhase 26 g = true
+      · have hw := (Trim18.dropped_weight26 g hg).1
+        simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight7, hw]; omega
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
+          ConditionalCatalyst.weight7]; omega
+    | whenBit r v g =>
+      by_cases hg : largePhase 26 g = true
+      · have hw := (Trim18.dropped_weight26 g hg).1
+        simp only [trim, hg, if_true, removed, Bool.toNat_true, ConditionalCatalyst.weight7, hw]; omega
+      · have hgf : largePhase 26 g = false := Bool.eq_false_iff.mpr hg
+        simp only [trim, hgf, Bool.false_eq_true, if_false, removed, Bool.toNat_false, zero_add,
+          ConditionalCatalyst.weight7]; omega
+
+theorem tCount_trim26_compile_fourier (y : Wire) (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
+    ((trim 26 (ConditionalCatalyst.compile y (fourierProgram n dir ws start prior))).instantiate read h).tCount ≤
+      fourierWeight ws.length prior.length - droppedSlots26 ws.length prior.length := by
+  rw [trim26_compile]
+  have ht := ConditionalCatalyst.compile_t y (trim 26 (fourierProgram n dir ws start prior)) read h
+  have hw := weight7_trim26 (fourierProgram n dir ws start prior)
+  rw [weight7_fourierProgram, removed_fourier26] at hw
+  omega
+
+def metadataTrimmedWeight26 : List (Nat × Nat) → Nat → Nat
+  | [], _ => 0
+  | (cost, width) :: rest, prior =>
+      cost + (fourierWeight width prior - droppedSlots26 width prior) +
+        metadataTrimmedWeight26 rest (prior + width)
+
+theorem axisCat_tCount_trim26 {n : Nat} (y : Wire) (ws : List (Single.Window n))
+    (spec : List (Nat × Nat))
+    (hrel : List.Forall₂ (fun w k => w.wires.length = k.2 ∧
+        ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1) ws spec)
+    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
+    ((trim 26 (axisCat y ws start prior)).instantiate read h).tCount ≤
+      metadataTrimmedWeight26 spec prior.length := by
+  induction ws generalizing spec start with
+  | nil =>
+    cases hrel
+    simp [axisCat, trim, Straight.instantiate, AdaptiveCircuit.tCount, metadataTrimmedWeight26]
+  | cons w ws ih =>
+    cases hrel with
+    | cons hhd htl =>
+      rename_i k rest
+      simp only [axisCat, trim26_castFinish, castFinish_instantiate, trim26_append,
+        trim26_prepareOuterBank, metadataTrimmedWeight26]
+      have htail : ∀ h' : Fin (start + w.count + w.wires.length) → Bool,
+          ((trim 26 (axisCat y ws (start + w.count + w.wires.length)
+              (nextPrior w.count w.wires.length prior))).instantiate read h').tCount ≤
+            metadataTrimmedWeight26 rest (prior.length + k.2) := by
+        intro h'
+        have := ih rest htl (start + w.count + w.wires.length) (nextPrior w.count w.wires.length prior) h'
+        rw [nextPrior_length] at this
+        exact this.trans (le_of_eq (congrArg (fun m => metadataTrimmedWeight26 rest (prior.length + m)) hhd.1))
+      have hmid : ∀ h' : Fin (start + w.count) → Bool,
+          (((castFinish (by simp) (trim 26 (ConditionalCatalyst.compile y
+              (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior))))).append
+            (trim 26 (axisCat y ws (start + w.count + w.wires.length)
+              (nextPrior w.count w.wires.length prior)))).instantiate read h').tCount ≤
+            (fourierWeight k.2 prior.length - droppedSlots26 k.2 prior.length) +
+              metadataTrimmedWeight26 rest (prior.length + k.2) := by
+        intro h'
+        have h1 := append_tCount_le
+          (castFinish (by simp) (trim 26 (ConditionalCatalyst.compile y
+            (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior)))))
+          _ read h' _ htail
+        rw [castFinish_instantiate] at h1
+        have hf := tCount_trim26_compile_fourier y n .inverse w.wires (start + w.count) (bankPrior w.count prior) read h'
+        rw [bankPrior_length] at hf
+        have hf' : ((trim 26 (ConditionalCatalyst.compile y
+            (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior)))).instantiate read h').tCount ≤
+            fourierWeight k.2 prior.length - droppedSlots26 k.2 prior.length :=
+          hf.trans (le_of_eq (congrArg (fun m => fourierWeight m prior.length - droppedSlots26 m prior.length) hhd.1))
+        omega
+      have h1 := append_tCount_le (prepareOuterBank w.wires.reverse (trim 26 (w.program start))) _ read h _ hmid
+      rw [prepareOuterBank_tCount] at h1
+      have hw := (trim26_t (w.program start) read h).trans (hhd.2 start read h)
+      omega
+
+theorem axisCat_cost26_exact {n : Nat} (y : Wire) (ws : List (Single.Window n))
+    (hz : ∀ w ∈ ws, ∀ start, cost26 (w.program start) = 0)
+    (start : Nat) (prior : List (Fin start)) :
+    cost26 (axisCat y ws start prior) =
+      account26 ((ws.map (fun w => w.wires.length)).sum) prior.length := by
+  induction ws generalizing start with
+  | nil => simp [axisCat, cost26, account26]
+  | cons w ws ih =>
+    simp only [axisCat, cost26_cast, cost26_append, cost26_prepare, cost26_compile]
+    rw [hz w List.mem_cons_self start, zero_add]
+    have hf := cost26_fourier_exact n .inverse w.wires (start + w.count) (bankPrior w.count prior)
+    have hi := ih (fun v hv s => hz v (List.mem_cons_of_mem w hv) s)
+      (start + w.count + w.wires.length) (nextPrior w.count w.wires.length prior)
+    rw [hf, hi]
+    simp only [bankPrior, nextPrior, List.length_append, List.length_reverse, List.length_ofFn,
+      List.length_map, List.map_cons, List.sum_cons, account26_append]
     rw [Nat.add_comm w.wires.length prior.length]
 
 end
@@ -6849,12 +7543,965 @@ theorem sine3Pi32_pair_success_256_207_aux28 (r d : ℕ) (hr : r.Prime) (hrbig :
   exact hnum.trans ((mul_le_mul_of_nonneg_left hsum_k hrinv).trans (by rw [step2]; exact step1))
 
 /-- Option A secp256k1 theorem (`rb = 207`, `K = 28`, `h = 10`, `ideal_fail ≤ 9.7e-5 < 0.00011`). -/
-theorem sine3Pi32_pair_success_256_207_tight28 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
+theorem sine3Pi32_pair_success_256_207_tight28_old (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
     (999903 / 1000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
       if pairRecovered28 d a.val b.val then sinePairMass3 10 order 256 207 d (a, b) else 0 :=
   sine3Pi32_pair_success_256_207_aux28 order d order_prime (by norm_num [order])
     (fun k hk a b i j hp hi hj => pairRecovered28_of_pair d k hk a b i j hp hi hj)
 
+/-! ### Round 5 Tightening: `N = 256` Riemann-Averaged Ideal Recovery + 3-Axial Credit (`ideal_fail ≤ 430 / 10^7`) -/
+
+private def goodNeighborAsym (m r lo hi : ℕ) (k : Fin r) (x : Fin (2 ^ m)) : Prop :=
+  ∃ j : ℤ, -(lo : ℤ) ≤ j ∧ j ≤ (hi : ℤ) ∧ neighborWord m x.val j = (reducedPeak r m k).val
+
+private def sineNeighborMass3Asym (h m r lo hi : ℕ) (k : Fin r) : ℝ := by
+  classical
+  exact ∑ x : Fin (2 ^ m), if goodNeighborAsym m r lo hi k x then
+    Complex.normSq (sinePhaseAmplitude3 h m ((k.val : ℝ) / r) x.val) else 0
+
+private theorem neighbor_coverage_asym (m r lo hi : ℕ) (hr : 0 < r) (k : Fin r) (x : Fin (2 ^ m))
+    (hc : phiR (2 ^ m) (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) x.val <
+        ((lo + 1 : ℕ) : ℝ) -
+          (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))) ∨
+      phiL (2 ^ m) (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)) x.val <
+        ((hi + 1 : ℕ) : ℝ) +
+          (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)))) :
+    goodNeighborAsym m r lo hi k x := by
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr
+  set c : ℝ := ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r)
+  set mm : ℤ := round c
+  have hround := abs_le.mp (abs_sub_round c)
+  have hlo1 : (1 : ℝ) ≤ ((lo + 1 : ℕ) : ℝ) := by push_cast; linarith [Nat.cast_nonneg (α := ℝ) lo]
+  have hhi1 : (1 : ℝ) ≤ ((hi + 1 : ℕ) : ℝ) := by push_cast; linarith [Nat.cast_nonneg (α := ℝ) hi]
+  have hc0 : (0 : ℝ) ≤ c := by positivity
+  have hc_lt : c < ((2 ^ m : ℕ) : ℝ) := by
+    dsimp only [c]
+    have hlt1 : (k.val : ℝ) / r < 1 := (div_lt_one hrR).mpr (by exact_mod_cast k.isLt)
+    nlinarith [show (0 : ℝ) < ((2 ^ m : ℕ) : ℝ) by positivity]
+  have hx0 : (0 : ℝ) ≤ (x.val : ℝ) := Nat.cast_nonneg _
+  have hx_lt : (x.val : ℝ) < ((2 ^ m : ℕ) : ℝ) := by exact_mod_cast x.isLt
+  obtain ⟨z, hz1, hz2⟩ : ∃ z : ℤ, -((lo + 1 : ℕ) : ℝ) <
+      (mm : ℝ) - ((x.val : ℝ) + z * ((2 ^ m : ℕ) : ℝ)) ∧
+      (mm : ℝ) - ((x.val : ℝ) + z * ((2 ^ m : ℕ) : ℝ)) < ((hi + 1 : ℕ) : ℝ) := by
+    rcases hc with hc | hc
+    · unfold phiR at hc
+      split_ifs at hc with h
+      · exact ⟨0, by simp only [Int.cast_zero, zero_mul, add_zero]; linarith,
+          by simp only [Int.cast_zero, zero_mul, add_zero]; linarith [hround.1, hround.2, hhi1]⟩
+      · exact ⟨1, by simp only [Int.cast_one, one_mul]; linarith,
+          by simp only [Int.cast_one, one_mul]; linarith [hround.1, hround.2, hhi1, hc_lt, hx0]⟩
+    · unfold phiL at hc
+      split_ifs at hc with h
+      · exact ⟨0, by simp only [Int.cast_zero, zero_mul, add_zero]; linarith [hround.1, hround.2, hlo1],
+          by simp only [Int.cast_zero, zero_mul, add_zero]; linarith⟩
+      · exact ⟨-1, by simp only [Int.cast_neg, Int.cast_one, neg_one_mul]; linarith [hround.1, hround.2, hlo1, hc0, hx_lt],
+          by simp only [Int.cast_neg, Int.cast_one, neg_one_mul]; linarith⟩
+  set j : ℤ := mm - ((x.val : ℤ) + z * ((2 ^ m : ℕ) : ℤ))
+  have hjR : (j : ℝ) = (mm : ℝ) - ((x.val : ℝ) + z * ((2 ^ m : ℕ) : ℝ)) := by
+    dsimp only [j]; push_cast; ring
+  have hj1 : -((lo + 1 : ℕ) : ℤ) < j := by
+    exact_mod_cast (show -((lo + 1 : ℕ) : ℝ) < (j : ℝ) by rw [hjR]; exact hz1)
+  have hj2 : j < ((hi + 1 : ℕ) : ℤ) := by
+    exact_mod_cast (show (j : ℝ) < ((hi + 1 : ℕ) : ℝ) by rw [hjR]; exact hz2)
+  refine ⟨j, by omega, by omega, ?_⟩
+  have he : mm = (reducedPeakRaw r m k : ℤ) := by
+    have hc' : c = ((2 ^ m * k.val : ℕ) : ℝ) / r := by dsimp only [c]; push_cast; ring
+    rw [show mm = round c from rfl, hc', ShorECDLP.Entrant.RoundedReadout.round_nat_ratio _ r hr]
+    simp only [reducedPeakRaw, Nat.mul_assoc]
+  have hmod : (reducedPeakRaw r m k : ℤ) % (2 ^ m : ℕ) = ((x.val : ℤ) + j) % (2 ^ m : ℕ) := by
+    rw [← he]; dsimp only [j]
+    rw [show (x.val : ℤ) + (mm - ((x.val : ℤ) + z * ((2 ^ m : ℕ) : ℤ))) =
+      mm + (-z) * ((2 ^ m : ℕ) : ℤ) by ring, Int.add_mul_emod_self_right]
+  have ht := congrArg Int.toNat hmod
+  unfold neighborWord reducedPeak; dsimp only; rw [← ht, ← Int.natCast_emod, Int.toNat_natCast]
+
+private theorem sine3_peak_mass_h10_lb (m r : ℕ) (hm : 204 ≤ m) (hr : 0 < r) (k : Fin r) :
+    (453 / 1000 : ℝ) ≤
+      Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) (reducedPeak r m k).val) := by
+  set H : ℕ := 2 ^ 10
+  set B : ℕ := 2 ^ (m - 10)
+  set N : ℕ := 2 ^ m
+  set β : ℝ := (k.val : ℝ) / r
+  set a : ℕ := (reducedPeak r m k).val
+  set c : ℝ := (N : ℝ) * β
+  set mm : ℤ := round c
+  set δ : ℝ := c - (mm : ℝ)
+  have hHpos : (0 : ℝ) < H := by positivity
+  have hBpos : (0 : ℝ) < B := by positivity
+  have hNpos : (0 : ℝ) < N := by positivity
+  have hNB : N = H * B := by dsimp only [N, H, B]; rw [← pow_add, Nat.add_sub_cancel' (by omega)]
+  have hNBR : (N : ℝ) = (H : ℝ) * (B : ℝ) := by exact_mod_cast hNB
+  have hδ : |δ| ≤ 1 / 2 := abs_sub_round c
+  have hmm : mm = (reducedPeakRaw r m k : ℤ) := by
+    have hc' : c = ((2 ^ m * k.val : ℕ) : ℝ) / r := by dsimp only [c, N, β]; push_cast; ring
+    rw [show mm = round c from rfl, hc', ShorECDLP.Entrant.RoundedReadout.round_nat_ratio _ r hr]
+    simp only [reducedPeakRaw, Nat.mul_assoc]
+  have ha_eq : (a : ℤ) % (N : ℤ) = mm % (N : ℤ) := by
+    dsimp only [a, reducedPeak, N]; rw [hmm, Int.natCast_emod, Int.emod_emod]
+  obtain ⟨qZ, hqZ⟩ : ∃ qZ : ℤ, mm - (a : ℤ) = qZ * (N : ℤ) := by
+    have hdvd : (N : ℤ) ∣ (mm - (a : ℤ)) := Int.ModEq.dvd ha_eq
+    obtain ⟨qZ, hq⟩ := hdvd; exact ⟨qZ, by linarith⟩
+  have hβ_sub : β - (a : ℝ) / (N : ℝ) = δ / (N : ℝ) + (qZ : ℝ) := by
+    have h1 : (mm : ℝ) - (a : ℝ) = (qZ : ℝ) * (N : ℝ) := by exact_mod_cast hqZ
+    dsimp only [δ, c]; field_simp [hNpos.ne']; linarith
+  have heig (x : ℕ) : eigenvalue (β - (a : ℝ) / (N : ℝ)) ^ x = eigenvalue (δ * (x : ℝ) / (N : ℝ)) := by
+    rw [hβ_sub, eigenvalue_pow_eq_eigenvalue_mul]
+    have hadd : (x : ℝ) * (δ / (N : ℝ) + (qZ : ℝ)) = δ * (x : ℝ) / (N : ℝ) + ((x : ℤ) * qZ : ℤ) := by
+      push_cast; ring
+    rw [hadd, eigenvalue_add_int]
+  -- Define nonnegative real weight wR u = sqrt 2 * (cos α sin(πu/H) - sin α sin(3πu/H))
+  let wR : ℕ → ℝ := fun u => Real.sqrt 2 *
+    (Real.cos alpha3 * Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) -
+     Real.sin alpha3 * Real.sin (3 * Real.pi * (u : ℝ) / (H : ℝ)))
+  have hwR_nn : ∀ u ∈ range H, 0 ≤ wR u := by
+    intro u hu
+    have hult : u < H := mem_range.mp hu
+    set θ : ℝ := Real.pi * (u : ℝ) / (H : ℝ)
+    have hθ0 : 0 ≤ θ := by positivity
+    have hθpi : θ ≤ Real.pi := by
+      dsimp only [θ]; rw [div_le_iff₀ hHpos]
+      have : (u : ℝ) ≤ (H : ℝ) := by exact_mod_cast hult.le
+      nlinarith [Real.pi_pos]
+    have hsin0 : 0 ≤ Real.sin θ := Real.sin_nonneg_of_nonneg_of_le_pi hθ0 hθpi
+    have h3 : 3 * Real.pi * (u : ℝ) / (H : ℝ) = 3 * θ := by dsimp only [θ]; ring
+    have hsin3 : Real.sin (3 * θ) ≤ 3 * Real.sin θ := by
+      rw [Real.sin_three_mul]; nlinarith [sq_nonneg (Real.sin θ)]
+    have hc := cos_alpha3_bounds.1
+    have hs := sin_alpha3_bounds.2
+    dsimp only [wR]; rw [h3]
+    apply mul_nonneg (Real.sqrt_nonneg 2)
+    change 0 ≤ Real.cos alpha3 * Real.sin θ - Real.sin alpha3 * Real.sin (3 * θ)
+    nlinarith [sin_alpha3_bounds.1]
+  have hwC (u : ℕ) : sineWeight3Pi32 10 u = (win3GPhase * Complex.I) * (wR u : ℂ) := by
+    rw [sineWeight3Pi32_eq_sin]; dsimp only [wR, H]
+    rw [Complex.ofReal_mul, Nat.cast_pow, Nat.cast_ofNat]; ring
+  -- Rotate amplitude by unit-norm phase uPhase = (win3GPhase * I)⁻¹ * eigenvalue (-δ/2)
+  let rot : ℂ := (win3GPhase * Complex.I)⁻¹ * eigenvalue (-(δ / 2))
+  have hrot_ns : Complex.normSq rot = 1 := by
+    dsimp only [rot]
+    rw [Complex.normSq_mul, Complex.normSq_inv, Complex.normSq_mul, win3GPhase_normSq, Complex.normSq_I,
+      mul_one, inv_one, one_mul, eigenvalue_normSq]
+  have hamp_rot : rot * sinePhaseAmplitude3 10 m β a =
+      ((N : ℂ)⁻¹) * ∑ x ∈ range N, (wR (x / B) : ℂ) * eigenvalue (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)) := by
+    unfold sinePhaseAmplitude3
+    change rot * (((N : ℂ)⁻¹) * ∑ x ∈ range N, sineWeight3Pi32 10 (x / B) * eigenvalue (β - (a : ℝ) / (N : ℝ)) ^ x) = _
+    rw [mul_left_comm, Finset.mul_sum]; congr 1
+    apply Finset.sum_congr rfl; intro x _
+    rw [heig x, hwC (x / B)]
+    have hne : win3GPhase * Complex.I ≠ 0 := by
+      intro hz; have := congrArg Complex.normSq hz
+      rw [Complex.normSq_mul, win3GPhase_normSq, Complex.normSq_I, Complex.normSq_zero] at this; norm_num at this
+    have heig_mul : eigenvalue (-(δ / 2)) * eigenvalue (δ * (x : ℝ) / (N : ℝ)) =
+        eigenvalue (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)) := by
+      rw [← eigenvalue_add]; congr 1; ring
+    calc rot * (win3GPhase * Complex.I * (wR (x / B) : ℂ) * eigenvalue (δ * (x : ℝ) / (N : ℝ)))
+        = ((win3GPhase * Complex.I)⁻¹ * (win3GPhase * Complex.I)) * (wR (x / B) : ℂ) *
+            (eigenvalue (-(δ / 2)) * eigenvalue (δ * (x : ℝ) / (N : ℝ))) := by dsimp only [rot]; ring
+      _ = (wR (x / B) : ℂ) * eigenvalue (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)) := by
+            rw [inv_mul_cancel₀ hne, one_mul, heig_mul]
+  have hre_eq : (rot * sinePhaseAmplitude3 10 m β a).re =
+      (N : ℝ)⁻¹ * ∑ x ∈ range N, wR (x / B) * Real.cos (2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2))) := by
+    rw [hamp_rot]
+    have hNinv : ((N : ℂ)⁻¹) = (((N : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
+    rw [hNinv, Complex.re_ofReal_mul, Complex.re_sum]
+    congr 1; apply Finset.sum_congr rfl; intro x _
+    rw [Complex.re_ofReal_mul]; unfold eigenvalue
+    rw [show Complex.I * ((2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)) : ℝ) : ℂ) =
+      ((2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)) : ℝ) : ℂ) * Complex.I by ring,
+      Complex.exp_ofReal_mul_I_re]
+  -- Pointwise lower bound: cos(2π δ (x/N - 1/2)) ≥ sin(π x/N) ≥ sin(π (x/B)/H) - π/H
+  have hcos_lb (x : ℕ) (hx : x ∈ range N) :
+      Real.sin (Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ) ≤
+        Real.cos (2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2))) := by
+    have hxlt : (x : ℝ) ≤ (N : ℝ) := by exact_mod_cast (mem_range.mp hx).le
+    have ht_abs : |(x : ℝ) / (N : ℝ) - 1 / 2| ≤ 1 / 2 := by
+      rw [abs_le]; constructor <;>
+        (have h0 : 0 ≤ (x : ℝ) / (N : ℝ) := by positivity;
+         have h1 : (x : ℝ) / (N : ℝ) ≤ 1 := (div_le_one hNpos).mpr hxlt; linarith)
+    have harg_le : |2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2))| ≤ Real.pi * |(x : ℝ) / (N : ℝ) - 1 / 2| := by
+      rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi), abs_mul]
+      have h1 := mul_le_mul_of_nonneg_right hδ (abs_nonneg ((x : ℝ) / (N : ℝ) - 1 / 2))
+      nlinarith [Real.pi_pos]
+    have harg_pi2 : Real.pi * |(x : ℝ) / (N : ℝ) - 1 / 2| ≤ Real.pi / 2 := by nlinarith [Real.pi_pos]
+    have hcos1 : Real.cos (Real.pi * |(x : ℝ) / (N : ℝ) - 1 / 2|) ≤
+        Real.cos (2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2))) := by
+      rw [← Real.cos_abs (2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2)))]
+      exact Real.strictAntiOn_cos.antitoneOn
+        ⟨abs_nonneg _, harg_le.trans (harg_pi2.trans (by linarith [Real.pi_pos]))⟩
+        ⟨by positivity, harg_pi2.trans (by linarith [Real.pi_pos])⟩ harg_le
+    have hcos_sin : Real.cos (Real.pi * |(x : ℝ) / (N : ℝ) - 1 / 2|) = Real.sin (Real.pi * (x : ℝ) / (N : ℝ)) := by
+      rw [show Real.pi * |(x : ℝ) / (N : ℝ) - 1 / 2| = |Real.pi * ((x : ℝ) / (N : ℝ) - 1 / 2)| by
+        rw [abs_mul, abs_of_pos Real.pi_pos], Real.cos_abs,
+        show Real.pi * ((x : ℝ) / (N : ℝ) - 1 / 2) = Real.pi * (x : ℝ) / (N : ℝ) - Real.pi / 2 by ring,
+        Real.cos_sub_pi_div_two]
+    have hlip : Real.sin (Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ)) - Real.sin (Real.pi * (x : ℝ) / (N : ℝ)) ≤ Real.pi / (H : ℝ) := by
+      have h1 := Real.abs_sin_sub_sin_le (Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ)) (Real.pi * (x : ℝ) / (N : ℝ))
+      have hdiff_nn : 0 ≤ (x : ℝ) - ((x / B : ℕ) : ℝ) * (B : ℝ) := by
+        have hR : ((x / B : ℕ) : ℝ) * (B : ℝ) ≤ (x : ℝ) := by exact_mod_cast Nat.div_mul_le_self x B
+        linarith
+      have hdiff_lt : (x : ℝ) - ((x / B : ℕ) : ℝ) * (B : ℝ) ≤ (B : ℝ) := by
+        have hdm := Nat.div_add_mod x B
+        have hml := Nat.mod_lt x (by positivity : 0 < B)
+        have hR : (B : ℝ) * ((x / B : ℕ) : ℝ) + ((x % B : ℕ) : ℝ) = (x : ℝ) := by exact_mod_cast hdm
+        have hmR : ((x % B : ℕ) : ℝ) ≤ (B : ℝ) := by exact_mod_cast hml.le
+        linarith
+      have harg_diff : |Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ) - Real.pi * (x : ℝ) / (N : ℝ)| ≤ Real.pi / (H : ℝ) := by
+        have heq : Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ) - Real.pi * (x : ℝ) / (N : ℝ) =
+            -(Real.pi / (N : ℝ) * ((x : ℝ) - ((x / B : ℕ) : ℝ) * (B : ℝ))) := by
+          rw [hNBR]; field_simp [hHpos.ne', hBpos.ne']; ring
+        rw [heq, abs_neg, abs_of_nonneg (by positivity)]
+        calc Real.pi / (N : ℝ) * ((x : ℝ) - ((x / B : ℕ) : ℝ) * (B : ℝ))
+            ≤ Real.pi / (N : ℝ) * (B : ℝ) := mul_le_mul_of_nonneg_left hdiff_lt (by positivity)
+          _ = Real.pi / (H : ℝ) := by rw [hNBR]; field_simp [hHpos.ne', hBpos.ne']
+      exact (le_abs_self _).trans (h1.trans harg_diff)
+    linarith
+  -- Sum over x = u * B + j:
+  have hsum_lb : (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u * (Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) ≤
+      (rot * sinePhaseAmplitude3 10 m β a).re := by
+    rw [hre_eq]
+    have hstep1 : (N : ℝ)⁻¹ * ∑ x ∈ range N, wR (x / B) * (Real.sin (Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) ≤
+        (N : ℝ)⁻¹ * ∑ x ∈ range N, wR (x / B) * Real.cos (2 * Real.pi * (δ * ((x : ℝ) / (N : ℝ) - 1 / 2))) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply Finset.sum_le_sum; intro x hx
+      have hdiv_lt : x / B ∈ range H := mem_range.mpr (Nat.div_lt_of_lt_mul (by rw [mul_comm, ← hNB]; exact mem_range.mp hx))
+      exact mul_le_mul_of_nonneg_left (hcos_lb x hx) (hwR_nn _ hdiv_lt)
+    have hcollapse : (N : ℝ)⁻¹ * ∑ x ∈ range N, wR (x / B) * (Real.sin (Real.pi * ((x / B : ℕ) : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) =
+        (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u * (Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) := by
+      rw [hNB, range_mul_sum H B]
+      have hinner : ∀ u ∈ range H, ∑ j ∈ range B,
+          wR ((u * B + j) / B) * (Real.sin (Real.pi * (((u * B + j) / B : ℕ) : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) =
+          (B : ℝ) * (wR u * (Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ))) := by
+        intro u _
+        have hcongr : ∀ j ∈ range B, (u * B + j) / B = u := fun j hj => by
+          rw [Nat.mul_comm u B, Nat.mul_add_div (by positivity : 0 < B), Nat.div_eq_of_lt (mem_range.mp hj), Nat.add_zero]
+        rw [Finset.sum_congr rfl (fun j hj => by rw [hcongr j hj]), Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum, Nat.cast_mul]
+      field_simp [hHpos.ne', hBpos.ne']
+    linarith
+  -- Exact orthogonality: (1/H) ∑ wR u * sin(πu/H) = cos(α) / √2
+  have horth : (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u * Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) = Real.cos alpha3 / Real.sqrt 2 := by
+    have hpt (u : ℕ) : wR u * Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) =
+        (Real.sqrt 2 / 2) * (Real.cos alpha3 * (1 - Real.cos (2 * Real.pi * ((1 : ℕ) : ℝ) * (u : ℝ) / (H : ℝ) + 0)) -
+          Real.sin alpha3 * (Real.cos (2 * Real.pi * ((1 : ℕ) : ℝ) * (u : ℝ) / (H : ℝ) + 0) -
+                             Real.cos (2 * Real.pi * ((2 : ℕ) : ℝ) * (u : ℝ) / (H : ℝ) + 0))) := by
+      set x : ℝ := Real.pi * (u : ℝ) / (H : ℝ)
+      have hx3 : 3 * Real.pi * (u : ℝ) / (H : ℝ) = 3 * x := by dsimp only [x]; ring
+      have ha1 : 2 * Real.pi * ((1 : ℕ) : ℝ) * (u : ℝ) / (H : ℝ) + 0 = 2 * x := by dsimp only [x]; push_cast; ring
+      have ha2 : 2 * Real.pi * ((2 : ℕ) : ℝ) * (u : ℝ) / (H : ℝ) + 0 = 4 * x := by dsimp only [x]; push_cast; ring
+      have hs1 : 2 * Real.sin x ^ 2 = 1 - Real.cos (2 * x) := by rw [Real.sin_sq_eq_half_sub]; ring
+      have hprod : 2 * Real.sin (3 * x) * Real.sin x = Real.cos (2 * x) - Real.cos (4 * x) := by
+        have hsub := Real.cos_sub (3 * x) x; have hadd := Real.cos_add (3 * x) x
+        rw [show 3 * x - x = 2 * x by ring] at hsub; rw [show 3 * x + x = 4 * x by ring] at hadd; linarith
+      dsimp only [wR]; rw [hx3, ha1, ha2]
+      calc Real.sqrt 2 * (Real.cos alpha3 * Real.sin x - Real.sin alpha3 * Real.sin (3 * x)) * Real.sin x
+          = (Real.sqrt 2 / 2) * (Real.cos alpha3 * (2 * Real.sin x ^ 2) - Real.sin alpha3 * (2 * Real.sin (3 * x) * Real.sin x)) := by ring
+        _ = _ := by rw [hs1, hprod]
+    simp_rw [hpt, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const,
+      Finset.card_range, nsmul_eq_mul, mul_one]
+    rw [sum_cos_shift_eq_zero H 1 (by decide) (by decide) 0, sum_cos_shift_eq_zero H 2 (by decide) (by decide) 0]
+    have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have hsq2_ne : Real.sqrt 2 ≠ 0 := by positivity
+    field_simp [hHpos.ne', hsq2_ne]; rw [hsq2]; ring
+  -- Cauchy-Schwarz via Parseval: (1/H) ∑ wR u ≤ 1
+  have hsum_wR : (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u ≤ 1 := by
+    have hsq_eq : ∑ u ∈ range H, (wR u) ^ 2 = (H : ℝ) := by
+      have hpt : ∀ u ∈ range H, (wR u) ^ 2 = Complex.normSq (sineWeight3Pi32 10 u) := fun u _ => by
+        rw [hwC u, Complex.normSq_mul, Complex.normSq_mul, win3GPhase_normSq, Complex.normSq_I,
+          mul_one, one_mul, Complex.normSq_ofReal, sq]
+      rw [Finset.sum_congr rfl hpt]
+      simpa [H] using sineWeight3Pi32_sum_normSq 10 (by decide)
+    have hnn_sq : 0 ≤ ∑ u ∈ range H, (wR u - 1) ^ 2 := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+    have hexp : ∑ u ∈ range H, (wR u - 1) ^ 2 =
+        (∑ u ∈ range H, (wR u) ^ 2) - 2 * (∑ u ∈ range H, wR u) + (H : ℝ) := by
+      simp_rw [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_one, ← Finset.mul_sum,
+        Finset.sum_const, Finset.card_range, nsmul_eq_mul, one_pow, mul_one]
+    rw [hexp, hsq_eq] at hnn_sq
+    rw [inv_mul_le_iff₀ hHpos]; linarith
+  have hre_num : (6735 / 10000 : ℝ) ≤ (rot * sinePhaseAmplitude3 10 m β a).re := by
+    have hsplit : (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u * (Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) - Real.pi / (H : ℝ)) =
+        (H : ℝ)⁻¹ * ∑ u ∈ range H, wR u * Real.sin (Real.pi * (u : ℝ) / (H : ℝ)) -
+        (Real.pi / (H : ℝ)) * ((H : ℝ)⁻¹ * ∑ u ∈ range H, wR u) := by
+      simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]; ring
+    rw [hsplit, horth] at hsum_lb
+    have hpi_hi : Real.pi < 3141593 / 1000000 := by have := Real.pi_lt_d6; norm_num at this ⊢; linarith
+    have hsq2_hi : Real.sqrt 2 ≤ 1414214 / 1000000 := by
+      rw [Real.sqrt_le_left (by norm_num)]; norm_num
+    have hmain : (9569403 / 10000000 : ℝ) / (1414214 / 1000000) ≤ Real.cos alpha3 / Real.sqrt 2 :=
+      div_le_div₀ (by linarith [cos_alpha3_bounds.1]) cos_alpha3_bounds.1 (by positivity) hsq2_hi
+    have herr : (Real.pi / (H : ℝ)) * ((H : ℝ)⁻¹ * ∑ u ∈ range H, wR u) ≤ (3141593 / 1000000 : ℝ) / 1024 := by
+      have h1 : (Real.pi / (H : ℝ)) * ((H : ℝ)⁻¹ * ∑ u ∈ range H, wR u) ≤ Real.pi / (H : ℝ) * 1 :=
+        mul_le_mul_of_nonneg_left hsum_wR (by positivity)
+      have hHval : (H : ℝ) = 1024 := by norm_num [H]
+      rw [hHval] at h1; linarith
+    have harith : (6735 / 10000 : ℝ) ≤
+        (9569403 / 10000000 : ℝ) / (1414214 / 1000000) - (3141593 / 1000000 : ℝ) / 1024 := by norm_num
+    linarith
+  have hns_eq : Complex.normSq (rot * sinePhaseAmplitude3 10 m β a) =
+      Complex.normSq (sinePhaseAmplitude3 10 m β a) := by
+    rw [Complex.normSq_mul, hrot_ns, one_mul]
+  have hre_sq : (rot * sinePhaseAmplitude3 10 m β a).re ^ 2 ≤ Complex.normSq (rot * sinePhaseAmplitude3 10 m β a) := by
+    rw [Complex.normSq_apply]; nlinarith [sq_nonneg (rot * sinePhaseAmplitude3 10 m β a).im]
+  have hsq_num : (453 / 1000 : ℝ) ≤ (6735 / 10000 : ℝ) ^ 2 := by norm_num
+  have hpow := pow_le_pow_left₀ (by norm_num) hre_num 2
+  linarith
+
+private def cellErrRaw256_h10 (m1 m2 K1 K2 j : ℕ) : ℕ :=
+  let ch : ℕ := cosHiN 512 j
+  let ch2 : ℕ := ceilDivN (ch * ch) 1000000000
+  let sN : ℕ := g3SumN 9569 9580 8708 8720 10000 512 K1 (m1 * 512 - (j + 1)) (m1 * 512 - j) +
+                g3SumN 9569 9580 8708 8720 10000 512 K2 (m2 * 512 + j) (m2 * 512 + j + 1)
+  ch2 * (50662 * sN + 1000000000000000000) + 2410000000000000000000000000
+
+private def sumCellRaw256 (m1 m2 K1 K2 : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => sumCellRaw256 m1 m2 K1 K2 n + cellErrRaw256_h10 m1 m2 K1 K2 n
+
+private theorem sumCellRaw256_eq_finset (m1 m2 K1 K2 n : ℕ) :
+    ∑ j ∈ range n, cellErrRaw256_h10 m1 m2 K1 K2 j = sumCellRaw256 m1 m2 K1 K2 n := by
+  induction n with
+  | zero => simp [sumCellRaw256]
+  | succ n ih => rw [Finset.sum_range_succ, ih, sumCellRaw256]
+
+private theorem sumCellRaw256_r2_le :
+    sumCellRaw256 3 3 13 13 256 ≤ 7840700000000000000000000000000 := by decide +kernel
+
+private theorem sumCellRaw256_r3_le :
+    sumCellRaw256 4 4 12 12 256 ≤ 944000000000000000000000000000 := by decide +kernel
+
+private theorem cellErrRaw256_asym_pair (j : ℕ) :
+    cellErrRaw256_h10 3 4 13 12 j + cellErrRaw256_h10 4 3 12 13 j =
+      cellErrRaw256_h10 3 3 13 13 j + cellErrRaw256_h10 4 4 12 12 j := by
+  unfold cellErrRaw256_h10; dsimp only; ring
+
+private theorem sine3_asym_mass_cell256 (m r lo hi K1 K2 : ℕ) (hm : 204 ≤ m) (hr : 0 < r)
+    (hlo : 2 ≤ lo) (hhi : 2 ≤ hi) (hK1 : lo + 1 + K1 = 16) (hK2 : hi + 1 + K2 = 16)
+    (k : Fin r) (j : Fin 256)
+    (hσ_lo : (j.val : ℝ) / 512 ≤ |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))|)
+    (hσ_hi : |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))| ≤ ((j.val + 1 : ℕ) : ℝ) / 512) :
+    1 - sineNeighborMass3Asym 10 m r lo hi k ≤
+      ((if 0 ≤ ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))
+        then cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j.val
+        else cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j.val : ℕ) : ℝ) / 1000000000000000000000000000000000 := by
+  classical
+  set β : ℝ := (k.val : ℝ) / r
+  set x : ℝ := ((2 ^ m : ℕ) : ℝ) * β
+  set σ : ℝ := x - round x
+  set t : ℝ := |σ|
+  have hσ := abs_le.mp (abs_sub_round x)
+  have ht1 : t ≤ 1 / 2 := abs_le.mpr hσ
+  have hcos_eq : Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 = Real.cos (Real.pi * t) ^ 2 := by
+    rw [mul_assoc]; exact cos_sq_eq_abs_round x
+  set ch2 : ℕ := ceilDivN (cosHiN 512 j.val * cosHiN 512 j.val) 1000000000
+  have hcs_le : Real.cos (Real.pi * t) ^ 2 ≤ (ch2 : ℝ) / 1000000000 :=
+    cos_sq_le_cellHiN 512 j.val (by decide) (by omega) hσ_lo ht1
+  have hlo_R : (2 : ℝ) ≤ (lo : ℝ) := by exact_mod_cast hlo
+  have hhi_R : (2 : ℝ) ≤ (hi : ℝ) := by exact_mod_cast hhi
+  have hK1_R : (lo : ℝ) + 1 + (K1 : ℝ) = 16 := by exact_mod_cast hK1
+  have hK2_R : (hi : ℝ) + 1 + (K2 : ℝ) = 16 := by exact_mod_cast hK2
+  have hσ1 : -(1 / 2 : ℝ) ≤ σ := hσ.1
+  have hσ2 : σ ≤ 1 / 2 := hσ.2
+  have hcirc := sine3_circular_mass_h10 m hm β (lo + 1) (hi + 1) K1 K2
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+    (by rw [Nat.cast_add, Nat.cast_one]; linarith)
+  dsimp only at hcirc
+  have hcov_le :
+      (∑ a ∈ range (2 ^ m),
+        if phiR (2 ^ m) ((2 ^ m : ℕ) * β) a < ((lo + 1 : ℕ) : ℝ) - σ ∨
+           phiL (2 ^ m) ((2 ^ m : ℕ) * β) a < ((hi + 1 : ℕ) : ℝ) + σ
+        then Complex.normSq (sinePhaseAmplitude3 10 m β a) else 0) ≤
+      sineNeighborMass3Asym 10 m r lo hi k := by
+    unfold sineNeighborMass3Asym; dsimp only [β]
+    have hrew : (∑ x : Fin (2 ^ m), if goodNeighborAsym m r lo hi k x then Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) x.val) else 0) =
+        ∑ a ∈ range (2 ^ m), if hlt : a < 2 ^ m then
+          if goodNeighborAsym m r lo hi k ⟨a, hlt⟩ then Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) a) else 0 else 0 := by
+      rw [← Fin.sum_univ_eq_sum_range]
+      apply Finset.sum_congr rfl; intro x _; rw [dif_pos x.isLt]
+    rw [hrew]
+    apply Finset.sum_le_sum; intro a ha
+    have halt : a < 2 ^ m := mem_range.mp ha
+    rw [dif_pos halt]; split_ifs with h1 h2
+    · exact le_rfl
+    · exact (h2 (neighbor_coverage_asym m r lo hi hr k ⟨a, halt⟩ h1)).elim
+    · exact Complex.normSq_nonneg _
+    · exact le_rfl
+  have hk10 : (k1Lo10Q : ℝ) = (9569 : ℝ) / 10000 ∧ (k1Hi10Q : ℝ) = (9580 : ℝ) / 10000 ∧
+      (k3Lo10Q : ℝ) = (8708 : ℝ) / 10000 ∧ (k3Hi10Q : ℝ) = (8720 : ℝ) / 10000 := by
+    unfold k1Lo10Q k1Hi10Q k3Lo10Q k3Hi10Q; push_cast; exact ⟨rfl, rfl, rfl, rfl⟩
+  have hsum_nn : 0 ≤ (50662 / 1000000 : ℝ) *
+      ((∑ k0 ∈ range K1, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((lo + 1 : ℕ) : ℝ) - σ + k0) ^ 2) +
+       (∑ k0 ∈ range K2, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((hi + 1 : ℕ) : ℝ) + σ + k0) ^ 2)) +
+      10 / 10000000 := by positivity
+  by_cases hσ0 : 0 ≤ σ
+  · rw [if_pos hσ0]
+    have ht_eq : t = σ := abs_of_nonneg hσ0
+    set sN : ℕ := g3SumN 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val) +
+                  g3SumN 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1)
+    have hsum_le :
+        (∑ k0 ∈ range K1, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((lo + 1 : ℕ) : ℝ) - σ + k0) ^ 2) +
+        (∑ k0 ∈ range K2, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((hi + 1 : ℕ) : ℝ) + σ + k0) ^ 2) ≤
+        (sN : ℝ) / 1000000000000000000 := by
+      rw [hk10.1, hk10.2.1, hk10.2.2.1, hk10.2.2.2]
+      have hM := g3Sum_le_nat 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val)
+        (((lo + 1 : ℕ) : ℝ) - σ) (by decide) (by decide) (by decide) (by decide) (by omega)
+        (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_hi ⊢; rw [← ht_eq]; linarith)
+        (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_lo ⊢; rw [← ht_eq]; linarith)
+      have hP := g3Sum_le_nat 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1)
+        (((hi + 1 : ℕ) : ℝ) + σ) (by decide) (by decide) (by decide) (by decide) (by omega)
+        (by push_cast at hσ_lo ⊢; rw [← ht_eq]; linarith)
+        (by push_cast at hσ_hi ⊢; rw [← ht_eq]; linarith)
+      have hsN : (sN : ℝ) / 1000000000000000000 =
+          ((g3SumN 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
+          ((g3SumN 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
+        dsimp only [sN]; rw [Nat.cast_add, add_div]
+      simp only [Nat.cast_ofNat] at hM hP; rw [hsN]; linarith
+    have hprod := mul_le_mul hcs_le (show (50662 / 1000000 : ℝ) * _ + 10 / 10000000 ≤
+        (50662 / 1000000 : ℝ) * ((sN : ℝ) / 1000000000000000000) + 10 / 10000000 by linarith) hsum_nn (by positivity)
+    rw [← hcos_eq] at hprod
+    have hraw : ((cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j.val : ℕ) : ℝ) / 1000000000000000000000000000000000 =
+        ((ch2 : ℝ) / 1000000000) * ((50662 / 1000000 : ℝ) * ((sN : ℝ) / 1000000000000000000) + 10 / 10000000) +
+        241 / 100000000 := by
+      unfold cellErrRaw256_h10; dsimp only [ch2, sN]; push_cast; ring
+    linarith
+  · rw [if_neg hσ0]
+    have ht_eq : t = -σ := abs_of_neg (lt_of_not_ge hσ0)
+    set sN : ℕ := g3SumN 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val) +
+                  g3SumN 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1)
+    have hsum_le :
+        (∑ k0 ∈ range K1, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((lo + 1 : ℕ) : ℝ) - σ + k0) ^ 2) +
+        (∑ k0 ∈ range K2, g3AbsHi (k1Lo10Q : ℝ) (k1Hi10Q : ℝ) (k3Lo10Q : ℝ) (k3Hi10Q : ℝ) (((hi + 1 : ℕ) : ℝ) + σ + k0) ^ 2) ≤
+        (sN : ℝ) / 1000000000000000000 := by
+      rw [hk10.1, hk10.2.1, hk10.2.2.1, hk10.2.2.2]
+      have hM := g3Sum_le_nat 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val)
+        (((hi + 1 : ℕ) : ℝ) + σ) (by decide) (by decide) (by decide) (by decide) (by omega)
+        (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_hi ⊢; linarith)
+        (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_lo ⊢; linarith)
+      have hP := g3Sum_le_nat 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1)
+        (((lo + 1 : ℕ) : ℝ) - σ) (by decide) (by decide) (by decide) (by decide) (by omega)
+        (by push_cast at hσ_lo ⊢; linarith)
+        (by push_cast at hσ_hi ⊢; linarith)
+      have hsN : (sN : ℝ) / 1000000000000000000 =
+          ((g3SumN 9569 9580 8708 8720 10000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
+          ((g3SumN 9569 9580 8708 8720 10000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
+        dsimp only [sN]; rw [Nat.cast_add, add_div]
+      simp only [Nat.cast_ofNat] at hM hP; rw [hsN]; linarith
+    have hprod := mul_le_mul hcs_le (show (50662 / 1000000 : ℝ) * _ + 10 / 10000000 ≤
+        (50662 / 1000000 : ℝ) * ((sN : ℝ) / 1000000000000000000) + 10 / 10000000 by linarith) hsum_nn (by positivity)
+    rw [← hcos_eq] at hprod
+    have hraw : ((cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j.val : ℕ) : ℝ) / 1000000000000000000000000000000000 =
+        ((ch2 : ℝ) / 1000000000) * ((50662 / 1000000 : ℝ) * ((sN : ℝ) / 1000000000000000000) + 10 / 10000000) +
+        241 / 100000000 := by
+      unfold cellErrRaw256_h10; dsimp only [ch2, sN]; push_cast; ring
+    linarith
+
+private theorem fin_mul_mod_bij (r a : ℕ) (hr : r.Prime) (hndvd : ¬ r ∣ a) :
+    Function.Bijective (fun k : Fin r => (⟨a * k.val % r, Nat.mod_lt _ hr.pos⟩ : Fin r)) := by
+  haveI : Fact r.Prime := ⟨hr⟩
+  have ha0 : (a : ZMod r) ≠ 0 := fun h => hndvd ((ZMod.natCast_eq_zero_iff a r).mp h)
+  refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨fun k1 k2 heq => ?_, rfl⟩
+  have hv : a * k1.val % r = a * k2.val % r := congrArg Fin.val heq
+  have hz : (a : ZMod r) * (k1.val : ZMod r) = (a : ZMod r) * (k2.val : ZMod r) := by
+    have h1 := congrArg (fun n : ℕ => (n : ZMod r)) hv
+    simpa only [ZMod.natCast_mod, Nat.cast_mul] using h1
+  have hk := mul_left_cancel₀ ha0 hz
+  have hkv := congrArg ZMod.val hk
+  rw [ZMod.val_natCast_of_lt k1.isLt, ZMod.val_natCast_of_lt k2.isLt] at hkv
+  exact Fin.ext hkv
+
+private theorem riemann_sum_asym_h10 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ m) (hr : r.Prime)
+    (hodd : r % 2 = 1) (hndvd : ¬ r ∣ cMul)
+    (hlo : 2 ≤ lo) (hhi : 2 ≤ hi) (hK1 : lo + 1 + K1 = 16) (hK2 : hi + 1 + K2 = 16) :
+    ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 m r lo hi ⟨cMul * k.val % r, Nat.mod_lt _ hr.pos⟩) ≤
+      (((r / 512 + 1 : ℕ) : ℝ) *
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+          1000000000000000000000000000000000)) := by
+  have h2m_ndvd : ¬ r ∣ 2 ^ m := fun h => by
+    have h2 : r ∣ 2 := hr.dvd_of_dvd_pow h
+    have hle : r ≤ 2 := Nat.le_of_dvd (by decide) h2
+    have h2le : 2 ≤ r := hr.two_le
+    omega
+  have ha_ndvd : ¬ r ∣ 2 ^ m * cMul := fun h =>
+    (hr.dvd_mul.mp h).elim h2m_ndvd hndvd
+  have hbij := fin_mul_mod_bij r (2 ^ m * cMul) hr ha_ndvd
+  -- Map k ↦ u = (2^m * cMul * k) % r; split into pos (2*u < r) and neg (r < 2*u)
+  let phi : Fin r → Fin r := fun k => ⟨(2 ^ m * cMul) * k.val % r, Nat.mod_lt _ hr.pos⟩
+  let cellOf (u : Fin r) : Fin 256 :=
+    if h2 : 2 * u.val < r then ⟨512 * u.val / r, Nat.div_lt_of_lt_mul (by omega)⟩
+    else ⟨512 * (r - u.val) / r, Nat.div_lt_of_lt_mul (by have := u.isLt; omega)⟩
+  have hpt : ∀ k : Fin r,
+      1 - sineNeighborMass3Asym 10 m r lo hi ⟨cMul * k.val % r, Nat.mod_lt _ hr.pos⟩ ≤
+      ((if 2 * (phi k).val < r
+        then cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 (cellOf (phi k)).val
+        else cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 (cellOf (phi k)).val : ℕ) : ℝ) /
+        1000000000000000000000000000000000 := by
+    intro k
+    set k' : Fin r := ⟨cMul * k.val % r, Nat.mod_lt _ hr.pos⟩
+    set u : Fin r := phi k
+    have hu_eq : 2 ^ m * k'.val % r = u.val := by
+      dsimp only [u, phi, k']; rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod, ← Nat.mul_assoc]
+    set q : ℕ := 2 ^ m * k'.val / r
+    have hdm : r * q + u.val = 2 ^ m * k'.val := by
+      rw [← hu_eq]; exact Nat.div_add_mod (2 ^ m * k'.val) r
+    have hrR : (0 : ℝ) < r := by exact_mod_cast hr.pos
+    have hx_eq : ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) = (q : ℝ) + (u.val : ℝ) / r := by
+      have hdmR : (r : ℝ) * (q : ℝ) + (u.val : ℝ) = ((2 ^ m : ℕ) : ℝ) * (k'.val : ℝ) := by exact_mod_cast hdm
+      field_simp [hrR.ne']; linarith
+    by_cases h2 : 2 * u.val < r
+    · have hlt_half : (u.val : ℝ) / r < 1 / 2 := by
+        rw [div_lt_iff₀ hrR]
+        have h2R : 2 * (u.val : ℝ) < (r : ℝ) := by exact_mod_cast h2
+        linarith
+      have hround : round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) = (q : ℤ) := by
+        rw [hx_eq, show (q : ℝ) + (u.val : ℝ) / r = ((q : ℤ) : ℝ) + (u.val : ℝ) / r by push_cast; rfl,
+          round_eq_iff]
+        constructor <;> linarith [show (0 : ℝ) ≤ (u.val : ℝ) / r by positivity]
+      have hσ_eq : ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) = (u.val : ℝ) / r := by
+        rw [hround, hx_eq]; push_cast; ring
+      have hσ0 : 0 ≤ ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) := by
+        rw [hσ_eq]; positivity
+      have hcell : (cellOf u).val = 512 * u.val / r := by simp [cellOf, h2]
+      have hlo_c : ((cellOf u).val : ℝ) / 512 ≤ (u.val : ℝ) / r := by
+        rw [hcell, div_le_div_iff₀ (by norm_num) hrR]
+        have : (512 * u.val / r) * r ≤ 512 * u.val := Nat.div_mul_le_self _ _
+        have hR : ((512 * u.val / r : ℕ) : ℝ) * (r : ℝ) ≤ 512 * (u.val : ℝ) := by exact_mod_cast this
+        linarith
+      have hhi_c : (u.val : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 512 := by
+        rw [hcell, div_le_div_iff₀ hrR (by norm_num)]
+        have : 512 * u.val < (512 * u.val / r + 1) * r := by
+          have := Nat.div_add_mod (512 * u.val) r; have := Nat.mod_lt (512 * u.val) hr.pos; nlinarith
+        have hR : 512 * (u.val : ℝ) ≤ ((512 * u.val / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
+        linarith
+      have hres := sine3_asym_mass_cell256 m r lo hi K1 K2 hm hr.pos hlo hhi hK1 hK2 k' (cellOf u)
+        (by rw [hσ_eq, abs_of_nonneg (by positivity)]; exact hlo_c)
+        (by rw [hσ_eq, abs_of_nonneg (by positivity)]; exact hhi_c)
+      rw [if_pos hσ0] at hres; simpa [h2] using hres
+    · have hgt : r < 2 * u.val := by omega
+      have hult : u.val < r := u.isLt
+      have hgt_half : 1 / 2 < (u.val : ℝ) / r := by
+        rw [lt_div_iff₀ hrR]
+        have hgtR : (r : ℝ) < 2 * (u.val : ℝ) := by exact_mod_cast hgt
+        linarith
+      have hlt_one : (u.val : ℝ) / r < 1 := (div_lt_one hrR).mpr (by exact_mod_cast hult)
+      have hround : round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) = ((q + 1 : ℕ) : ℤ) := by
+        rw [hx_eq, round_eq_iff]; push_cast; constructor <;> linarith
+      have hσ_eq : ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) =
+          -(((r - u.val : ℕ) : ℝ) / r) := by
+        rw [hround, hx_eq, Nat.cast_sub hult.le]; push_cast; field_simp [hrR.ne']; ring
+      have hσ_neg : ¬ 0 ≤ ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) := by
+        rw [hσ_eq]; push_neg
+        have : (0 : ℝ) < ((r - u.val : ℕ) : ℝ) := by exact_mod_cast (show 0 < r - u.val by omega)
+        have : (0 : ℝ) < ((r - u.val : ℕ) : ℝ) / r := div_pos this hrR
+        linarith
+      have hcell : (cellOf u).val = 512 * (r - u.val) / r := by simp [cellOf, h2]
+      have hlo_c : ((cellOf u).val : ℝ) / 512 ≤ ((r - u.val : ℕ) : ℝ) / r := by
+        rw [hcell, div_le_div_iff₀ (by norm_num) hrR]
+        have : (512 * (r - u.val) / r) * r ≤ 512 * (r - u.val) := Nat.div_mul_le_self _ _
+        have hR : ((512 * (r - u.val) / r : ℕ) : ℝ) * (r : ℝ) ≤ 512 * ((r - u.val : ℕ) : ℝ) := by exact_mod_cast this
+        linarith
+      have hhi_c : ((r - u.val : ℕ) : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 512 := by
+        rw [hcell, div_le_div_iff₀ hrR (by norm_num)]
+        have : 512 * (r - u.val) < (512 * (r - u.val) / r + 1) * r := by
+          have := Nat.div_add_mod (512 * (r - u.val)) r; have := Nat.mod_lt (512 * (r - u.val)) hr.pos; nlinarith
+        have hR : 512 * ((r - u.val : ℕ) : ℝ) ≤ ((512 * (r - u.val) / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
+        linarith
+      have habs_eq : |((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r))| =
+          ((r - u.val : ℕ) : ℝ) / r := by
+        rw [hσ_eq, abs_neg, abs_of_nonneg (by positivity)]
+      have hres := sine3_asym_mass_cell256 m r lo hi K1 K2 hm hr.pos hlo hhi hK1 hK2 k' (cellOf u)
+        (by rw [habs_eq]; exact hlo_c) (by rw [habs_eq]; exact hhi_c)
+      rw [if_neg hσ_neg] at hres; simpa [h2] using hres
+  have hsum1 := Finset.sum_le_sum (fun k (_ : k ∈ Finset.univ) => hpt k)
+  -- Reindex sum over k : Fin r by bijection phi : Fin r → Fin r
+  let gU : Fin r → ℝ := fun u =>
+    ((if 2 * u.val < r
+      then cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 (cellOf u).val
+      else cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 (cellOf u).val : ℕ) : ℝ) /
+      1000000000000000000000000000000000
+  have hbij_sum : ∑ k : Fin r, gU (phi k) = ∑ u : Fin r, gU u :=
+    Fintype.sum_bijective phi hbij (fun k => gU (phi k)) gU (fun _ => rfl)
+  -- Split Fin r into pos (2*u < r) and neg (¬ 2*u < r) and group each by cellOf u ∈ Fin 256
+  have hcard_pos (j : Fin 256) :
+      (Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 512 + 1 := by
+    let S := Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j)
+    let loB := (j.val * r + 511) / 512
+    have hmaps : Set.MapsTo (fun u : Fin r => u.val) (S : Set (Fin r))
+        (Finset.Ico loB (loB + (r / 512 + 1)) : Set ℕ) := by
+      intro u hu
+      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ico] at hu ⊢
+      have hcj : 512 * u.val / r = j.val := by
+        have := congrArg Fin.val hu.2; simpa [cellOf, hu.1] using this
+      have h1 : j.val * r ≤ 512 * u.val := by
+        have := Nat.div_mul_le_self (512 * u.val) r; rw [hcj] at this; exact this
+      have h2 : 512 * u.val < j.val * r + r := by
+        have := Nat.div_add_mod (512 * u.val) r; have := Nat.mod_lt (512 * u.val) hr.pos; rw [hcj] at *; nlinarith
+      dsimp only [loB]; omega
+    exact (Finset.card_le_card_of_injOn _ hmaps (fun _ _ _ _ h => Fin.ext h)).trans (by rw [Nat.card_Ico]; omega)
+  have hcard_neg (j : Fin 256) :
+      (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 512 + 1 := by
+    let S := Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j)
+    let loB := (j.val * r + 511) / 512
+    have hmaps : Set.MapsTo (fun u : Fin r => r - u.val) (S : Set (Fin r))
+        (Finset.Ico loB (loB + (r / 512 + 1)) : Set ℕ) := by
+      intro u hu
+      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ico] at hu ⊢
+      have hcj : 512 * (r - u.val) / r = j.val := by
+        have := congrArg Fin.val hu.2; simpa [cellOf, hu.1] using this
+      have h1 : j.val * r ≤ 512 * (r - u.val) := by
+        have := Nat.div_mul_le_self (512 * (r - u.val)) r; rw [hcj] at this; exact this
+      have h2 : 512 * (r - u.val) < j.val * r + r := by
+        have := Nat.div_add_mod (512 * (r - u.val)) r; have := Nat.mod_lt (512 * (r - u.val)) hr.pos; rw [hcj] at *; nlinarith
+      dsimp only [loB]; omega
+    have hinj : Set.InjOn (fun u : Fin r => r - u.val) (S : Set (Fin r)) := fun a _ b _ h => by
+      dsimp only at h; exact Fin.ext (by have := a.isLt; have := b.isLt; omega)
+    exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (by rw [Nat.card_Ico]; omega)
+  have hgroup : ∑ u : Fin r, gU u ≤
+      ((r / 512 + 1 : ℕ) : ℝ) *
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+          1000000000000000000000000000000000) := by
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun u : Fin r => 2 * u.val < r) gU]
+    have hP : ∑ u ∈ Finset.univ.filter (fun u : Fin r => 2 * u.val < r), gU u ≤
+        ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+      have hfib := Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun u : Fin r => 2 * u.val < r))
+        (t := (Finset.univ : Finset (Fin 256))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
+      rw [← hfib]
+      have hper_j : ∀ j : Fin 256,
+          ∑ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j), gU u ≤
+          ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) := by
+        intro j
+        have hcongr : ∀ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j),
+            gU u = (cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000 := by
+          intro u hu
+          have h1 := (Finset.mem_filter.mp hu).1; have h2 := (Finset.mem_filter.mp hu).2
+          have hlt := (Finset.mem_filter.mp h1).2
+          simp only [gU, hlt, ↓reduceIte, h2]
+        rw [Finset.sum_congr rfl hcongr, Finset.sum_const, nsmul_eq_mul]
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        have hfeq : (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j) =
+            Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j) := by
+          ext u; simp
+        rw [hfeq]; exact_mod_cast hcard_pos j
+      calc ∑ j : Fin 256, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
+          ≤ ∑ j : Fin 256, ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) :=
+            Finset.sum_le_sum (fun j _ => hper_j j)
+        _ = ((r / 512 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 256, cellErrRaw256_h10 (lo + 1) (hi + 1) K1 K2 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+            rw [← Finset.mul_sum, ← Finset.sum_div, ← Fin.sum_univ_eq_sum_range, Nat.cast_sum]
+        _ = _ := by rw [sumCellRaw256_eq_finset]
+    have hN : ∑ u ∈ Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r), gU u ≤
+        ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+      have hfib := Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r))
+        (t := (Finset.univ : Finset (Fin 256))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
+      rw [← hfib]
+      have hper_j : ∀ j : Fin 256,
+          ∑ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j), gU u ≤
+          ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) := by
+        intro j
+        have hcongr : ∀ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j),
+            gU u = (cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000 := by
+          intro u hu
+          have h1 := (Finset.mem_filter.mp hu).1; have h2 := (Finset.mem_filter.mp hu).2
+          have hlt := (Finset.mem_filter.mp h1).2
+          simp only [gU, hlt, ↓reduceIte, h2]
+        rw [Finset.sum_congr rfl hcongr, Finset.sum_const, nsmul_eq_mul]
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        have hfeq : (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j) =
+            Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j) := by
+          ext u; simp
+        rw [hfeq]; exact_mod_cast hcard_neg j
+      calc ∑ j : Fin 256, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
+          ≤ ∑ j : Fin 256, ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) :=
+            Finset.sum_le_sum (fun j _ => hper_j j)
+        _ = ((r / 512 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 256, cellErrRaw256_h10 (hi + 1) (lo + 1) K2 K1 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+            rw [← Finset.mul_sum, ← Finset.sum_div, ← Fin.sum_univ_eq_sum_range, Nat.cast_sum]
+        _ = _ := by rw [sumCellRaw256_eq_finset]
+    have hsum_eq :
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+          1000000000000000000000000000000000) =
+        ((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 : ℕ) : ℝ) / 1000000000000000000000000000000000 +
+        ((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) / 1000000000000000000000000000000000 := by
+      rw [Nat.cast_add, add_div]
+    rw [hsum_eq, mul_add]; linarith
+  exact hsum1.trans (hbij_sum.le.trans hgroup)
+
+private theorem sineNeighborMass3Asym_le_one (m r lo hi : ℕ) (hm : 10 ≤ m) (k : Fin r) :
+    sineNeighborMass3Asym 10 m r lo hi k ≤ 1 := by
+  classical
+  unfold sineNeighborMass3Asym
+  calc ∑ x : Fin (2 ^ m), (if goodNeighborAsym m r lo hi k x then
+        Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) x.val) else 0)
+      ≤ ∑ x : Fin (2 ^ m), Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) x.val) := by
+        apply Finset.sum_le_sum; intro x _; split_ifs; exact le_rfl; exact Complex.normSq_nonneg _
+    _ = 1 := by
+        rw [Fin.sum_univ_eq_sum_range (fun a => Complex.normSq (sinePhaseAmplitude3 10 m ((k.val : ℝ) / r) a))]
+        exact sinePhaseAmplitude3_parseval 10 m (by decide) hm _
+
+/-- Round 5 tight ideal recovery (`rb = 207`, `K = 28`, `h = 10`, `N = 256` Riemann average + 3-axial credit):
+    generic odd prime `r ≥ 10^12`, `¬ r ∣ d`. -/
+theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : r % 2 = 1)
+    (hrbig : 1000000000000 ≤ r) (hd_ndvd : ¬ r ∣ d)
+    (hrec_pair : ∀ (k : Fin r), k.val ≠ 0 → ∀ (a : Fin (2 ^ 256)) (b : Fin (2 ^ 207)) (i j : ℤ),
+      (i, j) ∈ offsets28 →
+      neighborWord 256 a.val i = (reducedPeak r 256 k).val →
+      neighborWord 207 b.val j = (reducedPeak r 207 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩).val →
+      pairRecovered28 d a.val b.val = true) :
+    (9999570 / 10000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+      if pairRecovered28 d a.val b.val then sinePairMass3 10 r 256 207 d (a, b) else 0 := by
+  classical
+  have h1_ndvd : ¬ r ∣ 1 := fun h => by have := Nat.le_of_dvd (by decide) h; omega
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr.pos
+  have hrinv : (0 : ℝ) ≤ (r : ℝ)⁻¹ := by positivity
+  let kR : Fin r → Fin r := fun k => ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩
+  let A : Fin r → Fin (2 ^ 256) → ℝ := fun k a => Complex.normSq (sinePhaseAmplitude3 10 256 ((k.val : ℝ) / r) a.val)
+  let B : Fin r → Fin (2 ^ 207) → ℝ := fun k b => Complex.normSq (sinePhaseAmplitude3 10 207 (((kR k).val : ℝ) / r) b.val)
+  let E_A2 (k : Fin r) (a : Fin (2 ^ 256)) : Prop := goodNeighborAsym 256 r 2 2 k a
+  let E_A3 (k : Fin r) (a : Fin (2 ^ 256)) : Prop := goodNeighborAsym 256 r 3 3 k a
+  let E_A0 (k : Fin r) (a : Fin (2 ^ 256)) : Prop := a = reducedPeak r 256 k
+  let E_B2 (k : Fin r) (b : Fin (2 ^ 207)) : Prop := goodNeighborAsym 207 r 2 2 (kR k) b
+  let E_B23 (k : Fin r) (b : Fin (2 ^ 207)) : Prop := goodNeighborAsym 207 r 2 3 (kR k) b
+  let E_B0 (k : Fin r) (b : Fin (2 ^ 207)) : Prop := b = reducedPeak r 207 (kR k)
+  let good : Fin r → Fin (2 ^ 256) → Fin (2 ^ 207) → Prop := fun k a b =>
+    k.val ≠ 0 ∧ ((E_A2 k a ∧ E_B2 k b) ∨ ((E_A3 k a ∧ ¬ E_A2 k a) ∧ E_B0 k b) ∨ (E_A0 k a ∧ (E_B23 k b ∧ ¬ E_B2 k b)))
+  let F : Fin r → Fin (2 ^ 256) → Fin (2 ^ 207) → ℝ := fun k a b => if good k a b then A k a * B k b else 0
+  have hnw0 : ∀ (m0 : ℕ) (x : Fin (2 ^ m0)), neighborWord m0 x.val 0 = x.val := fun m0 x => by
+    unfold neighborWord
+    rw [add_zero, ← Int.natCast_emod, Int.toNat_natCast, Nat.mod_eq_of_lt x.isLt]
+  have hrec : ∀ k a b, good k a b → pairRecovered28 d a.val b.val = true := by
+    intro k a b ⟨hk, hcase⟩
+    rcases hcase with ⟨⟨i, hi1, hi2, hi⟩, ⟨j, hj1, hj2, hj⟩⟩ | ⟨⟨⟨i, hi1, hi2, hi⟩, hna2⟩, rfl⟩ | ⟨rfl, ⟨⟨j, hj1, hj2, hj⟩, hnb2⟩⟩
+    · exact hrec_pair k hk a b i j (mem_offsets28_box i j hi1 hi2 hj1 hj2) hi hj
+    · have hi3 : i = -3 ∨ i = 3 := by
+        by_contra hne; push_neg at hne
+        exact hna2 ⟨i, by omega, by omega, hi⟩
+      have hmem : (i, (0 : ℤ)) ∈ offsets28 := by rcases hi3 with rfl | rfl <;> decide
+      exact hrec_pair k hk a (reducedPeak r 207 (kR k)) i 0 hmem hi (hnw0 207 (reducedPeak r 207 (kR k)))
+    · have hj3 : j = 3 := by
+        by_contra hne; exact hnb2 ⟨j, by omega, by omega, hj⟩
+      have hmem : ((0 : ℤ), j) ∈ offsets28 := by rw [hj3]; decide
+      exact hrec_pair k hk (reducedPeak r 256 k) b 0 j hmem (hnw0 256 (reducedPeak r 256 k)) hj
+  have step1 :
+      ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), (r : ℝ)⁻¹ * ∑ k : Fin r, F k a b ≤
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+          if pairRecovered28 d a.val b.val then sinePairMass3 10 r 256 207 d (a, b) else 0 := by
+    apply Finset.sum_le_sum; intro a _; apply Finset.sum_le_sum; intro b _
+    by_cases hp : pairRecovered28 d a.val b.val = true
+    · rw [if_pos hp]; unfold sinePairMass3
+      apply mul_le_mul_of_nonneg_left _ hrinv; apply Finset.sum_le_sum; intro k _
+      dsimp only [F, A, B, kR]; split_ifs
+      · exact le_rfl
+      · exact mul_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
+    · rw [if_neg hp]
+      have hz : ∀ k, F k a b = 0 := fun k => by dsimp only [F]; rw [if_neg (fun hg => hp (hrec k a b hg))]
+      simp [hz]
+  have step2 :
+      (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b =
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), (r : ℝ)⁻¹ * ∑ k : Fin r, F k a b := by
+    simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]; apply Finset.sum_congr rfl; intro a _; exact Finset.sum_comm
+  -- Per-k separable lower bound using 3 disjoint events + peak mass ≥ 453/1000
+  have hper_k (k : Fin r) (hk : k.val ≠ 0) :
+      1 - (547 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 256 r 2 2 k) -
+          (453 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 256 r 3 3 k) -
+          (547 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k)) -
+          (453 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k)) ≤
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+    have hA0_imp_A2 : ∀ a, E_A0 k a → E_A2 k a := fun a ha => by
+      subst ha; exact ⟨0, by decide, by decide, hnw0 256 (reducedPeak r 256 k)⟩
+    have hB0_imp_B2 : ∀ b, E_B0 k b → E_B2 k b := fun b hb => by
+      subst hb; exact ⟨0, by decide, by decide, hnw0 207 (reducedPeak r 207 (kR k))⟩
+    have hA2_imp_A3 : ∀ a, E_A2 k a → E_A3 k a := fun a ⟨i, h1, h2, hi⟩ => ⟨i, by omega, by omega, hi⟩
+    have hB2_imp_B23 : ∀ b, E_B2 k b → E_B23 k b := fun b ⟨j, h1, h2, hj⟩ => ⟨j, by omega, by omega, hj⟩
+    have hdecomp : ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b =
+        sineNeighborMass3Asym 10 256 r 2 2 k * sineNeighborMass3Asym 10 207 r 2 2 (kR k) +
+        (sineNeighborMass3Asym 10 256 r 3 3 k - sineNeighborMass3Asym 10 256 r 2 2 k) *
+          B k (reducedPeak r 207 (kR k)) +
+        A k (reducedPeak r 256 k) *
+          (sineNeighborMass3Asym 10 207 r 2 3 (kR k) - sineNeighborMass3Asym 10 207 r 2 2 (kR k)) := by
+      have hterm : ∀ (a : Fin (2 ^ 256)) (b : Fin (2 ^ 207)),
+          F k a b =
+          (if E_A2 k a then A k a else 0) * (if E_B2 k b then B k b else 0) +
+          ((if E_A3 k a then A k a else 0) - (if E_A2 k a then A k a else 0)) * (if E_B0 k b then B k b else 0) +
+          (if E_A0 k a then A k a else 0) * ((if E_B23 k b then B k b else 0) - (if E_B2 k b then B k b else 0)) := by
+        intro a b
+        dsimp only [F, good]
+        by_cases ha2 : E_A2 k a <;> by_cases hb2 : E_B2 k b
+        · have ha3 := hA2_imp_A3 a ha2; have hb23 := hB2_imp_B23 b hb2
+          simp [hk, ha2, hb2, ha3, hb23]
+        · have hb0 : ¬ E_B0 k b := fun h => hb2 (hB0_imp_B2 b h)
+          by_cases ha0 : E_A0 k a <;> by_cases hb23 : E_B23 k b <;> simp [hk, ha2, hb2, hb0, ha0, hb23, hA2_imp_A3 a ha2]
+        · have ha0 : ¬ E_A0 k a := fun h => ha2 (hA0_imp_A2 a h)
+          by_cases ha3 : E_A3 k a <;> by_cases hb0 : E_B0 k b <;> simp [hk, ha2, hb2, ha0, ha3, hb0, hB2_imp_B23 b hb2]
+        · have ha0 : ¬ E_A0 k a := fun h => ha2 (hA0_imp_A2 a h)
+          have hb0 : ¬ E_B0 k b := fun h => hb2 (hB0_imp_B2 b h)
+          simp [hk, ha2, hb2, ha0, hb0]
+      simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, Finset.sum_sub_distrib]
+      have hB0_sum : ∑ b : Fin (2 ^ 207), (if E_B0 k b then B k b else 0) = B k (reducedPeak r 207 (kR k)) := by
+        dsimp only [E_B0]; simp
+      have hA0_sum : ∑ a : Fin (2 ^ 256), (if E_A0 k a then A k a else 0) = A k (reducedPeak r 256 k) := by
+        dsimp only [E_A0]; simp
+      rw [hB0_sum, hA0_sum]; rfl
+    rw [hdecomp]
+    set a2 := sineNeighborMass3Asym 10 256 r 2 2 k
+    set a3 := sineNeighborMass3Asym 10 256 r 3 3 k
+    set b2 := sineNeighborMass3Asym 10 207 r 2 2 (kR k)
+    set b23 := sineNeighborMass3Asym 10 207 r 2 3 (kR k)
+    have ha2_le1 : a2 ≤ 1 := sineNeighborMass3Asym_le_one 256 r 2 2 (by decide) k
+    have hb2_le1 : b2 ≤ 1 := sineNeighborMass3Asym_le_one 207 r 2 2 (by decide) (kR k)
+    have ha_mono : a2 ≤ a3 := by
+      unfold a2 a3 sineNeighborMass3Asym; apply Finset.sum_le_sum; intro a _
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exact (h2 (hA2_imp_A3 a h1)).elim
+      · exact Complex.normSq_nonneg _
+      · exact le_rfl
+    have hb_mono : b2 ≤ b23 := by
+      unfold b2 b23 sineNeighborMass3Asym; apply Finset.sum_le_sum; intro b _
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exact (h2 (hB2_imp_B23 b h1)).elim
+      · exact Complex.normSq_nonneg _
+      · exact le_rfl
+    have hA0_lb : (453 / 1000 : ℝ) ≤ A k (reducedPeak r 256 k) :=
+      sine3_peak_mass_h10_lb 256 r (by decide) hr.pos k
+    have hB0_lb : (453 / 1000 : ℝ) ≤ B k (reducedPeak r 207 (kR k)) :=
+      sine3_peak_mass_h10_lb 207 r (by decide) hr.pos (kR k)
+    nlinarith [mul_nonneg (sub_nonneg.mpr ha2_le1) (sub_nonneg.mpr hb2_le1)]
+  -- Sum over k : Fin r (including k = 0 drops by 1/r!)
+  have h1_nonneg (m0 lo hi : ℕ) (hm0 : 10 ≤ m0) (k0 : Fin r) :
+      0 ≤ 1 - sineNeighborMass3Asym 10 m0 r lo hi k0 :=
+    sub_nonneg.mpr (sineNeighborMass3Asym_le_one m0 r lo hi hm0 k0)
+  have hsum_k :
+      ((r : ℝ) - 1) -
+        (547 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k)) -
+        (453 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k)) -
+        (547 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k))) -
+        (453 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k))) ≤
+      ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+    have hpt_k : ∀ k : Fin r,
+        (if k.val ≠ 0 then (1 : ℝ) else 0) -
+          (547 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 256 r 2 2 k) -
+          (453 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 256 r 3 3 k) -
+          (547 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k)) -
+          (453 / 1000 : ℝ) * (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k)) ≤
+        ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+      intro k
+      split_ifs with hk
+      · exact hper_k k hk
+      · have hnn : 0 ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b :=
+          Finset.sum_nonneg (fun a _ => Finset.sum_nonneg (fun b _ => by
+            dsimp only [F]; split_ifs; exact mul_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _); exact le_rfl))
+        have h1 := h1_nonneg 256 2 2 (by decide) k
+        have h2 := h1_nonneg 256 3 3 (by decide) k
+        have h3 := h1_nonneg 207 2 2 (by decide) (kR k)
+        have h4 := h1_nonneg 207 2 3 (by decide) (kR k)
+        linarith
+    have hsum_all := Finset.sum_le_sum (fun k (_ : k ∈ Finset.univ) => hpt_k k)
+    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
+      ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum] at hsum_all
+    have hcnt : ∑ k : Fin r, (if k.val ≠ 0 then (1 : ℝ) else 0) = (r : ℝ) - 1 := by
+      have h0 : (⟨0, hr.pos⟩ : Fin r) ∈ (Finset.univ : Finset (Fin r)) := Finset.mem_univ _
+      rw [← Finset.add_sum_erase _ _ h0]; simp only [ne_eq, not_true_eq_false, ↓reduceIte, zero_add]
+      have hall : ∀ k ∈ Finset.univ.erase (⟨0, hr.pos⟩ : Fin r), (if k.val ≠ 0 then (1 : ℝ) else 0) = 1 := by
+        intro k hk; rw [if_pos]; intro hz; exact (Finset.mem_erase.mp hk).1 (Fin.ext hz)
+      rw [Finset.sum_congr rfl hall, Finset.sum_const, Finset.card_erase_of_mem h0, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+      rw [Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one]
+    linarith
+  -- Apply Riemann sum bounds to each of the 4 sums!
+  have hS_A2 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k) ≤
+      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 13 13 256 + sumCellRaw256 3 3 13 13 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+    have heq : (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k)) =
+        ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 ⟨1 * k.val % r, Nat.mod_lt _ hr.pos⟩) :=
+      Finset.sum_congr rfl (fun k _ => by congr 2; exact Fin.ext (by simp [Nat.mod_eq_of_lt k.isLt]))
+    rw [heq]
+    exact riemann_sum_asym_h10 256 r 1 2 2 13 13 (by decide) hr hodd h1_ndvd (by decide) (by decide) rfl rfl
+  have hS_A3 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k) ≤
+      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 4 4 12 12 256 + sumCellRaw256 4 4 12 12 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+    have heq : (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k)) =
+        ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 ⟨1 * k.val % r, Nat.mod_lt _ hr.pos⟩) :=
+      Finset.sum_congr rfl (fun k _ => by congr 2; exact Fin.ext (by simp [Nat.mod_eq_of_lt k.isLt]))
+    rw [heq]
+    exact riemann_sum_asym_h10 256 r 1 3 3 12 12 (by decide) hr hodd h1_ndvd (by decide) (by decide) rfl rfl
+  have hS_B2 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k)) ≤
+      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 13 13 256 + sumCellRaw256 3 3 13 13 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) :=
+    riemann_sum_asym_h10 207 r d 2 2 13 13 (by decide) hr hodd hd_ndvd (by decide) (by decide) rfl rfl
+  have hS_B23 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k)) ≤
+      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 13 13 256 + sumCellRaw256 4 4 12 12 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+    have h := riemann_sum_asym_h10 207 r d 2 3 13 12 (by decide) hr hodd hd_ndvd (by decide) (by decide) rfl rfl
+    have heq : sumCellRaw256 3 4 13 12 256 + sumCellRaw256 4 3 12 13 256 =
+        sumCellRaw256 3 3 13 13 256 + sumCellRaw256 4 4 12 12 256 := by
+      rw [← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset,
+        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl (fun j _ => cellErrRaw256_asym_pair j)
+    rwa [heq] at h
+  have hC2 : (sumCellRaw256 3 3 13 13 256 : ℝ) ≤ 7840700000000000000000000000000 := by
+    exact_mod_cast sumCellRaw256_r2_le
+  have hC3 : (sumCellRaw256 4 4 12 12 256 : ℝ) ≤ 944000000000000000000000000000 := by
+    exact_mod_cast sumCellRaw256_r3_le
+  have hrbigR : (1000000000000 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hrbig
+  have hinv : (r : ℝ)⁻¹ ≤ (1 : ℝ) / 1000000000000 := by rw [one_div]; exact inv_anti₀ (by norm_num) hrbigR
+  have hdiv512 : ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ 1 / 512 + 1 / 1000000000000 := by
+    have h1 : ((r / 512 : ℕ) : ℝ) * 512 ≤ (r : ℝ) := by exact_mod_cast Nat.div_mul_le_self r 512
+    have h2 : ((r / 512 + 1 : ℕ) : ℝ) ≤ (r : ℝ) / 512 + 1 := by push_cast; linarith
+    calc ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ ((r : ℝ) / 512 + 1) / (r : ℝ) := div_le_div_of_nonneg_right h2 hrR.le
+      _ = 1 / 512 + (r : ℝ)⁻¹ := by field_simp [hrR.ne']
+      _ ≤ 1 / 512 + 1 / 1000000000000 := by linarith
+  have hnum : (9999570 / 10000000 : ℝ) ≤ (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+    have hmul := mul_le_mul_of_nonneg_left hsum_k hrinv
+    have hr1 : (r : ℝ)⁻¹ * ((r : ℝ) - 1) = 1 - (r : ℝ)⁻¹ := by field_simp [hrR.ne']
+    have hcoeff : (r : ℝ)⁻¹ * ((r / 512 + 1 : ℕ) : ℝ) = ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) := by ring
+    have hSA2' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k)) ≤
+        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 7840700000000000000000000000000 / 1000000000000000000000000000000000) := by
+      have h1 := mul_le_mul_of_nonneg_left hS_A2 hrinv
+      rw [← mul_assoc, hcoeff] at h1
+      refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
+      rw [Nat.cast_add]; linarith
+    have hSA3' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k)) ≤
+        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 944000000000000000000000000000 / 1000000000000000000000000000000000) := by
+      have h1 := mul_le_mul_of_nonneg_left hS_A3 hrinv
+      rw [← mul_assoc, hcoeff] at h1
+      refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
+      rw [Nat.cast_add]; linarith
+    have hSB2' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k))) ≤
+        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 7840700000000000000000000000000 / 1000000000000000000000000000000000) := by
+      have h1 := mul_le_mul_of_nonneg_left hS_B2 hrinv
+      rw [← mul_assoc, hcoeff] at h1
+      refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
+      rw [Nat.cast_add]; linarith
+    have hSB23' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k))) ≤
+        (1 / 512 + 1 / 1000000000000 : ℝ) * ((7840700000000000000000000000000 + 944000000000000000000000000000) / 1000000000000000000000000000000000) := by
+      have h1 := mul_le_mul_of_nonneg_left hS_B23 hrinv
+      rw [← mul_assoc, hcoeff] at h1
+      refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
+      rw [Nat.cast_add]; linarith
+    have hexp : (r : ℝ)⁻¹ * (((r : ℝ) - 1) -
+        (547 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k)) -
+        (453 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k)) -
+        (547 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k))) -
+        (453 / 1000 : ℝ) * (∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k)))) =
+      (1 - (r : ℝ)⁻¹) -
+        (547 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 2 2 k)) -
+        (453 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 256 r 3 3 k)) -
+        (547 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 2 (kR k))) -
+        (453 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 10 207 r 2 3 (kR k))) := by
+      rw [← hr1]; ring
+    rw [hexp] at hmul
+    have harith : (9999570 / 10000000 : ℝ) ≤
+        (1 - (1 : ℝ) / 1000000000000) -
+        (547 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 7840700000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (453 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 944000000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (547 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 7840700000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (453 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * ((7840700000000000000000000000000 + 944000000000000000000000000000) / 1000000000000000000000000000000000)) := by
+      norm_num
+    linarith
+  exact hnum.trans (by rw [step2]; exact step1)
+
+/-- Round 5 secp256k1 theorem (`rb = 207`, `K = 28`, `h = 10`, `ideal_fail ≤ 430 / 10^7 = 43.0e-6`). -/
+theorem sine3Pi32_pair_success_256_207_tight28 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
+    (9999570 / 10000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+      if pairRecovered28 d a.val b.val then sinePairMass3 10 order 256 207 d (a, b) else 0 :=
+  sine3Pi32_pair_success_256_207_avg28 order d order_prime (by norm_num [order]) (by norm_num [order])
+    (fun ⟨q, hq⟩ => hn (by rw [hd, hq, mul_comm, mul_smul, generator_nsmul_eq_zero, nsmul_zero]))
+    (fun k hk a b i j hp hi hj => pairRecovered28_of_pair d k hk a b i j hp hi hj)
 
 end
 end ShorECDLP.Entrant.Window3Pi32
