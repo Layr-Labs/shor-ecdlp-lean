@@ -41,20 +41,20 @@ def bankW (k : Nat) : List Wire := List.range' 855 (k + 1)
 /-- 793 clean data/garbage wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
     `rootWire`, `guardWire`, `pathBank15`, and `bankW 17` (`855..872`). -/
 def cleanData793 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ (837 :: List.range' 846 9) ++ List.range' 873 461
+  List.range' 2 261 ++ List.range' 519 61 ++ (837 :: List.range' 838 17) ++ List.range' 873 453
 
 /-- Full 810 clean ancilla wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
     and `bankW 17` (`855..872`). Matches `PMFusedWalk` (`809 + 1 = 810`) and `SQCSTRK` (`810`) tightly! -/
 def cleanPool810 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 461
+  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 453
 
-def support1342 : List Wire := List.range 1334
+def support1342 : List Wire := List.range 1326
 
 def support1342k (k : Nat) : List Wire :=
-  if k = 16 then (List.range 1334).filter (· ≠ 872) else List.range 1334
+  if k = 16 then (List.range 1326).filter (· ≠ 872) else List.range 1326
 
 theorem mem_support1342k_iff (k w : Nat) :
-    w ∈ support1342k k ↔ w < 1334 ∧ (k = 16 → w ≠ 872) := by
+    w ∈ support1342k k ↔ w < 1326 ∧ (k = 16 → w ≠ 872) := by
   unfold support1342k
   by_cases hk : k = 16
   · simp [hk]
@@ -78,11 +78,11 @@ theorem bankW_len (k : Nat) : (bankW k).length = k + 1 := List.length_range'
 theorem cleanData793_len : cleanData793.length = 793 := by
   simp [cleanData793]
 
-theorem cleanPool810_len : cleanPool810.length = 802 := by
+theorem cleanPool810_len : cleanPool810.length = 794 := by
   simp [cleanPool810]
 
 theorem mem_cleanData793_iff (w : Nat) :
-    w ∈ cleanData793 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 837 ∨ (846 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1334) := by
+    w ∈ cleanData793 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 837 ∨ (838 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1326) := by
   simp only [cleanData793, List.mem_append, List.mem_range'_1, List.mem_cons]
   constructor
   · intro h
@@ -101,7 +101,7 @@ theorem mem_cleanData793_iff (w : Nat) :
     · exact Or.inr ⟨by omega, by omega⟩
 
 theorem mem_cleanPool810_iff (w : Nat) :
-    w ∈ cleanPool810 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1334) := by
+    w ∈ cleanPool810 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1326) := by
   simp only [cleanPool810, List.mem_append, List.mem_range'_1]
   constructor
   · intro h
@@ -254,8 +254,8 @@ def xRSubLayout : MeasuredCanonicalModLayout where
   flag := cleanData793[514]'(by rw [cleanData793_len]; decide)
 
 /-- Tuned windowed reverse-subtraction parameters (`fk = 32, fw = 65` -> `352` Tof/call vs `766` exact!). -/
-def rsubFK : Nat := 27
-def rsubFW : Nat := 59
+def rsubFK : Nat := 30
+def rsubFW : Nat := 62
 
 def lowQXRSub : ECDSAAdd.Program :=
   windowedModRSub rsubFK rsubFW xRSubLayout.src xRSubLayout.out xRSubLayout.carry
@@ -337,7 +337,7 @@ private theorem xRSubLayout_win_nodup :
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [MeasuredCanonicalModLayout.wires, List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
 
-theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 341 ∧ ECDSAAdd.measurementCount lowQXRSub = 341 := by
+theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 347 ∧ ECDSAAdd.measurementCount lowQXRSub = 347 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     xRSubLayout.src xRSubLayout.out xRSubLayout.carry xRSubLayout.high xRSubLayout.cin xRSubLayout.flag
     (by decide) (by decide) (by decide) xRSubLayout_widths.src xRSubLayout_widths.out xRSubLayout_widths.carry
@@ -503,7 +503,7 @@ theorem yRSubLayout_win_nodup :
   · have hzy : pointY.count w = 0 := List.count_eq_zero.mpr hwy
     simp only [yRSubLayout, List.count_cons, List.count_append, List.count_nil, hzy] at hc1 ⊢; omega
 
-theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 341 ∧ ECDSAAdd.measurementCount lowQYRSub = 341 := by
+theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 347 ∧ ECDSAAdd.measurementCount lowQYRSub = 347 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     yRSubLayout.src yRSubLayout.out yRSubLayout.carry yRSubLayout.high yRSubLayout.cin yRSubLayout.flag
     (by decide) (by decide) (by decide) yRSubLayout_widths.src yRSubLayout_widths.out yRSubLayout_widths.carry
@@ -939,9 +939,9 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
     rw [tree8_16_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ (List.range' 2 1332).filter (· ≠ 872) := by
-    let S := (List.range' 2 1332).filter (· ≠ 872)
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1334) (hne : w ≠ 872) : w ∈ S :=
+      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ (List.range' 2 1324).filter (· ≠ 872) := by
+    let S := (List.range' 2 1324).filter (· ≠ 872)
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1326) (hne : w ≠ 872) : w ∈ S :=
       List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hlo, by omega⟩, by simpa⟩
     rw [rawFixup16, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within8 _ _ _ _ _ _ _ _ S
@@ -1075,7 +1075,7 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
 def low9_1355 (i : Fin 9) : Wire := 855 + i.val
 def high9_17 : List Wire := List.range' 864 8
 def fixPaths9_1355 : List Wire := List.range' 838 8
-def hot9_1355 (i : Fin 512) : Wire := if i.val < 461 then 873 + i.val else 519 + (i.val - 461)
+def hot9_1355 (i : Fin 512) : Wire := if i.val < 453 then 873 + i.val else 519 + (i.val - 453)
 def tree9_17 : UnaryActionTree := tableAddressTree high9_17 0 1
 
 def rawFixup17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (cur : Nat) (rs : List (Fin cur)) :=
@@ -1132,9 +1132,9 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
     rw [tree9_17_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1332 := by
-    let S := List.range' 2 1332
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1334) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1324 := by
+    let S := List.range' 2 1324
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1326) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
     rw [rawFixup17, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within9 _ _ _ _ _ _ _ _ S
       (hmS rootWire (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide))
@@ -1233,11 +1233,11 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
       have ht1_hot : MeasuredClear.HotClean9 hot9_1355 t1 := fun i => by
         have hi := i.isLt
         simp only [hot9_1355, t1, upd, rootWire]
-        by_cases hlt : i.val < 461
+        by_cases hlt : i.val < 453
         · rw [if_pos hlt, if_neg (show 873 + i.val ≠ 836 by omega)]
           exact hcl (873 + i.val) (by omega) (by omega) (by omega)
-        · rw [if_neg hlt, if_neg (show 519 + (i.val - 461) ≠ 836 by omega)]
-          exact hcl (519 + (i.val - 461)) (by omega) (by omega) (by omega)
+        · rw [if_neg hlt, if_neg (show 519 + (i.val - 453) ≠ 836 by omega)]
+          exact hcl (519 + (i.val - 453)) (by omega) (by omega) (by omega)
       have ht1_paths : Clean fixPaths9_1355 t1 := fun (w : Nat) hw => by
         simp only [fixPaths9_1355, List.mem_range'_1] at hw
         simp [t1, upd, rootWire, show w ≠ 836 by omega, hcl w (by omega) (by omega) (by omega)]
@@ -1341,7 +1341,7 @@ theorem pmYReg_len : pmYReg.length = 256 := List.length_range'
 theorem pmYReg_nodup : pmYReg.Nodup := List.nodup_range'
 
 private theorem mem_pool1065_iff (w : Nat) :
-    w ∈ pool1065 ↔ (16 ≤ w ∧ w < 301) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
+    w ∈ pool1065 ↔ (16 ≤ w ∧ w < 293) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
   simp only [pool1065, List.mem_map, mem_pool1065K_iff, inPool1065K, MappedCompressed.base,
     Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
   constructor
@@ -1382,67 +1382,67 @@ def pmToPhys (w : Nat) : Nat :=
   if 786 ≤ w ∧ w < 1042 then w - 523
   else if 2000 ≤ w ∧ w < 2256 then w - 1420
   else if 16 ≤ w ∧ w < 277 then w - 14
-  else if 277 ≤ w ∧ w < 301 then w + 242
-  else if 1042 ≤ w ∧ w < 1079 then w - 499
-  else if 1079 ≤ w ∧ w < 1098 then w - 243
-  else if 1098 ≤ w ∧ w < 1301 then w - 225
-  else if 1556 ≤ w ∧ w < 1813 then w - 480
-  else if w = 2300 then 1333
+  else if 277 ≤ w ∧ w < 293 then w + 242
+  else if 1042 ≤ w ∧ w < 1087 then w - 507
+  else if 1087 ≤ w ∧ w < 1106 then w - 251
+  else if 1106 ≤ w ∧ w < 1301 then w - 233
+  else if 1556 ≤ w ∧ w < 1813 then w - 488
+  else if w = 2300 then 1325
   else w + 3000
 
 def physToPm (u : Nat) : Nat :=
   if 263 ≤ u ∧ u < 519 then u + 523
   else if 580 ≤ u ∧ u < 836 then u + 1420
   else if 2 ≤ u ∧ u < 263 then u + 14
-  else if 519 ≤ u ∧ u < 543 then u - 242
-  else if 543 ≤ u ∧ u < 580 then u + 499
-  else if 836 ≤ u ∧ u < 855 then u + 243
-  else if 873 ≤ u ∧ u < 1076 then u + 225
-  else if 1076 ≤ u ∧ u < 1333 then u + 480
-  else if u = 1333 then 2300
+  else if 519 ≤ u ∧ u < 535 then u - 242
+  else if 535 ≤ u ∧ u < 580 then u + 507
+  else if 836 ≤ u ∧ u < 855 then u + 251
+  else if 873 ≤ u ∧ u < 1068 then u + 233
+  else if 1068 ≤ u ∧ u < 1325 then u + 488
+  else if u = 1325 then 2300
   else u - 3000
 
 theorem physToPm_pmToPhys (w : Nat) : physToPm (pmToPhys w) = w := by
   rcases lt_or_ge w 16 with h | h
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 535) by omega, show ¬(535 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1068) by omega, show ¬(1068 ≤ w + 3000 ∧ w + 3000 < 1325) by omega, show ¬(w + 3000 = 1325) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 277 with h1 | h1
   · rw [show pmToPhys w = w - 14 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show 16 ≤ w ∧ w < 277 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 14 ∧ w - 14 < 519) by omega, show ¬(580 ≤ w - 14 ∧ w - 14 < 836) by omega, show 2 ≤ w - 14 ∧ w - 14 < 263 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 301 with h2 | h2
-  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 301 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 543 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 293 with h2 | h2
+  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 293 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 535 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 786 with h3 | h3
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 535) by omega, show ¬(535 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1068) by omega, show ¬(1068 ≤ w + 3000 ∧ w + 3000 < 1325) by omega, show ¬(w + 3000 = 1325) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1042 with h4 | h4
   · rw [show pmToPhys w = w - 523 by unfold pmToPhys; simp only [show 786 ≤ w ∧ w < 1042 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show 263 ≤ w - 523 ∧ w - 523 < 519 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1079 with h5 | h5
-  · rw [show pmToPhys w = w - 499 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show 1042 ≤ w ∧ w < 1079 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 499 ∧ w - 499 < 519) by omega, show ¬(580 ≤ w - 499 ∧ w - 499 < 836) by omega, show ¬(2 ≤ w - 499 ∧ w - 499 < 263) by omega, show ¬(519 ≤ w - 499 ∧ w - 499 < 543) by omega, show 543 ≤ w - 499 ∧ w - 499 < 580 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1098 with h6 | h6
-  · rw [show pmToPhys w = w - 243 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show 1079 ≤ w ∧ w < 1098 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 243 ∧ w - 243 < 519) by omega, show ¬(580 ≤ w - 243 ∧ w - 243 < 836) by omega, show ¬(2 ≤ w - 243 ∧ w - 243 < 263) by omega, show ¬(519 ≤ w - 243 ∧ w - 243 < 543) by omega, show ¬(543 ≤ w - 243 ∧ w - 243 < 580) by omega, show 836 ≤ w - 243 ∧ w - 243 < 855 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1087 with h5 | h5
+  · rw [show pmToPhys w = w - 507 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show 1042 ≤ w ∧ w < 1087 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 507 ∧ w - 507 < 519) by omega, show ¬(580 ≤ w - 507 ∧ w - 507 < 836) by omega, show ¬(2 ≤ w - 507 ∧ w - 507 < 263) by omega, show ¬(519 ≤ w - 507 ∧ w - 507 < 535) by omega, show 535 ≤ w - 507 ∧ w - 507 < 580 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1106 with h6 | h6
+  · rw [show pmToPhys w = w - 251 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show 1087 ≤ w ∧ w < 1106 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 251 ∧ w - 251 < 519) by omega, show ¬(580 ≤ w - 251 ∧ w - 251 < 836) by omega, show ¬(2 ≤ w - 251 ∧ w - 251 < 263) by omega, show ¬(519 ≤ w - 251 ∧ w - 251 < 535) by omega, show ¬(535 ≤ w - 251 ∧ w - 251 < 580) by omega, show 836 ≤ w - 251 ∧ w - 251 < 855 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1301 with h7 | h7
-  · rw [show pmToPhys w = w - 225 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show 1098 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 225 ∧ w - 225 < 519) by omega, show ¬(580 ≤ w - 225 ∧ w - 225 < 836) by omega, show ¬(2 ≤ w - 225 ∧ w - 225 < 263) by omega, show ¬(519 ≤ w - 225 ∧ w - 225 < 543) by omega, show ¬(543 ≤ w - 225 ∧ w - 225 < 580) by omega, show ¬(836 ≤ w - 225 ∧ w - 225 < 855) by omega, show 873 ≤ w - 225 ∧ w - 225 < 1076 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 233 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show 1106 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 233 ∧ w - 233 < 519) by omega, show ¬(580 ≤ w - 233 ∧ w - 233 < 836) by omega, show ¬(2 ≤ w - 233 ∧ w - 233 < 263) by omega, show ¬(519 ≤ w - 233 ∧ w - 233 < 535) by omega, show ¬(535 ≤ w - 233 ∧ w - 233 < 580) by omega, show ¬(836 ≤ w - 233 ∧ w - 233 < 855) by omega, show 873 ≤ w - 233 ∧ w - 233 < 1068 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1556 with h8 | h8
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 535) by omega, show ¬(535 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1068) by omega, show ¬(1068 ≤ w + 3000 ∧ w + 3000 < 1325) by omega, show ¬(w + 3000 = 1325) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1813 with h9 | h9
-  · rw [show pmToPhys w = w - 480 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 480 ∧ w - 480 < 519) by omega, show ¬(580 ≤ w - 480 ∧ w - 480 < 836) by omega, show ¬(2 ≤ w - 480 ∧ w - 480 < 263) by omega, show ¬(519 ≤ w - 480 ∧ w - 480 < 543) by omega, show ¬(543 ≤ w - 480 ∧ w - 480 < 580) by omega, show ¬(836 ≤ w - 480 ∧ w - 480 < 855) by omega, show ¬(873 ≤ w - 480 ∧ w - 480 < 1076) by omega, show 1076 ≤ w - 480 ∧ w - 480 < 1333 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 488 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 488 ∧ w - 488 < 519) by omega, show ¬(580 ≤ w - 488 ∧ w - 488 < 836) by omega, show ¬(2 ≤ w - 488 ∧ w - 488 < 263) by omega, show ¬(519 ≤ w - 488 ∧ w - 488 < 535) by omega, show ¬(535 ≤ w - 488 ∧ w - 488 < 580) by omega, show ¬(836 ≤ w - 488 ∧ w - 488 < 855) by omega, show ¬(873 ≤ w - 488 ∧ w - 488 < 1068) by omega, show 1068 ≤ w - 488 ∧ w - 488 < 1325 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2000 with h10 | h10
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 535) by omega, show ¬(535 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1068) by omega, show ¬(1068 ≤ w + 3000 ∧ w + 3000 < 1325) by omega, show ¬(w + 3000 = 1325) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2256 with h11 | h11
   · rw [show pmToPhys w = w - 1420 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show 2000 ≤ w ∧ w < 2256 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 1420 ∧ w - 1420 < 519) by omega, show 580 ≤ w - 1420 ∧ w - 1420 < 836 by omega, and_self, ↓reduceIte]; omega
   by_cases h12 : w = 2300
   · subst h12; decide
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 293) by omega, show ¬(1042 ≤ w ∧ w < 1087) by omega, show ¬(1087 ≤ w ∧ w < 1106) by omega, show ¬(1106 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 535) by omega, show ¬(535 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1068) by omega, show ¬(1068 ≤ w + 3000 ∧ w + 3000 < 1325) by omega, show ¬(w + 3000 = 1325) by omega, and_self, ↓reduceIte]; omega
 
 theorem pmToPhys_injective : Function.Injective pmToPhys := fun a b h => by
   have := congrArg physToPm h
@@ -1526,9 +1526,9 @@ private theorem regValue_pullState (f : Wire → Wire) (R : List Wire) (bs : Bas
     rfl
 
 /-- Tuned `PMFusedWalk` parameters `(ck = 32, fk = 32, fw = 66)` (`579,758` Tof/call = `2,319,032` T/call). -/
-def pmCK : Nat := 26
-def pmFK : Nat := 27
-def pmFW : Nat := 60
+def pmCK : Nat := 28
+def pmFK : Nat := 28
+def pmFW : Nat := 61
 
 def pmDivPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -1537,10 +1537,10 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 557399 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 309120 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 557399 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 309120 := by
+    ECDSAAdd.toffoliCount pmDivPhys = 554736 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 308773 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 554736 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 308773 := by
   have h := pmDivMul460_counts pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -2804,8 +2804,8 @@ theorem sel3Raw_wf {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
     simp only [List.count_append, List.count_cons] at h1 h2 h3; omega
 
 theorem sel3Raw_wires {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    ChallengeMigration.straightWires (sel3Raw k field) ⊆ (List.range' 2 1332).filter (· ≠ 872) := by
-  let S := (List.range' 2 1332).filter (· ≠ 872)
+    ChallengeMigration.straightWires (sel3Raw k field) ⊆ (List.range' 2 1324).filter (· ≠ 872) := by
+  let S := (List.range' 2 1324).filter (· ≠ 872)
   have hsub_1340 : ∀ w, w ∈ bitsW k ∨ w ∈ cleanData793 → w ∈ S := fun w hw => by
     apply List.mem_filter.mpr
     rcases hw with h | h
@@ -3709,7 +3709,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadTripleXOpt256 hk s).WellFormed ∧
     removed 21 (loadTripleXOpt256 hk s) = 0 ∧
     (∀ read h, ((loadTripleXOpt256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 341)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 347)) ∧
     (loadTripleXOpt256 hk s).gateSlots ≤ 200000000 ∧
     ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3782,7 +3782,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstep.2.2.1 read h')
     have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t1
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t2
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t2
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t3
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3870,7 +3870,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadPairXYClear256 hk s).WellFormed ∧
     removed 21 (loadPairXYClear256 hk s) = 0 ∧
     (∀ read h, ((loadPairXYClear256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 341 + (ss3Nodes k + 512) + 2 * (k - 1) + 341)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 347 + (ss3Nodes k + 512) + 2 * (k - 1) + 347)) ∧
     (loadPairXYClear256 hk s).gateSlots ≤ 400000000 ∧
     ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3963,7 +3963,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h (4 * (2 * (k - 1))) (4 * (ss3Nodes k + 512))
       ((compileProgFixed_tCount _ s read h).trans (le_of_eq (by rw [hcnt_f.1])))
       (fun h' => hstepX.2.2.1 read h')
-    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t1
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t1
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t2
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3972,7 +3972,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstepY.2.2.1 read h')
     have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t4
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t5
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 347) t5
       (fun h' => (compileProgFixed_tCount lowQYRSub _ read h').trans (le_of_eq (by rw [lowQYRSub_counts.1])))
     have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t6
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -5124,9 +5124,9 @@ theorem yb_nodup :
         simp only [List.count_cons, List.count_append, pointX, pointY, beq_iff_eq, if_neg (Ne.symm hq), if_neg (Ne.symm hy)] at hz h4 ⊢; omega
 
 /-- Tuned Y-blinding parameters `(fky = 30, fwy = 64)` and `SQCSTRK` guard `g = 31`. -/
-def ybFK : Nat := 26
-def ybFW : Nat := 58
-def sqcG : Nat := 26
+def ybFK : Nat := 28
+def ybFW : Nat := 61
+def sqcG : Nat := 28
 
 theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
   have hcnt := List.nodup_iff_count.mp xyPool_nodup
@@ -5138,7 +5138,7 @@ def sqcStrkPhys : ECDSAAdd.Program :=
   sqcStrkCoreSub sqcG pointY pointX cleanPool810
 
 theorem sqcStrkPhys_counts :
-    ECDSAAdd.toffoliCount sqcStrkPhys = 42032 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 42032 := by
+    ECDSAAdd.toffoliCount sqcStrkPhys = 42478 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 42478 := by
   have h := sqcStrkCoreSub_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
     pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
   simpa [sqcStrkPhys, sqcG] using h
@@ -5259,7 +5259,7 @@ def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5216948 else 5654916 := by
+      if k = 16 then 5199104 else 5637072 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5303,7 +5303,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     yBlindDivPreV3_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len
       (castVec (by omega) k1) read h')
-  have h4 := straight_append_tCount_le _ _ read h _ (4 * 557399) h3 (fun h' =>
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 554736) h3 (fun h' =>
     (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
   have h5 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h4 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
@@ -5311,7 +5311,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h6 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h5 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 42032) h6 (fun h' =>
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 42478) h6 (fun h' =>
     (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
   have h8 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h7 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
@@ -5320,7 +5320,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h10 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h9 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h11 := straight_append_tCount_le _ _ read h _ (4 * 557399) h10 (fun h' =>
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 554736) h10 (fun h' =>
     (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
   have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
     (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
@@ -5558,7 +5558,7 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5216948 else 5654916) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5199104 else 5637072) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
     ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk (start + 513)
@@ -7082,7 +7082,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 s then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (46745 / 1000000000 : ℝ) := by
+      (2 ^ 512 : ℝ) * (14699 / 1000000000 : ℝ) := by
   classical
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
@@ -7290,12 +7290,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         exact hle
       let A1 : Nat := (cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
+          (3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
           331 * 2 ^ (256 - sqcG) +
           (2 ^ (256 - rsubFK) + cNat * 2 ^ (256 - rsubFW) + 2 ^ (256 - rsubFK))
       let A2 : Nat := (cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat)) +
+          (3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat)) +
           cNat * 2 ^ (256 - rsubFW)
       have hBad1_le : (Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1)).card ≤ A1 := by
         let S_yb := Finset.univ.filter (fun k1 : Fin (2 ^ 256) =>
@@ -7332,7 +7332,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h2 := mul_right_cancel₀ hX1_nz h1
           have hv := congrArg ZMod.val h2
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k1 => (k1.val : ECDSAAdd.Fp) - lam
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
             simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
@@ -7395,7 +7395,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h1 := (sub_eq_zero.mp ha.2).trans (sub_eq_zero.mp hb.2).symm
           have hv := congrArg ZMod.val h1
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 438 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k2 =>
             if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
@@ -7500,9 +7500,9 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           exact hp
         exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by
           simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact le_rfl))
-      have hNum : (A1 + A2) * 1000000000 ≤ 46745 * 2 ^ 256 := by
+      have hNum : (A1 + A2) * 1000000000 ≤ 14699 * 2 ^ 256 := by
         dsimp only [A1, A2]; norm_num [cNat, ybFK, ybFW, pmCK, pmFK, pmFW, sqcG, rsubFK, rsubFW]
-      have hcard_final : BadAll.card * 1000000000 ≤ 46745 * 2 ^ 512 := by
+      have hcard_final : BadAll.card * 1000000000 ≤ 14699 * 2 ^ 512 := by
         have h1 : BadAll.card ≤ (A1 + A2) * 2 ^ 256 := by
           have hmul1 := Nat.mul_le_mul_right (2 ^ 256) hBad1_le
           have hmul2 := Nat.mul_le_mul_left (2 ^ 256) hBad2_le
@@ -7514,12 +7514,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         calc BadAll.card * 1000000000
             ≤ (A1 + A2) * 2 ^ 256 * 1000000000 := Nat.mul_le_mul_right _ h1
           _ = (A1 + A2) * 1000000000 * 2 ^ 256 := by rw [mul_right_comm]
-          _ ≤ 46745 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
-          _ = 46745 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
+          _ ≤ 14699 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
+          _ = 14699 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
       refine hsum_nat.trans ?_
-      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 46745 * (2 : ℝ) ^ 512 := by
+      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 14699 * (2 : ℝ) ^ 512 := by
         simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using (Nat.cast_le (α := ℝ)).mpr hcard_final
-      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (46745 / 1000000000 : ℝ) := by
+      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (14699 / 1000000000 : ℝ) := by
         rw [mul_div_assoc', le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000)]
         exact hreal.trans_eq (mul_comm _ _)
       exact hdiv
@@ -9974,12 +9974,12 @@ def BadDenom460 : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat x))
 
 private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
-    (hS1 : S ≤ 512) (hS2 : 1 + 219 ≤ S)
+    (hS1 : S ≤ 512) (hS2 : 1 + 216 ≤ S)
     (hS_eq : Env460Walk.env460.S = S) (hpw_eq : Env460Walk.env460.postW = pw)
     (hdrops_ok : ∀ i, 1 ≤ i → i < S → pw i < (if i = 0 then 258 else pw (i - 1)) → pw i < S - i + 1 →
       2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257)
     (num den : Nat) (hden : 0 < den)
-    (hle : ((evalK0ZeroQ1 S 219 447 9454 10000).add (evalBadDropRangeK0Zero S pw S)).leRat num den = true) :
+    (hle : ((evalK0ZeroQ1_440 S 216 386 11520 10000).add (evalBadDropRangeK0Zero S pw S)).leRat num den = true) :
     ((badStackOdd460).card : ℝ) ≤ (num : ℝ) / (den : ℝ) * (2 : ℝ) ^ 256 := by
   let dropIdx := (Finset.range S).filter (fun i =>
     1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)
@@ -10040,8 +10040,8 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
         ∑ i ∈ dropIdx, (BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0).card := by
       dsimp only [Senv] at h1; omega
     exact_mod_cast hnat
-  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0ZeroQ1 S 219 447 9454 10000).toReal * (2 : ℝ) ^ 256 :=
-    evalK0ZeroQ1_sound S 219 447 9454 10000 hS1 hS2 (by decide) (by decide)
+  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0ZeroQ1_440 S 216 386 11520 10000).toReal * (2 : ℝ) ^ 256 :=
+    evalK0ZeroQ1_440_sound S 216 386 11520 10000 hS1 hS2 (by decide) (by decide)
   have hdrop_bound : ∀ n ≤ S,
       (∑ i ∈ (Finset.range n).filter (fun i =>
         1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1),
@@ -10071,7 +10071,7 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   have htot := hcard_split.trans (add_le_add hk0_le hSenv_le)
   rw [← add_mul] at htot
   have hdy := mul_le_mul_of_nonneg_right
-    (DyadicHi.add_sound (evalK0ZeroQ1 S 219 447 9454 10000) (evalBadDropRangeK0Zero S pw S))
+    (DyadicHi.add_sound (evalK0ZeroQ1_440 S 216 386 11520 10000) (evalBadDropRangeK0Zero S pw S))
     (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   have hrat := mul_le_mul_of_nonneg_right
     (DyadicHi.leRat_sound _ num den hden hle)
@@ -10079,14 +10079,14 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   exact htot.trans (hdy.trans hrat)
 
 theorem badStackOdd460_card :
-    ((badStackOdd460).card : ℝ) ≤ (3350000000 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
-  have h := badStackOdd_of_dyadic 445 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
+    ((badStackOdd460).card : ℝ) ≤ (7428000000 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
+  have h := badStackOdd_of_dyadic 440 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
     (fun i hi1 hi2 hdrop hramp =>
-      (by decide +kernel : ∀ i < 445, 1 ≤ i →
+      (by decide +kernel : ∀ i < 440, 1 ≤ i →
         Env460Walk.env460PostW i < (if i = 0 then 258 else Env460Walk.env460PostW (i - 1)) →
-        Env460Walk.env460PostW i < 445 - i + 1 →
+        Env460Walk.env460PostW i < 440 - i + 1 →
         2 ≤ i ∧ 2 ≤ Env460Walk.env460PostW i ∧ Env460Walk.env460PostW i ≤ 257) i hi2 hi1 hdrop hramp)
-    3350000000 (10 ^ 15) (by decide) (by decide +kernel)
+    7428000000 (10 ^ 15) (by decide) (by decide +kernel)
   simpa only [Nat.cast_ofNat, Nat.cast_pow] using h
 
 theorem badDenom460_card : BadDenom460.card ≤ 2 * badStackOdd460.card := by
@@ -14085,7 +14085,7 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5216948 else 5654916) ∧
+      if k = 16 then 5199104 else 5637072) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
     ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
@@ -14122,7 +14122,7 @@ theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Na
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5216948 else 5654916) ∧
+      if k = 16 then 5199104 else 5637072) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
     ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := signedBodyDet1355_static k hk (start + 513)
@@ -14320,7 +14320,7 @@ theorem signedGoodCoins_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 (signFlipState k s) then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (46745 / 1000000000 : ℝ) :=
+      (2 ^ 512 : ℝ) * (14699 / 1000000000 : ℝ) :=
   goodCoins1355_avg_le k coeffs Q (signFlipState k s) hdet
 
 end

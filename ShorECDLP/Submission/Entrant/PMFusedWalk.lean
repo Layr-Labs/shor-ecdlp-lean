@@ -11,12 +11,12 @@ namespace ShorECDLP.Entrant.Env460Walk
 
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
-  if 445 ≤ i then 2 else
-  (if i < 317 then (if i < 126 then (if i < 77 then (if i < 52 then (if i < 39 then (if i < 33 then (if i < 28 then (if i < 27 then (if i < 26 then 258 else 257) else 256) else (if i < 32 then 255 else 254)) else (if i < 36 then (if i < 35 then 253 else 252) else (if i < 38 then 251 else 250))) else (if i < 46 then (if i < 43 then (if i < 41 then 249 else 248) else (if i < 44 then 247 else 246)) else (if i < 49 then (if i < 47 then 245 else 244) else (if i < 50 then 243 else 242)))) else (if i < 64 then (if i < 56 then (if i < 54 then (if i < 53 then 241 else 240) else (if i < 55 then 239 else 238)) else (if i < 58 then (if i < 57 then 237 else 236) else (if i < 63 then 235 else 234))) else (if i < 71 then (if i < 67 then (if i < 66 then 233 else 232) else (if i < 69 then 231 else 230)) else (if i < 74 then (if i < 72 then 229 else 228) else (if i < 75 then 227 else 226))))) else (if i < 102 then (if i < 88 then (if i < 83 then (if i < 80 then (if i < 78 then 225 else 224) else (if i < 81 then 223 else 222)) else (if i < 86 then (if i < 85 then 221 else 220) else (if i < 87 then 219 else 218))) else (if i < 92 then (if i < 90 then (if i < 89 then 217 else 216) else (if i < 91 then 215 else 214)) else (if i < 99 then (if i < 93 then 213 else 212) else (if i < 100 then 211 else 210)))) else (if i < 114 then (if i < 108 then (if i < 105 then (if i < 103 then 209 else 208) else (if i < 106 then 207 else 206)) else (if i < 111 then (if i < 110 then 205 else 204) else (if i < 113 then 203 else 202))) else (if i < 120 then (if i < 117 then (if i < 116 then 201 else 200) else (if i < 119 then 199 else 198)) else (if i < 123 then (if i < 122 then 197 else 196) else (if i < 125 then 195 else 194)))))) else (if i < 176 then (if i < 151 then (if i < 139 then (if i < 133 then (if i < 128 then (if i < 127 then 193 else 192) else (if i < 131 then 191 else 190)) else (if i < 136 then (if i < 134 then 189 else 188) else (if i < 137 then 187 else 186))) else (if i < 145 then (if i < 142 then (if i < 140 then 185 else 184) else (if i < 143 then 183 else 182)) else (if i < 148 then (if i < 147 then 181 else 180) else (if i < 150 then 179 else 178)))) else (if i < 164 then (if i < 157 then (if i < 154 then (if i < 153 then 177 else 176) else (if i < 156 then 175 else 174)) else (if i < 160 then (if i < 159 then 173 else 172) else (if i < 162 then 171 else 170))) else (if i < 168 then (if i < 166 then (if i < 165 then 169 else 168) else (if i < 167 then 167 else 166)) else (if i < 173 then (if i < 171 then 165 else 164) else (if i < 174 then 163 else 162))))) else (if i < 201 then (if i < 188 then (if i < 182 then (if i < 179 then (if i < 177 then 161 else 160) else (if i < 181 then 159 else 158)) else (if i < 185 then (if i < 184 then 157 else 156) else (if i < 187 then 155 else 154))) else (if i < 194 then (if i < 191 then (if i < 190 then 153 else 152) else (if i < 193 then 151 else 150)) else (if i < 198 then (if i < 196 then 149 else 148) else (if i < 199 then 147 else 146)))) else (if i < 309 then (if i < 207 then (if i < 204 then (if i < 202 then 145 else 144) else (if i < 205 then 143 else 142)) else (if i < 307 then (if i < 208 then 141 else 140) else (if i < 308 then 139 else 138))) else (if i < 313 then (if i < 311 then (if i < 310 then 137 else 136) else (if i < 312 then 135 else 134)) else (if i < 315 then (if i < 314 then 133 else 132) else (if i < 316 then 131 else 130))))))) else (if i < 381 then (if i < 349 then (if i < 333 then (if i < 325 then (if i < 321 then (if i < 319 then (if i < 318 then 129 else 128) else (if i < 320 then 127 else 126)) else (if i < 323 then (if i < 322 then 125 else 124) else (if i < 324 then 123 else 122))) else (if i < 329 then (if i < 327 then (if i < 326 then 121 else 120) else (if i < 328 then 119 else 118)) else (if i < 331 then (if i < 330 then 117 else 116) else (if i < 332 then 115 else 114)))) else (if i < 341 then (if i < 337 then (if i < 335 then (if i < 334 then 113 else 112) else (if i < 336 then 111 else 110)) else (if i < 339 then (if i < 338 then 109 else 108) else (if i < 340 then 107 else 106))) else (if i < 345 then (if i < 343 then (if i < 342 then 105 else 104) else (if i < 344 then 103 else 102)) else (if i < 347 then (if i < 346 then 101 else 100) else (if i < 348 then 99 else 98))))) else (if i < 365 then (if i < 357 then (if i < 353 then (if i < 351 then (if i < 350 then 97 else 96) else (if i < 352 then 95 else 94)) else (if i < 355 then (if i < 354 then 93 else 92) else (if i < 356 then 91 else 90))) else (if i < 361 then (if i < 359 then (if i < 358 then 89 else 88) else (if i < 360 then 87 else 86)) else (if i < 363 then (if i < 362 then 85 else 84) else (if i < 364 then 83 else 82)))) else (if i < 373 then (if i < 369 then (if i < 367 then (if i < 366 then 81 else 80) else (if i < 368 then 79 else 78)) else (if i < 371 then (if i < 370 then 77 else 76) else (if i < 372 then 75 else 74))) else (if i < 377 then (if i < 375 then (if i < 374 then 73 else 72) else (if i < 376 then 71 else 70)) else (if i < 379 then (if i < 378 then 69 else 68) else (if i < 380 then 67 else 66)))))) else (if i < 413 then (if i < 397 then (if i < 389 then (if i < 385 then (if i < 383 then (if i < 382 then 65 else 64) else (if i < 384 then 63 else 62)) else (if i < 387 then (if i < 386 then 61 else 60) else (if i < 388 then 59 else 58))) else (if i < 393 then (if i < 391 then (if i < 390 then 57 else 56) else (if i < 392 then 55 else 54)) else (if i < 395 then (if i < 394 then 53 else 52) else (if i < 396 then 51 else 50)))) else (if i < 405 then (if i < 401 then (if i < 399 then (if i < 398 then 49 else 48) else (if i < 400 then 47 else 46)) else (if i < 403 then (if i < 402 then 45 else 44) else (if i < 404 then 43 else 42))) else (if i < 409 then (if i < 407 then (if i < 406 then 41 else 40) else (if i < 408 then 39 else 38)) else (if i < 411 then (if i < 410 then 37 else 36) else (if i < 412 then 35 else 34))))) else (if i < 429 then (if i < 421 then (if i < 417 then (if i < 415 then (if i < 414 then 33 else 32) else (if i < 416 then 31 else 30)) else (if i < 419 then (if i < 418 then 29 else 28) else (if i < 420 then 27 else 26))) else (if i < 425 then (if i < 423 then (if i < 422 then 25 else 24) else (if i < 424 then 23 else 22)) else (if i < 427 then (if i < 426 then 21 else 20) else (if i < 428 then 19 else 18)))) else (if i < 437 then (if i < 433 then (if i < 431 then (if i < 430 then 17 else 16) else (if i < 432 then 15 else 14)) else (if i < 435 then (if i < 434 then 13 else 12) else (if i < 436 then 11 else 10))) else (if i < 441 then (if i < 439 then (if i < 438 then 9 else 8) else (if i < 440 then 7 else 6)) else (if i < 443 then (if i < 442 then 5 else 4) else (if i < 444 then 3 else 2))))))))
+  if 440 ≤ i then 2 else
+  (if i < 311 then (if i < 126 then (if i < 77 then (if i < 52 then (if i < 39 then (if i < 33 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 31 then 256 else 255)) else (if i < 36 then (if i < 34 then 254 else 253) else (if i < 38 then 252 else 251))) else (if i < 45 then (if i < 42 then (if i < 41 then 250 else 249) else (if i < 44 then 248 else 247)) else (if i < 49 then (if i < 47 then 246 else 245) else (if i < 50 then 244 else 243)))) else (if i < 64 then (if i < 58 then (if i < 55 then (if i < 53 then 242 else 241) else (if i < 56 then 240 else 239)) else (if i < 61 then (if i < 59 then 238 else 237) else (if i < 63 then 236 else 235))) else (if i < 70 then (if i < 67 then (if i < 66 then 234 else 233) else (if i < 69 then 232 else 231)) else (if i < 73 then (if i < 72 then 230 else 229) else (if i < 75 then 228 else 227))))) else (if i < 101 then (if i < 89 then (if i < 83 then (if i < 80 then (if i < 78 then 226 else 225) else (if i < 81 then 224 else 223)) else (if i < 86 then (if i < 84 then 222 else 221) else (if i < 87 then 220 else 219))) else (if i < 95 then (if i < 92 then (if i < 91 then 218 else 217) else (if i < 94 then 216 else 215)) else (if i < 98 then (if i < 97 then 214 else 213) else (if i < 100 then 212 else 211)))) else (if i < 114 then (if i < 108 then (if i < 105 then (if i < 103 then 210 else 209) else (if i < 106 then 208 else 207)) else (if i < 111 then (if i < 109 then 206 else 205) else (if i < 112 then 204 else 203))) else (if i < 120 then (if i < 117 then (if i < 115 then 202 else 201) else (if i < 119 then 200 else 199)) else (if i < 123 then (if i < 122 then 198 else 197) else (if i < 125 then 196 else 195)))))) else (if i < 176 then (if i < 151 then (if i < 139 then (if i < 133 then (if i < 129 then (if i < 128 then 194 else 193) else (if i < 131 then 192 else 191)) else (if i < 136 then (if i < 134 then 190 else 189) else (if i < 137 then 188 else 187))) else (if i < 145 then (if i < 142 then (if i < 140 then 186 else 185) else (if i < 143 then 184 else 183)) else (if i < 148 then (if i < 146 then 182 else 181) else (if i < 149 then 180 else 179)))) else (if i < 163 then (if i < 157 then (if i < 154 then (if i < 153 then 178 else 177) else (if i < 156 then 176 else 175)) else (if i < 160 then (if i < 159 then 174 else 173) else (if i < 162 then 172 else 171))) else (if i < 170 then (if i < 166 then (if i < 165 then 170 else 169) else (if i < 168 then 168 else 167)) else (if i < 173 then (if i < 171 then 166 else 165) else (if i < 174 then 164 else 163))))) else (if i < 200 then (if i < 188 then (if i < 182 then (if i < 179 then (if i < 177 then 162 else 161) else (if i < 180 then 160 else 159)) else (if i < 185 then (if i < 183 then 158 else 157) else (if i < 187 then 156 else 155))) else (if i < 194 then (if i < 191 then (if i < 190 then 154 else 153) else (if i < 193 then 152 else 151)) else (if i < 197 then (if i < 196 then 150 else 149) else (if i < 199 then 148 else 147)))) else (if i < 303 then (if i < 207 then (if i < 204 then (if i < 202 then 146 else 145) else (if i < 205 then 144 else 143)) else (if i < 210 then (if i < 208 then 142 else 141) else (if i < 302 then 140 else 139))) else (if i < 307 then (if i < 305 then (if i < 304 then 138 else 137) else (if i < 306 then 136 else 135)) else (if i < 309 then (if i < 308 then 134 else 133) else (if i < 310 then 132 else 131))))))) else (if i < 375 then (if i < 343 then (if i < 327 then (if i < 319 then (if i < 315 then (if i < 313 then (if i < 312 then 130 else 129) else (if i < 314 then 128 else 127)) else (if i < 317 then (if i < 316 then 126 else 125) else (if i < 318 then 124 else 123))) else (if i < 323 then (if i < 321 then (if i < 320 then 122 else 121) else (if i < 322 then 120 else 119)) else (if i < 325 then (if i < 324 then 118 else 117) else (if i < 326 then 116 else 115)))) else (if i < 335 then (if i < 331 then (if i < 329 then (if i < 328 then 114 else 113) else (if i < 330 then 112 else 111)) else (if i < 333 then (if i < 332 then 110 else 109) else (if i < 334 then 108 else 107))) else (if i < 339 then (if i < 337 then (if i < 336 then 106 else 105) else (if i < 338 then 104 else 103)) else (if i < 341 then (if i < 340 then 102 else 101) else (if i < 342 then 100 else 99))))) else (if i < 359 then (if i < 351 then (if i < 347 then (if i < 345 then (if i < 344 then 98 else 97) else (if i < 346 then 96 else 95)) else (if i < 349 then (if i < 348 then 94 else 93) else (if i < 350 then 92 else 91))) else (if i < 355 then (if i < 353 then (if i < 352 then 90 else 89) else (if i < 354 then 88 else 87)) else (if i < 357 then (if i < 356 then 86 else 85) else (if i < 358 then 84 else 83)))) else (if i < 367 then (if i < 363 then (if i < 361 then (if i < 360 then 82 else 81) else (if i < 362 then 80 else 79)) else (if i < 365 then (if i < 364 then 78 else 77) else (if i < 366 then 76 else 75))) else (if i < 371 then (if i < 369 then (if i < 368 then 74 else 73) else (if i < 370 then 72 else 71)) else (if i < 373 then (if i < 372 then 70 else 69) else (if i < 374 then 68 else 67)))))) else (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 66 else 65) else (if i < 378 then 64 else 63)) else (if i < 381 then (if i < 380 then 62 else 61) else (if i < 382 then 60 else 59))) else (if i < 387 then (if i < 385 then (if i < 384 then 58 else 57) else (if i < 386 then 56 else 55)) else (if i < 389 then (if i < 388 then 54 else 53) else (if i < 390 then 52 else 51)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 50 else 49) else (if i < 394 then 48 else 47)) else (if i < 397 then (if i < 396 then 46 else 45) else (if i < 398 then 44 else 43))) else (if i < 403 then (if i < 401 then (if i < 400 then 42 else 41) else (if i < 402 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
 
-theorem env460PostW_inner : ∀ i < 444, 3 ≤ env460PostW i := by decide +kernel
-theorem env460PostW_bounds : ∀ i < 445, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 445 - i + 1 := by decide +kernel
-theorem env460PostW_step : ∀ i < 445, 1 ≤ i → env460PostW i ≤ env460PostW (i - 1) ∧ env460PostW (i - 1) ≤ env460PostW i + 1 := by decide +kernel
+theorem env460PostW_inner : ∀ i < 439, 3 ≤ env460PostW i := by decide +kernel
+theorem env460PostW_bounds : ∀ i < 440, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 440 - i + 1 := by decide +kernel
+theorem env460PostW_step : ∀ i < 440, 1 ≤ i → env460PostW i ≤ env460PostW (i - 1) ∧ env460PostW (i - 1) ≤ env460PostW i + 1 := by decide +kernel
 
 end ShorECDLP.Entrant.Env460Walk
 end
@@ -1854,7 +1854,7 @@ theorem envStage5_clean (E : EnvWidths) (x t : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 
     rw [hbits]; exact hsplit_pref t hg (le_refl t)
 
 def env460 : EnvSchedule where
-  nGroups := 88
+  nGroups := 87
   rem := 0
   hRem := by decide
   hGroups_pos := by decide
@@ -1930,15 +1930,15 @@ theorem envPackDecodeLast_props (E : EnvSchedule) :
          (History5.decode_physical base MappedCompressed.base_pool_nodup (5 * E.lastGroup) (by omega))⟩
 
 /-- Exact `env460` schedule totals (`S = 445`, `89` groups: `0..88`). -/
-theorem env460_S : env460.S = 445 ∧ env460.lastGroup = 88 ∧ env460.Spack = 445 := by
+theorem env460_S : env460.S = 440 ∧ env460.lastGroup = 87 ∧ env460.Spack = 440 := by
   exact ⟨rfl, rfl, rfl⟩
 
 theorem env460_counts_exact :
-    envSumRange (envTickFTofW env460.toWidths) 1 444 = 131746 ∧
-    envSumRange (envTickFMeasW env460.toWidths) 1 444 = 66129 ∧
-    envSumRange (envTickRTofW env460.toWidths) 1 444 = 131558 ∧
-    envSumRange (envTickRMeasW env460.toWidths) 1 444 = 65873 ∧
-    envPackCount 1 444 = 88 := by
+    envSumRange (envTickFTofW env460.toWidths) 1 439 = 130748 ∧
+    envSumRange (envTickFMeasW env460.toWidths) 1 439 = 65630 ∧
+    envSumRange (envTickRTofW env460.toWidths) 1 439 = 130565 ∧
+    envSumRange (envTickRMeasW env460.toWidths) 1 439 = 65374 ∧
+    envPackCount 1 439 = 87 := by
   decide +kernel
 
 /-- For `env460` (`S = 445, lastGroup = 88`), logical `envClear env460 ++ History5.encode base 440`
@@ -1946,23 +1946,23 @@ theorem env460_counts_exact :
     `History5` groups (`History5.allEncode base 89` on `rawCl`) with EVERY wire outside the
     `89 * 8 = 720` live `History5` bits strictly `false`! -/
 theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack env460 x)
-    (t2 : ECDSAAdd.State) (m3 m5 : List Bool) (ht2 : CompressedEnvStage5 env460.toWidths base x 445 t2.basis) :
+    (t2 : ECDSAAdd.State) (m3 m5 : List Bool) (ht2 : CompressedEnvStage5 env460.toWidths base x 440 t2.basis) :
     let t3_cl := ECDSAAdd.run (envClear env460) m3 t2
-    let t3 := ECDSAAdd.run (History5.encode base 440) m5 t3_cl
+    let t3 := ECDSAAdd.run (History5.encode base 435) m5 t3_cl
     ∃ rawCl : ECDSAAdd.State,
       t3.phase = t2.phase ∧
-      t3.basis = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis ∧
-      (∀ k < 445,
+      t3.basis = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis ∧
+      (∀ k < 440,
         rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
         rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2) ∧
-      (∀ k, (445 ≤ k ∧ k < 1028) ∨ (1473 ≤ k ∧ k < 1798) → rawCl.basis (base k) = false) ∧
-      (∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) ∧
-      (∀ m5' m3', ECDSAAdd.run (envClear env460) m3' (ECDSAAdd.run (History5.decode base 440) m5' t3) = t2) := by
+      (∀ k, (440 ≤ k ∧ k < 1028) ∨ (1468 ≤ k ∧ k < 1798) → rawCl.basis (base k) = false) ∧
+      (∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) ∧
+      (∀ m5' m3', ECDSAAdd.run (envClear env460) m3' (ECDSAAdd.run (History5.decode base 435) m5' t3) = t2) := by
   have hp0 : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
   have hpodd : ECDSAAdd.p % 2 = 1 := by norm_num [ECDSAAdd.p]
   obtain ⟨rawS, hrawS, ht2_bits⟩ := ht2
-  have hcl_disj : Disjoint (ECDSAAdd.wires (History5.encodePrefix base 445)) (ECDSAAdd.wires (envClear env460)) := by
-    rw [show (445 : Nat) = env460.S from rfl, encodePrefix_eq_allEncode env460 base]
+  have hcl_disj : Disjoint (ECDSAAdd.wires (History5.encodePrefix base 440)) (ECDSAAdd.wires (envClear env460)) := by
+    rw [show (440 : Nat) = env460.S from rfl, encodePrefix_eq_allEncode env460 base]
     apply Finset.disjoint_left.mpr
     intro q hqp hqc
     rw [envClear, skywalkTerminalClear_wires] at hqc
@@ -1970,64 +1970,64 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
     obtain ⟨r, rfl⟩ := History5.history_gate_mem base (5 * j) _ (Or.inl rfl) q hmem
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hqc
     have hr := r.isLt; unfold History5.historyMap History5.historyId at hqc
-    have hlg : env460.lastGroup = 88 := rfl
-    have hS : env460.S = 445 := rfl
+    have hlg : env460.lastGroup = 87 := rfl
+    have hS : env460.S = 440 := rfl
     rcases hqc with he | he | he <;> have := MappedCompressed.base_injective he <;> split_ifs at this <;> omega
   set t3_cl := ECDSAAdd.run (envClear env460) m3 t2
-  set t3 := ECDSAAdd.run (History5.encode base 440) m5 t3_cl
+  set t3 := ECDSAAdd.run (History5.encode base 435) m5 t3_cl
   have hcl_ph : t3_cl.phase = t2.phase := (skywalkTerminalClear_correct _ _ _ (envClear_nodup env460) t2 m3).1
   obtain ⟨rawCl, hrawCl⟩ : ∃ st, ECDSAAdd.run (envClear env460) List.nil rawS = st := ⟨_, rfl⟩
-  have ht3cl_bits : t3_cl.basis = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis := by
-    have hpref : History5.encodePrefix base 445 = History5.allEncode base 88 := encodePrefix_eq_allEncode env460 base
+  have ht3cl_bits : t3_cl.basis = (ECDSAAdd.run (History5.allEncode base 87) List.nil rawCl).basis := by
+    have hpref : History5.encodePrefix base 440 = History5.allEncode base 87 := encodePrefix_eq_allEncode env460 base
     rw [← hpref, ← hrawCl]
-    have hcomm := ECDSAAdd.Arithmetic.run_disjoint_commute (History5.encodePrefix base 445) (envClear env460) hcl_disj List.nil List.nil rawS
-    have hsame := ECDSAAdd.Arithmetic.run_basis_records (envClear env460) t2 (ECDSAAdd.run (History5.encodePrefix base 445) List.nil rawS) m3 List.nil ht2_bits
+    have hcomm := ECDSAAdd.Arithmetic.run_disjoint_commute (History5.encodePrefix base 440) (envClear env460) hcl_disj List.nil List.nil rawS
+    have hsame := ECDSAAdd.Arithmetic.run_basis_records (envClear env460) t2 (ECDSAAdd.run (History5.encodePrefix base 440) List.nil rawS) m3 List.nil ht2_bits
     exact hsame.trans (congrArg ECDSAAdd.State.basis hcomm.symm)
-  have hS445 : env460.S = 445 := rfl
-  have hrawCl_g : ∀ k < 445,
+  have hS440 : env460.S = 440 := rfl
+  have hrawCl_g : ∀ k < 440,
       rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
       rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2 := by
     intro k hk
-    rw [← hrawCl, envClear, hS445]
-    have hcc := (skywalkTerminalClear_correct _ _ _ (hS445 ▸ envClear_nodup env460) rawS List.nil).2.1
+    rw [← hrawCl, envClear, hS440]
+    have hcc := (skywalkTerminalClear_correct _ _ _ (hS440 ▸ envClear_nodup env460) rawS List.nil).2.1
     have htap := hrawS.2.2.2.1 k hk
     exact ⟨(hcc _ (base_ne _ _ (by omega)) (base_ne _ _ (by omega))).trans htap.1,
            (hcc _ (base_ne _ _ (by omega)) (base_ne _ _ (by omega))).trans htap.2⟩
-  have hrawCl_zero : ∀ k, (445 ≤ k ∧ k < 1028) ∨ (1473 ≤ k ∧ k < 1798) → rawCl.basis (base k) = false := by
-    have hterm := skywalkNat_terminal_tail_gen hx0 hx hgood.1 (le_refl 445)
-    obtain ⟨G, S', henc⟩ := SkywalkTrace.iter_encoded 445 false false (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) hp0 hpodd
-    change SkywalkTrace.next^[445] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) =
+  have hrawCl_zero : ∀ k, (440 ≤ k ∧ k < 1028) ∨ (1468 ≤ k ∧ k < 1798) → rawCl.basis (base k) = false := by
+    have hterm := skywalkNat_terminal_tail_gen hx0 hx hgood.1 (le_refl 440)
+    obtain ⟨G, S', henc⟩ := SkywalkTrace.iter_encoded 440 false false (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) hp0 hpodd
+    change SkywalkTrace.next^[440] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) =
       SkywalkRails.encode G S' _ _ at henc
     rw [hterm.1, hterm.2] at henc
-    have hlast : env460.toWidths.stageW 445 = 2 := env460.toWidths.stageW_last
+    have hlast : env460.toWidths.stageW 440 = 2 := env460.toWidths.stageW_last
     have ha_val := hrawS.1; have hb_val := hrawS.2.1; have hg_val := hrawS.2.2.1
     rw [hlast] at ha_val hb_val
     rw [henc] at ha_val hb_val hg_val
-    have hprev_eq : skywalkPoolPreviousId 445 = 444 := rfl
+    have hprev_eq : skywalkPoolPreviousId 440 = 439 := rfl
     rw [hprev_eq] at hg_val
-    have hG_eq : rawS.basis (base 444) = G := by cases G <;> simpa [SkywalkRails.encode] using hg_val
-    have ha2 : rawS.basis (base 445) = (!G) ∧ rawS.basis (base 446) = false := by
-      have hw : wireBlock base 445 2 = [base 445, base 446] := by simp [wireBlock, List.range']
+    have hG_eq : rawS.basis (base 439) = G := by cases G <;> simpa [SkywalkRails.encode] using hg_val
+    have ha2 : rawS.basis (base 440) = (!G) ∧ rawS.basis (base 441) = false := by
+      have hw : wireBlock base 440 2 = [base 440, base 441] := by simp [wireBlock, List.range']
       rw [hw] at ha_val
-      cases G <;> cases h0 : rawS.basis (base 445) <;> cases h1 : rawS.basis (base 446) <;>
+      cases G <;> cases h0 : rawS.basis (base 440) <;> cases h1 : rawS.basis (base 441) <;>
         (simp [SkywalkRails.encode, SkywalkRails.zero_sign, signedRegValue, signedDecode, ECDSAAdd.regValue, h0, h1] at ha_val ⊢; try omega)
     have hb2 : rawS.basis (base 770) = G ∧ rawS.basis (base 771) = false := by
       have hw : wireBlock base 770 2 = [base 770, base 771] := by simp [wireBlock, List.range']
       rw [hw] at hb_val
       cases G <;> cases h0 : rawS.basis (base 770) <;> cases h1 : rawS.basis (base 771) <;>
         (simp [SkywalkRails.encode, SkywalkRails.zero_sign, signedRegValue, signedDecode, ECDSAAdd.regValue, h0, h1] at hb_val ⊢; try omega)
-    have hcc := skywalkTerminalClear_correct _ _ _ (hS445 ▸ envClear_nodup env460) rawS List.nil
+    have hcc := skywalkTerminalClear_correct _ _ _ (hS440 ▸ envClear_nodup env460) rawS List.nil
     intro k hk
-    rw [← hrawCl, envClear, hS445]
-    by_cases hkS : k = 445
+    rw [← hrawCl, envClear, hS440]
+    by_cases hkS : k = 440
     · subst hkS; rw [hcc.2.2.1, ha2.1, hG_eq]; cases G <;> rfl
     by_cases hk770 : k = 770
     · subst hk770; rw [hcc.2.2.2, hb2.1, hG_eq]; cases G <;> rfl
-    rw [hcc.2.1 (base k) (base_ne k 445 hkS) (base_ne k 770 hk770)]
+    rw [hcc.2.1 (base k) (base_ne k 440 hkS) (base_ne k 770 hk770)]
     rcases hk with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · by_cases hk1 : k = 446
+    · by_cases hk1 : k = 441
       · subst hk1; exact ha2.2
-      by_cases hkA : k < 445 + 258
+      by_cases hkA : k < 440 + 258
       · exact hrawS.2.2.2.2.2.2.2.1 (base k) (by rw [hlast]; exact List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
       by_cases hkF : k < 770
       · have := (hrawS.2.2.2.2.1 (k - 258) (by omega) (by omega)).1; rwa [show k - 258 + 258 = k by omega] at this
@@ -2041,7 +2041,7 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
           (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; omega, rfl⟩)
       · have : k = 1797 := by omega
         subst this; exact hrawS.2.2.2.2.2.2.1
-  have hall_leg : ∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis := by
+  have hall_leg : ∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis := by
     intro g hg
     apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
     have hev : History5.historyId (5 * g) ⟨2 * j.val, by omega⟩ = 5 * g + j.val := by
@@ -2052,60 +2052,60 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
     have hg' := hrawCl_g (5 * g + j.val) (by omega)
     rw [hg'.1, hg'.2]
     exact skywalkRecordedSymbol_legal x ECDSAAdd.p (5 * g + j.val) hp0 hpodd
-  have hlast_disj : Disjoint (ECDSAAdd.wires (History5.allEncode base 88)) (ECDSAAdd.wires (History5.encode base 440)) :=
-    History5.allEncode_disjoint base MappedCompressed.base_pool_nodup 88 88 (by omega) (le_refl _) (by omega)
-  have hlast_leg : MeasuredCodec5.legalAt (History5.historyMap base 440) t3_cl.basis := by
+  have hlast_disj : Disjoint (ECDSAAdd.wires (History5.allEncode base 87)) (ECDSAAdd.wires (History5.encode base 435)) :=
+    History5.allEncode_disjoint base MappedCompressed.base_pool_nodup 87 87 (by omega) (le_refl _) (by omega)
+  have hlast_leg : MeasuredCodec5.legalAt (History5.historyMap base 435) t3_cl.basis := by
     rw [ht3cl_bits]
     apply (MeasuredCodec5.legalAt_iff _ _).mpr; intro j
-    have hsame (r : Fin 10) : (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base 440 r) =
-        rawCl.basis (History5.historyMap base 440 r) :=
-      ECDSAAdd.run_preserves_outside _ List.nil rawCl _ (fun hm => Finset.disjoint_left.mp hlast_disj hm (History5.history_site_mem base 440 r))
-    rw [hsame, hsame]; exact (MeasuredCodec5.legalAt_iff _ _).mp (hall_leg 88 (by omega)) j
+    have hsame (r : Fin 10) : (ECDSAAdd.run (History5.allEncode base 87) List.nil rawCl).basis (History5.historyMap base 435 r) =
+        rawCl.basis (History5.historyMap base 435 r) :=
+      ECDSAAdd.run_preserves_outside _ List.nil rawCl _ (fun hm => Finset.disjoint_left.mp hlast_disj hm (History5.history_site_mem base 435 r))
+    rw [hsame, hsame]; exact (MeasuredCodec5.legalAt_iff _ _).mp (hall_leg 87 (by omega)) j
   have ht3_ph : t3.phase = t3_cl.phase :=
-    History5.encode_phase base MappedCompressed.base_pool_nodup 440 (by omega) t3_cl m5 hlast_leg
-  have ht3_bits : t3.basis = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis := by
-    have hrec := ECDSAAdd.Arithmetic.run_basis_records (History5.encode base 440) t3_cl
-      (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl) m5 List.nil ht3cl_bits
+    History5.encode_phase base MappedCompressed.base_pool_nodup 435 (by omega) t3_cl m5 hlast_leg
+  have ht3_bits : t3.basis = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis := by
+    have hrec := ECDSAAdd.Arithmetic.run_basis_records (History5.encode base 435) t3_cl
+      (ECDSAAdd.run (History5.allEncode base 87) List.nil rawCl) m5 List.nil ht3cl_bits
     rw [History5.allEncode, ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]; exact hrec
   refine ⟨rawCl, ht3_ph.trans hcl_ph, ht3_bits, hrawCl_g, hrawCl_zero, hall_leg, fun m5' m3' => ?_⟩
-  have hdec : ECDSAAdd.run (History5.decode base 440) m5' t3 = t3_cl := by
+  have hdec : ECDSAAdd.run (History5.decode base 435) m5' t3 = t3_cl := by
     dsimp only [t3]
     rw [History5.decode, History5.encode]
-    exact MeasuredCodec5.roundtripAt (History5.historyMap base 440)
-      (History5.historyMap_injective base MappedCompressed.base_pool_nodup 440 (by omega)) t3_cl m5 m5' hlast_leg
+    exact MeasuredCodec5.roundtripAt (History5.historyMap base 435)
+      (History5.historyMap_injective base MappedCompressed.base_pool_nodup 435 (by omega)) t3_cl m5 m5' hlast_leg
   rw [hdec]
-  have hcl_inv := skywalkTerminalClear_correct _ _ _ (hS445 ▸ envClear_nodup env460) t2 m3
-  have hcl_inv2 := skywalkTerminalClear_correct _ _ _ (hS445 ▸ envClear_nodup env460) t3_cl m3'
-  have ht3cl_eq : t3_cl = ECDSAAdd.run (skywalkTerminalClear (base (445 - 1)) (base 445) (base 770)) m3 t2 := by
-    dsimp only [t3_cl]; rw [envClear, hS445]
-  rw [envClear, hS445]
+  have hcl_inv := skywalkTerminalClear_correct _ _ _ (hS440 ▸ envClear_nodup env460) t2 m3
+  have hcl_inv2 := skywalkTerminalClear_correct _ _ _ (hS440 ▸ envClear_nodup env460) t3_cl m3'
+  have ht3cl_eq : t3_cl = ECDSAAdd.run (skywalkTerminalClear (base (440 - 1)) (base 440) (base 770)) m3 t2 := by
+    dsimp only [t3_cl]; rw [envClear, hS440]
+  rw [envClear, hS440]
   apply ECDSAAdd.State.extensionality
   · exact hcl_inv2.1.trans (by rw [ht3cl_eq]; exact hcl_inv.1)
   · funext q
-    by_cases h1 : q = base 445
+    by_cases h1 : q = base 440
     · subst h1
-      rw [hcl_inv2.2.2.1, ht3cl_eq, hcl_inv.2.2.1, hcl_inv.2.1 (base 444) (base_ne 444 445 (by omega)) (base_ne 444 770 (by omega))]
-      cases t2.basis (base 445) <;> cases t2.basis (base 444) <;> decide
+      rw [hcl_inv2.2.2.1, ht3cl_eq, hcl_inv.2.2.1, hcl_inv.2.1 (base 439) (base_ne 439 440 (by omega)) (base_ne 439 770 (by omega))]
+      cases t2.basis (base 440) <;> cases t2.basis (base 439) <;> decide
     by_cases h2 : q = base 770
     · subst h2
-      rw [hcl_inv2.2.2.2, ht3cl_eq, hcl_inv.2.2.2, hcl_inv.2.1 (base 444) (base_ne 444 445 (by omega)) (base_ne 444 770 (by omega))]
-      cases t2.basis (base 770) <;> cases t2.basis (base 444) <;> decide
+      rw [hcl_inv2.2.2.2, ht3cl_eq, hcl_inv.2.2.2, hcl_inv.2.1 (base 439) (base_ne 439 440 (by omega)) (base_ne 439 770 (by omega))]
+      cases t2.basis (base 770) <;> cases t2.basis (base 439) <;> decide
     · exact (hcl_inv2.2.1 q h1 h2).trans (by rw [ht3cl_eq]; exact hcl_inv.2.1 q h1 h2)
 
-/-- For any state `rawCl` with all `89` groups legal, `History5.allEncode base 89` clears `f 5` and `f 9`
-    of EVERY group `g < 89` and preserves every wire outside `History5.allEncode base 89`! -/
+/-- For any state `rawCl` with all `88` groups legal, `History5.allEncode base 88` clears `f 5` and `f 9`
+    of EVERY group `g < 88` and preserves every wire outside `History5.allEncode base 88`! -/
 theorem allEncode90_clean_slots (rawCl : ECDSAAdd.State)
-    (hleg : ∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) :
-    let enc := ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl
-    (∀ g < 89, enc.basis (History5.historyMap base (5 * g) 5) = false ∧
+    (hleg : ∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) :
+    let enc := ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl
+    (∀ g < 88, enc.basis (History5.historyMap base (5 * g) 5) = false ∧
                enc.basis (History5.historyMap base (5 * g) 9) = false) ∧
-    (∀ q, q ∉ ECDSAAdd.wires (History5.allEncode base 89) → enc.basis q = rawCl.basis q) := by
+    (∀ q, q ∉ ECDSAAdd.wires (History5.allEncode base 88) → enc.basis q = rawCl.basis q) := by
   refine ⟨?_, fun q hq => ECDSAAdd.run_preserves_outside _ List.nil rawCl q hq⟩
   intro g hg
-  have hloop : ∀ n, g < n → n ≤ 89 →
+  have hloop : ∀ n, g < n → n ≤ 88 →
       (ECDSAAdd.run (History5.allEncode base n) List.nil rawCl).basis (History5.historyMap base (5 * g) 5) = false ∧
       (ECDSAAdd.run (History5.allEncode base n) List.nil rawCl).basis (History5.historyMap base (5 * g) 9) = false := by
-    intro n hgn hn89
+    intro n hgn hn88
     induction n with
     | zero => omega
     | succ n ih =>
@@ -2134,7 +2134,7 @@ theorem allEncode90_clean_slots (rawCl : ECDSAAdd.State)
         rw [ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 5),
             ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 9)]
         exact hprev
-  exact hloop 89 hg (le_refl 89)
+  exact hloop 88 hg (le_refl 88)
 
 end
 end ShorECDLP.Entrant.Env460Walk
@@ -8772,42 +8772,37 @@ section
 namespace ShorECDLP.Entrant.PMFusedWalk
 
 def pool1065K : List Nat :=
-  List.range' 0 285 ++ List.range' 770 258 ++ List.range' 1028 257 ++ List.range' 1540 257
+  List.range' 0 277 ++ List.range' 770 258 ++ List.range' 1028 257 ++ List.range' 1540 257
 
 def inPool1065K (k : Nat) : Bool :=
-  k < 285 || (770 ≤ k && k < 1285) || (1540 ≤ k && k < 1797)
+  k < 277 || (770 ≤ k && k < 1285) || (1540 ≤ k && k < 1797)
 
 def hSwapK (G k : Nat) : Nat :=
-  if 285 ≤ k ∧ k < 285 + 2 * G then
-    let j := k - 285
+  if 277 ≤ k ∧ k < 277 + 2 * G then
+    let j := k - 277
     1028 + 5 * (j / 2) + (if j % 2 = 0 then 2 else 4)
   else if 1028 ≤ k ∧ k < 1028 + 5 * G then
     let r := (k - 1028) % 5
     let g := (k - 1028) / 5
-    if r = 2 then 285 + 2 * g
-    else if r = 4 then 285 + 2 * g + 1
+    if r = 2 then 277 + 2 * g
+    else if r = 4 then 277 + 2 * g + 1
     else k
   else k
 
 def bSwapK (k : Nat) : Nat :=
-  if (351 ≤ k ∧ k ≤ 447) ∨ (931 ≤ k ∧ k ≤ 1027) then 1378 - k else k
+  if (347 ≤ k ∧ k ≤ 442) ∨ (932 ≤ k ∧ k ≤ 1027) then 1374 - k else k
 
-def sig2AK (k : Nat) : Nat := hSwapK 5 k
-def sig2BK (k : Nat) : Nat := hSwapK 11 k
-def sig2CK (k : Nat) : Nat := hSwapK 18 k
-def sig2DK (k : Nat) : Nat := hSwapK 25 k
-def sig2EK (k : Nat) : Nat := hSwapK 33 k
-def sig2FK (k : Nat) : Nat := bSwapK (hSwapK 33 k)
+def sig2FK (k : Nat) : Nat := bSwapK (hSwapK 35 k)
 
 def ob5SigK (j l : Nat) : Nat :=
   if (1285 ≤ l ∧ l ≤ 1028 + j) ∨ (2053 ≤ l + j ∧ l ≤ 1796) then 3081 - l else l
 
-def phi449K (l : Nat) : Nat := sig2FK (ob5SigK 444 l)
-def phi449InvK (k : Nat) : Nat := ob5SigK 444 (sig2FK k)
+def phi449K (l : Nat) : Nat := sig2FK (ob5SigK 439 l)
+def phi449InvK (k : Nat) : Nat := ob5SigK 439 (sig2FK k)
 
 def clean345K : List Nat :=
-  List.range' 770 164 ++ List.range' 1540 69 ++
-    (List.range' 33 56).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)])
+  List.range' 770 165 ++ List.range' 1540 74 ++
+    (List.range' 35 53).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)])
 
 def historyIdK (t : Nat) (r : Fin 10) : Nat :=
   if r.val % 2 = 0 then t + r.val / 2 else 1028 + t + r.val / 2
@@ -8817,15 +8812,6 @@ def groupMapK (g : Nat) (r : Fin 10) : Nat :=
   else if r.val = 9 then clean345K.getD 344 0
   else phi449K (historyIdK (5 * g) r)
 
-def segFnK (j : Nat) : Nat → Nat :=
-  if j < 30 then id
-  else if j < 60 then sig2AK
-  else if j < 95 then sig2BK
-  else if j < 130 then sig2CK
-  else if j < 170 then sig2DK
-  else if j < 182 then sig2EK
-  else sig2FK
-
 def env460StageWK (t : Nat) : Nat :=
   if t = 0 then 258 else Env460Walk.env460PostW (t - 1)
 
@@ -8833,11 +8819,36 @@ def swap1796K (k : Nat) : Nat :=
   if k = 1796 then 1797 else if k = 1797 then 1796 else k
 
 def inClean345K (k : Nat) : Bool :=
-  (770 ≤ k && k < 934) || (1540 ≤ k && k < 1609) ||
+  (770 ≤ k && k < 935) || (1540 ≤ k && k < 1614) ||
   (let l := phi449InvK k
-   1193 ≤ l && l < 1473 && ((l - 1028) % 5 == 2 || (l - 1028) % 5 == 4))
+   1203 ≤ l && l < 1468 && ((l - 1028) % 5 == 2 || (l - 1028) % 5 == 4))
 
-theorem pool1065K_len : pool1065K.length = 1057 := by
+def hSegs440 : List (Nat × Nat × Nat) :=
+  [(1, 18, 0), (19, 6, 3), (25, 2, 4), (27, 4, 5), (31, 5, 6), (36, 5, 7), (41, 6, 8), (47, 5, 9), (52, 6, 10), (58, 5, 11), (63, 6, 12), (69, 6, 13), (75, 5, 14), (80, 6, 15), (86, 11, 17), (97, 11, 19), (108, 11, 21), (119, 12, 23), (131, 17, 26), (148, 17, 29), (165, 12, 32)]
+
+def checkHSegsRec (Gprev tCur : Nat) : List (Nat × Nat × Nat) → Bool
+  | [] => tCur == 177 && Gprev == 32
+  | (lo, len, G) :: rest =>
+    lo == tCur && 1 ≤ len && Gprev ≤ G && G ≤ 35 &&
+    (G == 0 || 5 * G < lo) &&
+    lo + env460StageWK lo ≤ 277 + 2 * Gprev &&
+    ((List.range' lo len).all fun j =>
+      let pw := env460StageWK j
+      2 ≤ pw && pw ≤ 258 && j + pw < 277 + 2 * G) &&
+    checkHSegsRec G (lo + len) rest
+
+theorem checkHSegs440_true : checkHSegsRec 0 1 hSegs440 = true := by decide +kernel
+
+def checkFinalSegBounds : Bool :=
+  (List.range' 177 263).all fun j =>
+    let pw := env460StageWK j
+    2 ≤ pw && pw ≤ 162 && j + pw ≤ 442
+
+theorem checkFinalSegBounds_true : checkFinalSegBounds = true := by decide +kernel
+
+theorem checkCheckpoint177 : env460StageWK 177 = 162 := by decide +kernel
+
+theorem pool1065K_len : pool1065K.length = 1049 := by
   simp [pool1065K]
 
 theorem pool1065K_nodup : pool1065K.Nodup := by
@@ -8848,7 +8859,7 @@ theorem pool1065K_nodup : pool1065K.Nodup := by
     List.nodup_range', fun a ha b hb => by omega⟩
 
 theorem clean345K_len : clean345K.length = 345 := by
-  have hflat : ((List.range' 33 56).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)])).length = 112 := by
+  have hflat : ((List.range' 35 53).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)])).length = 106 := by
     rw [List.length_flatMap]; simp
   simp [clean345K, hflat]
 
@@ -8857,30 +8868,15 @@ theorem mem_pool1065K_iff (k : Nat) : k ∈ pool1065K ↔ inPool1065K k = true :
     Bool.and_eq_true, decide_eq_true_eq]
   omega
 
-/-- Decidable O(444) bound check on `env460StageWK` guaranteeing all 7 segments stay in `pool1065K`. -/
-def checkStageWBounds : Bool :=
-  (List.range' 1 444).all fun j =>
-    let pw := env460StageWK j
-    2 ≤ pw && pw ≤ 258 &&
-    (if j < 30 then j + pw < 285
-     else if j < 60 then j + pw < 295
-     else if j < 95 then j + pw < 307
-     else if j < 130 then j + pw < 321
-     else if j < 170 then j + pw < 335
-     else if j < 182 then j + pw < 351
-     else j + pw ≤ 447 && pw ≤ 161)
-
-theorem checkStageWBounds_true : checkStageWBounds = true := by decide +kernel
-
 /-- Decidable check that `envClear` + `envPackLast` wires map into `pool1065K`. -/
 theorem checkTerminalPool_true :
-    inPool1065K (phi449K 444) = true ∧ inPool1065K (phi449K 445) = true ∧ inPool1065K (phi449K 770) = true ∧
-    (∀ r : Fin 10, inPool1065K (phi449K (historyIdK 440 r)) = true) := by decide +kernel
+    inPool1065K (phi449K 439) = true ∧ inPool1065K (phi449K 440) = true ∧ inPool1065K (phi449K 770) = true ∧
+    (∀ r : Fin 10, inPool1065K (phi449K (historyIdK 435 r)) = true) := by decide +kernel
 
-/-- Decidable O(890) check that every `groupMapK g` (`g < 89`) has 10 distinct entries inside `pool1065K`
+/-- Decidable O(880) check that every `groupMapK g` (`g < 88`) has 10 distinct entries inside `pool1065K`
     and its 8 live entries (`r ≠ 5, 9`) have `inClean345K = false`. -/
 def checkGroupMaps : Bool :=
-  (List.range 89).all fun g =>
+  (List.range 88).all fun g =>
     let gm := (List.finRange 10).map (groupMapK g)
     let cPool := gm.all inPool1065K
     let cNodup := gm.Nodup
@@ -8915,12 +8911,6 @@ theorem clean345K_take343_eq :
           simp only [hlenL, hget 341 (by omega), hget 342 (by omega),
             Nat.sub_self, List.getElem_cons_zero, List.getElem_cons_succ]
 
-/-- Decidable check that `env460StageWK` matches checkpoints `t = 35, 65, 98, 132, 171, 182`. -/
-theorem checkCheckpoints :
-    env460StageWK 30 = 255 ∧ env460StageWK 60 = 235 ∧ env460StageWK 95 = 212 ∧
-    env460StageWK 130 = 191 ∧ env460StageWK 170 = 165 ∧ env460StageWK 182 = 158 := by
-  decide +kernel
-
 end ShorECDLP.Entrant.PMFusedWalk
 end
 
@@ -8953,22 +8943,22 @@ attribute [local irreducible] NativeFirstDirect.forward NativeFirstKnown.inverse
 
 /-! ## Section 1. Wire Maps, Involutions, `pool1065`, `clean345`, and `groupMap` -/
 
-private theorem hSwapK_lo {G k : Nat} (h1 : 285 ≤ k) (h2 : k < 285 + 2 * G) :
-    hSwapK G k = 1028 + 5 * ((k - 285) / 2) + (if (k - 285) % 2 = 0 then 2 else 4) := by
+private theorem hSwapK_lo {G k : Nat} (h1 : 277 ≤ k) (h2 : k < 277 + 2 * G) :
+    hSwapK G k = 1028 + 5 * ((k - 277) / 2) + (if (k - 277) % 2 = 0 then 2 else 4) := by
   unfold hSwapK; rw [if_pos ⟨h1, h2⟩]
 
 private theorem hSwapK_hi2 {G k : Nat} (hG : G ≤ 100) (h1 : 1028 ≤ k) (h2 : k < 1028 + 5 * G)
     (hm : (k - 1028) % 5 = 2) :
-    hSwapK G k = 285 + 2 * ((k - 1028) / 5) := by
+    hSwapK G k = 277 + 2 * ((k - 1028) / 5) := by
   unfold hSwapK; rw [if_neg (by omega), if_pos ⟨h1, h2⟩]; dsimp only; rw [if_pos hm]
 
 private theorem hSwapK_hi4 {G k : Nat} (hG : G ≤ 100) (h1 : 1028 ≤ k) (h2 : k < 1028 + 5 * G)
     (hm : (k - 1028) % 5 = 4) :
-    hSwapK G k = 285 + 2 * ((k - 1028) / 5) + 1 := by
+    hSwapK G k = 277 + 2 * ((k - 1028) / 5) + 1 := by
   unfold hSwapK; rw [if_neg (by omega), if_pos ⟨h1, h2⟩]; dsimp only; rw [if_neg (by omega), if_pos hm]
 
 private theorem hSwapK_fix {G k : Nat}
-    (h1 : ¬(285 ≤ k ∧ k < 285 + 2 * G))
+    (h1 : ¬(277 ≤ k ∧ k < 277 + 2 * G))
     (h2 : ¬(1028 ≤ k ∧ k < 1028 + 5 * G ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4))) :
     hSwapK G k = k := by
   unfold hSwapK; rw [if_neg h1]
@@ -8978,9 +8968,9 @@ private theorem hSwapK_fix {G k : Nat}
   · rw [if_neg hh]
 
 theorem hSwapK_invol (G : Nat) (hG : G ≤ 100) (k : Nat) : hSwapK G (hSwapK G k) = k := by
-  by_cases h1 : 285 ≤ k ∧ k < 285 + 2 * G
+  by_cases h1 : 277 ≤ k ∧ k < 277 + 2 * G
   · rw [hSwapK_lo h1.1 h1.2]
-    by_cases hp : (k - 285) % 2 = 0
+    by_cases hp : (k - 277) % 2 = 0
     · rw [if_pos hp, hSwapK_hi2 hG (by omega) (by omega) (by omega)]; omega
     · rw [if_neg hp, hSwapK_hi4 hG (by omega) (by omega) (by omega)]; omega
   · by_cases h2 : 1028 ≤ k ∧ k < 1028 + 5 * G ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
@@ -8993,41 +8983,31 @@ theorem bSwapK_invol (k : Nat) : bSwapK (bSwapK k) = k := by
   unfold bSwapK
   split_ifs <;> omega
 
-theorem hSwapK_bSwapK_comm (k : Nat) : hSwapK 33 (bSwapK k) = bSwapK (hSwapK 33 k) := by
-  by_cases hb : (351 ≤ k ∧ k ≤ 447) ∨ (931 ≤ k ∧ k ≤ 1027)
-  · have hb_val : bSwapK k = 1378 - k := by unfold bSwapK; rw [if_pos hb]
-    have hfix1 : hSwapK 33 k = k := hSwapK_fix (by omega) (by omega)
-    have hfix2 : hSwapK 33 (1378 - k) = 1378 - k := hSwapK_fix (by omega) (by omega)
+theorem hSwapK_bSwapK_comm (k : Nat) : hSwapK 35 (bSwapK k) = bSwapK (hSwapK 35 k) := by
+  by_cases hb : (347 ≤ k ∧ k ≤ 442) ∨ (932 ≤ k ∧ k ≤ 1027)
+  · have hb_val : bSwapK k = 1374 - k := by unfold bSwapK; rw [if_pos hb]
+    have hfix1 : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
+    have hfix2 : hSwapK 35 (1374 - k) = 1374 - k := hSwapK_fix (by omega) (by omega)
     rw [hb_val, hfix1, hfix2, hb_val]
   · have hb_val : bSwapK k = k := by unfold bSwapK; rw [if_neg hb]
     rw [hb_val]
-    have hnot : ¬((351 ≤ hSwapK 33 k ∧ hSwapK 33 k ≤ 447) ∨ (931 ≤ hSwapK 33 k ∧ hSwapK 33 k ≤ 1027)) := by
-      by_cases h1 : 285 ≤ k ∧ k < 285 + 2 * 33
+    have hnot : ¬((347 ≤ hSwapK 35 k ∧ hSwapK 35 k ≤ 442) ∨ (932 ≤ hSwapK 35 k ∧ hSwapK 35 k ≤ 1027)) := by
+      by_cases h1 : 277 ≤ k ∧ k < 277 + 2 * 35
       · rw [hSwapK_lo h1.1 h1.2]; split_ifs <;> omega
-      · by_cases h2 : 1028 ≤ k ∧ k < 1028 + 5 * 33 ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
+      · by_cases h2 : 1028 ≤ k ∧ k < 1028 + 5 * 35 ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
         · rcases h2.2.2 with hm | hm
           · rw [hSwapK_hi2 (by omega) h2.1 h2.2.1 hm]; omega
           · rw [hSwapK_hi4 (by omega) h2.1 h2.2.1 hm]; omega
         · rw [hSwapK_fix h1 h2]; exact hb
     unfold bSwapK; rw [if_neg hnot]
 
-theorem sig2AK_invol (k : Nat) : sig2AK (sig2AK k) = k := hSwapK_invol 5 (by omega) k
-theorem sig2BK_invol (k : Nat) : sig2BK (sig2BK k) = k := hSwapK_invol 11 (by omega) k
-theorem sig2CK_invol (k : Nat) : sig2CK (sig2CK k) = k := hSwapK_invol 18 (by omega) k
-theorem sig2DK_invol (k : Nat) : sig2DK (sig2DK k) = k := hSwapK_invol 25 (by omega) k
-theorem sig2EK_invol (k : Nat) : sig2EK (sig2EK k) = k := hSwapK_invol 33 (by omega) k
 theorem sig2FK_invol (k : Nat) : sig2FK (sig2FK k) = k := by
   unfold sig2FK
-  rw [← hSwapK_bSwapK_comm, bSwapK_invol, hSwapK_invol 33 (by omega)]
+  rw [← hSwapK_bSwapK_comm, bSwapK_invol, hSwapK_invol 35 (by omega)]
 
 def liftK (f : Nat → Nat) (w : Wire) : Wire :=
   if 16 ≤ w then f (w - 16) + 16 else w
 
-def sig2A : Wire → Wire := liftK sig2AK
-def sig2B : Wire → Wire := liftK sig2BK
-def sig2C : Wire → Wire := liftK sig2CK
-def sig2D : Wire → Wire := liftK sig2DK
-def sig2E : Wire → Wire := liftK sig2EK
 def sig2F : Wire → Wire := liftK sig2FK
 def swap1796 : Wire → Wire := liftK swap1796K
 
@@ -9047,27 +9027,19 @@ theorem liftK_invol (f : Nat → Nat) (hf : ∀ k, f (f k) = k) (w : Wire) :
     rw [Nat.add_sub_cancel, hf]; dsimp only [Wire, ECDSAAdd.Wire] at *; omega
   · rw [if_neg h1, if_neg h1]
 
-theorem sig2A_invol (w : Wire) : sig2A (sig2A w) = w := liftK_invol sig2AK sig2AK_invol w
-theorem sig2B_invol (w : Wire) : sig2B (sig2B w) = w := liftK_invol sig2BK sig2BK_invol w
-theorem sig2C_invol (w : Wire) : sig2C (sig2C w) = w := liftK_invol sig2CK sig2CK_invol w
-theorem sig2D_invol (w : Wire) : sig2D (sig2D w) = w := liftK_invol sig2DK sig2DK_invol w
-theorem sig2E_invol (w : Wire) : sig2E (sig2E w) = w := liftK_invol sig2EK sig2EK_invol w
+theorem liftK_hSwapK_invol (G : Nat) (hG : G ≤ 100) (w : Wire) :
+    liftK (hSwapK G) (liftK (hSwapK G) w) = w :=
+  liftK_invol (hSwapK G) (hSwapK_invol G hG) w
+
+theorem liftK_hSwapK_injective (G : Nat) (hG : G ≤ 100) : Function.Injective (liftK (hSwapK G)) :=
+  fun a b h => by rw [← liftK_hSwapK_invol G hG a, ← liftK_hSwapK_invol G hG b, h]
+
 theorem sig2F_invol (w : Wire) : sig2F (sig2F w) = w := liftK_invol sig2FK sig2FK_invol w
 theorem swap1796_invol (w : Wire) : swap1796 (swap1796 w) = w := liftK_invol swap1796K swap1796K_invol w
 
-theorem sig2A_injective : Function.Injective sig2A := fun a b h => by rw [← sig2A_invol a, ← sig2A_invol b, h]
-theorem sig2B_injective : Function.Injective sig2B := fun a b h => by rw [← sig2B_invol a, ← sig2B_invol b, h]
-theorem sig2C_injective : Function.Injective sig2C := fun a b h => by rw [← sig2C_invol a, ← sig2C_invol b, h]
-theorem sig2D_injective : Function.Injective sig2D := fun a b h => by rw [← sig2D_invol a, ← sig2D_invol b, h]
-theorem sig2E_injective : Function.Injective sig2E := fun a b h => by rw [← sig2E_invol a, ← sig2E_invol b, h]
 theorem sig2F_injective : Function.Injective sig2F := fun a b h => by rw [← sig2F_invol a, ← sig2F_invol b, h]
 theorem swap1796_injective : Function.Injective swap1796 := fun a b h => by rw [← swap1796_invol a, ← swap1796_invol b, h]
 
-theorem sig2A_base (k : Nat) : sig2A (base k) = base (sig2AK k) := liftK_base sig2AK k
-theorem sig2B_base (k : Nat) : sig2B (base k) = base (sig2BK k) := liftK_base sig2BK k
-theorem sig2C_base (k : Nat) : sig2C (base k) = base (sig2CK k) := liftK_base sig2CK k
-theorem sig2D_base (k : Nat) : sig2D (base k) = base (sig2DK k) := liftK_base sig2DK k
-theorem sig2E_base (k : Nat) : sig2E (base k) = base (sig2EK k) := liftK_base sig2EK k
 theorem sig2F_base (k : Nat) : sig2F (base k) = base (sig2FK k) := liftK_base sig2FK k
 theorem swap1796_base (k : Nat) : swap1796 (base k) = base (swap1796K k) := liftK_base swap1796K k
 
@@ -9075,35 +9047,35 @@ theorem ob5SigK_invol (j l : Nat) (hj : j ≤ 511) : ob5SigK j (ob5SigK j l) = l
   unfold ob5SigK; split_ifs <;> omega
 
 theorem phi449K_left_inv (l : Nat) : phi449InvK (phi449K l) = l := by
-  unfold phi449InvK phi449K; rw [sig2FK_invol, ob5SigK_invol 444 l (by omega)]
+  unfold phi449InvK phi449K; rw [sig2FK_invol, ob5SigK_invol 439 l (by omega)]
 
 theorem phi449K_right_inv (k : Nat) : phi449K (phi449InvK k) = k := by
-  unfold phi449K phi449InvK; rw [ob5SigK_invol 444 _ (by omega), sig2FK_invol]
+  unfold phi449K phi449InvK; rw [ob5SigK_invol 439 _ (by omega), sig2FK_invol]
 
 theorem phi449K_injective : Function.Injective phi449K := fun a b h => by
   rw [← phi449K_left_inv a, ← phi449K_left_inv b, h]
 
 private theorem sig2FK_fix_clean {k : Nat}
-    (h : (770 ≤ k ∧ k < 931) ∨ (1193 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) :
+    (h : (770 ≤ k ∧ k < 932) ∨ (1203 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) :
     sig2FK k = k := by
   unfold sig2FK
-  have hh : hSwapK 33 k = k := hSwapK_fix (by omega) (by omega)
+  have hh : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
   rw [hh]; unfold bSwapK; rw [if_neg (by omega)]
 
-private theorem phi449K_tail_val {l : Nat} (h1 : 1193 ≤ l) (h2 : l < 1473) :
+private theorem phi449K_tail_val {l : Nat} (h1 : 1203 ≤ l) (h2 : l < 1468) :
     (l < 1285 ∧ phi449K l = l) ∨ (1285 ≤ l ∧ phi449K l = 3081 - l) := by
   unfold phi449K
   by_cases hl : l < 1285
   · left; refine ⟨hl, ?_⟩
-    have ho : ob5SigK 444 l = l := by unfold ob5SigK; rw [if_neg (by omega)]
+    have ho : ob5SigK 439 l = l := by unfold ob5SigK; rw [if_neg (by omega)]
     rw [ho, sig2FK_fix_clean (by omega)]
   · right; refine ⟨by omega, ?_⟩
-    have ho : ob5SigK 444 l = 3081 - l := by unfold ob5SigK; rw [if_pos (by omega)]
+    have ho : ob5SigK 439 l = 3081 - l := by unfold ob5SigK; rw [if_pos (by omega)]
     rw [ho, sig2FK_fix_clean (by omega)]
 
 theorem clean345K_nodup : clean345K.Nodup := by
-  set tailSrc : List Nat := (List.range' 33 56).flatMap (fun g => [1028 + 5 * g + 2, 1028 + 5 * g + 4])
-  have htail_eq : (List.range' 33 56).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)]) =
+  set tailSrc : List Nat := (List.range' 35 53).flatMap (fun g => [1028 + 5 * g + 2, 1028 + 5 * g + 4])
+  have htail_eq : (List.range' 35 53).flatMap (fun g => [phi449K (1028 + 5 * g + 2), phi449K (1028 + 5 * g + 4)]) =
       tailSrc.map phi449K := by
     simp [tailSrc, List.map_flatMap]
   have hsrc_nd : tailSrc.Nodup := by
@@ -9115,7 +9087,7 @@ theorem clean345K_nodup : clean345K.Nodup := by
       simp only [List.getElem_range', List.disjoint_left, List.mem_cons, List.not_mem_nil, or_false]
       intro x hx1 hx2; omega)
   have htail_nd : (tailSrc.map phi449K).Nodup := hsrc_nd.map phi449K_injective
-  have htail_bounds : ∀ k ∈ tailSrc.map phi449K, (1193 ≤ k ∧ k < 1285) ∨ (1609 ≤ k ∧ k < 1797) := by
+  have htail_bounds : ∀ k ∈ tailSrc.map phi449K, (1203 ≤ k ∧ k < 1285) ∨ (1614 ≤ k ∧ k < 1797) := by
     intro k hk
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hk
     obtain ⟨g, hg, hgl⟩ := List.mem_flatMap.mp hl
@@ -9168,24 +9140,24 @@ theorem clean345K_dec_not_take343 :
 
 theorem clean345K_inv_prop (k : Nat) (hk : k ∈ clean345K) :
     let l := phi449InvK k
-    (445 ≤ l ∧ l < 1028) ∨ (1473 ≤ l ∧ l < 1798) ∨
-    (1028 ≤ l ∧ l < 1473 ∧ ((l - 1028) % 5 = 2 ∨ (l - 1028) % 5 = 4)) := by
+    (440 ≤ l ∧ l < 1028) ∨ (1468 ≤ l ∧ l < 1798) ∨
+    (1028 ≤ l ∧ l < 1468 ∧ ((l - 1028) % 5 = 2 ∨ (l - 1028) % 5 = 4)) := by
   simp only [clean345K, List.mem_append, List.mem_range'_1, List.mem_flatMap, List.mem_cons,
     List.not_mem_nil, or_false] at hk
   rcases hk with (h | h) | ⟨g, hg, rfl | rfl⟩
   · dsimp only [phi449InvK]
-    by_cases h934 : k < 931
+    by_cases h932 : k < 932
     · rw [sig2FK_fix_clean (by omega)]
-      have ho : ob5SigK 444 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
+      have ho : ob5SigK 439 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
       rw [ho]; omega
-    · have hh : hSwapK 33 k = k := hSwapK_fix (by omega) (by omega)
-      have hs : sig2FK k = 1378 - k := by unfold sig2FK; rw [hh]; unfold bSwapK; rw [if_pos (by omega)]
+    · have hh : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
+      have hs : sig2FK k = 1374 - k := by unfold sig2FK; rw [hh]; unfold bSwapK; rw [if_pos (by omega)]
       rw [hs]
-      have ho : ob5SigK 444 (1378 - k) = 1378 - k := by unfold ob5SigK; rw [if_neg (by omega)]
+      have ho : ob5SigK 439 (1374 - k) = 1374 - k := by unfold ob5SigK; rw [if_neg (by omega)]
       rw [ho]; omega
   · dsimp only [phi449InvK]
     rw [sig2FK_fix_clean (by omega)]
-    have ho : ob5SigK 444 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
+    have ho : ob5SigK 439 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
     rw [ho]; omega
   · dsimp only; rw [phi449K_left_inv]; right; right; exact ⟨by omega, by omega, Or.inl (by omega)⟩
   · dsimp only; rw [phi449K_left_inv]; right; right; exact ⟨by omega, by omega, Or.inr (by omega)⟩
@@ -9197,28 +9169,28 @@ theorem ob5_sig_fix_lt1285 (j : Nat) (hj : j ≤ 511) (k : Nat) (hk : k < 1285) 
     OB5.sig j (base k) = base k := by
   rw [ob5_sig_base_eq j k hj]; unfold ob5SigK; rw [if_neg (by omega)]
 
-def phi449 (w : Wire) : Wire := sig2F (OB5.sig 444 w)
-def phi449Inv (w : Wire) : Wire := OB5.sig 444 (sig2F w)
+def phi449 (w : Wire) : Wire := sig2F (OB5.sig 439 w)
+def phi449Inv (w : Wire) : Wire := OB5.sig 439 (sig2F w)
 
 theorem phi449_left_inv (w : Wire) : phi449Inv (phi449 w) = w := by
-  unfold phi449Inv phi449; rw [sig2F_invol, OB5.sig_invol 444 (by omega)]
+  unfold phi449Inv phi449; rw [sig2F_invol, OB5.sig_invol 439 (by omega)]
 
 theorem phi449_right_inv (w : Wire) : phi449 (phi449Inv w) = w := by
-  unfold phi449 phi449Inv; rw [OB5.sig_invol 444 (by omega), sig2F_invol]
+  unfold phi449 phi449Inv; rw [OB5.sig_invol 439 (by omega), sig2F_invol]
 
 theorem phi449_injective : Function.Injective phi449 :=
   fun a b h => by rw [← phi449_left_inv a, ← phi449_left_inv b, h]
 
 theorem phi449_base (l : Nat) : phi449 (base l) = base (phi449K l) := by
-  unfold phi449 phi449K; rw [ob5_sig_base_eq 444 l (by omega), sig2F_base]
+  unfold phi449 phi449K; rw [ob5_sig_base_eq 439 l (by omega), sig2F_base]
 
 theorem phi449Inv_base (k : Nat) : phi449Inv (base k) = base (phi449InvK k) := by
-  unfold phi449Inv phi449InvK; rw [sig2F_base, ob5_sig_base_eq 444 _ (by omega)]
+  unfold phi449Inv phi449InvK; rw [sig2F_base, ob5_sig_base_eq 439 _ (by omega)]
 
 def pool1065 : List Wire := pool1065K.map base
 def clean345 : List Wire := clean345K.map base
 
-theorem pool1065_len : pool1065.length = 1057 := by simp [pool1065, pool1065K_len]
+theorem pool1065_len : pool1065.length = 1049 := by simp [pool1065, pool1065K_len]
 theorem pool1065_nodup : pool1065.Nodup := pool1065K_nodup.map MappedCompressed.base_injective
 theorem clean345_len : clean345.length = 345 := by simp [clean345, clean345K_len]
 theorem clean345_nodup : clean345.Nodup := clean345K_nodup.map MappedCompressed.base_injective
@@ -9339,7 +9311,7 @@ theorem groupMap_eq_base (g : Nat) (r : Fin 10) : groupMap g r = base (groupMapK
     · rw [if_pos h9, if_pos h9, pmDec1, clean345_getD_eq_base 344 (by omega)]
     · rw [if_neg h9, if_neg h9, History5.historyMap, historyId_eq_K, phi449_base]
 
-theorem groupMap_props (g : Nat) (hg : g < 89) :
+theorem groupMap_props (g : Nat) (hg : g < 88) :
     (∀ r : Fin 10, groupMap g r ∈ pool1065) ∧
     (List.ofFn (groupMap g) ++ pmRReg ++ pmCarry ++ [pmSc0, pmSc1]).Nodup ∧
     Function.Injective (groupMap g) ∧
@@ -9423,7 +9395,7 @@ theorem pmOddLift_pool_sub :
     rw [hmap]; exact hndK.map MappedCompressed.base_injective
   exact ⟨h1, hcin, hx, hnd⟩
 
-/-! ## Section 2. 7-Segment `pmForward460` & `pmReverse460` Inside `pool1065` -/
+/-! ## Section 2. Generic `hSegs440` + Final `sig2F` `pmForward460` & `pmReverse460` Inside `pool1065` -/
 
 theorem run_rename_invol (f : Wire → Wire) (hf : ∀ q, f (f q) = q)
     (P : Program) (m : List Bool) (t : State) :
@@ -9528,24 +9500,26 @@ theorem run_agrees_on_pool (P : Program) (S : Finset Wire) (hS : ECDSAAdd.wires 
   · intro q hq; rw [hs1]; exact (h1.2 q hq).symm
   · intro q hq; exact ECDSAAdd.run_preserves_outside P m s1 q (fun hm => hq (hS hm))
 
+def pmForwardHSegs : List (Nat × Nat × Nat) → Program
+  | [] => []
+  | (lo, len, G) :: rest =>
+    ECDSAAdd.renameProgram (liftK (hSwapK G)) (envForwardOB5 env460.toWidths lo len) ++
+      pmForwardHSegs rest
+
+def pmReverseHSegs : List (Nat × Nat × Nat) → Program
+  | [] => []
+  | (lo, len, G) :: rest =>
+    pmReverseHSegs rest ++
+      ECDSAAdd.renameProgram (liftK (hSwapK G)) (envReverseOB5 env460.toWidths lo len)
+
 def pmForward460 : Program :=
   ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-  envForwardOB5 env460.toWidths 1 29 ++
-  ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30) ++
-  ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35) ++
-  ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35) ++
-  ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40) ++
-  ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12) ++
-  ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 182 263 ++ envClear env460 ++ envPackLast env460)
+  pmForwardHSegs hSegs440 ++
+  ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263 ++ envClear env460 ++ envPackLast env460)
 
 def pmReverse460 : Program :=
-  ECDSAAdd.renameProgram sig2F (envDecodeLast env460 ++ envClear env460 ++ envReverseOB5 env460.toWidths 182 263) ++
-  ECDSAAdd.renameProgram sig2E (envReverseOB5 env460.toWidths 170 12) ++
-  ECDSAAdd.renameProgram sig2D (envReverseOB5 env460.toWidths 130 40) ++
-  ECDSAAdd.renameProgram sig2C (envReverseOB5 env460.toWidths 95 35) ++
-  ECDSAAdd.renameProgram sig2B (envReverseOB5 env460.toWidths 60 35) ++
-  ECDSAAdd.renameProgram sig2A (envReverseOB5 env460.toWidths 30 30) ++
-  envReverseOB5 env460.toWidths 1 29 ++
+  ECDSAAdd.renameProgram sig2F (envDecodeLast env460 ++ envClear env460 ++ envReverseOB5 env460.toWidths 177 263) ++
+  pmReverseHSegs hSegs440 ++
   ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)
 
 attribute [local irreducible] pmForward460 pmReverse460
@@ -9566,162 +9540,190 @@ theorem envPackCount_split (i a b : Nat) :
     rw [show a + 1 + b = (a + b) + 1 by omega, envPackCount, envPackCount, ih (i + 1)]
     rw [show i + 1 + a = i + (a + 1) by omega]; omega
 
-private theorem env460_toWidths_S : env460.toWidths.S = 445 := env460_S.1
+private theorem env460_toWidths_S : env460.toWidths.S = 440 := env460_S.1
+
+private theorem checkHSegsRec_end_ge (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur, checkHSegsRec Gprev tCur segs = true → tCur ≤ 177 := by
+  induction segs with
+  | nil =>
+    intro Gprev tCur h; simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq] at h; omega
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hrest := ih G (lo + len) h.2
+    omega
+
+private theorem pmHSegs_counts_gen (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur, 1 ≤ tCur → checkHSegsRec Gprev tCur segs = true →
+      ECDSAAdd.toffoliCount (pmForwardHSegs segs) =
+        envSumRange (envTickFTofW env460.toWidths) tCur (177 - tCur) + 9 * envPackCount tCur (177 - tCur) ∧
+      ECDSAAdd.measurementCount (pmForwardHSegs segs) =
+        envSumRange (envTickFMeasW env460.toWidths) tCur (177 - tCur) + 4 * envPackCount tCur (177 - tCur) ∧
+      ECDSAAdd.toffoliCount (pmReverseHSegs segs) =
+        envSumRange (envTickRTofW env460.toWidths) tCur (177 - tCur) + 11 * envPackCount tCur (177 - tCur) ∧
+      ECDSAAdd.measurementCount (pmReverseHSegs segs) =
+        envSumRange (envTickRMeasW env460.toWidths) tCur (177 - tCur) + 2 * envPackCount tCur (177 - tCur) := by
+  have hS := env460_toWidths_S
+  induction segs with
+  | nil =>
+    intro Gprev tCur _ h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq] at h
+    rcases h with ⟨rfl, rfl⟩
+    simp [pmForwardHSegs, pmReverseHSegs, envSumRange, envPackCount, ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount]
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur ht1 h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hlo_eq : lo = tCur := h.1.1.1.1.1.1.1
+    have hlen1 : 1 ≤ len := h.1.1.1.1.1.1.2
+    have hend : lo + len ≤ 177 := checkHSegsRec_end_ge rest G (lo + len) h.2
+    have hrec := ih G (lo + len) (by omega) h.2
+    have hf := envForwardOB5_counts_seg env460.toWidths lo len (by omega) (by rw [hS]; omega)
+    have hr := envReverseOB5_counts_seg env460.toWidths lo len (by omega) (by rw [hS]; omega)
+    have hsub : 177 - tCur = len + (177 - (lo + len)) := by omega
+    simp only [pmForwardHSegs, pmReverseHSegs, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+      (ECDSAAdd.renameProgram_counts _ _).1, (ECDSAAdd.renameProgram_counts _ _).2,
+      hf.1, hf.2, hr.1, hr.2, hrec.1, hrec.2.1, hrec.2.2.1, hrec.2.2.2]
+    rw [hsub, envSumRange_split, envSumRange_split, envSumRange_split, envSumRange_split, envPackCount_split, hlo_eq]
+    exact ⟨by omega, by omega, by omega, by omega⟩
 
 theorem pmForwardReverse460_counts :
-    ECDSAAdd.toffoliCount pmForward460 = 133055 ∧
-    ECDSAAdd.measurementCount pmForward460 = 66993 ∧
-    ECDSAAdd.toffoliCount pmReverse460 = 132793 ∧
-    ECDSAAdd.measurementCount pmReverse460 = 66559 := by
+    ECDSAAdd.toffoliCount pmForward460 = 132048 ∧
+    ECDSAAdd.measurementCount pmForward460 = 66490 ∧
+    ECDSAAdd.toffoliCount pmReverse460 = 131789 ∧
+    ECDSAAdd.measurementCount pmReverse460 = 66058 := by
   have hS := env460_toWidths_S
   have hnf := NativeFirstDirect.forward_counts base
   have hni := NativeFirstKnown.inverse_counts base
-  have hf0 := envForwardOB5_counts_seg env460.toWidths 1 29 (by omega) (by rw [hS]; omega)
-  have hf1 := envForwardOB5_counts_seg env460.toWidths 30 30 (by omega) (by rw [hS]; omega)
-  have hf2 := envForwardOB5_counts_seg env460.toWidths 60 35 (by omega) (by rw [hS]; omega)
-  have hf3 := envForwardOB5_counts_seg env460.toWidths 95 35 (by omega) (by rw [hS]; omega)
-  have hf4 := envForwardOB5_counts_seg env460.toWidths 130 40 (by omega) (by rw [hS]; omega)
-  have hf5 := envForwardOB5_counts_seg env460.toWidths 170 12 (by omega) (by rw [hS]; omega)
-  have hf6 := envForwardOB5_counts_seg env460.toWidths 182 263 (by omega) (by rw [hS])
-  have hr0 := envReverseOB5_counts_seg env460.toWidths 1 29 (by omega) (by rw [hS]; omega)
-  have hr1 := envReverseOB5_counts_seg env460.toWidths 30 30 (by omega) (by rw [hS]; omega)
-  have hr2 := envReverseOB5_counts_seg env460.toWidths 60 35 (by omega) (by rw [hS]; omega)
-  have hr3 := envReverseOB5_counts_seg env460.toWidths 95 35 (by omega) (by rw [hS]; omega)
-  have hr4 := envReverseOB5_counts_seg env460.toWidths 130 40 (by omega) (by rw [hS]; omega)
-  have hr5 := envReverseOB5_counts_seg env460.toWidths 170 12 (by omega) (by rw [hS]; omega)
-  have hr6 := envReverseOB5_counts_seg env460.toWidths 182 263 (by omega) (by rw [hS])
+  have hh := pmHSegs_counts_gen hSegs440 0 1 (by omega) checkHSegs440_true
+  rw [show (177 - 1 : Nat) = 176 from rfl] at hh
+  have hf6 := envForwardOB5_counts_seg env460.toWidths 177 263 (by omega) (by rw [hS])
+  have hr6 := envReverseOB5_counts_seg env460.toWidths 177 263 (by omega) (by rw [hS])
   have hcl := envClear_counts env460
   have hpd := envPackDecodeLast_props env460
   have hex := env460_counts_exact
-  have hft : envSumRange (envTickFTofW env460.toWidths) 1 29 + envSumRange (envTickFTofW env460.toWidths) 30 30 +
-      envSumRange (envTickFTofW env460.toWidths) 60 35 + envSumRange (envTickFTofW env460.toWidths) 95 35 +
-      envSumRange (envTickFTofW env460.toWidths) 130 40 + envSumRange (envTickFTofW env460.toWidths) 170 12 +
-      envSumRange (envTickFTofW env460.toWidths) 182 263 = 131746 := by
-    rw [← envSumRange_split _ 1 29 30, ← envSumRange_split _ 1 59 35, ← envSumRange_split _ 1 94 35,
-        ← envSumRange_split _ 1 129 40, ← envSumRange_split _ 1 169 12, ← envSumRange_split _ 1 181 263]; exact hex.1
-  have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 29 + envSumRange (envTickFMeasW env460.toWidths) 30 30 +
-      envSumRange (envTickFMeasW env460.toWidths) 60 35 + envSumRange (envTickFMeasW env460.toWidths) 95 35 +
-      envSumRange (envTickFMeasW env460.toWidths) 130 40 + envSumRange (envTickFMeasW env460.toWidths) 170 12 +
-      envSumRange (envTickFMeasW env460.toWidths) 182 263 = 66129 := by
-    rw [← envSumRange_split _ 1 29 30, ← envSumRange_split _ 1 59 35, ← envSumRange_split _ 1 94 35,
-        ← envSumRange_split _ 1 129 40, ← envSumRange_split _ 1 169 12, ← envSumRange_split _ 1 181 263]; exact hex.2.1
-  have hrt : envSumRange (envTickRTofW env460.toWidths) 1 29 + envSumRange (envTickRTofW env460.toWidths) 30 30 +
-      envSumRange (envTickRTofW env460.toWidths) 60 35 + envSumRange (envTickRTofW env460.toWidths) 95 35 +
-      envSumRange (envTickRTofW env460.toWidths) 130 40 + envSumRange (envTickRTofW env460.toWidths) 170 12 +
-      envSumRange (envTickRTofW env460.toWidths) 182 263 = 131558 := by
-    rw [← envSumRange_split _ 1 29 30, ← envSumRange_split _ 1 59 35, ← envSumRange_split _ 1 94 35,
-        ← envSumRange_split _ 1 129 40, ← envSumRange_split _ 1 169 12, ← envSumRange_split _ 1 181 263]; exact hex.2.2.1
-  have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 29 + envSumRange (envTickRMeasW env460.toWidths) 30 30 +
-      envSumRange (envTickRMeasW env460.toWidths) 60 35 + envSumRange (envTickRMeasW env460.toWidths) 95 35 +
-      envSumRange (envTickRMeasW env460.toWidths) 130 40 + envSumRange (envTickRMeasW env460.toWidths) 170 12 +
-      envSumRange (envTickRMeasW env460.toWidths) 182 263 = 65873 := by
-    rw [← envSumRange_split _ 1 29 30, ← envSumRange_split _ 1 59 35, ← envSumRange_split _ 1 94 35,
-        ← envSumRange_split _ 1 129 40, ← envSumRange_split _ 1 169 12, ← envSumRange_split _ 1 181 263]; exact hex.2.2.2.1
-  have hpk : envPackCount 1 29 + envPackCount 30 30 + envPackCount 60 35 + envPackCount 95 35 +
-      envPackCount 130 40 + envPackCount 170 12 + envPackCount 182 263 = 88 := by
-    rw [← envPackCount_split 1 29 30, ← envPackCount_split 1 59 35, ← envPackCount_split 1 94 35,
-        ← envPackCount_split 1 129 40, ← envPackCount_split 1 169 12, ← envPackCount_split 1 181 263]; exact hex.2.2.2.2
+  have hft : envSumRange (envTickFTofW env460.toWidths) 1 176 + envSumRange (envTickFTofW env460.toWidths) 177 263 = 130748 := by
+    rw [← envSumRange_split _ 1 176 263]; exact hex.1
+  have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 176 + envSumRange (envTickFMeasW env460.toWidths) 177 263 = 65630 := by
+    rw [← envSumRange_split _ 1 176 263]; exact hex.2.1
+  have hrt : envSumRange (envTickRTofW env460.toWidths) 1 176 + envSumRange (envTickRTofW env460.toWidths) 177 263 = 130565 := by
+    rw [← envSumRange_split _ 1 176 263]; exact hex.2.2.1
+  have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 176 + envSumRange (envTickRMeasW env460.toWidths) 177 263 = 65374 := by
+    rw [← envSumRange_split _ 1 176 263]; exact hex.2.2.2.1
+  have hpk : envPackCount 1 176 + envPackCount 177 263 = 87 := by
+    rw [← envPackCount_split 1 176 263]; exact hex.2.2.2.2
   simp only [pmForward460, pmReverse460, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
     (ECDSAAdd.renameProgram_counts _ _).1, (ECDSAAdd.renameProgram_counts _ _).2,
     hnf.1, hnf.2, hni.1, hni.2,
-    hf0.1, hf0.2, hf1.1, hf1.2, hf2.1, hf2.2, hf3.1, hf3.2, hf4.1, hf4.2, hf5.1, hf5.2, hf6.1, hf6.2,
-    hr0.1, hr0.2, hr1.1, hr1.2, hr2.1, hr2.2, hr3.1, hr3.2, hr4.1, hr4.2, hr5.1, hr5.2, hr6.1, hr6.2,
+    hh.1, hh.2.1, hh.2.2.1, hh.2.2.2, hf6.1, hf6.2, hr6.1, hr6.2,
     hcl.1, hcl.2.1, hpd.1, hpd.2.1, hpd.2.2.1, hpd.2.2.2.1]
-  clear hf0 hf1 hf2 hf3 hf4 hf5 hf6 hr0 hr1 hr2 hr3 hr4 hr5 hr6 hnf hni hcl hpd hex
+  clear hh hf6 hr6 hnf hni hcl hpd hex
   refine ⟨by clear hfm hrt hrm; omega, by clear hft hrt hrm; omega,
     by clear hft hfm hrm; omega, by clear hft hfm hrt; omega⟩
+
+private theorem pmHSegs_slots_gen (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur, 1 ≤ tCur → checkHSegsRec Gprev tCur segs = true →
+      ECDSAAdd.Challenge.gateSlots (pmForwardHSegs segs) ≤ (177 - tCur) * 6160 ∧
+      ECDSAAdd.Challenge.gateSlots (pmReverseHSegs segs) ≤ (177 - tCur) * 6160 := by
+  have hS := env460_toWidths_S
+  induction segs with
+  | nil =>
+    intro Gprev tCur _ h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq] at h
+    rcases h with ⟨rfl, rfl⟩; simp [pmForwardHSegs, pmReverseHSegs, ECDSAAdd.Challenge.gateSlots]
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur ht1 h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hlo_eq : lo = tCur := h.1.1.1.1.1.1.1
+    have hend : lo + len ≤ 177 := checkHSegsRec_end_ge rest G (lo + len) h.2
+    have hrec := ih G (lo + len) (by omega) h.2
+    have hs := envForwardReverseOB5_slots_seg env460.toWidths lo len (by omega) (by rw [hS]; omega)
+    simp only [pmForwardHSegs, pmReverseHSegs, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.rename_gateSlots]
+    exact ⟨by omega, by omega⟩
 
 theorem pmForwardReverse460_slots :
     ECDSAAdd.Challenge.gateSlots pmForward460 ≤ 4000000 ∧
     ECDSAAdd.Challenge.gateSlots pmReverse460 ≤ 4000000 := by
   have hS := env460_toWidths_S
   have hns := ECDSAAdd.Baselines.nativeFirst_gateSlots_le base
-  have hs0 := envForwardReverseOB5_slots_seg env460.toWidths 1 29 (by omega) (by rw [hS]; omega)
-  have hs1 := envForwardReverseOB5_slots_seg env460.toWidths 30 30 (by omega) (by rw [hS]; omega)
-  have hs2 := envForwardReverseOB5_slots_seg env460.toWidths 60 35 (by omega) (by rw [hS]; omega)
-  have hs3 := envForwardReverseOB5_slots_seg env460.toWidths 95 35 (by omega) (by rw [hS]; omega)
-  have hs4 := envForwardReverseOB5_slots_seg env460.toWidths 130 40 (by omega) (by rw [hS]; omega)
-  have hs5 := envForwardReverseOB5_slots_seg env460.toWidths 170 12 (by omega) (by rw [hS]; omega)
-  have hs6 := envForwardReverseOB5_slots_seg env460.toWidths 182 263 (by omega) (by rw [hS])
+  have hsH := pmHSegs_slots_gen hSegs440 0 1 (by omega) checkHSegs440_true
+  have hs6 := envForwardReverseOB5_slots_seg env460.toWidths 177 263 (by omega) (by rw [hS])
   have hcl := envClear_counts env460
   have hpd := envPackDecodeLast_props env460
   simp only [pmForward460, pmReverse460, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.rename_gateSlots]
   refine ⟨by omega, by omega⟩
+
+private theorem pmHSegs_physical_gen (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur, 1 ≤ tCur → checkHSegsRec Gprev tCur segs = true →
+      GatePhysical (pmForwardHSegs segs) ∧ GatePhysical (pmReverseHSegs segs) := by
+  have hS := env460_toWidths_S
+  induction segs with
+  | nil =>
+    intro _ _ _ _
+    exact ⟨fun _ h => by simp [pmForwardHSegs] at h, fun _ h => by simp [pmReverseHSegs] at h⟩
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur ht1 h
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hlo_eq : lo = tCur := h.1.1.1.1.1.1.1
+    have hG35 : G ≤ 35 := h.1.1.1.1.2
+    have hend : lo + len ≤ 177 := checkHSegsRec_end_ge rest G (lo + len) h.2
+    have hrec := ih G (lo + len) (by omega) h.2
+    have hp := envForwardReverseOB5_physical_seg env460.toWidths lo len (by omega) (by rw [hS]; omega)
+    have hinj := liftK_hSwapK_injective G (by omega)
+    exact ⟨by simp only [pmForwardHSegs, gatePhysical_append]; exact ⟨gatePhysical_rename _ hinj _ hp.1, hrec.1⟩,
+           by simp only [pmReverseHSegs, gatePhysical_append]; exact ⟨hrec.2, gatePhysical_rename _ hinj _ hp.2⟩⟩
 
 theorem pmForwardReverse460_physical :
     GatePhysical pmForward460 ∧ GatePhysical pmReverse460 := by
   have hS := env460_toWidths_S
   have hnpf := gatePhysical_rename swap1796 swap1796_injective _ (NativeFirstDirect.programs_physical base MappedCompressed.base_pool_nodup).1
   have hnpi := gatePhysical_rename swap1796 swap1796_injective _ (NativeFirstKnown.inverse_physical base MappedCompressed.base_pool_nodup)
-  have hp0 := envForwardReverseOB5_physical_seg env460.toWidths 1 29 (by omega) (by rw [hS]; omega)
-  have hp1 := envForwardReverseOB5_physical_seg env460.toWidths 30 30 (by omega) (by rw [hS]; omega)
-  have hp2 := envForwardReverseOB5_physical_seg env460.toWidths 60 35 (by omega) (by rw [hS]; omega)
-  have hp3 := envForwardReverseOB5_physical_seg env460.toWidths 95 35 (by omega) (by rw [hS]; omega)
-  have hp4 := envForwardReverseOB5_physical_seg env460.toWidths 130 40 (by omega) (by rw [hS]; omega)
-  have hp5 := envForwardReverseOB5_physical_seg env460.toWidths 170 12 (by omega) (by rw [hS]; omega)
-  have hp6 := envForwardReverseOB5_physical_seg env460.toWidths 182 263 (by omega) (by rw [hS])
+  have hpH := pmHSegs_physical_gen hSegs440 0 1 (by omega) checkHSegs440_true
+  have hp6 := envForwardReverseOB5_physical_seg env460.toWidths 177 263 (by omega) (by rw [hS])
   have hcl := envClear_physical env460
   have hpd := envPackDecodeLast_props env460
   refine ⟨?_, ?_⟩
   · simp only [pmForward460, gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨⟨hnpf, hp0.1⟩, gatePhysical_rename _ sig2A_injective _ hp1.1⟩,
-      gatePhysical_rename _ sig2B_injective _ hp2.1⟩,
-      gatePhysical_rename _ sig2C_injective _ hp3.1⟩,
-      gatePhysical_rename _ sig2D_injective _ hp4.1⟩,
-      gatePhysical_rename _ sig2E_injective _ hp5.1⟩,
-      gatePhysical_rename _ sig2F_injective _ (by simp only [gatePhysical_append]; exact ⟨⟨hp6.1, hcl⟩, hpd.2.2.2.2.2.2.1⟩)⟩
+    exact ⟨⟨hnpf, hpH.1⟩, gatePhysical_rename _ sig2F_injective _ (by simp only [gatePhysical_append]; exact ⟨⟨hp6.1, hcl⟩, hpd.2.2.2.2.2.2.1⟩)⟩
   · simp only [pmReverse460, gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨⟨gatePhysical_rename _ sig2F_injective _ (by simp only [gatePhysical_append]; exact ⟨⟨hpd.2.2.2.2.2.2.2, hcl⟩, hp6.2⟩),
-      gatePhysical_rename _ sig2E_injective _ hp5.2⟩,
-      gatePhysical_rename _ sig2D_injective _ hp4.2⟩,
-      gatePhysical_rename _ sig2C_injective _ hp3.2⟩,
-      gatePhysical_rename _ sig2B_injective _ hp2.2⟩,
-      gatePhysical_rename _ sig2A_injective _ hp1.2⟩, hp0.2⟩, hnpi⟩
+    exact ⟨⟨gatePhysical_rename _ sig2F_injective _ (by simp only [gatePhysical_append]; exact ⟨⟨hpd.2.2.2.2.2.2.2, hcl⟩, hp6.2⟩), hpH.2⟩, hnpi⟩
 
-private theorem seg_wires_in_pool (lo len : Nat) (h1 : 1 ≤ lo) (hb : lo + len ≤ 445)
-    (f : Wire → Wire) (fK : Nat → Nat)
-    (hf : ∀ k, f (base k) = base (fK k))
-    (hseg : ∀ j, lo ≤ j → j < lo + len → segFnK j = fK) :
-    ECDSAAdd.wires (ECDSAAdd.renameProgram f (envForwardOB5 env460.toWidths lo len)) ⊆ pool1065.toFinset ∧
-    ECDSAAdd.wires (ECDSAAdd.renameProgram f (envReverseOB5 env460.toWidths lo len)) ⊆ pool1065.toFinset := by
+private theorem hseg_wires_in_pool (lo len G : Nat) (h1 : 1 ≤ lo) (hb : lo + len ≤ 440)
+    (hG35 : G ≤ 35) (hG5 : G = 0 ∨ 5 * G < lo)
+    (hbd_all : ∀ j, lo ≤ j → j < lo + len →
+      2 ≤ env460StageWK j ∧ env460StageWK j ≤ 258 ∧ j + env460StageWK j < 277 + 2 * G) :
+    ECDSAAdd.wires (ECDSAAdd.renameProgram (liftK (hSwapK G)) (envForwardOB5 env460.toWidths lo len)) ⊆ pool1065.toFinset ∧
+    ECDSAAdd.wires (ECDSAAdd.renameProgram (liftK (hSwapK G)) (envReverseOB5 env460.toWidths lo len)) ⊆ pool1065.toFinset := by
   have hw := envForwardReverseOB5_wires_seg env460.toWidths lo len h1 (by rw [env460_toWidths_S]; exact hb)
-  have hpool_of (k : Nat) (h : k < 285 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) : inPool1065K k = true := by
+  have hpool_of (k : Nat) (h : k < 277 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) : inPool1065K k = true := by
     simp only [inPool1065K, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]; omega
   have hcore (j l : Nat) (hj1 : lo ≤ j) (hj2 : j < lo + len)
       (hl : (j - 1 ≤ l ∧ l ≤ j + env460.toWidths.preW j) ∨ (770 ≤ l ∧ l < 770 + env460.toWidths.preW j) ∨
         l = 1028 + j ∨ (1540 ≤ l ∧ l < 1540 + env460.toWidths.preW j - 1) ∨
         (History5.packDue j = true ∧ ∃ r : Fin 10, l = History5.historyId (j - 5) r)) :
-      f (OB5.sig j (base l)) ∈ pool1065.toFinset := by
-    rw [ob5_sig_base_eq j l (by omega), hf, List.mem_toFinset]
+      liftK (hSwapK G) (OB5.sig j (base l)) ∈ pool1065.toFinset := by
+    rw [ob5_sig_base_eq j l (by omega), liftK_base, List.mem_toFinset]
     apply base_mem_pool1065
-    have hbd := (List.all_eq_true.mp checkStageWBounds_true) j (by simp only [List.mem_range'_1]; omega)
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hbd
+    have hbd := hbd_all j hj1 hj2
     have hpw : env460.toWidths.preW j = env460StageWK j := env460StageWK_eq j
     rw [hpw] at hl
     set pw := env460StageWK j
-    have hpw2 : 2 ≤ pw := hbd.1.1
-    have hpw258 : pw ≤ 258 := hbd.1.2
-    have hfn := hseg j hj1 hj2
-    rw [← hfn]
     have hm_bound :
         (l ≤ j + pw ∧ ob5SigK j l = l) ∨
         (770 ≤ l ∧ l < 770 + pw ∧ ob5SigK j l = l) ∨
         (1028 + j < 1285 ∧ ob5SigK j l = 1028 + j) ∨
-        (1028 + j - 5 ≤ ob5SigK j l ∧ ob5SigK j l < 1285 ∧ j ≥ 5) ∨
+        (1028 + j - 5 ≤ ob5SigK j l ∧ ob5SigK j l < 1285 ∧ j ≥ 5 ∧ j % 5 = 0) ∨
         (1540 ≤ ob5SigK j l ∧ ob5SigK j l < 1797) := by
       rcases hl with ⟨_, hhi⟩ | ⟨hlo, hhi⟩ | rfl | ⟨hlo, hhi⟩ | ⟨hdue, r, rfl⟩
-      · left; refine ⟨hhi, ?_⟩
-        have : j + pw ≤ 447 := by
-          have hb2 := hbd.2; split_ifs at hb2 <;> simp only [Bool.and_eq_true, decide_eq_true_eq] at hb2 <;> omega
-        unfold ob5SigK; rw [if_neg (by omega)]
+      · left; refine ⟨hhi, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
       · right; left; refine ⟨hlo, hhi, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
       · by_cases h1285 : 1028 + j < 1285
         · right; right; left; refine ⟨h1285, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
         · right; right; right; right; unfold ob5SigK; rw [if_pos (by omega)]; omega
-      · right; right; right; right
-        have : j + pw ≤ 447 := by
-          have hb2 := hbd.2; split_ifs at hb2 <;> simp only [Bool.and_eq_true, decide_eq_true_eq] at hb2 <;> omega
-        unfold ob5SigK; rw [if_neg (by omega)]; omega
+      · right; right; right; right; unfold ob5SigK; rw [if_neg (by omega)]; omega
       · have hd := History5.packDue_true j hdue
         have hr := r.isLt
         unfold History5.historyId
@@ -9733,60 +9735,114 @@ private theorem seg_wires_in_pool (lo len : Nat) (h1 : 1 ≤ lo) (hb : lo + len 
           · right; right; right; left
             have ho : ob5SigK j (1028 + (j - 5) + r.val / 2) = 1028 + (j - 5) + r.val / 2 := by
               unfold ob5SigK; rw [if_neg (by omega)]
-            rw [ho]; omega
+            rw [ho]; exact ⟨by omega, by omega, by omega, hd.2⟩
           · right; right; right; right
             have ho : ob5SigK j (1028 + (j - 5) + r.val / 2) = 3081 - (1028 + (j - 5) + r.val / 2) := by
               unfold ob5SigK; rw [if_pos (by omega)]
             rw [ho]; omega
     set m := ob5SigK j l
-    have hseg_b := hbd.2
-    have hhswap_ok (G : Nat) (hG5 : 5 * G + 5 ≤ j) (hcap : j + pw < 285 + 2 * G) (hG33 : G ≤ 33) :
-        inPool1065K (hSwapK G m) = true := by
-      apply hpool_of
-      by_cases hlo : 285 ≤ m ∧ m < 285 + 2 * G
-      · rw [hSwapK_lo hlo.1 hlo.2]; split_ifs <;> omega
-      · have hnot2 : ¬(1028 ≤ m ∧ m < 1028 + 5 * G ∧ ((m - 1028) % 5 = 2 ∨ (m - 1028) % 5 = 4)) := by
-          rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
-        rw [hSwapK_fix hlo hnot2]
-        rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
-    unfold segFnK
-    by_cases h35 : j < 30
-    · rw [if_pos h35] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-      apply hpool_of; dsimp only [id_eq]; rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
-    · rw [if_neg h35] at hseg_b ⊢
-      by_cases h65 : j < 60
-      · rw [if_pos h65] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-        exact hhswap_ok 5 (by omega) (by omega) (by omega)
-      · rw [if_neg h65] at hseg_b ⊢
-        by_cases h98 : j < 95
-        · rw [if_pos h98] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-          exact hhswap_ok 11 (by omega) (by omega) (by omega)
-        · rw [if_neg h98] at hseg_b ⊢
-          by_cases h132 : j < 130
-          · rw [if_pos h132] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-            exact hhswap_ok 18 (by omega) (by omega) (by omega)
-          · rw [if_neg h132] at hseg_b ⊢
-            by_cases h171 : j < 170
-            · rw [if_pos h171] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-              exact hhswap_ok 25 (by omega) (by omega) (by omega)
-            · rw [if_neg h171] at hseg_b ⊢
-              by_cases h182 : j < 182
-              · rw [if_pos h182] at hseg_b ⊢; simp only [decide_eq_true_eq] at hseg_b
-                exact hhswap_ok 33 (by omega) (by omega) (by omega)
-              · rw [if_neg h182] at hseg_b ⊢; simp only [Bool.and_eq_true, decide_eq_true_eq] at hseg_b
-                dsimp only [sig2FK]
-                apply hpool_of
-                by_cases hlo : 285 ≤ m ∧ m < 285 + 2 * 33
-                · rw [hSwapK_lo hlo.1 hlo.2]; unfold bSwapK; split_ifs <;> omega
-                · have hnot2 : ¬(1028 ≤ m ∧ m < 1028 + 5 * 33 ∧ ((m - 1028) % 5 = 2 ∨ (m - 1028) % 5 = 4)) := by
-                    rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
-                  rw [hSwapK_fix hlo hnot2]; unfold bSwapK
-                  by_cases hb1 : 351 ≤ m ∧ m ≤ 447
-                  · rw [if_pos (Or.inl hb1)]; omega
-                  · have hb2 : ¬((351 ≤ m ∧ m ≤ 447) ∨ (931 ≤ m ∧ m ≤ 1027)) := by
-                      rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
-                    rw [if_neg hb2]
-                    rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> omega
+    apply hpool_of
+    by_cases hlo : 277 ≤ m ∧ m < 277 + 2 * G
+    · rw [hSwapK_lo hlo.1 hlo.2]; split_ifs <;> omega
+    · have hnot2' : ¬(1028 ≤ m ∧ m < 1028 + 5 * G) := by
+        rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ <;> omega
+      have hnot2 : ¬(1028 ≤ m ∧ m < 1028 + 5 * G ∧ ((m - 1028) % 5 = 2 ∨ (m - 1028) % 5 = 4)) :=
+        fun h => hnot2' ⟨h.1, h.2.1⟩
+      rw [hSwapK_fix hlo hnot2]
+      rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ <;> omega
+  constructor <;> (intro q hq; rw [ECDSAAdd.renameProgram_support] at hq; obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq)
+  · obtain ⟨j, hj1, hj2, l, rfl, hl⟩ := hw.1 u hu; exact hcore j l hj1 hj2 hl
+  · obtain ⟨j, hj1, hj2, l, rfl, hl⟩ := hw.2 u hu; exact hcore j l hj1 hj2 hl
+
+private theorem pmHSegs_wires_gen (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur, 1 ≤ tCur → checkHSegsRec Gprev tCur segs = true →
+      ECDSAAdd.wires (pmForwardHSegs segs) ⊆ pool1065.toFinset ∧
+      ECDSAAdd.wires (pmReverseHSegs segs) ⊆ pool1065.toFinset := by
+  induction segs with
+  | nil =>
+    intro _ _ _ _
+    exact ⟨fun _ h => by simp [pmForwardHSegs, ECDSAAdd.wires] at h,
+           fun _ h => by simp [pmReverseHSegs, ECDSAAdd.wires] at h⟩
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur ht1 h
+    simp only [checkHSegsRec, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hlo_eq : lo = tCur := h.1.1.1.1.1.1.1
+    have hG35 : G ≤ 35 := h.1.1.1.1.2
+    have hG5 : G = 0 ∨ 5 * G < lo := h.1.1.1.2
+    have hall := h.1.2
+    have hend : lo + len ≤ 177 := checkHSegsRec_end_ge rest G (lo + len) h.2
+    have hrec := ih G (lo + len) (by omega) h.2
+    have hsw := hseg_wires_in_pool lo len G (by omega) (by omega) hG35 hG5 (fun j hj1 hj2 => by
+      have hj := (List.all_eq_true.mp hall) j (by simp only [List.mem_range'_1]; omega)
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hj
+      exact ⟨hj.1.1, hj.1.2, hj.2⟩)
+    exact ⟨by simp only [pmForwardHSegs, ECDSAAdd.wires_append]; exact Finset.union_subset hsw.1 hrec.1,
+           by simp only [pmReverseHSegs, ECDSAAdd.wires_append]; exact Finset.union_subset hrec.2 hsw.2⟩
+
+private theorem final_seg_wires_in_pool :
+    ECDSAAdd.wires (ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263)) ⊆ pool1065.toFinset ∧
+    ECDSAAdd.wires (ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 177 263)) ⊆ pool1065.toFinset := by
+  have hw := envForwardReverseOB5_wires_seg env460.toWidths 177 263 (by omega) (by rw [env460_toWidths_S])
+  have hpool_of (k : Nat) (h : k < 277 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) : inPool1065K k = true := by
+    simp only [inPool1065K, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]; omega
+  have hcore (j l : Nat) (hj1 : 177 ≤ j) (hj2 : j < 177 + 263)
+      (hl : (j - 1 ≤ l ∧ l ≤ j + env460.toWidths.preW j) ∨ (770 ≤ l ∧ l < 770 + env460.toWidths.preW j) ∨
+        l = 1028 + j ∨ (1540 ≤ l ∧ l < 1540 + env460.toWidths.preW j - 1) ∨
+        (History5.packDue j = true ∧ ∃ r : Fin 10, l = History5.historyId (j - 5) r)) :
+      sig2F (OB5.sig j (base l)) ∈ pool1065.toFinset := by
+    rw [ob5_sig_base_eq j l (by omega), sig2F_base, List.mem_toFinset]
+    apply base_mem_pool1065
+    have hbd := (List.all_eq_true.mp checkFinalSegBounds_true) j (by simp only [List.mem_range'_1]; omega)
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hbd
+    have hpw : env460.toWidths.preW j = env460StageWK j := env460StageWK_eq j
+    rw [hpw] at hl
+    set pw := env460StageWK j
+    have hm_bound :
+        (l ≤ j + pw ∧ ob5SigK j l = l) ∨
+        (770 ≤ l ∧ l < 770 + pw ∧ ob5SigK j l = l) ∨
+        (1028 + j < 1285 ∧ ob5SigK j l = 1028 + j) ∨
+        (1028 + j - 5 ≤ ob5SigK j l ∧ ob5SigK j l < 1285 ∧ j ≥ 5 ∧ j % 5 = 0) ∨
+        (1540 ≤ ob5SigK j l ∧ ob5SigK j l < 1797) := by
+      rcases hl with ⟨_, hhi⟩ | ⟨hlo, hhi⟩ | rfl | ⟨hlo, hhi⟩ | ⟨hdue, r, rfl⟩
+      · left; refine ⟨hhi, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
+      · right; left; refine ⟨hlo, hhi, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
+      · by_cases h1285 : 1028 + j < 1285
+        · right; right; left; refine ⟨h1285, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
+        · right; right; right; right; unfold ob5SigK; rw [if_pos (by omega)]; omega
+      · right; right; right; right; unfold ob5SigK; rw [if_neg (by omega)]; omega
+      · have hd := History5.packDue_true j hdue
+        have hr := r.isLt
+        unfold History5.historyId
+        split_ifs with hev
+        · left
+          have hhi : j - 5 + r.val / 2 ≤ j + pw := by omega
+          refine ⟨hhi, ?_⟩; unfold ob5SigK; rw [if_neg (by omega)]
+        · by_cases h1285 : 1028 + (j - 5) + r.val / 2 < 1285
+          · right; right; right; left
+            have ho : ob5SigK j (1028 + (j - 5) + r.val / 2) = 1028 + (j - 5) + r.val / 2 := by
+              unfold ob5SigK; rw [if_neg (by omega)]
+            rw [ho]; exact ⟨by omega, by omega, by omega, hd.2⟩
+          · right; right; right; right
+            have ho : ob5SigK j (1028 + (j - 5) + r.val / 2) = 3081 - (1028 + (j - 5) + r.val / 2) := by
+              unfold ob5SigK; rw [if_pos (by omega)]
+            rw [ho]; omega
+    set m := ob5SigK j l
+    dsimp only [sig2FK]
+    apply hpool_of
+    by_cases hlo : 277 ≤ m ∧ m < 277 + 2 * 35
+    · rw [hSwapK_lo hlo.1 hlo.2]; unfold bSwapK; split_ifs <;> omega
+    · have hnot2' : ¬(1028 ≤ m ∧ m < 1028 + 5 * 35) := by
+        rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ <;> omega
+      have hnot2 : ¬(1028 ≤ m ∧ m < 1028 + 5 * 35 ∧ ((m - 1028) % 5 = 2 ∨ (m - 1028) % 5 = 4)) :=
+        fun h => hnot2' ⟨h.1, h.2.1⟩
+      rw [hSwapK_fix hlo hnot2]; unfold bSwapK
+      by_cases hb1 : 347 ≤ m ∧ m ≤ 442
+      · rw [if_pos (Or.inl hb1)]; omega
+      · have hb2 : ¬((347 ≤ m ∧ m ≤ 442) ∨ (932 ≤ m ∧ m ≤ 1027)) := by
+          rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ <;> omega
+        rw [if_neg hb2]
+        rcases hm_bound with ⟨_, hm⟩ | ⟨_, _, hm⟩ | ⟨_, hm⟩ | ⟨_, _, _, _⟩ | ⟨_, _⟩ <;> omega
   constructor <;> (intro q hq; rw [ECDSAAdd.renameProgram_support] at hq; obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq)
   · obtain ⟨j, hj1, hj2, l, rfl, hl⟩ := hw.1 u hu; exact hcore j l hj1 hj2 hl
   · obtain ⟨j, hj1, hj2, l, rfl, hl⟩ := hw.2 u hu; exact hcore j l hj1 hj2 hl
@@ -9799,7 +9855,7 @@ theorem pmForwardReverse460_wires :
     simp only [NativeFirstDirect.prefixSites, List.mem_toFinset, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false] at hu
     rw [List.mem_toFinset]
-    have hmem (k : Nat) (hk : k < 285 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) : base k ∈ pool1065 :=
+    have hmem (k : Nat) (hk : k < 277 ∨ (770 ≤ k ∧ k < 1285) ∨ (1540 ≤ k ∧ k < 1797)) : base k ∈ pool1065 :=
       base_mem_pool1065 (by simp only [inPool1065K, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]; omega)
     rcases hu with ((h | h) | h) | (rfl | rfl)
     · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp h; simp only [List.mem_range'_1] at hk
@@ -9816,21 +9872,8 @@ theorem pmForwardReverse460_wires :
   have hni_w : ECDSAAdd.wires (ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) ⊆ pool1065.toFinset := by
     intro q hq; rw [ECDSAAdd.renameProgram_support] at hq; obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
     exact hpre_sub u (NativeFirstKnown.inverse_support base hu)
-  have hs0 := seg_wires_in_pool 1 29 (by omega) (by omega) id id (fun _ => rfl)
-    (fun j _ hj => by unfold segFnK; rw [if_pos hj])
-  have hs1 := seg_wires_in_pool 30 30 (by omega) (by omega) sig2A sig2AK sig2A_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_pos (by omega)])
-  have hs2 := seg_wires_in_pool 60 35 (by omega) (by omega) sig2B sig2BK sig2B_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)])
-  have hs3 := seg_wires_in_pool 95 35 (by omega) (by omega) sig2C sig2CK sig2C_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)])
-  have hs4 := seg_wires_in_pool 130 40 (by omega) (by omega) sig2D sig2DK sig2D_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)])
-  have hs5 := seg_wires_in_pool 170 12 (by omega) (by omega) sig2E sig2EK sig2E_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)])
-  have hs6 := seg_wires_in_pool 182 263 (by omega) (by omega) sig2F sig2FK sig2F_base
-    (fun j hj1 hj2 => by unfold segFnK; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
-  rw [renameProgram_id, renameProgram_id] at hs0
+  have hsH := pmHSegs_wires_gen hSegs440 0 1 (by omega) checkHSegs440_true
+  have hs6 := final_seg_wires_in_pool
   have hterm := checkTerminalPool_true
   have hcl_w : ECDSAAdd.wires (ECDSAAdd.renameProgram sig2F (envClear env460)) ⊆ pool1065.toFinset := by
     intro q hq
@@ -9840,24 +9883,24 @@ theorem pmForwardReverse460_wires :
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hu
     rw [List.mem_toFinset]
     have hfix (k : Nat) (hk : k < 1285) : sig2F (base k) = base (phi449K k) := by
-      rw [← phi449_base, phi449, ob5_sig_fix_lt1285 444 (by omega) k hk]
+      rw [← phi449_base, phi449, ob5_sig_fix_lt1285 439 (by omega) k hk]
     rcases hu with rfl | rfl | rfl
-    · rw [hfix 444 (by omega)]; exact base_mem_pool1065 hterm.1
-    · rw [hfix 445 (by omega)]; exact base_mem_pool1065 hterm.2.1
+    · rw [hfix 439 (by omega)]; exact base_mem_pool1065 hterm.1
+    · rw [hfix 440 (by omega)]; exact base_mem_pool1065 hterm.2.1
     · rw [hfix 770 (by omega)]; exact base_mem_pool1065 hterm.2.2.1
   have hpd_w : ECDSAAdd.wires (ECDSAAdd.renameProgram sig2F (envPackLast env460)) ⊆ pool1065.toFinset ∧
       ECDSAAdd.wires (ECDSAAdd.renameProgram sig2F (envDecodeLast env460)) ⊆ pool1065.toFinset := by
-    have hsp : env460.Spack - 1 = 444 := by rw [env460_S.2.2]
-    have hlg : 5 * env460.lastGroup = 440 := by rw [env460_S.2.1]
+    have hsp : env460.Spack - 1 = 439 := by rw [env460_S.2.2]
+    have hlg : 5 * env460.lastGroup = 435 := by rw [env460_S.2.1]
     constructor
     · intro q hq
       rw [ECDSAAdd.renameProgram_support] at hq
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
       rw [envPackLast, hsp, hlg, ECDSAAdd.renameProgram_support] at hu
       obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hu
-      obtain ⟨r, rfl⟩ := History5.history_gate_mem base 440 (History5.encode base 440) (Or.inl rfl) v hv
+      obtain ⟨r, rfl⟩ := History5.history_gate_mem base 435 (History5.encode base 435) (Or.inl rfl) v hv
       rw [List.mem_toFinset]
-      change phi449 (History5.historyMap base 440 r) ∈ pool1065
+      change phi449 (History5.historyMap base 435 r) ∈ pool1065
       rw [History5.historyMap, historyId_eq_K, phi449_base]
       exact base_mem_pool1065 (hterm.2.2.2 r)
     · intro q hq
@@ -9865,9 +9908,9 @@ theorem pmForwardReverse460_wires :
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
       rw [envDecodeLast, hsp, hlg, ECDSAAdd.renameProgram_support] at hu
       obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hu
-      obtain ⟨r, rfl⟩ := History5.history_gate_mem base 440 (History5.decode base 440) (Or.inr rfl) v hv
+      obtain ⟨r, rfl⟩ := History5.history_gate_mem base 435 (History5.decode base 435) (Or.inr rfl) v hv
       rw [List.mem_toFinset]
-      change phi449 (History5.historyMap base 440 r) ∈ pool1065
+      change phi449 (History5.historyMap base 435 r) ∈ pool1065
       rw [History5.historyMap, historyId_eq_K, phi449_base]
       exact base_mem_pool1065 (hterm.2.2.2 r)
   have hren_app (f : Wire → Wire) (p q : Program) :
@@ -9875,15 +9918,13 @@ theorem pmForwardReverse460_wires :
     List.map_append
   constructor
   · simp only [pmForward460, hren_app, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-      (Finset.union_subset (Finset.union_subset (Finset.union_subset hnf_w hs0.1) hs1.1) hs2.1) hs3.1) hs4.1) hs5.1)
+    exact Finset.union_subset (Finset.union_subset hnf_w hsH.1)
       (Finset.union_subset (Finset.union_subset hs6.1 hcl_w) hpd_w.1)
   · simp only [pmReverse460, hren_app, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-      (Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-        (Finset.union_subset hpd_w.2 hcl_w) hs6.2) hs5.2) hs4.2) hs3.2) hs2.2) hs1.2) hs0.2) hni_w
+    exact Finset.union_subset (Finset.union_subset
+      (Finset.union_subset (Finset.union_subset hpd_w.2 hcl_w) hs6.2) hsH.2) hni_w
 
-private theorem checkpoint_pull_eq (x t : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 445)
+private theorem checkpoint_pull_eq (x t : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 440)
     (st : State) (hst : CompressedEnvStage5 env460.toWidths base x t st.basis)
     (f1 f2 : Wire → Wire) (f1K f2K : Nat → Nat)
     (hf1 : ∀ w, f1 w = liftK f1K w) (hf2 : ∀ w, f2 w = liftK f2K w)
@@ -9906,10 +9947,10 @@ private theorem checkpoint_pull_eq (x t : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 445)
       rw [ob5_sig_fix_lt1285 (t - 1) (by omega) _ h2lt, ob5_sig_fix_lt1285 (t - 1) (by omega) _ h1lt, h2z, h1z]
   · rw [if_neg h16, if_neg h16]
 
-/-- Generic zero-gate `hSwapK` checkpoint transition `G1 -> G2` at tick `t`! -/
-private theorem checkpoint_hSwap (x t G1 G2 : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 445)
-    (hG12 : G1 ≤ G2) (hG2 : G2 ≤ 33) (h5 : 5 * G2 + 5 ≤ t)
-    (hsw_le : t + env460.toWidths.stageW t ≤ 285 + 2 * G1)
+/-- Generic zero-gate `hSwapK` checkpoint transition `G1 -> G2` at tick `t` (tight `5 * G2 < t`)! -/
+private theorem checkpoint_hSwap (x t G1 G2 : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 440)
+    (hG12 : G1 ≤ G2) (hG2 : G2 ≤ 35) (h5 : G2 = 0 ∨ 5 * G2 < t)
+    (hsw_le : t + env460.toWidths.stageW t ≤ 277 + 2 * G1)
     (st : State) (hst : CompressedEnvStage5 env460.toWidths base x t st.basis) :
     ECDSAAdd.pullState (liftK (hSwapK G2)) (ECDSAAdd.pullState (OB5.sig (t - 1)) st) =
       ECDSAAdd.pullState (liftK (hSwapK G1)) (ECDSAAdd.pullState (OB5.sig (t - 1)) st) := by
@@ -9919,13 +9960,13 @@ private theorem checkpoint_hSwap (x t G1 G2 : Nat) (ht1 : 1 ≤ t) (ht : t ≤ 4
     hcl.2.2.2.2 g (by omega)
   exact checkpoint_pull_eq x t ht1 ht st hst (liftK (hSwapK G1)) (liftK (hSwapK G2)) (hSwapK G1) (hSwapK G2)
     (fun _ => rfl) (fun _ => rfl) (fun k hne => by
-      by_cases ha : 285 ≤ k ∧ k < 285 + 2 * G1
+      by_cases ha : 277 ≤ k ∧ k < 277 + 2 * G1
       · rw [hSwapK_lo ha.1 ha.2, hSwapK_lo ha.1 (by omega)] at hne; exact absurd rfl hne
-      by_cases hb : 285 ≤ k ∧ k < 285 + 2 * G2
+      by_cases hb : 277 ≤ k ∧ k < 277 + 2 * G2
       · rw [hSwapK_fix ha (by omega), hSwapK_lo hb.1 hb.2]
-        by_cases hp : (k - 285) % 2 = 0
-        · rw [if_pos hp]; exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), (hfree ((k - 285) / 2) (by omega)).1⟩
-        · rw [if_neg hp]; exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), (hfree ((k - 285) / 2) (by omega)).2⟩
+        by_cases hp : (k - 277) % 2 = 0
+        · rw [if_pos hp]; exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), (hfree ((k - 277) / 2) (by omega)).1⟩
+        · rw [if_neg hp]; exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), (hfree ((k - 277) / 2) (by omega)).2⟩
       by_cases hc : 1028 ≤ k ∧ k < 1028 + 5 * G1 ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
       · rcases hc.2.2 with hm | hm
         · rw [hSwapK_hi2 (by omega) hc.1 hc.2.1 hm, hSwapK_hi2 (by omega) hc.1 (by omega) hm] at hne; exact absurd rfl hne
@@ -9947,82 +9988,114 @@ private theorem liftK_hSwapK_zero : liftK (hSwapK 0) = id := by
     dsimp only [Wire, ECDSAAdd.Wire] at *; omega
   · simp only [h16, ↓reduceIte, id_eq]
 
-private theorem checkpoint_35 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 30 st.basis) :
-    ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 29) st) =
-      ECDSAAdd.pullState (OB5.sig 29) st := by
-  have hsw : env460.toWidths.stageW 30 = 255 := (env460StageWK_eq 30).trans checkCheckpoints.1
-  have h := checkpoint_hSwap x 30 0 5 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
-  rw [liftK_hSwapK_zero] at h
-  exact h
-
-private theorem checkpoint_65 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 60 st.basis) :
-    ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 59) st) =
-      ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 59) st) := by
-  have hsw : env460.toWidths.stageW 60 = 235 := (env460StageWK_eq 60).trans checkCheckpoints.2.1
-  exact checkpoint_hSwap x 60 5 11 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
-
-private theorem checkpoint_98 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 95 st.basis) :
-    ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 94) st) =
-      ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 94) st) := by
-  have hsw : env460.toWidths.stageW 95 = 212 := (env460StageWK_eq 95).trans checkCheckpoints.2.2.1
-  exact checkpoint_hSwap x 95 11 18 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
-
-private theorem checkpoint_132 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 130 st.basis) :
-    ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 129) st) =
-      ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 129) st) := by
-  have hsw : env460.toWidths.stageW 130 = 191 := (env460StageWK_eq 130).trans checkCheckpoints.2.2.2.1
-  exact checkpoint_hSwap x 130 18 25 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
-
-private theorem checkpoint_171 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 170 st.basis) :
-    ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 169) st) =
-      ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 169) st) := by
-  have hsw : env460.toWidths.stageW 170 = 165 := (env460StageWK_eq 170).trans checkCheckpoints.2.2.2.2.1
-  exact checkpoint_hSwap x 170 25 33 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) st hst
-
-private theorem checkpoint_182 (x : Nat) (st : State)
-    (hst : CompressedEnvStage5 env460.toWidths base x 182 st.basis) :
-    ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 181) st) =
-      ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 181) st) := by
-  have hcl := envStage5_clean env460.toWidths x 182 (by omega) (by rw [env460_toWidths_S]; omega) st.basis hst
-  have hsw : env460.toWidths.stageW 182 = 158 := (env460StageWK_eq 182).trans checkCheckpoints.2.2.2.2.2
-  exact checkpoint_pull_eq x 182 (by omega) (by omega) st hst sig2E sig2F sig2EK sig2FK
+private theorem checkpoint_177 (x : Nat) (st : State)
+    (hst : CompressedEnvStage5 env460.toWidths base x 177 st.basis) :
+    ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 176) st) =
+      ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) st) := by
+  have hcl := envStage5_clean env460.toWidths x 177 (by omega) (by rw [env460_toWidths_S]; omega) st.basis hst
+  have hsw : env460.toWidths.stageW 177 = 162 := (env460StageWK_eq 177).trans checkCheckpoint177
+  have h1 := checkpoint_hSwap x 177 32 35 (by omega) (by omega) (by omega) (by omega) (Or.inr (by omega)) (by omega) st hst
+  rw [← h1]
+  exact checkpoint_pull_eq x 177 (by omega) (by omega) st hst (liftK (hSwapK 35)) sig2F (hSwapK 35) sig2FK
     (fun _ => rfl) (fun _ => rfl) (fun k hne => by
-      dsimp only [sig2EK, sig2FK] at hne ⊢
-      by_cases h1 : 351 ≤ k ∧ k ≤ 447
-      · have hf : hSwapK 33 k = k := hSwapK_fix (by omega) (by omega)
-        have hb : bSwapK k = 1378 - k := by unfold bSwapK; rw [if_pos (Or.inl h1)]
+      dsimp only [sig2FK] at hne ⊢
+      by_cases h1 : 347 ≤ k ∧ k ≤ 442
+      · have hf : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
+        have hb : bSwapK k = 1374 - k := by unfold bSwapK; rw [if_pos (Or.inl h1)]
         rw [hf, hb]
-        exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), hcl.2.1 (1378 - k) (by omega) (by omega)⟩
-      by_cases h2 : 931 ≤ k ∧ k ≤ 1027
-      · have hf : hSwapK 33 k = k := hSwapK_fix (by omega) (by omega)
-        have hb : bSwapK k = 1378 - k := by unfold bSwapK; rw [if_pos (Or.inr h2)]
+        exact ⟨by omega, by omega, by omega, hcl.1 k (by omega) (by omega), hcl.2.1 (1374 - k) (by omega) (by omega)⟩
+      by_cases h2 : 932 ≤ k ∧ k ≤ 1027
+      · have hf : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
+        have hb : bSwapK k = 1374 - k := by unfold bSwapK; rw [if_pos (Or.inr h2)]
         rw [hf, hb]
-        exact ⟨by omega, by omega, by omega, hcl.2.1 k (by omega) (by omega), hcl.1 (1378 - k) (by omega) (by omega)⟩
-      · have hnot : ¬((351 ≤ hSwapK 33 k ∧ hSwapK 33 k ≤ 447) ∨ (931 ≤ hSwapK 33 k ∧ hSwapK 33 k ≤ 1027)) := by
-          by_cases ha : 285 ≤ k ∧ k < 285 + 2 * 33
+        exact ⟨by omega, by omega, by omega, hcl.2.1 k (by omega) (by omega), hcl.1 (1374 - k) (by omega) (by omega)⟩
+      · have hnot : ¬((347 ≤ hSwapK 35 k ∧ hSwapK 35 k ≤ 442) ∨ (932 ≤ hSwapK 35 k ∧ hSwapK 35 k ≤ 1027)) := by
+          by_cases ha : 277 ≤ k ∧ k < 277 + 2 * 35
           · rw [hSwapK_lo ha.1 ha.2]; split_ifs <;> omega
-          by_cases hc : 1028 ≤ k ∧ k < 1028 + 5 * 33 ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
+          by_cases hc : 1028 ≤ k ∧ k < 1028 + 5 * 35 ∧ ((k - 1028) % 5 = 2 ∨ (k - 1028) % 5 = 4)
           · rcases hc.2.2 with hm | hm
             · rw [hSwapK_hi2 (by omega) hc.1 hc.2.1 hm]; omega
             · rw [hSwapK_hi4 (by omega) hc.1 hc.2.1 hm]; omega
           · rw [hSwapK_fix ha hc]; omega
-        have hb : bSwapK (hSwapK 33 k) = hSwapK 33 k := by unfold bSwapK; rw [if_neg hnot]
+        have hb : bSwapK (hSwapK 35 k) = hSwapK 35 k := by unfold bSwapK; rw [if_neg hnot]
         rw [hb] at hne; exact absurd rfl hne)
 
+private theorem pmHSegs_correct_gen (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p)
+    (hgw : GoodStackW env460.toWidths x) (segs : List (Nat × Nat × Nat)) :
+    ∀ Gprev tCur (L_in : State) (mF : List Bool),
+      1 ≤ tCur → checkHSegsRec Gprev tCur segs = true →
+      CompressedEnvStage5 env460.toWidths base x tCur L_in.basis →
+      ∃ L_out : State,
+        L_out.phase = L_in.phase ∧
+        CompressedEnvStage5 env460.toWidths base x 177 L_out.basis ∧
+        ECDSAAdd.run (pmForwardHSegs segs) mF (ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (tCur - 1)) L_in)) =
+          ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L_out) ∧
+        (∀ mR, ECDSAAdd.run (pmReverseHSegs segs) mR (ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L_out)) =
+          ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (tCur - 1)) L_in)) := by
+  have hS := env460_toWidths_S
+  induction segs with
+  | nil =>
+    intro Gprev tCur L_in mF _ h hst
+    simp only [checkHSegsRec, Bool.and_eq_true, beq_iff_eq] at h
+    rcases h with ⟨rfl, rfl⟩
+    exact ⟨L_in, rfl, hst, by simp [pmForwardHSegs, ECDSAAdd.run], fun _ => by simp [pmReverseHSegs, ECDSAAdd.run]⟩
+  | cons seg rest ih =>
+    rcases seg with ⟨lo, len, G⟩
+    intro Gprev tCur L_in mF ht1 h hst
+    simp only [checkHSegsRec, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    have hlo_eq : lo = tCur := h.1.1.1.1.1.1.1
+    subst hlo_eq
+    have hlen1 : 1 ≤ len := h.1.1.1.1.1.1.2
+    have hG12 : Gprev ≤ G := h.1.1.1.1.1.2
+    have hG35 : G ≤ 35 := h.1.1.1.1.2
+    have hG5 : G = 0 ∨ 5 * G < lo := h.1.1.1.2
+    have hsw_le : lo + env460.toWidths.stageW lo ≤ 277 + 2 * Gprev := by
+      rw [env460StageWK_eq]; exact h.1.1.2
+    have hend : lo + len ≤ 177 := checkHSegsRec_end_ge rest G (lo + len) h.2
+    have hcp : ECDSAAdd.pullState (liftK (hSwapK G)) (ECDSAAdd.pullState (OB5.sig (lo - 1)) L_in) =
+        ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (lo - 1)) L_in) :=
+      checkpoint_hSwap x lo Gprev G ht1 (by omega) hG12 hG35 hG5 hsw_le L_in hst
+    obtain ⟨m1, m2, hmF⟩ : ∃ r1 r2,
+        ECDSAAdd.run (pmForwardHSegs ((lo, len, G) :: rest)) mF
+          (ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (lo - 1)) L_in)) =
+        ECDSAAdd.run (pmForwardHSegs rest) r2
+          (ECDSAAdd.run (ECDSAAdd.renameProgram (liftK (hSwapK G)) (envForwardOB5 env460.toWidths lo len)) r1
+            (ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (lo - 1)) L_in))) :=
+      ⟨_, _, ECDSAAdd.run_append _ _ mF _⟩
+    obtain ⟨L_mid, hL_mid⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base lo len) m1 L_in = st := ⟨_, rfl⟩
+    have hst_mid := envForwardLogical_stage env460.toWidths x hx0 hx hgw len lo ht1 (by rw [hS]; omega) L_in m1 hst
+    rw [hL_mid] at hst_mid
+    have hp_step : ECDSAAdd.run (ECDSAAdd.renameProgram (liftK (hSwapK G)) (envForwardOB5 env460.toWidths lo len)) m1
+        (ECDSAAdd.pullState (liftK (hSwapK Gprev)) (ECDSAAdd.pullState (OB5.sig (lo - 1)) L_in)) =
+        ECDSAAdd.pullState (liftK (hSwapK G)) (ECDSAAdd.pullState (OB5.sig (lo + len - 1)) L_mid) := by
+      rw [← hcp, run_rename_invol _ (liftK_hSwapK_invol G (by omega))]
+      have hfwd := envForwardOB5_gen env460.toWidths x hx0 hx hgw len lo ht1 (by rw [hS]; omega) L_in m1 hst
+      rw [hL_mid] at hfwd; rw [hfwd]
+    obtain ⟨L_out, hph_out, hst_out, hrun_rest, hrev_rest⟩ := ih G (lo + len) L_mid m2 (by omega) h.2 hst_mid.2
+    refine ⟨L_out, hph_out.trans hst_mid.1, hst_out, ?_, fun mR => ?_⟩
+    · rw [hmF, hp_step, hrun_rest]
+    · simp only [pmReverseHSegs]
+      obtain ⟨mR1, mR2, hmR⟩ : ∃ r1 r2,
+          ECDSAAdd.run (pmReverseHSegs rest ++ ECDSAAdd.renameProgram (liftK (hSwapK G)) (envReverseOB5 env460.toWidths lo len)) mR
+            (ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L_out)) =
+          ECDSAAdd.run (ECDSAAdd.renameProgram (liftK (hSwapK G)) (envReverseOB5 env460.toWidths lo len)) r2
+            (ECDSAAdd.run (pmReverseHSegs rest) r1
+              (ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L_out))) :=
+        ⟨_, _, ECDSAAdd.run_append _ _ mR _⟩
+      rw [hmR, hrev_rest mR1, run_rename_invol _ (liftK_hSwapK_invol G (by omega))]
+      have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw len lo ht1 (by rw [hS]; omega) L_in L_mid m1 mR2 hst
+        (fun q _ => by rw [hL_mid])
+      rw [hr, ← hL_mid, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw len lo ht1 (by rw [hS]; omega) L_in m1 mR2 hst, hcp]
+
 private theorem pullState_phi449Inv (st : State) :
-    ECDSAAdd.pullState phi449Inv st = ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) st) := rfl
+    ECDSAAdd.pullState phi449Inv st = ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) st) := rfl
 
 private theorem envPackLast_env460 :
-    envPackLast env460 = ECDSAAdd.renameProgram (OB5.sig 444) (History5.encode base 440) := by
+    envPackLast env460 = ECDSAAdd.renameProgram (OB5.sig 439) (History5.encode base 435) := by
   unfold envPackLast; rw [env460_S.2.2, env460_S.2.1]
 
 private theorem envDecodeLast_env460 :
-    envDecodeLast env460 = ECDSAAdd.renameProgram (OB5.sig 444) (History5.decode base 440) := by
+    envDecodeLast env460 = ECDSAAdd.renameProgram (OB5.sig 439) (History5.decode base 435) := by
   unfold envDecodeLast; rw [env460_S.2.2, env460_S.2.1]
 
 /-- Forward and reverse semantic theorem for `pmForward460` / `pmReverse460` on clean `pool1065` states! -/
@@ -10034,13 +10107,13 @@ theorem pmForward460_correct (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgoo
     ∃ rawCl : State,
       t.phase = s.phase ∧
       (∀ q, q ∉ pool1065 → t.basis q = s.basis q) ∧
-      (∀ g < 89, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-        t.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r)) ∧
+      (∀ g < 88, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
+        t.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r)) ∧
       (∀ w ∈ clean345, t.basis w = false) ∧
-      (∀ k < 445,
+      (∀ k < 440,
         rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
         rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2) ∧
-      (∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) ∧
+      (∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis) ∧
       (∀ (t' : State) (mR : List Bool),
         (∀ w ∈ pool1065, t'.basis w = t.basis w) →
         (ECDSAAdd.run pmReverse460 mR t').phase = t'.phase ∧
@@ -10078,59 +10151,17 @@ theorem pmForward460_correct (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgoo
       ECDSAAdd.renameProgram f (p ++ q) = ECDSAAdd.renameProgram f p ++ ECDSAAdd.renameProgram f q :=
     List.map_append
   have hpmF : pmForward460 =
-      (((((((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-          envForwardOB5 env460.toWidths 1 29) ++
-          ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-          ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) ++
-          ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) ++
-          ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40)) ++
-          ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12)) ++
-          ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 182 263)) ++
-          (ECDSAAdd.renameProgram sig2F (envClear env460) ++ ECDSAAdd.renameProgram sig2F (envPackLast env460)) := by
+      (((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++ pmForwardHSegs hSegs440) ++
+        ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263)) ++
+        (ECDSAAdd.renameProgram sig2F (envClear env460) ++ ECDSAAdd.renameProgram sig2F (envPackLast env460))) := by
     simp only [pmForward460, hren_app, List.append_assoc]
   obtain ⟨mA, mTerm, hmF0⟩ := hsplit _ (ECDSAAdd.renameProgram sig2F (envClear env460) ++ ECDSAAdd.renameProgram sig2F (envPackLast env460)) mF s0
-  obtain ⟨m05, m6, hmA⟩ := hsplit
-    ((((((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29) ++
-        ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-        ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) ++
-        ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) ++
-        ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40)) ++
-        ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12))
-    (ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 182 263)) mA s0
-  obtain ⟨m04, m5, hm05⟩ := hsplit
-    (((((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29) ++
-        ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-        ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) ++
-        ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) ++
-        ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40))
-    (ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12)) m05 s0
-  obtain ⟨m03, m4, hm04⟩ := hsplit
-    ((((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29) ++
-        ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-        ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) ++
-        ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35))
-    (ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40)) m04 s0
-  obtain ⟨m02, m3, hm03⟩ := hsplit
-    (((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29) ++
-        ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-        ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35))
-    (ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) m03 s0
-  obtain ⟨m01, m2, hm02⟩ := hsplit
-    ((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29) ++
-        ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30))
-    (ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) m02 s0
-  obtain ⟨mPre0, m1, hm01⟩ := hsplit
-    (ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-        envForwardOB5 env460.toWidths 1 29)
-    (ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) m01 s0
-  obtain ⟨mPre, m0, hmPre0⟩ := hsplit
+  obtain ⟨mPreH, m6, hmA⟩ := hsplit
+    (ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++ pmForwardHSegs hSegs440)
+    (ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263)) mA s0
+  obtain ⟨mPre, mH, hmPreH⟩ := hsplit
     (ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base))
-    (envForwardOB5 env460.toWidths 1 29) mPre0 s0
+    (pmForwardHSegs hSegs440) mPreH s0
   obtain ⟨L0, hL0⟩ : ∃ st, ECDSAAdd.run (NativeFirstDirect.forward base) mPre s0 = st := ⟨_, rfl⟩
   have hL0_first : SkywalkIntegerStage base (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) 1 L0.basis := by
     have hfirst_cmp := NativeFirstDirect.caller_first_stage base hcfg.1 x 0 hx0 hx s0 mPre hs0_hin
@@ -10203,91 +10234,44 @@ theorem pmForward460_correct (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgoo
   have hL0_stage : CompressedEnvStage5 env460.toWidths base x 1 L0.basis :=
     ⟨L0, envStage_of_first env460.toWidths base _ L0.basis hL0_first,
       by simp [History5.encodePrefix, History5.packAfter, History5.packDue, ECDSAAdd.run]⟩
-  obtain ⟨L1, hL1⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 1 29) m0 L0 = st := ⟨_, rfl⟩
-  obtain ⟨L2, hL2⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 30 30) m1 L1 = st := ⟨_, rfl⟩
-  obtain ⟨L3, hL3⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 60 35) m2 L2 = st := ⟨_, rfl⟩
-  obtain ⟨L4, hL4⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 95 35) m3 L3 = st := ⟨_, rfl⟩
-  obtain ⟨L5, hL5⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 130 40) m4 L4 = st := ⟨_, rfl⟩
-  obtain ⟨L6, hL6⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 170 12) m5 L5 = st := ⟨_, rfl⟩
-  obtain ⟨L7, hL7⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 182 263) m6 L6 = st := ⟨_, rfl⟩
-  have hst1 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 29 1 (by omega) (by rw [hS]; omega) L0 m0 hL0_stage
-  rw [hL1] at hst1
-  have hst2 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 30 30 (by omega) (by rw [hS]; omega) L1 m1 hst1.2
-  rw [hL2] at hst2
-  have hst3 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 35 60 (by omega) (by rw [hS]; omega) L2 m2 hst2.2
-  rw [hL3] at hst3
-  have hst4 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 35 95 (by omega) (by rw [hS]; omega) L3 m3 hst3.2
-  rw [hL4] at hst4
-  have hst5 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 40 130 (by omega) (by rw [hS]; omega) L4 m4 hst4.2
-  rw [hL5] at hst5
-  have hst6 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 12 170 (by omega) (by rw [hS]; omega) L5 m5 hst5.2
-  rw [hL6] at hst6
-  have hst7 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 263 182 (by omega) (by rw [hS]) L6 m6 hst6.2
-  rw [hL7] at hst7
-  have hpull0 : ECDSAAdd.pullState (OB5.sig 0) L0 = L0 := by
+  have hpull0 : ECDSAAdd.pullState (liftK (hSwapK 0)) (ECDSAAdd.pullState (OB5.sig 0) L0) = L0 := by
+    rw [liftK_hSwapK_zero]
     apply ECDSAAdd.State.extensionality; · rfl
     · funext q; show L0.basis (OB5.sig 0 q) = L0.basis q; rw [OB5.sig_zero]
-  have hp0 : ECDSAAdd.run (envForwardOB5 env460.toWidths 1 29) m0 L0 = ECDSAAdd.pullState (OB5.sig 29) L1 := by
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 29 1 (by omega) (by rw [hS]; omega) L0 m0 hL0_stage
-    rw [show 1 - 1 = 0 from rfl, hpull0, show 1 + 29 - 1 = 29 from rfl, hL1] at h; exact h
-  have hp1 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) m1 (ECDSAAdd.pullState (OB5.sig 29) L1) =
-      ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 59) L2) := by
-    rw [← checkpoint_35 x L1 hst1.2, run_rename_invol sig2A sig2A_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 30 30 (by omega) (by rw [hS]; omega) L1 m1 hst1.2
-    rw [show 30 - 1 = 29 from rfl, show 30 + 30 - 1 = 59 from rfl, hL2] at h; rw [h]
-  have hp2 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) m2 (ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 59) L2)) =
-      ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 94) L3) := by
-    rw [← checkpoint_65 x L2 hst2.2, run_rename_invol sig2B sig2B_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 35 60 (by omega) (by rw [hS]; omega) L2 m2 hst2.2
-    rw [show 60 - 1 = 59 from rfl, show 60 + 35 - 1 = 94 from rfl, hL3] at h; rw [h]
-  have hp3 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) m3 (ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 94) L3)) =
-      ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 129) L4) := by
-    rw [← checkpoint_98 x L3 hst3.2, run_rename_invol sig2C sig2C_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 35 95 (by omega) (by rw [hS]; omega) L3 m3 hst3.2
-    rw [show 95 - 1 = 94 from rfl, show 95 + 35 - 1 = 129 from rfl, hL4] at h; rw [h]
-  have hp4 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40)) m4 (ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 129) L4)) =
-      ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 169) L5) := by
-    rw [← checkpoint_132 x L4 hst4.2, run_rename_invol sig2D sig2D_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 40 130 (by omega) (by rw [hS]; omega) L4 m4 hst4.2
-    rw [show 130 - 1 = 129 from rfl, show 130 + 40 - 1 = 169 from rfl, hL5] at h; rw [h]
-  have hp5 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12)) m5 (ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 169) L5)) =
-      ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 181) L6) := by
-    rw [← checkpoint_171 x L5 hst5.2, run_rename_invol sig2E sig2E_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 12 170 (by omega) (by rw [hS]; omega) L5 m5 hst5.2
-    rw [show 170 - 1 = 169 from rfl, show 170 + 12 - 1 = 181 from rfl, hL6] at h; rw [h]
-  have hp6 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 182 263)) m6 (ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 181) L6)) =
-      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L7) := by
-    rw [← checkpoint_182 x L6 hst6.2, run_rename_invol sig2F sig2F_invol]
-    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 263 182 (by omega) (by rw [hS]) L6 m6 hst6.2
-    rw [show 182 - 1 = 181 from rfl, show 182 + 263 - 1 = 444 from rfl, hL7] at h; rw [h]
+  obtain ⟨L6, hL6_ph, hst6, hrunH, hrevH⟩ :=
+    pmHSegs_correct_gen x hx0 hx hgw hSegs440 0 1 L0 mH (by omega) checkHSegs440_true hL0_stage
+  rw [show 1 - 1 = 0 from rfl, hpull0] at hrunH hrevH
+  obtain ⟨L7, hL7⟩ : ∃ st, ECDSAAdd.run (envForwardLogical env460.toWidths base 177 263) m6 L6 = st := ⟨_, rfl⟩
+  have hst7 := envForwardLogical_stage env460.toWidths x hx0 hx hgw 263 177 (by omega) (by rw [hS]) L6 m6 hst6
+  rw [hL7] at hst7
+  have hp6 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263)) m6
+      (ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L6)) =
+      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L7) := by
+    rw [← checkpoint_177 x L6 hst6, run_rename_invol sig2F sig2F_invol]
+    have h := envForwardOB5_gen env460.toWidths x hx0 hx hgw 263 177 (by omega) (by rw [hS]) L6 m6 hst6
+    rw [show 177 - 1 = 176 from rfl, show 177 + 263 - 1 = 439 from rfl, hL7] at h; rw [h]
   have hrun_A :
       ECDSAAdd.run
-        (((((((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++
-          envForwardOB5 env460.toWidths 1 29) ++
-          ECDSAAdd.renameProgram sig2A (envForwardOB5 env460.toWidths 30 30)) ++
-          ECDSAAdd.renameProgram sig2B (envForwardOB5 env460.toWidths 60 35)) ++
-          ECDSAAdd.renameProgram sig2C (envForwardOB5 env460.toWidths 95 35)) ++
-          ECDSAAdd.renameProgram sig2D (envForwardOB5 env460.toWidths 130 40)) ++
-          ECDSAAdd.renameProgram sig2E (envForwardOB5 env460.toWidths 170 12)) ++
-          ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 182 263)) mA s0 =
-        ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L7) := by
-    rw [hmA, hm05, hm04, hm03, hm02, hm01, hmPre0, hpPre, hp0, hp1, hp2, hp3, hp4, hp5, hp6]
+        ((ECDSAAdd.renameProgram swap1796 (NativeFirstDirect.forward base) ++ pmForwardHSegs hSegs440) ++
+          ECDSAAdd.renameProgram sig2F (envForwardOB5 env460.toWidths 177 263)) mA s0 =
+        ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L7) := by
+    rw [hmA, hmPreH, hpPre, hrunH, hp6]
   obtain ⟨mCl, mPk, hmTerm⟩ := hsplit
     (ECDSAAdd.renameProgram sig2F (envClear env460))
     (ECDSAAdd.renameProgram sig2F (envPackLast env460)) mTerm
-    (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L7))
+    (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L7))
   obtain ⟨Lcl, hLcl⟩ : ∃ st, ECDSAAdd.run (envClear env460) mCl L7 = st := ⟨_, rfl⟩
-  obtain ⟨L8, hL8⟩ : ∃ st, ECDSAAdd.run (History5.encode base 440) mPk Lcl = st := ⟨_, rfl⟩
-  have hpCl : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envClear env460)) mCl (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L7)) =
-      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) Lcl) := by
+  obtain ⟨L8, hL8⟩ : ∃ st, ECDSAAdd.run (History5.encode base 435) mPk Lcl = st := ⟨_, rfl⟩
+  have hpCl : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envClear env460)) mCl (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L7)) =
+      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) Lcl) := by
     rw [run_rename_invol sig2F sig2F_invol]
-    have hcl_ren : envClear env460 = ECDSAAdd.renameProgram (OB5.sig 444) (envClear env460) :=
+    have hcl_ren : envClear env460 = ECDSAAdd.renameProgram (OB5.sig 439) (envClear env460) :=
       (envClear_rename env460).symm
     conv_lhs => rw [hcl_ren]
-    rw [OB5.run_rename 444 (by omega), hLcl]
-  have hpPk : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envPackLast env460)) mPk (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) Lcl)) =
-      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L8) := by
-    rw [run_rename_invol sig2F sig2F_invol, envPackLast_env460, OB5.run_rename 444 (by omega), hL8]
+    rw [OB5.run_rename 439 (by omega), hLcl]
+  have hpPk : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envPackLast env460)) mPk (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) Lcl)) =
+      ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L8) := by
+    rw [run_rename_invol sig2F sig2F_invol, envPackLast_env460, OB5.run_rename 439 (by omega), hL8]
   have hrun_s0 : ECDSAAdd.run pmForward460 mF s0 = ECDSAAdd.pullState phi449Inv L8 := by
     rw [hpmF, hmF0, hrun_A, hmTerm, hpCl, hpPk, pullState_phi449Inv]
   obtain ⟨rawCl, hL8_ph, hL8_bits, hraw_g, hraw_z, hraw_leg, hL8_rev⟩ :=
@@ -10297,7 +10281,7 @@ theorem pmForward460_correct (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgoo
   have hs0_ph : s0.phase = s.phase := rfl
   have hph_t : (ECDSAAdd.run pmForward460 mF s).phase = s.phase := by
     rw [hagF.1, hs0_ph, Bool.xor_self, Bool.xor_false, hrun_s0]
-    exact hL8_ph.trans (hst7.1.trans (hst6.1.trans (hst5.1.trans (hst4.1.trans (hst3.1.trans (hst2.1.trans (hst1.1.trans hL0_ph)))))))
+    exact hL8_ph.trans (hst7.1.trans (hL6_ph.trans hL0_ph))
   refine ⟨rawCl, hph_t, fun q hq => hagF.2.2 q (fun hm => hq (List.mem_toFinset.mp hm)), ?_, ?_, hraw_g, hraw_leg, ?_⟩
   · intro g hg r h5 h9
     have hmem : groupMap g r ∈ pool1065.toFinset := List.mem_toFinset.mpr ((groupMap_props g hg).1 r)
@@ -10314,179 +10298,109 @@ theorem pmForward460_correct (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgoo
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hw
     rw [phi449Inv_base]
     have hchk := clean345K_inv_prop k hk
-    have hall89 := allEncode90_clean_slots rawCl hraw_leg
+    have hall88 := allEncode90_clean_slots rawCl hraw_leg
     rcases hchk with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2, hmod⟩
-    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (History5.allEncode base 89) := by
+    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (History5.allEncode base 88) := by
         intro hm
-        obtain ⟨j, hj, hmj⟩ := History5.allEncode_member base 89 _ hm
+        obtain ⟨j, hj, hmj⟩ := History5.allEncode_member base 88 _ hm
         obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) (History5.encode base (5 * j)) (Or.inl rfl) _ hmj
         have := MappedCompressed.base_injective he
         have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-      rw [hall89.2 _ hnot]; exact hraw_z _ (Or.inl ⟨h1, h2⟩)
-    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (History5.allEncode base 89) := by
+      rw [hall88.2 _ hnot]; exact hraw_z _ (Or.inl ⟨h1, h2⟩)
+    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (History5.allEncode base 88) := by
         intro hm
-        obtain ⟨j, hj, hmj⟩ := History5.allEncode_member base 89 _ hm
+        obtain ⟨j, hj, hmj⟩ := History5.allEncode_member base 88 _ hm
         obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j) (History5.encode base (5 * j)) (Or.inl rfl) _ hmj
         have := MappedCompressed.base_injective he
         have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-      rw [hall89.2 _ hnot]; exact hraw_z _ (Or.inr ⟨h1, h2⟩)
+      rw [hall88.2 _ hnot]; exact hraw_z _ (Or.inr ⟨h1, h2⟩)
     · set g := (phi449InvK k - 1028) / 5
-      have hg89 : g < 89 := by omega
+      have hg88 : g < 88 := by omega
       rcases hmod with hm2 | hm4
       · have heq : base (phi449InvK k) = History5.historyMap base (5 * g) 5 := by
           apply congrArg base
           change phi449InvK k = History5.historyId (5 * g) 5
           unfold History5.historyId; split_ifs <;> omega
-        rw [heq]; exact (hall89.1 g hg89).1
+        rw [heq]; exact (hall88.1 g hg88).1
       · have heq : base (phi449InvK k) = History5.historyMap base (5 * g) 9 := by
           apply congrArg base
           change phi449InvK k = History5.historyId (5 * g) 9
           unfold History5.historyId; split_ifs <;> omega
-        rw [heq]; exact (hall89.1 g hg89).2
+        rw [heq]; exact (hall88.1 g hg88).2
   · intro t' mR ht'
     have hagR := run_agrees_on_pool pmReverse460 pool1065.toFinset pmForwardReverse460_wires.2 mR t'
       (ECDSAAdd.pullState phi449Inv L8) (fun q hq => by
         rw [ht' q (List.mem_toFinset.mp hq), hagF.2.1 q hq, hrun_s0])
     have hpmR : pmReverse460 =
         ((ECDSAAdd.renameProgram sig2F (envDecodeLast env460) ++ ECDSAAdd.renameProgram sig2F (envClear env460)) ++
-          ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 182 263)) ++
-        ((((((ECDSAAdd.renameProgram sig2E (envReverseOB5 env460.toWidths 170 12) ++
-          ECDSAAdd.renameProgram sig2D (envReverseOB5 env460.toWidths 130 40)) ++
-          ECDSAAdd.renameProgram sig2C (envReverseOB5 env460.toWidths 95 35)) ++
-          ECDSAAdd.renameProgram sig2B (envReverseOB5 env460.toWidths 60 35)) ++
-          ECDSAAdd.renameProgram sig2A (envReverseOB5 env460.toWidths 30 30)) ++
-          envReverseOB5 env460.toWidths 1 29) ++
-          ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) := by
+          ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 177 263)) ++
+        (pmReverseHSegs hSegs440 ++ ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) := by
       simp only [pmReverse460, hren_app, List.append_assoc]
     have hrev_s0 : ECDSAAdd.run pmReverse460 mR (ECDSAAdd.pullState phi449Inv L8) = s0 := by
       rw [hpmR, pullState_phi449Inv]
-      set st8 := ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L8)
-      set st7 := ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) L7)
-      set st6 := ECDSAAdd.pullState sig2E (ECDSAAdd.pullState (OB5.sig 181) L6)
-      set st5 := ECDSAAdd.pullState sig2D (ECDSAAdd.pullState (OB5.sig 169) L5)
-      set st4 := ECDSAAdd.pullState sig2C (ECDSAAdd.pullState (OB5.sig 129) L4)
-      set st3 := ECDSAAdd.pullState sig2B (ECDSAAdd.pullState (OB5.sig 94) L3)
-      set st2 := ECDSAAdd.pullState sig2A (ECDSAAdd.pullState (OB5.sig 59) L2)
-      set st1 := ECDSAAdd.pullState (OB5.sig 29) L1
+      set st8 := ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L8)
+      set st7 := ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) L7)
+      set st6 := ECDSAAdd.pullState (liftK (hSwapK 32)) (ECDSAAdd.pullState (OB5.sig 176) L6)
       obtain ⟨mR1, mR2, h1⟩ := hsplit
         ((ECDSAAdd.renameProgram sig2F (envDecodeLast env460) ++ ECDSAAdd.renameProgram sig2F (envClear env460)) ++
-          ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 182 263)) _ mR st8
+          ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 177 263)) _ mR st8
       rw [h1]
       obtain ⟨mRdcl, mR6, h2⟩ := hsplit
         (ECDSAAdd.renameProgram sig2F (envDecodeLast env460) ++ ECDSAAdd.renameProgram sig2F (envClear env460))
-        (ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 182 263)) mR1 st8
+        (ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 177 263)) mR1 st8
       rw [h2]
       obtain ⟨mRdec, mRcl, h3⟩ := hsplit
         (ECDSAAdd.renameProgram sig2F (envDecodeLast env460))
         (ECDSAAdd.renameProgram sig2F (envClear env460)) mRdcl st8
       rw [h3]
       have hstep_dec : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envDecodeLast env460)) mRdec st8 =
-          ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) (ECDSAAdd.run (History5.decode base 440) mRdec L8)) := by
+          ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) (ECDSAAdd.run (History5.decode base 435) mRdec L8)) := by
         dsimp only [st8]
-        rw [run_rename_invol sig2F sig2F_invol, envDecodeLast_env460, OB5.run_rename 444 (by omega)]
+        rw [run_rename_invol sig2F sig2F_invol, envDecodeLast_env460, OB5.run_rename 439 (by omega)]
       have hstep_cl : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envClear env460)) mRcl
-          (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 444) (ECDSAAdd.run (History5.decode base 440) mRdec L8))) = st7 := by
+          (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 439) (ECDSAAdd.run (History5.decode base 435) mRdec L8))) = st7 := by
         dsimp only [st7]
         rw [run_rename_invol sig2F sig2F_invol]
-        have hcl_ren : envClear env460 = ECDSAAdd.renameProgram (OB5.sig 444) (envClear env460) :=
+        have hcl_ren : envClear env460 = ECDSAAdd.renameProgram (OB5.sig 439) (envClear env460) :=
           (envClear_rename env460).symm
         conv_lhs => rw [hcl_ren]
-        rw [OB5.run_rename 444 (by omega), hL8_rev mRdec mRcl]
-      have hstep_r6 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 182 263)) mR6 st7 = st6 := by
+        rw [OB5.run_rename 439 (by omega), hL8_rev mRdec mRcl]
+      have hstep_r6 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envReverseOB5 env460.toWidths 177 263)) mR6 st7 = st6 := by
         dsimp only [st7, st6]
         rw [run_rename_invol sig2F sig2F_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 263 182 (by omega) (by rw [hS]) L6 L7 m6 mR6 hst6.2
+        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 263 177 (by omega) (by rw [hS]) L6 L7 m6 mR6 hst6
           (fun q _ => by rw [hL7])
-        rw [show 182 + 263 - 1 = 444 from rfl, show 182 - 1 = 181 from rfl] at hr
-        rw [hr, ← hL7, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 263 182 (by omega) (by rw [hS]) L6 m6 mR6 hst6.2]
-        exact checkpoint_182 x L6 hst6.2
+        rw [show 177 + 263 - 1 = 439 from rfl, show 177 - 1 = 176 from rfl] at hr
+        rw [hr, ← hL7, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 263 177 (by omega) (by rw [hS]) L6 m6 mR6 hst6]
+        exact checkpoint_177 x L6 hst6
       rw [hstep_dec, hstep_cl, hstep_r6]
-      obtain ⟨mR50, mRpre, h4⟩ := hsplit _ (ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) mR2 st6
-      rw [h4]
-      obtain ⟨mR51, mR0, h5⟩ := hsplit _ (envReverseOB5 env460.toWidths 1 29) mR50 st6
-      rw [h5]
-      obtain ⟨mR52, mR1', h6⟩ := hsplit _ (ECDSAAdd.renameProgram sig2A (envReverseOB5 env460.toWidths 30 30)) mR51 st6
-      rw [h6]
-      obtain ⟨mR53, mR2', h7⟩ := hsplit _ (ECDSAAdd.renameProgram sig2B (envReverseOB5 env460.toWidths 60 35)) mR52 st6
-      rw [h7]
-      obtain ⟨mR54, mR3', h8⟩ := hsplit _ (ECDSAAdd.renameProgram sig2C (envReverseOB5 env460.toWidths 95 35)) mR53 st6
-      rw [h8]
-      obtain ⟨mR5', mR4', h9⟩ := hsplit
-        (ECDSAAdd.renameProgram sig2E (envReverseOB5 env460.toWidths 170 12))
-        (ECDSAAdd.renameProgram sig2D (envReverseOB5 env460.toWidths 130 40)) mR54 st6
-      rw [h9]
-      have hstep_r5 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2E (envReverseOB5 env460.toWidths 170 12)) mR5' st6 = st5 := by
-        dsimp only [st6, st5]
-        rw [run_rename_invol sig2E sig2E_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 12 170 (by omega) (by rw [hS]; omega) L5 L6 m5 mR5' hst5.2
-          (fun q _ => by rw [hL6])
-        rw [show 170 + 12 - 1 = 181 from rfl, show 170 - 1 = 169 from rfl] at hr
-        rw [hr, ← hL6, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 12 170 (by omega) (by rw [hS]; omega) L5 m5 mR5' hst5.2]
-        exact checkpoint_171 x L5 hst5.2
-      have hstep_r4 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2D (envReverseOB5 env460.toWidths 130 40)) mR4' st5 = st4 := by
-        dsimp only [st5, st4]
-        rw [run_rename_invol sig2D sig2D_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 40 130 (by omega) (by rw [hS]; omega) L4 L5 m4 mR4' hst4.2
-          (fun q _ => by rw [hL5])
-        rw [show 130 + 40 - 1 = 169 from rfl, show 130 - 1 = 129 from rfl] at hr
-        rw [hr, ← hL5, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 40 130 (by omega) (by rw [hS]; omega) L4 m4 mR4' hst4.2]
-        exact checkpoint_132 x L4 hst4.2
-      have hstep_r3 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2C (envReverseOB5 env460.toWidths 95 35)) mR3' st4 = st3 := by
-        dsimp only [st4, st3]
-        rw [run_rename_invol sig2C sig2C_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 35 95 (by omega) (by rw [hS]; omega) L3 L4 m3 mR3' hst3.2
-          (fun q _ => by rw [hL4])
-        rw [show 95 + 35 - 1 = 129 from rfl, show 95 - 1 = 94 from rfl] at hr
-        rw [hr, ← hL4, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 35 95 (by omega) (by rw [hS]; omega) L3 m3 mR3' hst3.2]
-        exact checkpoint_98 x L3 hst3.2
-      have hstep_r2 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2B (envReverseOB5 env460.toWidths 60 35)) mR2' st3 = st2 := by
-        dsimp only [st3, st2]
-        rw [run_rename_invol sig2B sig2B_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 35 60 (by omega) (by rw [hS]; omega) L2 L3 m2 mR2' hst2.2
-          (fun q _ => by rw [hL3])
-        rw [show 60 + 35 - 1 = 94 from rfl, show 60 - 1 = 59 from rfl] at hr
-        rw [hr, ← hL3, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 35 60 (by omega) (by rw [hS]; omega) L2 m2 mR2' hst2.2]
-        exact checkpoint_65 x L2 hst2.2
-      have hstep_r1 : ECDSAAdd.run (ECDSAAdd.renameProgram sig2A (envReverseOB5 env460.toWidths 30 30)) mR1' st2 = st1 := by
-        dsimp only [st2, st1]
-        rw [run_rename_invol sig2A sig2A_invol]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 30 30 (by omega) (by rw [hS]; omega) L1 L2 m1 mR1' hst1.2
-          (fun q _ => by rw [hL2])
-        rw [show 30 + 30 - 1 = 59 from rfl, show 30 - 1 = 29 from rfl] at hr
-        rw [hr, ← hL2, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 30 30 (by omega) (by rw [hS]; omega) L1 m1 mR1' hst1.2]
-        exact checkpoint_35 x L1 hst1.2
-      have hstep_r0 : ECDSAAdd.run (envReverseOB5 env460.toWidths 1 29) mR0 st1 = L0 := by
-        dsimp only [st1]
-        have hr := envReverseOB5_gen env460.toWidths x hx0 hx hgw 29 1 (by omega) (by rw [hS]; omega) L0 L1 m0 mR0 hL0_stage
-          (fun q _ => by rw [hL1])
-        rw [show 1 + 29 - 1 = 29 from rfl, show 1 - 1 = 0 from rfl] at hr
-        rw [hr, ← hL1, envReverse_roundtrip_logical env460.toWidths x hx0 hx hgw 29 1 (by omega) (by rw [hS]; omega) L0 m0 mR0 hL0_stage,
-            hpull0]
+      obtain ⟨mRH, mRpre, h4⟩ := hsplit (pmReverseHSegs hSegs440) (ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) mR2 st6
+      rw [h4, hrevH mRH]
       have hstep_rpre : ECDSAAdd.run (ECDSAAdd.renameProgram swap1796 (NativeFirstKnown.inverse base)) mRpre L0 = s0 := by
         conv_lhs => rw [← hL0_swap]
         rw [run_rename_invol swap1796 swap1796_invol, ← hL0]
         rw [NativeFirstKnown.inverse_roundtrip base MappedCompressed.base_pool_nodup x s0 mPre mRpre hready.1]
         exact hs0_swap
-      rw [hstep_r5, hstep_r4, hstep_r3, hstep_r2, hstep_r1, hstep_r0, hstep_rpre]
+      exact hstep_rpre
     have hL8_ph_s0 : (ECDSAAdd.pullState phi449Inv L8).phase = s0.phase :=
-      hL8_ph.trans (hst7.1.trans (hst6.1.trans (hst5.1.trans (hst4.1.trans (hst3.1.trans (hst2.1.trans (hst1.1.trans hL0_ph)))))))
+      hL8_ph.trans (hst7.1.trans (hL6_ph.trans hL0_ph))
     refine ⟨?_, fun w hw => ?_, fun w hw => hagR.2.2 w (fun hm => hw (List.mem_toFinset.mp hm))⟩
     · rw [hagR.1, hrev_s0, hL8_ph_s0]
       cases s0.phase <;> cases t'.phase <;> rfl
     · rw [hagR.2.1 w (List.mem_toFinset.mpr hw), hrev_s0]; simp [s0, hw]
 
-/-! ## Section 3. 89-Group `pmReplayDiv460` & `pmReplayMul460` -/
+/-! ## Section 3. 88-Group `pmReplayDiv460` & `pmReplayMul460` -/
 
 def pmDivTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
   if t = 0 then []
   else if t = 1 then pmStep1Div gW sW yReg pmRReg pmCarry pmSc0 pmSc1
   else [Instr.X gW] ++ pmAddHalve ck fk fw gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE ++
-       [Instr.X gW] ++ (if t = 444 then [] else swapRegisters sW pmRReg yReg)
+       [Instr.X gW] ++ (if t = 439 then [] else swapRegisters sW pmRReg yReg)
 
 def pmMulTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
   if t = 0 then []
   else if t = 1 then pmStep1Mul gW sW yReg pmRReg pmCarry pmSc0 pmSc1
-  else (if t = 444 then [] else swapRegisters sW pmRReg yReg) ++
+  else (if t = 439 then [] else swapRegisters sW pmRReg yReg) ++
        pmDoubleAdd ck fk fw gW yReg pmRReg pmCarry81 pmSc0 pmSc1 pmScB pmScC pmScD pmScE
 
 def pmDivGroup (ck fk fw : Nat) (yReg : List Wire) (g : Nat) : Program :=
@@ -10508,10 +10422,10 @@ def pmMulGroup (ck fk fw : Nat) (yReg : List Wire) (g : Nat) : Program :=
   MeasuredCodec5.encodeAt (groupMap g)
 
 def pmReplayDiv460 (ck fk fw : Nat) (yReg : List Wire) : Program :=
-  (List.range 89).flatMap (pmDivGroup ck fk fw yReg) ++ copyRegister none yReg pmRReg
+  (List.range 88).flatMap (pmDivGroup ck fk fw yReg) ++ copyRegister none yReg pmRReg
 
 def pmReplayMul460 (ck fk fw : Nat) (yReg : List Wire) : Program :=
-  copyRegister none yReg pmRReg ++ (List.range 89).reverse.flatMap (pmMulGroup ck fk fw yReg)
+  copyRegister none yReg pmRReg ++ (List.range 88).reverse.flatMap (pmMulGroup ck fk fw yReg)
 
 attribute [local irreducible] pmDivTick pmMulTick pmDivGroup pmMulGroup pmReplayDiv460 pmReplayMul460
 
@@ -10550,7 +10464,7 @@ private theorem wires_flatMap {α : Type*} (l : List α) (f : α → Program) (S
     exact Finset.union_subset (h a List.mem_cons_self) (ih (fun x hx => h x (List.mem_cons_of_mem _ hx)))
 
 private theorem group_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
-    (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 89) (r0 r1 : Fin 10) (hne : r0 ≠ r1) :
+    (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 88) (r0 r1 : Fin 10) (hne : r0 ≠ r1) :
     (groupMap g r0 :: groupMap g r1 :: pmSc0 :: pmSc1 :: (yReg ++ pmRReg ++ pmCarry)).Nodup := by
   have hgp := groupMap_props g hg
   have hcnt := List.nodup_iff_count.mp hgp.2.1
@@ -10596,7 +10510,7 @@ private theorem group_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
     omega
 
 private theorem group_nodup_sub (yReg : List Wire) (hy_nd : yReg.Nodup)
-    (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 89) (j : Fin 5) :
+    (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 88) (j : Fin 5) :
     let gW := groupMap g ⟨2 * j.val, by omega⟩
     let sW := groupMap g ⟨2 * j.val + 1, by omega⟩
     (gW :: sW :: pmSc0 :: pmSc1 :: (yReg ++ pmRReg ++ pmCarry)).Nodup :=
@@ -10661,19 +10575,19 @@ private theorem head0_revFlatMap_meas (n : Nat) (head : Program) (f : Nat → Pr
 theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 82)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmReplayDiv460 ck fk fw yReg) =
-      1950 + 443 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      1930 + 438 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
-      534 + 170 + 443 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      528 + 170 + 438 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      1950 + 443 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      1930 + 438 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      534 + 170 + 443 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      528 + 170 + 438 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   set cellT := 256 + 2 * ck + 3 + (fw - 2) + fk
   set cellM := 253 + 2 * ck + 3 + (fw - 2) + fk
   have htick_d (t : Nat) (gW sW : Wire)
       (hnd : (gW :: sW :: pmSc0 :: pmSc1 :: (yReg ++ pmRReg ++ pmCarry)).Nodup) :
       ECDSAAdd.toffoliCount (pmDivTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 426 else if t = 444 then cellT else cellT + 256) ∧
+        (if t = 0 then 0 else if t = 1 then 426 else if t = 439 then cellT else cellT + 256) ∧
       ECDSAAdd.measurementCount (pmDivTick ck fk fw yReg t gW sW) =
         (if t = 0 then 0 else if t = 1 then 170 else cellM) := by
     have hcnt := List.nodup_iff_count.mp hnd
@@ -10689,7 +10603,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
         have ha := pmAddHalve_counts ck fk fw hck hfk hfw_lo hfw_hi
           gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := swapRegisters_resources sW pmRReg yReg (by rw [pmRReg_len, hy]) hnd_sw
-        by_cases h449 : t = 444
+        by_cases h449 : t = 439
         · simp only [h449, ↓reduceIte, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2,
             ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; omega
         · simp only [h449, ↓reduceIte, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2, hs.1, hs.2.1, pmRReg_len,
@@ -10697,7 +10611,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
   have htick_m (t : Nat) (gW sW : Wire)
       (hnd : (gW :: sW :: pmSc0 :: pmSc1 :: (yReg ++ pmRReg ++ pmCarry)).Nodup) :
       ECDSAAdd.toffoliCount (pmMulTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 426 else if t = 444 then cellT else cellT + 256) ∧
+        (if t = 0 then 0 else if t = 1 then 426 else if t = 439 then cellT else cellT + 256) ∧
       ECDSAAdd.measurementCount (pmMulTick ck fk fw yReg t gW sW) =
         (if t = 0 then 0 else if t = 1 then 170 else cellM) := by
     have hcnt := List.nodup_iff_count.mp hnd
@@ -10713,14 +10627,14 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
         have ha := pmDoubleAdd_counts ck fk fw hck hfk hfw_lo hfw_hi
           gW yReg pmRReg pmCarry81 pmSc0 pmSc1 pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry81_len
         have hs := swapRegisters_resources sW pmRReg yReg (by rw [pmRReg_len, hy]) hnd_sw
-        by_cases h449 : t = 444
+        by_cases h449 : t = 439
         · simp only [h449, ↓reduceIte, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2,
             ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; omega
         · simp only [h449, ↓reduceIte, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2, hs.1, hs.2.1, pmRReg_len, cellT, cellM]; omega
-  have hgrp_d (g : Nat) (hg : g < 89) :
+  have hgrp_d (g : Nat) (hg : g < 88) :
       ECDSAAdd.toffoliCount (pmDivGroup ck fk fw yReg g) =
         (if g = 0 then 20 + 426 + 3 * (cellT + 256)
-         else if g = 88 then 20 + 4 * (cellT + 256) + cellT
+         else if g = 87 then 20 + 4 * (cellT + 256) + cellT
          else 20 + 5 * (cellT + 256)) ∧
       ECDSAAdd.measurementCount (pmDivGroup ck fk fw yReg g) =
         (if g = 0 then 6 + 170 + 3 * cellM else 6 + 5 * cellM) := by
@@ -10735,20 +10649,20 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     clear hc t0 t1 t2 t3 t4 htick_d htick_m hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num; exact ⟨by omega, by omega⟩
-    · by_cases hg89 : g = 88
-      · subst hg89; norm_num; exact ⟨by omega, by omega⟩
-      · have hne0 : 5 * g + 0 ≠ 0 ∧ 5 * g + 0 ≠ 1 ∧ 5 * g + 0 ≠ 444 := by omega
-        have hne1 : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 444 := by omega
-        have hne2 : 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 444 := by omega
-        have hne3 : 5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 444 := by omega
-        have hne4 : 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 444 := by omega
-        simp only [hg0, hg89, hne0.1, hne0.2.1, hne0.2.2, hne1.1, hne1.2.1, hne1.2.2,
+    · by_cases hg88 : g = 87
+      · subst hg88; norm_num; exact ⟨by omega, by omega⟩
+      · have hne0 : 5 * g + 0 ≠ 0 ∧ 5 * g + 0 ≠ 1 ∧ 5 * g + 0 ≠ 439 := by omega
+        have hne1 : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 := by omega
+        have hne2 : 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 := by omega
+        have hne3 : 5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 := by omega
+        have hne4 : 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 := by omega
+        simp only [hg0, hg88, hne0.1, hne0.2.1, hne0.2.2, hne1.1, hne1.2.1, hne1.2.2,
           hne2.1, hne2.2.1, hne2.2.2, hne3.1, hne3.2.1, hne3.2.2, hne4.1, hne4.2.1, hne4.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
-  have hgrp_m (g : Nat) (hg : g < 89) :
+  have hgrp_m (g : Nat) (hg : g < 88) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 20 + 426 + 3 * (cellT + 256)
-         else if g = 88 then 20 + 4 * (cellT + 256) + cellT
+         else if g = 87 then 20 + 4 * (cellT + 256) + cellT
          else 20 + 5 * (cellT + 256)) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 6 + 170 + 3 * cellM else 6 + 5 * cellM) := by
@@ -10763,29 +10677,29 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     clear hc t0 t1 t2 t3 t4 htick_d htick_m hgrp_d hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num; exact ⟨by omega, by omega⟩
-    · by_cases hg89 : g = 88
-      · subst hg89; norm_num; exact ⟨by omega, by omega⟩
-      · have hne0 : 5 * g + 0 ≠ 0 ∧ 5 * g + 0 ≠ 1 ∧ 5 * g + 0 ≠ 444 := by omega
-        have hne1 : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 444 := by omega
-        have hne2 : 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 444 := by omega
-        have hne3 : 5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 444 := by omega
-        have hne4 : 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 444 := by omega
-        simp only [hg0, hg89, hne0.1, hne0.2.1, hne0.2.2, hne1.1, hne1.2.1, hne1.2.2,
+    · by_cases hg88 : g = 87
+      · subst hg88; norm_num; exact ⟨by omega, by omega⟩
+      · have hne0 : 5 * g + 0 ≠ 0 ∧ 5 * g + 0 ≠ 1 ∧ 5 * g + 0 ≠ 439 := by omega
+        have hne1 : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 := by omega
+        have hne2 : 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 := by omega
+        have hne3 : 5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 := by omega
+        have hne4 : 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 := by omega
+        simp only [hg0, hg88, hne0.1, hne0.2.1, hne0.2.2, hne1.1, hne1.2.1, hne1.2.2,
           hne2.1, hne2.2.1, hne2.2.2, hne3.1, hne3.2.1, hne3.2.2, hne4.1, hne4.2.1, hne4.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
   have hcp := copyRegister_counts none yReg pmRReg (by rw [hy, pmRReg_len])
   have hcpT : ECDSAAdd.toffoliCount (copyRegister none yReg pmRReg) = 0 := by
     simpa only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte] using hcp.1
   have hcpM : ECDSAAdd.measurementCount (copyRegister none yReg pmRReg) = 0 := hcp.2
-  have hdT := flatMap_tail0_toffoli_ends 89 (pmDivGroup ck fk fw yReg) (copyRegister none yReg pmRReg)
+  have hdT := flatMap_tail0_toffoli_ends 88 (pmDivGroup ck fk fw yReg) (copyRegister none yReg pmRReg)
     (20 + 426 + 3 * (cellT + 256)) (20 + 5 * (cellT + 256)) (20 + 4 * (cellT + 256) + cellT)
     (by decide) (fun g hg => (hgrp_d g hg).1) hcpT
-  have hdM := flatMap_tail0_meas 89 (pmDivGroup ck fk fw yReg) (copyRegister none yReg pmRReg)
+  have hdM := flatMap_tail0_meas 88 (pmDivGroup ck fk fw yReg) (copyRegister none yReg pmRReg)
     (6 + 170 + 3 * cellM) (6 + 5 * cellM) (by decide) (fun g hg => (hgrp_d g hg).2) hcpM
-  have hmT := head0_revFlatMap_toffoli_ends 89 (copyRegister none yReg pmRReg) (pmMulGroup ck fk fw yReg)
+  have hmT := head0_revFlatMap_toffoli_ends 88 (copyRegister none yReg pmRReg) (pmMulGroup ck fk fw yReg)
     (20 + 426 + 3 * (cellT + 256)) (20 + 5 * (cellT + 256)) (20 + 4 * (cellT + 256) + cellT)
     (by decide) (fun g hg => (hgrp_m g hg).1) hcpT
-  have hmM := head0_revFlatMap_meas 89 (copyRegister none yReg pmRReg) (pmMulGroup ck fk fw yReg)
+  have hmM := head0_revFlatMap_meas 88 (copyRegister none yReg pmRReg) (pmMulGroup ck fk fw yReg)
     (6 + 170 + 3 * cellM) (6 + 5 * cellM) (by decide) (fun g hg => (hgrp_m g hg).2) hcpM
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold pmReplayDiv460; rw [hdT]; dsimp only [cellT]; omega
@@ -10812,7 +10726,7 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
         have ha := pmAddHalve_slots ck fk fw hck hfk hfw_lo hfw_hi gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := hsw_any sW
         have hx : ECDSAAdd.Challenge.gateSlots [Instr.X gW] = 1 := rfl
-        have hopt : ECDSAAdd.Challenge.gateSlots (if t = 444 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
+        have hopt : ECDSAAdd.Challenge.gateSlots (if t = 439 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
           split_ifs
           · simp [ECDSAAdd.Challenge.gateSlots]
           · exact hs
@@ -10827,7 +10741,7 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
       · simp only [if_neg h0, if_neg h1]
         have ha := pmDoubleAdd_slots ck fk fw hck hfk hfw_lo hfw_hi gW yReg pmRReg pmCarry81 pmSc0 pmSc1 pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry81_len
         have hs := hsw_any sW
-        have hopt : ECDSAAdd.Challenge.gateSlots (if t = 444 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
+        have hopt : ECDSAAdd.Challenge.gateSlots (if t = 439 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
           split_ifs
           · simp [ECDSAAdd.Challenge.gateSlots]
           · exact hs
@@ -10860,8 +10774,8 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
       have h2 := ih (fun x hx => hf x (List.mem_cons_of_mem _ hx))
       omega
   simp only [pmReplayDiv460, pmReplayMul460, ECDSAAdd.Challenge.gateSlots_append, gateSlots_flatMap]
-  have hd := hsum_le (List.range 89) _ 58000 (fun g _ => hgrp_d g)
-  have hm := hsum_le (List.range 89).reverse _ 58000 (fun g _ => hgrp_m g)
+  have hd := hsum_le (List.range 88) _ 58000 (fun g _ => hgrp_d g)
+  have hm := hsum_le (List.range 88).reverse _ 58000 (fun g _ => hgrp_m g)
   simp only [List.length_range, List.length_reverse] at hd hm
   exact ⟨by omega, by omega⟩
 
@@ -10874,7 +10788,7 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
   have hcp_p : GatePhysical (copyRegister none yReg pmRReg) :=
     copyRegister_physical none yReg pmRReg hnd_cp (by simp)
-  have htd (g : Nat) (hg : g < 89) (j : Fin 5) :
+  have htd (g : Nat) (hg : g < 88) (j : Fin 5) :
       GatePhysical (pmDivTick ck fk fw yReg (5 * g + j.val) (groupMap g ⟨2 * j.val, by omega⟩) (groupMap g ⟨2 * j.val + 1, by omega⟩)) ∧
       GatePhysical (pmMulTick ck fk fw yReg (5 * g + j.val) (groupMap g ⟨2 * j.val, by omega⟩) (groupMap g ⟨2 * j.val + 1, by omega⟩)) := by
     have hnd := group_nodup_sub yReg hy_nd hy_disj g hg j
@@ -10888,7 +10802,7 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80
       rw [pmCarry_eq_81] at this; simp only [List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
     have hnd_sw : (groupMap g ⟨2 * j.val + 1, by omega⟩ :: pmRReg ++ yReg).Nodup := by
       apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
-    have hsw_p : GatePhysical (if 5 * g + j.val = 444 then [] else swapRegisters (groupMap g ⟨2 * j.val + 1, by omega⟩) pmRReg yReg) := by
+    have hsw_p : GatePhysical (if 5 * g + j.val = 439 then [] else swapRegisters (groupMap g ⟨2 * j.val + 1, by omega⟩) pmRReg yReg) := by
       split_ifs
       · intro i hi; cases hi
       · exact swapRegisters_physical (groupMap g ⟨2 * j.val + 1, by omega⟩) pmRReg yReg hnd_sw
@@ -10949,14 +10863,14 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
       rcases hw with h | h
       · exact List.mem_toFinset.mpr (List.mem_append_right _ h)
       · exact hclean_sub _ (pmWork_mem_clean345.1 _ h)
-  have htick_w (g : Nat) (hg : g < 89) (j : Fin 5) :
+  have htick_w (g : Nat) (hg : g < 88) (j : Fin 5) :
       ECDSAAdd.wires (pmDivTick ck fk fw yReg (5 * g + j.val) (groupMap g ⟨2 * j.val, by omega⟩) (groupMap g ⟨2 * j.val + 1, by omega⟩)) ⊆ (pool1065 ++ yReg).toFinset ∧
       ECDSAAdd.wires (pmMulTick ck fk fw yReg (5 * g + j.val) (groupMap g ⟨2 * j.val, by omega⟩) (groupMap g ⟨2 * j.val + 1, by omega⟩)) ⊆ (pool1065 ++ yReg).toFinset := by
     have hg1 : groupMap g ⟨2 * j.val, by omega⟩ ∈ (pool1065 ++ yReg).toFinset :=
       List.mem_toFinset.mpr (List.mem_append_left _ ((groupMap_props g hg).1 _))
     have hs1 : groupMap g ⟨2 * j.val + 1, by omega⟩ ∈ (pool1065 ++ yReg).toFinset :=
       List.mem_toFinset.mpr (List.mem_append_left _ ((groupMap_props g hg).1 _))
-    have hsw_w : ECDSAAdd.wires (if 5 * g + j.val = 444 then [] else swapRegisters (groupMap g ⟨2 * j.val + 1, by omega⟩) pmRReg yReg) ⊆ (pool1065 ++ yReg).toFinset := by
+    have hsw_w : ECDSAAdd.wires (if 5 * g + j.val = 439 then [] else swapRegisters (groupMap g ⟨2 * j.val + 1, by omega⟩) pmRReg yReg) ⊆ (pool1065 ++ yReg).toFinset := by
       split_ifs
       · intro w hw; simp [ECDSAAdd.wires] at hw
       · intro w hw
@@ -11029,7 +10943,7 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
           · exact List.mem_toFinset.mpr (List.mem_append_right _ h)
           · exact hclean_sub _ (pmWork_mem_clean345.1 _ h)
           · exact hcar_mem _ (hc81_car _ h)
-  have hcod_w (g : Nat) (hg : g < 89) :
+  have hcod_w (g : Nat) (hg : g < 88) :
       ECDSAAdd.wires (MeasuredCodec5.encodeAt (groupMap g)) ⊆ (pool1065 ++ yReg).toFinset ∧
       ECDSAAdd.wires (MeasuredCodec5.decodeAt (groupMap g)) ⊆ (pool1065 ++ yReg).toFinset := by
     have hs := MeasuredCodec5.supportAt (groupMap g)
@@ -11054,14 +10968,14 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (
 
 def GoodPMDivWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
   GoodStep1 ((x : ECDSAAdd.Fp) * κ).val ∧
-  ∀ t, 2 ≤ t → t < 445 →
+  ∀ t, 2 ≤ t → t < 440 →
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     GoodPMAddHalve ck fk fw (!(decide (z.u % 2 = 0)))
       (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val
 
 def GoodPMMulWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
   GoodStep1 ((x : ECDSAAdd.Fp) * κ).val ∧
-  ∀ t, 2 ≤ t → t < 445 →
+  ∀ t, 2 ≤ t → t < 440 →
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     let z1 := ECDSAAdd.SkywalkNat.step z
     let α1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.u : ECDSAAdd.Fp) else ((2 * z1.u + z1.v : Nat) : ECDSAAdd.Fp)
@@ -11069,12 +10983,12 @@ def GoodPMMulWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
     GoodPMDoubleAdd ck fk fw (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val
 
 /-- Single-scalar failure cardinality union bound for `GoodPMDivWalk`:
-    for ANY odd `0 < x < p`, at most `3*cNat*2^170 + 443 * B_div` values of `κ ∈ Fp` fail! -/
+    for ANY odd `0 < x < p`, at most `3*cNat*2^170 + 438 * B_div` values of `κ ∈ Fp` fail! -/
 theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ)).card ≤
       3 * cNat * 2 ^ 170 +
-      443 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) := by
+      438 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
@@ -11084,7 +10998,7 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     ¬ GoodPMAddHalve ck fk fw (!(decide (z.u % 2 = 0)))
         (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ) ⊆
-      S0 ∪ (Finset.Ico 2 445).biUnion St := by
+      S0 ∪ (Finset.Ico 2 440).biUnion St := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMDivWalk, not_and, not_forall] at hκ
     simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_Ico, S0, St, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -11092,24 +11006,24 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     · right; obtain ⟨t, ht1, ht2, hbad⟩ := hκ h0; exact ⟨t, ⟨ht1, ht2⟩, hbad⟩
     · left; exact h0
   have hS0 := goodStep1_bad_card hx_ne
-  have hSt : ∀ t ∈ Finset.Ico 2 445,
+  have hSt : ∀ t ∈ Finset.Ico 2 440,
       (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
     intro t ht
     have ht2 : 2 ≤ t := (Finset.mem_Ico.mp ht).1
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     exact pmAddHalve_bad_card hck hfk hfw hfw_hi _ _ _ hnd.1 hnd.2.1
-  have hbi : ((Finset.Ico 2 445).biUnion St).card ≤
-      443 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) :=
+  have hbi : ((Finset.Ico 2 440).biUnion St).card ≤
+      438 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ hSt).trans (by simp))
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add hS0 hbi))
 
 /-- Single-scalar failure cardinality union bound for `GoodPMMulWalk`:
-    for ANY odd `0 < x < p`, at most `3*cNat*2^170 + 443 * B_mul` values of `κ ∈ Fp` fail! -/
+    for ANY odd `0 < x < p`, at most `3*cNat*2^170 + 438 * B_mul` values of `κ ∈ Fp` fail! -/
 theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 255) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ)).card ≤
       3 * cNat * 2 ^ 170 +
-      443 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) := by
+      438 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
@@ -11121,7 +11035,7 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     ¬ GoodPMDoubleAdd ck fk fw (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
-      S0 ∪ (Finset.Ico 2 445).biUnion St := by
+      S0 ∪ (Finset.Ico 2 440).biUnion St := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMMulWalk, not_and, not_forall] at hκ
     simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_Ico, S0, St, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -11129,14 +11043,14 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 
     · right; obtain ⟨t, ht1, ht2, hbad⟩ := hκ h0; exact ⟨t, ⟨ht1, ht2⟩, hbad⟩
     · left; exact h0
   have hS0 := goodStep1_bad_card hx_ne
-  have hSt : ∀ t ∈ Finset.Ico 2 445,
+  have hSt : ∀ t ∈ Finset.Ico 2 440,
       (St t).card ≤ 2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat := by
     intro t ht
     have ht2 : 2 ≤ t := (Finset.mem_Ico.mp ht).1
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     exact pmDoubleAdd_bad_card hck hfk hfw hfw_hi _ _ _ hnd.2.2.1 hnd.2.2.2
-  have hbi : ((Finset.Ico 2 445).biUnion St).card ≤
-      443 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) :=
+  have hbi : ((Finset.Ico 2 440).biUnion St).card ≤
+      438 * (2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ hSt).trans (by simp))
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add hS0 hbi))
 
@@ -11147,11 +11061,11 @@ private theorem run_X_single (a : Wire) (m : List Bool) (s : State) :
   simp only [ECDSAAdd.run, ECDSAAdd.writeBit]
   exact ⟨trivial, by simp, fun q hq => by simp [hq]⟩
 
-/-- Helper: in `History5.allEncode base 89`, group `g < 89` encodes independently of the other 89 groups! -/
-private theorem allEncode90_group_eq (rawCl : State) (g : Nat) (hg : g < 89) (r : Fin 10) :
-    (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r) =
+/-- Helper: in `History5.allEncode base 88`, group `g < 88` encodes independently of the other 88 groups! -/
+private theorem allEncode90_group_eq (rawCl : State) (g : Nat) (hg : g < 88) (r : Fin 10) :
+    (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r) =
       (ECDSAAdd.run (History5.encode base (5 * g)) List.nil rawCl).basis (History5.historyMap base (5 * g) r) := by
-  have hloop : ∀ n, g < n → n ≤ 89 →
+  have hloop : ∀ n, g < n → n ≤ 88 →
       (ECDSAAdd.run (History5.allEncode base n) List.nil rawCl).basis (History5.historyMap base (5 * g) r) =
         (ECDSAAdd.run (History5.encode base (5 * g)) List.nil rawCl).basis (History5.historyMap base (5 * g) r) := by
     intro n hgn hn90
@@ -11174,17 +11088,17 @@ private theorem allEncode90_group_eq (rawCl : State) (g : Nat) (hg : g < 89) (r 
           have hr := r.isLt; have hr' := r'.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
         rw [ECDSAAdd.run_preserves_outside _ List.nil _ _ hnot]
         exact ih (by omega) (by omega)
-  exact hloop 89 hg (le_refl 89)
+  exact hloop 88 hg (le_refl 88)
 
-/-- Generic decode-body-encode wrapper on group `g < 89`:
+/-- Generic decode-body-encode wrapper on group `g < 88`:
     if `body` does not touch `groupMap g`, `decodeAt ++ body ++ encodeAt` runs `body` with `groupMap g`
     holding the 10 raw bits of `rawCl` at group `g`, restores all 8 encoded bits + `pmDec0 = pmDec1 = false`,
     and preserves all wires outside `body`'s target wires! -/
-private theorem group_decode_body_encode (g : Nat) (hg : g < 89)
+private theorem group_decode_body_encode (g : Nat) (hg : g < 88)
     (rawCl s : State) (body : Program) (mD mB mE : List Bool)
     (hleg : MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis)
     (henc : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
+      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
     (hd0 : s.basis pmDec0 = false) (hd1 : s.basis pmDec1 = false)
     (hbody_out : ∀ r : Fin 10, groupMap g r ∉ ECDSAAdd.wires body → True) -- kept minimal; we assume `body` preserves `groupMap g` directly!
     (hbody_pres : ∀ st : State,
@@ -11367,10 +11281,10 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp)
     (hgood : GoodPMDivWalk ck fk fw x κ)
     {g : Nat} {j : Fin 5}
-    (h449 : 5 * g + j.val = 444 →
-      (ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 ∧
-      (ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).v = 1)
-    (hg : g < 89) (r0 r1 : Fin 10) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1)
+    (h449 : 5 * g + j.val = 439 →
+      (ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 ∧
+      (ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).v = 1)
+    (hg : g < 88) (r0 r1 : Fin 10) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1)
     (s : State) (m : List Bool)
     (hbits_g : s.basis (groupMap g r0) =
       (SkywalkTrace.code (SkywalkTrace.next^[5 * g + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1)
@@ -11457,7 +11371,7 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
         rwa [ZMod.val_natCast_of_lt hlt.2] at hv
     · rw [if_neg ht0, if_neg ht1]
       have ht2 : 2 ≤ t := by omega
-      have ht_lt : t < 445 := by omega
+      have ht_lt : t < 440 := by omega
       have hpay_t := hpay (by omega)
       dsimp only at hpay_t
       set z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
@@ -11490,7 +11404,7 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
       obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run [Instr.X gW] m1 s = st := ⟨_, rfl⟩; rw [hs1]
       obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmAddHalve ck fk fw gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
       obtain ⟨s3, hs3⟩ : ∃ st, ECDSAAdd.run [Instr.X gW] m3 s2 = st := ⟨_, rfl⟩; rw [hs3]
-      obtain ⟨s4, hs4⟩ : ∃ st, ECDSAAdd.run (if t = 444 then [] else swapRegisters sW pmRReg yReg) m4 s3 = st := ⟨_, rfl⟩; rw [hs4]
+      obtain ⟨s4, hs4⟩ : ∃ st, ECDSAAdd.run (if t = 439 then [] else swapRegisters sW pmRReg yReg) m4 s3 = st := ⟨_, rfl⟩; rw [hs4]
       have hx1 := run_X_single gW m1 s; rw [hs1] at hx1
       have hcls1 : (SkywalkTrace.code (SkywalkTrace.next^[t] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 =
           decide (z.u % 2 = 0) := hcls.1
@@ -11536,12 +11450,12 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
       have hlt := skywalkFieldNat_lt (s.basis gW) (s.basis sW)
         (skywalkPayloadFor z.u z.v κ).1.val (skywalkPayloadFor z.u z.v κ).2.val (ZMod.val_lt _)
       simp only [ZMod.natCast_zmod_val, Prod.mk.eta, hstep_pay] at hf
-      by_cases ht449 : t = 444
+      by_cases ht449 : t = 439
       · rw [if_pos ht449] at hs4
         have hs4_eq : s4 = s3 := hs4.symm
         have hterm := h449 ht449
-        have hz_eq : ECDSAAdd.SkywalkNat.step z = ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) := by
-          rw [← hz_succ, show t + 1 = 445 by omega]
+        have hz_eq : ECDSAAdd.SkywalkNat.step z = ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) := by
+          rw [← hz_succ, show t + 1 = 440 by omega]
         have hpay450 : skywalkPayloadFor (ECDSAAdd.SkywalkNat.step z).u (ECDSAAdd.SkywalkNat.step z).v κ = (κ, κ) := by
           rw [hz_eq, hterm.1, hterm.2]
           simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul]
@@ -11585,10 +11499,10 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp)
     (hgood : GoodPMMulWalk ck fk fw x κ)
     {g : Nat} {j : Fin 5}
-    (h449 : 5 * g + j.val = 444 →
-      (ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 ∧
-      (ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).v = 1)
-    (hg : g < 89) (r0 r1 : Fin 10) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1)
+    (h449 : 5 * g + j.val = 439 →
+      (ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 ∧
+      (ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).v = 1)
+    (hg : g < 88) (r0 r1 : Fin 10) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1)
     (s : State) (m : List Bool)
     (hbits_g : s.basis (groupMap g r0) =
       (SkywalkTrace.code (SkywalkTrace.next^[5 * g + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1)
@@ -11670,7 +11584,7 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
       rw [ht1, hs1, ZMod.val_zero]; exact ⟨hres.2.2.1, hres.2.2.2⟩
     · rw [if_neg ht0, if_neg ht1]
       have ht2 : 2 ≤ t := by omega
-      have ht_lt : t < 445 := by omega
+      have ht_lt : t < 440 := by omega
       set z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       set z1 := ECDSAAdd.SkywalkNat.step z
       have hnd_pm : (gW :: pmSc0 :: pmSc1 :: pmScB :: pmScC :: pmScD :: pmScE :: (yReg ++ pmRReg ++ pmCarry81)).Nodup := by
@@ -11682,18 +11596,18 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
           ∃ r1 r2, ECDSAAdd.run (p ++ q) r st = ECDSAAdd.run q r2 (ECDSAAdd.run p r1 st) :=
         ⟨_, _, ECDSAAdd.run_append p q r st⟩
       obtain ⟨m1, m2, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
-      obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run (if t = 444 then [] else swapRegisters sW pmRReg yReg) m1 s = st := ⟨_, rfl⟩; rw [hs1]
+      obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run (if t = 439 then [] else swapRegisters sW pmRReg yReg) m1 s = st := ⟨_, rfl⟩; rw [hs1]
       obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmDoubleAdd ck fk fw gW yReg pmRReg pmCarry81 pmSc0 pmSc1 pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
       dsimp only at hpay; rw [hz_succ] at hpay
       have hsw : s1.phase = s.phase ∧
           (∀ q, q ∉ pmRReg → q ∉ yReg → s1.basis q = s.basis q) ∧
           ECDSAAdd.regValue pmRReg s1.basis = (if s.basis sW = true then (skywalkPayloadFor z1.u z1.v κ).2 else (skywalkPayloadFor z1.u z1.v κ).1).val ∧
           ECDSAAdd.regValue yReg s1.basis = (if s.basis sW = true then (skywalkPayloadFor z1.u z1.v κ).1 else (skywalkPayloadFor z1.u z1.v κ).2).val := by
-        by_cases ht449 : t = 444
+        by_cases ht449 : t = 439
         · rw [if_pos ht449] at hs1
           have hs1_eq : s1 = s := hs1.symm
           have hterm := h449 ht449
-          have hz1_eq : z1 = ECDSAAdd.SkywalkNat.step^[445] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) := by
+          have hz1_eq : z1 = ECDSAAdd.SkywalkNat.step^[440] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) := by
             rw [← hz_succ, ht449]
           have hpay450 : skywalkPayloadFor z1.u z1.v κ = (κ, κ) := by
             rw [hz1_eq, hterm.1, hterm.2]
@@ -11818,30 +11732,30 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
         rwa [ZMod.val_natCast_of_lt hlt_r] at hv
       · rw [hy_eq, hcast_y]
 
-/-- End-to-end correctness of `pmReplayDiv460` at `t = 445`! -/
+/-- End-to-end correctness of `pmReplayDiv460` at `t = 440`! -/
 theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 82)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
     (κ : ECDSAAdd.Fp) (hgood_pm : GoodPMDivWalk ck fk fw x κ)
     (rawCl s : State) (m : List Bool)
-    (henc : ∀ g < 89, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
+    (henc : ∀ g < 88, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
+      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
     (hclean : ∀ w ∈ clean345, s.basis w = false)
-    (hraw_g : ∀ k < 445,
+    (hraw_g : ∀ k < 440,
       rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
       rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2)
-    (hraw_leg : ∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis)
+    (hraw_leg : ∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis)
     (hry : ECDSAAdd.regValue yReg s.basis = ((x : ECDSAAdd.Fp) * κ).val) :
     let res := ECDSAAdd.run (pmReplayDiv460 ck fk fw yReg) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ yReg → res.basis q = s.basis q) ∧
     ECDSAAdd.regValue yReg res.basis = κ.val := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-  have hterm450 := skywalkNat_terminal_tail_local (by omega : 0 < x) hx_lt hgood_env.1 (le_refl 445)
+  have hterm450 := skywalkNat_terminal_tail_local (by omega : 0 < x) hx_lt hgood_env.1 (le_refl 440)
   have hsplit (p q : Program) (r : List Bool) (st : State) :
       ∃ r1 r2, ECDSAAdd.run (p ++ q) r st = ECDSAAdd.run q r2 (ECDSAAdd.run p r1 st) :=
     ⟨_, _, ECDSAAdd.run_append p q r st⟩
-  have hdisj_g_ry (g : Nat) (hg : g < 89) (r : Fin 10) : groupMap g r ∉ pmRReg ∧ groupMap g r ∉ yReg := by
+  have hdisj_g_ry (g : Nat) (hg : g < 88) (r : Fin 10) : groupMap g r ∉ pmRReg ∧ groupMap g r ∉ yReg := by
     have hgp := groupMap_props g hg
     have hnd := hgp.2.1
     have hcnt := List.nodup_iff_count.mp hnd
@@ -11851,7 +11765,7 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
     have h2 := List.count_pos_iff.mpr hm
     have h3 := hcnt (groupMap g r)
     simp only [List.count_append] at h3; omega
-  have hloop : ∀ n ≤ 89, ∀ (mL : List Bool),
+  have hloop : ∀ n ≤ 88, ∀ (mL : List Bool),
       let st := ECDSAAdd.run ((List.range n).flatMap (pmDivGroup ck fk fw yReg)) mL s
       st.phase = s.phase ∧
       (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = s.basis q) ∧
@@ -11997,7 +11911,7 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
         (hfrP pmDec1 (fun hm => by have h3 := (groupMap_props 0 (by omega)).2.1; have hc := List.nodup_iff_count.mp h3 pmDec1; have h1 := List.count_pos_iff.mpr hm; have hm9 : pmDec1 ∈ List.ofFn (groupMap 0) := List.mem_ofFn.mpr ⟨9, rfl⟩; have h9c := List.count_pos_iff.mpr hm9; simp only [List.count_append] at hc; omega)
           (fun hm => hy_disj _ hm (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.2.2))).trans (hclean _ pmWork_mem_clean345.2.2.2.2.2)
       have henc_P : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-          sP.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r) :=
+          sP.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r) :=
         fun r h5 h9 => (hfrP _ (hdisj_g_ry g (by omega) r).1 (hdisj_g_ry g (by omega) r).2).trans (henc g (by omega) r h5 h9)
       have hde := group_decode_body_encode g (by omega) rawCl sP body mD mB mE (hraw_leg g (by omega)) henc_P hd0_P hd1_P
         (fun _ _ => trivial) (fun st hgm hout => by
@@ -12022,11 +11936,11 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
         exact hb_raw.2.2.2
   rw [pmReplayDiv460]
   obtain ⟨mL, mC, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
-  obtain ⟨hphL, hfrL, hpayL, _⟩ := hloop 89 (le_refl 89) mL
-  set sL := ECDSAAdd.run ((List.range 89).flatMap (pmDivGroup ck fk fw yReg)) mL s
+  obtain ⟨hphL, hfrL, hpayL, _⟩ := hloop 88 (le_refl 88) mL
+  set sL := ECDSAAdd.run ((List.range 88).flatMap (pmDivGroup ck fk fw yReg)) mL s
   have hpay450 := hpayL (by omega)
   dsimp only at hpay450
-  rw [show 5 * 89 = 445 from rfl, hterm450.1, hterm450.2] at hpay450
+  rw [show 5 * 88 = 440 from rfl, hterm450.1, hterm450.2] at hpay450
   simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul] at hpay450
   have hnd_cp : (yReg ++ pmRReg).Nodup := by
     have h0 := group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0
@@ -12044,30 +11958,30 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
       have := List.count_pos_iff.mpr hq; have := List.count_pos_iff.mpr hm
       simp only [List.count_append] at hcnt; omega)), hpay450.2]
 
-/-- End-to-end correctness of `pmReplayMul460` at `t = 445`! -/
+/-- End-to-end correctness of `pmReplayMul460` at `t = 440`! -/
 theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 82)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
     (κ : ECDSAAdd.Fp) (hgood_pm : GoodPMMulWalk ck fk fw x κ)
     (rawCl s : State) (m : List Bool)
-    (henc : ∀ g < 89, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
+    (henc : ∀ g < 88, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
+      s.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r))
     (hclean : ∀ w ∈ clean345, s.basis w = false)
-    (hraw_g : ∀ k < 445,
+    (hraw_g : ∀ k < 440,
       rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
       rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2)
-    (hraw_leg : ∀ g < 89, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis)
+    (hraw_leg : ∀ g < 88, MeasuredCodec5.legalAt (History5.historyMap base (5 * g)) rawCl.basis)
     (hry : ECDSAAdd.regValue yReg s.basis = κ.val) :
     let res := ECDSAAdd.run (pmReplayMul460 ck fk fw yReg) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ yReg → res.basis q = s.basis q) ∧
     ECDSAAdd.regValue yReg res.basis = ((x : ECDSAAdd.Fp) * κ).val := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
-  have hterm450 := skywalkNat_terminal_tail_local (by omega : 0 < x) hx_lt hgood_env.1 (le_refl 445)
+  have hterm450 := skywalkNat_terminal_tail_local (by omega : 0 < x) hx_lt hgood_env.1 (le_refl 440)
   have hsplit (p q : Program) (r : List Bool) (st : State) :
       ∃ r1 r2, ECDSAAdd.run (p ++ q) r st = ECDSAAdd.run q r2 (ECDSAAdd.run p r1 st) :=
     ⟨_, _, ECDSAAdd.run_append p q r st⟩
-  have hdisj_g_ry (g : Nat) (hg : g < 89) (r : Fin 10) : groupMap g r ∉ pmRReg ∧ groupMap g r ∉ yReg := by
+  have hdisj_g_ry (g : Nat) (hg : g < 88) (r : Fin 10) : groupMap g r ∉ pmRReg ∧ groupMap g r ∉ yReg := by
     have hgp := groupMap_props g hg
     have hcnt := List.nodup_iff_count.mp hgp.2.1
     refine ⟨fun hm => ?_, fun hm => hy_disj _ hm (hgp.1 r)⟩
@@ -12092,7 +12006,7 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
       have hcnt := List.nodup_iff_count.mp hnd_cp q
       have := List.count_pos_iff.mpr hq; have := List.count_pos_iff.mpr hm
       simp only [List.count_append] at hcnt; omega))).trans hry
-  have hloop : ∀ n, 1 ≤ n → n ≤ 89 → ∀ (sIn : State) (mLoop : List Bool),
+  have hloop : ∀ n, 1 ≤ n → n ≤ 88 → ∀ (sIn : State) (mLoop : List Bool),
       (∀ q, q ∉ pmRReg → q ∉ yReg → sIn.basis q = s.basis q) →
       (let z := ECDSAAdd.SkywalkNat.step^[5 * n] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
        ECDSAAdd.regValue pmRReg sIn.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
@@ -12102,7 +12016,7 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
       (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = s.basis q) ∧
       ECDSAAdd.regValue pmRReg st.basis = 0 ∧
       ECDSAAdd.regValue yReg st.basis = ((x : ECDSAAdd.Fp) * κ).val := by
-    have hgrp (g : Nat) (hg : g < 89) (sIn : State) (mG : List Bool)
+    have hgrp (g : Nat) (hg : g < 88) (sIn : State) (mG : List Bool)
         (hfr : ∀ q, q ∉ pmRReg → q ∉ yReg → sIn.basis q = s.basis q)
         (hpay : let z := ECDSAAdd.SkywalkNat.step^[5 * (g + 1)] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
           ECDSAAdd.regValue pmRReg sIn.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
@@ -12243,7 +12157,7 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
         (hfr pmDec1 (fun hm => by have h3 := (groupMap_props 0 (by omega)).2.1; have hc := List.nodup_iff_count.mp h3 pmDec1; have h1 := List.count_pos_iff.mpr hm; have hm9 : pmDec1 ∈ List.ofFn (groupMap 0) := List.mem_ofFn.mpr ⟨9, rfl⟩; have h9c := List.count_pos_iff.mpr hm9; simp only [List.count_append] at hc; omega)
           (fun hm => hy_disj _ hm (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.2.2))).trans (hclean _ pmWork_mem_clean345.2.2.2.2.2)
       have henc_In : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
-          sIn.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 89) List.nil rawCl).basis (History5.historyMap base (5 * g) r) :=
+          sIn.basis (groupMap g r) = (ECDSAAdd.run (History5.allEncode base 88) List.nil rawCl).basis (History5.historyMap base (5 * g) r) :=
         fun r h5 h9 => (hfr _ (hdisj_g_ry g hg r).1 (hdisj_g_ry g hg r).2).trans (henc g hg r h5 h9)
       have hde := group_decode_body_encode g hg rawCl sIn body mD mB mE (hraw_leg g hg) henc_In hd0_In hd1_In
         (fun _ _ => trivial) (fun st hgm hout => by
@@ -12280,13 +12194,13 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
         exact ⟨h1.1, h1.2.1, (h1.2.2.2 rfl).1, (h1.2.2.2 rfl).2⟩
       · have h2 := ih (by omega) (by omega) (ECDSAAdd.run (pmMulGroup ck fk fw yReg g) mG sIn) mRest h1.2.1 (h1.2.2.1 (by omega))
         exact ⟨h2.1.trans h1.1, h2.2.1, h2.2.2.1, h2.2.2.2⟩
-  have hs0_pay : let z := ECDSAAdd.SkywalkNat.step^[5 * 89] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+  have hs0_pay : let z := ECDSAAdd.SkywalkNat.step^[5 * 88] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       ECDSAAdd.regValue pmRReg s0.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
       ECDSAAdd.regValue yReg s0.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
-    dsimp only; rw [show 5 * 89 = 445 from rfl, hterm450.1, hterm450.2]
+    dsimp only; rw [show 5 * 88 = 440 from rfl, hterm450.1, hterm450.2]
     simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul]
     exact ⟨hs0_r, hs0_y⟩
-  have hres := hloop 89 (by omega) (le_refl 89) s0 mL (fun q hqr _ => hcp.2.1 q hqr) hs0_pay
+  have hres := hloop 88 (by omega) (le_refl 88) s0 mL (fun q hqr _ => hcp.2.1 q hqr) hs0_pay
   refine ⟨hres.1.trans hcp.1, fun q hqy => ?_, hres.2.2.2⟩
   by_cases hqr : q ∈ pmRReg
   · rw [(ECDSAAdd.Arithmetic.regValue_zero _ _).mp hres.2.2.1 q hqr, hclean q (pmWork_mem_clean345.1 q hqr)]
@@ -12311,13 +12225,13 @@ def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
 theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 82)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      268563 + 443 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      266532 + 438 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      135021 + 443 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      134011 + 438 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      268563 + 443 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      266532 + 438 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      135021 + 443 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      134011 + 438 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
