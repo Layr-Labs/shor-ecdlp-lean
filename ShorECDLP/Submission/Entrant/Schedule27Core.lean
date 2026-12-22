@@ -41,14 +41,33 @@ def bankW (k : Nat) : List Wire := List.range' 855 (k + 1)
 /-- 793 clean data/garbage wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
     `rootWire`, `guardWire`, `pathBank15`, and `bankW 17` (`855..872`). -/
 def cleanData793 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ [853, 854] ++ List.range' 873 469
+  List.range' 2 261 ++ List.range' 519 61 ++ (837 :: List.range' 846 9) ++ List.range' 873 461
 
 /-- Full 810 clean ancilla wires inside `List.range 1342`, disjoint from `{0,1}`, `pointX`, `pointY`,
     and `bankW 17` (`855..872`). Matches `PMFusedWalk` (`809 + 1 = 810`) and `SQCSTRK` (`810`) tightly! -/
 def cleanPool810 : List Wire :=
-  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 469
+  List.range' 2 261 ++ List.range' 519 61 ++ List.range' 836 19 ++ List.range' 873 461
 
-def support1342 : List Wire := List.range 1342
+def support1342 : List Wire := List.range 1334
+
+def support1342k (k : Nat) : List Wire :=
+  if k = 16 then (List.range 1334).filter (· ≠ 872) else List.range 1334
+
+theorem mem_support1342k_iff (k w : Nat) :
+    w ∈ support1342k k ↔ w < 1334 ∧ (k = 16 → w ≠ 872) := by
+  unfold support1342k
+  by_cases hk : k = 16
+  · simp [hk]
+  · simp [hk]
+
+theorem support1342k_sub_1342 (k : Nat) : support1342k k ⊆ support1342 := by
+  intro w hw; rw [mem_support1342k_iff] at hw; exact List.mem_range.mpr hw.1
+
+theorem qWire_mem_support1342k (k : Nat) : qWire ∈ support1342k k :=
+  (mem_support1342k_iff k qWire).mpr ⟨by decide, fun _ => by decide⟩
+
+theorem yWire_mem_support1342k (k : Nat) : yWire ∈ support1342k k :=
+  (mem_support1342k_iff k yWire).mpr ⟨by decide, fun _ => by decide⟩
 
 theorem pointX_len : pointX.length = 256 := List.length_range'
 theorem pointY_len : pointY.length = 256 := List.length_range'
@@ -59,30 +78,30 @@ theorem bankW_len (k : Nat) : (bankW k).length = k + 1 := List.length_range'
 theorem cleanData793_len : cleanData793.length = 793 := by
   simp [cleanData793]
 
-theorem cleanPool810_len : cleanPool810.length = 810 := by
+theorem cleanPool810_len : cleanPool810.length = 802 := by
   simp [cleanPool810]
 
 theorem mem_cleanData793_iff (w : Nat) :
-    w ∈ cleanData793 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 853 ∨ w = 854 ∨ (873 ≤ w ∧ w < 1342) := by
-  simp only [cleanData793, List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false]
+    w ∈ cleanData793 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ w = 837 ∨ (846 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1334) := by
+  simp only [cleanData793, List.mem_append, List.mem_range'_1, List.mem_cons]
   constructor
   · intro h
     rcases h with (((h | h) | (h | h)) | h)
     · exact Or.inl ⟨by omega, by omega⟩
     · exact Or.inr (Or.inl ⟨by omega, by omega⟩)
     · exact Or.inr (Or.inr (Or.inl (by omega)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (by omega))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩)))
   · intro h
     rcases h with h | h | h | h | h
     · exact Or.inl (Or.inl (Or.inl ⟨by omega, by omega⟩))
     · exact Or.inl (Or.inl (Or.inr ⟨by omega, by omega⟩))
     · exact Or.inl (Or.inr (Or.inl (by omega)))
-    · exact Or.inl (Or.inr (Or.inr (by omega)))
+    · exact Or.inl (Or.inr (Or.inr ⟨by omega, by omega⟩))
     · exact Or.inr ⟨by omega, by omega⟩
 
 theorem mem_cleanPool810_iff (w : Nat) :
-    w ∈ cleanPool810 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1342) := by
+    w ∈ cleanPool810 ↔ (2 ≤ w ∧ w < 263) ∨ (519 ≤ w ∧ w < 580) ∨ (836 ≤ w ∧ w < 855) ∨ (873 ≤ w ∧ w < 1334) := by
   simp only [cleanPool810, List.mem_append, List.mem_range'_1]
   constructor
   · intro h
@@ -109,20 +128,32 @@ theorem cleanData793_sub_cleanPool810 : cleanData793 ⊆ cleanPool810 := by
   · exact Or.inr (Or.inr (Or.inl (by omega)))
   · exact Or.inr (Or.inr (Or.inr h))
 
-theorem cleanPool810_sub_1342 : cleanPool810 ⊆ support1342 := by
+theorem cleanPool810_sub_1342k (k : Nat) : cleanPool810 ⊆ support1342k k := by
   intro w hw
   rw [mem_cleanPool810_iff] at hw
-  rw [support1342, List.mem_range]
-  rcases hw with h | h | h | h <;> omega
+  rw [mem_support1342k_iff]
+  rcases hw with h | h | h | h <;> exact ⟨by omega, fun _ => by omega⟩
+
+theorem cleanPool810_sub_1342 : cleanPool810 ⊆ support1342 :=
+  (cleanPool810_sub_1342k 17).trans (support1342k_sub_1342 17)
+
+theorem cleanData793_sub_1342k (k : Nat) : cleanData793 ⊆ support1342k k :=
+  cleanData793_sub_cleanPool810.trans (cleanPool810_sub_1342k k)
 
 theorem cleanData793_sub_1342 : cleanData793 ⊆ support1342 :=
   cleanData793_sub_cleanPool810.trans cleanPool810_sub_1342
 
-theorem pointX_sub_1342 : pointX ⊆ support1342 := by
-  intro w hw; rw [pointX, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
+theorem pointX_sub_1342k (k : Nat) : pointX ⊆ support1342k k := by
+  intro w hw; rw [pointX, List.mem_range'_1] at hw; rw [mem_support1342k_iff]; exact ⟨by omega, fun _ => by omega⟩
 
-theorem pointY_sub_1342 : pointY ⊆ support1342 := by
-  intro w hw; rw [pointY, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
+theorem pointX_sub_1342 : pointX ⊆ support1342 :=
+  (pointX_sub_1342k 17).trans (support1342k_sub_1342 17)
+
+theorem pointY_sub_1342k (k : Nat) : pointY ⊆ support1342k k := by
+  intro w hw; rw [pointY, List.mem_range'_1] at hw; rw [mem_support1342k_iff]; exact ⟨by omega, fun _ => by omega⟩
+
+theorem pointY_sub_1342 : pointY ⊆ support1342 :=
+  (pointY_sub_1342k 17).trans (support1342k_sub_1342 17)
 
 theorem bankW17_sub_1342 : bankW 17 ⊆ support1342 := by
   intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1342, List.mem_range]; omega
@@ -142,8 +173,8 @@ theorem cleanData793_nodup : cleanData793.Nodup := by
   unfold cleanData793
   refine nodup_append_disj (nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) (by decide) ?_) List.nodup_range' ?_
   · intro (w : Nat) h1 h2; simp only [List.mem_range'_1] at h1 h2; omega
-  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false] at h1 h2; rcases h1 with h1 | h1 <;> rcases h2 with rfl | rfl <;> omega
-  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons, List.not_mem_nil, or_false] at h1 h2; rcases h1 with (h1 | h1) | (rfl | rfl) <;> omega
+  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons] at h1 h2; rcases h1 with h1 | h1 <;> rcases h2 with rfl | h2 <;> omega
+  · intro (w : Nat) h1 h2; simp only [List.mem_append, List.mem_range'_1, List.mem_cons] at h1 h2; rcases h1 with (h1 | h1) | (rfl | h1) <;> omega
 
 theorem xyPool_nodup : (pointX ++ pointY ++ cleanPool810).Nodup := by
   refine nodup_append_disj (nodup_append_disj List.nodup_range' List.nodup_range' ?_) cleanPool810_nodup ?_
@@ -223,8 +254,8 @@ def xRSubLayout : MeasuredCanonicalModLayout where
   flag := cleanData793[514]'(by rw [cleanData793_len]; decide)
 
 /-- Tuned windowed reverse-subtraction parameters (`fk = 32, fw = 65` -> `352` Tof/call vs `766` exact!). -/
-def rsubFK : Nat := 32
-def rsubFW : Nat := 65
+def rsubFK : Nat := 27
+def rsubFW : Nat := 59
 
 def lowQXRSub : ECDSAAdd.Program :=
   windowedModRSub rsubFK rsubFW xRSubLayout.src xRSubLayout.out xRSubLayout.carry
@@ -306,7 +337,7 @@ private theorem xRSubLayout_win_nodup :
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [MeasuredCanonicalModLayout.wires, List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
 
-theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 352 ∧ ECDSAAdd.measurementCount lowQXRSub = 352 := by
+theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 341 ∧ ECDSAAdd.measurementCount lowQXRSub = 341 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     xRSubLayout.src xRSubLayout.out xRSubLayout.carry xRSubLayout.high xRSubLayout.cin xRSubLayout.flag
     (by decide) (by decide) (by decide) xRSubLayout_widths.src xRSubLayout_widths.out xRSubLayout_widths.carry
@@ -472,7 +503,7 @@ theorem yRSubLayout_win_nodup :
   · have hzy : pointY.count w = 0 := List.count_eq_zero.mpr hwy
     simp only [yRSubLayout, List.count_cons, List.count_append, List.count_nil, hzy] at hc1 ⊢; omega
 
-theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 352 ∧ ECDSAAdd.measurementCount lowQYRSub = 352 := by
+theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 341 ∧ ECDSAAdd.measurementCount lowQYRSub = 341 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     yRSubLayout.src yRSubLayout.out yRSubLayout.carry yRSubLayout.high yRSubLayout.cin yRSubLayout.flag
     (by decide) (by decide) (by decide) yRSubLayout_widths.src yRSubLayout_widths.out yRSubLayout_widths.carry
@@ -808,7 +839,7 @@ structure FixupSpec1355 (k : Nat) (data : List (MeasuredClear.ClearPort (2 ^ k))
   removed21 : ∀ cur rs, removed 21 (prog cur rs).prog = 0
   tCount : ∀ read cur rs hh, ((prog cur rs).prog.instantiate read hh).tCount ≤ 4 * tof
   slots_le : ∀ cur rs, (prog cur rs).prog.gateSlots ≤ slots
-  wires_sub : ∀ cur rs, ChallengeMigration.straightWires (prog cur rs).prog ⊆ support1342
+  wires_sub : ∀ cur rs, ChallengeMigration.straightWires (prog cur rs).prog ⊆ support1342k k
   wellFormed : ∀ cur rs, (prog cur rs).prog.WellFormed
   sim : ∀ (read : ConstantBit (2 ^ k) → Bool) (os : List Bool), os.length = data.length →
     ∀ (cur : Nat) (rs : List (Fin cur)) (hh : Fin cur → Bool), rs.map hh = os →
@@ -908,24 +939,25 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
     rw [tree8_16_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ List.range' 2 1340 := by
-    let S := List.range' 2 1340
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1342) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+      ChallengeMigration.straightWires (rawFixup16 data cur rs) ⊆ (List.range' 2 1332).filter (· ≠ 872) := by
+    let S := (List.range' 2 1332).filter (· ≠ 872)
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1334) (hne : w ≠ 872) : w ∈ S :=
+      List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hlo, by omega⟩, by simpa⟩
     rw [rawFixup16, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within8 _ _ _ _ _ _ _ _ S
-      (hmS rootWire (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide))
-      (fun i => hmS _ (by simp [low8_1355]; omega) (by have := i.isLt; simp [low8_1355]; omega))
-      (fun i => hmS _ (by simp [hot8_1355]; omega) (by have := i.isLt; simp [hot8_1355]; omega))
+      (hmS rootWire (by decide) (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide) (by decide))
+      (fun i => hmS _ (by simp [low8_1355]; omega) (by have := i.isLt; simp [low8_1355]; omega) (by have := i.isLt; simp [low8_1355]; omega))
+      (fun i => hmS _ (by simp [hot8_1355]; omega) (by have := i.isLt; simp [hot8_1355]; omega) (by have := i.isLt; simp [hot8_1355]; omega))
       (fun w hw => by
         rw [tree8_16] at hw
         have h1 : w ∈ high8_16 := (tableAddressTree_mem_index high8_16 0 1 w).mp hw
-        simp only [high8_16, List.mem_range'_1] at h1; exact hmS w (by omega) (by omega))
-      (fun w hw => by simp only [fixPaths8_1355, List.mem_range'_1] at hw; exact hmS w (by omega) (by omega))
+        simp only [high8_16, List.mem_range'_1] at h1; exact hmS w (by omega) (by omega) (by omega))
+      (fun w hw => by simp only [fixPaths8_1355, List.mem_range'_1] at hw; exact hmS w (by omega) (by omega) (by omega))
   have hav (cur : Nat) (rs : List (Fin cur)) :
       qWire ∉ ChallengeMigration.straightWires (rawFixup16 data cur rs) ∧
       yWire ∉ ChallengeMigration.straightWires (rawFixup16 data cur rs) :=
-    ⟨fun hm => by have := List.mem_range'_1.mp (hwires cur rs hm); simp [qWire] at this,
-     fun hm => by have := List.mem_range'_1.mp (hwires cur rs hm); simp [yWire] at this⟩
+    ⟨fun hm => by have := List.mem_range'_1.mp (List.mem_filter.mp (hwires cur rs hm)).1; simp [qWire] at this,
+     fun hm => by have := List.mem_range'_1.mp (List.mem_filter.mp (hwires cur rs hm)).1; simp [yWire] at this⟩
   have hwf_raw (cur : Nat) (rs : List (Fin cur)) : (rawFixup16 data cur rs).WellFormed := by
     rw [rawFixup16]
     exact MeasuredClear.fixupProgram_wellFormed8 _ _ _ _ _ _ _ _
@@ -973,14 +1005,19 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
       have hmin : min data.length rs.length ≤ 8192 := (Nat.min_le_left _ _).trans hlen
       simp only [rawFixup16, List.length_cons, List.length_nil] at hcl ⊢; omega
     wires_sub := fun cur rs => by
-      have hx : circuitWires [.X rootWire] ⊆ support1342 := by
-        intro w hw; simp [circuitWires, gateWires, rootWire] at hw; subst hw; exact List.mem_range.mpr (by decide)
+      have hx : circuitWires [.X rootWire] ⊆ support1342k 16 := by
+        intro w hw; simp [circuitWires, gateWires, rootWire] at hw; subst hw
+        exact (mem_support1342k_iff 16 836).mpr ⟨by decide, fun _ => by decide⟩
       rw [compiledFixup16]; dsimp only [CatProg.append]
       rw [straightWires_append, straightWires_append, CatProg.lit_wires, CatProg.lit_wires]
       refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨hx, ?_⟩, hx⟩
-      exact compileLower_straightWires qWire yWire (rawFixup16 data cur rs) support1342
-        (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hwires cur rs hw); omega))
-        (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) cur id
+      exact compileLower_straightWires qWire yWire (rawFixup16 data cur rs) (support1342k 16)
+        (fun w hw => by
+          have hf := List.mem_filter.mp (hwires cur rs hw)
+          have hr := List.mem_range'_1.mp hf.1
+          have hne : w ≠ 872 := by simpa using hf.2
+          exact (mem_support1342k_iff 16 w).mpr ⟨by omega, fun _ => hne⟩)
+        (qWire_mem_support1342k 16) (yWire_mem_support1342k 16) cur id
     wellFormed := fun cur rs => by
       rw [compiledFixup16]; dsimp only [CatProg.append]
       exact straight_append_wellFormed _ _
@@ -1038,7 +1075,7 @@ def fixupSpec16 (data : List (MeasuredClear.ClearPort (2 ^ 16))) (hlen : data.le
 def low9_1355 (i : Fin 9) : Wire := 855 + i.val
 def high9_17 : List Wire := List.range' 864 8
 def fixPaths9_1355 : List Wire := List.range' 838 8
-def hot9_1355 (i : Fin 512) : Wire := if i.val < 469 then 873 + i.val else 519 + (i.val - 469)
+def hot9_1355 (i : Fin 512) : Wire := if i.val < 461 then 873 + i.val else 519 + (i.val - 461)
 def tree9_17 : UnaryActionTree := tableAddressTree high9_17 0 1
 
 def rawFixup17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (cur : Nat) (rs : List (Fin cur)) :=
@@ -1095,9 +1132,9 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
     rw [tree9_17_nodes] at ht
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 7) (he.symm.trans ht)
   have hwires (cur : Nat) (rs : List (Fin cur)) :
-      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1340 := by
-    let S := List.range' 2 1340
-    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1342) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+      ChallengeMigration.straightWires (rawFixup17 data cur rs) ⊆ List.range' 2 1332 := by
+    let S := List.range' 2 1332
+    have hmS (w : Nat) (hlo : 2 ≤ w) (hhi : w < 1334) : w ∈ S := List.mem_range'_1.mpr ⟨hlo, by omega⟩
     rw [rawFixup17, WEX.support_agrees]
     refine MeasuredClear.fixupProgram_within9 _ _ _ _ _ _ _ _ S
       (hmS rootWire (by decide) (by decide)) (hmS fixScratch_1355 (by decide) (by decide))
@@ -1196,11 +1233,11 @@ def fixupSpec17 (data : List (MeasuredClear.ClearPort (2 ^ 17))) (hlen : data.le
       have ht1_hot : MeasuredClear.HotClean9 hot9_1355 t1 := fun i => by
         have hi := i.isLt
         simp only [hot9_1355, t1, upd, rootWire]
-        by_cases hlt : i.val < 469
+        by_cases hlt : i.val < 461
         · rw [if_pos hlt, if_neg (show 873 + i.val ≠ 836 by omega)]
           exact hcl (873 + i.val) (by omega) (by omega) (by omega)
-        · rw [if_neg hlt, if_neg (show 519 + (i.val - 469) ≠ 836 by omega)]
-          exact hcl (519 + (i.val - 469)) (by omega) (by omega) (by omega)
+        · rw [if_neg hlt, if_neg (show 519 + (i.val - 461) ≠ 836 by omega)]
+          exact hcl (519 + (i.val - 461)) (by omega) (by omega) (by omega)
       have ht1_paths : Clean fixPaths9_1355 t1 := fun (w : Nat) hw => by
         simp only [fixPaths9_1355, List.mem_range'_1] at hw
         simp [t1, upd, rootWire, show w ≠ 836 by omega, hcl w (by omega) (by omega) (by omega)]
@@ -1304,7 +1341,7 @@ theorem pmYReg_len : pmYReg.length = 256 := List.length_range'
 theorem pmYReg_nodup : pmYReg.Nodup := List.nodup_range'
 
 private theorem mem_pool1065_iff (w : Nat) :
-    w ∈ pool1065 ↔ (16 ≤ w ∧ w < 309) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
+    w ∈ pool1065 ↔ (16 ≤ w ∧ w < 301) ∨ (786 ≤ w ∧ w < 1301) ∨ (1556 ≤ w ∧ w < 1813) := by
   simp only [pool1065, List.mem_map, mem_pool1065K_iff, inPool1065K, MappedCompressed.base,
     Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
   constructor
@@ -1345,67 +1382,67 @@ def pmToPhys (w : Nat) : Nat :=
   if 786 ≤ w ∧ w < 1042 then w - 523
   else if 2000 ≤ w ∧ w < 2256 then w - 1420
   else if 16 ≤ w ∧ w < 277 then w - 14
-  else if 277 ≤ w ∧ w < 309 then w + 242
-  else if 1042 ≤ w ∧ w < 1071 then w - 491
-  else if 1071 ≤ w ∧ w < 1090 then w - 235
-  else if 1090 ≤ w ∧ w < 1301 then w - 217
-  else if 1556 ≤ w ∧ w < 1813 then w - 472
-  else if w = 2300 then 1341
+  else if 277 ≤ w ∧ w < 301 then w + 242
+  else if 1042 ≤ w ∧ w < 1079 then w - 499
+  else if 1079 ≤ w ∧ w < 1098 then w - 243
+  else if 1098 ≤ w ∧ w < 1301 then w - 225
+  else if 1556 ≤ w ∧ w < 1813 then w - 480
+  else if w = 2300 then 1333
   else w + 3000
 
 def physToPm (u : Nat) : Nat :=
   if 263 ≤ u ∧ u < 519 then u + 523
   else if 580 ≤ u ∧ u < 836 then u + 1420
   else if 2 ≤ u ∧ u < 263 then u + 14
-  else if 519 ≤ u ∧ u < 551 then u - 242
-  else if 551 ≤ u ∧ u < 580 then u + 491
-  else if 836 ≤ u ∧ u < 855 then u + 235
-  else if 873 ≤ u ∧ u < 1084 then u + 217
-  else if 1084 ≤ u ∧ u < 1341 then u + 472
-  else if u = 1341 then 2300
+  else if 519 ≤ u ∧ u < 543 then u - 242
+  else if 543 ≤ u ∧ u < 580 then u + 499
+  else if 836 ≤ u ∧ u < 855 then u + 243
+  else if 873 ≤ u ∧ u < 1076 then u + 225
+  else if 1076 ≤ u ∧ u < 1333 then u + 480
+  else if u = 1333 then 2300
   else u - 3000
 
 theorem physToPm_pmToPhys (w : Nat) : physToPm (pmToPhys w) = w := by
   rcases lt_or_ge w 16 with h | h
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 277 with h1 | h1
   · rw [show pmToPhys w = w - 14 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show 16 ≤ w ∧ w < 277 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 14 ∧ w - 14 < 519) by omega, show ¬(580 ≤ w - 14 ∧ w - 14 < 836) by omega, show 2 ≤ w - 14 ∧ w - 14 < 263 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 309 with h2 | h2
-  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 309 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 551 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 301 with h2 | h2
+  · rw [show pmToPhys w = w + 242 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show 277 ≤ w ∧ w < 301 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 242 ∧ w + 242 < 519) by omega, show ¬(580 ≤ w + 242 ∧ w + 242 < 836) by omega, show ¬(2 ≤ w + 242 ∧ w + 242 < 263) by omega, show 519 ≤ w + 242 ∧ w + 242 < 543 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 786 with h3 | h3
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1042 with h4 | h4
   · rw [show pmToPhys w = w - 523 by unfold pmToPhys; simp only [show 786 ≤ w ∧ w < 1042 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show 263 ≤ w - 523 ∧ w - 523 < 519 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1071 with h5 | h5
-  · rw [show pmToPhys w = w - 491 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show 1042 ≤ w ∧ w < 1071 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 491 ∧ w - 491 < 519) by omega, show ¬(580 ≤ w - 491 ∧ w - 491 < 836) by omega, show ¬(2 ≤ w - 491 ∧ w - 491 < 263) by omega, show ¬(519 ≤ w - 491 ∧ w - 491 < 551) by omega, show 551 ≤ w - 491 ∧ w - 491 < 580 by omega, and_self, ↓reduceIte]; omega
-  rcases lt_or_ge w 1090 with h6 | h6
-  · rw [show pmToPhys w = w - 235 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show 1071 ≤ w ∧ w < 1090 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 235 ∧ w - 235 < 519) by omega, show ¬(580 ≤ w - 235 ∧ w - 235 < 836) by omega, show ¬(2 ≤ w - 235 ∧ w - 235 < 263) by omega, show ¬(519 ≤ w - 235 ∧ w - 235 < 551) by omega, show ¬(551 ≤ w - 235 ∧ w - 235 < 580) by omega, show 836 ≤ w - 235 ∧ w - 235 < 855 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1079 with h5 | h5
+  · rw [show pmToPhys w = w - 499 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show 1042 ≤ w ∧ w < 1079 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 499 ∧ w - 499 < 519) by omega, show ¬(580 ≤ w - 499 ∧ w - 499 < 836) by omega, show ¬(2 ≤ w - 499 ∧ w - 499 < 263) by omega, show ¬(519 ≤ w - 499 ∧ w - 499 < 543) by omega, show 543 ≤ w - 499 ∧ w - 499 < 580 by omega, and_self, ↓reduceIte]; omega
+  rcases lt_or_ge w 1098 with h6 | h6
+  · rw [show pmToPhys w = w - 243 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show 1079 ≤ w ∧ w < 1098 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 243 ∧ w - 243 < 519) by omega, show ¬(580 ≤ w - 243 ∧ w - 243 < 836) by omega, show ¬(2 ≤ w - 243 ∧ w - 243 < 263) by omega, show ¬(519 ≤ w - 243 ∧ w - 243 < 543) by omega, show ¬(543 ≤ w - 243 ∧ w - 243 < 580) by omega, show 836 ≤ w - 243 ∧ w - 243 < 855 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1301 with h7 | h7
-  · rw [show pmToPhys w = w - 217 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show 1090 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 217 ∧ w - 217 < 519) by omega, show ¬(580 ≤ w - 217 ∧ w - 217 < 836) by omega, show ¬(2 ≤ w - 217 ∧ w - 217 < 263) by omega, show ¬(519 ≤ w - 217 ∧ w - 217 < 551) by omega, show ¬(551 ≤ w - 217 ∧ w - 217 < 580) by omega, show ¬(836 ≤ w - 217 ∧ w - 217 < 855) by omega, show 873 ≤ w - 217 ∧ w - 217 < 1084 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 225 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show 1098 ≤ w ∧ w < 1301 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 225 ∧ w - 225 < 519) by omega, show ¬(580 ≤ w - 225 ∧ w - 225 < 836) by omega, show ¬(2 ≤ w - 225 ∧ w - 225 < 263) by omega, show ¬(519 ≤ w - 225 ∧ w - 225 < 543) by omega, show ¬(543 ≤ w - 225 ∧ w - 225 < 580) by omega, show ¬(836 ≤ w - 225 ∧ w - 225 < 855) by omega, show 873 ≤ w - 225 ∧ w - 225 < 1076 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1556 with h8 | h8
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 1813 with h9 | h9
-  · rw [show pmToPhys w = w - 472 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w - 472 ∧ w - 472 < 519) by omega, show ¬(580 ≤ w - 472 ∧ w - 472 < 836) by omega, show ¬(2 ≤ w - 472 ∧ w - 472 < 263) by omega, show ¬(519 ≤ w - 472 ∧ w - 472 < 551) by omega, show ¬(551 ≤ w - 472 ∧ w - 472 < 580) by omega, show ¬(836 ≤ w - 472 ∧ w - 472 < 855) by omega, show ¬(873 ≤ w - 472 ∧ w - 472 < 1084) by omega, show 1084 ≤ w - 472 ∧ w - 472 < 1341 by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w - 480 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show 1556 ≤ w ∧ w < 1813 by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w - 480 ∧ w - 480 < 519) by omega, show ¬(580 ≤ w - 480 ∧ w - 480 < 836) by omega, show ¬(2 ≤ w - 480 ∧ w - 480 < 263) by omega, show ¬(519 ≤ w - 480 ∧ w - 480 < 543) by omega, show ¬(543 ≤ w - 480 ∧ w - 480 < 580) by omega, show ¬(836 ≤ w - 480 ∧ w - 480 < 855) by omega, show ¬(873 ≤ w - 480 ∧ w - 480 < 1076) by omega, show 1076 ≤ w - 480 ∧ w - 480 < 1333 by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2000 with h10 | h10
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, show ¬(w = 2300) by omega, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
   rcases lt_or_ge w 2256 with h11 | h11
   · rw [show pmToPhys w = w - 1420 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show 2000 ≤ w ∧ w < 2256 by omega, and_self, ↓reduceIte]]
     unfold physToPm; simp only [show ¬(263 ≤ w - 1420 ∧ w - 1420 < 519) by omega, show 580 ≤ w - 1420 ∧ w - 1420 < 836 by omega, and_self, ↓reduceIte]; omega
   by_cases h12 : w = 2300
   · subst h12; decide
-  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 309) by omega, show ¬(1042 ≤ w ∧ w < 1071) by omega, show ¬(1071 ≤ w ∧ w < 1090) by omega, show ¬(1090 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
-    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 551) by omega, show ¬(551 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1084) by omega, show ¬(1084 ≤ w + 3000 ∧ w + 3000 < 1341) by omega, show ¬(w + 3000 = 1341) by omega, and_self, ↓reduceIte]; omega
+  · rw [show pmToPhys w = w + 3000 by unfold pmToPhys; simp only [show ¬(786 ≤ w ∧ w < 1042) by omega, show ¬(2000 ≤ w ∧ w < 2256) by omega, show ¬(16 ≤ w ∧ w < 277) by omega, show ¬(277 ≤ w ∧ w < 301) by omega, show ¬(1042 ≤ w ∧ w < 1079) by omega, show ¬(1079 ≤ w ∧ w < 1098) by omega, show ¬(1098 ≤ w ∧ w < 1301) by omega, show ¬(1556 ≤ w ∧ w < 1813) by omega, h12, and_self, ↓reduceIte]]
+    unfold physToPm; simp only [show ¬(263 ≤ w + 3000 ∧ w + 3000 < 519) by omega, show ¬(580 ≤ w + 3000 ∧ w + 3000 < 836) by omega, show ¬(2 ≤ w + 3000 ∧ w + 3000 < 263) by omega, show ¬(519 ≤ w + 3000 ∧ w + 3000 < 543) by omega, show ¬(543 ≤ w + 3000 ∧ w + 3000 < 580) by omega, show ¬(836 ≤ w + 3000 ∧ w + 3000 < 855) by omega, show ¬(873 ≤ w + 3000 ∧ w + 3000 < 1076) by omega, show ¬(1076 ≤ w + 3000 ∧ w + 3000 < 1333) by omega, show ¬(w + 3000 = 1333) by omega, and_self, ↓reduceIte]; omega
 
 theorem pmToPhys_injective : Function.Injective pmToPhys := fun a b h => by
   have := congrArg physToPm h
@@ -1489,9 +1526,9 @@ private theorem regValue_pullState (f : Wire → Wire) (R : List Wire) (bs : Bas
     rfl
 
 /-- Tuned `PMFusedWalk` parameters `(ck = 32, fk = 32, fw = 66)` (`579,758` Tof/call = `2,319,032` T/call). -/
-def pmCK : Nat := 31
-def pmFK : Nat := 32
-def pmFW : Nat := 65
+def pmCK : Nat := 26
+def pmFK : Nat := 27
+def pmFW : Nat := 60
 
 def pmDivPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -1500,10 +1537,10 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 575898 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 323179 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 575898 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 323179 := by
+    ECDSAAdd.toffoliCount pmDivPhys = 557399 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 309120 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 557399 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 309120 := by
   have h := pmDivMul460_counts pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -2767,21 +2804,21 @@ theorem sel3Raw_wf {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
     simp only [List.count_append, List.count_cons] at h1 h2 h3; omega
 
 theorem sel3Raw_wires {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
-    ChallengeMigration.straightWires (sel3Raw k field) ⊆ List.range' 2 1340 := by
-  -- Use `lookupProgram_wires` or direct induction on `unaryLookupOps`
-  have hsub_1340 : ∀ w, w ∈ bitsW k ∨ w ∈ cleanData793 → w ∈ List.range' 2 1340 := fun w hw => by
-    rw [List.mem_range'_1]
+    ChallengeMigration.straightWires (sel3Raw k field) ⊆ (List.range' 2 1332).filter (· ≠ 872) := by
+  let S := (List.range' 2 1332).filter (· ≠ 872)
+  have hsub_1340 : ∀ w, w ∈ bitsW k ∨ w ∈ cleanData793 → w ∈ S := fun w hw => by
+    apply List.mem_filter.mpr
     rcases hw with h | h
-    · rw [bitsW, List.mem_range'_1] at h; rcases hk with rfl | rfl <;> omega
-    · have hcd := (mem_cleanData793_iff w).mp h; rcases hcd with h | h | h | h | h <;> omega
+    · rw [bitsW, List.mem_range'_1] at h; rcases hk with rfl | rfl <;> exact ⟨List.mem_range'_1.mpr ⟨by omega, by omega⟩, by simp; omega⟩
+    · have hcd := (mem_cleanData793_iff w).mp h; rcases hcd with h | h | h | h | h <;> exact ⟨List.mem_range'_1.mpr ⟨by omega, by omega⟩, by simp; omega⟩
   have htar : portTargets (sel3Ports k field) = buf0 ++ buf1 ++ buf2 := by
     simp only [sel3Ports, portTargets, List.map_append]
     rw [show (ss3FieldPorts k (fun q => 3 * q) field buf0 buf0_len).map LookupPort.target = buf0 from ss3FieldPorts_targets _ _ _ _ _,
         show (ss3FieldPorts k (fun q => 3 * q + 1) field buf1 buf1_len).map LookupPort.target = buf1 from ss3FieldPorts_targets _ _ _ _ _,
         show (ss3FieldPorts k (fun q => 3 * q + 2) field buf2 buf2_len).map LookupPort.target = buf2 from ss3FieldPorts_targets _ _ _ _ _]
   have hgate_w : ∀ (gs : List (TemplateGate (2 ^ k))) (s : Nat),
-      (∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ List.range' 2 1340) →
-      ChallengeMigration.straightWires (gateProgram (n := 2 ^ k) (cursor := s) gs) ⊆ List.range' 2 1340 := by
+      (∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ S) →
+      ChallengeMigration.straightWires (gateProgram (n := 2 ^ k) (cursor := s) gs) ⊆ S := by
     intro gs; induction gs with
     | nil => intro _ _ w hw; simp [gateProgram, ChallengeMigration.straightWires] at hw
     | cons g gs ih =>
@@ -2792,9 +2829,9 @@ theorem sel3Raw_wires {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
       · exact ih s (fun x hx => hg x (List.mem_cons_of_mem _ hx)) h
   have hlp_w : ∀ (ops : List (LookupOp (2 ^ k))) (s : Nat),
       (∀ op ∈ ops, match op with
-        | .gates gs => ∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ List.range' 2 1340
-        | .erase a b t => a ∈ List.range' 2 1340 ∧ b ∈ List.range' 2 1340 ∧ t ∈ List.range' 2 1340) →
-      ChallengeMigration.straightWires (lookupProgram (2 ^ k) ops s) ⊆ List.range' 2 1340 := by
+        | .gates gs => ∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ S
+        | .erase a b t => a ∈ S ∧ b ∈ S ∧ t ∈ S) →
+      ChallengeMigration.straightWires (lookupProgram (2 ^ k) ops s) ⊆ S := by
     intro ops; induction ops with
     | nil => intro _ _ w hw; simp [lookupProgram, ChallengeMigration.straightWires] at hw
     | cons op ops ih =>
@@ -2813,10 +2850,10 @@ theorem sel3Raw_wires {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
           rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> tauto
         · exact ih (s + 1) hrest h
   have hu_w : ∀ (tr : UnaryActionTree) (q : Wire) (anc : List Wire),
-      q ∈ List.range' 2 1340 → (∀ w ∈ tr.indexWires, w ∈ List.range' 2 1340) → (∀ w ∈ anc, w ∈ List.range' 2 1340) →
+      q ∈ S → (∀ w ∈ tr.indexWires, w ∈ S) → (∀ w ∈ anc, w ∈ S) →
       ∀ op ∈ unaryLookupOps (portLeaf (sel3Ports k field)) tr q anc, match op with
-        | .gates gs => ∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ List.range' 2 1340
-        | .erase a b t => a ∈ List.range' 2 1340 ∧ b ∈ List.range' 2 1340 ∧ t ∈ List.range' 2 1340 := by
+        | .gates gs => ∀ g ∈ gs, ∀ w ∈ templateGateWires g, w ∈ S
+        | .erase a b t => a ∈ S ∧ b ∈ S ∧ t ∈ S := by
     intro tr; induction tr with
     | leaf l =>
       intro q anc hq _ _ op hop
@@ -2834,9 +2871,9 @@ theorem sel3Raw_wires {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) :
       cases anc with
       | nil => simp [unaryLookupOps] at hop
       | cons path rest =>
-        have hbit : bit ∈ List.range' 2 1340 := hi bit (by simp [UnaryActionTree.indexWires])
-        have hpath : path ∈ List.range' 2 1340 := ha path List.mem_cons_self
-        have hrest : ∀ w ∈ rest, w ∈ List.range' 2 1340 := fun w hw => ha w (List.mem_cons_of_mem _ hw)
+        have hbit : bit ∈ S := hi bit (by simp [UnaryActionTree.indexWires])
+        have hpath : path ∈ S := ha path List.mem_cons_self
+        have hrest : ∀ w ∈ rest, w ∈ S := fun w hw => ha w (List.mem_cons_of_mem _ hw)
         have hz := ihz path rest hpath (fun w hw => hi w (by simp [UnaryActionTree.indexWires, hw])) hrest
         have ho := iho path rest hpath (fun w hw => hi w (by simp [UnaryActionTree.indexWires, hw])) hrest
         simp only [unaryLookupOps, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hop
@@ -2892,12 +2929,12 @@ theorem sel3Compiled_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointFiel
     removed 21 (sel3Compiled hk field s) = 0 ∧
     (∀ read h, ((sel3Compiled hk field s).instantiate read h).tCount ≤ 4 * ss3Nodes k) ∧
     (sel3Compiled hk field s).gateSlots ≤ 4 * (768 * (ss3Nodes k + 1) + 28 * ss3Nodes k) ∧
-    ChallengeMigration.straightWires (sel3Compiled hk field s) ⊆ support1342 := by
+    ChallengeMigration.straightWires (sel3Compiled hk field s) ⊆ support1342k k := by
   have hsup := sel3Raw_wires hk field
   have hnq : qWire ∉ ChallengeMigration.straightWires (sel3Raw k field) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
+    have := List.mem_range'_1.mp (List.mem_filter.mp (hsup hm)).1; simp [qWire] at this
   have hny : yWire ∉ ChallengeMigration.straightWires (sel3Raw k field) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
+    have := List.mem_range'_1.mp (List.mem_filter.mp (hsup hm)).1; simp [yWire] at this
   have hadd := sel3Raw_added hk field
   have hres := sel3Raw_residue k field
   have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s e1), p.WellFormed → (castStraight heq p).WellFormed := by
@@ -2925,9 +2962,13 @@ theorem sel3Compiled_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointFiel
     have hsl := sel3Raw_slots hk field
     rw [hadd] at hcl; omega
   · unfold sel3Compiled; rw [hcast_w]
-    exact compileLower_straightWires qWire yWire _ support1342
-      (fun w hw => List.mem_range.mpr (by have := List.mem_range'_1.mp (hsup hw); omega))
-      (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) s Fin.elim0
+    exact compileLower_straightWires qWire yWire _ (support1342k k)
+      (fun w hw => by
+        have hf := List.mem_filter.mp (hsup hw)
+        have hr := List.mem_range'_1.mp hf.1
+        have hne : w ≠ 872 := by simpa using hf.2
+        exact (mem_support1342k_iff k w).mpr ⟨by omega, fun _ => hne⟩)
+      (qWire_mem_support1342k k) (yWire_mem_support1342k k) s Fin.elim0
 
 theorem sel3Ports_targets (k : Nat) (field : PointField) :
     portTargets (sel3Ports k field) = buf0 ++ buf1 ++ buf2 := by
@@ -2947,9 +2988,9 @@ theorem sel3Compiled_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
       (fun _ _ => false) := by
   have hsup := sel3Raw_wires hk field
   have hnq : qWire ∉ ChallengeMigration.straightWires (sel3Raw k field) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [qWire] at this
+    have := List.mem_range'_1.mp (List.mem_filter.mp (hsup hm)).1; simp [qWire] at this
   have hny : yWire ∉ ChallengeMigration.straightWires (sel3Raw k field) := fun hm => by
-    have := List.mem_range'_1.mp (hsup hm); simp [yWire] at this
+    have := List.mem_range'_1.mp (List.mem_filter.mp (hsup hm)).1; simp [yWire] at this
   have hmask_nd : ∀ l, (portMask read (sel3Ports k field) l).Nodup := fun l => by
     unfold portMask
     exact tableBitsMask_nodup _ _ (by rw [sel3Ports_targets]; exact buf012_nodup)
@@ -3056,7 +3097,7 @@ theorem sskr3Step_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) 
     removed 21 (sskr3Step hk field s) = 0 ∧
     (∀ read h, ((sskr3Step hk field s).instantiate read h).tCount ≤ 4 * (ss3Nodes k + 512)) ∧
     (sskr3Step hk field s).gateSlots ≤ 160000000 ∧
-    ChallengeMigration.straightWires (sskr3Step hk field s) ⊆ support1342 := by
+    ChallengeMigration.straightWires (sskr3Step hk field s) ⊆ support1342k k := by
   have hsel := sel3Compiled_props hk field s
   have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
     rintro _ _ _ rfl _; exact Iff.rfl
@@ -3070,10 +3111,10 @@ theorem sskr3Step_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) 
   have hcast_w : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ChallengeMigration.straightWires (castStraight heq p) = ChallengeMigration.straightWires p := by
     rintro _ _ _ rfl _; rfl
-  have hx_w : ECDSAAdd.wires [.X root3] ⊆ support1342.toFinset := fun w hw => by
+  have hx_w : ECDSAAdd.wires [.X root3] ⊆ (support1342k k).toFinset := fun w hw => by
     simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, List.foldl_cons, List.foldl_nil,
       Finset.union_empty, Finset.empty_union, Finset.mem_singleton] at hw
-    subst hw; exact List.mem_toFinset.mpr (cleanData793_sub_1342 root3_mem_cleanData793)
+    subst hw; exact List.mem_toFinset.mpr (cleanData793_sub_1342k k root3_mem_cleanData793)
   have hxr_nq : qWire ∉ ECDSAAdd.wires [.X root3] := fun hm => by
     simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, List.foldl_cons, List.foldl_nil,
       Finset.union_empty, Finset.empty_union, Finset.mem_singleton] at hm
@@ -3093,8 +3134,8 @@ theorem sskr3Step_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) 
   have hsw_ny : yWire ∉ ECDSAAdd.wires swap3P := fun hm => by
     have hcd := (mem_cleanData793_iff yWire).mp (List.mem_toFinset.mp (swap3P_wires hm))
     simp only [yWire] at hcd; rcases hcd with h | h | h | h | h <;> omega
-  have hsw_w1342 : ECDSAAdd.wires swap3P ⊆ support1342.toFinset := fun w hw =>
-    List.mem_toFinset.mpr (cleanData793_sub_1342 (List.mem_toFinset.mp (swap3P_wires hw)))
+  have hsw_w1342 : ECDSAAdd.wires swap3P ⊆ (support1342k k).toFinset := fun w hw =>
+    List.mem_toFinset.mpr (cleanData793_sub_1342k k (List.mem_toFinset.mp (swap3P_wires hw)))
   unfold sskr3Step
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hcast_wf]
@@ -3137,11 +3178,11 @@ theorem sskr3Step_props {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField) 
     omega
   · rw [hcast_w, straightWires_append, straightWires_append, straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
-      by rw [hcast_w]; exact compileProgFixed_wires _ support1342 hx_w (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _,
+      by rw [hcast_w]; exact compileProgFixed_wires _ (support1342k k) hx_w (qWire_mem_support1342k k) (yWire_mem_support1342k k) _,
       hsel.2.2.2.2⟩,
-      by rw [hcast_w]; exact compileProgFixed_wires _ support1342 hx_w (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-      compileProgFixed_wires _ support1342 hsw_w1342 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans (fun w hw => cleanData793_sub_1342 (buf12_sub_cleanData793 hw))⟩
+      by rw [hcast_w]; exact compileProgFixed_wires _ (support1342k k) hx_w (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+      compileProgFixed_wires _ (support1342k k) hsw_w1342 (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires _ _).trans (fun w hw => cleanData793_sub_1342k k (buf12_sub_cleanData793 hw))⟩
 
 theorem sskr3Step_sim {k : Nat} (hk : k = 16 ∨ k = 17) (field : PointField)
     (s : Nat) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s → Bool) :
@@ -3668,9 +3709,9 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadTripleXOpt256 hk s).WellFormed ∧
     removed 21 (loadTripleXOpt256 hk s) = 0 ∧
     (∀ read h, ((loadTripleXOpt256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 352)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 341)) ∧
     (loadTripleXOpt256 hk s).gateSlots ≤ 200000000 ∧
-    ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342 := by
+    ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
   have hrm := rem_not_bitsW k hk
   have hph := divMod3FwdP_physical k hk1 rem1 rem0 rem1_ne_rem0 hrm.1 hrm.2
@@ -3678,12 +3719,12 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
   have hcnt_i := divMod3InvP_counts k hk1 rem1 rem0
   have hsl_dm := divMod3FwdP_slots k hk1 rem1 rem0
   have hw_dm := divMod3FwdP_wires k hk1 rem1 rem0
-  have hdm_sub : (rem1 :: rem0 :: bitsW k).toFinset ⊆ support1342.toFinset := fun w hw => by
+  have hdm_sub : (rem1 :: rem0 :: bitsW k).toFinset ⊆ (support1342k k).toFinset := fun w hw => by
     simp only [List.mem_toFinset, List.mem_cons] at hw ⊢
     rcases hw with rfl | rfl | hb
-    · exact cleanData793_sub_1342 rem1_mem_cleanData793
-    · exact cleanData793_sub_1342 rem0_mem_cleanData793
-    · rw [bitsW, List.mem_range'_1] at hb; rw [support1342, List.mem_range]; rcases hk with rfl | rfl <;> omega
+    · exact cleanData793_sub_1342k k rem1_mem_cleanData793
+    · exact cleanData793_sub_1342k k rem0_mem_cleanData793
+    · rw [bitsW, List.mem_range'_1] at hb; rw [mem_support1342k_iff]; rcases hk with rfl | rfl <;> exact ⟨by omega, fun _ => by omega⟩
   have hdm_nqy : qWire ∉ (rem1 :: rem0 :: bitsW k).toFinset ∧ yWire ∉ (rem1 :: rem0 :: bitsW k).toFinset := by
     refine ⟨fun hm => ?_, fun hm => ?_⟩
     · simp only [List.mem_toFinset, List.mem_cons] at hm
@@ -3707,8 +3748,8 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     rcases this with h | h
     · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_left _ h))
     · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-  have hx_w1342 : ECDSAAdd.wires lowQXRSub ⊆ support1342.toFinset := fun w hw =>
-    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (lowQXRSub_wires hw)))
+  have hx_w1342 : ECDSAAdd.wires lowQXRSub ⊆ (support1342k k).toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342k k, cleanPool810_sub_1342k k⟩) (List.mem_toFinset.mp (lowQXRSub_wires hw)))
   have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
     rintro _ _ _ rfl _; exact Iff.rfl
   have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
@@ -3741,7 +3782,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstep.2.2.1 read h')
     have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t1
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 352) t2
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t2
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t3
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3760,11 +3801,11 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     rcases hk with rfl | rfl <;> omega
   · rw [hcast_w, straightWires_append, straightWires_append, straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
-      compileProgFixed_wires _ support1342 (hw_dm.1.trans hdm_sub) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _,
+      compileProgFixed_wires _ (support1342k k) (hw_dm.1.trans hdm_sub) (qWire_mem_support1342k k) (yWire_mem_support1342k k) _,
       hstep.2.2.2.2⟩,
-      compileProgFixed_wires _ support1342 (hw_dm.2.trans hdm_sub) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-      compileProgFixed_wires _ support1342 hx_w1342 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342 (List.mem_of_mem_take hw))⟩
+      compileProgFixed_wires _ (support1342k k) (hw_dm.2.trans hdm_sub) (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+      compileProgFixed_wires _ (support1342k k) hx_w1342 (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+      by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342k k (List.mem_of_mem_take hw))⟩
 
 /-! ### `loadPairXYClear256` (`1,536` clear ports; `45,478` Tof at `k=16`, `89,172` Tof at `k=17`) -/
 
@@ -3829,9 +3870,9 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadPairXYClear256 hk s).WellFormed ∧
     removed 21 (loadPairXYClear256 hk s) = 0 ∧
     (∀ read h, ((loadPairXYClear256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 352 + (ss3Nodes k + 512) + 2 * (k - 1) + 352)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 341 + (ss3Nodes k + 512) + 2 * (k - 1) + 341)) ∧
     (loadPairXYClear256 hk s).gateSlots ≤ 400000000 ∧
-    ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342 := by
+    ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
   have hrm := rem_not_bitsW k hk
   have hph := divMod3FwdP_physical k hk1 rem1 rem0 rem1_ne_rem0 hrm.1 hrm.2
@@ -3839,12 +3880,12 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
   have hcnt_i := divMod3InvP_counts k hk1 rem1 rem0
   have hsl_dm := divMod3FwdP_slots k hk1 rem1 rem0
   have hw_dm := divMod3FwdP_wires k hk1 rem1 rem0
-  have hdm_sub : (rem1 :: rem0 :: bitsW k).toFinset ⊆ support1342.toFinset := fun w hw => by
+  have hdm_sub : (rem1 :: rem0 :: bitsW k).toFinset ⊆ (support1342k k).toFinset := fun w hw => by
     simp only [List.mem_toFinset, List.mem_cons] at hw ⊢
     rcases hw with rfl | rfl | hb
-    · exact cleanData793_sub_1342 rem1_mem_cleanData793
-    · exact cleanData793_sub_1342 rem0_mem_cleanData793
-    · rw [bitsW, List.mem_range'_1] at hb; rw [support1342, List.mem_range]; rcases hk with rfl | rfl <;> omega
+    · exact cleanData793_sub_1342k k rem1_mem_cleanData793
+    · exact cleanData793_sub_1342k k rem0_mem_cleanData793
+    · rw [bitsW, List.mem_range'_1] at hb; rw [mem_support1342k_iff]; rcases hk with rfl | rfl <;> exact ⟨by omega, fun _ => by omega⟩
   have hdm_nqy : qWire ∉ (rem1 :: rem0 :: bitsW k).toFinset ∧ yWire ∉ (rem1 :: rem0 :: bitsW k).toFinset := by
     refine ⟨fun hm => ?_, fun hm => ?_⟩
     · simp only [List.mem_toFinset, List.mem_cons] at hm
@@ -3883,10 +3924,10 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     rcases this with h | h
     · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
     · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-  have hx_w1342 : ECDSAAdd.wires lowQXRSub ⊆ support1342.toFinset := fun w hw =>
-    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (lowQXRSub_wires hw)))
-  have hy_w1342 : ECDSAAdd.wires lowQYRSub ⊆ support1342.toFinset := fun w hw =>
-    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointY_sub_1342, cleanPool810_sub_1342⟩) (List.mem_toFinset.mp (lowQYRSub_wires hw)))
+  have hx_w1342 : ECDSAAdd.wires lowQXRSub ⊆ (support1342k k).toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointX_sub_1342k k, cleanPool810_sub_1342k k⟩) (List.mem_toFinset.mp (lowQXRSub_wires hw)))
+  have hy_w1342 : ECDSAAdd.wires lowQYRSub ⊆ (support1342k k).toFinset := fun w hw =>
+    List.mem_toFinset.mpr ((List.append_subset.mpr ⟨pointY_sub_1342k k, cleanPool810_sub_1342k k⟩) (List.mem_toFinset.mp (lowQYRSub_wires hw)))
   have hcast_wf : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), (castStraight heq p).WellFormed ↔ p.WellFormed := by
     rintro _ _ _ rfl _; exact Iff.rfl
   have hcast_rem : ∀ {s0 e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1), removed 21 (castStraight heq p) = removed 21 p := by
@@ -3922,7 +3963,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h (4 * (2 * (k - 1))) (4 * (ss3Nodes k + 512))
       ((compileProgFixed_tCount _ s read h).trans (le_of_eq (by rw [hcnt_f.1])))
       (fun h' => hstepX.2.2.1 read h')
-    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 352) t1
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t1
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t2
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3931,7 +3972,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstepY.2.2.1 read h')
     have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t4
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 352) t5
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 341) t5
       (fun h' => (compileProgFixed_tCount lowQYRSub _ read h').trans (le_of_eq (by rw [lowQYRSub_counts.1])))
     have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t6
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3953,14 +3994,14 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       straightWires_append, straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
       List.append_subset.mpr ⟨List.append_subset.mpr ⟨List.append_subset.mpr ⟨
-        compileProgFixed_wires _ support1342 (hw_dm.1.trans hdm_sub) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _,
+        compileProgFixed_wires _ (support1342k k) (hw_dm.1.trans hdm_sub) (qWire_mem_support1342k k) (yWire_mem_support1342k k) _,
         hstepX.2.2.2.2⟩,
-        compileProgFixed_wires _ support1342 hx_w1342 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342 (List.mem_of_mem_take hw))⟩,
+        compileProgFixed_wires _ (support1342k k) hx_w1342 (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342k k (List.mem_of_mem_take hw))⟩,
         hstepY.2.2.2.2⟩,
-        compileProgFixed_wires _ support1342 (hw_dm.2.trans hdm_sub) (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-        compileProgFixed_wires _ support1342 hy_w1342 (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide)) _⟩,
-        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342 (List.mem_of_mem_take hw))⟩
+        compileProgFixed_wires _ (support1342k k) (hw_dm.2.trans hdm_sub) (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+        compileProgFixed_wires _ (support1342k k) hy_w1342 (qWire_mem_support1342k k) (yWire_mem_support1342k k) _⟩,
+        by rw [hcast_w]; exact (YBlindingQrom.xMeasureReg_wires cWord _).trans (fun w hw => cleanData793_sub_1342k k (List.mem_of_mem_take hw))⟩
 
 /-! ### Exact `CatHistSim` for `loadTripleXOpt256` and `loadPairXYClear256` -/
 
@@ -5083,9 +5124,9 @@ theorem yb_nodup :
         simp only [List.count_cons, List.count_append, pointX, pointY, beq_iff_eq, if_neg (Ne.symm hq), if_neg (Ne.symm hy)] at hz h4 ⊢; omega
 
 /-- Tuned Y-blinding parameters `(fky = 30, fwy = 64)` and `SQCSTRK` guard `g = 31`. -/
-def ybFK : Nat := 31
-def ybFW : Nat := 63
-def sqcG : Nat := 31
+def ybFK : Nat := 26
+def ybFW : Nat := 58
+def sqcG : Nat := 26
 
 theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
   have hcnt := List.nodup_iff_count.mp xyPool_nodup
@@ -5097,7 +5138,7 @@ def sqcStrkPhys : ECDSAAdd.Program :=
   sqcStrkCoreSub sqcG pointY pointX cleanPool810
 
 theorem sqcStrkPhys_counts :
-    ECDSAAdd.toffoliCount sqcStrkPhys = 43147 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 43147 := by
+    ECDSAAdd.toffoliCount sqcStrkPhys = 42032 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 42032 := by
   have h := sqcStrkCoreSub_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
     pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
   simpa [sqcStrkPhys, sqcG] using h
@@ -5151,7 +5192,7 @@ def bodyDetLen (k : Nat) (hk : k = 16 ∨ k = 17) : Nat :=
   compileProgLen (lowQCondNegY (signW k))
 
 def bodyCoreLen (k : Nat) (hk : k = 16 ∨ k = 17) : Nat :=
-  512 + bodyDetLen k hk
+  513 + bodyDetLen k hk
 
 /-- The 15-stage body circuit parameterized by the 2 already-sampled 256-bit coin vectors `(k1, k2)`. -/
 def bodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
@@ -5205,20 +5246,20 @@ def bodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     ((((((((((((((p1.append p2).append p3).append p4).append p5).append p6).append p7).append
       p8).append p9).append p10).append p11).append p12).append p13).append p14).append p15)
 
-/-- Full coin-randomized body circuit on `List.range 1342` (`sampleUniformBits 512` followed by `bodyDet1355`). -/
+/-- Full coin-randomized body circuit on `List.range 1342` (`sampleUniformBits 513` followed by `bodyDet1355`). -/
 def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     Straight (2 ^ k) start (start + bodyCoreLen k hk) :=
-  let s0 := start + 512
-  let pCoins : Straight (2 ^ k) start s0 := sampleUniformBits ybCl0 512 start
-  let k1 : ClVec 256 s0 := slotVec 256 start 0 1 s0 (fun i => by omega)
-  let k2 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
+  let s0 := start + 513
+  let pCoins : Straight (2 ^ k) start s0 := sampleUniformBits ybCl0 513 start
+  let k1 : ClVec 256 s0 := slotVec 256 (start + 1) 0 1 s0 (fun i => by omega)
+  let k2 : ClVec 256 s0 := slotVec 256 (start + 257) 0 1 s0 (fun i => by omega)
   castStraight (by unfold bodyCoreLen; omega)
     (pCoins.append (bodyDet1355 k hk s0 k1 k2))
 
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5372716 else 5810684 := by
+      if k = 16 then 5216948 else 5654916 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5262,7 +5303,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     yBlindDivPreV3_tCount (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len
       (castVec (by omega) k1) read h')
-  have h4 := straight_append_tCount_le _ _ read h _ (4 * 575898) h3 (fun h' =>
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 557399) h3 (fun h' =>
     (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
   have h5 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h4 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
@@ -5270,7 +5311,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h6 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h5 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 43147) h6 (fun h' =>
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 42032) h6 (fun h' =>
     (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
   have h8 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h7 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
@@ -5279,7 +5320,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h10 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h9 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h11 := straight_append_tCount_le _ _ read h _ (4 * 575898) h10 (fun h' =>
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 557399) h10 (fun h' =>
     (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
   have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
     (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
@@ -5311,34 +5352,37 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (bodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (bodyDet1355 k hk s0 k1 k2) = 0 ∧
     (bodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000000000 ∧
-    ChallengeMigration.straightWires (bodyDet1355 k hk s0 k1 k2) ⊆ support1342 := by
+    ChallengeMigration.straightWires (bodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hsign : 855 ≤ signW k ∧ signW k < 873 := by rcases hk with rfl | rfl <;> decide
-  have hsign_mem : signW k ∈ support1342 := by
-    unfold support1342; exact List.mem_range.mpr (by rcases hk with rfl | rfl <;> decide)
-  have hxy_sub : (pointX ++ pointY ++ cleanPool810) ⊆ support1342 :=
-    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1342, pointY_sub_1342⟩, cleanPool810_sub_1342⟩
-  have hqS : qWire ∈ support1342 := List.mem_range.mpr (by decide)
-  have hyS : yWire ∈ support1342 := List.mem_range.mpr (by decide)
-  have hcl0S : ybCl0 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
-  have hcl1S : ybCl1 ∈ support1342 := cleanPool810_sub_1342 (List.getElem_mem _)
-  have hyb_sub : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)) ⊆ support1342 := by
+  have hsign_mem : signW k ∈ support1342k k := by
+    rw [mem_support1342k_iff]
+    rcases hk with rfl | rfl
+    · exact ⟨by decide, fun _ => by decide⟩
+    · exact ⟨by decide, fun h => absurd h (by decide)⟩
+  have hxy_sub : (pointX ++ pointY ++ cleanPool810) ⊆ support1342k k :=
+    List.append_subset.mpr ⟨List.append_subset.mpr ⟨pointX_sub_1342k k, pointY_sub_1342k k⟩, cleanPool810_sub_1342k k⟩
+  have hqS : qWire ∈ support1342k k := qWire_mem_support1342k k
+  have hyS : yWire ∈ support1342k k := yWire_mem_support1342k k
+  have hcl0S : ybCl0 ∈ support1342k k := cleanPool810_sub_1342k k (List.getElem_mem _)
+  have hcl1S : ybCl1 ∈ support1342k k := cleanPool810_sub_1342k k (List.getElem_mem _)
+  have hyb_sub : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)) ⊆ support1342k k := by
     intro w hw; simp only [List.mem_cons, List.mem_append, ybCout, ybCin, ybZpad] at hw
     rcases hw with rfl | rfl | rfl | (h | h) | h
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.mem_of_mem_take h)
-    · exact pointY_sub_1342 h
-    · exact cleanPool810_sub_1342 (slice_mem cleanPool810 256 256 h)
-  have hyb_subX : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointX ++ ybCarry)) ⊆ support1342 := by
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.mem_of_mem_take h)
+    · exact pointY_sub_1342k k h
+    · exact cleanPool810_sub_1342k k (slice_mem cleanPool810 256 256 h)
+  have hyb_subX : (ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointX ++ ybCarry)) ⊆ support1342k k := by
     intro w hw; simp only [List.mem_cons, List.mem_append, ybCout, ybCin, ybZpad] at hw
     rcases hw with rfl | rfl | rfl | (h | h) | h
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.getElem_mem _)
-    · exact cleanPool810_sub_1342 (List.mem_of_mem_take h)
-    · exact pointX_sub_1342 h
-    · exact cleanPool810_sub_1342 (slice_mem cleanPool810 256 256 h)
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.getElem_mem _)
+    · exact cleanPool810_sub_1342k k (List.mem_of_mem_take h)
+    · exact pointX_sub_1342k k h
+    · exact cleanPool810_sub_1342k k (slice_mem cleanPool810 256 256 h)
   have hnd_win : (qWire :: yWire :: ybCout :: ybCin :: ybZpad :: (ybTmp ++ pointY ++ ybCarry)).Nodup := by
     have hcnt := List.nodup_iff_count.mp yb_nodup
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w
@@ -5360,12 +5404,12 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     · rcases hk with rfl | rfl <;> simp [yWire, signW] at h
     · exact qy_not_mem_xyPool.2 (List.mem_append_left _ (List.mem_append_right _ h))
     · exact qy_not_mem_xyPool.2 (List.mem_append_right _ h)
-  have hny_w1342 : ECDSAAdd.wires (lowQCondNegY (signW k)) ⊆ support1342.toFinset := fun w hw => by
+  have hny_w1342 : ECDSAAdd.wires (lowQCondNegY (signW k)) ⊆ (support1342k k).toFinset := fun w hw => by
     have h1 := hny_w hw; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h1 ⊢
     rcases h1 with rfl | h | h
     · exact hsign_mem
-    · exact pointY_sub_1342 h
-    · exact cleanPool810_sub_1342 h
+    · exact pointY_sub_1342k k h
+    · exact cleanPool810_sub_1342k k h
   have hdiv_nq : qWire ∉ ECDSAAdd.wires pmDivPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hm))
   have hdiv_ny : yWire ∉ ECDSAAdd.wires pmDivPhys := fun hm => qy_not_mem_xyPool.2 (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hm))
   have hmul_nq : qWire ∉ ECDSAAdd.wires pmMulPhys := fun hm => qy_not_mem_xyPool.1 (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hm))
@@ -5400,9 +5444,9 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     loadTripleXOptRefs k s8 s13 (by omega) ++
     loadPairXYRefs k s12 s13 (by omega)
   let s14 := s13 + (fixupBackendV3 k hk).fin
-  have hmp12 := yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
+  have hmp12 := yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry (support1342k k) ybCout ybCin ybZpad
     (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
-    hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub (castVec (show s0 ≤ s11 by omega) k2)
+    hqS hyS hcl0S hcl1S (pointX_sub_1342k k) hyb_sub (castVec (show s0 ≤ s11 by omega) k2)
   refine ⟨?_, ?_, ?_, ?_⟩
   · have wf1 := compileProgFixed_wf (n := 2 ^ k) _ hny_nq hny_ny (lowQCondNegY_physical hsign) s0
     have wf2 := straight_append_wf wf1 (loadPairXYClear256_props hk s1).1
@@ -5485,28 +5529,28 @@ theorem bodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     omega
   · rw [hcast_w]
     simp only [straightWires_append, hcast_w]
-    have hxs : ∀ (s' : Nat), ChallengeMigration.straightWires (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done) ⊆ support1342 :=
+    have hxs : ∀ (s' : Nat), ChallengeMigration.straightWires (Straight.gate (n := 2 ^ k) (start := s') (.literal (.X (signW k))) .done) ⊆ support1342k k :=
       fun _ w hw => by simp [ChallengeMigration.straightWires, templateGateWires, gateWires] at hw; subst hw; exact hsign_mem
-    have hsub_all (p1 p2 : List Wire) (h1 : p1 ⊆ support1342) (h2 : p2 ⊆ support1342) : p1 ++ p2 ⊆ support1342 :=
+    have hsub_all (p1 p2 : List Wire) (h1 : p1 ⊆ support1342k k) (h2 : p2 ⊆ support1342k k) : p1 ++ p2 ⊆ support1342k k :=
       List.append_subset.mpr ⟨h1, h2⟩
     refine hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _
       (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _ (hsub_all _ _
-        (compileProgFixed_wires _ support1342 hny_w1342 hqS hyS _)
+        (compileProgFixed_wires _ (support1342k k) hny_w1342 hqS hyS _)
         (loadPairXYClear256_props hk _).2.2.2.2)
-        (yBlindDivPreV3_wires qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
-          (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub))
-        (compileProgFixed_wires pmDivPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hw)))) hqS hyS _))
-        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hyb_sub))
-        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointX ybCarry support1342 ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len _ hqS hyS hyb_subX))
-        (compileProgFixed_wires sqcStrkPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (sqcStrkPhys_props.1 hw)))) hqS hyS _))
-        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointX ybCarry support1342 ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len _ hqS hyS hyb_subX))
+        (yBlindDivPreV3_wires qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry (support1342k k) ybCout ybCin ybZpad
+          (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hcl0S hcl1S (pointX_sub_1342k k) hyb_sub))
+        (compileProgFixed_wires pmDivPhys (support1342k k) (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.1 hw)))) hqS hyS _))
+        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointY ybCarry (support1342k k) ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hyb_sub))
+        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointX ybCarry (support1342k k) ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len _ hqS hyS hyb_subX))
+        (compileProgFixed_wires sqcStrkPhys (support1342k k) (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (sqcStrkPhys_props.1 hw)))) hqS hyS _))
+        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointX ybCarry (support1342k k) ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len _ hqS hyS hyb_subX))
         (loadTripleXOpt256_props hk _).2.2.2.2)
-        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hyb_sub))
-        (compileProgFixed_wires pmMulPhys support1342 (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hw)))) hqS hyS _))
+        (yBlindWinRSub_wires qWire yWire rsubFK rsubFW ybTmp pointY ybCarry (support1342k k) ybCout ybCin ybZpad (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len _ hqS hyS hyb_sub))
+        (compileProgFixed_wires pmMulPhys (support1342k k) (fun w hw => List.mem_toFinset.mpr (hxy_sub (List.mem_toFinset.mp (pmDivMulPhys_wires.2 hw)))) hqS hyS _))
         hmp12.2.2.2.2)
         (loadPairXYClear256_props hk s12).2.2.2.2)
         ((fixupBackendV3 k hk).wires_sub s13 refs))
-      (hsub_all _ _ (hsub_all _ _ (hxs _) (compileProgFixed_wires _ support1342 hny_w1342 hqS hyS s14)) (hxs _))
+      (hsub_all _ _ (hsub_all _ _ (hxs _) (compileProgFixed_wires _ (support1342k k) hny_w1342 hqS hyS s14)) (hxs _))
 
 section BodyCoreStatic
 attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
@@ -5514,12 +5558,12 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5372716 else 5810684) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5216948 else 5654916) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
-    ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342 := by
-  have hd := bodyDet1355_static k hk (start + 512)
-    (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
-    (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega))
+    ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
+  have hd := bodyDet1355_static k hk (start + 513)
+    (slotVec 256 (start + 1) 0 1 (start + 513) (fun i => by omega))
+    (slotVec 256 (start + 257) 0 1 (start + 513) (fun i => by omega))
   have hcast_wf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) start e1), p.WellFormed → (castStraight heq p).WellFormed := by
     rintro _ _ rfl _ h; exact h
   have hcast_rem : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) start e1), removed 21 (castStraight heq p) = removed 21 p := by
@@ -5534,26 +5578,26 @@ theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     rintro _ _ rfl _; rfl
   unfold bodyCore1355
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact hcast_wf (by unfold bodyCoreLen; omega) _ (straight_append_wf (sampleUniformBits_wellFormed ybCl0 512 start) hd.1)
+  · exact hcast_wf (by unfold bodyCoreLen; omega) _ (straight_append_wf (sampleUniformBits_wellFormed ybCl0 513 start) hd.1)
   · rw [hcast_rem, YBlindingQrom.straight_append_removed, sampleUniformBits_removed, hd.2.1]
   · intro read h; rw [hcast_t]
-    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 512 start)
-      (bodyDet1355 k hk (start + 512)
-        (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
-        (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega)))
-      read h 0 _ (le_of_eq (sampleUniformBits_tCount ybCl0 512 start read h))
-      (fun h' => bodyDet1355_tCount_bound k hk (start + 512)
-        (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
-        (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega)) read h')
+    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 513 start)
+      (bodyDet1355 k hk (start + 513)
+        (slotVec 256 (start + 1) 0 1 (start + 513) (fun i => by omega))
+        (slotVec 256 (start + 257) 0 1 (start + 513) (fun i => by omega)))
+      read h 0 _ (le_of_eq (sampleUniformBits_tCount ybCl0 513 start read h))
+      (fun h' => bodyDet1355_tCount_bound k hk (start + 513)
+        (slotVec 256 (start + 1) 0 1 (start + 513) (fun i => by omega))
+        (slotVec 256 (start + 257) 0 1 (start + 513) (fun i => by omega)) read h')
     exact h1.trans (by omega)
   · rw [hcast_sl, straight_append_gateSlots]
-    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 512 start
+    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 513 start
     have hds := hd.2.2.1; omega
   · rw [hcast_w, straightWires_append]
     refine List.append_subset.mpr ⟨fun w hw => ?_, hd.2.2.2⟩
-    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 512 start hw
+    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 513 start hw
     simp only [List.mem_singleton] at this; subst this
-    exact cleanPool810_sub_1342 (List.getElem_mem _)
+    exact cleanPool810_sub_1342k k (List.getElem_mem _)
 
 end BodyCoreStatic
 
@@ -7038,7 +7082,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 s then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (1476 / 1000000000 : ℝ) := by
+      (2 ^ 512 : ℝ) * (46745 / 1000000000 : ℝ) := by
   classical
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : NeZero ShorECDLP.p := ⟨ShorECDLP.Secp256k1.p_prime.ne_zero⟩
@@ -7246,12 +7290,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         exact hle
       let A1 : Nat := (cNat + 37 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
+          (3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat)) +
           331 * 2 ^ (256 - sqcG) +
           (2 ^ (256 - rsubFK) + cNat * 2 ^ (256 - rsubFW) + 2 ^ (256 - rsubFK))
       let A2 : Nat := (cNat + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat)) +
+          (3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat)) +
           cNat * 2 ^ (256 - rsubFW)
       have hBad1_le : (Finset.univ.filter (fun k1 : Fin (2 ^ 256) => ¬ Good1 k1)).card ≤ A1 := by
         let S_yb := Finset.univ.filter (fun k1 : Fin (2 ^ 256) =>
@@ -7288,7 +7332,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h2 := mul_right_cancel₀ hX1_nz h1
           have hv := congrArg ZMod.val h2
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 9 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k1 => (k1.val : ECDSAAdd.Fp) - lam
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
             simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
@@ -7351,7 +7395,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h1 := (sub_eq_zero.mp ha.2).trans (sub_eq_zero.mp hb.2).symm
           have hv := congrArg ZMod.val h1
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 448 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat) := by
+        have hC : S_pm.card ≤ 3 * cNat * 2 ^ 170 + 443 * (2 * 2 ^ (256 - pmCK) + 2 ^ (256 - pmFK) + 2 * cNat * 2 ^ (256 - pmFW) + 10 * cNat) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k2 =>
             if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
@@ -7456,9 +7500,9 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           exact hp
         exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by
           simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact le_rfl))
-      have hNum : (A1 + A2) * 1000000000 ≤ 1476 * 2 ^ 256 := by
+      have hNum : (A1 + A2) * 1000000000 ≤ 46745 * 2 ^ 256 := by
         dsimp only [A1, A2]; norm_num [cNat, ybFK, ybFW, pmCK, pmFK, pmFW, sqcG, rsubFK, rsubFW]
-      have hcard_final : BadAll.card * 1000000000 ≤ 1476 * 2 ^ 512 := by
+      have hcard_final : BadAll.card * 1000000000 ≤ 46745 * 2 ^ 512 := by
         have h1 : BadAll.card ≤ (A1 + A2) * 2 ^ 256 := by
           have hmul1 := Nat.mul_le_mul_right (2 ^ 256) hBad1_le
           have hmul2 := Nat.mul_le_mul_left (2 ^ 256) hBad2_le
@@ -7470,12 +7514,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         calc BadAll.card * 1000000000
             ≤ (A1 + A2) * 2 ^ 256 * 1000000000 := Nat.mul_le_mul_right _ h1
           _ = (A1 + A2) * 1000000000 * 2 ^ 256 := by rw [mul_right_comm]
-          _ ≤ 1476 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
-          _ = 1476 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
+          _ ≤ 46745 * 2 ^ 256 * 2 ^ 256 := Nat.mul_le_mul_right _ hNum
+          _ = 46745 * (2 ^ 256 * 2 ^ 256) := by rw [mul_assoc]
       refine hsum_nat.trans ?_
-      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 1476 * (2 : ℝ) ^ 512 := by
+      have hreal : (BadAll.card : ℝ) * 1000000000 ≤ 46745 * (2 : ℝ) ^ 512 := by
         simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using (Nat.cast_le (α := ℝ)).mpr hcard_final
-      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (1476 / 1000000000 : ℝ) := by
+      have hdiv : (BadAll.card : ℝ) ≤ (2 : ℝ) ^ 512 * (46745 / 1000000000 : ℝ) := by
         rw [mul_div_assoc', le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000)]
         exact hreal.trans_eq (mul_comm _ _)
       exact hdiv
@@ -9930,12 +9974,12 @@ def BadDenom460 : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat x))
 
 private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
-    (hS1 : S ≤ 512) (hS2 : 1 + 223 ≤ S)
+    (hS1 : S ≤ 512) (hS2 : 1 + 219 ≤ S)
     (hS_eq : Env460Walk.env460.S = S) (hpw_eq : Env460Walk.env460.postW = pw)
     (hdrops_ok : ∀ i, 1 ≤ i → i < S → pw i < (if i = 0 then 258 else pw (i - 1)) → pw i < S - i + 1 →
       2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257)
     (num den : Nat) (hden : 0 < den)
-    (hle : ((evalK0ZeroQ1 S 223 446 8765 10000).add (evalBadDropRangeK0Zero S pw S)).leRat num den = true) :
+    (hle : ((evalK0ZeroQ1 S 219 447 9454 10000).add (evalBadDropRangeK0Zero S pw S)).leRat num den = true) :
     ((badStackOdd460).card : ℝ) ≤ (num : ℝ) / (den : ℝ) * (2 : ℝ) ^ 256 := by
   let dropIdx := (Finset.range S).filter (fun i =>
     1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)
@@ -9996,8 +10040,8 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
         ∑ i ∈ dropIdx, (BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0).card := by
       dsimp only [Senv] at h1; omega
     exact_mod_cast hnat
-  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0ZeroQ1 S 223 446 8765 10000).toReal * (2 : ℝ) ^ 256 :=
-    evalK0ZeroQ1_sound S 223 446 8765 10000 hS1 hS2 (by decide) (by decide)
+  have hk0_le : ((BadS_k0 S 0).card : ℝ) ≤ (evalK0ZeroQ1 S 219 447 9454 10000).toReal * (2 : ℝ) ^ 256 :=
+    evalK0ZeroQ1_sound S 219 447 9454 10000 hS1 hS2 (by decide) (by decide)
   have hdrop_bound : ∀ n ≤ S,
       (∑ i ∈ (Finset.range n).filter (fun i =>
         1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1),
@@ -10027,7 +10071,7 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   have htot := hcard_split.trans (add_le_add hk0_le hSenv_le)
   rw [← add_mul] at htot
   have hdy := mul_le_mul_of_nonneg_right
-    (DyadicHi.add_sound (evalK0ZeroQ1 S 223 446 8765 10000) (evalBadDropRangeK0Zero S pw S))
+    (DyadicHi.add_sound (evalK0ZeroQ1 S 219 447 9454 10000) (evalBadDropRangeK0Zero S pw S))
     (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   have hrat := mul_le_mul_of_nonneg_right
     (DyadicHi.leRat_sound _ num den hden hle)
@@ -10035,14 +10079,14 @@ private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
   exact htot.trans (hdy.trans hrat)
 
 theorem badStackOdd460_card :
-    ((badStackOdd460).card : ℝ) ≤ (157400000 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
-  have h := badStackOdd_of_dyadic 450 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
+    ((badStackOdd460).card : ℝ) ≤ (3350000000 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
+  have h := badStackOdd_of_dyadic 445 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
     (fun i hi1 hi2 hdrop hramp =>
-      (by decide +kernel : ∀ i < 450, 1 ≤ i →
+      (by decide +kernel : ∀ i < 445, 1 ≤ i →
         Env460Walk.env460PostW i < (if i = 0 then 258 else Env460Walk.env460PostW (i - 1)) →
-        Env460Walk.env460PostW i < 450 - i + 1 →
+        Env460Walk.env460PostW i < 445 - i + 1 →
         2 ≤ i ∧ 2 ≤ Env460Walk.env460PostW i ∧ Env460Walk.env460PostW i ≤ 257) i hi2 hi1 hdrop hramp)
-    157400000 (10 ^ 15) (by decide) (by decide +kernel)
+    3350000000 (10 ^ 15) (by decide) (by decide +kernel)
   simpa only [Nat.cast_ofNat, Nat.cast_pow] using h
 
 theorem badDenom460_card : BadDenom460.card ≤ 2 * badStackOdd460.card := by
@@ -10715,25 +10759,34 @@ private theorem sqrt2_inv_pow_normSq (m : Nat) :
 private theorem fourierOutcomes_length_eq (m : Nat) : (fourierOutcomes m).length = 2 ^ m :=
   fourierOutcomes_length m
 
-/-- A coin-randomized approximate catalyst window: runs `pre`, then `sampleUniformBits coinWire coinLen`,
+/-- A coin-randomized approximate catalyst window: runs `pre`, then `sampleUniformBits coinWire (coinLen + 1)`
+    (`1` unconditional coin-wire reset bit `b0` + `coinLen` uniform coin bits `c`),
     then deterministic `detCore` whose coherence holds on `goodDet s ∧ goodCoin c s`. -/
 structure CoinApproxWindow {n : Nat} (y : Wire) (read : ConstantBit n → Bool) where
   model : WindowModel read
   catPhys : Single.Window n
   pre : Circuit
+  wpre : Nat → ℂ
   coinWire : Wire
   coinLen : Nat
   detLen : Nat
-  count_eq : coinLen + detLen = catPhys.count
-  detCore : (start : Nat) → Straight n (start + coinLen) (start + coinLen + detLen)
+  count_eq : (coinLen + 1) + detLen = catPhys.count
+  detCore : (start : Nat) → Straight n (start + (coinLen + 1)) (start + (coinLen + 1) + detLen)
   prog_eq : ∀ start, catPhys.program start =
     (ConditionalCatalyst.compile y (literalProgram pre)).append
-      (castFinish (by omega : start + coinLen + detLen = start + catPhys.count)
-        ((sampleUniformBits coinWire coinLen start).append (detCore start)))
+      (castFinish (by omega : start + (coinLen + 1) + detLen = start + catPhys.count)
+        ((sampleUniformBits coinWire (coinLen + 1) start).append (detCore start)))
   pre_noY : y ∉ circuitWires pre
   pre_wf : CircuitWellFormed pre
+  pre_expand : ∀ s : BasisState, Clean model.physical.wires.reverse s →
+    Quantum.run pre (Quantum.run (model.physical.wires.reverse.map Gate.H) (ket s)) =
+      ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ model.physical.wires.length) •
+        ((fourierOutcomes model.physical.wires.length).map (fun b =>
+          wpre (boolWordToNat b) • ket (phaseWordState model.physical.wires.reverse b s))).sum
   coinWire_ne_y : coinWire ≠ y
+  core_update : BasisState → BasisState
   core_ideal : State →ₗ[ℂ] State
+  core_ideal_eq : core_ideal = Finsupp.lmapDomain ℂ ℂ core_update
   ideal_eq : model.ideal = core_ideal.comp (Quantum.run pre)
   wires_eq : catPhys.wires = model.physical.wires
   noY : y ∉ model.physical.wires
@@ -10741,9 +10794,9 @@ structure CoinApproxWindow {n : Nat} (y : Wire) (read : ConstantBit n → Bool) 
   goodCoin : List Bool → BasisState → Prop
   coinBadFrac : ℝ
   coinBadFrac_nn : 0 ≤ coinBadFrac
-  detCoherent : ∀ (start : Nat) (history : Fin start → Bool) (c : List Bool), c ∈ fourierOutcomes coinLen →
+  detCoherent : ∀ (start : Nat) (history : Fin start → Bool) (b0 : Bool) (c : List Bool), c ∈ fourierOutcomes coinLen →
     CatCoherent y
-      ((detCore start).instantiate read (Single.historyAfter (start + coinLen) history c))
+      ((detCore start).instantiate read (Single.historyAfter (start + (coinLen + 1)) history (b0 :: c)))
       core_ideal (fun s => goodDet s ∧ goodCoin c s)
   coinAvg : ∀ s, goodDet s →
     ((fourierOutcomes coinLen).map (fun c => if goodCoin c s then (0 : ℝ) else 1)).sum ≤
@@ -10973,7 +11026,7 @@ theorem coinSelectedAxisDep_subUnital {n : Nat} {y : Wire} {read : ConstantBit n
       rw [w.prog_eq start]
       refine straight_append_wellFormed _ _ hpre_wf ?_
       rw [castFinish_wellFormed]
-      exact straight_append_wellFormed _ _ (sampleUniformBits_wellFormed w.coinWire w.coinLen start) (w.detCore_wf start)
+      exact straight_append_wellFormed _ _ (sampleUniformBits_wellFormed w.coinWire (w.coinLen + 1) start) (w.detCore_wf start)
     have hprep_wf : (prepareOuterBank w.catPhys.wires.reverse (w.catPhys.program start)).WellFormed := by
       clear hstep hmass hle hpre_wf
       induction w.catPhys.wires.reverse with
@@ -10982,68 +11035,1802 @@ theorem coinSelectedAxisDep_subUnital {n : Nat} {y : Wire} {read : ConstantBit n
     exact hle.trans_eq (AdaptiveCircuit.run_preservesBornMass _
       ((prepareOuterBank w.catPhys.wires.reverse (w.catPhys.program start)).instantiate_wellFormed read history hprep_wf) φ)
 
-/-- Coin-averaged Minkowski `ℓ^2` error recursion across a `CoinApproxWindow` list. -/
-def coinAxisSqrtErr {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
-    List (CoinApproxWindow y read) → List Bool → (List Bool → State → ℝ) → State → ℝ
-  | List.nil, prior, baseErr, ψ => baseErr prior ψ
-  | w :: ws, prior, baseErr, ψ =>
+/-! ### Global `ALL_GOOD` Deferred-Measurement Union Bound (`2 * sqrt(∑_j bad_j)` across all 27 windows!) -/
+
+/-- Augmented state: physical `BasisState` paired with deferred future bank inputs `List (List Bool)`. -/
+abbrev AugState := (BasisState × List (List Bool)) →₀ ℂ
+
+def augKet (s : BasisState) (bs : List (List Bool)) : AugState :=
+  Finsupp.single (s, bs) 1
+
+def augNormSq (Φ : AugState) : ℝ :=
+  ∑ x ∈ Φ.support, Complex.normSq (Φ x)
+
+def augRestrict (P : BasisState × List (List Bool) → Prop) (Φ : AugState) : AugState :=
+  Finsupp.filter P Φ
+
+def augBornMass (I : List (AugState →ₗ[ℂ] State)) (Φ : AugState) : ℝ :=
+  (I.map (fun K => normSq (K Φ))).sum
+
+private theorem augNormSq_nonneg (Φ : AugState) : 0 ≤ augNormSq Φ :=
+  Finset.sum_nonneg (fun _ _ => Complex.normSq_nonneg _)
+
+private theorem augBornMass_nonneg (I : List (AugState →ₗ[ℂ] State)) (Φ : AugState) :
+    0 ≤ augBornMass I Φ :=
+  List.sum_nonneg (fun r hr => by obtain ⟨_, _, rfl⟩ := List.mem_map.mp hr; exact ApproximatePhase34.mass_nonneg _)
+
+private theorem augNormSq_neg (Φ : AugState) : augNormSq (-Φ) = augNormSq Φ := by
+  unfold augNormSq; rw [Finsupp.support_neg]
+  apply Finset.sum_congr rfl; intro x _; simp
+
+private theorem augNormSq_smul (c : ℂ) (Φ : AugState) : augNormSq (c • Φ) = Complex.normSq c * augNormSq Φ := by
+  classical
+  unfold augNormSq
+  by_cases hc : c = 0
+  · subst hc; simp
+  · have hsup : (c • Φ).support = Φ.support := by
+      ext x; simp [Finsupp.mem_support_iff, hc]
+    rw [hsup, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro x _
+    simp [map_mul]
+
+private theorem augNormSq_on (Φ : AugState) (T : Finset (BasisState × List (List Bool)))
+    (hT : Φ.support ⊆ T) : augNormSq Φ = ∑ x ∈ T, Complex.normSq (Φ x) := by
+  unfold augNormSq
+  apply Finset.sum_subset hT
+  intro x _ hx; rw [Finsupp.notMem_support_iff.mp hx, map_zero]
+
+private theorem augRestrict_add_compl (P : BasisState × List (List Bool) → Prop) (Φ : AugState) :
+    augRestrict P Φ + augRestrict (fun x => ¬ P x) Φ = Φ := by
+  ext x; unfold augRestrict
+  by_cases h : P x <;> simp [Finsupp.filter_apply, h]
+
+private theorem augRestrict_smul (P : BasisState × List (List Bool) → Prop) (c : ℂ) (Φ : AugState) :
+    augRestrict P (c • Φ) = c • augRestrict P Φ := by
+  ext x; unfold augRestrict
+  by_cases h : P x <;> simp [Finsupp.filter_apply, h]
+
+private theorem augRestrict_mem (P : BasisState × List (List Bool) → Prop) (Φ : AugState)
+    (x : BasisState × List (List Bool)) (hx : x ∈ (augRestrict P Φ).support) :
+    P x ∧ x ∈ Φ.support := by
+  have hne := Finsupp.mem_support_iff.mp hx
+  unfold augRestrict at hne
+  by_cases h : P x
+  · rw [Finsupp.filter_apply_pos P Φ h] at hne
+    exact ⟨h, Finsupp.mem_support_iff.mpr hne⟩
+  · rw [Finsupp.filter_apply_neg P Φ h] at hne; exact absurd rfl hne
+
+private theorem augNormSq_restrict_eq (P : BasisState × List (List Bool) → Prop) (Φ : AugState) :
+    augNormSq (augRestrict P Φ) = ∑ x ∈ Φ.support, if P x then Complex.normSq (Φ x) else 0 := by
+  have hsub : (augRestrict P Φ).support ⊆ Φ.support := fun x hx => (augRestrict_mem P Φ x hx).2
+  rw [augNormSq_on _ Φ.support hsub]
+  apply Finset.sum_congr rfl; intro x _
+  unfold augRestrict; by_cases h : P x <;> simp [Finsupp.filter_apply, h]
+
+private theorem augBornMass_flatMap {α : Type} (xs : List α)
+    (g : α → List (AugState →ₗ[ℂ] State)) (Φ : AugState) :
+    augBornMass (xs.flatMap g) Φ = (xs.map (fun x => augBornMass (g x) Φ)).sum := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [augBornMass, List.flatMap_cons, List.map_append, List.sum_append,
+      List.map_cons, List.sum_cons]
+    exact congrArg _ ih
+
+private theorem augBornMass_map_comp (I : List (AugState →ₗ[ℂ] State))
+    (M : AugState →ₗ[ℂ] AugState) (Φ : AugState) :
+    augBornMass (I.map (fun K => K.comp M)) Φ = augBornMass I (M Φ) := by
+  simp [augBornMass, List.map_map, Function.comp_def]
+
+private theorem augBornMass_smul (I : List (AugState →ₗ[ℂ] State)) (c : ℂ) (Φ : AugState) :
+    augBornMass I (c • Φ) = Complex.normSq c * augBornMass I Φ := by
+  induction I with
+  | nil => simp [augBornMass]
+  | cons K Ks ih =>
+    change normSq (K (c • Φ)) + augBornMass Ks (c • Φ) =
+      Complex.normSq c * (normSq (K Φ) + augBornMass Ks Φ)
+    rw [map_smul, normSq_smul, ih]; ring
+
+private theorem augInstrument_sqrt_add (I : List (AugState →ₗ[ℂ] State)) (Φ Ψ : AugState) :
+    Real.sqrt (augBornMass I (Φ + Ψ)) ≤ Real.sqrt (augBornMass I Φ) + Real.sqrt (augBornMass I Ψ) := by
+  have hper : ∀ K ∈ I, normSq (K (Φ + Ψ)) ≤ (Real.sqrt (normSq (K Φ)) + Real.sqrt (normSq (K Ψ))) ^ 2 := by
+    intro K _
+    rw [map_add]
+    have h1 := instrument_sqrt_add [⟨[], LinearMap.id⟩] (K Φ) (K Ψ)
+    simp only [Instrument.bornMass, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      LinearMap.id_coe, id_eq, add_zero] at h1
+    have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+    rwa [Real.sq_sqrt (ApproximatePhase34.mass_nonneg _)] at hsq
+  have hle : augBornMass I (Φ + Ψ) ≤
+      (I.map (fun K => (Real.sqrt (normSq (K Φ)) + Real.sqrt (normSq (K Ψ))) ^ 2)).sum :=
+    list_sum_map_le I _ _ hper
+  have hm := list_sqrt_sum_sq_add I
+    (fun K => Real.sqrt (normSq (K Φ))) (fun K => Real.sqrt (normSq (K Ψ)))
+    (fun _ _ => Real.sqrt_nonneg _) (fun _ _ => Real.sqrt_nonneg _)
+  have hsqL : (I.map (fun K => (Real.sqrt (normSq (K Φ))) ^ 2)).sum = augBornMass I Φ := by
+    unfold augBornMass; apply congrArg List.sum; apply List.map_congr_left; intro K _
+    exact Real.sq_sqrt (ApproximatePhase34.mass_nonneg _)
+  have hsqR : (I.map (fun K => (Real.sqrt (normSq (K Ψ))) ^ 2)).sum = augBornMass I Ψ := by
+    unfold augBornMass; apply congrArg List.sum; apply List.map_congr_left; intro K _
+    exact Real.sq_sqrt (ApproximatePhase34.mass_nonneg _)
+  rw [hsqL, hsqR] at hm
+  exact (Real.sqrt_le_sqrt hle).trans hm
+
+/-- Slice an `AugState` at a fixed future-bank list `bs`, returning a `State`. -/
+def sliceOf (bs : List (List Bool)) : AugState →ₗ[ℂ] State where
+  toFun Φ := (Finsupp.filter (fun x : BasisState × List (List Bool) => x.2 = bs) Φ).mapDomain Prod.fst
+  map_add' Φ Ψ := by
+    ext s; simp only [Finsupp.filter_add, Finsupp.mapDomain_add, Finsupp.add_apply]
+  map_smul' c Φ := by
+    ext s; simp only [Finsupp.filter_smul, Finsupp.mapDomain_smul, Finsupp.smul_apply, RingHom.id_apply]
+
+private theorem sliceOf_apply (bs : List (List Bool)) (Φ : AugState) (s : BasisState) :
+    sliceOf bs Φ s = Φ (s, bs) := by
+  classical
+  change ((Finsupp.filter (fun x : BasisState × List (List Bool) => x.2 = bs) Φ).mapDomain Prod.fst) s = Φ (s, bs)
+  have hsub : (↑(Finsupp.filter (fun x : BasisState × List (List Bool) => x.2 = bs) Φ).support : Set _) ⊆
+      {x : BasisState × List (List Bool) | x.2 = bs} := by
+    intro x hx
+    change x.2 = bs
+    have hne := Finsupp.mem_support_iff.mp (Finset.mem_coe.mp hx)
+    by_contra h; rw [Finsupp.filter_apply_neg (fun y : BasisState × List (List Bool) => y.2 = bs) Φ h] at hne; exact hne rfl
+  have hinj : Set.InjOn Prod.fst {x : BasisState × List (List Bool) | x.2 = bs} :=
+    fun x hx y hy hxy => Prod.ext hxy (hx.trans hy.symm)
+  have hmem : (s, bs) ∈ {x : BasisState × List (List Bool) | x.2 = bs} := rfl
+  exact (Finsupp.mapDomain_apply' {x : BasisState × List (List Bool) | x.2 = bs}
+      (Finsupp.filter (fun x : BasisState × List (List Bool) => x.2 = bs) Φ) hsub hinj hmem).trans
+    (by simp [Finsupp.filter_apply])
+
+private theorem sliceOf_augKet (bs bs' : List (List Bool)) (s : BasisState) :
+    sliceOf bs (augKet s bs') = if bs' = bs then ket s else 0 := by
+  ext u; rw [sliceOf_apply]; unfold augKet ket
+  by_cases hb : bs' = bs
+  · subst hb; by_cases hu : u = s <;> simp [hu, Ne.symm, Finsupp.single_apply]
+  · have hne : (s, bs') ≠ (u, bs) := fun h => hb (congrArg Prod.snd h)
+    simp [hb, Finsupp.single_eq_of_ne hne]
+
+private theorem augNormSq_eq_sum_sliceOf (Φ : AugState) (B : Finset (List (List Bool)))
+    (hB : ∀ x ∈ Φ.support, x.2 ∈ B) :
+    augNormSq Φ = ∑ bs ∈ B, normSq (sliceOf bs Φ) := by
+  classical
+  have hslice_norm (bs : List (List Bool)) :
+      normSq (sliceOf bs Φ) = ∑ x ∈ Φ.support.filter (fun x => x.2 = bs), Complex.normSq (Φ x) := by
+    have hsub : (sliceOf bs Φ).support ⊆ (Φ.support.filter (fun x => x.2 = bs)).image Prod.fst := by
+      intro s hs
+      have hne : Φ (s, bs) ≠ 0 := by rwa [← sliceOf_apply bs Φ s, ← Finsupp.mem_support_iff]
+      exact Finset.mem_image.mpr ⟨(s, bs), Finset.mem_filter.mpr ⟨Finsupp.mem_support_iff.mpr hne, rfl⟩, rfl⟩
+    rw [ApproximatePhase34.mass_on _ _ hsub]
+    rw [Finset.sum_image (by
+      intro x hx y hy hxy
+      exact Prod.ext hxy ((Finset.mem_filter.mp hx).2.trans (Finset.mem_filter.mp hy).2.symm))]
+    apply Finset.sum_congr rfl; intro x hx
+    rw [sliceOf_apply, ← (Finset.mem_filter.mp hx).2]
+  simp_rw [hslice_norm]
+  unfold augNormSq
+  rw [← Finset.sum_fiberwise_of_maps_to hB]
+
+def extractNil : AugState →ₗ[ℂ] State := sliceOf List.nil
+
+def ofState : State →ₗ[ℂ] AugState :=
+  Finsupp.lmapDomain ℂ ℂ (fun s : BasisState => (s, (List.nil : List (List Bool))))
+
+private theorem ofState_ket (s : BasisState) : ofState (ket s) = augKet s List.nil := by
+  simp [ofState, ket, augKet, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+
+private theorem extractNil_ofState (φ : State) : extractNil (ofState φ) = φ := by
+  ext s; rw [extractNil, sliceOf_apply]
+  change (Finsupp.mapDomain (fun u : BasisState => (u, ([] : List (List Bool)))) φ) (s, []) = φ s
+  exact Finsupp.mapDomain_apply (fun a b h => congrArg Prod.fst h) φ s
+
+private theorem extractNil_normSq (Φ : AugState) (h : ∀ x ∈ Φ.support, x.2 = []) :
+    normSq (extractNil Φ) = augNormSq Φ := by
+  rw [augNormSq_eq_sum_sliceOf Φ {[]} (fun x hx => Finset.mem_singleton.mpr (h x hx)), Finset.sum_singleton]
+  rfl
+
+/-- Lift any linear map `T : State →ₗ[ℂ] State` to `AugState`. -/
+def liftState (T : State →ₗ[ℂ] State) : AugState →ₗ[ℂ] AugState :=
+  Finsupp.linearCombination ℂ (fun x : BasisState × List (List Bool) =>
+    (T (ket x.1)).mapDomain (fun u => (u, x.2)))
+
+private theorem liftState_augKet (T : State →ₗ[ℂ] State) (s : BasisState) (bs : List (List Bool)) :
+    liftState T (augKet s bs) = (T (ket s)).mapDomain (fun u => (u, bs)) := by
+  unfold liftState augKet; simp [Finsupp.linearCombination_single]
+
+private theorem liftState_ofState (T : State →ₗ[ℂ] State) (ψ : State) :
+    liftState T (ofState ψ) = ofState (T ψ) := by
+  induction ψ using Finsupp.induction_linear with
+  | zero => simp
+  | add a b iha ihb => simp [iha, ihb]
+  | single s c =>
+    have hs : Finsupp.single s c = c • ket s := by ext u; simp [ket]
+    rw [hs, map_smul, map_smul, map_smul, map_smul, ofState_ket, liftState_augKet]; rfl
+
+private theorem sliceOf_liftState (T : State →ₗ[ℂ] State) (bs : List (List Bool)) (Φ : AugState) :
+    sliceOf bs (liftState T Φ) = T (sliceOf bs Φ) := by
+  induction Φ using Finsupp.induction_linear with
+  | zero => simp
+  | add a b iha ihb => simp [iha, ihb]
+  | single x c =>
+    have hx : Finsupp.single x c = c • augKet x.1 x.2 := by ext u; simp [augKet]
+    rw [hx, map_smul, map_smul, map_smul, map_smul, liftState_augKet, sliceOf_augKet]
+    congr 1; ext u; rw [sliceOf_apply]
+    by_cases hb : x.2 = bs
+    · subst hb; simp only [↓reduceIte]
+      exact Finsupp.mapDomain_apply (fun a b h => congrArg Prod.fst h) (T (ket x.1)) u
+    · simp only [hb, ↓reduceIte, map_zero, Finsupp.zero_apply]
+      rw [Finsupp.mapDomain_notin_range]
+      intro ⟨v, hv⟩; exact hb (congrArg Prod.snd hv)
+
+private theorem liftState_comp (T₂ T₁ : State →ₗ[ℂ] State) :
+    liftState (T₂.comp T₁) = (liftState T₂).comp (liftState T₁) := by
+  apply LinearMap.ext; intro Φ; ext ⟨u, bs⟩
+  rw [← sliceOf_apply bs _ u, ← sliceOf_apply bs _ u]
+  simp [sliceOf_liftState]
+
+private theorem liftState_subUnital (Ts : List (State →ₗ[ℂ] State))
+    (hsub : ∀ φ : State, (Ts.map (fun T => normSq (T φ))).sum ≤ normSq φ) (Φ : AugState) :
+    (Ts.map (fun T => augNormSq (liftState T Φ))).sum ≤ augNormSq Φ := by
+  classical
+  let B := Φ.support.image Prod.snd
+  have hB : ∀ x ∈ Φ.support, x.2 ∈ B := fun x hx => Finset.mem_image_of_mem Prod.snd hx
+  have hTB : ∀ T : State →ₗ[ℂ] State, ∀ x ∈ (liftState T Φ).support, x.2 ∈ B := by
+    intro T x hx
+    have hne : sliceOf x.2 (liftState T Φ) x.1 ≠ 0 := by
+      rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+    rw [sliceOf_liftState] at hne
+    have hsnz : sliceOf x.2 Φ ≠ 0 := fun h0 => hne (by simp [h0])
+    obtain ⟨u, hu⟩ := Finsupp.support_nonempty_iff.mpr hsnz
+    have hux : Φ (u, x.2) ≠ 0 := by rwa [← sliceOf_apply x.2 Φ u, ← Finsupp.mem_support_iff]
+    exact hB (u, x.2) (Finsupp.mem_support_iff.mpr hux)
+  have hswap : ∀ (ls : List (State →ₗ[ℂ] State)),
+      (ls.map (fun T => ∑ bs ∈ B, normSq (T (sliceOf bs Φ)))).sum =
+      ∑ bs ∈ B, (ls.map (fun T => normSq (T (sliceOf bs Φ)))).sum := by
+    intro ls; induction ls with
+    | nil => simp
+    | cons _ _ ih => simp [ih, Finset.sum_add_distrib]
+  have heq : (Ts.map (fun T => augNormSq (liftState T Φ))).sum =
+      ∑ bs ∈ B, (Ts.map (fun T => normSq (T (sliceOf bs Φ)))).sum := by
+    rw [← hswap]; apply congrArg List.sum; apply List.map_congr_left; intro T _
+    rw [augNormSq_eq_sum_sliceOf _ B (hTB T)]
+    apply Finset.sum_congr rfl; intro bs _; rw [sliceOf_liftState]
+  rw [heq, augNormSq_eq_sum_sliceOf Φ B hB]
+  exact Finset.sum_le_sum (fun bs _ => hsub (sliceOf bs Φ))
+
+private theorem liftState_normSq_of_iso (T : State →ₗ[ℂ] State)
+    (hiso : ∀ φ : State, normSq (T φ) = normSq φ) (Φ : AugState) :
+    augNormSq (liftState T Φ) = augNormSq Φ := by
+  classical
+  let B := Φ.support.image Prod.snd
+  have hB : ∀ x ∈ Φ.support, x.2 ∈ B := fun x hx => Finset.mem_image_of_mem Prod.snd hx
+  have hTB : ∀ x ∈ (liftState T Φ).support, x.2 ∈ B := by
+    intro x hx
+    have hne : sliceOf x.2 (liftState T Φ) x.1 ≠ 0 := by rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+    rw [sliceOf_liftState] at hne
+    have hsnz : sliceOf x.2 Φ ≠ 0 := fun h0 => hne (by simp [h0])
+    obtain ⟨u, hu⟩ := Finsupp.support_nonempty_iff.mpr hsnz
+    exact hB (u, x.2) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply x.2 Φ u, ← Finsupp.mem_support_iff]))
+  rw [augNormSq_eq_sum_sliceOf _ B hTB, augNormSq_eq_sum_sliceOf Φ B hB]
+  apply Finset.sum_congr rfl; intro bs _; rw [sliceOf_liftState, hiso]
+
+private theorem liftState_preserves (P Q : BasisState → Prop) (T : State →ₗ[ℂ] State)
+    (hT : ∀ φ, SupportedOn P φ → SupportedOn Q (T φ))
+    (Φ : AugState) (hΦ : ∀ x ∈ Φ.support, P x.1) :
+    ∀ x ∈ (liftState T Φ).support, Q x.1 := by
+  intro x hx
+  have hne : sliceOf x.2 (liftState T Φ) x.1 ≠ 0 := by
+    rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+  rw [sliceOf_liftState] at hne
+  exact hT (sliceOf x.2 Φ) (fun u hu => hΦ (u, x.2) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))) x.1 hne
+
+private theorem liftState_preserves_tail (R : List (List Bool) → Prop) (T : State →ₗ[ℂ] State)
+    (Φ : AugState) (hΦ : ∀ x ∈ Φ.support, R x.2) :
+    ∀ x ∈ (liftState T Φ).support, R x.2 := by
+  intro x hx
+  have hne : sliceOf x.2 (liftState T Φ) x.1 ≠ 0 := by
+    rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+  rw [sliceOf_liftState] at hne
+  have hsnz : sliceOf x.2 Φ ≠ 0 := fun h0 => hne (by simp [h0])
+  obtain ⟨u, hu⟩ := Finsupp.support_nonempty_iff.mpr hsnz
+  have hux : Φ (u, x.2) ≠ 0 := by rwa [← sliceOf_apply x.2 Φ u, ← Finsupp.mem_support_iff]
+  exact hΦ (u, x.2) (Finsupp.mem_support_iff.mpr hux)
+
+/-- Pop the head bank-input `b` from the deferred list and load it onto physical wires `ws`. -/
+def loadBankFun (ws : List Wire) (x : BasisState × List (List Bool)) : BasisState × List (List Bool) :=
+  match x.2 with
+  | b :: rest => (phaseWordState ws b x.1, rest)
+  | [] => (x.1, [])
+
+def loadBank (ws : List Wire) : AugState →ₗ[ℂ] AugState :=
+  Finsupp.lmapDomain ℂ ℂ (loadBankFun ws)
+
+private theorem loadBank_augKet (ws : List Wire) (s : BasisState) (b : List Bool) (rest : List (List Bool)) :
+    loadBank ws (augKet s (b :: rest)) = augKet (phaseWordState ws b s) rest := by
+  simp [loadBank, loadBankFun, augKet, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+
+private theorem loadBank_injOn (ws : List Wire) (hnd : ws.Nodup) :
+    Set.InjOn (loadBankFun ws) {x | Clean ws x.1 ∧ ∃ b rest, x.2 = b :: rest ∧ b.length = ws.length} := by
+  rintro ⟨s₁, bs₁⟩ ⟨hc₁, b₁, r₁, rfl, hl₁⟩ ⟨s₂, bs₂⟩ ⟨hc₂, b₂, r₂, rfl, hl₂⟩ heq
+  simp only [loadBankFun, Prod.mk.injEq] at heq
+  obtain ⟨hs, hr⟩ := heq; subst hr
+  have hb : b₁ = b₂ := by
+    have h1 := phaseWordState_word ws hnd b₁ hl₁ s₁
+    have h2 := phaseWordState_word ws hnd b₂ hl₂ s₂
+    rw [← h1, ← h2, hs]
+  subst hb
+  have hseq : s₁ = s₂ := by
+    funext q
+    by_cases hq : q ∈ ws
+    · dsimp only at hc₁ hc₂; rw [hc₁ q hq, hc₂ q hq]
+    · rw [← phaseWordState_frame ws b₁ s₁ q hq, ← phaseWordState_frame ws b₁ s₂ q hq, hs]
+  subst hseq; rfl
+
+private theorem loadBank_normSq (ws : List Wire) (hnd : ws.Nodup) (Φ : AugState)
+    (hΦ : ∀ x ∈ Φ.support, Clean ws x.1 ∧ ∃ b rest, x.2 = b :: rest ∧ b.length = ws.length) :
+    augNormSq (loadBank ws Φ) = augNormSq Φ := by
+  classical
+  have hinj := (loadBank_injOn ws hnd).mono (fun x hx => hΦ x (Finset.mem_coe.mp hx))
+  have hsub : (loadBank ws Φ).support ⊆ Φ.support.image (loadBankFun ws) :=
+    Finsupp.mapDomain_support
+  rw [augNormSq_on _ _ hsub, Finset.sum_image (fun x hx y hy h => hinj hx hy h)]
+  unfold augNormSq
+  apply Finset.sum_congr rfl; intro x hx
+  change Complex.normSq (Finsupp.mapDomain (loadBankFun ws) Φ (loadBankFun ws x)) = _
+  rw [Finsupp.mapDomain_apply' (↑Φ.support) Φ Set.Subset.rfl hinj (Finset.mem_coe.mpr hx)]
+
+private theorem loadBank_support (ws : List Wire) (Φ : AugState)
+    (y : BasisState × List (List Bool)) (hy : y ∈ (loadBank ws Φ).support) :
+    ∃ x ∈ Φ.support, loadBankFun ws x = y := by
+  have hsub : (loadBank ws Φ).support ⊆ Φ.support.image (loadBankFun ws) := Finsupp.mapDomain_support
+  exact Finset.mem_image.mp (hsub hy)
+
+private theorem phaseWordState_upd_comm (ws : List Wire) (b : List Bool) (s : BasisState)
+    (y : Wire) (hy : y ∉ ws) (bit : Bool) :
+    phaseWordState ws b (s[y ↦ bit]) = (phaseWordState ws b s)[y ↦ bit] := by
+  induction ws generalizing b s with
+  | nil => cases b <;> rfl
+  | cons w ws ih =>
+    cases b with
+    | nil => rfl
+    | cons v bs =>
+      have hyw : y ≠ w := fun e => hy (e ▸ List.mem_cons_self)
+      have hyws : y ∉ ws := fun hm => hy (List.mem_cons_of_mem _ hm)
+      simp only [phaseWordState]
+      rw [← ih bs (s[w ↦ v]) hyws]
+      congr 1; funext q
+      by_cases hqw : q = w
+      · subst hqw; simp [upd, hyw.symm]
+      · by_cases hqy : q = y
+        · subst hqy; simp [upd, hyw]
+        · simp [upd, hqw, hqy]
+
+private theorem prep_phaseWordState_comm (y : Wire) (ws : List Wire) (hy : y ∉ ws) (b : List Bool) (s : BasisState) :
+    Prep y (ket (phaseWordState ws b s)) = Finsupp.mapDomain (phaseWordState ws b) (Prep y (ket s)) := by
+  have hms (v : BasisState) : Finsupp.mapDomain (phaseWordState ws b) (ket v) = ket (phaseWordState ws b v) := by
+    simp [ket, Finsupp.mapDomain_single]
+  have h1 : ∀ (φ : State), applyGate (.H y) (Finsupp.mapDomain (phaseWordState ws b) φ) =
+      Finsupp.mapDomain (phaseWordState ws b) (applyGate (.H y) φ) := by
+    intro φ; induction φ using Finsupp.induction_linear with
+    | zero => simp
+    | add a c iha ihc => simp [Finsupp.mapDomain_add, iha, ihc]
+    | single u α =>
+      have hu : Finsupp.single u α = α • ket u := by ext v; simp [ket]
+      rw [hu, Finsupp.mapDomain_smul, map_smul, map_smul, Finsupp.mapDomain_smul]; congr 1
+      rw [hms, applyGate_H_ket, applyGate_H_ket, Finsupp.mapDomain_add, Finsupp.mapDomain_smul, Finsupp.mapDomain_smul,
+        hms, hms, phaseWordState_frame ws b u y hy, phaseWordState_upd_comm ws b u y hy, phaseWordState_upd_comm ws b u y hy]
+  have h2 : ∀ (φ : State), applyGate (.P .forward 2 y) (Finsupp.mapDomain (phaseWordState ws b) φ) =
+      Finsupp.mapDomain (phaseWordState ws b) (applyGate (.P .forward 2 y) φ) := by
+    intro φ; induction φ using Finsupp.induction_linear with
+    | zero => simp
+    | add a c iha ihc => simp [Finsupp.mapDomain_add, iha, ihc]
+    | single u α =>
+      have hu : Finsupp.single u α = α • ket u := by ext v; simp [ket]
+      rw [hu, Finsupp.mapDomain_smul, map_smul, map_smul, Finsupp.mapDomain_smul]; congr 1
+      rw [hms, applyGate_P_ket, applyGate_P_ket, Finsupp.mapDomain_smul, hms, phaseWordState_frame ws b u y hy]
+  unfold LocalFour.Prep Catalyst.prepare
+  simp only [Quantum.run_cons, Quantum.run_nil]
+  rw [← hms s, h1, h2]
+
+private theorem loadBank_liftPrep_comm (y : Wire) (ws : List Wire) (hy : y ∉ ws) (Φ : AugState) :
+    loadBank ws (liftState (Prep y) Φ) = liftState (Prep y) (loadBank ws Φ) := by
+  induction Φ using Finsupp.induction_linear with
+  | zero => simp
+  | add a b iha ihb => simp [iha, ihb]
+  | single x c =>
+    have hx : Finsupp.single x c = c • augKet x.1 x.2 := by ext u; simp [augKet]
+    rw [hx, map_smul, map_smul, map_smul, map_smul]; congr 1
+    cases hbs : x.2 with
+    | nil =>
+      rw [liftState_augKet]
+      change Finsupp.mapDomain (loadBankFun ws) ((Prep y (ket x.1)).mapDomain (fun u => (u, List.nil))) =
+        liftState (Prep y) (Finsupp.mapDomain (loadBankFun ws) (augKet x.1 List.nil))
+      rw [← Finsupp.mapDomain_comp, augKet, Finsupp.mapDomain_single]
+      change Finsupp.mapDomain (fun u => (u, List.nil)) (Prep y (ket x.1)) = liftState (Prep y) (augKet x.1 List.nil)
+      rw [liftState_augKet]
+    | cons b rest =>
+      rw [liftState_augKet, loadBank_augKet, liftState_augKet, prep_phaseWordState_comm y ws hy b x.1]
+      change Finsupp.mapDomain (loadBankFun ws) ((Prep y (ket x.1)).mapDomain (fun u => (u, b :: rest))) =
+        Finsupp.mapDomain (fun u => (u, rest)) (Finsupp.mapDomain (phaseWordState ws b) (Prep y (ket x.1)))
+      rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+      rfl
+
+/-- Embed one window's bank distribution `wpre` at the head of the deferred-bank list. -/
+def embedWin (ws : List Wire) (wpre : Nat → ℂ) : AugState →ₗ[ℂ] AugState :=
+  Finsupp.linearCombination ℂ (fun x : BasisState × List (List Bool) =>
+    ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ws.length) •
+      ((fourierOutcomes ws.length).map (fun b =>
+        wpre (boolWordToNat b) • augKet x.1 (b :: x.2))).sum)
+
+def embedAxis {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
+    List (CoinApproxWindow y read) → AugState →ₗ[ℂ] AugState
+  | [] => LinearMap.id
+  | w :: ws => (embedWin w.model.physical.wires.reverse w.wpre).comp (embedAxis ws)
+
+private theorem embedWin_augKet (ws : List Wire) (wpre : Nat → ℂ) (s : BasisState) (bs : List (List Bool)) :
+    embedWin ws wpre (augKet s bs) =
+      ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ws.length) •
+        ((fourierOutcomes ws.length).map (fun b => wpre (boolWordToNat b) • augKet s (b :: bs))).sum := by
+  unfold embedWin augKet; simp [Finsupp.linearCombination_single]
+
+private theorem embedAxis_append {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (l r : List (CoinApproxWindow y read)) :
+    embedAxis (l ++ r) = (embedAxis l).comp (embedAxis r) := by
+  induction l with
+  | nil => simp [embedAxis]
+  | cons w ws ih => simp [embedAxis, ih, LinearMap.comp_assoc]
+
+private theorem embedWin_liftState_comm (ws : List Wire) (wpre : Nat → ℂ) (T : State →ₗ[ℂ] State) :
+    (embedWin ws wpre).comp (liftState T) = (liftState T).comp (embedWin ws wpre) := by
+  apply LinearMap.ext; intro Φ
+  induction Φ using Finsupp.induction_linear with
+  | zero => simp
+  | add a b iha ihb => simp only [map_add, iha, ihb]
+  | single x c =>
+    have hx : Finsupp.single x c = c • augKet x.1 x.2 := by ext u; simp [augKet]
+    rw [hx, map_smul, map_smul]; congr 1
+    simp only [LinearMap.comp_apply, liftState_augKet, embedWin_augKet, map_smul]
+    have hmap_lin (φ : State) (bs : List (List Bool)) :
+        embedWin ws wpre (φ.mapDomain (fun u => (u, bs))) =
+          ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ws.length) •
+            ((fourierOutcomes ws.length).map (fun b =>
+              wpre (boolWordToNat b) • (φ.mapDomain (fun u => (u, b :: bs))))).sum := by
+      induction φ using Finsupp.induction_linear with
+      | zero =>
+        simp only [Finsupp.mapDomain_zero, map_zero, smul_zero]
+        have hz : ((fourierOutcomes ws.length).map (fun _ => (0 : AugState))).sum = 0 := by
+          clear hx; induction fourierOutcomes ws.length with | nil => rfl | cons _ _ ih => simp [ih]
+        rw [hz, smul_zero]
+      | add a b iha ihb =>
+        simp only [Finsupp.mapDomain_add, map_add, iha, ihb, ← smul_add]
+        congr 1
+        have hadd : ∀ (l : List (List Bool)) (f g : List Bool → AugState),
+            (l.map (fun b => f b + g b)).sum = (l.map f).sum + (l.map g).sum := by
+          intro l f g; induction l with | nil => simp | cons _ _ ih => simp [ih]; abel
+        rw [← hadd]; apply congrArg List.sum; apply List.map_congr_left; intro _ _; rw [smul_add]
+      | single u α =>
+        have hu : Finsupp.single u α = α • ket u := by ext v; simp [ket]
+        rw [hu, Finsupp.mapDomain_smul]
+        have hkm : ∀ l, (ket u).mapDomain (fun v => (v, l)) = augKet u l := fun l => by
+          simp [ket, augKet, Finsupp.mapDomain_single]
+        rw [hkm, map_smul, embedWin_augKet, smul_comm]
+        congr 1
+        have hsm : ∀ (l : List (List Bool)) (f : List Bool → AugState),
+            α • (l.map f).sum = (l.map (fun b => α • f b)).sum := by
+          intro l f; induction l with | nil => simp | cons _ _ ih => simp [smul_add, ih]
+        rw [hsm]; apply congrArg List.sum; apply List.map_congr_left; intro b _
+        rw [Finsupp.mapDomain_smul, hkm, smul_comm]
+    rw [hmap_lin (T (ket x.1)) x.2]
+    congr 1
+    have hmap_sum : ∀ (l : List (List Bool)) (f : List Bool → AugState),
+        liftState T (l.map f).sum = (l.map (fun b => liftState T (f b))).sum := by
+      intro l f; induction l with | nil => simp | cons _ _ ih => simp [map_add, ih]
+    rw [hmap_sum]; apply congrArg List.sum; apply List.map_congr_left; intro b _
+    rw [map_smul, liftState_augKet]
+
+private theorem embedAxis_liftState_comm {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (T : State →ₗ[ℂ] State) :
+    (embedAxis ws).comp (liftState T) = (liftState T).comp (embedAxis ws) := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [embedAxis, LinearMap.comp_assoc, ih]
+    rw [← LinearMap.comp_assoc, embedWin_liftState_comm, LinearMap.comp_assoc]
+
+private theorem embedAxis_support {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (P : BasisState → Prop) (restLens : List Nat) (Φ : AugState)
+    (hΦ : ∀ x ∈ Φ.support, P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 restLens) :
+    ∀ x ∈ (embedAxis ws Φ).support,
+      P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun w => w.model.physical.wires.length) ++ restLens) := by
+  induction ws with
+  | nil => exact hΦ
+  | cons w ws ih =>
+    have h1 := ih
+    have hwin : ∀ Ψ : AugState,
+        (∀ x ∈ Ψ.support, P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens)) →
+        ∀ x ∈ (embedWin w.model.physical.wires.reverse w.wpre Ψ).support,
+          P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 (w.model.physical.wires.length :: (ws.map (fun v => v.model.physical.wires.length) ++ restLens)) := by
+      intro Ψ hΨ; induction Ψ using Finsupp.induction with
+      | zero => simp
+      | single_add z c g hzg hc ihg =>
+        have hz_m : z ∈ (Finsupp.single z c + g).support := by
+          rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
+            Finsupp.notMem_support_iff.mp hzg, add_zero]; exact hc
+        have hg_p : ∀ v ∈ g.support, P v.1 ∧ List.Forall₂ (fun b k => b.length = k) v.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens) := fun v hv => by
+          have hne : v ≠ z := fun e => hzg (e ▸ hv)
+          apply hΨ v; rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hne, zero_add]
+          exact Finsupp.mem_support_iff.mp hv
+        have hsingle : Finsupp.single z c = c • augKet z.1 z.2 := by ext u'; simp [augKet]
+        intro x hx; rw [map_add] at hx
+        rcases Finset.mem_union.mp (Finsupp.support_add hx) with hx1 | hx2
+        · rw [hsingle, map_smul, embedWin_augKet] at hx1
+          have hx1' := Finsupp.support_smul (Finsupp.support_smul hx1)
+          have hlist : ∀ (l : List (List Bool)), (∀ b ∈ l, b.length = w.model.physical.wires.length) →
+              x ∈ ((l.map (fun b => w.wpre (boolWordToNat b) • augKet z.1 (b :: z.2))).sum).support →
+              ∃ b, b.length = w.model.physical.wires.length ∧ x = (z.1, b :: z.2) := by
+            intro l; induction l with
+            | nil => intro _ hm; simp at hm
+            | cons b bs ihl =>
+              intro hl hxm; simp only [List.map_cons, List.sum_cons] at hxm
+              rcases Finset.mem_union.mp (Finsupp.support_add hxm) with hm1 | hm2
+              · have hm1' := Finsupp.support_smul hm1
+                exact ⟨b, hl b List.mem_cons_self, Finset.mem_singleton.mp (Finsupp.support_single_subset hm1')⟩
+              · exact ihl (fun u hu => hl u (List.mem_cons_of_mem _ hu)) hm2
+          obtain ⟨b, hbl, rfl⟩ := hlist _ (fun b hb => by
+            have := (fourierOutcomes_mem _ b).mp hb; simpa using this) hx1'
+          exact ⟨(hΨ z hz_m).1, .cons hbl (hΨ z hz_m).2⟩
+        · exact ihg hg_p x hx2
+    exact hwin _ h1
+
+private theorem loadBank_embedWin {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (w : CoinApproxWindow y read) (Φ : AugState)
+    (hΦ : ∀ x ∈ Φ.support, Clean w.model.physical.wires.reverse x.1) :
+    loadBank w.model.physical.wires.reverse (embedWin w.model.physical.wires.reverse w.wpre Φ) =
+      liftState ((Quantum.run w.pre).comp (Quantum.run (w.model.physical.wires.reverse.map Gate.H))) Φ := by
+  induction Φ using Finsupp.induction with
+  | zero => simp
+  | single_add x c g hxg hc ih =>
+    have hx_mem : x ∈ (Finsupp.single x c + g).support := by
+      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
+        Finsupp.notMem_support_iff.mp hxg, add_zero]; exact hc
+    have hg_cl : ∀ z ∈ g.support, Clean w.model.physical.wires.reverse z.1 := by
+      intro z hz
+      have hne : z ≠ x := fun e => hxg (e ▸ hz)
+      apply hΦ z
+      rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hne, zero_add]
+      exact Finsupp.mem_support_iff.mp hz
+    have hsingle : Finsupp.single x c = c • augKet x.1 x.2 := by ext u; simp [augKet]
+    rw [map_add, map_add, map_add, ih hg_cl, hsingle, map_smul, map_smul, map_smul]
+    congr 2
+    rw [embedWin_augKet, map_smul, liftState_augKet]
+    simp only [LinearMap.comp_apply, w.pre_expand x.1 (hΦ x hx_mem), List.length_reverse,
+      Finsupp.mapDomain_smul]
+    congr 1
+    have hsum_load : ∀ (l : List (List Bool)) (f : List Bool → AugState),
+        loadBank w.model.physical.wires.reverse (l.map f).sum =
+          (l.map (fun b => loadBank w.model.physical.wires.reverse (f b))).sum := by
+      intro l f; induction l with | nil => simp | cons _ _ ihl => simp [map_add, ihl]
+    have hsum_md : ∀ (l : List (List Bool)) (f : List Bool → State),
+        Finsupp.mapDomain (fun u => (u, x.2)) (l.map f).sum =
+          (l.map (fun b => Finsupp.mapDomain (fun u => (u, x.2)) (f b))).sum := by
+      intro l f; induction l with | nil => simp | cons _ _ ihl => simp [Finsupp.mapDomain_add, ihl]
+    rw [hsum_load, hsum_md]; apply congrArg List.sum; apply List.map_congr_left; intro b _
+    rw [map_smul, Finsupp.mapDomain_smul, loadBank_augKet]
+    simp [ket, augKet, Finsupp.mapDomain_single]
+
+/-- Unitary catalyst bridge `U_{compile pre} ∘ U_{pre}†`. -/
+def preBridge {n : Nat} {read : ConstantBit n → Bool} (y : Wire) (w : CoinApproxWindow y read) : State →ₗ[ℂ] State :=
+  (Quantum.run (compileCircuit y w.pre)).comp (Quantum.run (Circuit.adjoint w.pre))
+
+private theorem compileCircuit_wf (y : Wire) (cs : Circuit) (hy : y ∉ circuitWires cs) (hwf : CircuitWellFormed cs) :
+    CircuitWellFormed (compileCircuit y cs) := by
+  induction cs with
+  | nil => simp [compileCircuit, CircuitWellFormed]
+  | cons g gs ih =>
+    have h1 : y ∉ gateWires g ∧ y ∉ circuitWires gs := by
+      simpa [circuitWires, List.mem_append, not_or] using hy
+    have h2 : g.WellFormed ∧ CircuitWellFormed gs := (circuitWellFormed_cons g gs).mp hwf
+    rw [compileCircuit]
+    intro g' hg'
+    rcases List.mem_append.mp hg' with h' | h'
+    · exact ConditionalCatalyst.replacement_wellFormed y g h1.1 h2.1 g' h'
+    · exact ih h1.2 h2.2 g' h'
+
+private theorem compileCircuit_wires (y : Wire) (cs : Circuit) :
+    circuitWires (compileCircuit y cs) ⊆ y :: circuitWires cs := by
+  induction cs with
+  | nil => intro u hu; simp [compileCircuit, circuitWires] at hu
+  | cons g gs ih =>
+    intro u hu
+    rw [compileCircuit, circuitWires, List.flatMap_append, List.mem_append] at hu
+    rcases hu with h1 | h2
+    · have hr := ConditionalCatalyst.replacement_wires y g h1
+      rcases List.mem_cons.mp hr with rfl | hgm
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (by simp [circuitWires, hgm])
+    · rcases List.mem_cons.mp (ih h2) with rfl | hgm
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (by
+          simp only [circuitWires, List.flatMap_cons, List.mem_append]; right; exact hgm)
+
+private theorem circuitWires_adjoint_eq (cs : Circuit) (w : Wire) :
+    w ∈ circuitWires (Circuit.adjoint cs) ↔ w ∈ circuitWires cs := by
+  have hgate : ∀ g : Gate, gateWires g.adjoint = gateWires g := fun g => by cases g <;> rfl
+  induction cs with
+  | nil => simp [Circuit.adjoint, circuitWires]
+  | cons g gs ih =>
+    rw [circuit_adjoint_cons]
+    simp only [circuitWires, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      List.mem_append, hgate]
+    change w ∈ circuitWires (Circuit.adjoint gs) ∨ w ∈ gateWires g ↔ w ∈ gateWires g ∨ w ∈ circuitWires gs
+    exact (or_congr_left ih).trans or_comm
+
+private theorem preBridge_normSq {n : Nat} {read : ConstantBit n → Bool}
+    (y : Wire) (w : CoinApproxWindow y read) (φ : State) :
+    normSq (preBridge y w φ) = normSq φ := by
+  unfold preBridge; simp only [LinearMap.comp_apply]
+  rw [Quantum.normSq_run _ (compileCircuit_wf y w.pre w.pre_noY w.pre_wf),
+    Quantum.normSq_run _ ((circuitWellFormed_adjoint w.pre).2 w.pre_wf)]
+
+private theorem preBridge_cancel {n : Nat} {read : ConstantBit n → Bool}
+    (y : Wire) (w : CoinApproxWindow y read) (φ : State) :
+    preBridge y w (Quantum.run w.pre φ) = Quantum.run (compileCircuit y w.pre) φ := by
+  unfold preBridge; simp only [LinearMap.comp_apply, run_adjoint_run w.pre w.pre_wf]
+
+private theorem preBridge_prep {n : Nat} {read : ConstantBit n → Bool}
+    (y : Wire) (w : CoinApproxWindow y read) (φ : State) (hφ : SupportedOn (fun s => s y = false) φ) :
+    preBridge y w (Prep y φ) = Prep y φ := by
+  have hnoY_adj : y ∉ circuitWires (Circuit.adjoint w.pre) := fun hm =>
+    w.pre_noY ((circuitWires_adjoint_eq w.pre y).mp hm)
+  unfold preBridge; simp only [LinearMap.comp_apply]
+  rw [prep_circuit y (Circuit.adjoint w.pre) hnoY_adj φ,
+    compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hnoY_adj φ hφ),
+    run_run_adjoint w.pre w.pre_wf]
+
+private theorem preBridge_frame {n : Nat} {read : ConstantBit n → Bool}
+    (y : Wire) (w : CoinApproxWindow y read) (q : Wire)
+    (hqy : q ≠ y) (hqp : q ∉ circuitWires w.pre) (φ : State) (hφ : SupportedOn (fun s => s q = false) φ) :
+    SupportedOn (fun s => s q = false) (preBridge y w φ) := by
+  have hnq1 : q ∉ circuitWires (Circuit.adjoint w.pre) := fun hm =>
+    hqp ((circuitWires_adjoint_eq w.pre q).mp hm)
+  have hnq2 : q ∉ circuitWires (compileCircuit y w.pre) := fun hm => by
+    rcases List.mem_cons.mp (compileCircuit_wires y w.pre hm) with rfl | h
+    · exact hqy rfl
+    · exact hqp h
+  exact LocalFour.circuit_frame q _ hnq2 _ (LocalFour.circuit_frame q _ hnq1 φ hφ)
+
+/-- Frame lemma for any `Straight` program: a wire not in `straightWires p` stays `false` on EVERY branch! -/
+private theorem straight_run_frame {n s e : Nat} (p : Straight n s e) (q : Wire)
+    (hq : q ∉ ChallengeMigration.straightWires p) (read : ConstantBit n → Bool) (h : Fin s → Bool)
+    (b : InstrumentBranch) (hb : b ∈ (p.instantiate read h).run) (φ : State)
+    (hφ : SupportedOn (fun t => t q = false) φ) :
+    SupportedOn (fun t => t q = false) (b.kraus φ) := by
+  induction p generalizing b φ with
+  | done =>
+    simp only [Straight.instantiate, AdaptiveCircuit.run, List.mem_singleton] at hb; subst hb; exact hφ
+  | gate g p ih =>
+    have hq1 : q ∉ templateGateWires g := fun hm => hq (by simp [ChallengeMigration.straightWires, hm])
+    have hq2 : q ∉ ChallengeMigration.straightWires p := fun hm => hq (by simp [ChallengeMigration.straightWires, hm])
+    simp only [Straight.instantiate, AdaptiveCircuit.run, List.mem_map] at hb
+    obtain ⟨b', hb', rfl⟩ := hb
+    have hcw : q ∉ circuitWires (g.instantiate read) := by
+      cases g with
+      | literal g => simpa [TemplateGate.instantiate, circuitWires, templateGateWires] using hq1
+      | whenBit r v g =>
+        by_cases hr : read r = v
+        · simp only [TemplateGate.instantiate, hr, ↓reduceIte, circuitWires, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+          simpa [templateGateWires] using hq1
+        · simp [TemplateGate.instantiate, hr, circuitWires]
+    exact ih hq2 h b' hb' _ (LocalFour.circuit_frame q _ hcw φ hφ)
+  | recordGate i v g p ih =>
+    have hq1 : q ∉ gateWires g := fun hm => hq (by simp [ChallengeMigration.straightWires, hm])
+    have hq2 : q ∉ ChallengeMigration.straightWires p := fun hm => hq (by simp [ChallengeMigration.straightWires, hm])
+    simp only [Straight.instantiate, AdaptiveCircuit.run, List.mem_map] at hb
+    obtain ⟨b', hb', rfl⟩ := hb
+    have hcw : q ∉ circuitWires (if h i = v then [g] else []) := by
+      split_ifs
+      · simpa [circuitWires] using hq1
+      · simp [circuitWires]
+    exact ih hq2 h b' hb' _ (LocalFour.circuit_frame q _ hcw φ hφ)
+  | measure w p ih =>
+    have hqw : q ≠ w := fun he => hq (by simp [ChallengeMigration.straightWires, he])
+    have hq2 : q ∉ ChallengeMigration.straightWires p := fun hm => hq (by simp [ChallengeMigration.straightWires, hm])
+    simp only [Straight.instantiate, AdaptiveCircuit.run, List.mem_append, List.mem_map] at hb
+    rcases hb with ⟨b', hb', rfl⟩ | ⟨b', hb', rfl⟩
+    · exact ih hq2 (Fin.lastCases false h) b' hb' _ (ConditionalCatalyst.reset_frame q w hqw false φ hφ)
+    · exact ih hq2 (Fin.lastCases true h) b' hb' _ (ConditionalCatalyst.reset_frame q w hqw true φ hφ)
+
+/-- `compileFourierBranch` unconditionally resets all wires of `ws` to `false` and preserves all other wires! -/
+private theorem compileFourierBranch_bankClean (y : Wire) (dir : PhaseDir)
+    (bankAll : List Wire) (hy : y ∉ bankAll) (ws : List Wire) (hnd : ws.Nodup)
+    (prior bits : List Bool) (φ : State)
+    (hφ : SupportedOn (fun s => ∀ q ∈ bankAll, q ∉ ws → s q = false) φ) :
+    SupportedOn (Clean bankAll) (compileFourierBranch y dir ws prior bits φ) := by
+  induction ws generalizing prior bits φ with
+  | nil =>
+    cases bits with
+    | nil => intro s hs q hq; exact hφ s hs q hq (by simp)
+    | cons _ _ => intro s hs; simp [compileFourierBranch] at hs
+  | cons w ws ih =>
+    obtain ⟨hw_nws, hnd_ws⟩ := List.nodup_cons.mp hnd
+    cases bits with
+    | nil => intro s hs; simp [compileFourierBranch] at hs
+    | cons b bs =>
+      simp only [compileFourierBranch, LinearMap.comp_apply]
+      apply ih hnd_ws (b :: prior) bs
+      intro s hs q hq hqnws
+      by_cases hqw : q = w
+      · subst hqw; exact xResetKraus_clean q b _ s hs
+      · have hqn : q ∉ w :: ws := fun hm => by
+          rcases List.mem_cons.mp hm with rfl | hm
+          · exact hqw rfl
+          · exact hqnws hm
+        have hrot_nw : q ∉ circuitWires (compileCircuit y (fourierHistoryRotations dir w prior 2)) := fun hm => by
+          rcases List.mem_cons.mp (compileCircuit_wires y _ hm) with rfl | h2
+          · exact hy hq
+          · exact hqw (List.mem_singleton.mp (fourierHistoryRotations_wires dir w prior 2 h2))
+        have h1 : SupportedOn (fun t => t q = false)
+            (Quantum.run (compileCircuit y (fourierHistoryRotations dir w prior 2)) φ) :=
+          LocalFour.circuit_frame q _ hrot_nw φ (fun t ht => hφ t ht q hq hqn)
+        exact ConditionalCatalyst.reset_frame q w hqw b _ h1 s hs
+
+/-- Unconditional branch list of `sampleUniformBits w (m + 1)`. -/
+private theorem sampleUniformBits_succ_run {n : Nat} (w : Wire) (m start : Nat)
+    (read : ConstantBit n → Bool) (h : Fin start → Bool) :
+    List.Forall₂
+      (fun b p =>
+        b.history = p.1 :: p.2 ∧
+        ∀ φ : State, b.kraus φ = ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ m) • xResetKraus w p.1 φ)
+      ((sampleUniformBits (n := n) w (m + 1) start).instantiate read h).run
+      (([false, true] : List Bool).flatMap (fun b0 => (fourierOutcomes m).map (fun c => (b0, c)))) := by
+  have hcast_run : ∀ {e1 e2} (heq : e1 = e2) (p : Straight n (start + 1) e1) (h' : Fin (start + 1) → Bool),
+      ((castFinish heq p).instantiate read h').run = (p.instantiate read h').run := by
+    rintro _ _ rfl _ _; rfl
+  have hstep (b0 : Bool) :
+      List.Forall₂
+        (fun (b : InstrumentBranch) (p : Bool × List Bool) =>
+          b.history = p.1 :: p.2 ∧
+          ∀ φ : State, b.kraus φ = ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ m) • xResetKraus w p.1 φ)
+        (((sampleUniformBits (n := n) w m (start + 1)).instantiate read (Fin.lastCases b0 h)).run.map
+          (fun b => ({ history := b0 :: b.history, kraus := b.kraus.comp (xResetKraus w b0) } : InstrumentBranch)))
+        ((fourierOutcomes m).map (fun c => (b0, c))) := by
+    have hr := sampleUniformBits_run (n := n) w m (start + 1) read (Fin.lastCases b0 h)
+    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    exact hr.imp (fun b c ⟨hh, hk⟩ => ⟨by simp [hh], fun φ => by
+      simp only [LinearMap.comp_apply]
+      exact hk (xResetKraus w b0 φ) (xResetKraus_clean w b0 φ)⟩)
+  have hrun_unfold : ((sampleUniformBits (n := n) w (m + 1) start).instantiate read h).run =
+      (((castFinish (show start + 1 + m = start + (m + 1) by omega) (sampleUniformBits (n := n) w m (start + 1))).instantiate read (Fin.lastCases false h)).run.map
+          (fun b : InstrumentBranch => ({ history := false :: b.history, kraus := b.kraus.comp (xResetKraus w false) } : InstrumentBranch))) ++
+       (((castFinish (show start + 1 + m = start + (m + 1) by omega) (sampleUniformBits (n := n) w m (start + 1))).instantiate read (Fin.lastCases true h)).run.map
+          (fun b : InstrumentBranch => ({ history := true :: b.history, kraus := b.kraus.comp (xResetKraus w true) } : InstrumentBranch))) := rfl
+  rw [hrun_unfold, hcast_run, hcast_run]
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
+  have happ : ∀ {α β : Type} {R : α → β → Prop} {l₁ l₂ : List α} {r₁ r₂ : List β},
+      List.Forall₂ R l₁ r₁ → List.Forall₂ R l₂ r₂ → List.Forall₂ R (l₁ ++ l₂) (r₁ ++ r₂) := by
+    intro _ _ _ _ _ _ _ h1 h2
+    induction h1 with
+    | nil => exact h2
+    | cons a _ ih => exact .cons a ih
+  exact happ (hstep false) (hstep true)
+
+/-- Deferred physical axis execution for fixed coin choices `cs`. -/
+def defAxis {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
+    (ws : List (CoinApproxWindow y read)) → (cs : List (List Bool)) →
+    (start : Nat) → (history : Fin start → Bool) → (prior : List (Fin start)) →
+    (terminal : List Bool → List Bool → List (AugState →ₗ[ℂ] State)) →
+    List (AugState →ₗ[ℂ] State)
+  | [], _, _, history, prior, terminal => terminal [] (prior.map history)
+  | w :: ws, c :: cs, start, history, prior, terminal =>
+      ([false, true] : List Bool).flatMap fun b0 =>
+        let h_c := Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c)
+        (((w.detCore start).instantiate read h_c).run).flatMap fun dBr =>
+          let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+          (fourierOutcomes w.catPhys.wires.length).flatMap fun bits =>
+            let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+            let stepMap : AugState →ₗ[ℂ] AugState :=
+              (liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)).comp
+                ((liftState dBr.kraus).comp
+                  ((liftState (xResetKraus w.coinWire b0)).comp
+                    ((liftState (preBridge y w)).comp (loadBank w.catPhys.wires.reverse))))
+            (defAxis ws cs _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+              (fun hRest tag => terminal ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).map
+                (fun K => K.comp stepMap)
+  | _ :: _, [], _, _, _, _ => []
+
+/-- Deferred ideal axis execution (independent of coins). -/
+def defIdealAxis {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
+    (ws : List (CoinApproxWindow y read)) → (prior : List Bool) →
+    (terminal : List Bool → List (AugState →ₗ[ℂ] State)) →
+    List (AugState →ₗ[ℂ] State)
+  | [], prior, terminal => terminal prior
+  | w :: ws, prior, terminal =>
+      (fourierOutcomes w.model.physical.wires.length).flatMap fun bits =>
+        let stepMap : AugState →ₗ[ℂ] AugState :=
+          (liftState (fourierBranch .inverse w.model.physical.wires prior bits)).comp
+            ((liftState w.core_ideal).comp (loadBank w.model.physical.wires.reverse))
+        (defIdealAxis ws (bits.reverse ++ prior) terminal).map (fun K => K.comp stepMap)
+
+/-- Recursive uniform average over `ws.length` independent coin lists. -/
+def avgCoins {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
+    (ws : List (CoinApproxWindow y read)) → (List (List Bool) → ℝ) → ℝ
+  | [], f => f []
+  | w :: ws, f =>
+      ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+        ((fourierOutcomes w.coinLen).map (fun c => avgCoins ws (fun cs => f (c :: cs)))).sum
+
+private theorem avgCoins_const {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (a : ℝ) : avgCoins ws (fun _ => a) = a := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [avgCoins, ih]
+    have hrep : (fourierOutcomes w.coinLen).map (fun _ => a) = List.replicate (fourierOutcomes w.coinLen).length a := by
+      simp [List.map_const']
+    rw [hrep, List.sum_replicate, nsmul_eq_mul, fourierOutcomes_length_eq, Nat.cast_pow, Nat.cast_ofNat]
+    have hp : (2 : ℝ) ^ w.coinLen ≠ 0 := by positivity
+    field_simp [hp]
+
+private theorem avgCoins_nonneg {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (f : List (List Bool) → ℝ)
+    (hf : ∀ cs, List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) cs ws → 0 ≤ f cs) :
+    0 ≤ avgCoins ws f := by
+  induction ws generalizing f with
+  | nil => exact hf [] .nil
+  | cons w ws ih =>
+    unfold avgCoins
+    apply mul_nonneg (by positivity)
+    apply List.sum_nonneg; intro r hr; obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hr
+    exact ih _ (fun cs hcs => hf (c :: cs) (.cons hc hcs))
+
+private theorem avgCoins_mono {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (f g : List (List Bool) → ℝ)
+    (hfg : ∀ cs, List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) cs ws → f cs ≤ g cs) :
+    avgCoins ws f ≤ avgCoins ws g := by
+  induction ws generalizing f g with
+  | nil => exact hfg [] .nil
+  | cons w ws ih =>
+    unfold avgCoins
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply list_sum_map_le; intro c hc
+    exact ih _ _ (fun cs hcs => hfg (c :: cs) (.cons hc hcs))
+
+private theorem avgCoins_add {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (f g : List (List Bool) → ℝ) :
+    avgCoins ws (fun cs => f cs + g cs) = avgCoins ws f + avgCoins ws g := by
+  induction ws generalizing f g with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [avgCoins, ih]
+    have hadd : ∀ (l : List (List Bool)) (p q : List Bool → ℝ),
+        (l.map (fun c => p c + q c)).sum = (l.map p).sum + (l.map q).sum := by
+      intro l p q; induction l with | nil => simp | cons _ _ ihl => simp [ihl]; ring
+    rw [hadd, mul_add]
+
+private theorem avgCoins_mul_left {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (r : ℝ) (f : List (List Bool) → ℝ) :
+    avgCoins ws (fun cs => r * f cs) = r * avgCoins ws f := by
+  induction ws generalizing f with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [avgCoins, ih, list_sum_map_mul_left]; ring
+
+private theorem avgCoins_sum {α : Type} {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (l : List α) (g : α → List (List Bool) → ℝ) :
+    avgCoins ws (fun cs => (l.map (fun a => g a cs)).sum) =
+      (l.map (fun a => avgCoins ws (fun cs => g a cs))).sum := by
+  induction l with
+  | nil => simpa using avgCoins_const ws 0
+  | cons a as ihl => simp only [List.map_cons, List.sum_cons, avgCoins_add, ihl]
+
+private theorem avgCoins_append {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (l r : List (CoinApproxWindow y read)) (f : List (List Bool) → List (List Bool) → ℝ) :
+    avgCoins (l ++ r) (fun cs => f (cs.take l.length) (cs.drop l.length)) =
+      avgCoins l (fun csL => avgCoins r (fun csR => f csL csR)) := by
+  induction l generalizing f with
+  | nil => simp [avgCoins]
+  | cons w ws ih =>
+    simp only [List.cons_append, avgCoins, List.length_cons]
+    congr 1; apply congrArg List.sum; apply List.map_congr_left; intro c _
+    have h := ih (fun csL csR => f (c :: csL) csR)
+    simpa only [List.take_succ_cons, List.drop_succ_cons] using h
+
+private theorem avgCoins_sqrt_add {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (A : ℝ) (hA : 0 ≤ A) (B : List (List Bool) → ℝ)
+    (hB : ∀ cs, List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) cs ws → 0 ≤ B cs) :
+    Real.sqrt (avgCoins ws (fun cs => (A + 2 * Real.sqrt (B cs)) ^ 2)) ≤
+      A + 2 * Real.sqrt (avgCoins ws B) := by
+  induction ws generalizing B with
+  | nil =>
+    simp only [avgCoins]
+    exact le_of_eq (Real.sqrt_sq (add_nonneg hA (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))))
+  | cons w ws ih =>
+    have hper : ∀ c ∈ fourierOutcomes w.coinLen,
+        avgCoins ws (fun cs => (A + 2 * Real.sqrt (B (c :: cs))) ^ 2) ≤
+          (A + 2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs)))) ^ 2 := by
+      intro c hc
+      have h1 := ih (fun cs => B (c :: cs)) (fun cs hcs => hB (c :: cs) (.cons hc hcs))
+      have hnn := avgCoins_nonneg ws (fun cs => (A + 2 * Real.sqrt (B (c :: cs))) ^ 2) (fun _ _ => sq_nonneg _)
+      have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+      rwa [Real.sq_sqrt hnn] at hsq
+    have hsum : avgCoins (w :: ws) (fun cs => (A + 2 * Real.sqrt (B cs)) ^ 2) ≤
+        ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+          ((fourierOutcomes w.coinLen).map (fun c =>
+            (A + 2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs)))) ^ 2)).sum :=
+      mul_le_mul_of_nonneg_left (list_sum_map_le _ _ _ hper) (by positivity)
+    have hmink := list_sqrt_sum_sq_add (fourierOutcomes w.coinLen)
+      (fun _ => A) (fun c => 2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs))))
+      (fun _ _ => hA) (fun _ _ => mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
+    have hA_eq : Real.sqrt (((fourierOutcomes w.coinLen).map (fun _ => A ^ 2)).sum) =
+        Real.sqrt ((2 : ℝ) ^ w.coinLen) * A := by
+      have hrep : (fourierOutcomes w.coinLen).map (fun _ => A ^ 2) =
+          List.replicate (fourierOutcomes w.coinLen).length (A ^ 2) := by simp [List.map_const']
+      rw [hrep, List.sum_replicate, nsmul_eq_mul, fourierOutcomes_length_eq, Nat.cast_pow, Nat.cast_ofNat,
+        Real.sqrt_mul (by positivity), Real.sqrt_sq hA]
+    have hB_eq : Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
+        (2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs)))) ^ 2)).sum) =
+        2 * Real.sqrt (((fourierOutcomes w.coinLen).map (fun c => avgCoins ws (fun cs => B (c :: cs)))).sum) := by
+      have h4 : ((fourierOutcomes w.coinLen).map (fun c =>
+          (2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs)))) ^ 2)).sum =
+          4 * ((fourierOutcomes w.coinLen).map (fun c => avgCoins ws (fun cs => B (c :: cs)))).sum := by
+        rw [← list_sum_map_mul_left]
+        apply congrArg List.sum; apply List.map_congr_left; intro c hc
+        rw [mul_pow, Real.sq_sqrt (avgCoins_nonneg ws _ (fun cs hcs => hB (c :: cs) (.cons hc hcs)))]; norm_num
+      rw [h4, Real.sqrt_mul (by norm_num),
+        show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    rw [hA_eq, hB_eq] at hmink
+    have hrt1 : Real.sqrt (avgCoins (w :: ws) (fun cs => (A + 2 * Real.sqrt (B cs)) ^ 2)) ≤
+        Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+          Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
+            (A + 2 * Real.sqrt (avgCoins ws (fun cs => B (c :: cs)))) ^ 2)).sum) := by
+      have h1 := Real.sqrt_le_sqrt hsum
+      rwa [Real.sqrt_mul (by positivity)] at h1
+    have hrt := hrt1.trans (mul_le_mul_of_nonneg_left hmink (Real.sqrt_nonneg _))
+    have hcancel : Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * Real.sqrt ((2 : ℝ) ^ w.coinLen) = 1 := by
+      rw [← Real.sqrt_mul (by positivity), one_div_mul_cancel (by positivity), Real.sqrt_one]
+    have hprod : Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+        (2 * Real.sqrt (((fourierOutcomes w.coinLen).map (fun c => avgCoins ws (fun cs => B (c :: cs)))).sum)) =
+        2 * Real.sqrt (avgCoins (w :: ws) B) := by
+      conv_rhs => unfold avgCoins
+      rw [Real.sqrt_mul (by positivity)]; ring
+    refine hrt.trans_eq ?_
+    rw [mul_add, ← mul_assoc, hcancel, one_mul, hprod]
+
+/-- Support validity for `AugState`: `Clean bankAll` + matching future bank-input lengths. -/
+def ValidAug (bankAll : List Wire) (lens : List Nat) (Φ : AugState) : Prop :=
+  ∀ x ∈ Φ.support, Clean bankAll x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 lens
+
+private theorem defAxis_subUnital {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (hy_nb : y ∉ bankAll)
+    (ws : List (CoinApproxWindow y read)) (cs : List (List Bool)) (hlen : cs.length = ws.length)
+    (hsub_bank : ∀ w ∈ ws, w.model.physical.wires.reverse ⊆ bankAll)
+    (hdet_bank : ∀ w ∈ ws, ∀ start, ∀ q ∈ bankAll, q ∉ w.model.physical.wires →
+      q ∉ ChallengeMigration.straightWires (w.detCore start))
+    (hpre_bank : ∀ w ∈ ws, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ circuitWires w.pre)
+    (hcoin_nb : ∀ w ∈ ws, w.coinWire ∉ bankAll)
+    (start : Nat) (history : Fin start → Bool) (prior : List (Fin start))
+    (restLens : List Nat) (terminal : List Bool → List Bool → List (AugState →ₗ[ℂ] State))
+    (hterm : ∀ h tag Φ, ValidAug bankAll restLens Φ → augBornMass (terminal h tag) Φ ≤ augNormSq Φ)
+    (Φ : AugState) (hΦ : ValidAug bankAll (ws.map (fun w => w.model.physical.wires.length) ++ restLens) Φ) :
+    augBornMass (defAxis ws cs start history prior terminal) Φ ≤ augNormSq Φ := by
+  induction ws generalizing cs start history prior terminal Φ with
+  | nil =>
+    simpa [defAxis] using hterm [] (prior.map history) Φ hΦ
+  | cons w ws ih =>
+    cases cs with
+    | nil => simp at hlen
+    | cons c cs =>
+      have hlen' : cs.length = ws.length := by simpa using hlen
+      have hnd_w : w.model.physical.wires.reverse.Nodup := List.nodup_reverse.mpr w.model.nodup
+      have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hsub_bank w List.mem_cons_self
+      let Φ₁ := loadBank w.catPhys.wires.reverse Φ
+      let Φ₂ := liftState (preBridge y w) Φ₁
+      have hΦ_load : ∀ x ∈ Φ.support, Clean w.catPhys.wires.reverse x.1 ∧
+          ∃ b rest, x.2 = b :: rest ∧ b.length = w.catPhys.wires.reverse.length := by
+        intro x hx
+        obtain ⟨hcl, hfl⟩ := hΦ x hx
+        cases hbs : x.2 with
+        | nil => rw [hbs] at hfl; cases hfl
+        | cons b rest =>
+          rw [hbs] at hfl; cases hfl with
+          | cons hl _ =>
+            refine ⟨fun q hq => hcl q (hsub_w (w.wires_eq ▸ hq)), b, rest, rfl, ?_⟩
+            rw [List.length_reverse, w.wires_eq]; exact hl
+      have hΦ₁_norm : augNormSq Φ₁ = augNormSq Φ :=
+        loadBank_normSq w.catPhys.wires.reverse (w.wires_eq ▸ hnd_w) Φ hΦ_load
+      have hΦ₁_tail : ∀ x ∈ Φ₁.support, List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens) := by
+        intro x hx
+        obtain ⟨z, hz, hfz⟩ := loadBank_support _ Φ x hx
+        obtain ⟨_, hfl⟩ := hΦ z hz
+        cases hzb : z.2 with
+        | nil => rw [hzb] at hfl; cases hfl
+        | cons b rest =>
+          rw [hzb] at hfl; cases hfl with
+          | cons _ htl =>
+            simp only [loadBankFun, hzb] at hfz; rw [← hfz]; exact htl
+      have hΦ₁_cl : ∀ x ∈ Φ₁.support, ∀ q ∈ bankAll, q ∉ w.catPhys.wires → x.1 q = false := by
+        intro x hx q hq hqn
+        obtain ⟨z, hz, hfz⟩ := loadBank_support _ Φ x hx
+        obtain ⟨hcl, hfl⟩ := hΦ z hz
+        cases hzb : z.2 with
+        | nil => rw [hzb] at hfl; cases hfl
+        | cons b rest =>
+          simp only [loadBankFun, hzb] at hfz; rw [← hfz]; dsimp only
+          have hqn' : q ∉ w.catPhys.wires.reverse := fun hm => hqn (List.mem_reverse.mp hm)
+          rw [phaseWordState_frame _ b z.1 q hqn']
+          exact hcl q hq
+      have hΦ₂_norm : augNormSq Φ₂ = augNormSq Φ₁ :=
+        liftState_normSq_of_iso (preBridge y w) (preBridge_normSq y w) Φ₁
+      let Rtail : List (List Bool) → Prop :=
+        fun bs => List.Forall₂ (fun b k => b.length = k) bs (ws.map (fun v => v.model.physical.wires.length) ++ restLens)
+      have hΦ₂_tail : ∀ x ∈ Φ₂.support, Rtail x.2 :=
+        liftState_preserves_tail Rtail (preBridge y w) Φ₁ hΦ₁_tail
+      have hΦ₂_cl : ∀ x ∈ Φ₂.support, ∀ q ∈ bankAll, q ∉ w.catPhys.wires → x.1 q = false := by
+        intro x hx q hq hqn
+        have hqy : q ≠ y := fun e => hy_nb (e ▸ hq)
+        have hqp : q ∉ circuitWires w.pre := hpre_bank w List.mem_cons_self q hq (w.wires_eq ▸ hqn)
+        exact liftState_preserves (fun s => s q = false) (fun s => s q = false) (preBridge y w)
+          (preBridge_frame y w q hqy hqp) Φ₁ (fun z hz => hΦ₁_cl z hz q hq hqn) x hx
+      have hdef_cons : defAxis (w :: ws) (c :: cs) start history prior terminal =
+          ([false, true] : List Bool).flatMap (fun b0 =>
+            let h_c := Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c)
+            (((w.detCore start).instantiate read h_c).run).flatMap fun dBr =>
+              let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+              (fourierOutcomes w.catPhys.wires.length).flatMap fun bits =>
+                let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+                let stepMap : AugState →ₗ[ℂ] AugState :=
+                  (liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)).comp
+                    ((liftState dBr.kraus).comp
+                      ((liftState (xResetKraus w.coinWire b0)).comp
+                        ((liftState (preBridge y w)).comp (loadBank w.catPhys.wires.reverse))))
+                (defAxis ws cs _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                  (fun hRest tag => terminal ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).map
+                    (fun K => K.comp stepMap)) := rfl
+      rw [hdef_cons, augBornMass_flatMap]
+      have hsub_b0 := liftState_subUnital [xResetKraus w.coinWire false, xResetKraus w.coinWire true]
+        (fun φ => by simp [normSq_xResetKraus_false_add_true]) Φ₂
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hsub_b0
+      have hb0_tot : (([false, true] : List Bool).map (fun b0 => augNormSq (liftState (xResetKraus w.coinWire b0) Φ₂))).sum ≤ augNormSq Φ := by
+        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+        linarith
+      refine le_trans ?_ hb0_tot
+      apply list_sum_map_le; intro b0 _
+      let Φ₃ := liftState (xResetKraus w.coinWire b0) Φ₂
+      have hΦ₃_tail : ∀ x ∈ Φ₃.support, Rtail x.2 :=
+        liftState_preserves_tail Rtail (xResetKraus w.coinWire b0) Φ₂ hΦ₂_tail
+      have hΦ₃_cl : ∀ x ∈ Φ₃.support, ∀ q ∈ bankAll, q ∉ w.catPhys.wires → x.1 q = false := by
+        intro x hx q hq hqn
+        have hqc : q ≠ w.coinWire := fun e => hcoin_nb w List.mem_cons_self (e ▸ hq)
+        exact liftState_preserves (fun s => s q = false) (fun s => s q = false) (xResetKraus w.coinWire b0)
+          (ConditionalCatalyst.reset_frame q w.coinWire hqc b0) Φ₂ (fun z hz => hΦ₂_cl z hz q hq hqn) x hx
+      rw [augBornMass_flatMap]
+      have hsub_d := liftState_subUnital
+        (((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c))).run.map InstrumentBranch.kraus)
+        (fun φ => by
+          rw [List.map_map]
+          exact le_of_eq (AdaptiveCircuit.run_preservesBornMass _
+            ((w.detCore start).instantiate_wellFormed read _ (w.detCore_wf start)) φ))
+        Φ₃
+      rw [List.map_map] at hsub_d; dsimp only [Function.comp_def] at hsub_d
+      refine le_trans ?_ hsub_d
+      apply list_sum_map_le; intro dBr hdBr
+      let Φ₄ := liftState dBr.kraus Φ₃
+      have hΦ₄_tail : ∀ x ∈ Φ₄.support, Rtail x.2 :=
+        liftState_preserves_tail Rtail dBr.kraus Φ₃ hΦ₃_tail
+      have hΦ₄_cl : ∀ x ∈ Φ₄.support, ∀ q ∈ bankAll, q ∉ w.catPhys.wires → x.1 q = false := by
+        intro x hx q hq hqn
+        have hqd : q ∉ ChallengeMigration.straightWires (w.detCore start) :=
+          hdet_bank w List.mem_cons_self start q hq (w.wires_eq ▸ hqn)
+        exact liftState_preserves (fun s => s q = false) (fun s => s q = false) dBr.kraus
+          (straight_run_frame (w.detCore start) q hqd read _ dBr hdBr) Φ₃ (fun z hz => hΦ₃_cl z hz q hq hqn) x hx
+      rw [augBornMass_flatMap]
+      have hsub_f := liftState_subUnital
+        ((fourierOutcomes w.catPhys.wires.length).map (fun bits => compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits))
+        (fun φ => by rw [List.map_map]; exact le_of_eq (normSq_list_sum_compileFourierBranch y .inverse w.catPhys.wires (w.wires_eq ▸ w.noY) (prior.map history) φ))
+        Φ₄
+      rw [List.map_map] at hsub_f; dsimp only [Function.comp_def] at hsub_f
+      refine le_trans ?_ hsub_f
+      apply list_sum_map_le; intro bits _
+      rw [augBornMass_map_comp]
+      simp only [LinearMap.comp_apply]
+      let Φ₅ := liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits) Φ₄
+      have hΦ₅_val : ValidAug bankAll (ws.map (fun v => v.model.physical.wires.length) ++ restLens) Φ₅ := by
+        intro x hx
+        refine ⟨?_, liftState_preserves_tail Rtail _ Φ₄ hΦ₄_tail x hx⟩
+        exact liftState_preserves (fun s => ∀ q ∈ bankAll, q ∉ w.catPhys.wires → s q = false)
+          (Clean bankAll) (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)
+          (compileFourierBranch_bankClean y .inverse bankAll hy_nb w.catPhys.wires (w.wires_eq ▸ w.model.nodup) _ _)
+          Φ₄ hΦ₄_cl x hx
+      exact ih cs hlen' (fun v hv => hsub_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hdet_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hpre_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hcoin_nb v (List.mem_cons_of_mem _ hv))
+        _ _ _ _ (fun _ _ => hterm _ _) Φ₅ hΦ₅_val
+
+private theorem avgCoins_defAxis_embed_tail {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (hy_nb : y ∉ bankAll)
+    (ws wsR : List (CoinApproxWindow y read))
+    (hsub_bank : ∀ w ∈ ws, w.model.physical.wires.reverse ⊆ bankAll)
+    (hdet_bank : ∀ w ∈ ws, ∀ start, ∀ q ∈ bankAll, q ∉ w.model.physical.wires →
+      q ∉ ChallengeMigration.straightWires (w.detCore start))
+    (hpre_bank : ∀ w ∈ ws, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ circuitWires w.pre)
+    (hcoin_nb : ∀ w ∈ ws, w.coinWire ∉ bankAll)
+    (start : Nat) (history : Fin start → Bool) (prior : List (Fin start))
+    (physTerm : List Bool → List Bool → Instrument)
+    (defTerm : List (List Bool) → List Bool → List Bool → List (AugState →ₗ[ℂ] State))
+    (hterm_mass : ∀ h tag (φ : State), SupportedOn (Clean bankAll) φ →
+      avgCoins wsR (fun csR => augBornMass (defTerm csR h tag) (embedAxis wsR (ofState φ))) = (physTerm h tag).bornMass φ)
+    (φ : State) (hφ : SupportedOn (Clean bankAll) φ) :
+    avgCoins ws (fun cs => avgCoins wsR (fun csR =>
+      augBornMass (defAxis ws cs start history prior (defTerm csR)) (embedAxis ws (embedAxis wsR (ofState φ))))) =
+      (coinSelectedAxisDep ws start history prior physTerm).bornMass φ := by
+  induction ws generalizing start history prior physTerm defTerm φ with
+  | nil =>
+    simpa [avgCoins, defAxis, embedAxis, coinSelectedAxisDep, coinTaggedAxis, Instrument.bornMass] using
+      hterm_mass [] (prior.map history) φ hφ
+  | cons w ws ih =>
+    have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hsub_bank w List.mem_cons_self
+    have hcl_of : ∀ x ∈ (ofState φ).support, Clean bankAll x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 List.nil := by
+      intro x hx
+      have : x ∈ φ.support.image (fun s => (s, (List.nil : List (List Bool)))) := Finsupp.mapDomain_support hx
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp this
+      exact ⟨hφ s (Finsupp.mem_support_iff.mp hs), .nil⟩
+    have hcl_emb : ∀ x ∈ (embedAxis ws (embedAxis wsR (ofState φ))).support, Clean bankAll x.1 := fun x hx =>
+      (embedAxis_support ws (Clean bankAll) (wsR.map (fun v => v.model.physical.wires.length) ++ List.nil)
+        (embedAxis wsR (ofState φ))
+        (embedAxis_support wsR (Clean bankAll) List.nil (ofState φ) hcl_of) x hx).1
+    have hload : loadBank w.catPhys.wires.reverse (embedAxis (w :: ws) (embedAxis wsR (ofState φ))) =
+        liftState ((Quantum.run w.pre).comp (Quantum.run (w.catPhys.wires.reverse.map Gate.H))) (embedAxis ws (embedAxis wsR (ofState φ))) := by
+      rw [w.wires_eq]; exact loadBank_embedWin w _ (fun x hx q hq => hcl_emb x hx q (hsub_w hq))
+    have hpush (T : State →ₗ[ℂ] State) (ψ' : State) :
+        liftState T (embedAxis ws (embedAxis wsR (ofState ψ'))) = embedAxis ws (embedAxis wsR (ofState (T ψ'))) := by
+      have hc : ∀ (l : List (CoinApproxWindow y read)) (Φ : AugState),
+          liftState T (embedAxis l Φ) = embedAxis l (liftState T Φ) := fun l Φ => by
+        rw [← LinearMap.comp_apply, ← embedAxis_liftState_comm, LinearMap.comp_apply]
+      rw [hc ws, hc wsR, liftState_ofState]
+    have hpre_load : liftState (preBridge y w) (loadBank w.catPhys.wires.reverse (embedAxis (w :: ws) (embedAxis wsR (ofState φ)))) =
+        embedAxis ws (embedAxis wsR (ofState (Quantum.run (compileCircuit y w.pre) (Quantum.run (w.catPhys.wires.reverse.map Gate.H) φ)))) := by
+      rw [hload, ← LinearMap.comp_apply, ← liftState_comp]
+      have hcomp : (preBridge y w).comp ((Quantum.run w.pre).comp (Quantum.run (w.catPhys.wires.reverse.map Gate.H))) =
+          (Quantum.run (compileCircuit y w.pre)).comp (Quantum.run (w.catPhys.wires.reverse.map Gate.H)) := by
+        apply LinearMap.ext; intro ψ; simp only [LinearMap.comp_apply, preBridge_cancel]
+      rw [hcomp, hpush]; rfl
+    let ψ_pre := Quantum.run (compileCircuit y w.pre) (Quantum.run (w.catPhys.wires.reverse.map Gate.H) φ)
+    have hcl_pre : SupportedOn (fun s => ∀ q ∈ bankAll, q ∉ w.catPhys.wires → s q = false) ψ_pre := by
+      intro s hs q hq hqn
+      have hqy : q ≠ y := fun e => hy_nb (e ▸ hq)
+      have hqp : q ∉ circuitWires (compileCircuit y w.pre) := fun hm => by
+        rcases List.mem_cons.mp (compileCircuit_wires y w.pre hm) with rfl | h2
+        · exact hqy rfl
+        · exact hpre_bank w List.mem_cons_self q hq (w.wires_eq ▸ hqn) h2
+      have hH_nw : q ∉ circuitWires (w.catPhys.wires.reverse.map Gate.H) := fun hm => by
+        simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
+        obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
+        simp only [gateWires, List.mem_singleton] at hwg
+        exact hqn (List.mem_reverse.mp (hwg ▸ hv))
+      exact LocalFour.circuit_frame q _ hqp _ (LocalFour.circuit_frame q _ hH_nw φ (fun t ht => hφ t ht q hq)) s hs
+    have hstep_eq (c : List Bool) (_ : c ∈ fourierOutcomes w.coinLen) :
+        avgCoins ws (fun cs => avgCoins wsR (fun csR =>
+          augBornMass (defAxis (w :: ws) (c :: cs) start history prior (defTerm csR)) (embedAxis (w :: ws) (embedAxis wsR (ofState φ))))) =
+        (([false, true] : List Bool).map (fun b0 =>
+          let h_c := Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c)
+          ((((w.detCore start).instantiate read h_c).run).map (fun dBr =>
+            ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
+              let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+              let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+              (coinSelectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                (fun hRest tag => physTerm ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).bornMass
+                  (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
+                    (dBr.kraus (xResetKraus w.coinWire b0 ψ_pre))))).sum)).sum)).sum := by
+      have hinner (cs csR : List (List Bool)) :
+          augBornMass (defAxis (w :: ws) (c :: cs) start history prior (defTerm csR)) (embedAxis (w :: ws) (embedAxis wsR (ofState φ))) =
+          (([false, true] : List Bool).map (fun b0 =>
+            let h_c := Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c)
+            ((((w.detCore start).instantiate read h_c).run).map (fun dBr =>
+              ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
+                let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+                let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+                augBornMass (defAxis ws cs _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                  (fun hRest tag => defTerm csR ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag))
+                  (embedAxis ws (embedAxis wsR (ofState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
+                    (dBr.kraus (xResetKraus w.coinWire b0 ψ_pre)))))))).sum)).sum)).sum := by
+        conv_lhs => unfold defAxis
+        rw [augBornMass_flatMap]; apply congrArg List.sum; apply List.map_congr_left; intro b0 _
+        rw [augBornMass_flatMap]; apply congrArg List.sum; apply List.map_congr_left; intro dBr _
+        rw [augBornMass_flatMap]; apply congrArg List.sum; apply List.map_congr_left; intro bits _
+        rw [augBornMass_map_comp]
+        simp only [LinearMap.comp_apply, hpre_load, hpush]
+        rfl
+      simp_rw [hinner, avgCoins_sum]
+      apply congrArg List.sum; apply List.map_congr_left; intro b0 _
+      apply congrArg List.sum; apply List.map_congr_left; intro dBr hdBr
+      apply congrArg List.sum; apply List.map_congr_left; intro bits _
+      have hcl_post : SupportedOn (Clean bankAll)
+          (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
+            (dBr.kraus (xResetKraus w.coinWire b0 ψ_pre))) := by
+        apply compileFourierBranch_bankClean y .inverse bankAll hy_nb w.catPhys.wires (w.wires_eq ▸ w.model.nodup)
+        intro s hs q hq hqn
+        have hqc : q ≠ w.coinWire := fun e => hcoin_nb w List.mem_cons_self (e ▸ hq)
+        have hqd : q ∉ ChallengeMigration.straightWires (w.detCore start) :=
+          hdet_bank w List.mem_cons_self start q hq (w.wires_eq ▸ hqn)
+        exact straight_run_frame (w.detCore start) q hqd read _ dBr hdBr _
+          (ConditionalCatalyst.reset_frame q w.coinWire hqc b0 _ (fun t ht => hcl_pre t ht q hq hqn)) s hs
+      exact ih (fun v hv => hsub_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hdet_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hpre_bank v (List.mem_cons_of_mem _ hv))
+        (fun v hv => hcoin_nb v (List.mem_cons_of_mem _ hv))
+        _ _ _ _ _ (fun _ _ => hterm_mass _ _) _ hcl_post
+    have hprog_run : ((w.catPhys.program start).instantiate read history).run =
+        (((sampleUniformBits w.coinWire (w.coinLen + 1) start).append (w.detCore start)).instantiate read history).run.map
+          (fun a => ({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a) := by
+      rw [w.prog_eq start, Single.append_run_history, CatAxis.compile_literalProgram_eq]
+      have hlit_eq : ∀ (gs : Circuit), AndGadget.literals gs (.done : Straight n start start) = literalProgram gs := by
+        intro gs; induction gs with
+        | nil => rfl
+        | cons g gs ihg =>
+          change Straight.gate (.literal g) (AndGadget.literals gs (.done : Straight n start start)) =
+            Straight.gate (.literal g) (literalProgram gs)
+          rw [ihg]
+      have hlit : ((AndGadget.literals (compileCircuit y w.pre) (.done : Straight n start start)).instantiate read history).run =
+          [{ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) }] := by
+        rw [hlit_eq, ChallengeMigration.literalProgram_run]
+        change ([{ history := List.nil, kraus := LinearMap.id.comp (Quantum.run (compileCircuit y w.pre)) }] : Instrument) = _
+        simp
+      rw [hlit]; simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
+      have hhist0 : Single.historyAfter start history List.nil = history := by
+        funext i; simp [Single.historyAfter, List.ofFn_getElem]
+      rw [hhist0, castFinish_instantiate]
+    let tailF (aHist : List Bool) (dKr : State →ₗ[ℂ] State) : ℝ :=
+      ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
+        let h₁ := Single.historyAfter (start + w.catPhys.count) history aHist
+        let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+        (coinSelectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+          (fun hRest tag => physTerm (aHist ++ bits ++ hRest) tag)).bornMass
+            (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits (dKr ψ_pre)))).sum
+    have hrhs : (coinSelectedAxisDep (w :: ws) start history prior physTerm).bornMass φ =
+        ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+          ((([false, true] : List Bool).flatMap (fun b0 => (fourierOutcomes w.coinLen).map (fun c => (b0, c)))).map (fun p =>
+            let h_c := Single.historyAfter (start + (w.coinLen + 1)) history (p.1 :: p.2)
+            ((((w.detCore start).instantiate read h_c).run).map (fun dBr =>
+              tailF ((p.1 :: p.2) ++ dBr.history) (dBr.kraus.comp (xResetKraus w.coinWire p.1)))).sum)).sum := by
+      have hcons : coinSelectedAxisDep (w :: ws) start history prior physTerm =
+          (((prepareOuterBank w.catPhys.wires.reverse (w.catPhys.program start)).instantiate read history).run).flatMap
+            (fun a => (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
+              let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
+              let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+              (coinSelectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)).map
+                  (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) := by
+        simp only [coinSelectedAxisDep, coinTaggedAxis, List.flatMap_assoc, List.flatMap_map,
+          List.map_flatMap, List.map_map, Function.comp_def]
+        apply List.flatMap_congr; intro a _
+        apply List.flatMap_congr; intro bits _
+        apply List.flatMap_congr; intro b _
+        apply List.map_congr_left; intro d _
+        rcases a with ⟨ah, ak⟩; rcases b with ⟨tag, bh, bk⟩; rcases d with ⟨dh, dk⟩
+        simp [InstrumentBranch.seq, LinearMap.comp_assoc, List.append_assoc]
+      rw [hcons, prepareOuterBank_run, hprog_run, Single.append_run_history, bornMass_flatMap, List.map_map, List.map_map]
+      have hsamp := sampleUniformBits_succ_run (n := n) w.coinWire w.coinLen start read history
+      rw [← list_sum_map_mul_left]
+      have hfor2 : ∀ (bs : List InstrumentBranch) (ps : List (Bool × List Bool)),
+          List.Forall₂ (fun sBr p =>
+            sBr.history = p.1 :: p.2 ∧
+            ∀ ψ' : State, sBr.kraus ψ' = ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ w.coinLen) • xResetKraus w.coinWire p.1 ψ') bs ps →
+          ((bs.flatMap (fun sBr =>
+            ((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history sBr.history)).run.map sBr.seq)).map
+            (fun a =>
+              let a' := ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
+                (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a)
+              Instrument.bornMass ((fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
+                let h₁ := Single.historyAfter (start + w.catPhys.count) history a'.history
+                let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+                (coinSelectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                  (fun hRest tag => physTerm (a'.history ++ bits ++ hRest) tag)).map
+                    (a'.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) φ)).sum =
+          (ps.map (fun p => ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+            ((((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history (p.1 :: p.2))).run).map
+              (fun dBr => tailF ((p.1 :: p.2) ++ dBr.history) (dBr.kraus.comp (xResetKraus w.coinWire p.1)))).sum)).sum := by
+        intro bs ps hal; induction hal with
+        | nil => simp
+        | cons hhd htl ihl =>
+          rename_i sBr p bs' ps'
+          simp only [List.flatMap_cons, List.map_append, List.sum_append, List.map_cons, List.sum_cons, ihl]
+          congr 1; rw [hhd.1, List.map_map, ← list_sum_map_mul_left]
+          apply congrArg List.sum; apply List.map_congr_left; intro dBr _
+          dsimp only [Function.comp_def, tailF]
+          rw [bornMass_flatMap, ← list_sum_map_mul_left]
+          apply congrArg List.sum; apply List.map_congr_left; intro bits _
+          rw [bornMass_map_seq]
+          have hhist_eq : (({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
+              (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq
+                (sBr.seq dBr))).history = (p.1 :: p.2) ++ dBr.history := by
+            simp [InstrumentBranch.seq, hhd.1]
+          simp only [hhist_eq, InstrumentBranch.seq, LinearMap.comp_apply, List.nil_append, hhd.1]
+          change _ = ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * _
+          rw [hhd.2 ψ_pre, map_smul, map_smul, bornMass_smul_real, sqrt2_inv_pow_normSq]
+      exact hfor2 _ _ hsamp
+    rw [hrhs]
+    have havg_cons : avgCoins (w :: ws) (fun cs => avgCoins wsR (fun csR =>
+          augBornMass (defAxis (w :: ws) cs start history prior (defTerm csR)) (embedAxis (w :: ws) (embedAxis wsR (ofState φ))))) =
+        ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
+          ((fourierOutcomes w.coinLen).map (fun c => avgCoins ws (fun cs => avgCoins wsR (fun csR =>
+            augBornMass (defAxis (w :: ws) (c :: cs) start history prior (defTerm csR)) (embedAxis (w :: ws) (embedAxis wsR (ofState φ))))))).sum := rfl
+    rw [havg_cons]
+    congr 1
+    rw [List.map_congr_left hstep_eq]
+    have hcomm : ∀ (f : Bool → List Bool → ℝ),
+        ((fourierOutcomes w.coinLen).map (fun c => ([false, true].map (fun b0 => f b0 c)).sum)).sum =
+        ((([false, true] : List Bool).flatMap (fun b0 => (fourierOutcomes w.coinLen).map (fun c => (b0, c)))).map
+          (fun p => f p.1 p.2)).sum := by
+      intro f
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.map_append, List.sum_append,
+        List.map_map, Function.comp_def, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      induction fourierOutcomes w.coinLen with
+      | nil => simp
+      | cons c cs ihc => simp only [List.map_cons, List.sum_cons, ihc]; ring
+    have hc := hcomm (fun b0 c =>
+      ((((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c))).run).map
+        (fun dBr => tailF ((b0 :: c) ++ dBr.history) (dBr.kraus.comp (xResetKraus w.coinWire b0)))).sum)
+    conv_lhs at hc => dsimp only [tailF, LinearMap.comp_apply]
+    exact hc
+
+private theorem defIdealAxis_embed_tail {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (ws wsR : List (CoinApproxWindow y read))
+    (hsub_bank : ∀ w ∈ ws, w.model.physical.wires.reverse ⊆ bankAll)
+    (prior : List Bool)
+    (idealTerm : List Bool → Instrument)
+    (defTerm : List Bool → List (AugState →ₗ[ℂ] State))
+    (hterm_mass : ∀ tag (φ : State), SupportedOn (Clean bankAll) φ →
+      augBornMass (defTerm tag) (embedAxis wsR (ofState φ)) = (idealTerm tag).bornMass φ)
+    (hstep_cl : ∀ w ∈ ws, ∀ pr bits φ, SupportedOn (Clean bankAll) φ →
+      SupportedOn (Clean bankAll) (w.model.step pr bits φ))
+    (φ : State) (hφ : SupportedOn (Clean bankAll) φ) :
+    augBornMass (defIdealAxis ws prior defTerm) (embedAxis ws (embedAxis wsR (ofState φ))) =
+      (idealAxis (ws.map CoinApproxWindow.model) prior idealTerm).bornMass φ := by
+  induction ws generalizing prior idealTerm defTerm φ with
+  | nil =>
+    simpa [defIdealAxis, embedAxis, idealAxis, Instrument.bornMass] using hterm_mass prior φ hφ
+  | cons w ws ih =>
+    have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hsub_bank w List.mem_cons_self
+    have hcl_of : ∀ x ∈ (ofState φ).support, Clean bankAll x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 List.nil := by
+      intro x hx
+      have : x ∈ φ.support.image (fun s => (s, (List.nil : List (List Bool)))) := Finsupp.mapDomain_support hx
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp this
+      exact ⟨hφ s (Finsupp.mem_support_iff.mp hs), .nil⟩
+    have hcl_emb : ∀ x ∈ (embedAxis ws (embedAxis wsR (ofState φ))).support, Clean bankAll x.1 := fun x hx =>
+      (embedAxis_support ws (Clean bankAll) (wsR.map (fun v => v.model.physical.wires.length) ++ List.nil)
+        (embedAxis wsR (ofState φ))
+        (embedAxis_support wsR (Clean bankAll) List.nil (ofState φ) hcl_of) x hx).1
+    have hpush (T : State →ₗ[ℂ] State) (ψ' : State) :
+        liftState T (embedAxis ws (embedAxis wsR (ofState ψ'))) = embedAxis ws (embedAxis wsR (ofState (T ψ'))) := by
+      have hc : ∀ (l : List (CoinApproxWindow y read)) (Φ : AugState),
+          liftState T (embedAxis l Φ) = embedAxis l (liftState T Φ) := fun l Φ => by
+        rw [← LinearMap.comp_apply, ← embedAxis_liftState_comm, LinearMap.comp_apply]
+      rw [hc ws, hc wsR, liftState_ofState]
+    have hload : loadBank w.model.physical.wires.reverse (embedAxis (w :: ws) (embedAxis wsR (ofState φ))) =
+        embedAxis ws (embedAxis wsR (ofState (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)))) := by
+      rw [embedAxis, LinearMap.comp_apply, loadBank_embedWin w _ (fun x hx q hq => hcl_emb x hx q (hsub_w hq)), hpush]; rfl
+    have hdef_c : defIdealAxis (w :: ws) prior defTerm =
+        (fourierOutcomes w.model.physical.wires.length).flatMap (fun bits =>
+          let stepMap : AugState →ₗ[ℂ] AugState :=
+            (liftState (fourierBranch .inverse w.model.physical.wires prior bits)).comp
+              ((liftState w.core_ideal).comp (loadBank w.model.physical.wires.reverse))
+          (defIdealAxis ws (bits.reverse ++ prior) defTerm).map (fun K => K.comp stepMap)) := rfl
+    have hideal_c : idealAxis ((w :: ws).map CoinApproxWindow.model) prior idealTerm =
+        (fourierOutcomes w.model.physical.wires.length).flatMap (fun bits =>
+          (idealAxis (ws.map CoinApproxWindow.model) (bits.reverse ++ prior) idealTerm).map
+            (fun b => ({ history := bits, kraus := w.model.step prior bits } : InstrumentBranch).seq b)) := rfl
+    rw [hdef_c, hideal_c, augBornMass_flatMap, bornMass_flatMap]
+    apply congrArg List.sum; apply List.map_congr_left; intro bits _
+    rw [augBornMass_map_comp, bornMass_map_seq]
+    simp only [LinearMap.comp_apply, hload, hpush]
+    have hstep_eq : fourierBranch .inverse w.model.physical.wires prior bits
+        (w.core_ideal (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ))) =
+        w.model.step prior bits φ := by
+      change _ = fourierBranch .inverse w.model.physical.wires prior bits
+        (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ))
+      rw [w.ideal_eq]; rfl
+    rw [hstep_eq]
+    exact ih (fun v hv => hsub_bank v (List.mem_cons_of_mem _ hv)) (bits.reverse ++ prior) idealTerm defTerm
+      hterm_mass (fun v hv => hstep_cl v (List.mem_cons_of_mem _ hv)) _
+      (hstep_cl w List.mem_cons_self prior bits φ hφ)
+
+/-- Classical trajectory predicate with continuation predicate `restGood`. -/
+def GoodTraj {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (restGood : BasisState → List (List Bool) → Prop) :
+    (ws : List (CoinApproxWindow y read)) → (cs : List (List Bool)) → BasisState → List (List Bool) → Prop
+  | [], _, s, bs => restGood s bs
+  | w :: ws, c :: cs, s, b :: rest =>
+      let t := phaseWordState w.model.physical.wires.reverse b s
+      w.goodDet t ∧ w.goodCoin c t ∧ GoodTraj restGood ws cs (fourierClear w.model.physical.wires (w.core_update t)) rest
+  | _ :: _, _, _, _ => False
+
+private theorem GoodTraj_append {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (l r : List (CoinApproxWindow y read)) (csL csR : List (List Bool))
+    (hL : csL.length = l.length) (s : BasisState) (bs : List (List Bool)) :
+    GoodTraj (GoodTraj (fun _ _ => True) r csR) l csL s bs ↔
+      GoodTraj (fun _ _ => True) (l ++ r) (csL ++ csR) s bs := by
+  induction l generalizing csL s bs with
+  | nil =>
+    cases csL with
+    | nil => simp [GoodTraj]
+    | cons _ _ => simp at hL
+  | cons w ws ih =>
+    cases csL with
+    | nil => simp at hL
+    | cons c cs =>
+      cases bs with
+      | nil => simp [GoodTraj]
+      | cons b rest =>
+        simp only [List.cons_append, GoodTraj]
+        rw [ih cs (by simpa using hL)]
+
+/-- Basis-level invariant for ideal execution. -/
+structure IdealBasisInv {n : Nat} (y : Wire) (read : ConstantBit n → Bool) (bankAll : List Wire)
+    (ws : List (CoinApproxWindow y read)) (P : BasisState → Prop) : Prop where
+  clean_bank : ∀ s, P s → Clean bankAll s
+  clean_y : ∀ s, P s → s y = false
+  clean_coin : ∀ w ∈ ws, ∀ s, P s → s w.coinWire = false
+  sub_bank : ∀ w ∈ ws, w.model.physical.wires.reverse ⊆ bankAll
+  coin_not_bank : ∀ w ∈ ws, w.coinWire ∉ bankAll
+  inj_update : ∀ w ∈ ws, Set.InjOn w.core_update {t | ∃ s b, P s ∧ b.length = w.model.physical.wires.length ∧
+    t = phaseWordState w.model.physical.wires.reverse b s}
+  clear_pres : ∀ w ∈ ws, ∀ s b, P s → b.length = w.model.physical.wires.length →
+    P (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s)))
+
+private theorem defIdealAxis_subUnital {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (P : BasisState → Prop)
+    (ws : List (CoinApproxWindow y read)) (hinv : IdealBasisInv y read bankAll ws P)
+    (prior : List Bool) (restLens : List Nat)
+    (terminal : List Bool → List (AugState →ₗ[ℂ] State))
+    (hterm : ∀ tag Φ, (∀ x ∈ Φ.support, P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 restLens) →
+      augBornMass (terminal tag) Φ ≤ augNormSq Φ)
+    (Φ : AugState) (hΦ : ∀ x ∈ Φ.support, P x.1 ∧ List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun w => w.model.physical.wires.length) ++ restLens)) :
+    augBornMass (defIdealAxis ws prior terminal) Φ ≤ augNormSq Φ := by
+  induction ws generalizing prior terminal Φ with
+  | nil => simpa [defIdealAxis] using hterm prior Φ hΦ
+  | cons w ws ih =>
+    have hnd_w : w.model.physical.wires.reverse.Nodup := List.nodup_reverse.mpr w.model.nodup
+    have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hinv.sub_bank w List.mem_cons_self
+    let Φ₁ := loadBank w.model.physical.wires.reverse Φ
+    let Φ₂ := liftState w.core_ideal Φ₁
+    have hΦ_load : ∀ x ∈ Φ.support, Clean w.model.physical.wires.reverse x.1 ∧
+        ∃ b rest, x.2 = b :: rest ∧ b.length = w.model.physical.wires.reverse.length := by
+      intro x hx
+      obtain ⟨hPx, hfl⟩ := hΦ x hx
+      cases hbs : x.2 with
+      | nil => rw [hbs] at hfl; cases hfl
+      | cons b rest =>
+        rw [hbs] at hfl; cases hfl with
+        | cons hl _ =>
+          exact ⟨fun q hq => hinv.clean_bank x.1 hPx q (hsub_w hq), b, rest, rfl, by simpa using hl⟩
+    have hΦ₁_norm : augNormSq Φ₁ = augNormSq Φ := loadBank_normSq _ hnd_w Φ hΦ_load
+    have hΦ₁_mem : ∀ x ∈ Φ₁.support,
+        (∃ s b, P s ∧ b.length = w.model.physical.wires.length ∧ x.1 = phaseWordState w.model.physical.wires.reverse b s) ∧
+        List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens) := by
+      intro x hx
+      obtain ⟨z, hz, hfz⟩ := loadBank_support _ Φ x hx
+      obtain ⟨hPz, hfl⟩ := hΦ z hz
+      cases hzb : z.2 with
+      | nil => rw [hzb] at hfl; cases hfl
+      | cons b rest =>
+        rw [hzb] at hfl; cases hfl with
+        | cons hl htl =>
+          simp only [loadBankFun, hzb] at hfz; rw [← hfz]
+          exact ⟨⟨z.1, b, hPz, hl, rfl⟩, htl⟩
+    have hΦ₂_norm : augNormSq Φ₂ ≤ augNormSq Φ₁ := by
+      classical
+      let B := Φ₁.support.image Prod.snd
+      have hB : ∀ x ∈ Φ₁.support, x.2 ∈ B := fun x hx => Finset.mem_image_of_mem Prod.snd hx
+      have hTB : ∀ x ∈ Φ₂.support, x.2 ∈ B := by
+        intro x hx
+        have hne : sliceOf x.2 Φ₂ x.1 ≠ 0 := by rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+        rw [sliceOf_liftState] at hne
+        have hsnz : sliceOf x.2 Φ₁ ≠ 0 := fun h0 => hne (by simp [h0])
+        obtain ⟨u, hu⟩ := Finsupp.support_nonempty_iff.mpr hsnz
+        exact hB (u, x.2) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply x.2 Φ₁ u, ← Finsupp.mem_support_iff]))
+      rw [augNormSq_eq_sum_sliceOf Φ₂ B hTB, augNormSq_eq_sum_sliceOf Φ₁ B hB]
+      apply Finset.sum_le_sum; intro bs _
+      rw [sliceOf_liftState, w.core_ideal_eq]
+      apply le_of_eq
+      have hinj : Set.InjOn w.core_update (sliceOf bs Φ₁).support :=
+        (hinv.inj_update w List.mem_cons_self).mono (fun u hu => by
+          have hmem : (u, bs) ∈ Φ₁.support := Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply bs Φ₁ u, ← Finsupp.mem_support_iff])
+          exact (hΦ₁_mem (u, bs) hmem).1)
+      exact normSq_lmapDomain_injOn _ hinj
+    let Rtail : List (List Bool) → Prop :=
+      fun bs => List.Forall₂ (fun b k => b.length = k) bs (ws.map (fun v => v.model.physical.wires.length) ++ restLens)
+    have hdef_c : defIdealAxis (w :: ws) prior terminal =
+        (fourierOutcomes w.model.physical.wires.length).flatMap (fun bits =>
+          let stepMap : AugState →ₗ[ℂ] AugState :=
+            (liftState (fourierBranch .inverse w.model.physical.wires prior bits)).comp
+              ((liftState w.core_ideal).comp (loadBank w.model.physical.wires.reverse))
+          (defIdealAxis ws (bits.reverse ++ prior) terminal).map (fun K => K.comp stepMap)) := rfl
+    rw [hdef_c, augBornMass_flatMap]
+    have hsub_f := liftState_subUnital
+      ((fourierOutcomes w.model.physical.wires.length).map (fun bits => fourierBranch .inverse w.model.physical.wires prior bits))
+      (fun φ => by rw [List.map_map]; exact le_of_eq (normSq_list_sum_fourierBranch .inverse w.model.physical.wires prior φ))
+      Φ₂
+    rw [List.map_map] at hsub_f; dsimp only [Function.comp_def] at hsub_f
+    refine (list_sum_map_le _ _ (fun bits => augNormSq (liftState (fourierBranch .inverse w.model.physical.wires prior bits) Φ₂)) ?_).trans (by linarith)
+    intro bits _
+    rw [augBornMass_map_comp]; simp only [LinearMap.comp_apply]
+    let Φ₃ := liftState (fourierBranch .inverse w.model.physical.wires prior bits) Φ₂
+    have hΦ₃_mem : ∀ x ∈ Φ₃.support, P x.1 ∧ Rtail x.2 := by
+      intro x hx
+      refine ⟨?_, liftState_preserves_tail Rtail _ Φ₂ (liftState_preserves_tail Rtail _ Φ₁ (fun z hz => (hΦ₁_mem z hz).2)) x hx⟩
+      have hfb : SupportedOn P (((fourierBranch .inverse w.model.physical.wires prior bits).comp w.core_ideal) (sliceOf x.2 Φ₁)) := by
+        refine Support.linear _ P ((fourierBranch .inverse w.model.physical.wires prior bits).comp w.core_ideal) (fun u hu => ?_) (sliceOf x.2 Φ₁) (fun u hu =>
+          (hΦ₁_mem (u, x.2) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))).1)
+        obtain ⟨s, b, hPs, hbl, rfl⟩ := hu
+        simp only [LinearMap.comp_apply]
+        rw [w.core_ideal_eq, Mixed.lmap_ket', fourierBranch_ket]
+        exact Support.smul _ (supportedOn_ket _ _ (hinv.clear_pres w List.mem_cons_self s b hPs hbl))
+      have hne : sliceOf x.2 Φ₃ x.1 ≠ 0 := by rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+      rw [sliceOf_liftState, sliceOf_liftState] at hne
+      exact hfb x.1 hne
+    have hinv' : IdealBasisInv y read bankAll ws P :=
+      ⟨hinv.clean_bank, hinv.clean_y, fun v hv => hinv.clean_coin v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.sub_bank v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.coin_not_bank v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.inj_update v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.clear_pres v (List.mem_cons_of_mem _ hv)⟩
+    exact ih hinv' (bits.reverse ++ prior) terminal hterm Φ₃ hΦ₃_mem
+
+private theorem defAxis_good_eq {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (P : BasisState → Prop)
+    (ws : List (CoinApproxWindow y read)) (cs : List (List Bool))
+    (hcs : List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) cs ws)
+    (hinv : IdealBasisInv y read bankAll ws P)
+    (start : Nat) (history : Fin start → Bool) (prior : List (Fin start))
+    (restLens : List Nat) (restGood : BasisState → List (List Bool) → Prop)
+    (physTerm : List Bool → List Bool → List (AugState →ₗ[ℂ] State))
+    (idealTerm : List Bool → List (AugState →ₗ[ℂ] State))
+    (hterm_eq : ∀ h tag Φ,
+      (∀ x ∈ Φ.support, P x.1 ∧ restGood x.1 x.2 ∧ List.Forall₂ (fun b k => b.length = k) x.2 restLens) →
+      augBornMass (physTerm h tag) (liftState (Prep y) Φ) = augBornMass (idealTerm tag) Φ)
+    (Φ : AugState)
+    (hΦ : ∀ x ∈ Φ.support, P x.1 ∧ GoodTraj restGood ws cs x.1 x.2 ∧
+      List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun w => w.model.physical.wires.length) ++ restLens)) :
+    augBornMass (defAxis ws cs start history prior physTerm) (liftState (Prep y) Φ) =
+      augBornMass (defIdealAxis ws (prior.map history) idealTerm) Φ := by
+  induction ws generalizing cs start history prior physTerm Φ with
+  | nil =>
+    cases cs with
+    | nil => simpa [defAxis, defIdealAxis] using hterm_eq [] (prior.map history) Φ hΦ
+    | cons _ _ => cases hcs
+  | cons w ws ih =>
+    cases cs with
+    | nil => cases hcs
+    | cons c cs =>
+      cases hcs with
+      | cons hc hcs' =>
+        have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hinv.sub_bank w List.mem_cons_self
+        have hy_nw : y ∉ w.model.physical.wires.reverse := fun hm => w.noY (List.mem_reverse.mp hm)
+        let Φ₁ := loadBank w.model.physical.wires.reverse Φ
+        have hΦ₁_mem : ∀ x ∈ Φ₁.support,
+            (∃ s b, P s ∧ b.length = w.model.physical.wires.length ∧ x.1 = phaseWordState w.model.physical.wires.reverse b s ∧
+              w.goodDet x.1 ∧ w.goodCoin c x.1 ∧ GoodTraj restGood ws cs (fourierClear w.model.physical.wires (w.core_update x.1)) x.2) ∧
+            List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens) := by
+          intro x hx
+          obtain ⟨z, hz, hfz⟩ := loadBank_support _ Φ x hx
+          obtain ⟨hPz, hgz, hfl⟩ := hΦ z hz
+          cases hzb : z.2 with
+          | nil => rw [hzb] at hfl; cases hfl
+          | cons b rest =>
+            rw [hzb] at hfl hgz
+            cases hfl with
+            | cons hl htl =>
+              simp only [loadBankFun, hzb] at hfz; rw [← hfz]
+              exact ⟨⟨z.1, b, hPz, hl, rfl, hgz.1, hgz.2.1, hgz.2.2⟩, htl⟩
+        have hΦ₁_y : ∀ x ∈ Φ₁.support, x.1 y = false := fun x hx => by
+          obtain ⟨⟨s, b, hPs, _, hEq, _⟩, _⟩ := hΦ₁_mem x hx
+          rw [hEq, phaseWordState_frame _ b s y hy_nw]; exact hinv.clean_y s hPs
+        have hΦ₁_coin : ∀ x ∈ Φ₁.support, x.1 w.coinWire = false := fun x hx => by
+          obtain ⟨⟨s, b, hPs, _, hEq, _⟩, _⟩ := hΦ₁_mem x hx
+          have hnc : w.coinWire ∉ w.model.physical.wires.reverse := fun hm =>
+            hinv.coin_not_bank w List.mem_cons_self (hsub_w hm)
+          rw [hEq, phaseWordState_frame _ b s w.coinWire hnc]; exact hinv.clean_coin w List.mem_cons_self s hPs
+        have hload_eq : loadBank w.catPhys.wires.reverse (liftState (Prep y) Φ) = liftState (Prep y) Φ₁ := by
+          rw [w.wires_eq]; exact loadBank_liftPrep_comm y _ hy_nw Φ
+        have hpre_eq : liftState (preBridge y w) (liftState (Prep y) Φ₁) = liftState (Prep y) Φ₁ := by
+          ext ⟨u, bs⟩; rw [← sliceOf_apply bs _ u, ← sliceOf_apply bs _ u, sliceOf_liftState, sliceOf_liftState]
+          have hsy : SupportedOn (fun t => t y = false) (sliceOf bs Φ₁) := fun t ht =>
+            hΦ₁_y (t, bs) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))
+          rw [preBridge_prep y w _ hsy]
+        have hxreset_eq (b0 : Bool) :
+            liftState (xResetKraus w.coinWire b0) (liftState (Prep y) Φ₁) =
+              (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • liftState (Prep y) Φ₁ := by
+          ext ⟨u, bs⟩; rw [← sliceOf_apply bs _ u, Finsupp.smul_apply, ← sliceOf_apply bs _ u,
+            sliceOf_liftState, sliceOf_liftState]
+          have hsc : SupportedOn (fun t => t w.coinWire = false) (Prep y (sliceOf bs Φ₁)) := by
+            refine Support.linear (fun t => t w.coinWire = false) (fun t => t w.coinWire = false)
+              (Quantum.run (Catalyst.prepare y)) (fun t ht => ?_) (sliceOf bs Φ₁)
+              (fun t ht => hΦ₁_coin (t, bs) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply])))
+            exact Schedule26Bridge.circuit_preserves_pred (Catalyst.prepare y) (fun s => s w.coinWire = false)
+              (fun _ v _ hv hu => by
+                have hvy : v = y := by
+                  simp only [Catalyst.prepare, circuitWires, gateWires, List.flatMap_cons, List.flatMap_nil,
+                    List.mem_append, List.mem_singleton, List.not_mem_nil, or_false] at hv
+                  rcases hv with rfl | rfl <;> rfl
+                subst hvy; simp [upd, w.coinWire_ne_y, hu]) t ht
+          rw [xResetKraus_on_clean w.coinWire b0 _ hsc]; rfl
+        have hstep_b0 (b0 : Bool) :
+            augBornMass
+              ((((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c))).run).flatMap fun dBr =>
+                let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+                (fourierOutcomes w.catPhys.wires.length).flatMap fun bits =>
+                  let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+                  let stepMap : AugState →ₗ[ℂ] AugState :=
+                    (liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)).comp
+                      ((liftState dBr.kraus).comp
+                        ((liftState (xResetKraus w.coinWire b0)).comp
+                          ((liftState (preBridge y w)).comp (loadBank w.catPhys.wires.reverse))))
+                  (defAxis ws cs _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                    (fun hRest tag => physTerm ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).map
+                      (fun K => K.comp stepMap))
+              (liftState (Prep y) Φ) =
+            ((1 : ℝ) / 2) * augBornMass (defIdealAxis (w :: ws) (prior.map history) idealTerm) Φ := by
+          obtain ⟨zs, hal, hzsum⟩ := w.detCoherent start history b0 c hc
+          rw [augBornMass_flatMap]
+          have hfor : ∀ (ds : List InstrumentBranch) (zs' : List ℂ),
+              List.Forall₂ (fun dBr z =>
+                dBr.history.length = w.detLen ∧
+                ∀ t, (w.goodDet t ∧ w.goodCoin c t) → dBr.kraus (Prep y (ket t)) = z • Prep y (w.core_ideal (ket t))) ds zs' →
+              (ds.map (fun dBr =>
+                let h₁ := Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)
+                augBornMass ((fourierOutcomes w.catPhys.wires.length).flatMap fun bits =>
+                  let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
+                  let stepMap : AugState →ₗ[ℂ] AugState :=
+                    (liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)).comp
+                      ((liftState dBr.kraus).comp
+                        ((liftState (xResetKraus w.coinWire b0)).comp
+                          ((liftState (preBridge y w)).comp (loadBank w.catPhys.wires.reverse))))
+                  (defAxis ws cs _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                    (fun hRest tag => physTerm ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).map
+                      (fun K => K.comp stepMap)) (liftState (Prep y) Φ))).sum =
+              (zs'.map Complex.normSq).sum * (((1 : ℝ) / 2) * augBornMass (defIdealAxis (w :: ws) (prior.map history) idealTerm) Φ) := by
+            intro ds zs' hal'
+            induction hal' with
+            | nil => simp
+            | cons hhd htl ihd =>
+              rename_i dBr z ds' zs''
+              simp only [List.map_cons, List.sum_cons, ihd, add_mul]; congr 1
+              rw [augBornMass_flatMap]
+              have hdBr_eq : liftState dBr.kraus (liftState (Prep y) Φ₁) = z • liftState (Prep y) (liftState w.core_ideal Φ₁) := by
+                ext ⟨u, bs⟩; rw [← sliceOf_apply bs _ u, Finsupp.smul_apply, ← sliceOf_apply bs _ u,
+                  sliceOf_liftState, sliceOf_liftState, sliceOf_liftState, sliceOf_liftState]
+                have hsup : SupportedOn (fun t => w.goodDet t ∧ w.goodCoin c t) (sliceOf bs Φ₁) := fun t ht => by
+                  obtain ⟨⟨_, _, _, _, _, hgd, hgc, _⟩, _⟩ := hΦ₁_mem (t, bs) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))
+                  exact ⟨hgd, hgc⟩
+                have hact := catBranch_on_supported hhd.2 (sliceOf bs Φ₁) hsup
+                rw [hact]; rfl
+              have hclen : c.length = w.coinLen := (fourierOutcomes_mem _ _).mp hc
+              have hblen : ((b0 :: c) ++ dBr.history).length = w.catPhys.count := by
+                simp only [List.length_append, List.length_cons, hclen, hhd.1]; have := w.count_eq; omega
+              have hbits_eq (bits : List Bool) (hbits : bits ∈ fourierOutcomes w.catPhys.wires.length) :
+                  augBornMass
+                    ((defAxis ws cs _
+                      (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
+                        (Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)) bits)
+                      (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                      (fun hRest tag => physTerm ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)).map
+                        (fun K => K.comp
+                          ((liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)).comp
+                            ((liftState dBr.kraus).comp
+                              ((liftState (xResetKraus w.coinWire b0)).comp
+                                ((liftState (preBridge y w)).comp (loadBank w.catPhys.wires.reverse)))))))
+                    (liftState (Prep y) Φ) =
+                  Complex.normSq z * ((1 : ℝ) / 2) *
+                    augBornMass
+                      ((defIdealAxis ws (bits.reverse ++ prior.map history) idealTerm).map
+                        (fun K => K.comp
+                          ((liftState (fourierBranch .inverse w.model.physical.wires (prior.map history) bits)).comp
+                            ((liftState w.core_ideal).comp (loadBank w.model.physical.wires.reverse))))) Φ := by
+                rw [augBornMass_map_comp, augBornMass_map_comp]
+                simp only [LinearMap.comp_apply, hload_eq, hpre_eq, hxreset_eq, map_smul, hdBr_eq]
+                have hcf : liftState (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits)
+                    (liftState (Prep y) (liftState w.core_ideal Φ₁)) =
+                    liftState (Prep y) (liftState (fourierBranch .inverse w.model.physical.wires (prior.map history) bits) (liftState w.core_ideal Φ₁)) := by
+                  ext ⟨u, bs⟩; rw [← sliceOf_apply bs _ u, ← sliceOf_apply bs _ u,
+                    sliceOf_liftState, sliceOf_liftState, sliceOf_liftState, sliceOf_liftState, sliceOf_liftState, sliceOf_liftState]
+                  have hiy : SupportedOn (fun t => t y = false) (w.core_ideal (sliceOf bs Φ₁)) :=
+                    w.core_idealY _ (fun t ht => hΦ₁_y (t, bs) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply])))
+                  rw [w.wires_eq, (compileFourierBranch_prep y .inverse w.model.physical.wires w.noY (prior.map history) bits _ hiy).1]
+                rw [hcf, smul_comm, augBornMass_smul, augBornMass_smul,
+                  show Complex.normSq (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) = (1 : ℝ) / 2 by
+                    simpa using sqrt2_inv_pow_normSq 1]
+                have hnp : (nextPrior w.catPhys.count w.catPhys.wires.length prior).map
+                    (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
+                      (Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)) bits) =
+                    bits.reverse ++ prior.map history :=
+                  nextPrior_map _ _ _ _ _ _ hblen ((fourierOutcomes_mem _ _).mp hbits)
+                let Φ_next := liftState (fourierBranch .inverse w.model.physical.wires (prior.map history) bits) (liftState w.core_ideal Φ₁)
+                have hΦ_next : ∀ x ∈ Φ_next.support, P x.1 ∧ GoodTraj restGood ws cs x.1 x.2 ∧
+                    List.Forall₂ (fun b k => b.length = k) x.2 (ws.map (fun v => v.model.physical.wires.length) ++ restLens) := by
+                  intro x hx
+                  let Rtail : List (List Bool) → Prop :=
+                    fun bs => List.Forall₂ (fun b k => b.length = k) bs (ws.map (fun v => v.model.physical.wires.length) ++ restLens)
+                  have htail := liftState_preserves_tail Rtail _ (liftState w.core_ideal Φ₁)
+                    (liftState_preserves_tail Rtail _ Φ₁ (fun z hz => (hΦ₁_mem z hz).2)) x hx
+                  have hfb : SupportedOn (fun u => P u ∧ GoodTraj restGood ws cs u x.2)
+                      (((fourierBranch .inverse w.model.physical.wires (prior.map history) bits).comp w.core_ideal) (sliceOf x.2 Φ₁)) := by
+                    refine Support.linear _ _ ((fourierBranch .inverse w.model.physical.wires (prior.map history) bits).comp w.core_ideal) (fun u hu => ?_) (sliceOf x.2 Φ₁) (fun u hu =>
+                      (hΦ₁_mem (u, x.2) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))).1)
+                    obtain ⟨s, b, hPs, hbl, rfl, _, _, hgt⟩ := hu
+                    simp only [LinearMap.comp_apply]
+                    rw [w.core_ideal_eq, Mixed.lmap_ket', fourierBranch_ket]
+                    exact Support.smul _ (supportedOn_ket _ _ ⟨hinv.clear_pres w List.mem_cons_self s b hPs hbl, hgt⟩)
+                  have hne : sliceOf x.2 Φ_next x.1 ≠ 0 := by rw [sliceOf_apply]; exact Finsupp.mem_support_iff.mp hx
+                  rw [sliceOf_liftState, sliceOf_liftState] at hne
+                  exact ⟨(hfb x.1 hne).1, (hfb x.1 hne).2, htail⟩
+                have hinv' : IdealBasisInv y read bankAll ws P :=
+                  ⟨hinv.clean_bank, hinv.clean_y, fun v hv => hinv.clean_coin v (List.mem_cons_of_mem _ hv),
+                   fun v hv => hinv.sub_bank v (List.mem_cons_of_mem _ hv),
+                   fun v hv => hinv.coin_not_bank v (List.mem_cons_of_mem _ hv),
+                   fun v hv => hinv.inj_update v (List.mem_cons_of_mem _ hv),
+                   fun v hv => hinv.clear_pres v (List.mem_cons_of_mem _ hv)⟩
+                have hih := ih cs hcs' hinv' (start + w.catPhys.count + w.catPhys.wires.length)
+                  (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
+                    (Single.historyAfter (start + w.catPhys.count) history ((b0 :: c) ++ dBr.history)) bits)
+                  (nextPrior w.catPhys.count w.catPhys.wires.length prior)
+                  (fun hRest tag => physTerm ((b0 :: c) ++ dBr.history ++ bits ++ hRest) tag)
+                  (fun _ _ => hterm_eq _ _) Φ_next hΦ_next
+                rw [hnp] at hih
+                rw [hih]; ring
+              rw [List.map_congr_left hbits_eq, list_sum_map_mul_left, w.wires_eq]
+              conv_rhs => unfold defIdealAxis
+              rw [augBornMass_flatMap]; ring
+          have hal_len : List.Forall₂ (fun dBr z =>
+              dBr.history.length = w.detLen ∧
+              ∀ t, (w.goodDet t ∧ w.goodCoin c t) → dBr.kraus (Prep y (ket t)) = z • Prep y (w.core_ideal (ket t)))
+              (((w.detCore start).instantiate read (Single.historyAfter (start + (w.coinLen + 1)) history (b0 :: c))).run) zs := by
+            have hmem := List.forall₂_iff_get.mp hal
+            refine List.forall₂_iff_get.mpr ⟨hmem.1, fun idx h1 h2 => ⟨?_, hmem.2 idx h1 h2⟩⟩
+            have hl := straight_history_length (w.detCore start) read _ _ (List.get_mem _ ⟨idx, h1⟩)
+            omega
+          have hf := hfor _ zs hal_len
+          rw [hzsum, one_mul] at hf
+          exact hf
+        conv_lhs => unfold defAxis
+        rw [augBornMass_flatMap]
+        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hstep_b0 false, hstep_b0 true]
+        ring
+
+/-- Linear sum of per-window bad mass along a `CoinApproxWindow` list (NO `sqrt` inside the sum!). -/
+def trajBadSum {n : Nat} {y : Wire} {read : ConstantBit n → Bool} :
+    List (CoinApproxWindow y read) → State → ℝ
+  | [], _ => 0
+  | w :: ws, ψ =>
       let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-      2 * Real.sqrt (normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ) +
-      Real.sqrt (((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        (coinAxisSqrtErr ws (bits.reverse ++ prior) baseErr (w.model.step prior bits ψ)) ^ 2)).sum)
+      (normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ) +
+      ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+        ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+          Complex.normSq (w.wpre (boolWordToNat b)) *
+            trajBadSum ws (Finsupp.lmapDomain ℂ ℂ (fun s =>
+              fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))) ψ))).sum
 
-theorem coinAxisSqrtErr_nonneg {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (CoinApproxWindow y read)) (prior : List Bool) (baseErr : List Bool → State → ℝ)
-    (hbase : ∀ pr φ, 0 ≤ baseErr pr φ) (ψ : State) :
-    0 ≤ coinAxisSqrtErr ws prior baseErr ψ := by
-  cases ws with
-  | nil => exact hbase prior ψ
-  | cons w ws =>
-    dsimp only [coinAxisSqrtErr]
-    exact add_nonneg (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
+theorem trajBadSum_nonneg {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (ψ : State) : 0 ≤ trajBadSum ws ψ := by
+  induction ws generalizing ψ with
+  | nil => exact le_rfl
+  | cons w ws ih =>
+    unfold trajBadSum
+    refine add_nonneg (add_nonneg (ApproximatePhase34.mass_nonneg _) (mul_nonneg w.coinBadFrac_nn (ApproximatePhase34.mass_nonneg _))) ?_
+    apply mul_nonneg (by positivity)
+    apply List.sum_nonneg; intro r hr; obtain ⟨b, _, rfl⟩ := List.mem_map.mp hr
+    exact mul_nonneg (Complex.normSq_nonneg _) (ih _)
 
-theorem list_sqrt_coinAxisSqrtErr_cons {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (w : CoinApproxWindow y read) (ws : List (CoinApproxWindow y read))
-    (baseErr : List Bool → State → ℝ) (S : List (List Bool × State)) :
-    Real.sqrt ((S.map (fun x => (coinAxisSqrtErr (w :: ws) x.1 baseErr x.2) ^ 2)).sum) ≤
-      2 * Real.sqrt ((S.map (fun x =>
-        let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-        normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ)).sum) +
-      Real.sqrt ((S.map (fun x =>
-        ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-          (coinAxisSqrtErr ws (bits.reverse ++ x.1) baseErr (w.model.step x.1 bits x.2)) ^ 2)).sum)).sum) := by
-  dsimp only [coinAxisSqrtErr]
-  have h := list_sqrt_sum_sq_add S
-    (fun x =>
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-      2 * Real.sqrt (normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ))
-    (fun x => Real.sqrt (((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-      (coinAxisSqrtErr ws (bits.reverse ++ x.1) baseErr (w.model.step x.1 bits x.2)) ^ 2)).sum))
-    (fun _ _ => mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
-    (fun _ _ => Real.sqrt_nonneg _)
-  have hf_eq : (S.map (fun x =>
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-      (2 * Real.sqrt (normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ)) ^ 2)).sum =
-      4 * (S.map (fun x =>
-        let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-        normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ)).sum := by
-    rw [← list_sum_map_mul_left]
-    apply congrArg List.sum; apply List.map_congr_left; intro x _
-    rw [mul_pow, Real.sq_sqrt (add_nonneg (ApproximatePhase34.mass_nonneg _) (mul_nonneg w.coinBadFrac_nn (ApproximatePhase34.mass_nonneg _)))]
-    norm_num
-  have hg_eq : (S.map (fun x => (Real.sqrt (((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-      (coinAxisSqrtErr ws (bits.reverse ++ x.1) baseErr (w.model.step x.1 bits x.2)) ^ 2)).sum)) ^ 2)).sum =
-      (S.map (fun x => ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-        (coinAxisSqrtErr ws (bits.reverse ++ x.1) baseErr (w.model.step x.1 bits x.2)) ^ 2)).sum)).sum := by
-    apply congrArg List.sum; apply List.map_congr_left; intro x _
-    exact Real.sq_sqrt (List.sum_nonneg (fun r hr => by obtain ⟨_, _, rfl⟩ := List.mem_map.mp hr; exact sq_nonneg _))
-  rw [hf_eq, hg_eq, Real.sqrt_mul (by norm_num),
-    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at h
-  exact h
+theorem trajBadSum_smul {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (ws : List (CoinApproxWindow y read)) (α : ℂ) (ψ : State) :
+    trajBadSum ws (α • ψ) = Complex.normSq α * trajBadSum ws ψ := by
+  induction ws generalizing ψ with
+  | nil => simp [trajBadSum]
+  | cons w ws ih =>
+    simp only [trajBadSum, map_smul, restrictState_map_smul, normSq_smul, ih]
+    rw [mul_add, mul_add]; congr 1
+    · ring
+    · rw [← mul_assoc, mul_comm (Complex.normSq α), mul_assoc]; congr 1
+      rw [← list_sum_map_mul_left]; apply congrArg List.sum; apply List.map_congr_left; intro b _; ring
 
-/-- Key averaging lemma: over `c ∈ fourierOutcomes coinLen`, the average `normSq` of
-    `restrictState (fun s => ¬ (goodDet s ∧ goodCoin c s)) χ` is bounded by
-    `normSq (restrictState (fun s => ¬ goodDet s) χ) + coinBadFrac * normSq χ`! -/
 private theorem coinAvg_badMass_le (coinLen : Nat) (goodDet : BasisState → Prop)
     (goodCoin : List Bool → BasisState → Prop) (coinBadFrac : ℝ) (hnn : 0 ≤ coinBadFrac)
     (havg : ∀ s, goodDet s →
@@ -11112,404 +12899,829 @@ private theorem coinAvg_badMass_le (coinLen : Nat) (goodDet : BasisState → Pro
   have hp : (2 : ℝ) ^ coinLen ≠ 0 := by positivity
   field_simp [hp]
 
-/-- Two-level coin-randomized Minkowski `ℓ^2` upper bound on physical event mass across any `CoinApproxWindow` list! -/
-theorem coinSelectedAxisDep_sqrt_upper {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
-    (ws : List (CoinApproxWindow y read)) (start : Nat) (history : Fin start → Bool)
-    (prior : List (Fin start))
-    (physTerm : List Bool → List Bool → Instrument) (idealTerm : List Bool → Instrument)
-    (baseErr : List Bool → State → ℝ) (hbase_nn : ∀ pr φ, 0 ≤ baseErr pr φ)
-    (Inv : State → Prop)
-    (hstep_inv : ∀ w ∈ ws, ∀ pr bits φ, Inv φ → Inv (w.model.step pr bits φ))
-    (hcoin_clean : ∀ w ∈ ws, ∀ φ, Inv φ →
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-      SupportedOn (fun s => s w.coinWire = false) χ)
-    (hbad_iso : ∀ w ∈ ws, ∀ c φ, Inv φ →
-      let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-      normSq (w.core_ideal (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ)) ≤
-        normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))
-    (hphys_sub : ∀ h tag, SubUnital (physTerm h tag))
-    (hterm : ∀ h tag φ, Inv φ → SupportedOn (fun s => s y = false) φ →
-      Real.sqrt ((physTerm h tag).bornMass (Prep y φ)) ≤
-        Real.sqrt ((idealTerm tag).bornMass φ) + baseErr tag φ)
-    (ψ : State) (hψ_inv : Inv ψ) (hψY : SupportedOn (fun s => s y = false) ψ) :
-    Real.sqrt ((coinSelectedAxisDep ws start history prior physTerm).bornMass (Prep y ψ)) ≤
-      Real.sqrt ((idealAxis (ws.map CoinApproxWindow.model) (prior.map history) idealTerm).bornMass ψ) +
-      coinAxisSqrtErr ws (prior.map history) baseErr ψ := by
-  induction ws generalizing start history prior physTerm ψ with
+private theorem avgCoins_badTraj_ket_le {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (P : BasisState → Prop)
+    (ws : List (CoinApproxWindow y read)) (hinv : IdealBasisInv y read bankAll ws P)
+    (s : BasisState) (hPs : P s) :
+    avgCoins ws (fun cs =>
+      augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2) (embedAxis ws (ofState (ket s))))) ≤
+      trajBadSum ws (ket s) := by
+  induction ws generalizing s with
   | nil =>
-    simpa [coinSelectedAxisDep, coinTaggedAxis, idealAxis, coinAxisSqrtErr, Instrument.bornMass] using
-      hterm List.nil (prior.map history) ψ hψ_inv hψY
+    simp [avgCoins, GoodTraj, augNormSq_restrict_eq, trajBadSum]
   | cons w ws ih =>
-    have hH_nw : y ∉ circuitWires (w.model.physical.wires.reverse.map Gate.H) := by
-      intro hm
-      simp only [circuitWires, List.mem_flatMap, List.mem_map] at hm
-      obtain ⟨g, ⟨v, hv, rfl⟩, hwg⟩ := hm
-      simp only [gateWires, List.mem_singleton] at hwg
-      exact w.noY (List.mem_reverse.mp (hwg ▸ hv))
-    let χ : State := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)
-    have hχY : SupportedOn (fun s => s y = false) χ :=
-      LocalFour.circuit_frame y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)
-    have hχCoin : SupportedOn (fun s => s w.coinWire = false) χ :=
-      hcoin_clean w List.mem_cons_self ψ hψ_inv
-    have hPrepCoin : SupportedOn (fun s => s w.coinWire = false) (Prep y χ) := by
-      unfold LocalFour.Prep
-      refine Support.linear (fun s => s w.coinWire = false) (fun s => s w.coinWire = false)
-        (Quantum.run (Catalyst.prepare y)) (fun t ht => ?_) χ hχCoin
-      exact Schedule26Bridge.circuit_preserves_pred (Catalyst.prepare y) (fun s => s w.coinWire = false)
-        (fun u v b hv hu => by
+    have hnd_w : w.model.physical.wires.reverse.Nodup := List.nodup_reverse.mpr w.model.nodup
+    have hsub_w : w.model.physical.wires.reverse ⊆ bankAll := hinv.sub_bank w List.mem_cons_self
+    have hcl_s : Clean w.model.physical.wires.reverse s := fun q hq => hinv.clean_bank s hPs q (hsub_w hq)
+    have hinv' : IdealBasisInv y read bankAll ws P :=
+      ⟨hinv.clean_bank, hinv.clean_y, fun v hv => hinv.clean_coin v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.sub_bank v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.coin_not_bank v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.inj_update v (List.mem_cons_of_mem _ hv),
+       fun v hv => hinv.clear_pres v (List.mem_cons_of_mem _ hv)⟩
+    have htail_norm : ∀ (u : BasisState), P u → augNormSq (embedAxis ws (ofState (ket u))) ≤ 1 := by
+      intro u hPu
+      clear hinv ih s hPs hcl_s hnd_w hsub_w
+      induction ws generalizing u with
+      | nil =>
+        simp only [embedAxis, LinearMap.id_coe, id_eq, ofState_ket, augNormSq, augKet]
+        rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.sum_singleton, Finsupp.single_eq_same]; norm_num
+      | cons v vs ihv =>
+        have hsub_v : v.model.physical.wires.reverse ⊆ bankAll := hinv'.sub_bank v List.mem_cons_self
+        have hnd_v : v.model.physical.wires.reverse.Nodup := List.nodup_reverse.mpr v.model.nodup
+        have hinv'' : IdealBasisInv y read bankAll vs P :=
+          ⟨hinv'.clean_bank, hinv'.clean_y, fun z hz => hinv'.clean_coin z (List.mem_cons_of_mem _ hz),
+           fun z hz => hinv'.sub_bank z (List.mem_cons_of_mem _ hz),
+           fun z hz => hinv'.coin_not_bank z (List.mem_cons_of_mem _ hz),
+           fun z hz => hinv'.inj_update z (List.mem_cons_of_mem _ hz),
+           fun z hz => hinv'.clear_pres z (List.mem_cons_of_mem _ hz)⟩
+        have hsup := embedAxis_support (v :: vs) P List.nil (ofState (ket u)) (by
+          intro x hx; rw [ofState_ket] at hx
+          have : x = (u, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hx)
+          subst this; exact ⟨hPu, .nil⟩)
+        have hload_n : augNormSq (loadBank v.model.physical.wires.reverse (embedAxis (v :: vs) (ofState (ket u)))) =
+            augNormSq (embedAxis (v :: vs) (ofState (ket u))) :=
+          loadBank_normSq _ hnd_v _ (fun x hx => by
+            obtain ⟨hPx, hfl⟩ := hsup x hx
+            cases hbs : x.2 with
+            | nil => rw [hbs] at hfl; cases hfl
+            | cons b rest =>
+              rw [hbs] at hfl; cases hfl with
+              | cons hl _ => exact ⟨fun q hq => hinv'.clean_bank x.1 hPx q (hsub_v hq), b, rest, rfl, by simpa using hl⟩)
+        have hsup_vs : ∀ x ∈ (embedAxis vs (ofState (ket u))).support, Clean v.model.physical.wires.reverse x.1 := fun x hx q hq => by
+          have := (embedAxis_support vs P List.nil (ofState (ket u)) (by
+            intro z hz; rw [ofState_ket] at hz
+            have : z = (u, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+            subst this; exact ⟨hPu, .nil⟩) x hx).1
+          exact hinv'.clean_bank x.1 this q (hsub_v hq)
+        rw [← hload_n, embedAxis, LinearMap.comp_apply, loadBank_embedWin v _ hsup_vs]
+        have hH_wf : CircuitWellFormed (v.model.physical.wires.reverse.map Gate.H) := by
+          intro g hg; obtain ⟨_, _, rfl⟩ := List.mem_map.mp hg; trivial
+        rw [liftState_normSq_of_iso _ (fun φ => by
+          simp only [LinearMap.comp_apply, Quantum.normSq_run v.pre v.pre_wf, Quantum.normSq_run _ hH_wf])]
+        exact ihv hinv'' u hPu
+    have hcoeff_indep : ∀ (us : List (CoinApproxWindow y read)) (u₁ u₂ : BasisState) (rest : List (List Bool)),
+        embedAxis us (ofState (ket u₁)) (u₁, rest) = embedAxis us (ofState (ket u₂)) (u₂, rest) := by
+      intro us; induction us with
+      | nil => intro u₁ u₂ rest; simp [embedAxis, ofState_ket, augKet, Finsupp.single_apply]
+      | cons u us ihu =>
+        intro u₁ u₂ rest
+        cases rest with
+        | nil =>
+          have h0 (v : BasisState) : embedAxis (u :: us) (ofState (ket v)) (v, List.nil) = 0 := by
+            by_contra hne
+            have hmem : (v, (List.nil : List (List Bool))) ∈ (embedAxis (u :: us) (ofState (ket v))).support :=
+              Finsupp.mem_support_iff.mpr hne
+            have hfl := (embedAxis_support (u :: us) (fun _ => True) List.nil (ofState (ket v)) (by
+              intro x hx; rw [ofState_ket] at hx
+              have : x = (v, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hx)
+              subst this; exact ⟨trivial, .nil⟩) _ hmem).2
+            cases hfl
+          rw [h0 u₁, h0 u₂]
+        | cons b rest =>
+          have hval (v : BasisState) : embedAxis (u :: us) (ofState (ket v)) (v, b :: rest) =
+              (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ u.model.physical.wires.length) *
+                (if b ∈ fourierOutcomes u.model.physical.wires.length then u.wpre (boolWordToNat b) else 0)) *
+                embedAxis us (ofState (ket v)) (v, rest) := by
+            have hsup_v : ∀ x ∈ (embedAxis us (ofState (ket v))).support, x.1 = v := fun x hx =>
+              (embedAxis_support us (fun z => z = v) List.nil (ofState (ket v)) (by
+                intro z hz; rw [ofState_ket] at hz
+                have : z = (v, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+                subst this; exact ⟨rfl, .nil⟩) x hx).1
+            have heval (Ψ : AugState) (hΨ : ∀ x ∈ Ψ.support, x.1 = v) :
+                embedWin u.model.physical.wires.reverse u.wpre Ψ (v, b :: rest) =
+                  (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ u.model.physical.wires.length) *
+                    (if b ∈ fourierOutcomes u.model.physical.wires.length then u.wpre (boolWordToNat b) else 0)) *
+                    Ψ (v, rest) := by
+              induction Ψ using Finsupp.induction with
+              | zero => simp
+              | single_add z c g hzg hc ihg =>
+                have hzv : z.1 = v := hΨ z (by
+                  rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
+                    Finsupp.notMem_support_iff.mp hzg, add_zero]; exact hc)
+                have hg : ∀ x ∈ g.support, x.1 = v := fun x hx => by
+                  have hne : x ≠ z := fun e => hzg (e ▸ hx)
+                  apply hΨ x; rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hne, zero_add]
+                  exact Finsupp.mem_support_iff.mp hx
+                have hsingle : Finsupp.single z c = c • augKet z.1 z.2 := by ext u'; simp [augKet]
+                rw [map_add, Finsupp.add_apply, Finsupp.add_apply, ihg hg, mul_add]; congr 1
+                rw [hsingle, map_smul, embedWin_augKet, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul,
+                  Finsupp.smul_apply, smul_eq_mul, List.length_reverse]
+                have hsum_eval : ∀ (l : List (List Bool)), l.Nodup →
+                    ((l.map (fun b' => u.wpre (boolWordToNat b') • augKet z.1 (b' :: z.2))).sum) (v, b :: rest) =
+                      if b ∈ l ∧ z.2 = rest then u.wpre (boolWordToNat b) else 0 := by
+                  intro l; induction l with
+                  | nil => intro _; simp
+                  | cons b' bs' ihb =>
+                    intro hndl
+                    obtain ⟨hb'_n, hnd_bs⟩ := List.nodup_cons.mp hndl
+                    simp only [List.map_cons, List.sum_cons, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, ihb hnd_bs]
+                    by_cases hbb : b' = b
+                    · subst hbb
+                      have hnb : ¬ (b' ∈ bs' ∧ z.2 = rest) := fun h => hb'_n h.1
+                      rw [if_neg hnb, add_zero]
+                      by_cases hr : z.2 = rest
+                      · subst hr; rw [if_pos ⟨List.mem_cons_self, rfl⟩, hzv]; simp [augKet]
+                      · rw [if_neg (fun h => hr h.2)]
+                        have hne : (v, b' :: rest) ≠ (z.1, b' :: z.2) := fun h => hr (List.cons.inj (Prod.mk.inj h).2).2.symm
+                        simp [augKet, Finsupp.single_eq_of_ne hne]
+                    · have hne : (v, b :: rest) ≠ (z.1, b' :: z.2) := fun h => hbb (List.cons.inj (Prod.mk.inj h).2).1.symm
+                      simp only [augKet, Finsupp.single_eq_of_ne hne, mul_zero, zero_add, List.mem_cons, Ne.symm hbb, false_or]
+                rw [hsum_eval _ (fourierOutcomes_nodup _)]
+                by_cases hr : z.2 = rest
+                · subst hr; rw [hzv]; simp only [augKet, Finsupp.single_eq_same, mul_one, and_true]; ring
+                · have hne : (v, rest) ≠ (z.1, z.2) := fun h => hr (Prod.mk.inj h).2.symm
+                  simp [hr, augKet, Finsupp.single_eq_of_ne hne]
+            exact heval _ hsup_v
+          rw [hval u₁, hval u₂, ihu u₁ u₂ rest]
+    have hsplit_c (c : List Bool) (cs : List (List Bool)) :
+        augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (w :: ws) (c :: cs) x.1 x.2) (embedAxis (w :: ws) (ofState (ket s)))) ≤
+        normSq (restrictState (fun t => ¬ (w.goodDet t ∧ w.goodCoin c t)) (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))) +
+        ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))))))))).sum := by
+      classical
+      let R := (embedAxis ws (ofState (ket s))).support.image Prod.snd
+      let F := (fourierOutcomes w.model.physical.wires.length).toFinset
+      let T := (F ×ˢ R).image (fun p : List Bool × List (List Bool) => (s, p.1 :: p.2))
+      have hsup_sub : (embedAxis (w :: ws) (ofState (ket s))).support ⊆ T := by
+        intro x hx
+        have hx1 : x.1 = s := (embedAxis_support (w :: ws) (fun u => u = s) List.nil (ofState (ket s)) (by
+          intro z hz; rw [ofState_ket] at hz
+          have : z = (s, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+          subst this; exact ⟨rfl, .nil⟩) x hx).1
+        have hfl := (embedAxis_support (w :: ws) (fun _ => True) List.nil (ofState (ket s)) (by
+          intro z hz; rw [ofState_ket] at hz
+          have : z = (s, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+          subst this; exact ⟨trivial, .nil⟩) x hx).2
+        cases hbs : x.2 with
+        | nil => rw [hbs] at hfl; cases hfl
+        | cons b rest =>
+          rw [hbs] at hfl; cases hfl with
+          | cons hbl _ =>
+            have hbF : b ∈ F := List.mem_toFinset.mpr ((fourierOutcomes_mem _ b).mpr hbl)
+            have hrest_mem : rest ∈ R := by
+              apply Finset.mem_image.mpr; refine ⟨(s, rest), ?_, rfl⟩
+              by_contra hnot
+              have h0 : embedAxis ws (ofState (ket s)) (s, rest) = 0 := Finsupp.notMem_support_iff.mp hnot
+              have hne : embedAxis (w :: ws) (ofState (ket s)) (s, b :: rest) ≠ 0 := by
+                have hx_eq : x = (s, b :: rest) := Prod.ext hx1 hbs
+                rw [← hx_eq]; exact Finsupp.mem_support_iff.mp hx
+              have hsup_s : ∀ z ∈ (embedAxis ws (ofState (ket s))).support, z.1 = s := fun z hz =>
+                (embedAxis_support ws (fun u => u = s) List.nil (ofState (ket s)) (by
+                  intro a ha; rw [ofState_ket] at ha
+                  have : a = (s, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset ha)
+                  subst this; exact ⟨rfl, .nil⟩) z hz).1
+              have hzero : ∀ (Ψ : AugState), (∀ z ∈ Ψ.support, z.1 = s) → Ψ (s, rest) = 0 →
+                  embedWin w.model.physical.wires.reverse w.wpre Ψ (s, b :: rest) = 0 := by
+                intro Ψ; induction Ψ using Finsupp.induction with
+                | zero => intros; simp
+                | single_add z α g hzg hα ihg =>
+                  intro hΨ hΨ0
+                  have hzs : z.1 = s := hΨ z (by
+                    rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
+                      Finsupp.notMem_support_iff.mp hzg, add_zero]; exact hα)
+                  have hne_z : (s, rest) ≠ z := by
+                    intro he; subst he
+                    rw [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.notMem_support_iff.mp hzg, add_zero] at hΨ0
+                    exact hα hΨ0
+                  have hne_r : z.2 ≠ rest := fun hr => hne_z (Prod.ext hzs.symm hr.symm)
+                  have hg0 : g (s, rest) = 0 := by
+                    rwa [Finsupp.add_apply, Finsupp.single_eq_of_ne hne_z, zero_add] at hΨ0
+                  have hg_s : ∀ u ∈ g.support, u.1 = s := fun u hu => by
+                    have hne' : u ≠ z := fun e => hzg (e ▸ hu)
+                    apply hΨ u; rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hne', zero_add]
+                    exact Finsupp.mem_support_iff.mp hu
+                  rw [map_add, Finsupp.add_apply, ihg hg_s hg0, add_zero]
+                  have hsingle : Finsupp.single z α = α • augKet z.1 z.2 := by ext u'; simp [augKet]
+                  rw [hsingle, map_smul, embedWin_augKet, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+                  have hsum0 : ∀ (l : List (List Bool)),
+                      ((l.map (fun b' => w.wpre (boolWordToNat b') • augKet z.1 (b' :: z.2))).sum) (s, b :: rest) = 0 := by
+                    intro l; induction l with
+                    | nil => simp
+                    | cons b' bs' ihl =>
+                      simp only [List.map_cons, List.sum_cons, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, ihl, add_zero]
+                      have hne2 : (s, b :: rest) ≠ (z.1, b' :: z.2) := fun h => hne_r (List.cons.inj (Prod.mk.inj h).2).2.symm
+                      simp [augKet, Finsupp.single_eq_of_ne hne2]
+                  rw [hsum0, mul_zero, mul_zero]
+              exact hne (hzero _ hsup_s h0)
+            exact Finset.mem_image.mpr ⟨(b, rest), Finset.mem_product.mpr ⟨hbF, hrest_mem⟩, Prod.ext hx1.symm hbs.symm⟩
+      have hval_br (b : List Bool) (hb : b ∈ fourierOutcomes w.model.physical.wires.length) (rest : List (List Bool)) :
+          Complex.normSq (embedAxis (w :: ws) (ofState (ket s)) (s, b :: rest)) =
+            ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+              Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) := by
+        have hsup_s : ∀ z ∈ (embedAxis ws (ofState (ket s))).support, z.1 = s := fun z hz =>
+          (embedAxis_support ws (fun u => u = s) List.nil (ofState (ket s)) (by
+            intro a ha; rw [ofState_ket] at ha
+            have : a = (s, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset ha)
+            subst this; exact ⟨rfl, .nil⟩) z hz).1
+        have heval : embedWin w.model.physical.wires.reverse w.wpre (embedAxis ws (ofState (ket s))) (s, b :: rest) =
+            (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ w.model.physical.wires.length) * w.wpre (boolWordToNat b)) *
+              embedAxis ws (ofState (ket s)) (s, rest) := by
+          generalize embedAxis ws (ofState (ket s)) = Ψ at hsup_s ⊢
+          induction Ψ using Finsupp.induction with
+          | zero => simp
+          | single_add z α g hzg hα ihg =>
+            have hzs : z.1 = s := hsup_s z (by
+              rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
+                Finsupp.notMem_support_iff.mp hzg, add_zero]; exact hα)
+            have hg_s : ∀ u ∈ g.support, u.1 = s := fun u hu => by
+              have hne : u ≠ z := fun e => hzg (e ▸ hu)
+              apply hsup_s u; rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_of_ne hne, zero_add]
+              exact Finsupp.mem_support_iff.mp hu
+            have hsingle : Finsupp.single z α = α • augKet z.1 z.2 := by ext u'; simp [augKet]
+            rw [map_add, Finsupp.add_apply, Finsupp.add_apply, ihg hg_s, mul_add]; congr 1
+            rw [hsingle, map_smul, embedWin_augKet, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul,
+              Finsupp.smul_apply, smul_eq_mul, List.length_reverse]
+            have hsum_eval : ∀ (l : List (List Bool)), l.Nodup →
+                ((l.map (fun b' => w.wpre (boolWordToNat b') • augKet z.1 (b' :: z.2))).sum) (s, b :: rest) =
+                  if b ∈ l ∧ z.2 = rest then w.wpre (boolWordToNat b) else 0 := by
+              intro l; induction l with
+              | nil => intro _; simp
+              | cons b' bs' ihb =>
+                intro hndl
+                obtain ⟨hb'_n, hnd_bs⟩ := List.nodup_cons.mp hndl
+                simp only [List.map_cons, List.sum_cons, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, ihb hnd_bs]
+                by_cases hbb : b' = b
+                · subst hbb
+                  have hnb : ¬ (b' ∈ bs' ∧ z.2 = rest) := fun h => hb'_n h.1
+                  rw [if_neg hnb, add_zero]
+                  by_cases hr : z.2 = rest
+                  · subst hr; rw [if_pos ⟨List.mem_cons_self, rfl⟩, hzs]; simp [augKet]
+                  · rw [if_neg (fun h => hr h.2)]
+                    have hne : (s, b' :: rest) ≠ (z.1, b' :: z.2) := fun h => hr (List.cons.inj (Prod.mk.inj h).2).2.symm
+                    simp [augKet, Finsupp.single_eq_of_ne hne]
+                · have hne : (s, b :: rest) ≠ (z.1, b' :: z.2) := fun h => hbb (List.cons.inj (Prod.mk.inj h).2).1.symm
+                  simp only [augKet, Finsupp.single_eq_of_ne hne, mul_zero, zero_add, List.mem_cons, Ne.symm hbb, false_or]
+            rw [hsum_eval _ (fourierOutcomes_nodup _)]
+            by_cases hr : z.2 = rest
+            · subst hr; rw [hzs, if_pos ⟨hb, rfl⟩]; simp only [augKet, Finsupp.single_eq_same, mul_one]; ring
+            · have hne : (s, rest) ≠ (z.1, z.2) := fun h => hr (Prod.mk.inj h).2.symm
+              simp [hr, augKet, Finsupp.single_eq_of_ne hne]
+        change Complex.normSq (embedWin w.model.physical.wires.reverse w.wpre (embedAxis ws (ofState (ket s))) (s, b :: rest)) = _
+        rw [heval, map_mul, map_mul, sqrt2_inv_pow_normSq]
+      have hres_sub : (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (w :: ws) (c :: cs) x.1 x.2)
+          (embedAxis (w :: ws) (ofState (ket s)))).support ⊆ T := fun x hx => hsup_sub (augRestrict_mem _ _ x hx).2
+      rw [augNormSq_on _ T hres_sub]
+      rw [Finset.sum_image (by
+        intro p1 _ p2 _ hp
+        have hcons := List.cons.inj (Prod.mk.inj hp).2
+        exact Prod.ext hcons.1 hcons.2)]
+      rw [Finset.sum_product]
+      have hterm_le (b : List Bool) (hb : b ∈ F) :
+          ∑ rest ∈ R, Complex.normSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (w :: ws) (c :: cs) x.1 x.2)
+              (embedAxis (w :: ws) (ofState (ket s))) (s, b :: rest)) ≤
+          ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+            (if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                  w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then 1 else 0) +
+          ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+            augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+              (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))))))) := by
+        have hb' : b ∈ fourierOutcomes w.model.physical.wires.length := List.mem_toFinset.mp hb
+        let s' := fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))
+        have hstep_sum : ∑ rest ∈ R, Complex.normSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (w :: ws) (c :: cs) x.1 x.2)
+              (embedAxis (w :: ws) (ofState (ket s))) (s, b :: rest)) ≤
+            ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+              ((if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                    w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then
+                ∑ rest ∈ R, Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0) +
+               ∑ rest ∈ R, if ¬ GoodTraj (fun _ _ => True) ws cs s' rest then
+                Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0) := by
+          rw [mul_add, Finset.mul_sum]
+          have hmul_ite : ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+              (if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                    w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then
+                ∑ rest ∈ R, Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0) =
+              ∑ rest ∈ R, if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                    w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then
+                ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+                  Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0 := by
+            split_ifs
+            · simp
+            · rw [Finset.mul_sum]
+          rw [hmul_ite, ← Finset.sum_add_distrib]
+          apply Finset.sum_le_sum; intro rest _
+          unfold augRestrict; rw [Finsupp.filter_apply]
+          simp only [GoodTraj]
+          by_cases h1 : w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+              w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)
+          · by_cases h2 : GoodTraj (fun _ _ => True) ws cs s' rest
+            · have hgood : w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                  w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s) ∧
+                  GoodTraj (fun _ _ => True) ws cs s' rest := ⟨h1.1, h1.2, h2⟩
+              dsimp only [s'] at hgood h2 ⊢
+              simp [hgood, h1, h2]
+            · have hbad : ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                  w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s) ∧
+                  GoodTraj (fun _ _ => True) ws cs s' rest) := fun h => h2 h.2.2
+              dsimp only [s'] at hbad h2 ⊢
+              rw [if_pos hbad, if_neg (not_not.mpr h1), zero_add, if_pos h2, hval_br b hb' rest]
+          · have hbad : ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s) ∧
+                GoodTraj (fun _ _ => True) ws cs s' rest) := fun h => h1 ⟨h.1, h.2.1⟩
+            dsimp only [s'] at hbad ⊢
+            simp only [hbad, ↓reduceIte, h1, not_false_eq_true, hval_br b hb' rest]
+            have hnn : 0 ≤ ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+                (if ¬ GoodTraj (fun _ _ => True) ws cs (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))) rest then
+                  Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0) := by
+              by_cases h2 : GoodTraj (fun _ _ => True) ws cs (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))) rest
+              · simp [h2]
+              · simp only [h2, not_false_eq_true, ↓reduceIte]
+                exact mul_nonneg (mul_nonneg (by positivity) (Complex.normSq_nonneg _)) (Complex.normSq_nonneg _)
+            linarith
+        have hR_norm : ∑ rest ∈ R, Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) = augNormSq (embedAxis ws (ofState (ket s))) := by
+          have hsub_R : (embedAxis ws (ofState (ket s))).support ⊆ R.image (fun rest => (s, rest)) := by
+            intro x hx
+            have hx1 : x.1 = s := (embedAxis_support ws (fun u => u = s) List.nil (ofState (ket s)) (by
+              intro z hz; rw [ofState_ket] at hz
+              have : z = (s, List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+              subst this; exact ⟨rfl, .nil⟩) x hx).1
+            exact Finset.mem_image.mpr ⟨x.2, Finset.mem_image_of_mem Prod.snd hx, Prod.ext hx1.symm rfl⟩
+          rw [augNormSq_on _ _ hsub_R, Finset.sum_image (fun a _ b _ h => (Prod.mk.inj h).2)]
+        have hR_tail : ∑ rest ∈ R, (if ¬ GoodTraj (fun _ _ => True) ws cs s' rest then
+              Complex.normSq (embedAxis ws (ofState (ket s)) (s, rest)) else 0) =
+            augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2) (embedAxis ws (ofState (ket s')))) := by
+          rw [augNormSq_restrict_eq]
+          have hsub_R' : (embedAxis ws (ofState (ket s'))).support ⊆ R.image (fun rest => (s', rest)) := by
+            intro x hx
+            have hx1 : x.1 = s' := (embedAxis_support ws (fun u => u = s') List.nil (ofState (ket s')) (by
+              intro z hz; rw [ofState_ket] at hz
+              have : z = (s', List.nil) := Finset.mem_singleton.mp (Finsupp.support_single_subset hz)
+              subst this; exact ⟨rfl, .nil⟩) x hx).1
+            have hne_s : embedAxis ws (ofState (ket s)) (s, x.2) ≠ 0 := by
+              rw [hcoeff_indep ws s s' x.2]
+              have hxe : (s', x.2) = x := Prod.ext hx1.symm rfl
+              rw [hxe]; exact Finsupp.mem_support_iff.mp hx
+            exact Finset.mem_image.mpr ⟨x.2, Finset.mem_image.mpr ⟨(s, x.2), Finsupp.mem_support_iff.mpr hne_s, rfl⟩, Prod.ext hx1.symm rfl⟩
+          symm
+          rw [Finset.sum_subset hsub_R' (fun x _ hx => by rw [Finsupp.notMem_support_iff.mp hx, map_zero, ite_self]),
+            Finset.sum_image (fun a _ b _ h => (Prod.mk.inj h).2)]
+          apply Finset.sum_congr rfl; intro rest _
+          rw [hcoeff_indep ws s s' rest]
+          by_cases h : GoodTraj (fun _ _ => True) ws cs s' rest <;> simp [h]
+        rw [hR_norm, hR_tail] at hstep_sum
+        have h1_le : (if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+              w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then
+              augNormSq (embedAxis ws (ofState (ket s))) else 0) ≤
+            if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+              w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then 1 else 0 := by
+          by_cases hc' : w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+              w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)
+          · simp [hc']
+          · simp only [hc', not_false_eq_true, ↓reduceIte]; exact htail_norm s hPs
+        have hfac_nn : 0 ≤ ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) :=
+          mul_nonneg (by positivity) (Complex.normSq_nonneg _)
+        nlinarith
+      have hsum_all := (Finset.sum_le_sum hterm_le).trans_eq (Finset.sum_add_distrib)
+      have hfin_to_list (f : List Bool → ℝ) :
+          ∑ b ∈ F, f b = ((fourierOutcomes w.model.physical.wires.length).map f).sum := by
+        rw [List.sum_toFinset _ (fourierOutcomes_nodup _)]
+      simp_rw [hfin_to_list] at hsum_all
+      have hterm1_eq : ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) * Complex.normSq (w.wpre (boolWordToNat b)) *
+              (if ¬ (w.goodDet (phaseWordState w.model.physical.wires.reverse b s) ∧
+                    w.goodCoin c (phaseWordState w.model.physical.wires.reverse b s)) then 1 else 0))).sum =
+          normSq (restrictState (fun t => ¬ (w.goodDet t ∧ w.goodCoin c t))
+            (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))) := by
+        rw [w.pre_expand s hcl_s, restrictState_map_smul, normSq_smul, sqrt2_inv_pow_normSq]
+        simp_rw [mul_assoc]
+        rw [list_sum_map_mul_left]
+        congr 1
+        let Qp : BasisState → Prop := fun t => ¬ (w.goodDet t ∧ w.goodCoin c t)
+        have hres_sum : restrictState Qp ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+              w.wpre (boolWordToNat b) • ket (phaseWordState w.model.physical.wires.reverse b s))).sum =
+            ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+              (if Qp (phaseWordState w.model.physical.wires.reverse b s) then w.wpre (boolWordToNat b) else 0) •
+                ket (phaseWordState w.model.physical.wires.reverse b s))).sum := by
+          have hlin : ∀ (l : List (List Bool)),
+              restrictState Qp (l.map (fun b => w.wpre (boolWordToNat b) • ket (phaseWordState w.model.physical.wires.reverse b s))).sum =
+              (l.map (fun b => (if Qp (phaseWordState w.model.physical.wires.reverse b s) then w.wpre (boolWordToNat b) else 0) •
+                ket (phaseWordState w.model.physical.wires.reverse b s))).sum := by
+            intro l; induction l with
+            | nil => ext u; simp [restrictState_apply]
+            | cons b bs ihl =>
+              simp only [List.map_cons, List.sum_cons, restrictState_map_add, ihl, restrictState_map_smul]; congr 1
+              ext u; rw [Finsupp.smul_apply, restrictState_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+              by_cases hu : u = phaseWordState w.model.physical.wires.reverse b s
+              · by_cases hq : Qp u
+                · subst hu; simp [hq, ket]
+                · subst hu; simp [hq, ket]
+              · simp [ket, Finsupp.single_eq_of_ne hu]
+          exact hlin _
+        rw [hres_sum]
+        have horth : ∀ (l : List (List Bool)) (α : List Bool → ℂ), l.Nodup →
+            (∀ b ∈ l, b.length = w.model.physical.wires.length) →
+            normSq ((l.map (fun b => α b • ket (phaseWordState w.model.physical.wires.reverse b s))).sum) =
+              (l.map (fun b => Complex.normSq (α b))).sum := by
+          intro l α hndl hl
+          induction l with
+          | nil => simp
+          | cons b bs ihl =>
+            obtain ⟨hb_n, hnd_bs⟩ := List.nodup_cons.mp hndl
+            have hbl := hl b List.mem_cons_self
+            have hbsl := fun u hu => hl u (List.mem_cons_of_mem _ hu)
+            simp only [List.map_cons, List.sum_cons]
+            have hdisj : Disjoint (α b • ket (phaseWordState w.model.physical.wires.reverse b s)).support
+                ((bs.map (fun b' => α b' • ket (phaseWordState w.model.physical.wires.reverse b' s))).sum).support := by
+              rw [Finset.disjoint_left]; intro u hu1 hu2
+              have hu_eq : u = phaseWordState w.model.physical.wires.reverse b s :=
+                Finset.mem_singleton.mp (Finsupp.support_single_subset (Finsupp.support_smul hu1))
+              have hmem_bs : ∀ (m : List (List Bool)), (∀ b' ∈ m, b' ≠ b ∧ b'.length = w.model.physical.wires.length) →
+                  u ∉ ((m.map (fun b' => α b' • ket (phaseWordState w.model.physical.wires.reverse b' s))).sum).support := by
+                intro m hm; induction m with
+                | nil => simp
+                | cons b' ms ihm =>
+                  intro hum; simp only [List.map_cons, List.sum_cons] at hum
+                  rcases Finset.mem_union.mp (Finsupp.support_add hum) with h1 | h2
+                  · have hu2' : u = phaseWordState w.model.physical.wires.reverse b' s :=
+                      Finset.mem_singleton.mp (Finsupp.support_single_subset (Finsupp.support_smul h1))
+                    have hpw := hu_eq.symm.trans hu2'
+                    have hbw1 := phaseWordState_word w.model.physical.wires.reverse hnd_w b (by simpa using hbl) s
+                    have hbw2 := phaseWordState_word w.model.physical.wires.reverse hnd_w b' (by simpa using (hm b' List.mem_cons_self).2) s
+                    have hbb' : b = b' := by rw [← hbw1, ← hbw2, hpw]
+                    exact (hm b' List.mem_cons_self).1 hbb'.symm
+                  · exact ihm (fun x hx => hm x (List.mem_cons_of_mem _ hx)) h2
+              exact hmem_bs bs (fun b' hb' => ⟨fun e => hb_n (e ▸ hb'), hbsl b' hb'⟩) hu2
+            have hadd_norm : ∀ (φ₁ φ₂ : State), Disjoint φ₁.support φ₂.support → normSq (φ₁ + φ₂) = normSq φ₁ + normSq φ₂ := by
+              intro φ₁ φ₂ hd
+              rw [ApproximatePhase34.mass_on (φ₁ + φ₂) (φ₁.support ∪ φ₂.support) Finsupp.support_add,
+                Finset.sum_union hd, ApproximatePhase34.mass_on φ₁ φ₁.support (Finset.Subset.refl _),
+                ApproximatePhase34.mass_on φ₂ φ₂.support (Finset.Subset.refl _)]
+              congr 1
+              · apply Finset.sum_congr rfl; intro x hx
+                have hx2 : x ∉ φ₂.support := Finset.disjoint_left.mp hd hx
+                rw [Finsupp.add_apply, Finsupp.notMem_support_iff.mp hx2, add_zero]
+              · apply Finset.sum_congr rfl; intro x hx
+                have hx1 : x ∉ φ₁.support := Finset.disjoint_right.mp hd hx
+                rw [Finsupp.add_apply, Finsupp.notMem_support_iff.mp hx1, zero_add]
+            rw [hadd_norm _ _ hdisj, normSq_smul, normSq_ket, mul_one, ihl hnd_bs hbsl]
+        rw [horth _ _ (fourierOutcomes_nodup _) (fun b hb => (fourierOutcomes_mem _ b).mp hb)]
+        apply congrArg List.sum; apply List.map_congr_left; intro b _
+        by_cases hq : Qp (phaseWordState w.model.physical.wires.reverse b s)
+        · dsimp only [Qp] at hq ⊢; simp [hq]
+        · dsimp only [Qp] at hq ⊢; simp [hq]
+      rw [hterm1_eq] at hsum_all
+      simp_rw [mul_assoc] at hsum_all
+      rw [list_sum_map_mul_left] at hsum_all
+      rw [hfin_to_list]
+      exact hsum_all
+    have havg_le : avgCoins (w :: ws) (fun cs_all =>
+          augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (w :: ws) cs_all x.1 x.2) (embedAxis (w :: ws) (ofState (ket s))))) ≤
+        avgCoins (w :: ws) (fun cs_all =>
+          match cs_all with
+          | c :: cs =>
+            normSq (restrictState (fun t => ¬ (w.goodDet t ∧ w.goodCoin c t)) (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))) +
+            ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+              ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+                Complex.normSq (w.wpre (boolWordToNat b)) *
+                  augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                    (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))))))))).sum
+          | [] => 0) :=
+      avgCoins_mono (w :: ws) _ _ (fun cs_all hcs_all => by
+        cases hcs_all with | cons _ _ => exact hsplit_c _ _)
+    refine havg_le.trans ?_
+    conv_lhs => unfold avgCoins
+    have hinner (c : List Bool) :
+        avgCoins ws (fun cs =>
+          normSq (restrictState (fun t => ¬ (w.goodDet t ∧ w.goodCoin c t)) (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))) +
+          ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+            ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+              Complex.normSq (w.wpre (boolWordToNat b)) *
+                augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                  (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))))))))).sum) =
+        normSq (restrictState (fun t => ¬ (w.goodDet t ∧ w.goodCoin c t)) (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))) +
+        ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              avgCoins ws (fun cs => augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s)))))))))).sum := by
+      rw [avgCoins_add, avgCoins_const, avgCoins_mul_left, avgCoins_sum]
+      congr 2; apply congrArg List.sum; apply List.map_congr_left; intro b _; rw [avgCoins_mul_left]
+    simp_rw [hinner]
+    have hadd_c : ∀ (l : List (List Bool)) (f : List Bool → ℝ) (K : ℝ),
+        (l.map (fun c => f c + K)).sum = (l.map f).sum + (l.length : ℝ) * K := by
+      intro l f K; induction l with
+      | nil => simp
+      | cons c cs ihc => simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one, ihc]; ring
+    rw [hadd_c, mul_add, fourierOutcomes_length_eq, Nat.cast_pow, Nat.cast_ofNat]
+    have hcancel : ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * ((2 : ℝ) ^ w.coinLen *
+        (((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              avgCoins ws (fun cs => augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s)))))))))).sum)) =
+        ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              avgCoins ws (fun cs => augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s)))))))))).sum := by
+      have hp : (2 : ℝ) ^ w.coinLen ≠ 0 := by positivity
+      field_simp [hp]
+    rw [hcancel]
+    have h1 := coinAvg_badMass_le w.coinLen w.goodDet w.goodCoin w.coinBadFrac w.coinBadFrac_nn w.coinAvg
+      (Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) (ket s)))
+    have h2 : ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              avgCoins ws (fun cs => augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) ws cs x.1 x.2)
+                (embedAxis ws (ofState (ket (fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s)))))))))).sum ≤
+        ((1 : ℝ) / (2 : ℝ) ^ w.model.physical.wires.length) *
+          ((fourierOutcomes w.model.physical.wires.length).map (fun b =>
+            Complex.normSq (w.wpre (boolWordToNat b)) *
+              trajBadSum ws (Finsupp.lmapDomain ℂ ℂ (fun u =>
+                fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b u))) (ket s)))).sum := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply list_sum_map_le; intro b hb
+      rw [Mixed.lmap_ket']
+      exact mul_le_mul_of_nonneg_left
+        (ih hinv' _ (hinv.clear_pres w List.mem_cons_self s b hPs ((fourierOutcomes_mem _ b).mp hb)))
+        (Complex.normSq_nonneg _)
+    conv_rhs => unfold trajBadSum
+    linarith
+
+/-- **Global `ALL_GOOD` Deferred-Measurement Union Bound**:
+    for any initial scaled ket `ψ = α • ket s` (`P s`), the two-axis physical Born mass satisfies
+    `Real.sqrt (P_phys) ≤ Real.sqrt (P_ideal) + 2 * Real.sqrt (trajBadSum (left ++ right) ψ)` —
+    a full `27×` error-budget tightening over summing `2 * Real.sqrt (bad_j)` per window! -/
+theorem coinSelectedTwoAxes_globalUnion_sqrt_upper {n : Nat} {y : Wire} {read : ConstantBit n → Bool}
+    (bankAll : List Wire) (hy_nb : y ∉ bankAll) (P : BasisState → Prop)
+    (left right : List (CoinApproxWindow y read))
+    (hinv : IdealBasisInv y read bankAll (left ++ right) P)
+    (hdet_bank : ∀ w ∈ left ++ right, ∀ start, ∀ q ∈ bankAll, q ∉ w.model.physical.wires →
+      q ∉ ChallengeMigration.straightWires (w.detCore start))
+    (hpre_bank : ∀ w ∈ left ++ right, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ circuitWires w.pre)
+    (hstep_cl : ∀ w ∈ left ++ right, ∀ pr bits φ, SupportedOn (Clean bankAll) φ →
+      SupportedOn (Clean bankAll) (w.model.step pr bits φ))
+    (start : Nat) (history : Fin start → Bool)
+    (terminal : List Bool → List Bool → Instrument)
+    (hterm_sub : ∀ lhs rhs, SubUnital (terminal lhs rhs))
+    (hterm_prep : ∀ lhs rhs φ, SupportedOn (fun u => u y = false) φ →
+      (terminal lhs rhs).bornMass (Prep y φ) = (terminal lhs rhs).bornMass φ)
+    (α : ℂ) (s : BasisState) (hPs : P s) :
+    Real.sqrt ((coinSelectedTwoAxes left right start history terminal).bornMass (Prep y (α • ket s))) ≤
+      Real.sqrt ((idealTwoAxes (left.map CoinApproxWindow.model) (right.map CoinApproxWindow.model) terminal).bornMass (α • ket s)) +
+        2 * Real.sqrt (trajBadSum (left ++ right) (α • ket s)) := by
+  have hsub_all := hinv.sub_bank
+  have hcoin_all := hinv.coin_not_bank
+  have hsubL : ∀ w ∈ left, w.model.physical.wires.reverse ⊆ bankAll := fun w hw => hsub_all w (List.mem_append_left _ hw)
+  have hsubR : ∀ w ∈ right, w.model.physical.wires.reverse ⊆ bankAll := fun w hw => hsub_all w (List.mem_append_right _ hw)
+  have hdetL : ∀ w ∈ left, ∀ st, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ ChallengeMigration.straightWires (w.detCore st) :=
+    fun w hw => hdet_bank w (List.mem_append_left _ hw)
+  have hdetR : ∀ w ∈ right, ∀ st, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ ChallengeMigration.straightWires (w.detCore st) :=
+    fun w hw => hdet_bank w (List.mem_append_right _ hw)
+  have hpreL : ∀ w ∈ left, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ circuitWires w.pre :=
+    fun w hw => hpre_bank w (List.mem_append_left _ hw)
+  have hpreR : ∀ w ∈ right, ∀ q ∈ bankAll, q ∉ w.model.physical.wires → q ∉ circuitWires w.pre :=
+    fun w hw => hpre_bank w (List.mem_append_right _ hw)
+  have hcoinL : ∀ w ∈ left, w.coinWire ∉ bankAll := fun w hw => hcoin_all w (List.mem_append_left _ hw)
+  have hcoinR : ∀ w ∈ right, w.coinWire ∉ bankAll := fun w hw => hcoin_all w (List.mem_append_right _ hw)
+  have hinvL : IdealBasisInv y read bankAll left P :=
+    ⟨hinv.clean_bank, hinv.clean_y, fun w hw => hinv.clean_coin w (List.mem_append_left _ hw),
+     hsubL, hcoinL, fun w hw => hinv.inj_update w (List.mem_append_left _ hw),
+     fun w hw => hinv.clear_pres w (List.mem_append_left _ hw)⟩
+  have hinvR : IdealBasisInv y read bankAll right P :=
+    ⟨hinv.clean_bank, hinv.clean_y, fun w hw => hinv.clean_coin w (List.mem_append_right _ hw),
+     hsubR, hcoinR, fun w hw => hinv.inj_update w (List.mem_append_right _ hw),
+     fun w hw => hinv.clear_pres w (List.mem_append_right _ hw)⟩
+  let defTerm2 (lhs rhs : List Bool) : List (AugState →ₗ[ℂ] State) :=
+    (terminal lhs rhs).map (fun b => b.kraus.comp extractNil)
+  let defPhys2 (csL csR : List (List Bool)) : List (AugState →ₗ[ℂ] State) :=
+    defAxis left csL start history List.nil (fun lHist lhs =>
+      defAxis right csR (start + Single.axisCount (left.map CoinApproxWindow.catPhys))
+        (Single.historyAfter _ history lHist) List.nil (fun _ rhs => defTerm2 lhs rhs))
+  let defIdeal2 : List (AugState →ₗ[ℂ] State) :=
+    defIdealAxis left List.nil (fun lhs =>
+      defIdealAxis right List.nil (fun rhs => defTerm2 lhs rhs))
+  let ψ : State := α • ket s
+  let Φ0 : AugState := embedAxis (left ++ right) (ofState ψ)
+  have hPrep_cl : SupportedOn (Clean bankAll) (Prep y ψ) := by
+    refine Support.linear (Clean bankAll) (Clean bankAll) (Quantum.run (Catalyst.prepare y)) (fun u hu => ?_) ψ
+      (Support.smul _ (supportedOn_ket _ _ (hinv.clean_bank s hPs)))
+    exact Schedule26Bridge.circuit_preserves_pred (Catalyst.prepare y) (Clean bankAll)
+      (fun t v b hv ht q hq => by
+        have hvy : v = y := by
+          simp only [Catalyst.prepare, circuitWires, gateWires, List.flatMap_cons, List.flatMap_nil,
+            List.mem_append, List.mem_singleton, List.not_mem_nil, or_false] at hv
+          rcases hv with rfl | rfl <;> rfl
+        subst v; have hne : q ≠ y := fun e => hy_nb (e ▸ hq); simp [upd, hne, ht q hq]) u hu
+  have hΦ0_prep : embedAxis (left ++ right) (ofState (Prep y ψ)) = liftState (Prep y) Φ0 := by
+    dsimp only [Φ0]
+    rw [← liftState_ofState, ← LinearMap.comp_apply, embedAxis_liftState_comm]; rfl
+  have hdefTerm_mass (lhs rhs : List Bool) (Φ : AugState) :
+      augBornMass (defTerm2 lhs rhs) Φ = (terminal lhs rhs).bornMass (extractNil Φ) := by
+    dsimp only [defTerm2]; unfold augBornMass Instrument.bornMass
+    rw [List.map_map]; rfl
+  -- Step 1: `avgCoins (left ++ right) (defPhys2 on liftPrep Φ0) = (coinSelectedTwoAxes ...).bornMass (Prep y ψ)`!
+  have hphys_eq : avgCoins (left ++ right) (fun cs =>
+        augBornMass (defPhys2 (cs.take left.length) (cs.drop left.length)) (liftState (Prep y) Φ0)) =
+      (coinSelectedTwoAxes left right start history terminal).bornMass (Prep y ψ) := by
+    rw [avgCoins_append left right (fun csL csR => augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ0)),
+      ← hΦ0_prep, embedAxis_append, LinearMap.comp_apply, coinSelectedTwoAxes_expand]
+    exact avgCoins_defAxis_embed_tail bankAll hy_nb left right hsubL hdetL hpreL hcoinL
+      start history List.nil
+      (fun lHist lhs => coinSelectedAxisDep right (start + Single.axisCount (left.map CoinApproxWindow.catPhys))
+        (Single.historyAfter _ history lHist) List.nil (fun _ rhs => terminal lhs rhs))
+      (fun csR lHist lhs => defAxis right csR (start + Single.axisCount (left.map CoinApproxWindow.catPhys))
+        (Single.historyAfter _ history lHist) List.nil (fun _ rhs => defTerm2 lhs rhs))
+      (fun lHist lhs φ' hφ' => by
+        simpa [avgCoins, embedAxis] using avgCoins_defAxis_embed_tail bankAll hy_nb right List.nil hsubR hdetR hpreR hcoinR
+          (start + Single.axisCount (left.map CoinApproxWindow.catPhys)) (Single.historyAfter _ history lHist) List.nil
+          (fun _ rhs => terminal lhs rhs) (fun _ _ rhs => defTerm2 lhs rhs)
+          (fun _ rhs φ'' _ => by simp [avgCoins, embedAxis, hdefTerm_mass, extractNil_ofState])
+          φ' hφ')
+      (Prep y ψ) hPrep_cl
+  -- Step 2: `defIdeal2 on Φ0 = (idealTwoAxes ...).bornMass ψ`!
+  have hideal_eq : augBornMass defIdeal2 Φ0 =
+      (idealTwoAxes (left.map CoinApproxWindow.model) (right.map CoinApproxWindow.model) terminal).bornMass ψ := by
+    dsimp only [Φ0, defIdeal2]
+    rw [embedAxis_append, LinearMap.comp_apply]
+    have hψ_cl : SupportedOn (Clean bankAll) ψ := Support.smul _ (supportedOn_ket _ _ (hinv.clean_bank s hPs))
+    exact defIdealAxis_embed_tail bankAll left right hsubL List.nil
+      (fun lhs => idealAxis (right.map CoinApproxWindow.model) List.nil (fun rhs => terminal lhs rhs))
+      (fun lhs => defIdealAxis right List.nil (fun rhs => defTerm2 lhs rhs))
+      (fun lhs φ' hφ' => by
+        simpa [embedAxis] using defIdealAxis_embed_tail bankAll right List.nil hsubR List.nil
+          (fun rhs => terminal lhs rhs) (fun rhs => defTerm2 lhs rhs)
+          (fun rhs φ'' _ => by simp [embedAxis, hdefTerm_mass, extractNil_ofState])
+          (fun w hw => hstep_cl w (List.mem_append_right _ hw)) φ' hφ')
+      (fun w hw => hstep_cl w (List.mem_append_left _ hw)) ψ hψ_cl
+  -- Step 3: For EVERY valid coin vector `cs`, apply `augInstrument_sqrt_add` ONCE at the top level!
+  have hΦ0_sup : ∀ x ∈ Φ0.support, P x.1 ∧
+      List.Forall₂ (fun b k => b.length = k) x.2 ((left ++ right).map (fun w => w.model.physical.wires.length)) := by
+    have h1 := embedAxis_support (left ++ right) P List.nil (ofState ψ) (by
+      intro x hx
+      have hsub : (ofState ψ).support ⊆ {(s, (List.nil : List (List Bool)))} := by
+        dsimp only [ψ]; rw [map_smul, ofState_ket]
+        exact (Finsupp.support_smul).trans Finsupp.support_single_subset
+      have : x = (s, List.nil) := Finset.mem_singleton.mp (hsub hx)
+      subst this; exact ⟨hPs, .nil⟩)
+    simpa only [List.append_nil] using h1
+  have hper_cs (cs : List (List Bool))
+      (hcs : List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) cs (left ++ right)) :
+      let csL := cs.take left.length
+      let csR := cs.drop left.length
+      let Φ_bad := augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2) Φ0
+      augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ0) ≤
+        (Real.sqrt ((idealTwoAxes (left.map CoinApproxWindow.model) (right.map CoinApproxWindow.model) terminal).bornMass ψ) +
+          2 * Real.sqrt (augNormSq Φ_bad)) ^ 2 := by
+    intro csL csR Φ_bad
+    have hcs_len : cs.length = left.length + right.length := by simpa using hcs.length_eq
+    have hcsL_len : csL.length = left.length := by simp [csL, hcs_len]
+    have hcsR_len : csR.length = right.length := by simp [csR, hcs_len]
+    have hcs_app : csL ++ csR = cs := List.take_append_drop left.length cs
+    have hcs_LR : List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) csL left ∧
+        List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) csR right := by
+      have hsplit2 : ∀ (l₁ : List (List Bool)) (l₂ : List (CoinApproxWindow y read)) (r₁ : List (List Bool)) (r₂ : List (CoinApproxWindow y read)),
+          l₁.length = l₂.length →
+          List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) (l₁ ++ r₁) (l₂ ++ r₂) →
+          List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) l₁ l₂ ∧
+          List.Forall₂ (fun c w => c ∈ fourierOutcomes w.coinLen) r₁ r₂ := by
+        intro l₁; induction l₁ with
+        | nil =>
+          intro l₂ r₁ r₂ hl h; cases l₂ with
+          | nil => exact ⟨.nil, h⟩
+          | cons _ _ => simp at hl
+        | cons a as ih =>
+          intro l₂ r₁ r₂ hl h; cases l₂ with
+          | nil => simp at hl
+          | cons b bs =>
+            cases h with
+            | cons h1 h2 =>
+              obtain ⟨hL, hR⟩ := ih bs r₁ r₂ (by simpa using hl) h2
+              exact ⟨.cons h1 hL, hR⟩
+      exact hsplit2 csL left csR right hcsL_len (by rwa [hcs_app])
+    let Φ_good := augRestrict (fun x => GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2) Φ0
+    have hsplit : Φ0 = Φ_good + Φ_bad := (augRestrict_add_compl _ Φ0).symm
+    have hΦ_good_sup : ∀ x ∈ Φ_good.support, P x.1 ∧ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2 ∧
+        List.Forall₂ (fun b k => b.length = k) x.2 (left.map (fun w => w.model.physical.wires.length) ++ right.map (fun w => w.model.physical.wires.length)) := by
+      intro x hx
+      obtain ⟨hgt, h0⟩ := augRestrict_mem _ Φ0 x hx
+      obtain ⟨hPx, hfl⟩ := hΦ0_sup x h0
+      rw [List.map_append] at hfl
+      exact ⟨hPx, hgt, hfl⟩
+    have hΦ_bad_sup : ∀ x ∈ Φ_bad.support, P x.1 ∧
+        List.Forall₂ (fun b k => b.length = k) x.2 (left.map (fun w => w.model.physical.wires.length) ++ right.map (fun w => w.model.physical.wires.length)) := by
+      intro x hx
+      obtain ⟨_, h0⟩ := augRestrict_mem _ Φ0 x hx
+      obtain ⟨hPx, hfl⟩ := hΦ0_sup x h0
+      rw [List.map_append] at hfl
+      exact ⟨hPx, hfl⟩
+    -- (a) Physical sub-unitality on `liftState (Prep y) Φ_bad`!
+    have hbad_phys_val : ValidAug bankAll (left.map (fun w => w.model.physical.wires.length) ++ right.map (fun w => w.model.physical.wires.length)) (liftState (Prep y) Φ_bad) := by
+      intro x hx
+      let Rall : List (List Bool) → Prop :=
+        fun bs => List.Forall₂ (fun b k => b.length = k) bs (left.map (fun w => w.model.physical.wires.length) ++ right.map (fun w => w.model.physical.wires.length))
+      refine ⟨?_, liftState_preserves_tail Rall (Prep y) Φ_bad (fun z hz => (hΦ_bad_sup z hz).2) x hx⟩
+      refine liftState_preserves (Clean bankAll) (Clean bankAll) (Prep y) (fun φ' hφ' => ?_)
+        Φ_bad (fun z hz => hinv.clean_bank z.1 (hΦ_bad_sup z hz).1) x hx
+      refine Support.linear (Clean bankAll) (Clean bankAll) (Quantum.run (Catalyst.prepare y)) (fun u hu => ?_) φ' hφ'
+      exact Schedule26Bridge.circuit_preserves_pred (Catalyst.prepare y) (Clean bankAll)
+        (fun t v b hv ht q hq => by
           have hvy : v = y := by
             simp only [Catalyst.prepare, circuitWires, gateWires, List.flatMap_cons, List.flatMap_nil,
               List.mem_append, List.mem_singleton, List.not_mem_nil, or_false] at hv
             rcases hv with rfl | rfl <;> rfl
-          subst hvy; simp [upd, w.coinWire_ne_y, hu]) t ht
-    have hpreH_prep : Quantum.run (compileCircuit y w.pre)
-        (Quantum.run (w.catPhys.wires.reverse.map Gate.H) (Prep y ψ)) = Prep y χ := by
-      rw [w.wires_eq, prep_circuit y _ hH_nw ψ,
-        compileCircuit_prep y w.pre w.pre_noY _ (LocalFour.circuit_frame y _ hH_nw ψ hψY)]
-    -- Expand `coinSelectedAxisDep (w :: ws)` through `prepareOuterBank`, `compile pre`, `sampleUniformBits`, `detCore`!
-    have hprog_run : ((w.catPhys.program start).instantiate read history).run =
-        (((sampleUniformBits w.coinWire w.coinLen start).append (w.detCore start)).instantiate read history).run.map
-          (fun a => ({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a) := by
-      rw [w.prog_eq start, Single.append_run_history, CatAxis.compile_literalProgram_eq]
-      have hlit_eq : ∀ (gs : Circuit), AndGadget.literals gs (.done : Straight n start start) = literalProgram gs := by
-        intro gs; induction gs with
-        | nil => rfl
-        | cons g gs ihg =>
-          change Straight.gate (.literal g) (AndGadget.literals gs (.done : Straight n start start)) =
-            Straight.gate (.literal g) (literalProgram gs)
-          rw [ihg]
-      have hlit : ((AndGadget.literals (compileCircuit y w.pre) (.done : Straight n start start)).instantiate read history).run =
-          [{ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) }] := by
-        rw [hlit_eq, ChallengeMigration.literalProgram_run]
-        change ([{ history := List.nil, kraus := LinearMap.id.comp (Quantum.run (compileCircuit y w.pre)) }] : Instrument) = _
-        simp
-      rw [hlit]; simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-      have hhist0 : Single.historyAfter start history List.nil = history := by
-        funext i; simp [Single.historyAfter, List.ofFn_getElem]
-      rw [hhist0, castFinish_instantiate]
-    let tailPhys (a : InstrumentBranch) (bits : List Bool) : Instrument :=
-      let h₁ := Single.historyAfter (start + w.catPhys.count) history a.history
-      let h₂ := Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length) h₁ bits
-      coinSelectedAxisDep ws _ h₂ (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-        (fun hRest tag => physTerm (a.history ++ bits ++ hRest) tag)
-    let detInstr (c : List Bool) : Instrument :=
-      (((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history c)).run).flatMap (fun b =>
-        (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-          let a : InstrumentBranch := ⟨c ++ b.history, b.kraus⟩
-          (tailPhys a bits).map (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq))
-    have houter_mass : (coinSelectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ) =
-        ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
-          ((fourierOutcomes w.coinLen).map (fun c => (detInstr c).bornMass (Prep y χ))).sum := by
-      have hcons : coinSelectedAxisDep (w :: ws) start history prior physTerm =
-          (((prepareOuterBank w.catPhys.wires.reverse (w.catPhys.program start)).instantiate read history).run).flatMap
-            (fun a => (fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-              (tailPhys a bits).map (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) := by
-        simp only [coinSelectedAxisDep, coinTaggedAxis, tailPhys, List.flatMap_assoc, List.flatMap_map,
-          List.map_flatMap, List.map_map, Function.comp_def]
-        apply List.flatMap_congr; intro a _
-        apply List.flatMap_congr; intro bits _
-        apply List.flatMap_congr; intro b _
-        apply List.map_congr_left; intro c _
-        rcases a with ⟨ah, ak⟩; rcases b with ⟨tag, bh, bk⟩; rcases c with ⟨ch, ck⟩
-        simp [InstrumentBranch.seq, LinearMap.comp_assoc, List.append_assoc]
-      rw [hcons, prepareOuterBank_run, hprog_run, Single.append_run_history, bornMass_flatMap]
-      have hsamp := sampleUniformBits_run (n := n) w.coinWire w.coinLen start read history
-      rw [← list_sum_map_mul_left]
-      have hsum_eq : ∀ (bs : List InstrumentBranch) (cs : List (List Bool)),
-          List.Forall₂ (fun b c =>
-            b.history = c ∧
-            ∀ φ : State, SupportedOn (fun s => s w.coinWire = false) φ →
-              b.kraus φ = ((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ w.coinLen) • φ) bs cs →
-          ((bs.flatMap (fun sBr =>
-            ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history sBr.history)).run.map
-              (fun dBr =>
-                ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-                  (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq
-                    (sBr.seq dBr))))).map (fun a =>
-            Instrument.bornMass ((fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-              (tailPhys a bits).map (a.seq ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) (Prep y ψ))).sum =
-          (cs.map (fun c => ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * (detInstr c).bornMass (Prep y χ))).sum := by
-        intro bs cs hal
-        induction hal with
-        | nil => simp
-        | cons hhd htl ih_l =>
-          rename_i sBr c bs' cs'
-          simp only [List.flatMap_cons, List.map_append, List.sum_append, List.map_cons, List.sum_cons, ih_l]
-          congr 1
-          rw [hhd.1]
-          dsimp only [detInstr]
-          rw [bornMass_flatMap, ← list_sum_map_mul_left, List.map_map]
-          apply congrArg List.sum; apply List.map_congr_left; intro dBr _
-          simp only [Function.comp_def, bornMass_flatMap, List.map_map]
-          rw [← list_sum_map_mul_left]
-          apply congrArg List.sum; apply List.map_congr_left; intro bits _
-          rw [bornMass_map_seq, bornMass_map_seq]
-          have hhist_eq : (({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-              (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq
-                (sBr.seq dBr))).history = c ++ dBr.history := by
-            simp [InstrumentBranch.seq, hhd.1]
-          have htp_eq : tailPhys
-              (({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-                (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq
-                  (sBr.seq dBr))) bits =
-              tailPhys ⟨c ++ dBr.history, dBr.kraus⟩ bits := by
-            simp only [tailPhys, hhist_eq]
-          rw [htp_eq]
-          simp only [InstrumentBranch.seq, LinearMap.comp_apply]
-          rw [hpreH_prep, hhd.2 (Prep y χ) hPrepCoin, map_smul, map_smul, bornMass_smul_real, sqrt2_inv_pow_normSq]
-      have hflat_eq :
-          (((sampleUniformBits w.coinWire w.coinLen start).instantiate read history).run.flatMap (fun a =>
-            ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history a.history)).run.map a.seq)).map
-            (fun a =>
-              ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-                (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a)) =
-          ((sampleUniformBits w.coinWire w.coinLen start).instantiate read history).run.flatMap (fun sBr =>
-            ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history sBr.history)).run.map
-              (fun dBr =>
-                ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-                  (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq
-                    (sBr.seq dBr)))) := by
-        rw [List.map_flatMap]; apply List.flatMap_congr; intro sBr _; rw [List.map_map]; rfl
-      have hmap2 : (((sampleUniformBits w.coinWire w.coinLen start).instantiate read history).run.flatMap (fun a =>
-          ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history a.history)).run.map a.seq)).map
-          (fun a =>
-            ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq
-              (({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a)) =
-          (((((sampleUniformBits w.coinWire w.coinLen start).instantiate read history).run.flatMap (fun a =>
-            ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history a.history)).run.map a.seq)).map
-            (fun a => ({ history := List.nil, kraus := Quantum.run (compileCircuit y w.pre) } : InstrumentBranch).seq a)).map
-            (fun a => ({ history := List.nil, kraus := Quantum.run (w.catPhys.wires.reverse.map Gate.H) } : InstrumentBranch).seq a)) := by
-        rw [List.map_map]; rfl
-      rw [← hmap2, hflat_eq]
-      exact hsum_eq _ _ hsamp
-    -- Now bound `(detInstr c).bornMass (Prep y χ)` for EACH fixed coin branch `c ∈ fourierOutcomes w.coinLen`!
-    let I_rt : ℝ := Real.sqrt ((idealAxis ((w :: ws).map CoinApproxWindow.model) (prior.map history) idealTerm).bornMass ψ)
-    let E_rt : ℝ := Real.sqrt (((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-      (coinAxisSqrtErr ws (bits.reverse ++ prior.map history) baseErr (w.model.step (prior.map history) bits ψ)) ^ 2)).sum)
-    have hper_coin : ∀ c ∈ fourierOutcomes w.coinLen,
-        Real.sqrt ((detInstr c).bornMass (Prep y χ)) ≤
-          I_rt + E_rt + 2 * Real.sqrt (normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ)) := by
-      intro c hc
-      let χ_good := restrictState (fun s => w.goodDet s ∧ w.goodCoin c s) χ
-      let χ_bad := restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ
-      have hχ_split : χ = χ_good + χ_bad := (restrictState_add_compl _ χ).symm
-      have hgood_sup : SupportedOn (fun s => w.goodDet s ∧ w.goodCoin c s) χ_good := restrictState_supportedOn _ χ
-      have hgoodY : SupportedOn (fun s => s y = false) χ_good := restrictState_preserves _ _ χ hχY
-      have hdet_sub : SubUnital (detInstr c) := by
-        intro φ
-        dsimp only [detInstr]; rw [bornMass_flatMap]
-        have h1 : ∀ b ∈ ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history c)).run,
-            Instrument.bornMass ((fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-              (tailPhys ⟨c ++ b.history, b.kraus⟩ bits).map
-                ((⟨c ++ b.history, b.kraus⟩ : InstrumentBranch).seq
-                  ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) φ ≤
-            normSq (b.kraus φ) := by
-          intro b _
-          rw [bornMass_flatMap]
-          have hle : ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-              Instrument.bornMass ((tailPhys ⟨c ++ b.history, b.kraus⟩ bits).map
-                ((⟨c ++ b.history, b.kraus⟩ : InstrumentBranch).seq
-                  ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq) φ)).sum ≤
-              ((fourierOutcomes w.catPhys.wires.length).map (fun bits =>
-                normSq (compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits (b.kraus φ)))).sum :=
-            list_sum_map_le _ _ _ (fun bits _ => by
-              rw [bornMass_map_seq]
-              exact coinSelectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) _)
-          exact hle.trans_eq (normSq_list_sum_compileFourierBranch y .inverse w.catPhys.wires
-            (w.wires_eq ▸ w.noY) (prior.map history) _)
-        exact (list_sum_map_le _ _ _ h1).trans_eq
-          (AdaptiveCircuit.run_preservesBornMass _
-            ((w.detCore start).instantiate_wellFormed read _ (w.detCore_wf start)) φ)
-      have hfull_to_good : Real.sqrt ((detInstr c).bornMass (Prep y χ)) ≤
-          Real.sqrt ((detInstr c).bornMass (Prep y χ_good)) + Real.sqrt (normSq χ_bad) := by
-        rw [hχ_split, map_add]
-        have hu := instrument_sqrt_add (detInstr c) (Prep y χ_good) (Prep y χ_bad)
-        have hsub := Real.sqrt_le_sqrt (hdet_sub (Prep y χ_bad))
-        rw [LocalFour.normSq_prep] at hsub
-        linarith
-      obtain ⟨cs, hal, hmass⟩ := w.detCoherent start history c hc
-      let fI : List Bool → ℝ := fun bits =>
-        Real.sqrt ((idealAxis (ws.map CoinApproxWindow.model) (bits.reverse ++ prior.map history) idealTerm).bornMass
-          (w.model.step (prior.map history) bits ψ))
-      let fE : List Bool → ℝ := fun bits =>
-        coinAxisSqrtErr ws (bits.reverse ++ prior.map history) baseErr (w.model.step (prior.map history) bits ψ)
-      let fB : List Bool → ℝ := fun bits =>
-        Real.sqrt (normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))
-      have hgood_sq : (detInstr c).bornMass (Prep y χ_good) ≤
-          ((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fI bits + fE bits + fB bits) ^ 2)).sum := by
-        dsimp only [detInstr]; rw [bornMass_flatMap]
-        have hper_b : ∀ b ∈ ((w.detCore start).instantiate read (Single.historyAfter (start + w.coinLen) history c)).run,
-            ∀ z : ℂ,
-            (∀ s, (w.goodDet s ∧ w.goodCoin c s) → b.kraus (Prep y (ket s)) = z • Prep y (w.core_ideal (ket s))) →
-            Instrument.bornMass ((fourierOutcomes w.catPhys.wires.length).flatMap (fun bits =>
-              (tailPhys ⟨c ++ b.history, b.kraus⟩ bits).map
-                ((⟨c ++ b.history, b.kraus⟩ : InstrumentBranch).seq
-                  ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq)) (Prep y χ_good) ≤
-            Complex.normSq z *
-              ((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fI bits + fE bits + fB bits) ^ 2)).sum := by
-          intro b hb_mem z hb
-          have hb_len : (c ++ b.history).length = w.catPhys.count := by
-            have hc_len : c.length = w.coinLen := (fourierOutcomes_mem _ _).mp hc
-            have hbl := straight_history_length _ read _ b hb_mem
-            rw [List.length_append]; have := w.count_eq; omega
-          have hb_good : b.kraus (Prep y χ_good) = z • Prep y (w.core_ideal χ_good) :=
-            catBranch_on_supported hb χ_good hgood_sup
-          rw [bornMass_flatMap]
-          have hper_bits : ∀ bits ∈ fourierOutcomes w.model.physical.wires.length,
-              Instrument.bornMass ((tailPhys ⟨c ++ b.history, b.kraus⟩ bits).map
-                ((⟨c ++ b.history, b.kraus⟩ : InstrumentBranch).seq
-                  ⟨bits, compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits⟩).seq) (Prep y χ_good) ≤
-              Complex.normSq z * (fI bits + fE bits + fB bits) ^ 2 := by
-            intro bits hbits
-            rw [bornMass_map_seq]
-            let φ_full := w.model.step (prior.map history) bits ψ
-            let φ_good := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_good)
-            let φ_bad := fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)
-            have hφ_eq : φ_full = φ_good + φ_bad := by
-              change fourierBranch .inverse w.model.physical.wires (prior.map history) bits
-                  (w.model.ideal (Quantum.run (w.model.physical.wires.reverse.map Gate.H) ψ)) = _
-              rw [w.ideal_eq]; change fourierBranch _ _ _ _ (w.core_ideal χ) = _
-              rw [hχ_split, map_add, map_add]
-            have hφY : SupportedOn (fun s => s y = false) φ_full := by
-              have h1 := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-                (prior.map history) bits (w.core_ideal χ) (w.core_idealY χ hχY)
-              change SupportedOn _ (fourierBranch _ _ _ _ (w.model.ideal _))
-              rw [w.ideal_eq]; exact h1.2
-            have hih := ih (start + w.catPhys.count + w.catPhys.wires.length)
-              (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-                (Single.historyAfter (start + w.catPhys.count) history (c ++ b.history)) bits)
-              (nextPrior w.catPhys.count w.catPhys.wires.length prior)
-              (fun hRest tag => physTerm ((c ++ b.history) ++ bits ++ hRest) tag)
-              (fun v hv => hstep_inv v (List.mem_cons_of_mem _ hv))
-              (fun v hv => hcoin_clean v (List.mem_cons_of_mem _ hv))
-              (fun v hv => hbad_iso v (List.mem_cons_of_mem _ hv))
-              (fun _ tag => hphys_sub _ tag)
-              (fun _ tag => hterm _ tag)
-              φ_full (hstep_inv w List.mem_cons_self _ bits ψ hψ_inv) hφY
-            have hnp : (nextPrior w.catPhys.count w.catPhys.wires.length prior).map
-                (Single.historyAfter (start + w.catPhys.count + w.catPhys.wires.length)
-                  (Single.historyAfter (start + w.catPhys.count) history (c ++ b.history)) bits) =
-                bits.reverse ++ prior.map history :=
-              nextPrior_map _ _ _ _ _ _ hb_len (w.wires_eq ▸ (fourierOutcomes_mem _ _).mp hbits)
-            rw [hnp] at hih
-            have hsplit_good : Real.sqrt ((tailPhys ⟨c ++ b.history, b.kraus⟩ bits).bornMass (Prep y φ_good)) ≤
-                Real.sqrt ((tailPhys ⟨c ++ b.history, b.kraus⟩ bits).bornMass (Prep y φ_full)) + fB bits := by
-              have hgs : φ_good = φ_full + (-φ_bad) := by rw [hφ_eq]; abel
-              rw [hgs, map_add, map_neg]
-              have hu := instrument_sqrt_add (tailPhys ⟨c ++ b.history, b.kraus⟩ bits) (Prep y φ_full) (-(Prep y φ_bad))
-              rw [instrument_mass_neg] at hu
-              have hsub_mass : (tailPhys ⟨c ++ b.history, b.kraus⟩ bits).bornMass (Prep y φ_bad) ≤ normSq (Prep y φ_bad) :=
-                coinSelectedAxisDep_subUnital ws _ _ _ _ (fun _ tag => hphys_sub _ tag) (Prep y φ_bad)
-              have hsub := Real.sqrt_le_sqrt hsub_mass
-              rw [LocalFour.normSq_prep] at hsub
-              exact hu.trans (add_le_add le_rfl hsub)
-            have hsqrt_le : Real.sqrt ((tailPhys ⟨c ++ b.history, b.kraus⟩ bits).bornMass (Prep y φ_good)) ≤
-                fI bits + fE bits + fB bits := by linarith
-            have hmass_le : (tailPhys ⟨c ++ b.history, b.kraus⟩ bits).bornMass (Prep y φ_good) ≤
-                (fI bits + fE bits + fB bits) ^ 2 := by
-              have := pow_le_pow_left₀ (Real.sqrt_nonneg _) hsqrt_le 2
-              rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at this
-            have hcfb : compileFourierBranch y .inverse w.catPhys.wires (prior.map history) bits
-                (b.kraus (Prep y χ_good)) = z • Prep y φ_good := by
-              rw [hb_good, map_smul, w.wires_eq]
-              have hfb := compileFourierBranch_prep y .inverse w.model.physical.wires w.noY
-                (prior.map history) bits (w.core_ideal χ_good) (w.core_idealY χ_good hgoodY)
-              rw [hfb.1]
-            simp only [InstrumentBranch.seq, LinearMap.comp_apply]
-            rw [hcfb, bornMass_smul_real]
-            exact mul_le_mul_of_nonneg_left hmass_le (Complex.normSq_nonneg z)
-          have hs := list_sum_map_le _ _ _ hper_bits
-          rw [list_sum_map_mul_left] at hs
-          rw [congrArg (fun l => fourierOutcomes l.length) w.wires_eq]
-          exact hs
-        exact list_sum_forall2_normSq_ge _ cs _ _ hal hper_b hmass
-      have hgood_sqrt : Real.sqrt ((detInstr c).bornMass (Prep y χ_good)) ≤
-          I_rt + E_rt + Real.sqrt (normSq χ_bad) := by
-        have hs1 := Real.sqrt_le_sqrt hgood_sq
-        have hm1 := list_sqrt_sum_sq_add (fourierOutcomes w.model.physical.wires.length)
-          (fun bits => fI bits + fE bits) fB
-          (fun bits _ => add_nonneg (Real.sqrt_nonneg _) (coinAxisSqrtErr_nonneg ws _ baseErr hbase_nn _))
-          (fun _ _ => Real.sqrt_nonneg _)
-        have hm2 := list_sqrt_sum_sq_add (fourierOutcomes w.model.physical.wires.length) fI fE
-          (fun _ _ => Real.sqrt_nonneg _)
-          (fun bits _ => coinAxisSqrtErr_nonneg ws _ baseErr hbase_nn _)
-        have hI_eq : ((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fI bits) ^ 2)).sum =
-            (idealAxis ((w :: ws).map CoinApproxWindow.model) (prior.map history) idealTerm).bornMass ψ := by
-          simp only [List.map_cons, idealAxis_cons_mass]
-          apply congrArg List.sum; apply List.map_congr_left; intro bits _
-          exact Real.sq_sqrt (instrument_bornMass_nonneg _ _)
-        have hB_le : ((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fB bits) ^ 2)).sum ≤ normSq χ_bad := by
-          have heq : ((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fB bits) ^ 2)).sum =
-              ((fourierOutcomes w.model.physical.wires.length).map (fun bits =>
-                normSq (fourierBranch .inverse w.model.physical.wires (prior.map history) bits (w.core_ideal χ_bad)))).sum := by
-            apply congrArg List.sum; apply List.map_congr_left; intro bits _
-            exact Real.sq_sqrt (ApproximatePhase34.mass_nonneg _)
-          rw [heq, normSq_list_sum_fourierBranch]
-          exact hbad_iso w List.mem_cons_self c ψ hψ_inv
-        have hB_sqrt : Real.sqrt (((fourierOutcomes w.model.physical.wires.length).map (fun bits => (fB bits) ^ 2)).sum) ≤
-            Real.sqrt (normSq χ_bad) := Real.sqrt_le_sqrt hB_le
-        rw [hI_eq] at hm2
-        linarith
+          subst v; have hne : q ≠ y := fun e => hy_nb (e ▸ hq); simp [upd, hne, ht q hq]) u hu
+    have hphys_sub : augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ_bad) ≤ augNormSq Φ_bad := by
+      have h1 := defAxis_subUnital bankAll hy_nb left csL hcsL_len hsubL hdetL hpreL hcoinL
+        start history List.nil (right.map (fun w => w.model.physical.wires.length))
+        (fun lHist lhs => defAxis right csR (start + Single.axisCount (left.map CoinApproxWindow.catPhys))
+          (Single.historyAfter _ history lHist) List.nil (fun _ rhs => defTerm2 lhs rhs))
+        (fun lHist lhs Ψ hΨ => defAxis_subUnital bankAll hy_nb right csR hcsR_len hsubR hdetR hpreR hcoinR
+          _ _ List.nil List.nil (fun _ rhs => defTerm2 lhs rhs)
+          (fun _ rhs Ψ' hΨ' => by
+            rw [hdefTerm_mass]
+            exact (hterm_sub lhs rhs (extractNil Ψ')).trans_eq (extractNil_normSq Ψ' (fun x hx =>
+              List.forall₂_nil_right_iff.mp (hΨ' x hx).2)))
+          Ψ (by simpa only [List.append_nil] using hΨ))
+        (liftState (Prep y) Φ_bad) hbad_phys_val
+      have hiso : augNormSq (liftState (Prep y) Φ_bad) = augNormSq Φ_bad :=
+        liftState_normSq_of_iso (Prep y) (fun φ' => LocalFour.normSq_prep y φ') Φ_bad
       linarith
-    -- Now average the squared bounds over `c ∈ fourierOutcomes w.coinLen` via `list_sqrt_sum_sq_add`!
-    have hsq_sum : ((fourierOutcomes w.coinLen).map (fun c => (detInstr c).bornMass (Prep y χ))).sum ≤
-        ((fourierOutcomes w.coinLen).map (fun c =>
-          ((I_rt + E_rt) + 2 * Real.sqrt (normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))) ^ 2)).sum := by
-      apply list_sum_map_le; intro c hc
-      have hpc := hper_coin c hc
-      have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hpc 2
-      rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at hsq
-    have hmink := list_sqrt_sum_sq_add (fourierOutcomes w.coinLen)
-      (fun _ => I_rt + E_rt)
-      (fun c => 2 * Real.sqrt (normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ)))
-      (fun _ _ => add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-      (fun _ _ => mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
-    have hIE_sum : Real.sqrt (((fourierOutcomes w.coinLen).map (fun _ => (I_rt + E_rt) ^ 2)).sum) =
-        Real.sqrt ((2 : ℝ) ^ w.coinLen) * (I_rt + E_rt) := by
-      have hrep : (fourierOutcomes w.coinLen).map (fun _ => (I_rt + E_rt) ^ 2) =
-          List.replicate (fourierOutcomes w.coinLen).length ((I_rt + E_rt) ^ 2) := by simp [List.map_const']
-      rw [hrep, List.sum_replicate, nsmul_eq_mul, fourierOutcomes_length_eq, Nat.cast_pow, Nat.cast_ofNat,
-        Real.sqrt_mul (by positivity), Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))]
-    have hBad_sum : Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
-        (2 * Real.sqrt (normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))) ^ 2)).sum) =
-        2 * Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
-          normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum) := by
-      have h4 : ((fourierOutcomes w.coinLen).map (fun c =>
-          (2 * Real.sqrt (normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))) ^ 2)).sum =
-          4 * ((fourierOutcomes w.coinLen).map (fun c =>
-            normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum := by
-        rw [← list_sum_map_mul_left]
-        apply congrArg List.sum; apply List.map_congr_left; intro c _
-        rw [mul_pow, Real.sq_sqrt (ApproximatePhase34.mass_nonneg _)]; norm_num
-      rw [h4, Real.sqrt_mul (by norm_num),
-        show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    rw [hIE_sum, hBad_sum] at hmink
-    have hrt_outer : Real.sqrt ((coinSelectedAxisDep (w :: ws) start history prior physTerm).bornMass (Prep y ψ)) ≤
-        I_rt + E_rt + 2 * Real.sqrt (((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
-          ((fourierOutcomes w.coinLen).map (fun c =>
-            normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum) := by
-      rw [houter_mass, Real.sqrt_mul (by positivity)]
-      have h1 := mul_le_mul_of_nonneg_left ((Real.sqrt_le_sqrt hsq_sum).trans hmink) (Real.sqrt_nonneg ((1 : ℝ) / (2 : ℝ) ^ w.coinLen))
-      have hcancel : Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * Real.sqrt ((2 : ℝ) ^ w.coinLen) = 1 := by
-        rw [← Real.sqrt_mul (by positivity), one_div_mul_cancel (by positivity), Real.sqrt_one]
-      have hprod : Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * (2 * Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
-          normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum)) =
-          2 * Real.sqrt (((1 : ℝ) / (2 : ℝ) ^ w.coinLen) * ((fourierOutcomes w.coinLen).map (fun c =>
-            normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum) := by
-        rw [Real.sqrt_mul (by positivity)]; ring
-      have hexp : Real.sqrt ((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
-          (Real.sqrt ((2 : ℝ) ^ w.coinLen) * (I_rt + E_rt) +
-            2 * Real.sqrt (((fourierOutcomes w.coinLen).map (fun c =>
-              normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum)) =
-          I_rt + E_rt + 2 * Real.sqrt (((1 : ℝ) / (2 : ℝ) ^ w.coinLen) *
-            ((fourierOutcomes w.coinLen).map (fun c =>
-              normSq (restrictState (fun s => ¬ (w.goodDet s ∧ w.goodCoin c s)) χ))).sum) := by
-        rw [mul_add, ← mul_assoc, hcancel, one_mul, hprod]
-      exact h1.trans_eq hexp
-    have havg := Real.sqrt_le_sqrt (coinAvg_badMass_le w.coinLen w.goodDet w.goodCoin w.coinBadFrac w.coinBadFrac_nn w.coinAvg χ)
-    dsimp only [coinAxisSqrtErr]
-    linarith
-
+    -- (b) Exact agreement on `Φ_good`: `defPhys2 (liftPrep Φ_good) = defIdeal2 Φ_good`!
+    have hgood_eq : augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ_good) = augBornMass defIdeal2 Φ_good := by
+      apply defAxis_good_eq bankAll P left csL hcs_LR.1 hinvL start history List.nil
+        (right.map (fun w => w.model.physical.wires.length)) (GoodTraj (fun _ _ => True) right csR)
+        (fun lHist lhs => defAxis right csR (start + Single.axisCount (left.map CoinApproxWindow.catPhys))
+          (Single.historyAfter _ history lHist) List.nil (fun _ rhs => defTerm2 lhs rhs))
+        (fun lhs => defIdealAxis right List.nil (fun rhs => defTerm2 lhs rhs))
+        (fun lHist lhs Ψ hΨ =>
+          defAxis_good_eq bankAll P right csR hcs_LR.2 hinvR _ _ List.nil List.nil (fun _ _ => True)
+            (fun _ rhs => defTerm2 lhs rhs) (fun rhs => defTerm2 lhs rhs)
+            (fun _ rhs Ψ' hΨ' => by
+              rw [hdefTerm_mass, hdefTerm_mass, extractNil, sliceOf_liftState]
+              exact hterm_prep lhs rhs (extractNil Ψ') (fun u hu =>
+                hinv.clean_y u (hΨ' (u, List.nil) (Finsupp.mem_support_iff.mpr (by rwa [← sliceOf_apply]))).1))
+            Ψ (by simpa only [List.append_nil] using hΨ))
+        Φ_good
+        (fun x hx => by
+          obtain ⟨hPx, hgt, hfl⟩ := hΦ_good_sup x hx
+          refine ⟨hPx, ?_, hfl⟩
+          rw [GoodTraj_append left right csL csR hcsL_len, hcs_app]; exact hgt)
+    -- (c) Ideal sub-unitality on `-Φ_bad`!
+    have hideal_sub : augBornMass defIdeal2 (-Φ_bad) ≤ augNormSq Φ_bad := by
+      have hneg_sup : ∀ x ∈ (-Φ_bad).support, P x.1 ∧
+          List.Forall₂ (fun b k => b.length = k) x.2 (left.map (fun w => w.model.physical.wires.length) ++ right.map (fun w => w.model.physical.wires.length)) := by
+        intro x hx; rw [Finsupp.support_neg] at hx; exact hΦ_bad_sup x hx
+      have h1 := defIdealAxis_subUnital bankAll P left hinvL List.nil
+        (right.map (fun w => w.model.physical.wires.length))
+        (fun lhs => defIdealAxis right List.nil (fun rhs => defTerm2 lhs rhs))
+        (fun lhs Ψ hΨ => defIdealAxis_subUnital bankAll P right hinvR List.nil List.nil
+          (fun rhs => defTerm2 lhs rhs)
+          (fun rhs Ψ' hΨ' => by
+            rw [hdefTerm_mass]
+            exact (hterm_sub lhs rhs (extractNil Ψ')).trans_eq (extractNil_normSq Ψ' (fun x hx =>
+              List.forall₂_nil_right_iff.mp (hΨ' x hx).2)))
+          Ψ (by simpa only [List.append_nil] using hΨ))
+        (-Φ_bad) hneg_sup
+      rwa [augNormSq_neg] at h1
+    -- (d) Combine via TWO calls to `augInstrument_sqrt_add`!
+    have htri1 : Real.sqrt (augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ0)) ≤
+        Real.sqrt (augBornMass defIdeal2 Φ_good) + Real.sqrt (augNormSq Φ_bad) := by
+      rw [hsplit, map_add]
+      have h1 := augInstrument_sqrt_add (defPhys2 csL csR) (liftState (Prep y) Φ_good) (liftState (Prep y) Φ_bad)
+      rw [hgood_eq] at h1
+      have h2 := Real.sqrt_le_sqrt hphys_sub
+      linarith
+    have htri2 : Real.sqrt (augBornMass defIdeal2 Φ_good) ≤
+        Real.sqrt (augBornMass defIdeal2 Φ0) + Real.sqrt (augNormSq Φ_bad) := by
+      have hsub_eq : Φ_good = Φ0 + (-Φ_bad) := by rw [hsplit]; abel
+      rw [hsub_eq]
+      have h1 := augInstrument_sqrt_add defIdeal2 Φ0 (-Φ_bad)
+      have h2 := Real.sqrt_le_sqrt hideal_sub
+      linarith
+    rw [hideal_eq] at htri2
+    have hrt : Real.sqrt (augBornMass (defPhys2 csL csR) (liftState (Prep y) Φ0)) ≤
+        Real.sqrt ((idealTwoAxes (left.map CoinApproxWindow.model) (right.map CoinApproxWindow.model) terminal).bornMass ψ) +
+          2 * Real.sqrt (augNormSq Φ_bad) := by linarith
+    have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hrt 2
+    rwa [Real.sq_sqrt (augBornMass_nonneg _ _)] at hsq
+  -- Step 4: Average over all coins via `avgCoins_sqrt_add` + `avgCoins_badTraj_ket_le`!
+  rw [← hphys_eq]
+  have havg_le := avgCoins_mono (left ++ right) _ _ hper_cs
+  have hsqrt_avg := (Real.sqrt_le_sqrt havg_le).trans
+    (avgCoins_sqrt_add (left ++ right)
+      (Real.sqrt ((idealTwoAxes (left.map CoinApproxWindow.model) (right.map CoinApproxWindow.model) terminal).bornMass ψ))
+      (Real.sqrt_nonneg _)
+      (fun cs => augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2) Φ0))
+      (fun _ _ => augNormSq_nonneg _))
+  have hbad_avg : avgCoins (left ++ right) (fun cs =>
+        augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2) Φ0)) ≤
+      trajBadSum (left ++ right) ψ := by
+    have hscale (cs : List (List Bool)) :
+        augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2) Φ0) =
+        Complex.normSq α *
+          augNormSq (augRestrict (fun x => ¬ GoodTraj (fun _ _ => True) (left ++ right) cs x.1 x.2)
+            (embedAxis (left ++ right) (ofState (ket s)))) := by
+      dsimp only [Φ0, ψ]
+      rw [map_smul, map_smul, augRestrict_smul, augNormSq_smul]
+    dsimp only [ψ]
+    simp_rw [hscale, avgCoins_mul_left, trajBadSum_smul]
+    exact mul_le_mul_of_nonneg_left (avgCoins_badTraj_ket_le bankAll P (left ++ right) hinv s hPs) (Complex.normSq_nonneg _)
+  have hbad_rt := Real.sqrt_le_sqrt hbad_avg
+  linarith
 end
 end ShorECDLP.Entrant.CoinApproxCat
 
@@ -11695,9 +13907,12 @@ theorem bankW_eq_bitsW_append_signW (k : Nat) : bankW k = bitsW k ++ [signW k] :
   unfold bankW bitsW signW
   simpa using (List.range'_append_1 (s := 855) (m := k) (n := 1)).symm
 
-theorem bankW_sub_support1342 {k : Nat} (hk : k = 16 ∨ k = 17) : bankW k ⊆ support1342 := by
-  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [support1342, List.mem_range]
-  rcases hk with rfl | rfl <;> omega
+theorem bankW_sub_support1342k {k : Nat} (hk : k = 16 ∨ k = 17) : bankW k ⊆ support1342k k := by
+  intro w hw; rw [bankW, List.mem_range'_1] at hw; rw [mem_support1342k_iff]
+  rcases hk with rfl | rfl <;> exact ⟨by omega, fun _ => by omega⟩
+
+theorem bankW_sub_support1342 {k : Nat} (hk : k = 16 ∨ k = 17) : bankW k ⊆ support1342 :=
+  (bankW_sub_support1342k hk).trans (support1342k_sub_1342 k)
 
 theorem yWire_not_mem_bankW (k : Nat) : yWire ∉ bankW k := by
   rw [bankW, List.mem_range'_1]; simp only [yWire]; omega
@@ -11708,14 +13923,14 @@ def signedBodyDet1355 (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   ((literalProgram (signEncode k)).append (bodyDet1355 k hk s0 k1 k2)).append
     (literalProgram (signDecode k))
 
-/-- Sign-wrapped full coin-randomized body on `List.range 1342` (`512` coins). -/
+/-- Sign-wrapped full coin-randomized body on `List.range 1342` (`1` reset + `512` coins = `513` bits). -/
 def signedBodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     Straight (2 ^ k) start (start + bodyCoreLen k hk) :=
-  let s0 := start + 512
-  let k1 : ClVec 256 s0 := slotVec 256 start 0 1 s0 (fun i => by omega)
-  let k2 : ClVec 256 s0 := slotVec 256 (start + 256) 0 1 s0 (fun i => by omega)
+  let s0 := start + 513
+  let k1 : ClVec 256 s0 := slotVec 256 (start + 1) 0 1 s0 (fun i => by omega)
+  let k2 : ClVec 256 s0 := slotVec 256 (start + 257) 0 1 s0 (fun i => by omega)
   castFinish (by unfold bodyCoreLen; omega)
-    ((sampleUniformBits ybCl0 512 start).append (signedBodyDet1355 k hk s0 k1 k2))
+    ((sampleUniformBits ybCl0 513 start).append (signedBodyDet1355 k hk s0 k1 k2))
 
 theorem literalProgram_tCount {n s : Nat} (c : Circuit) (read : ConstantBit n → Bool) (h : Fin s → Bool) :
     ((literalProgram (n := n) (s := s) c).instantiate read h).tCount = ShorECDLP.tCount c := by
@@ -11740,7 +13955,7 @@ private theorem bodyCore_sum15_le {a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a1
     (h5 : a5 ≤ 1600) (h6 : a6 ≤ 1600) (h7 : a7 ≤ 90000) (h8 : a8 ≤ 1600)
     (h9 : a9 ≤ 200000) (h10 : a10 ≤ 1600) (h11 : a11 ≤ 920000) (h12 : a12 ≤ 13000000)
     (h13 : a13 ≤ 300000) (h14 : a14 ≤ 1523) (h15 : a15 ≤ 510) :
-    512 + (a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15) ≤ 40000000 := by
+    513 + (a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15) ≤ 40000000 := by
   omega
 
 private theorem bodyCore_compile_le_of_eq {p : ECDSAAdd.Program} {t m b : Nat}
@@ -11870,9 +14085,9 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5372716 else 5810684) ∧
+      if k = 16 then 5216948 else 5654916) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
-    ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342 := by
+    ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
   have hwfE := literalProgram_wellFormed (n := 2 ^ k) (s := s0) (signEncode k) (signEncode_wf k)
   have hwfD := literalProgram_wellFormed (n := 2 ^ k) (s := s0 + bodyDetLen k hk) (signDecode k) (signDecode_wf k)
@@ -11900,37 +14115,37 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   · unfold signedBodyDet1355
     rw [straightWires_append, straightWires_append]
     refine List.append_subset.mpr ⟨List.append_subset.mpr ⟨?_, hd.2.2.2⟩, ?_⟩
-    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signEncode_wires k).trans (bankW_sub_support1342 hk))
-    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signDecode_wires k).trans (bankW_sub_support1342 hk))
+    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signEncode_wires k).trans (bankW_sub_support1342k hk))
+    · exact (Schedule26Bridge.literalProgram_straightWires _).trans ((signDecode_wires k).trans (bankW_sub_support1342k hk))
 
 theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5372716 else 5810684) ∧
+      if k = 16 then 5216948 else 5654916) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
-    ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342 := by
-  have hd := signedBodyDet1355_static k hk (start + 512)
-    (slotVec 256 start 0 1 (start + 512) (fun i => by omega))
-    (slotVec 256 (start + 256) 0 1 (start + 512) (fun i => by omega))
+    ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
+  have hd := signedBodyDet1355_static k hk (start + 513)
+    (slotVec 256 (start + 1) 0 1 (start + 513) (fun i => by omega))
+    (slotVec 256 (start + 257) 0 1 (start + 513) (fun i => by omega))
   unfold signedBodyCore1355
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [castFinish_wellFormed]
-    exact straight_append_wf (sampleUniformBits_wellFormed ybCl0 512 start) hd.1
+    exact straight_append_wf (sampleUniformBits_wellFormed ybCl0 513 start) hd.1
   · rw [LocalFour.removed_castFinish, YBlindingQrom.straight_append_removed, sampleUniformBits_removed, hd.2.1]
   · intro read h
     rw [castFinish_instantiate]
-    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 512 start) _ read h 0 _
-      (le_of_eq (sampleUniformBits_tCount ybCl0 512 start read h)) (fun h' => hd.2.2.1 read h')
+    have h1 := straight_append_tCount_le (sampleUniformBits (n := 2 ^ k) ybCl0 513 start) _ read h 0 _
+      (le_of_eq (sampleUniformBits_tCount ybCl0 513 start read h)) (fun h' => hd.2.2.1 read h')
     exact h1.trans (by omega)
   · rw [castFinish_gateSlots, straight_append_gateSlots]
-    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 512 start
+    have hs := sampleUniformBits_slots (n := 2 ^ k) ybCl0 513 start
     have hds := hd.2.2.2.1; omega
   · rw [straightWires_castFinish, straightWires_append]
     refine List.append_subset.mpr ⟨fun w hw => ?_, hd.2.2.2.2⟩
-    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 512 start hw
+    have := sampleUniformBits_wires (n := 2 ^ k) ybCl0 513 start hw
     simp only [List.mem_singleton] at this; subst this
-    exact cleanPool810_sub_1342 (List.getElem_mem _)
+    exact cleanPool810_sub_1342k k (List.getElem_mem _)
 
 end SignBodyStatic
 
@@ -12105,7 +14320,7 @@ theorem signedGoodCoins_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (
       let k1 := boolWordToNat (c.take 256)
       let k2 := boolWordToNat (c.drop 256)
       if GoodCoins1355 k coeffs Q k1 k2 (signFlipState k s) then (0 : ℝ) else 1)).sum ≤
-      (2 ^ 512 : ℝ) * (1476 / 1000000000 : ℝ) :=
+      (2 ^ 512 : ℝ) * (46745 / 1000000000 : ℝ) :=
   goodCoins1355_avg_le k coeffs Q (signFlipState k s) hdet
 
 end
