@@ -53,7 +53,7 @@ def Digit27.width (d : Digit27) : Nat := d.k + 1
 def Digit27.bank (d : Digit27) : List Wire := bankW d.k
 
 def Digit27.tBound (d : Digit27) : Nat :=
-  if d.k = 16 then 5131272 else 5569240
+  if d.k = 16 then 5110856 else 5548824
 
 def Digit27.exponent : Digit27 → Nat
   | .left17 j => 239 - 17 * j.val
@@ -3407,7 +3407,7 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
       ((bodyCatWin27 d).program start)
     prog.WellFormed ∧
     prog.gateSlots ≤ 30000021000 ∧
-    (∀ read h, (prog.instantiate read h).tCount ≤ 5131272 + 82) ∧
+    (∀ read h, (prog.instantiate read h).tCount ≤ 5110856 + 82) ∧
     (∀ read h, (prog.instantiate read h).wires ⊆ List.range 1324) ∧
     cost26 prog = 0 := by
   intro prog
@@ -3431,7 +3431,7 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
   · intro read h
     have h1 := CatAxis.append_tCount_le
       (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)))
-      ((bodyCatWin27 d).program start) read h 5131272
+      ((bodyCatWin27 d).program start) read h 5110856
       (fun h' => by have ht := bodyCatWin27_tCount d start read h'; unfold Digit27.tBound at ht; rwa [if_pos hdk] at ht)
     have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start)
         (sineFromPlus3Pi32 top14Bank))).instantiate read h).tCount ≤ 82 := by
@@ -3781,14 +3781,14 @@ theorem source27Cat_within : Within (List.range 1324) rawEntry27Cat.program := b
     (within_of_instantiate fullProgram27Cat (List.range 1324) full27Cat_support)
 
 def leftTCountMeta27Cat : List (Nat × Nat) :=
-  (5131272 + 82, 17) :: List.replicate 13 (5131272, 17) ++ [(5569240, 18)]
+  (5110856 + 82, 17) :: List.replicate 13 (5110856, 17) ++ [(5548824, 18)]
 
 def rightTCountMeta27Cat : List (Nat × Nat) :=
-  (5131272 + 82, 17) :: List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18)
+  (5110856 + 82, 17) :: List.replicate 8 (5110856, 17) ++ List.replicate 3 (5548824, 18)
 
 theorem exact_trimmed_tCount27Cat :
     CatAxis.metadataTrimmedWeight26 leftTCountMeta27Cat 0 +
-      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 140306844 := by
+      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 139755612 := by
   decide +kernel
 
 theorem left27Cat_tCount_relation :
@@ -3797,10 +3797,10 @@ theorem left27Cat_tCount_relation :
       leftWins27Cat leftTCountMeta27Cat := by
   refine .cons ⟨by simp [leftHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static leftHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 13 (5131272, 17) ++ [(5569240, 18)] =
+  have hmap : List.replicate 13 (5110856, 17) ++ [(5548824, 18)] =
       leftTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [leftTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5131272, 17) ++ [(5569240, 18)])
+  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5110856, 17) ++ [(5548824, 18)])
   rw [hmap]
   induction leftTailDigits27 with
   | nil => exact .nil
@@ -3813,10 +3813,10 @@ theorem right27Cat_tCount_relation :
       rightWins27Cat rightTCountMeta27Cat := by
   refine .cons ⟨by simp [rightHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static rightHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18) =
+  have hmap : List.replicate 8 (5110856, 17) ++ List.replicate 3 (5548824, 18) =
       rightTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [rightTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18))
+  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5110856, 17) ++ List.replicate 3 (5548824, 18))
   rw [hmap]
   induction rightTailDigits27 with
   | nil => exact .nil
@@ -3824,7 +3824,7 @@ theorem right27Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin27, Digit27.width, bankW_len], bodyCatWin27_tCount d⟩ ih
 
 theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 140306845 := by
+    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 139755613 := by
   unfold fullProgram27Cat program27Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim26_append, CatAxis.trim26_literals_false _ _ hprep_nf]
@@ -3853,7 +3853,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
       ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
           (CatAxis.axisCat 1 leftWins27Cat (0 + r0TotalLen) List.nil)).append
           (CatAxis.axisCat 1 rightWins27Cat (0 + r0TotalLen + axisCount leftWins27Cat) List.nil)).append
-          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 140306844 := by
+          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 139755612 := by
     rw [CatAxis.trim26_castFinish, castFinish_instantiate, CatAxis.trim26_append, CatAxis.trim26_append, CatAxis.trim26_append]
     have hres_t : ∀ h' : Fin (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) → Bool,
         ((trim 26 (resetProgram 2031616 _ resetWires1355)).instantiate read h').tCount ≤ 0 := by
@@ -3892,7 +3892,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
     have h2 := CatAxis.append_tCount_le (pR0.append pL) pR read h _ hR_t
     have h3 := CatAxis.append_tCount_le pR0 pL read h _ hL_t
     have hex := exact_trimmed_tCount27Cat
-    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 140306844
+    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 139755612
     omega
   omega
 
@@ -4111,13 +4111,13 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed27Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 140306845 := by
+    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 139755613 := by
   rw [rawEntry27Cat]
-  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 140306845
+  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 139755613
     (fun r => full27Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate27Cat :
-    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1324, 140306845, 7900000000⟩ := by
+    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1324, 139755613, 7900000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits27 rawLayout27Cat rawEntry27Cat rawBounds27Cat
     (List.range 1324) raw_certificate27Cat source27Cat_within source27Cat_cost18 strong_success27Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
@@ -4152,7 +4152,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout27Cat
 
-def bounds : Bounds := ⟨1324, 140306845, 7900000000⟩
+def bounds : Bounds := ⟨1324, 139755613, 7900000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry27_certificate (entryTrim18 rawEntry27Cat) trimmed27Cat_coefficients
@@ -4164,7 +4164,7 @@ end ShorECDLP.Entrant.Schedule27Actual
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1324, 140306845, 7900000000⟩
+def bounds : Bounds := ⟨1324, 139755613, 7900000000⟩
 def entry : StraightEntry := Schedule27Actual.entry
 def layout : DecodeLayout := Schedule27Actual.layout
 set_option maxRecDepth 30000 in
