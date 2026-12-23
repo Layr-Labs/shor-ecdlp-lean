@@ -53,7 +53,7 @@ def Digit27.width (d : Digit27) : Nat := d.k + 1
 def Digit27.bank (d : Digit27) : List Wire := bankW d.k
 
 def Digit27.tBound (d : Digit27) : Nat :=
-  if d.k = 16 then 5136832 else 5574800
+  if d.k = 16 then 5131272 else 5569240
 
 def Digit27.exponent : Digit27 → Nat
   | .left17 j => 239 - 17 * j.val
@@ -221,13 +221,13 @@ attribute [local irreducible] Single.axis resetProgram Readout7.suffix7
   r0Prepare r0Compute r0TotalLen r0ComputeLen r0OutX r0OutY
   signedBodyCore1355 signedBodyDet1355 bodyCoreLen bodyDetLen
 
-def top10Bank : List Wire := (bankW 16).drop 7
+def top14Bank : List Wire := (bankW 16).drop 3
 
-theorem top10Bank_length : top10Bank.length = 10 := by decide
-theorem top10Bank_nodup : top10Bank.Nodup := by decide
-theorem top10Bank_sub_bank : top10Bank ⊆ bankW 16 := List.drop_subset 7 (bankW 16)
-theorem top10Bank_sub_range : top10Bank ⊆ List.range 1324 :=
-  top10Bank_sub_bank.trans (bankW_sub_support1342 (.inl rfl))
+theorem top14Bank_length : top14Bank.length = 14 := by decide
+theorem top14Bank_nodup : top14Bank.Nodup := by decide
+theorem top14Bank_sub_bank : top14Bank ⊆ bankW 16 := List.drop_subset 3 (bankW 16)
+theorem top14Bank_sub_range : top14Bank ⊆ List.range 1324 :=
+  top14Bank_sub_bank.trans (bankW_sub_support1342 (.inl rfl))
 
 def resetWires1355 : List Wire := [0, 1]
 
@@ -295,12 +295,12 @@ def bodyCatWin27 (d : Digit27) : Window 2031616 :=
 
 def leftHeadCatWin27 : Window 2031616 :=
   ⟨(bankW 16).reverse, c16,
-    fun start => (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top10Bank))).append
+    fun start => (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top14Bank))).append
       ((bodyCatWin27 leftHeadDigit27).program start)⟩
 
 def rightHeadCatWin27 : Window 2031616 :=
   ⟨(bankW 16).reverse, c16,
-    fun start => (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top10Bank))).append
+    fun start => (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top14Bank))).append
       ((bodyCatWin27 rightHeadDigit27).program start)⟩
 
 def leftWins27Cat : List (Window 2031616) := leftHeadCatWin27 :: leftTailDigits27.map bodyCatWin27
@@ -642,7 +642,7 @@ def leftHeadModel27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
   point := (bodyModel27 Q hQ hn leftHeadDigit27).point
   bias := (bodyModel27 Q hQ hn leftHeadDigit27).bias
   ideal := (Finsupp.lmapDomain ℂ ℂ (signedIdealUpdate 16 (wideCoeffs27 leftHeadDigit27) Q)).comp
-    (Quantum.run (sineFromPlus3Pi32 top10Bank))
+    (Quantum.run (sineFromPlus3Pi32 top14Bank))
   valid := fun _ => False
   nodup := List.nodup_reverse.mpr List.nodup_range'
   coherent := fun _ _ => ⟨[1], .cons (fun _ h => False.elim h) .nil, by simp⟩
@@ -653,7 +653,7 @@ def rightHeadModel27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
   point := (bodyModel27 Q hQ hn rightHeadDigit27).point
   bias := (bodyModel27 Q hQ hn rightHeadDigit27).bias
   ideal := (Finsupp.lmapDomain ℂ ℂ (signedIdealUpdate 16 (wideCoeffs27 rightHeadDigit27) Q)).comp
-    (Quantum.run (sineFromPlus3Pi32 top10Bank))
+    (Quantum.run (sineFromPlus3Pi32 top14Bank))
   valid := fun _ => False
   nodup := List.nodup_reverse.mpr List.nodup_range'
   coherent := fun _ _ => ⟨[1], .cons (fun _ h => False.elim h) .nil, by simp⟩
@@ -718,7 +718,7 @@ private theorem sineHeadModel27_rule (Q : Point) (hQ : order • Q = 0) (hn : Q 
     (hm_phys : m.physical = ⟨(bankW 16).reverse, 0, fun _ => .done⟩)
     (hm_pt : m.point = Width16Schedule.increment (d.base Q) d.width d.exponent)
     (hm_ideal : m.ideal = (Finsupp.lmapDomain ℂ ℂ (signedIdealUpdate d.k (wideCoeffs27 d) Q)).comp
-      (Quantum.run (sineFromPlus3Pi32 top10Bank))) :
+      (Quantum.run (sineFromPlus3Pi32 top14Bank))) :
     WindowedPointRule3 zeroBasisState m := by
   have hnot := bankW_not_point (k := 16) (.inl rfl)
   have hnd : (bankW 16).Nodup := List.nodup_range'
@@ -728,7 +728,7 @@ private theorem sineHeadModel27_rule (Q : Point) (hQ : order • Q = 0) (hn : Q 
       (m.ideal (Quantum.run (m.physical.wires.reverse.map Gate.H) (ket (pointWrite P zeroBasisState)))) = _
   rw [hm_phys, hm_ideal]; simp only [LinearMap.comp_apply]
   rw [List.reverse_reverse]
-  have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+  have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
   have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) hnd
     (pointWrite P zeroBasisState) (pointWrite_zero_cleanW (.inl rfl) P)
   rw [hdrop] at hsb
@@ -937,8 +937,8 @@ def mkCoinApprox27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0)
       (boolWordToNat (c.take 256))
       (boolWordToNat (c.drop 256))
       (signFlipState d.k s)
-  coinBadFrac := 29009 / 1000000000
-  coinBadFrac_nn := by norm_num
+  coinBadFrac := fun s => coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s)
+  coinBadFrac_nn := fun s => coinBadFrac1355_nonneg d.k (wideCoeffs27 d) Q (signFlipState d.k s)
   detCoherent := fun start history b0 c hc => by
     have hclen : c.length = 512 := (fourierOutcomes_mem 512 c).mp hc
     rw [reindexStraight_instantiate]
@@ -983,22 +983,22 @@ def bodyApprox27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d : Digit27)
 
 def leftHeadApprox27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     CoinApproxWindow 1 (readConstant coefficientAt27 Q) :=
-  mkCoinApprox27 Q hQ hn leftHeadDigit27 (sineFromPlus3Pi32 top10Bank) (fun v => sineWeight3Pi32 10 (v / 2 ^ 7))
-    (fun hm => yWire_not_mem_bankW 16 (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
-    (sineFromPlus3Pi32H_wellFormed 10 (by decide) top10Bank top10Bank_length top10Bank_nodup)
+  mkCoinApprox27 Q hQ hn leftHeadDigit27 (sineFromPlus3Pi32 top14Bank) (fun v => sineWeight3Pi32 14 (v / 2 ^ 3))
+    (fun hm => yWire_not_mem_bankW 16 (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
+    (sineFromPlus3Pi32H_wellFormed 14 (by decide) top14Bank top14Bank_length top14Bank_nodup)
     (fun s hs => by
-      have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+      have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
       have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) List.nodup_range' s hs
       rw [hdrop, bankW_len] at hsb; exact hsb)
     (leftHeadModel27 Q hQ hn) rfl rfl leftHeadCatWin27 rfl c16_eq (fun _ => rfl)
 
 def rightHeadApprox27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     CoinApproxWindow 1 (readConstant coefficientAt27 Q) :=
-  mkCoinApprox27 Q hQ hn rightHeadDigit27 (sineFromPlus3Pi32 top10Bank) (fun v => sineWeight3Pi32 10 (v / 2 ^ 7))
-    (fun hm => yWire_not_mem_bankW 16 (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
-    (sineFromPlus3Pi32H_wellFormed 10 (by decide) top10Bank top10Bank_length top10Bank_nodup)
+  mkCoinApprox27 Q hQ hn rightHeadDigit27 (sineFromPlus3Pi32 top14Bank) (fun v => sineWeight3Pi32 14 (v / 2 ^ 3))
+    (fun hm => yWire_not_mem_bankW 16 (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
+    (sineFromPlus3Pi32H_wellFormed 14 (by decide) top14Bank top14Bank_length top14Bank_nodup)
     (fun s hs => by
-      have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+      have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
       have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) List.nodup_range' s hs
       rw [hdrop, bankW_len] at hsb; exact hsb)
     (rightHeadModel27 Q hQ hn) rfl rfl rightHeadCatWin27 rfl c16_eq (fun _ => rfl)
@@ -1215,12 +1215,12 @@ theorem body_pre_expand27 (k : Nat) (hk : k = 16 ∨ k = 17) (P : Point) :
   simp [phaseUniformSum, bankW_len]
 
 theorem sineHead_pre_expand27 (P : Point) :
-    Quantum.run (sineFromPlus3Pi32 top10Bank) (Quantum.run ((bankW 16).map Gate.H) (ket (pointWrite P zeroBasisState))) =
+    Quantum.run (sineFromPlus3Pi32 top14Bank) (Quantum.run ((bankW 16).map Gate.H) (ket (pointWrite P zeroBasisState))) =
       (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ 17) •
         ((fourierOutcomes 17).map (fun input =>
-          sineWeight3Pi32 10 (boolWordToNat input / 2 ^ 7) •
+          sineWeight3Pi32 14 (boolWordToNat input / 2 ^ 3) •
             ket (phaseWordState (bankW 16) input (pointWrite P zeroBasisState)))).sum := by
-  have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+  have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
   have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) List.nodup_range'
     (pointWrite P zeroBasisState) (pointWrite_zero_cleanW (.inl rfl) P)
   rw [hdrop, bankW_len] at hsb
@@ -1244,6 +1244,37 @@ def badBoundW460 (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : N
     ((fourierOutcomes w).map (fun input =>
       let v := boolWordToNat input
       Complex.normSq (wpre v) * ∑ P ∈ (signedBadList460 (Cfn v) (negFn v)).toFinset, D P)).sum
+
+def signedLateBadList1 (T : Nat) (C : Point) (neg : Bool) : List Point :=
+  if neg then (lateBadList1 T C).map Neg.neg else lateBadList1 T C
+
+def signedLateBadList2 (T : Nat) (C : Point) (neg : Bool) : List Point :=
+  if neg then (lateBadList2 T C).map Neg.neg else lateBadList2 T C
+
+theorem signedLateBadList1_length_le (T : Nat) (C : Point) (neg : Bool) :
+    (signedLateBadList1 T C neg).length ≤ 4 * (badStackOddT T).card := by
+  unfold signedLateBadList1; split_ifs
+  · rw [List.length_map]; exact lateBadList1_length_le T C
+  · exact lateBadList1_length_le T C
+
+theorem signedLateBadList2_length_le (T : Nat) (C : Point) (neg : Bool) :
+    (signedLateBadList2 T C neg).length ≤ 4 * (badStackOddT T).card := by
+  unfold signedLateBadList2; split_ifs
+  · rw [List.length_map]; exact lateBadList2_length_le T C
+  · exact lateBadList2_length_le T C
+
+def badBoundWList (L : Point → Bool → List Point) (w : Nat) (wpre : Nat → ℂ)
+    (Cfn : Nat → Point) (negFn : Nat → Bool) (D : Point → ℝ) : ℝ :=
+  ((1 : ℝ) / (2 : ℝ) ^ w) *
+    ((fourierOutcomes w).map (fun input =>
+      let v := boolWordToNat input
+      Complex.normSq (wpre v) * ∑ P ∈ (L (Cfn v) (negFn v)).toFinset, D P)).sum
+
+def lateBoundW (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool) (D : Point → ℝ) : ℝ :=
+  (2385 / 1000000000 : ℝ) * (badBoundWList (signedLateBadList1 421) w wpre Cfn negFn D + badBoundWList (signedLateBadList2 421) w wpre Cfn negFn D) +
+  (11325 / 1000000000 : ℝ) * (badBoundWList (signedLateBadList1 426) w wpre Cfn negFn D + badBoundWList (signedLateBadList2 426) w wpre Cfn negFn D) +
+  (78083 / 1000000000 : ℝ) * (badBoundWList (signedLateBadList1 431) w wpre Cfn negFn D + badBoundWList (signedLateBadList2 431) w wpre Cfn negFn D) +
+  (489712 / 1000000000 : ℝ) * (badBoundWList (signedLateBadList1 436) w wpre Cfn negFn D + badBoundWList (signedLateBadList2 436) w wpre Cfn negFn D)
 
 def stepDistW (w : Nat) (wpre : Nat → ℂ) (delta : Nat → Point) (D : Point → ℝ) (P' : Point) : ℝ :=
   ((1 : ℝ) / (2 : ℝ) ^ w) *
@@ -1319,6 +1350,7 @@ theorem badStep460_le_badBoundW460 (Q : Point) (hQ : order • Q = 0) (hn : Q �
     normSq (restrictState (fun s => ¬ GoodDet1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s)) χ) ≤
       badBoundW460 d.width wpre Cfn negFn (pointMass ψ) := by
   classical
+  haveI : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
   dsimp only
   set χ := Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) ψ)
   set Cfn : Nat → Point := fun v =>
@@ -1392,6 +1424,233 @@ theorem badStep460_le_badBoundW460 (Q : Point) (hQ : order • Q = 0) (hn : Q �
     rw [Finset.sum_congr rfl hslice_eq, ← Finset.mul_sum]
     unfold badBoundW460; congr 1
     exact List.sum_toFinset _ (fourierOutcomes_nodup d.width)
+  linarith
+
+private theorem indicatorMass_le_badBoundWList (Q : Point) (d : Digit27)
+    (pre : Circuit) (wpre : Nat → ℂ)
+    (hpre : ∀ P : Point, Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) (ket (pointWrite P zeroBasisState))) =
+      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ d.width) •
+        ((fourierOutcomes d.width).map (fun input =>
+          wpre (boolWordToNat input) • ket (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState)))).sum)
+    (ψ : State) (hψ : PointSupported ψ)
+    (Pred : BasisState → Prop) (L : Point → Bool → List Point)
+    (hcov : ∀ (P : Point) (input : List Bool), input.length = d.width →
+      Pred (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState)) →
+      P ∈ L (constantPoint Q (wideCoeffs27 d (rows1355 d.k (if boolWordToNat input < 2 ^ d.k then 2 ^ d.k - 1 - boolWordToNat input else boolWordToNat input - 2 ^ d.k))))
+            (decide (boolWordToNat input < 2 ^ d.k))) :
+    let χ := Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) ψ)
+    let Cfn : Nat → Point := fun v =>
+      constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k)))
+    let negFn : Nat → Bool := fun v => decide (v < 2 ^ d.k)
+    (∑ s ∈ χ.support, (if Pred s then (1 : ℝ) else 0) * Complex.normSq (χ s)) ≤
+      badBoundWList L d.width wpre Cfn negFn (pointMass ψ) := by
+  classical
+  haveI : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
+  dsimp only
+  set χ := Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) ψ)
+  set Cfn : Nat → Point := fun v =>
+    constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k)))
+  set negFn : Nat → Bool := fun v => decide (v < 2 ^ d.k)
+  obtain ⟨hχ_sup, hχ_eval⟩ := bankW_prep_eval d.k d.hk pre wpre hpre ψ hψ
+  let sliceFinset (input : List Bool) : Finset BasisState :=
+    (L (Cfn (boolWordToNat input)) (negFn (boolWordToNat input))).toFinset.image
+      (fun P => phaseWordState (bankW d.k) input (pointWrite P zeroBasisState))
+  let badFinset : Finset BasisState :=
+    (fourierOutcomes d.width).toFinset.biUnion sliceFinset
+  have hsub : χ.support.filter Pred ⊆ badFinset := by
+    intro s hs
+    obtain ⟨hsup, hp⟩ := Finset.mem_filter.mp hs
+    obtain ⟨P, input, hlen, rfl⟩ := hχ_sup s (Finsupp.mem_support_iff.mp hsup)
+    have hlenW : input.length = d.width := by simpa [bankW_len, Digit27.width] using hlen
+    exact Finset.mem_biUnion.mpr ⟨input, List.mem_toFinset.mpr ((fourierOutcomes_mem d.width input).mpr hlenW),
+      Finset.mem_image.mpr ⟨P, List.mem_toFinset.mpr (hcov P input hlenW hp), rfl⟩⟩
+  have hle1 : (∑ s ∈ χ.support, (if Pred s then (1 : ℝ) else 0) * Complex.normSq (χ s)) ≤
+      ∑ s ∈ badFinset, Complex.normSq (χ s) := by
+    have hfilt : (∑ s ∈ χ.support, (if Pred s then (1 : ℝ) else 0) * Complex.normSq (χ s)) =
+        ∑ s ∈ χ.support.filter Pred, Complex.normSq (χ s) := by
+      rw [Finset.sum_filter]; apply Finset.sum_congr rfl; intro s _; split_ifs <;> simp
+    rw [hfilt]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Complex.normSq_nonneg _)
+  have hle2 : ∑ s ∈ badFinset, Complex.normSq (χ s) ≤
+      ∑ input ∈ (fourierOutcomes d.width).toFinset, ∑ s ∈ sliceFinset input, Complex.normSq (χ s) := by
+    dsimp only [badFinset]
+    refine Finset.induction_on (fourierOutcomes d.width).toFinset (by simp) (fun a s ha ih => ?_)
+    rw [Finset.biUnion_insert, Finset.sum_insert ha]
+    have hu := Finset.sum_union_inter (s₁ := sliceFinset a) (s₂ := s.biUnion sliceFinset) (f := fun x => Complex.normSq (χ x))
+    have hnn : 0 ≤ ∑ x ∈ sliceFinset a ∩ s.biUnion sliceFinset, Complex.normSq (χ x) :=
+      Finset.sum_nonneg (fun _ _ => Complex.normSq_nonneg _)
+    linarith
+  have hslice_eq : ∀ input ∈ (fourierOutcomes d.width).toFinset,
+      ∑ s ∈ sliceFinset input, Complex.normSq (χ s) =
+        ((1 : ℝ) / (2 : ℝ) ^ d.width) * (Complex.normSq (wpre (boolWordToNat input)) *
+          ∑ P ∈ (L (Cfn (boolWordToNat input)) (negFn (boolWordToNat input))).toFinset, pointMass ψ P) := by
+    intro input hi
+    have hlenW : input.length = d.width := (fourierOutcomes_mem d.width input).mp (List.mem_toFinset.mp hi)
+    dsimp only [sliceFinset]
+    rw [Finset.sum_image (fun P₁ _ P₂ _ heq => (phaseWordState_bankW_inj d.hk hlenW hlenW heq).1), Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro P _
+    dsimp only [χ]
+    rw [hχ_eval P input hlenW, map_mul, map_mul, sqrt2_inv_normSq_pow]
+    unfold pointMass Digit27.width; ring
+  have hsum_eq : ∑ input ∈ (fourierOutcomes d.width).toFinset, ∑ s ∈ sliceFinset input, Complex.normSq (χ s) =
+      badBoundWList L d.width wpre Cfn negFn (pointMass ψ) := by
+    rw [Finset.sum_congr rfl hslice_eq, ← Finset.mul_sum]
+    unfold badBoundWList; congr 1
+    exact List.sum_toFinset _ (fourierOutcomes_nodup d.width)
+  linarith
+
+theorem weightedCoinStep_le (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d : Digit27)
+    (pre : Circuit) (wpre : Nat → ℂ)
+    (hpre : ∀ P : Point, Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) (ket (pointWrite P zeroBasisState))) =
+      (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) ^ d.width) •
+        ((fourierOutcomes d.width).map (fun input =>
+          wpre (boolWordToNat input) • ket (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState)))).sum)
+    (ψ : State) (hψ : PointSupported ψ) :
+    let χ := Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) ψ)
+    let Cfn : Nat → Point := fun v =>
+      constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k)))
+    let negFn : Nat → Bool := fun v => decide (v < 2 ^ d.k)
+    weightedMass (fun s => coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s)) χ ≤
+      coinBaseFrac * normSq χ + lateBoundW d.width wpre Cfn negFn (pointMass ψ) := by
+  classical
+  haveI : Fact (Nat.Prime ShorECDLP.p) := ⟨ShorECDLP.Secp256k1.p_prime⟩
+  dsimp only
+  set χ := Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) ψ)
+  set Cfn : Nat → Point := fun v =>
+    constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k)))
+  set negFn : Nat → Bool := fun v => decide (v < 2 ^ d.k)
+  let Pred1 (T : Nat) (s : BasisState) : Prop :=
+    let s' := signFlipState d.k s
+    match pointStateCoordinates s', constantPoint Q (wideCoeffs27 d (rows1355 d.k (tableAddressValue (bitsW d.k) s'))) with
+    | (false, xP, _), .some (x := xC) _ =>
+        xP ≠ xC ∧ (ECDSAAdd.SkywalkNat.step^[T] (ECDSAAdd.SkywalkNat.init (PMFusedStep1.oddLiftNat (xC - xP).val) ECDSAAdd.p)).u ≠ 0
+    | _, _ => False
+  let Pred2 (T : Nat) (s : BasisState) : Prop :=
+    let s' := signFlipState d.k s
+    match pointStateCoordinates s', constantPoint Q (wideCoeffs27 d (rows1355 d.k (tableAddressValue (bitsW d.k) s'))) with
+    | (false, xP, yP), .some (x := xC) (y := yC) _ =>
+        let yP' : ShorECDLP.Fp := if s' (signW d.k) then -yP else yP
+        xP ≠ xC ∧ Secp256k1.genericX xP yP' xC yC ≠ xC ∧
+        (ECDSAAdd.SkywalkNat.step^[T] (ECDSAAdd.SkywalkNat.init (PMFusedStep1.oddLiftNat (xC - Secp256k1.genericX xP yP' xC yC).val) ECDSAAdd.p)).u ≠ 0
+    | _, _ => False
+  have hpoint_eq (s : BasisState) :
+      coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s) =
+        coinBaseFrac +
+        (2385 / 1000000000 : ℝ) * ((if Pred1 421 s then (1 : ℝ) else 0) + (if Pred2 421 s then (1 : ℝ) else 0)) +
+        (11325 / 1000000000 : ℝ) * ((if Pred1 426 s then (1 : ℝ) else 0) + (if Pred2 426 s then (1 : ℝ) else 0)) +
+        (78083 / 1000000000 : ℝ) * ((if Pred1 431 s then (1 : ℝ) else 0) + (if Pred2 431 s then (1 : ℝ) else 0)) +
+        (489712 / 1000000000 : ℝ) * ((if Pred1 436 s then (1 : ℝ) else 0) + (if Pred2 436 s then (1 : ℝ) else 0)) := by
+    unfold coinBadFrac1355
+    dsimp only [Pred1, Pred2]
+    cases pointStateCoordinates (signFlipState d.k s) with
+    | mk inf xy =>
+      cases inf
+      · cases xy with
+        | mk xP yP =>
+          cases constantPoint Q (wideCoeffs27 d (rows1355 d.k (tableAddressValue (bitsW d.k) (signFlipState d.k s)))) with
+          | zero => simp
+          | @some xC yC hC =>
+            dsimp only
+            by_cases hx : xP = xC
+            · simp [hx]
+            · simp only [hx, ↓reduceIte, ne_eq, not_false_eq_true, true_and]
+              unfold lateDenomWeight
+              have hite (n : Nat) (c : ℝ) : (if n = 0 then (0 : ℝ) else c) = c * (if ¬n = 0 then 1 else 0) := by
+                by_cases h : n = 0 <;> simp [h]
+              by_cases hxR : Secp256k1.genericX xP (if signFlipState d.k s (signW d.k) = true then -yP else yP) xC yC = xC
+              · simp only [hxR, ↓reduceIte, not_true_eq_false, false_and, add_zero, hite]; ring
+              · simp only [hxR, ↓reduceIte, not_false_eq_true, true_and, hite]; ring
+      · simp
+  have hcoord_pw (P : Point) (input : List Bool) :
+      pointStateCoordinates (signFlipState d.k (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState))) =
+        pointStateCoordinates (pointWrite P zeroBasisState) := by
+    rw [signFlipState_pointStateCoordinates d.k d.hk]
+    have hfr (w : Wire) (hw : w ∈ pointLogicalWires) :
+        phaseWordState (bankW d.k) input (pointWrite P zeroBasisState) w = pointWrite P zeroBasisState w :=
+      phaseWordState_frame (bankW d.k) input _ w (fun hb => bankW_not_point d.hk w hb hw)
+    simp only [pointStateCoordinates,
+      show wireValues (List.range' 263 256) (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState)) =
+        wireValues (List.range' 263 256) (pointWrite P zeroBasisState) from
+        List.map_congr_left (fun w hw => hfr w (by simp [pointLogicalWires, pointCorrectionX, hw])),
+      show wireValues (List.range' 580 256) (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState)) =
+        wireValues (List.range' 580 256) (pointWrite P zeroBasisState) from
+        List.map_congr_left (fun w hw => hfr w (by simp [pointLogicalWires, pointCorrectionYInf, hw])),
+      hfr 838 (by simp [pointLogicalWires, pointCorrectionYInf])]
+  have hcov1 (T : Nat) (P : Point) (input : List Bool) (hlen : input.length = d.width)
+      (hp : Pred1 T (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState))) :
+      P ∈ signedLateBadList1 T (Cfn (boolWordToNat input)) (negFn (boolWordToNat input)) := by
+    have hbits := signFlipState_bits_val d.k input (by simpa [Digit27.width] using hlen) (pointWrite P zeroBasisState)
+    dsimp only [Pred1] at hp
+    rw [hcoord_pw, hbits.2] at hp
+    cases hP : P with
+    | zero => rw [hP, pointWrite_coordinates] at hp; exact False.elim hp
+    | @some xP yP hnsP =>
+      rw [hP, pointWrite_coordinates] at hp
+      cases hC_eq : Cfn (boolWordToNat input) with
+      | zero => dsimp only [Cfn] at hC_eq; rw [hC_eq] at hp; exact False.elim hp
+      | @some xC yC hnsC =>
+        dsimp only [Cfn] at hC_eq; rw [hC_eq] at hp
+        obtain ⟨hxne, hu⟩ := hp
+        unfold signedLateBadList1
+        by_cases hv : boolWordToNat input < 2 ^ d.k
+        · simp only [negFn, hv, decide_true, ↓reduceIte]
+          have hns_neg : curve.toAffine.Nonsingular xP (-yP) := by
+            simpa [WeierstrassCurve.Affine.negY, curve] using (curve.toAffine.nonsingular_neg _ _).mpr hnsP
+          have hm := mem_lateBadList1 hns_neg hnsC hxne hu
+          refine List.mem_map.mpr ⟨.some hns_neg, hm, ?_⟩
+          rw [WeierstrassCurve.Affine.Point.neg_some]
+          simp [WeierstrassCurve.Affine.negY, curve]
+        · simp only [negFn, hv, decide_false, Bool.false_eq_true, ↓reduceIte]
+          exact mem_lateBadList1 hnsP hnsC hxne hu
+  have hcov2 (T : Nat) (P : Point) (input : List Bool) (hlen : input.length = d.width)
+      (hp : Pred2 T (phaseWordState (bankW d.k) input (pointWrite P zeroBasisState))) :
+      P ∈ signedLateBadList2 T (Cfn (boolWordToNat input)) (negFn (boolWordToNat input)) := by
+    have hbits := signFlipState_bits_val d.k input (by simpa [Digit27.width] using hlen) (pointWrite P zeroBasisState)
+    dsimp only [Pred2] at hp
+    rw [hcoord_pw, hbits.1, hbits.2] at hp
+    cases hP : P with
+    | zero => rw [hP, pointWrite_coordinates] at hp; exact False.elim hp
+    | @some xP yP hnsP =>
+      rw [hP, pointWrite_coordinates] at hp
+      cases hC_eq : Cfn (boolWordToNat input) with
+      | zero => dsimp only [Cfn] at hC_eq; rw [hC_eq] at hp; exact False.elim hp
+      | @some xC yC hnsC =>
+        dsimp only [Cfn] at hC_eq; rw [hC_eq] at hp
+        obtain ⟨hxne, hxRne, hu⟩ := hp
+        unfold signedLateBadList2
+        by_cases hv : boolWordToNat input < 2 ^ d.k
+        · simp only [negFn, hv, decide_true, ↓reduceIte] at hxRne hu ⊢
+          have hns_neg : curve.toAffine.Nonsingular xP (-yP) := by
+            simpa [WeierstrassCurve.Affine.negY, curve] using (curve.toAffine.nonsingular_neg _ _).mpr hnsP
+          have hm := mem_lateBadList2 hns_neg hnsC hxne hxRne hu
+          refine List.mem_map.mpr ⟨.some hns_neg, hm, ?_⟩
+          rw [WeierstrassCurve.Affine.Point.neg_some]
+          simp [WeierstrassCurve.Affine.negY, curve]
+        · simp only [negFn, hv, decide_false, Bool.false_eq_true, ↓reduceIte] at hxRne hu ⊢
+          exact mem_lateBadList2 hnsP hnsC hxne hxRne hu
+  have hb1 := fun T => indicatorMass_le_badBoundWList Q d pre wpre hpre ψ hψ (Pred1 T) (signedLateBadList1 T) (hcov1 T)
+  have hb2 := fun T => indicatorMass_le_badBoundWList Q d pre wpre hpre ψ hψ (Pred2 T) (signedLateBadList2 T) (hcov2 T)
+  have hnorm_full : normSq χ = ∑ s ∈ χ.support, Complex.normSq (χ s) :=
+    ApproximatePhase34.mass_on χ χ.support (Finset.Subset.refl _)
+  have hwm_eq : weightedMass (fun s => coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s)) χ =
+      coinBaseFrac * normSq χ +
+      (2385 / 1000000000 : ℝ) * ((∑ s ∈ χ.support, (if Pred1 421 s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
+        (∑ s ∈ χ.support, (if Pred2 421 s then (1 : ℝ) else 0) * Complex.normSq (χ s))) +
+      (11325 / 1000000000 : ℝ) * ((∑ s ∈ χ.support, (if Pred1 426 s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
+        (∑ s ∈ χ.support, (if Pred2 426 s then (1 : ℝ) else 0) * Complex.normSq (χ s))) +
+      (78083 / 1000000000 : ℝ) * ((∑ s ∈ χ.support, (if Pred1 431 s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
+        (∑ s ∈ χ.support, (if Pred2 431 s then (1 : ℝ) else 0) * Complex.normSq (χ s))) +
+      (489712 / 1000000000 : ℝ) * ((∑ s ∈ χ.support, (if Pred1 436 s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
+        (∑ s ∈ χ.support, (if Pred2 436 s then (1 : ℝ) else 0) * Complex.normSq (χ s))) := by
+    unfold weightedMass; rw [hnorm_full]
+    simp_rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro s _
+    rw [hpoint_eq s]; ring
+  rw [hwm_eq]; unfold lateBoundW
+  have h421 := hb1 421; have h421' := hb2 421
+  have h426 := hb1 426; have h426' := hb2 426
+  have h431 := hb1 431; have h431' := hb2 431
+  have h436 := hb1 436; have h436' := hb2 436
   linarith
 
 theorem projPoint_fourierBranch_comm (ws : List Wire) (hdisj : ∀ w ∈ ws, w ∉ pointLogicalWires)
@@ -1634,27 +1893,27 @@ private theorem sum_fourierOutcomes_one (w : Nat) :
 
 private theorem sum_fourierOutcomes17_sine :
     ((fourierOutcomes 17).map (fun input =>
-      Complex.normSq (sineWeight3Pi32 10 (boolWordToNat input / 2 ^ 7)))).sum = (2 : ℝ) ^ 17 := by
-  rw [show (17 : Nat) = 7 + 10 from rfl, fourierOutcomes_add 7 10, flatMap_sum_real]
-  have hinner : ∀ a ∈ fourierOutcomes 7,
-      ((fourierOutcomes 10).map (fun b =>
-        Complex.normSq (sineWeight3Pi32 10 (boolWordToNat (a ++ b) / 2 ^ 7)))).sum = 1024 := by
+      Complex.normSq (sineWeight3Pi32 14 (boolWordToNat input / 2 ^ 3)))).sum = (2 : ℝ) ^ 17 := by
+  rw [show (17 : Nat) = 3 + 14 from rfl, fourierOutcomes_add 3 14, flatMap_sum_real]
+  have hinner : ∀ a ∈ fourierOutcomes 3,
+      ((fourierOutcomes 14).map (fun b =>
+        Complex.normSq (sineWeight3Pi32 14 (boolWordToNat (a ++ b) / 2 ^ 3)))).sum = 16384 := by
     intro a ha
-    have hal : a.length = 7 := (fourierOutcomes_mem 7 a).mp ha
-    have hcongr : ∀ b ∈ fourierOutcomes 10,
-        Complex.normSq (sineWeight3Pi32 10 (boolWordToNat (a ++ b) / 2 ^ 7)) =
-          Complex.normSq (sineWeight3Pi32 10 (boolWordToNat b)) := by
+    have hal : a.length = 3 := (fourierOutcomes_mem 3 a).mp ha
+    have hcongr : ∀ b ∈ fourierOutcomes 14,
+        Complex.normSq (sineWeight3Pi32 14 (boolWordToNat (a ++ b) / 2 ^ 3)) =
+          Complex.normSq (sineWeight3Pi32 14 (boolWordToNat b)) := by
       intro b _
-      rw [boolWordToNat_append, hal, Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 7),
+      rw [boolWordToNat_append, hal, Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 3),
         Nat.div_eq_of_lt (by simpa [hal] using boolWordToNat_lt_pow_two a), Nat.zero_add]
     rw [List.map_congr_left hcongr,
-      list_sum_fourierOutcomes_eq_range 10 (fun u => Complex.normSq (sineWeight3Pi32 10 u)),
-      Window3Pi32.sineWeight3Pi32_sum_normSq 10 (by decide)]
+      list_sum_fourierOutcomes_eq_range 14 (fun u => Complex.normSq (sineWeight3Pi32 14 u)),
+      Window3Pi32.sineWeight3Pi32_sum_normSq 14 (by decide)]
     norm_num
   simp only [List.map_map, Function.comp_def]
   rw [List.map_congr_left hinner]
-  have hrep : (fourierOutcomes 7).map (fun _ => (1024 : ℝ)) =
-      List.replicate (fourierOutcomes 7).length (1024 : ℝ) := by simp [List.map_const']
+  have hrep : (fourierOutcomes 3).map (fun _ => (16384 : ℝ)) =
+      List.replicate (fourierOutcomes 3).length (16384 : ℝ) := by simp [List.map_const']
   rw [hrep, List.sum_replicate, nsmul_eq_mul, fourierOutcomes_length_eq]; norm_num
 
 theorem maxBound_stepDistW (w : Nat) (wpre : Nat → ℂ) (delta : Nat → Point) (M : ℝ) (hM : 0 ≤ M)
@@ -1746,39 +2005,172 @@ theorem badBoundW460_decomp (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point)
   rw [hmr, hw] at h1
   exact (mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (1 : ℝ) / (2 : ℝ) ^ w)).trans_eq (by dsimp only [B]; field_simp)
 
+theorem badBoundWList_decomp (L : Point → Bool → List Point) (B : ℝ)
+    (hB : ∀ C neg, ((L C neg).length : ℝ) ≤ B)
+    (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool)
+    (M E : ℝ) (hM : 0 ≤ M) (hE : 0 ≤ E)
+    (hw : ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ w)
+    (D₁ D₂ : Point → ℝ) (hD₁ : MaxBound M D₁) (hD₂ : L1Bound E D₂) :
+    badBoundWList L w wpre Cfn negFn (fun P => D₁ P + D₂ P) ≤ B * M + E := by
+  unfold badBoundWList
+  have h1 : ((fourierOutcomes w).map (fun inp =>
+      let v := boolWordToNat inp
+      Complex.normSq (wpre v) * ∑ P ∈ (L (Cfn v) (negFn v)).toFinset, (D₁ P + D₂ P))).sum ≤
+      ((fourierOutcomes w).map (fun inp =>
+        Complex.normSq (wpre (boolWordToNat inp)) * (B * M + E))).sum := by
+    apply list_sum_map_le; intro inp _
+    apply mul_le_mul_of_nonneg_left _ (Complex.normSq_nonneg _)
+    rw [Finset.sum_add_distrib]
+    have hA : ∑ P ∈ (L (Cfn (boolWordToNat inp)) (negFn (boolWordToNat inp))).toFinset, D₁ P ≤ B * M := by
+      have hs1 : ∑ P ∈ (L (Cfn (boolWordToNat inp)) (negFn (boolWordToNat inp))).toFinset, D₁ P ≤
+          ((L (Cfn (boolWordToNat inp)) (negFn (boolWordToNat inp))).toFinset.card : ℝ) * M := by
+        simpa [Finset.sum_const, nsmul_eq_mul] using Finset.sum_le_sum (fun P _ => hD₁.2 P)
+      have hc1 : ((L (Cfn (boolWordToNat inp)) (negFn (boolWordToNat inp))).toFinset.card : ℝ) ≤ B :=
+        ((Nat.cast_le (α := ℝ)).mpr (List.toFinset_card_le _)).trans (hB _ _)
+      exact hs1.trans (mul_le_mul_of_nonneg_right hc1 hM)
+    have hB' : ∑ P ∈ (L (Cfn (boolWordToNat inp)) (negFn (boolWordToNat inp))).toFinset, D₂ P ≤ E := hD₂.2 _
+    linarith
+  have hmr : ∀ (xs : List (List Bool)) (f : List Bool → ℝ) (r : ℝ),
+      (xs.map (fun x => f x * r)).sum = (xs.map f).sum * r := fun xs f r => by
+    induction xs with | nil => simp | cons _ _ ih => simp [ih, add_mul]
+  rw [hmr, hw] at h1
+  exact (mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (1 : ℝ) / (2 : ℝ) ^ w)).trans_eq (by field_simp)
+
+theorem lateBoundW_decomp (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool)
+    (M E : ℝ) (hM : 0 ≤ M) (hE : 0 ≤ E)
+    (hw : ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ w)
+    (D₁ D₂ : Point → ℝ) (hD₁ : MaxBound M D₁) (hD₂ : L1Bound E D₂) :
+    lateBoundW w wpre Cfn negFn (fun P => D₁ P + D₂ P) ≤
+      ((2385 / 1000000000 : ℝ) * (8 * ((badStackOddT 421).card : ℝ)) +
+       (11325 / 1000000000 : ℝ) * (8 * ((badStackOddT 426).card : ℝ)) +
+       (78083 / 1000000000 : ℝ) * (8 * ((badStackOddT 431).card : ℝ)) +
+       (489712 / 1000000000 : ℝ) * (8 * ((badStackOddT 436).card : ℝ))) * M +
+      (2 * (2385 + 11325 + 78083 + 489712) / 1000000000 : ℝ) * E := by
+  have hb1 (T : Nat) := badBoundWList_decomp (signedLateBadList1 T) (4 * ((badStackOddT T).card : ℝ))
+    (fun C neg => by exact_mod_cast signedLateBadList1_length_le T C neg) w wpre Cfn negFn M E hM hE hw D₁ D₂ hD₁ hD₂
+  have hb2 (T : Nat) := badBoundWList_decomp (signedLateBadList2 T) (4 * ((badStackOddT T).card : ℝ))
+    (fun C neg => by exact_mod_cast signedLateBadList2_length_le T C neg) w wpre Cfn negFn M E hM hE hw D₁ D₂ hD₁ hD₂
+  unfold lateBoundW
+  have h1 := hb1 421; have h1' := hb2 421
+  have h2 := hb1 426; have h2' := hb2 426
+  have h3 := hb1 431; have h3' := hb2 431
+  have h4 := hb1 436; have h4' := hb2 436
+  linarith
+
 private theorem badMass_perWindow_le :
     (4 + 8 * (badStackOdd460.card : ℝ) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
-      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW)) * ((1 : ℝ) / (2 : ℝ) ^ 256) +
-      ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) + (29009 / 1000000000 : ℝ) ≤
-      84228 / 1000000000 := by
+      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
+      (2385 / 1000000000 : ℝ) * (8 * ((badStackOddT 421).card : ℝ)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((badStackOddT 426).card : ℝ)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((badStackOddT 431).card : ℝ)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((badStackOddT 436).card : ℝ))) * ((1 : ℝ) / (2 : ℝ) ^ 256) +
+      (1 + 2 * (2385 + 11325 + 78083 + 489712) / 1000000000 : ℝ) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
+      coinBaseFrac ≤
+      85471 / 1000000000 := by
   have hcard := badStackOdd460_card
+  have hc421 := badStackOdd421_card
+  have hc426 := badStackOdd426_card
+  have hc431 := badStackOdd431_card
+  have hc436 := badStackOdd436_card
   have h1 : (4 + 8 * (badStackOdd460.card : ℝ) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
-      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW)) * ((1 : ℝ) / (2 : ℝ) ^ 256) ≤
-      (4 + 8 * ((6876920021 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
+      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
+      (2385 / 1000000000 : ℝ) * (8 * ((badStackOddT 421).card : ℝ)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((badStackOddT 426).card : ℝ)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((badStackOddT 431).card : ℝ)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((badStackOddT 436).card : ℝ))) * ((1 : ℝ) / (2 : ℝ) ^ 256) ≤
+      (4 + 8 * ((6874977629 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
-      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW)) * ((1 : ℝ) / (2 : ℝ) ^ 256) :=
+      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
+      (2385 / 1000000000 : ℝ) * (8 * ((26245109759 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((2613199120 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((270673445 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((26541564 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256))) * ((1 : ℝ) / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 8 * ((6876920021 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
+  have h2 : (4 + 8 * ((6874977629 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
-      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW)) * ((1 : ℝ) / (2 : ℝ) ^ 256) =
-      4 / (2 : ℝ) ^ 256 + 8 * ((6876920021 : ℝ) / 10 ^ 15) +
-      16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) / (2 : ℝ) ^ 256 + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) / (2 : ℝ) ^ 256 +
-      16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) / (2 : ℝ) ^ 256 +
-      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 := by
-    have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
-    field_simp [hp]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 256 + 8 * ((6876920021 : ℝ) / 10 ^ 15) +
+      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
+      (2385 / 1000000000 : ℝ) * (8 * ((26245109759 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((2613199120 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((270673445 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((26541564 : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256))) * ((1 : ℝ) / (2 : ℝ) ^ 256) =
+      4 / (2 : ℝ) ^ 256 + 8 * ((6874977629 : ℝ) / 10 ^ 15) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) / (2 : ℝ) ^ 256 + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) / (2 : ℝ) ^ 256 +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) / (2 : ℝ) ^ 256 +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
-      (2 : ℝ) ^ 129 / (2 : ℝ) ^ 256 + (29009 / 1000000000 : ℝ) ≤ 84228 / 1000000000 := by
-    norm_num [LowQPeripherals.rsubFK, BodyWindow.ybFK, LowQPeripherals.rsubFW, BodyWindow.ybFW, YBlinding.cNat]
+      (2385 / 1000000000 : ℝ) * (8 * ((26245109759 : ℝ) / 10 ^ 12)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((2613199120 : ℝ) / 10 ^ 12)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((270673445 : ℝ) / 10 ^ 12)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((26541564 : ℝ) / 10 ^ 12)) := by
+    have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
+    field_simp [hp]
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 256 + 8 * ((6874977629 : ℝ) / 10 ^ 15) +
+      16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) / (2 : ℝ) ^ 256 + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) / (2 : ℝ) ^ 256 +
+      16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) / (2 : ℝ) ^ 256 +
+      3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
+      (2385 / 1000000000 : ℝ) * (8 * ((26245109759 : ℝ) / 10 ^ 12)) +
+      (11325 / 1000000000 : ℝ) * (8 * ((2613199120 : ℝ) / 10 ^ 12)) +
+      (78083 / 1000000000 : ℝ) * (8 * ((270673445 : ℝ) / 10 ^ 12)) +
+      (489712 / 1000000000 : ℝ) * (8 * ((26541564 : ℝ) / 10 ^ 12)) +
+      (1 + 2 * (2385 + 11325 + 78083 + 489712) / 1000000000 : ℝ) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
+      coinBaseFrac ≤ 85471 / 1000000000 := by
+    norm_num [LowQPeripherals.rsubFK, BodyWindow.ybFK, LowQPeripherals.rsubFW, BodyWindow.ybFW, YBlinding.cNat, coinBaseFrac]
+  linarith
+
+private theorem badBoundWList_linear_sum (L : Point → Bool → List Point)
+    (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool)
+    (S : List (List Bool × State)) (D : Point → ℝ)
+    (hD : ∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) :
+    (S.map (fun x => badBoundWList L w wpre Cfn negFn (pointMass x.2))).sum ≤ badBoundWList L w wpre Cfn negFn D := by
+  have hsum_comm : ∀ (xs : List (List Bool × State)) (ys : List (List Bool)) (f : (List Bool × State) → List Bool → ℝ),
+      (xs.map (fun x => (ys.map (fun y => f x y)).sum)).sum =
+      (ys.map (fun y => (xs.map (fun x => f x y)).sum)).sum := by
+    intro xs ys f; induction xs with
+    | nil => simp only [List.map_nil, List.sum_nil]; symm; induction ys with | nil => rfl | cons _ _ ihy => simp [ihy]
+    | cons x xs ih =>
+      simp only [List.map_cons, List.sum_cons, ih]; clear ih
+      induction ys with | nil => simp | cons _ _ ihy => simp only [List.map_cons, List.sum_cons]; linarith
+  have hmul : ∀ (xs : List (List Bool × State)) (r : ℝ) (f : (List Bool × State) → ℝ),
+      (xs.map (fun x => r * f x)).sum = r * (xs.map f).sum := fun xs r f => by
+    induction xs with | nil => simp | cons _ _ ih => simp [ih, mul_add]
+  have hswapF : ∀ (xs : List (List Bool × State)) (T : Finset Point) (f : (List Bool × State) → Point → ℝ),
+      (xs.map (fun x => ∑ P ∈ T, f x P)).sum = ∑ P ∈ T, (xs.map (fun x => f x P)).sum := by
+    intro xs T f; induction xs with
+    | nil => simp
+    | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, Finset.sum_add_distrib]
+  unfold badBoundWList
+  rw [hmul, hsum_comm]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply list_sum_map_le; intro inp _
+  rw [hmul, hswapF]
+  apply mul_le_mul_of_nonneg_left _ (Complex.normSq_nonneg _)
+  exact Finset.sum_le_sum (fun P _ => hD P)
+
+private theorem lateBoundW_linear_sum (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool)
+    (S : List (List Bool × State)) (D : Point → ℝ)
+    (hD : ∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D P) :
+    (S.map (fun x => lateBoundW w wpre Cfn negFn (pointMass x.2))).sum ≤ lateBoundW w wpre Cfn negFn D := by
+  have hadd : ∀ (T : List (List Bool × State)) (f g : (List Bool × State) → ℝ),
+      (T.map (fun x => f x + g x)).sum = (T.map f).sum + (T.map g).sum := by
+    intro T f g; induction T with | nil => simp | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; ring
+  have hmul : ∀ (T : List (List Bool × State)) (r : ℝ) (f : (List Bool × State) → ℝ),
+      (T.map (fun x => r * f x)).sum = r * (T.map f).sum := by
+    intro T r f; induction T with | nil => simp | cons _ _ ih => simp [ih, mul_add]
+  unfold lateBoundW
+  simp_rw [hadd, hmul, hadd]
+  have h1 := badBoundWList_linear_sum (signedLateBadList1 421) w wpre Cfn negFn S D hD
+  have h1' := badBoundWList_linear_sum (signedLateBadList2 421) w wpre Cfn negFn S D hD
+  have h2 := badBoundWList_linear_sum (signedLateBadList1 426) w wpre Cfn negFn S D hD
+  have h2' := badBoundWList_linear_sum (signedLateBadList2 426) w wpre Cfn negFn S D hD
+  have h3 := badBoundWList_linear_sum (signedLateBadList1 431) w wpre Cfn negFn S D hD
+  have h3' := badBoundWList_linear_sum (signedLateBadList2 431) w wpre Cfn negFn S D hD
+  have h4 := badBoundWList_linear_sum (signedLateBadList1 436) w wpre Cfn negFn S D hD
+  have h4' := badBoundWList_linear_sum (signedLateBadList2 436) w wpre Cfn negFn S D hD
   linarith
 
 private theorem badBoundW460_linear_sum (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool)
@@ -1847,10 +2239,14 @@ structure GoodWin27Data (Q : Point) (w : CoinApproxWindow 1 (readConstant coeffi
   wpre_sum : ((fourierOutcomes d.width).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ d.width
   bad_le : ∀ φ, PointSupported φ →
     let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) φ)
-    normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ ≤
+    normSq (restrictState (fun s => ¬ w.goodDet s) χ) + weightedMass w.coinBadFrac χ ≤
       badBoundW460 d.width wpre
         (fun v => constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k))))
-        (fun v => decide (v < 2 ^ d.k)) (pointMass φ) + (29009 / 1000000000 : ℝ) * normSq φ
+        (fun v => decide (v < 2 ^ d.k)) (pointMass φ) +
+      lateBoundW d.width wpre
+        (fun v => constantPoint Q (wideCoeffs27 d (rows1355 d.k (if v < 2 ^ d.k then 2 ^ d.k - 1 - v else v - 2 ^ d.k))))
+        (fun v => decide (v < 2 ^ d.k)) (pointMass φ) +
+      coinBaseFrac * normSq φ
   pure_pt : ∀ b ∈ fourierOutcomes w.model.physical.wires.length, ∀ φ, PointSupported φ →
     PointSupported (Finsupp.lmapDomain ℂ ℂ (fun s =>
       fourierClear w.model.physical.wires (w.core_update (phaseWordState w.model.physical.wires.reverse b s))) φ)
@@ -1910,8 +2306,11 @@ private theorem mkGoodWin27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d
     dsimp only [mkCoinApprox27]
     rw [hm_wires, List.reverse_reverse]
     have hb := badStep460_le_badBoundW460 Q hQ hn d pre wpre hpre_exp φ hφ
+    have hwc := weightedCoinStep_le Q hQ hn d pre wpre hpre_exp φ hφ
     have hn1 : normSq (Quantum.run pre (Quantum.run ((bankW d.k).map Gate.H) φ)) = normSq φ := by
       rw [Quantum.normSq_run pre hpre_wf, Quantum.normSq_run _ hH_wf]
+    dsimp only at hb hwc
+    rw [hn1] at hwc
     linarith
   · intro b hb φ hφ
     dsimp only [mkCoinApprox27]
@@ -1954,7 +2353,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
       L1Bound ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) D₂ →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D₁ P + D₂ P) →
       (S.map (fun x => normSq x.2)).sum ≤ 1 →
-      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (84228 / 1000000000 : ℝ) := by
+      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (85471 / 1000000000 : ℝ) := by
   induction ws with
   | nil =>
     intro S _ _ _ _ _ _ _
@@ -1969,23 +2368,31 @@ theorem trajBadSum_goodWins_bound (Q : Point)
       intro T f g; induction T with | nil => simp | cons _ _ ihT => simp only [List.map_cons, List.sum_cons, ihT]; ring
     have hbad_sum : (S.map (fun x =>
         let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-        normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ)).sum ≤
-        84228 / 1000000000 := by
+        normSq (restrictState (fun s => ¬ w.goodDet s) χ) + weightedMass w.coinBadFrac χ)).sum ≤
+        85471 / 1000000000 := by
       have h1 := list_sum_map_le S _ _ (fun x hx => hgw.bad_le x.2 (hS x hx))
       let Cfn : Nat → Point := fun v => constantPoint Q (wideCoeffs27 hgw.d (rows1355 hgw.d.k (if v < 2 ^ hgw.d.k then 2 ^ hgw.d.k - 1 - v else v - 2 ^ hgw.d.k)))
       let negFn : Nat → Bool := fun v => decide (v < 2 ^ hgw.d.k)
       have hsplit : ∀ (T : List (List Bool × State)) (f g : (List Bool × State) → ℝ) (c : ℝ),
           (T.map (fun x => f x + c * g x)).sum = (T.map f).sum + c * (T.map g).sum := by
         intro T f g c; induction T with | nil => simp | cons _ _ ihT => simp only [List.map_cons, List.sum_cons, ihT]; ring
-      change _ ≤ (S.map (fun x => badBoundW460 hgw.d.width hgw.wpre Cfn negFn (pointMass x.2) +
-          (29009 / 1000000000 : ℝ) * normSq x.2)).sum at h1
-      rw [hsplit S (fun x => badBoundW460 hgw.d.width hgw.wpre Cfn negFn (pointMass x.2))
-        (fun x => normSq x.2) (29009 / 1000000000)] at h1
+      change _ ≤ (S.map (fun x =>
+          (badBoundW460 hgw.d.width hgw.wpre Cfn negFn (pointMass x.2) +
+           lateBoundW hgw.d.width hgw.wpre Cfn negFn (pointMass x.2)) +
+          coinBaseFrac * normSq x.2)).sum at h1
+      rw [hsplit S (fun x => badBoundW460 hgw.d.width hgw.wpre Cfn negFn (pointMass x.2) +
+          lateBoundW hgw.d.width hgw.wpre Cfn negFn (pointMass x.2))
+        (fun x => normSq x.2) coinBaseFrac, hadd_sum, hadd_sum] at h1
       have h2 := badBoundW460_linear_sum hgw.d.width hgw.wpre Cfn negFn S (fun P => D₁ P + D₂ P) hdom
+      have h2L := lateBoundW_linear_sum hgw.d.width hgw.wpre Cfn negFn S (fun P => D₁ P + D₂ P) hdom
       have h3 := badBoundW460_decomp hgw.d.width hgw.wpre Cfn negFn ((1 : ℝ) / (2 : ℝ) ^ 256) ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256)
         (by positivity) (by positivity) hgw.wpre_sum D₁ D₂ hD₁ hD₂
-      have h4 : (29009 / 1000000000 : ℝ) * (S.map (fun x => normSq x.2)).sum ≤ 29009 / 1000000000 := by
+      have h3L := lateBoundW_decomp hgw.d.width hgw.wpre Cfn negFn ((1 : ℝ) / (2 : ℝ) ^ 256) ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256)
+        (by positivity) (by positivity) hgw.wpre_sum D₁ D₂ hD₁ hD₂
+      have h4 : coinBaseFrac * (S.map (fun x => normSq x.2)).sum ≤ coinBaseFrac := by
+        have hcb : 0 ≤ coinBaseFrac := by unfold coinBaseFrac; norm_num
         nlinarith
+      rw [hadd_sum]
       linarith [badMass_perWindow_le]
     let stepSt (b : List Bool) (φ : State) : State :=
       (((((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ w.model.physical.wires.length) * w.wpre (boolWordToNat b)) •
@@ -2078,7 +2485,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
     have hhead : (S.map (fun x => trajBadSum (w :: ws) x.2)).sum =
         (S.map (fun x =>
           let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
-          normSq (restrictState (fun s => ¬ w.goodDet s) χ) + w.coinBadFrac * normSq χ)).sum +
+          normSq (restrictState (fun s => ¬ w.goodDet s) χ) + weightedMass w.coinBadFrac χ)).sum +
         (S'.map (fun x => trajBadSum ws x.2)).sum := by
       rw [hS'_eq, ← hadd_sum]; rfl
     rw [hhead]; simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
@@ -2185,15 +2592,15 @@ theorem S0_r0_pointMass_le (P : Point) :
 
 theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     2 * Real.sqrt ((S0_r0.map (fun x => trajBadSum (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn) x.2)).sum) ≤
-      95376224 / 1000000000 := by
+      96077408 / 1000000000 := by
   have hgoodL : ∀ w ∈ leftApprox27 Q hQ hn, GoodWin27 Q w := by
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
-    · exact mkGoodWin27 Q hQ hn leftHeadDigit27 (sineFromPlus3Pi32 top10Bank) (fun v => sineWeight3Pi32 10 (v / 2 ^ 7))
-        (fun hm => yWire_not_mem_bankW 16 (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
-        (sineFromPlus3Pi32H_wellFormed 10 (by decide) top10Bank top10Bank_length top10Bank_nodup) sum_fourierOutcomes17_sine
+    · exact mkGoodWin27 Q hQ hn leftHeadDigit27 (sineFromPlus3Pi32 top14Bank) (fun v => sineWeight3Pi32 14 (v / 2 ^ 3))
+        (fun hm => yWire_not_mem_bankW 16 (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
+        (sineFromPlus3Pi32H_wellFormed 14 (by decide) top14Bank top14Bank_length top14Bank_nodup) sum_fourierOutcomes17_sine
         (fun s hs => by
-          have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+          have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
           have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) List.nodup_range' s hs
           rw [hdrop, bankW_len] at hsb; exact hsb)
         (leftHeadModel27 Q hQ hn) rfl rfl leftHeadCatWin27 rfl c16_eq (fun _ => rfl)
@@ -2210,11 +2617,11 @@ theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0
   have hgoodR : ∀ w ∈ rightApprox27 Q hQ hn, GoodWin27 Q w := by
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
-    · exact mkGoodWin27 Q hQ hn rightHeadDigit27 (sineFromPlus3Pi32 top10Bank) (fun v => sineWeight3Pi32 10 (v / 2 ^ 7))
-        (fun hm => yWire_not_mem_bankW 16 (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
-        (sineFromPlus3Pi32H_wellFormed 10 (by decide) top10Bank top10Bank_length top10Bank_nodup) sum_fourierOutcomes17_sine
+    · exact mkGoodWin27 Q hQ hn rightHeadDigit27 (sineFromPlus3Pi32 top14Bank) (fun v => sineWeight3Pi32 14 (v / 2 ^ 3))
+        (fun hm => yWire_not_mem_bankW 16 (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
+        (sineFromPlus3Pi32H_wellFormed 14 (by decide) top14Bank top14Bank_length top14Bank_nodup) sum_fourierOutcomes17_sine
         (fun s hs => by
-          have hdrop : (bankW 16).drop ((bankW 16).length - 10) = top10Bank := by simp [top10Bank, bankW_len]
+          have hdrop : (bankW 16).drop ((bankW 16).length - 14) = top14Bank := by simp [top14Bank, bankW_len]
           have hsb := sineFromPlus3Pi32_bank (bankW 16) (by simp [bankW_len]) List.nodup_range' s hs
           rw [hdrop, bankW_len] at hsb; exact hsb)
         (rightHeadModel27 Q hQ hn) rfl rfl rightHeadCatWin27 rfl c16_eq (fun _ => rfl)
@@ -2237,7 +2644,7 @@ theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0
   have hlenAll : (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn).length = 27 := by
     simp [leftApprox27, rightApprox27, leftTailDigits27, rightTailDigits27]
   rw [hlenAll] at hlin
-  have hnum : (27 : ℝ) * (84228 / 1000000000 : ℝ) ≤ (47688112 / 1000000000 : ℝ) ^ 2 := by norm_num
+  have hnum : (27 : ℝ) * (85471 / 1000000000 : ℝ) ≤ (48038704 / 1000000000 : ℝ) ^ 2 := by norm_num
   have hrt := (Real.sqrt_le_sqrt (hlin.trans hnum)).trans_eq (Real.sqrt_sq (by norm_num))
   linarith
 
@@ -2339,9 +2746,9 @@ private theorem pre_bank27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
   intro w hw q _ hqn
   rcases approx27_mem_cases Q hQ hn w hw with rfl | rfl | ⟨d, rfl⟩
   · intro hm
-    exact hqn (List.mem_reverse.mpr (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
+    exact hqn (List.mem_reverse.mpr (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
   · intro hm
-    exact hqn (List.mem_reverse.mpr (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length hm)))
+    exact hqn (List.mem_reverse.mpr (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length hm)))
   · simp [bodyApprox27, mkCoinApprox27, circuitWires]
 
 private theorem step_cl27 (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
@@ -2450,7 +2857,7 @@ private theorem list_sqrt_sum_sq_add_27 {α : Type} (xs : List α) (f g : α →
 theorem program27Cat_event_sqrt_upper (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (accept : Nat → Nat → Bool) :
     Real.sqrt (Instrument.bornMass ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
       (fun b => fineEvent27Cat accept b.history)) (ket zeroBasisState)) ≤
-      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 95376224 / 1000000000 := by
+      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 96077408 / 1000000000 := by
   set read := readConstant coefficientAt27 Q
   let term27 (lhs rhs : List Bool) : Instrument :=
     if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then resetTerminal27 else List.nil
@@ -2973,13 +3380,13 @@ private theorem sineFromPlus3Pi32_weight7_eq_weight4 {n s : Nat} (ws : List Wire
       List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with (((((((h1 | hx) | hx) | rfl) | h2) | rfl) | hx) | hx)
     · rcases h1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> intro h <;> cases h
-    · exact hno _ _ 11 g hx a b t
-    · exact hno _ _ 10 g hx a b t
+    · exact hno _ _ 15 g hx a b t
+    · exact hno _ _ 14 g hx a b t
     · intro h; cases h
     · rcases h2 with rfl | rfl | rfl | rfl <;> intro h <;> cases h
     · intro h; cases h
-    · exact hno2 _ 11 g hx a b t
-    · exact hno2 _ 10 g hx a b t
+    · exact hno2 _ 15 g hx a b t
+    · exact hno2 _ 14 g hx a b t
   have hgen : ∀ (cs : Circuit), (∀ g ∈ cs, ∀ a b t, g ≠ .CCX a b t) →
       ConditionalCatalyst.weight7 (literalProgram (n := n) (s := s) cs) =
         ConditionalCatalyst.weight4 (literalProgram (n := n) (s := s) cs) := by
@@ -2996,47 +3403,47 @@ private theorem sineFromPlus3Pi32_weight7_eq_weight4 {n s : Nat} (ws : List Wire
   exact hgen _ hnoCCX
 
 private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Nat) :
-    let prog := (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top10Bank))).append
+    let prog := (ConditionalCatalyst.compile 1 (literalProgram (sineFromPlus3Pi32 top14Bank))).append
       ((bodyCatWin27 d).program start)
     prog.WellFormed ∧
-    prog.gateSlots ≤ 30000020500 ∧
-    (∀ read h, (prog.instantiate read h).tCount ≤ 5136832 + 58) ∧
+    prog.gateSlots ≤ 30000021000 ∧
+    (∀ read h, (prog.instantiate read h).tCount ≤ 5131272 + 82) ∧
     (∀ read h, (prog.instantiate read h).wires ⊆ List.range 1324) ∧
     cost26 prog = 0 := by
   intro prog
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · apply straight_append_wellFormed
     · apply ConditionalCatalyst.compile_wellFormed 1 _ _
-        (literalProgram_wellFormed _ (sineFromPlus3Pi32H_wellFormed 10 (by decide) top10Bank top10Bank_length top10Bank_nodup))
+        (literalProgram_wellFormed _ (sineFromPlus3Pi32H_wellFormed 14 (by decide) top14Bank top14Bank_length top14Bank_nodup))
       apply LocalFour.fresh_of_not_mem_straightWires
       intro hm
-      exact yWire_not_mem_bankW 16 (top10Bank_sub_bank (sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length
+      exact yWire_not_mem_bankW 16 (top14Bank_sub_bank (sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length
         (Schedule26Bridge.literalProgram_straightWires _ hm)))
     · exact bodyCatWin27_wellFormed d start
   · rw [Straight.gateSlots_append]
-    have hs : (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank))).gateSlots ≤ 500 := by
-      have hs1 := ConditionalCatalyst.compile_slots 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank))
-      have hs2 := ConditionalCatalyst.phaseTwos_le_slots (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank))
-      have hs3 : (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank)).gateSlots = 102 := by
-        rw [ChallengeMigration.literalProgram_slots, sineFromPlus3Pi32, sineFromPlus3Pi32H_length 10 (by decide) top10Bank top10Bank_length]
+    have hs : (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank))).gateSlots ≤ 1000 := by
+      have hs1 := ConditionalCatalyst.compile_slots 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank))
+      have hs2 := ConditionalCatalyst.phaseTwos_le_slots (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank))
+      have hs3 : (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)).gateSlots = 142 := by
+        rw [ChallengeMigration.literalProgram_slots, sineFromPlus3Pi32, sineFromPlus3Pi32H_length 14 (by decide) top14Bank top14Bank_length]
       omega
     exact (Nat.add_le_add hs (bodyCatWin27_slots d start)).trans (by omega)
   · intro read h
     have h1 := CatAxis.append_tCount_le
-      (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank)))
-      ((bodyCatWin27 d).program start) read h 5136832
+      (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)))
+      ((bodyCatWin27 d).program start) read h 5131272
       (fun h' => by have ht := bodyCatWin27_tCount d start read h'; unfold Digit27.tBound at ht; rwa [if_pos hdk] at ht)
     have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start)
-        (sineFromPlus3Pi32 top10Bank))).instantiate read h).tCount ≤ 58 := by
-      have ht := ConditionalCatalyst.compile_t 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank)) read h
-      rw [sineFromPlus3Pi32_weight7_eq_weight4, sineFromPlus3Pi32_weight4 top10Bank top10Bank_length] at ht; exact ht
+        (sineFromPlus3Pi32 top14Bank))).instantiate read h).tCount ≤ 82 := by
+      have ht := ConditionalCatalyst.compile_t 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)) read h
+      rw [sineFromPlus3Pi32_weight7_eq_weight4, sineFromPlus3Pi32_weight4 top14Bank top14Bank_length] at ht; exact ht
     dsimp only [prog]; omega
   · intro read h
     apply outer_append_support _ _ read h (List.range 1324)
-    · have hw1 : Within (List.range 1324) (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top10Bank)) :=
+    · have hw1 : Within (List.range 1324) (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)) :=
         LocalFour.within_of_straightWires _ _
           ((Schedule26Bridge.literalProgram_straightWires _).trans
-            ((sineFromPlus3Pi32H_wires 10 (by decide) top10Bank top10Bank_length).trans top10Bank_sub_range))
+            ((sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length).trans top14Bank_sub_range))
       have hsup := (ConditionalCatalyst.compile_within 1 _ _ hw1).instantiate read h
       intro u hu
       rcases List.mem_cons.mp (hsup hu) with rfl | hm
@@ -3044,7 +3451,7 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
       · exact hm
     · intro h'; exact (straight_instantiate_support _ read h').trans (bodyCatWin27_support d start)
   · rw [cost26_append, CatAxis.cost26_compile, sineFromPlus3Pi32,
-      cost26_zero_of_removed21 _ (literalProgram_removed _ (sineFromPlus3Pi32H_largePhase_false 10 (by decide) top10Bank 21 (by decide))), zero_add]
+      cost26_zero_of_removed21 _ (literalProgram_removed _ (sineFromPlus3Pi32H_largePhase_false 14 (by decide) top14Bank 21 (by decide))), zero_add]
     exact bodyCatWin27_cost18 d start
 
 theorem win27Cat_wellFormed (w : Window 2031616) (hw : IsWin27Cat w) (start : Nat) :
@@ -3120,7 +3527,7 @@ theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
   have hneighbor : 1 - (99980841 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
         (fun b => fineEvent27Cat (pairRecovered28 d) b.history)) (ket zeroBasisState) := by
-    have hideal_succ : (9999788 / 10000000 : ℝ) ≤ windowedEventMass3 Q zeroBasisState 256 207 (pairRecovered28 d) := by
+    have hideal_succ : (99998504 / 100000000 : ℝ) ≤ windowedEventMass3 Q zeroBasisState 256 207 (pairRecovered28 d) := by
       rw [windowedEventMass3_distribution Q d hd zeroBasisState 256 207]
       exact Window3Pi32.sine3Pi32_pair_success_256_207_tight28 Q d hn hd
     have hideal_compl : windowedEventMass3 Q zeroBasisState 256 207 (pairRecovered28 d) +
@@ -3128,40 +3535,40 @@ theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
       rw [windowedEventMass3_distribution Q d hd zeroBasisState 256 207,
         windowedEventMass3_distribution Q d hd zeroBasisState 256 207]
       have hadd : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
-            if pairRecovered28 d a.val b.val then sinePairMass3 10 order 256 207 d (a, b) else 0) +
+            if pairRecovered28 d a.val b.val then sinePairMass3 14 order 256 207 d (a, b) else 0) +
           (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
-            if !pairRecovered28 d a.val b.val then sinePairMass3 10 order 256 207 d (a, b) else 0) =
-          ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), sinePairMass3 10 order 256 207 d (a, b) := by
+            if !pairRecovered28 d a.val b.val then sinePairMass3 14 order 256 207 d (a, b) else 0) =
+          ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), sinePairMass3 14 order 256 207 d (a, b) := by
         rw [← Finset.sum_add_distrib]; apply Finset.sum_congr rfl; intro a _
         rw [← Finset.sum_add_distrib]; apply Finset.sum_congr rfl; intro b _
         cases pairRecovered28 d a.val b.val <;> simp
       rw [hadd]
       have hswap : ∀ k : Fin order,
           ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
-            Complex.normSq (sinePhaseAmplitude3 10 256 ((k.val : ℝ) / order) a.val) *
-            Complex.normSq (sinePhaseAmplitude3 10 207 (((d * k.val % order : Nat) : ℝ) / order) b.val) = 1 := by
+            Complex.normSq (sinePhaseAmplitude3 14 256 ((k.val : ℝ) / order) a.val) *
+            Complex.normSq (sinePhaseAmplitude3 14 207 (((d * k.val % order : Nat) : ℝ) / order) b.val) = 1 := by
         intro k
         rw [← Finset.sum_mul_sum,
-          Fin.sum_univ_eq_sum_range (fun a => Complex.normSq (sinePhaseAmplitude3 10 256 _ a)),
-          Fin.sum_univ_eq_sum_range (fun b => Complex.normSq (sinePhaseAmplitude3 10 207 _ b)),
-          Window3Pi32.sinePhaseAmplitude3_parseval 10 256 (by decide) (by decide),
-          Window3Pi32.sinePhaseAmplitude3_parseval 10 207 (by decide) (by decide), mul_one]
+          Fin.sum_univ_eq_sum_range (fun a => Complex.normSq (sinePhaseAmplitude3 14 256 _ a)),
+          Fin.sum_univ_eq_sum_range (fun b => Complex.normSq (sinePhaseAmplitude3 14 207 _ b)),
+          Window3Pi32.sinePhaseAmplitude3_parseval 14 256 (by decide) (by decide),
+          Window3Pi32.sinePhaseAmplitude3_parseval 14 207 (by decide) (by decide), mul_one]
       simp only [sinePairMass3]; simp_rw [← Finset.mul_sum]
       have hcomm1 : (∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), ∑ k : Fin order,
-            Complex.normSq (sinePhaseAmplitude3 10 256 ((k.val : ℝ) / order) a.val) *
-            Complex.normSq (sinePhaseAmplitude3 10 207 (((d * k.val % order : Nat) : ℝ) / order) b.val)) =
+            Complex.normSq (sinePhaseAmplitude3 14 256 ((k.val : ℝ) / order) a.val) *
+            Complex.normSq (sinePhaseAmplitude3 14 207 (((d * k.val % order : Nat) : ℝ) / order) b.val)) =
           ∑ k : Fin order, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
-            Complex.normSq (sinePhaseAmplitude3 10 256 ((k.val : ℝ) / order) a.val) *
-            Complex.normSq (sinePhaseAmplitude3 10 207 (((d * k.val % order : Nat) : ℝ) / order) b.val) := by
+            Complex.normSq (sinePhaseAmplitude3 14 256 ((k.val : ℝ) / order) a.val) *
+            Complex.normSq (sinePhaseAmplitude3 14 207 (((d * k.val % order : Nat) : ℝ) / order) b.val) := by
         trans (∑ a : Fin (2 ^ 256), ∑ k : Fin order, ∑ b : Fin (2 ^ 207),
-            Complex.normSq (sinePhaseAmplitude3 10 256 ((k.val : ℝ) / order) a.val) *
-            Complex.normSq (sinePhaseAmplitude3 10 207 (((d * k.val % order : Nat) : ℝ) / order) b.val))
+            Complex.normSq (sinePhaseAmplitude3 14 256 ((k.val : ℝ) / order) a.val) *
+            Complex.normSq (sinePhaseAmplitude3 14 207 (((d * k.val % order : Nat) : ℝ) / order) b.val))
         · apply Finset.sum_congr rfl; intro a _; exact Finset.sum_comm
         · exact Finset.sum_comm
       rw [hcomm1]; simp_rw [hswap]
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
       exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr order_prime.ne_zero)
-    have hideal_fail : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ 212 / 10000000 := by
+    have hideal_fail : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ 1496 / 100000000 := by
       linarith
     have hread_some : ∀ (h : List Bool) (ws : List Nat), (∀ i ∈ ws, i < h.length) → ∃ v, readWord h ws = some v := by
       intro h ws; induction ws with
@@ -3200,8 +3607,8 @@ theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
         (ket zeroBasisState)
       simpa only [runL, normSq_ket] using hp
     have hup := program27Cat_event_sqrt_upper Q hQ hn (fun a b => !pairRecovered28 d a b)
-    have hideal_sqrt : Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b)) ≤ 4604346 / 1000000000 := by
-      have hsq : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ (4604346 / 1000000000 : ℝ) ^ 2 :=
+    have hideal_sqrt : Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b)) ≤ 3867816 / 1000000000 := by
+      have hsq : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ (3867816 / 1000000000 : ℝ) ^ 2 :=
         hideal_fail.trans (by norm_num)
       exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by norm_num))
     have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState)) ≤ 99980841 / 1000000000 := by
@@ -3258,14 +3665,14 @@ private theorem axisCat_slots_tight {n : Nat} (y : Wire) (ws : List (Window n)) 
     omega
 
 theorem full27Cat_slots : fullProgram27Cat.gateSlots ≤ 1000000000000 := by
-  have hL := axisCat_slots_tight 1 leftWins27Cat 30000020500
+  have hL := axisCat_slots_tight 1 leftWins27Cat 30000021000
     (fun w hw start => by
       rcases List.mem_cons.mp hw with rfl | hw
       · exact (sineHeadCatWin_static leftHeadDigit27 rfl start).2.1
       · obtain ⟨d, _, rfl⟩ := List.mem_map.mp hw
         exact (bodyCatWin27_slots d start).trans (by omega))
     (0 + r0TotalLen) List.nil
-  have hR := axisCat_slots_tight 1 rightWins27Cat 30000020500
+  have hR := axisCat_slots_tight 1 rightWins27Cat 30000021000
     (fun w hw start => by
       rcases List.mem_cons.mp hw with rfl | hw
       · exact (sineHeadCatWin_static rightHeadDigit27 rfl start).2.1
@@ -3374,14 +3781,14 @@ theorem source27Cat_within : Within (List.range 1324) rawEntry27Cat.program := b
     (within_of_instantiate fullProgram27Cat (List.range 1324) full27Cat_support)
 
 def leftTCountMeta27Cat : List (Nat × Nat) :=
-  (5136832 + 58, 17) :: List.replicate 13 (5136832, 17) ++ [(5574800, 18)]
+  (5131272 + 82, 17) :: List.replicate 13 (5131272, 17) ++ [(5569240, 18)]
 
 def rightTCountMeta27Cat : List (Nat × Nat) :=
-  (5136832 + 58, 17) :: List.replicate 8 (5136832, 17) ++ List.replicate 3 (5574800, 18)
+  (5131272 + 82, 17) :: List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18)
 
 theorem exact_trimmed_tCount27Cat :
     CatAxis.metadataTrimmedWeight26 leftTCountMeta27Cat 0 +
-      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 140456916 := by
+      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 140306844 := by
   decide +kernel
 
 theorem left27Cat_tCount_relation :
@@ -3390,10 +3797,10 @@ theorem left27Cat_tCount_relation :
       leftWins27Cat leftTCountMeta27Cat := by
   refine .cons ⟨by simp [leftHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static leftHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 13 (5136832, 17) ++ [(5574800, 18)] =
+  have hmap : List.replicate 13 (5131272, 17) ++ [(5569240, 18)] =
       leftTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [leftTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5136832, 17) ++ [(5574800, 18)])
+  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5131272, 17) ++ [(5569240, 18)])
   rw [hmap]
   induction leftTailDigits27 with
   | nil => exact .nil
@@ -3406,10 +3813,10 @@ theorem right27Cat_tCount_relation :
       rightWins27Cat rightTCountMeta27Cat := by
   refine .cons ⟨by simp [rightHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static rightHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 8 (5136832, 17) ++ List.replicate 3 (5574800, 18) =
+  have hmap : List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18) =
       rightTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [rightTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5136832, 17) ++ List.replicate 3 (5574800, 18))
+  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5131272, 17) ++ List.replicate 3 (5569240, 18))
   rw [hmap]
   induction rightTailDigits27 with
   | nil => exact .nil
@@ -3417,7 +3824,7 @@ theorem right27Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin27, Digit27.width, bankW_len], bodyCatWin27_tCount d⟩ ih
 
 theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 140456917 := by
+    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 140306845 := by
   unfold fullProgram27Cat program27Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim26_append, CatAxis.trim26_literals_false _ _ hprep_nf]
@@ -3446,7 +3853,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
       ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
           (CatAxis.axisCat 1 leftWins27Cat (0 + r0TotalLen) List.nil)).append
           (CatAxis.axisCat 1 rightWins27Cat (0 + r0TotalLen + axisCount leftWins27Cat) List.nil)).append
-          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 140456916 := by
+          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 140306844 := by
     rw [CatAxis.trim26_castFinish, castFinish_instantiate, CatAxis.trim26_append, CatAxis.trim26_append, CatAxis.trim26_append]
     have hres_t : ∀ h' : Fin (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) → Bool,
         ((trim 26 (resetProgram 2031616 _ resetWires1355)).instantiate read h').tCount ≤ 0 := by
@@ -3485,7 +3892,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
     have h2 := CatAxis.append_tCount_le (pR0.append pL) pR read h _ hR_t
     have h3 := CatAxis.append_tCount_le pR0 pL read h _ hL_t
     have hex := exact_trimmed_tCount27Cat
-    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 140456916
+    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 140306844
     omega
   omega
 
@@ -3704,13 +4111,13 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed27Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 140456917 := by
+    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 140306845 := by
   rw [rawEntry27Cat]
-  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 140456917
+  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 140306845
     (fun r => full27Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate27Cat :
-    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1324, 140456917, 7900000000⟩ := by
+    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1324, 140306845, 7900000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits27 rawLayout27Cat rawEntry27Cat rawBounds27Cat
     (List.range 1324) raw_certificate27Cat source27Cat_within source27Cat_cost18 strong_success27Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
@@ -3745,7 +4152,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout27Cat
 
-def bounds : Bounds := ⟨1324, 140456917, 7900000000⟩
+def bounds : Bounds := ⟨1324, 140306845, 7900000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry27_certificate (entryTrim18 rawEntry27Cat) trimmed27Cat_coefficients
@@ -3757,7 +4164,7 @@ end ShorECDLP.Entrant.Schedule27Actual
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1324, 140456917, 7900000000⟩
+def bounds : Bounds := ⟨1324, 140306845, 7900000000⟩
 def entry : StraightEntry := Schedule27Actual.entry
 def layout : DecodeLayout := Schedule27Actual.layout
 set_option maxRecDepth 30000 in
