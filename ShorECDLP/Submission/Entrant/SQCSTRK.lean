@@ -6581,8 +6581,8 @@ theorem action_bad_card (g Yval : Nat) (hg : 6 ≤ g) (a : SqcAction) (hval : ac
   | redcInv =>
     exact goodRedc16Inv_bad_card g hg hval
 
-theorem actionProg_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem actionProg_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (a : SqcAction) (hval : actionValid g a) :
     toffoliCount (actionProg g yReg view pool a) = actionTof g a ∧
     measurementCount (actionProg g yReg view pool a) = actionTof g a := by
@@ -6636,8 +6636,8 @@ theorem actionProg_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
   | redcFwd => exact redc16Fwd_counts g hg view pool hv (by omega) hval
   | redcInv => exact redc16Inv_counts g hg view pool hv (by omega) hval
 
-theorem actionProg_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem actionProg_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcAction) (hval : actionValid g a) :
     ECDSAAdd.wires (actionProg g yReg view pool a) ⊆ (yReg ++ view ++ pool).toFinset ∧
     GatePhysical (actionProg g yReg view pool a) ∧
@@ -6930,8 +6930,8 @@ theorem actionProg_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
     have hm := List.mem_toFinset.mp (h.1 hu)
     simp only [List.mem_toFinset, List.mem_append] at hm ⊢; tauto
 
-theorem actionProg_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem actionProg_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcAction) (hval : actionValid g a)
     (s : State) (mBits : List Bool)
     (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -7405,7 +7405,7 @@ def listActionBadMult : List SqcAction → Nat
   | [] => 0
   | a :: rest => actionBadMult a + listActionBadMult rest
 
-theorem actionVP_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem actionVP_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcAction) :
     let vp1 := actionVP (view, pool) a
     vp1.1.length = 256 ∧ vp1.2.length = pool.length ∧ (yReg ++ vp1.1 ++ vp1.2).Nodup ∧
@@ -7447,9 +7447,9 @@ theorem actionVP_preserves (yReg view pool : List Wire) (hv : view.length = 256)
     dsimp only [actionVP, lifoInvState]
     simp only [List.mem_append, hv_m, hp_m]; tauto
 
-theorem runActions_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActions_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcAction) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 794 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 792 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValid g a) →
       toffoliCount (runActionsProg g yReg vp acts) = listActionTof g acts ∧
       measurementCount (runActionsProg g yReg vp acts) = listActionTof g acts := by
@@ -7463,9 +7463,9 @@ theorem runActions_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) (yReg : Lis
     simp only [runActionsProg, listActionTof, toffoliCount_append, measurementCount_append, h1.1, h1.2, h2.1, h2.2]
     exact ⟨trivial, trivial⟩
 
-theorem runActions_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActions_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcAction) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 794 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 792 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValid g a) →
       ECDSAAdd.wires (runActionsProg g yReg vp acts) ⊆ (yReg ++ vp.1 ++ vp.2).toFinset ∧
       GatePhysical (runActionsProg g yReg vp acts) ∧
@@ -7489,9 +7489,9 @@ theorem runActions_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) (yReg : List
     · have := (hpr.2.2.2 u).mp (List.mem_append_left _ hv'); rcases List.mem_append.mp this with h' | h' <;> tauto
     · have := (hpr.2.2.2 u).mp (List.mem_append_right _ hp'); rcases List.mem_append.mp this with h' | h' <;> tauto
 
-theorem runActions_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActions_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcAction) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 794 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 792 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValid g a) →
       ∀ (s : State) (mBits : List Bool),
         (∀ u ∈ vp.2, s.basis u = false) →
@@ -7676,7 +7676,7 @@ def secpSqcSchedule : List SqcAction :=
   frame8 ++ [.redcFwd, .redcFwd] ++
   frame9 ++ List.replicate 18 .redcInv
 
-theorem secpSqcSchedule_valid (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) :
+theorem secpSqcSchedule_valid (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30) :
     ∀ a ∈ secpSqcSchedule, actionValid g a := by
   have h128 : 0 + 128 + g ≤ 256 := by omega
   intro a ha
@@ -7703,7 +7703,7 @@ theorem secpSqcSchedule_tof (g : Nat) (hg : 6 ≤ g) :
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionTof, actionTof, List.length_cons, List.length_nil]
   omega
 
-theorem secpSqcSchedule_slots (g : Nat) (hg31 : g ≤ 31) :
+theorem secpSqcSchedule_slots (g : Nat) (hg31 : g ≤ 30) :
     listActionSlots g secpSqcSchedule ≤ 2600000 := by
   simp only [secpSqcSchedule, frame0, frame1, frame2, frame3, frame4, frame5, frame6, frame7, frame8, frame9,
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionSlots, actionSlots, List.length_cons, List.length_nil]
@@ -8001,16 +8001,16 @@ def sqcStrkCoreSub (g : Nat) (yReg view pool : List Wire) : Program :=
 def GoodSqcStrk (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
   listActionGood g Yval v secpSqcSchedule
 
-theorem sqcStrkCoreSub_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem sqcStrkCoreSub_counts (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
     toffoliCount (sqcStrkCoreSub g yReg view pool) = 36234 + 223 * g ∧
     measurementCount (sqcStrkCoreSub g yReg view pool) = 36234 + 223 * g := by
   have h := runActions_counts g hg hg31 yReg hy secpSqcSchedule (view, pool) hv hp hnd (secpSqcSchedule_valid g hg hg31)
   rw [secpSqcSchedule_tof g hg] at h; exact h
 
-theorem sqcStrkCoreSub_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem sqcStrkCoreSub_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
     ECDSAAdd.wires (sqcStrkCoreSub g yReg view pool) ⊆ (yReg ++ view ++ pool).toFinset ∧
     GatePhysical (sqcStrkCoreSub g yReg view pool) ∧
@@ -8018,8 +8018,8 @@ theorem sqcStrkCoreSub_props (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
   have h := runActions_props g hg hg31 yReg hy secpSqcSchedule (view, pool) hv hp hnd (secpSqcSchedule_valid g hg hg31)
   exact ⟨h.1, h.2.1, h.2.2.trans (secpSqcSchedule_slots g hg31)⟩
 
-theorem sqcStrkCoreSub_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 794 ≤ pool.length)
+theorem sqcStrkCoreSub_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 792 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup)
     (s : State) (mBits : List Bool)
     (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -8041,7 +8041,7 @@ theorem sqcStrkCoreSub_correct (g : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31)
   · have hval := congrArg ZMod.val (h.2.2.2.2.trans hfp)
     rwa [ZMod.val_natCast_of_lt h.2.2.2.1] at hval
 
-theorem goodSqcStrk_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 31) :
+theorem goodSqcStrk_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg31 : g ≤ 30) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrk g Yval v)).card ≤ 331 * 2 ^ (256 - g) := by
   have h := runActions_bad_card g Yval hg secpSqcSchedule (secpSqcSchedule_valid g hg hg31)
   rwa [secpSqcSchedule_badMult] at h
