@@ -13,7 +13,7 @@ namespace ShorECDLP.Entrant.Env460Walk
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 440 ≤ i then 2 else
-  (if i < 282 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 40 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 57 then (if i < 54 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 68 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 85 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 99 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 133 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 190 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 270 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 203 then 144 else 143)) else (if i < 208 then (if i < 206 then 142 else 141) else (if i < 269 then 140 else 139))) else (if i < 276 then (if i < 273 then (if i < 272 then 138 else 137) else (if i < 275 then 136 else 135)) else (if i < 279 then (if i < 278 then 134 else 133) else (if i < 281 then 132 else 131))))))) else (if i < 375 then (if i < 328 then (if i < 305 then (if i < 294 then (if i < 288 then (if i < 285 then (if i < 283 then 130 else 129) else (if i < 286 then 128 else 127)) else (if i < 291 then (if i < 289 then 126 else 125) else (if i < 292 then 124 else 123))) else (if i < 299 then (if i < 297 then (if i < 295 then 122 else 121) else (if i < 298 then 120 else 119)) else (if i < 302 then (if i < 301 then 118 else 117) else (if i < 304 then 116 else 115)))) else (if i < 317 then (if i < 311 then (if i < 308 then (if i < 307 then 114 else 113) else (if i < 310 then 112 else 111)) else (if i < 314 then (if i < 313 then 110 else 109) else (if i < 315 then 108 else 107))) else (if i < 323 then (if i < 320 then (if i < 318 then 106 else 105) else (if i < 321 then 104 else 103)) else (if i < 326 then (if i < 324 then 102 else 101) else (if i < 327 then 100 else 99))))) else (if i < 352 then (if i < 340 then (if i < 334 then (if i < 331 then (if i < 330 then 98 else 97) else (if i < 333 then 96 else 95)) else (if i < 337 then (if i < 336 then 94 else 93) else (if i < 339 then 92 else 91))) else (if i < 346 then (if i < 343 then (if i < 342 then 90 else 89) else (if i < 344 then 88 else 87)) else (if i < 349 then (if i < 347 then 86 else 85) else (if i < 350 then 84 else 83)))) else (if i < 363 then (if i < 358 then (if i < 355 then (if i < 353 then 82 else 81) else (if i < 356 then 80 else 79)) else (if i < 360 then (if i < 359 then 78 else 77) else (if i < 362 then 76 else 75))) else (if i < 371 then (if i < 366 then (if i < 365 then 74 else 73) else (if i < 370 then 72 else 71)) else (if i < 373 then (if i < 372 then 70 else 69) else (if i < 374 then 68 else 67)))))) else (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 66 else 65) else (if i < 378 then 64 else 63)) else (if i < 381 then (if i < 380 then 62 else 61) else (if i < 382 then 60 else 59))) else (if i < 387 then (if i < 385 then (if i < 384 then 58 else 57) else (if i < 386 then 56 else 55)) else (if i < 389 then (if i < 388 then 54 else 53) else (if i < 390 then 52 else 51)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 50 else 49) else (if i < 394 then 48 else 47)) else (if i < 397 then (if i < 396 then 46 else 45) else (if i < 398 then 44 else 43))) else (if i < 403 then (if i < 401 then (if i < 400 then 42 else 41) else (if i < 402 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
+  (if i < 282 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 42 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 56 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 84 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 152 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 172 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 270 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 203 then 144 else 143)) else (if i < 208 then (if i < 206 then 142 else 141) else (if i < 269 then 140 else 139))) else (if i < 276 then (if i < 273 then (if i < 272 then 138 else 137) else (if i < 274 then 136 else 135)) else (if i < 279 then (if i < 277 then 134 else 133) else (if i < 280 then 132 else 131))))))) else (if i < 375 then (if i < 328 then (if i < 305 then (if i < 293 then (if i < 287 then (if i < 285 then (if i < 283 then 130 else 129) else (if i < 286 then 128 else 127)) else (if i < 290 then (if i < 289 then 126 else 125) else (if i < 292 then 124 else 123))) else (if i < 299 then (if i < 296 then (if i < 295 then 122 else 121) else (if i < 298 then 120 else 119)) else (if i < 302 then (if i < 301 then 118 else 117) else (if i < 303 then 116 else 115)))) else (if i < 317 then (if i < 311 then (if i < 308 then (if i < 306 then 114 else 113) else (if i < 309 then 112 else 111)) else (if i < 314 then (if i < 312 then 110 else 109) else (if i < 315 then 108 else 107))) else (if i < 322 then (if i < 319 then (if i < 318 then 106 else 105) else (if i < 321 then 104 else 103)) else (if i < 325 then (if i < 324 then 102 else 101) else (if i < 327 then 100 else 99))))) else (if i < 351 then (if i < 340 then (if i < 334 then (if i < 331 then (if i < 330 then 98 else 97) else (if i < 332 then 96 else 95)) else (if i < 337 then (if i < 335 then 94 else 93) else (if i < 338 then 92 else 91))) else (if i < 346 then (if i < 343 then (if i < 341 then 90 else 89) else (if i < 344 then 88 else 87)) else (if i < 348 then (if i < 347 then 86 else 85) else (if i < 350 then 84 else 83)))) else (if i < 363 then (if i < 357 then (if i < 354 then (if i < 353 then 82 else 81) else (if i < 356 then 80 else 79)) else (if i < 360 then (if i < 359 then 78 else 77) else (if i < 361 then 76 else 75))) else (if i < 371 then (if i < 366 then (if i < 364 then 74 else 73) else (if i < 370 then 72 else 71)) else (if i < 373 then (if i < 372 then 70 else 69) else (if i < 374 then 68 else 67)))))) else (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 66 else 65) else (if i < 378 then 64 else 63)) else (if i < 381 then (if i < 380 then 62 else 61) else (if i < 382 then 60 else 59))) else (if i < 387 then (if i < 385 then (if i < 384 then 58 else 57) else (if i < 386 then 56 else 55)) else (if i < 389 then (if i < 388 then 54 else 53) else (if i < 390 then 52 else 51)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 50 else 49) else (if i < 394 then 48 else 47)) else (if i < 397 then (if i < 396 then 46 else 45) else (if i < 398 then 44 else 43))) else (if i < 403 then (if i < 401 then (if i < 400 then 42 else 41) else (if i < 402 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
 
 theorem env460PostW_inner : ∀ i < 439, 3 ≤ env460PostW i := by decide +kernel
 theorem env460PostW_bounds : ∀ i < 440, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 440 - i + 1 := by decide +kernel
@@ -2350,10 +2350,10 @@ theorem env460_S : env460.S = 440 ∧ env460.lastGroup = 87 ∧ env460.Spack = 4
   exact ⟨rfl, rfl, rfl⟩
 
 theorem env460_counts_exact :
-    envSumRange (envTickFTofW env460.toWidths) 1 439 = 127976 ∧
-    envSumRange (envTickFMeasW env460.toWidths) 1 439 = 64244 ∧
-    envSumRange (envTickRTofW env460.toWidths) 1 439 = 127793 ∧
-    envSumRange (envTickRMeasW env460.toWidths) 1 439 = 63988 ∧
+    envSumRange (envTickFTofW env460.toWidths) 1 439 = 127906 ∧
+    envSumRange (envTickFMeasW env460.toWidths) 1 439 = 64209 ∧
+    envSumRange (envTickRTofW env460.toWidths) 1 439 = 127723 ∧
+    envSumRange (envTickRMeasW env460.toWidths) 1 439 = 63953 ∧
     envPackCount 1 439 = 87 := by
   decide +kernel
 
@@ -11842,10 +11842,10 @@ private theorem pmHSegs_counts_gen (segs : List (Nat × Nat × Nat)) :
     exact ⟨by omega, by omega, by omega, by omega⟩
 
 theorem pmForwardReverse460_counts :
-    ECDSAAdd.toffoliCount pmForward460 = 129281 ∧
-    ECDSAAdd.measurementCount pmForward460 = 65100 ∧
-    ECDSAAdd.toffoliCount pmReverse460 = 129020 ∧
-    ECDSAAdd.measurementCount pmReverse460 = 64670 := by
+    ECDSAAdd.toffoliCount pmForward460 = 129211 ∧
+    ECDSAAdd.measurementCount pmForward460 = 65065 ∧
+    ECDSAAdd.toffoliCount pmReverse460 = 128950 ∧
+    ECDSAAdd.measurementCount pmReverse460 = 64635 := by
   have hS := env460_toWidths_S
   have hnf := NativeFirstDirect.forward_counts base
   have hni := NativeFirstKnown.inverse_counts base
@@ -11859,16 +11859,16 @@ theorem pmForwardReverse460_counts :
   have hpd := envPackDecodeLast_props env460
   have hex := env460_counts_exact
   have hft : envSumRange (envTickFTofW env460.toWidths) 1 1 + envSumRange (envTickFTofW env460.toWidths) 2 175 +
-      envSumRange (envTickFTofW env460.toWidths) 177 263 = 127976 := by
+      envSumRange (envTickFTofW env460.toWidths) 177 263 = 127906 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.1
   have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 1 + envSumRange (envTickFMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickFMeasW env460.toWidths) 177 263 = 64244 := by
+      envSumRange (envTickFMeasW env460.toWidths) 177 263 = 64209 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.1
   have hrt : envSumRange (envTickRTofW env460.toWidths) 1 1 + envSumRange (envTickRTofW env460.toWidths) 2 175 +
-      envSumRange (envTickRTofW env460.toWidths) 177 263 = 127793 := by
+      envSumRange (envTickRTofW env460.toWidths) 177 263 = 127723 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.2.1
   have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 1 + envSumRange (envTickRMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickRMeasW env460.toWidths) 177 263 = 63988 := by
+      envSumRange (envTickRMeasW env460.toWidths) 177 263 = 63953 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.2.2.1
   have hpk : envPackCount 1 1 + envPackCount 2 175 + envPackCount 177 263 = 87 := by
     rw [← envPackCount_split 1 1 175, ← envPackCount_split 1 176 263]; exact hex.2.2.2.2
@@ -12957,29 +12957,29 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
 /-- Per-tick graduated PM replay widths:
     `t ≤ 416`: `(ck, fk, fw)`; `t = 417..439`: per-tick optimal `(ck, fk, fw)` matching `SkyMathR8` tail masses. -/
 def pmTickCK (ck t : Nat) : Nat :=
-  if t ≤ 416 then ck else if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else 23
+  if t ≤ 415 then ck else if t ≤ 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else 23
 def pmTickFK (fk t : Nat) : Nat :=
-  if t ≤ 416 then fk else if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else 23
+  if t ≤ 416 then fk else if t = 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else 23
 def pmTickFW (fw t : Nat) : Nat :=
-  if t ≤ 416 then fw else if t ≤ 418 then 59 else if t = 419 then 58 else if t ≤ 421 then 57
-  else if t = 422 then 56 else if t ≤ 424 then 55 else if t = 425 then 54
-  else if t ≤ 427 then 53 else if t = 428 then 52 else if t ≤ 430 then 51
-  else if t = 431 then 50 else if t ≤ 433 then 49 else if t = 434 then 48
-  else if t ≤ 436 then 47 else if t = 437 then 46 else 45
+  if t ≤ 416 then fw else if t = 417 then 59 else if t ≤ 419 then 58 else if t = 420 then 57
+  else if t ≤ 422 then 56 else if t = 423 then 55 else if t ≤ 425 then 54
+  else if t = 426 then 53 else if t ≤ 428 then 52 else if t = 429 then 51
+  else if t ≤ 431 then 50 else if t = 432 then 49 else if t ≤ 434 then 48
+  else if t = 435 then 47 else if t ≤ 437 then 46 else if t = 438 then 45 else 44
 
 private theorem pmTickFW_late_bounds (fw t : Nat) (ht : ¬(t ≤ 416)) :
-    45 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 59 := by
+    44 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 59 := by
   by_cases hlt : t < 440
-  · have hchk : ∀ u ∈ List.range' 417 23, 45 ≤ pmTickFW 0 u ∧ pmTickFW 0 u ≤ 59 := by decide
+  · have hchk : ∀ u ∈ List.range' 417 23, 44 ≤ pmTickFW 0 u ∧ pmTickFW 0 u ≤ 59 := by decide
     have hmem : t ∈ List.range' 417 23 := List.mem_range'_1.mpr ⟨by omega, by omega⟩
     have heq : pmTickFW fw t = pmTickFW 0 t := by unfold pmTickFW; rw [if_neg ht, if_neg ht]
     rw [heq]; exact hchk t hmem
-  · have heq : pmTickFW fw t = 45 := by
+  · have heq : pmTickFW fw t = 44 := by
       unfold pmTickFW
       rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
           if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
           if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
     rw [heq]; omega
 
 theorem pmTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
@@ -12987,7 +12987,7 @@ theorem pmTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_
   refine ⟨by unfold pmTickCK; split_ifs <;> omega, by unfold pmTickFK; split_ifs <;> omega, ?_, ?_⟩
   · by_cases ht : t ≤ 416
     · unfold pmTickFW; rw [if_pos ht]; exact hfw_lo
-    · exact (by omega : 35 ≤ 45).trans (pmTickFW_late_bounds fw t ht).1
+    · exact (by omega : 35 ≤ 44).trans (pmTickFW_late_bounds fw t ht).1
   · by_cases ht : t ≤ 416
     · unfold pmTickFW; rw [if_pos ht]; exact hfw_hi
     · exact (pmTickFW_late_bounds fw t ht).2.trans (by omega)
@@ -13189,13 +13189,13 @@ private theorem sum_range_78_9 (f : Nat → Nat) (b c83 c84 c85 c86 : Nat)
 theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmReplayDiv460 ck fk fw yReg) =
-      16790 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17343 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
-      9375 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      9669 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      16790 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17343 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      9375 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      9669 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk := by
   let cellT (t : Nat) : Nat := 256 + 2 * pmTickCK ck t + 3 + (pmTickFW fw t - 2) + pmTickFK fk t
   let cellM (t : Nat) : Nat := 253 + 2 * pmTickCK ck t + 3 + (pmTickFW fw t - 2) + pmTickFK fk t
   have htick_d (t : Nat) (gW sW : Wire)
@@ -13250,15 +13250,18 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
             ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; exact ⟨by omega, by omega⟩
   set cT0 := 512 + 2 * ck + 3 + (fw - 2) + fk
   set cM0 := 253 + 2 * ck + 3 + (fw - 2) + fk
-  have hcell_lo (t : Nat) (ht : t ≤ 416) : cellT t + 256 = cT0 ∧ cellM t = cM0 := by
-    simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW, ht, ↓reduceIte, cT0, cM0]; exact ⟨by omega, trivial⟩
+  have hcell_lo (t : Nat) (ht : t ≤ 415) : cellT t + 256 = cT0 ∧ cellM t = cM0 := by
+    have ht16 : t ≤ 416 := by omega
+    simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW, ht, ht16, ↓reduceIte, cT0, cM0]; exact ⟨by omega, trivial⟩
+  have hcell_416 : cellT 416 + 256 = 567 + (fw - 2) + fk ∧ cellM 416 = 308 + (fw - 2) + fk := by
+    simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; omega
   have hgrp_d (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmDivGroup ck fk fw yReg g) =
         (if g = 0 then 20 + 312 + 4 * cT0 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then 2608 + cT0 else if g = 84 then 3210 else if g = 85 then 3190 else 3173) ∧
+         else if g = 83 then 3171 + (fw - 2) + fk else if g = 84 then 3205 else if g = 85 then 3188 else 3172) ∧
       ECDSAAdd.measurementCount (pmDivGroup ck fk fw yReg g) =
         (if g = 0 then 6 + 56 + 4 * cM0 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then 1558 + cM0 else if g = 84 then 1901 else if g = 85 then 1881 else 1864) := by
+         else if g = 83 then 1862 + (fw - 2) + fk else if g = 84 then 1896 else if g = 85 then 1879 else 1863) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_d (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_d (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -13285,12 +13288,11 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
         exact ⟨by omega, by omega⟩
       · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
         rcases h4 with rfl | rfl | rfl | rfl
-        · have c0 := hcell_lo 416 (by decide)
-          simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
+        · simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
             Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-          rw [c0.1, c0.2]
+          rw [hcell_416.1, hcell_416.2]
           have h1 : cellT 417 + 256 = 650 ∧ cellM 417 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h2 : cellT 418 + 256 = 650 ∧ cellM 418 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+          have h2 : cellT 418 + 256 = 646 ∧ cellM 418 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           have h3 : cellT 419 + 256 = 646 ∧ cellM 419 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           have h4 : cellT 420 + 256 = 642 ∧ cellM 420 = 383 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           exact ⟨by omega, by omega⟩
@@ -13300,10 +13302,10 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
   have hgrp_m (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 20 + 312 + 4 * cT0 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then 2608 + cT0 else if g = 84 then 3210 else if g = 85 then 3190 else 3173) ∧
+         else if g = 83 then 3171 + (fw - 2) + fk else if g = 84 then 3205 else if g = 85 then 3188 else 3172) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 6 + 56 + 4 * cM0 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then 1558 + cM0 else if g = 84 then 1901 else if g = 85 then 1881 else 1864) := by
+         else if g = 83 then 1862 + (fw - 2) + fk else if g = 84 then 1896 else if g = 85 then 1879 else 1863) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_m (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -13330,20 +13332,19 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
         exact ⟨by omega, by omega⟩
       · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
         rcases h4 with rfl | rfl | rfl | rfl
-        · have c0 := hcell_lo 416 (by decide)
-          simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
+        · simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
             Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-          rw [c0.1, c0.2]
+          rw [hcell_416.1, hcell_416.2]
           have h1 : cellT 417 + 256 = 650 ∧ cellM 417 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h2 : cellT 418 + 256 = 650 ∧ cellM 418 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+          have h2 : cellT 418 + 256 = 646 ∧ cellM 418 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           have h3 : cellT 419 + 256 = 646 ∧ cellM 419 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           have h4 : cellT 420 + 256 = 642 ∧ cellM 420 = 383 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
           exact ⟨by omega, by omega⟩
         · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
         · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
         · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2283 ∧
-      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1475 := by
+  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2281 ∧
+      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1473 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_d 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_d 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -13353,8 +13354,8 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2,
       cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
     norm_num
-  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2283 ∧
-      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1475 := by
+  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2281 ∧
+      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1473 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_m 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_m 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -13383,7 +13384,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_d 0 (by decide)).2)
       (fun g h1 h78 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hd_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (2608 + cT0) + 3210 + 3190 + 3173 := by
+      5 * (20 + 5 * cT0) + (3171 + (fw - 2) + fk) + 3205 + 3188 + 3172 := by
     rw [toffoliCount_flatMap]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13392,7 +13393,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_d 85 (by decide)).1)
       (by simpa using (hgrp_d 86 (by decide)).1)
   have hd_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (1558 + cM0) + 1901 + 1881 + 1864 := by
+      5 * (6 + 5 * cM0) + (1862 + (fw - 2) + fk) + 1896 + 1879 + 1863 := by
     rw [measurementCount_flatMap]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13413,7 +13414,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_m 0 (by decide)).2)
       (fun g h1 h78 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hm_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (2608 + cT0) + 3210 + 3190 + 3173 := by
+      5 * (20 + 5 * cT0) + (3171 + (fw - 2) + fk) + 3205 + 3188 + 3172 := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13422,7 +13423,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_m 85 (by decide)).1)
       (by simpa using (hgrp_m 86 (by decide)).1)
   have hm_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (1558 + cM0) + 1901 + 1881 + 1864 := by
+      5 * (6 + 5 * cM0) + (1862 + (fw - 2) + fk) + 1896 + 1879 + 1863 := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13819,7 +13820,8 @@ def pmTermBadBound : Nat :=
 def pmWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
   pmTermBadBound +
-  415 * pmTickBadBound ck fk fw +
+  414 * pmTickBadBound ck fk fw +
+  pmTickBadBound 26 fk fw +
   ((List.range' 417 23).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
     else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t))).sum
@@ -13924,10 +13926,11 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
     z.u ≠ 0 ∧
     ¬ GoodPMAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (!(decide (z.u % 2 = 0)))
         (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val)
-  let B0 := (Finset.Ico 2 417).biUnion St
+  let B0 := (Finset.Ico 2 416).biUnion St
+  let B416 := St 416
   let Blate := (Finset.Ico 417 440).biUnion St
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ) ⊆
-      ((S0 ∪ Sterm) ∪ B0) ∪ Blate := by
+      (((S0 ∪ Sterm) ∪ B0) ∪ B416) ∪ Blate := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMDivWalk, not_and, not_forall] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
@@ -13941,15 +13944,17 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
           exact goodPMAddHalve_term_mono (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickCK; split_ifs <;> omega)
             (by unfold pmTickFK; split_ifs <;> omega) _ hg
         simp only [Finset.mem_union, Sterm, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Or.inl (Or.inl (Or.inr hnt))
+        exact Or.inl (Or.inl (Or.inl (Or.inr hnt)))
       · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad⟩
-        by_cases hlt1 : t < 417
-        · exact Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
-        · exact Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
+        by_cases hlt1 : t < 416
+        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
+            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
+        · by_cases h416 : t = 416
+          · subst h416; exact Finset.mem_union_left _ (Finset.mem_union_right _ hmem)
+          · exact Finset.mem_union_right _
+              (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
   have hS0 := goodStep1_bad_card hx_ne
   have hSterm : Sterm.card ≤ pmTermBadBound := by
     have h1 := pmAddHalve_bad_card (ck := 23) (fk := 23) (fw := 256) (by decide) (by decide) (by decide) (by decide)
@@ -13973,13 +13978,18 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
       hfw_b.1 hfw_b.2
       _ _ _ hnd.1 hnd.2.1
     exact (Finset.card_le_card hsub_t).trans (hcard.trans (by unfold pmTickBadBound; generalize 2 ^ (256 - pmTickCK ck t) = A; generalize 2 ^ (256 - pmTickFK fk t) = B; generalize 2 ^ (256 - pmTickFW fw t) = C; omega))
-  have hB0 : B0.card ≤ 415 * pmTickBadBound ck fk fw :=
+  have hB0 : B0.card ≤ 414 * pmTickBadBound ck fk fw :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
       have heq : pmTickCK ck t = ck ∧ pmTickFK fk t = fk ∧ pmTickFW fw t = fw := by
         unfold pmTickCK pmTickFK pmTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
+  have hB416 : B416.card ≤ pmTickBadBound 26 fk fw := by
+    have hle := hSt 416 (by decide)
+    have heq : pmTickCK ck 416 = 26 ∧ pmTickFK fk 416 = fk ∧ pmTickFW fw 416 = fw := by
+      unfold pmTickCK pmTickFK pmTickFW; simp
+    rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle
   have hIco_eq : Finset.Ico 417 440 = (List.range' 417 23).toFinset := by decide
   have hBlate : Blate.card ≤ ((List.range' 417 23).map (fun t =>
       if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
@@ -13996,9 +14006,10 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
     rw [hIco_eq, List.sum_toFinset _ List.nodup_range'] at h1
     exact h1
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) Blate
-  have hu3 := Finset.card_union_le (S0 ∪ Sterm) B0
-  have hu4 := Finset.card_union_le S0 Sterm
+  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B0) ∪ B416) Blate
+  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B416
+  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B0
+  have hu5 := Finset.card_union_le S0 Sterm
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
   unfold pmWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
@@ -14020,10 +14031,11 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     z.u ≠ 0 ∧
     ¬ GoodPMDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
-  let B0 := (Finset.Ico 2 417).biUnion St
+  let B0 := (Finset.Ico 2 416).biUnion St
+  let B416 := St 416
   let Blate := (Finset.Ico 417 440).biUnion St
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
-      ((S0 ∪ Sterm) ∪ B0) ∪ Blate := by
+      (((S0 ∪ Sterm) ∪ B0) ∪ B416) ∪ Blate := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMMulWalk, not_and, not_forall] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
@@ -14038,15 +14050,17 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
           exact goodPMDoubleAdd_term_mono (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickCK; split_ifs <;> omega)
             (by unfold pmTickFK; split_ifs <;> omega) _ (ZMod.val_lt _) hg
         simp only [Finset.mem_union, Sterm, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Or.inl (Or.inl (Or.inr hnt))
+        exact Or.inl (Or.inl (Or.inl (Or.inr hnt)))
       · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad⟩
-        by_cases hlt1 : t < 417
-        · exact Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
-        · exact Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
+        by_cases hlt1 : t < 416
+        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
+            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
+        · by_cases h416 : t = 416
+          · subst h416; exact Finset.mem_union_left _ (Finset.mem_union_right _ hmem)
+          · exact Finset.mem_union_right _
+              (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
   have hS0 := goodStep1_bad_card hx_ne
   have hSterm : Sterm.card ≤ pmTermBadBound := by
     have h1 := pmDoubleAdd_bad_card (ck := 23) (fk := 23) (fw := 256) (by decide) (by decide) (by decide) (by decide)
@@ -14072,13 +14086,18 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
       hfw_b.1 hfw_b.2
       _ _ _ hnd.2.2.1 hnd.2.2.2
     exact (Finset.card_le_card hsub_t).trans (hcard.trans (by unfold pmTickBadBound; generalize 2 ^ (256 - pmTickCK ck t) = A; generalize 2 ^ (256 - pmTickFK fk t) = B; generalize 2 ^ (256 - pmTickFW fw t) = C; omega))
-  have hB0 : B0.card ≤ 415 * pmTickBadBound ck fk fw :=
+  have hB0 : B0.card ≤ 414 * pmTickBadBound ck fk fw :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
       have heq : pmTickCK ck t = ck ∧ pmTickFK fk t = fk ∧ pmTickFW fw t = fw := by
         unfold pmTickCK pmTickFK pmTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
+  have hB416 : B416.card ≤ pmTickBadBound 26 fk fw := by
+    have hle := hSt 416 (by decide)
+    have heq : pmTickCK ck 416 = 26 ∧ pmTickFK fk 416 = fk ∧ pmTickFW fw 416 = fw := by
+      unfold pmTickCK pmTickFK pmTickFW; simp
+    rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle
   have hIco_eq : Finset.Ico 417 440 = (List.range' 417 23).toFinset := by decide
   have hBlate : Blate.card ≤ ((List.range' 417 23).map (fun t =>
       if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
@@ -14095,9 +14114,10 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
     rw [hIco_eq, List.sum_toFinset _ List.nodup_range'] at h1
     exact h1
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) Blate
-  have hu3 := Finset.card_union_le (S0 ∪ Sterm) B0
-  have hu4 := Finset.card_union_le S0 Sterm
+  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B0) ∪ B416) Blate
+  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B416
+  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B0
+  have hu5 := Finset.card_union_le S0 Sterm
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
   unfold pmWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
@@ -15995,13 +16015,13 @@ def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
 theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      275856 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      276269 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      139910 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      140134 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      275856 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      276269 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      139910 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      140134 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk := by
   have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
