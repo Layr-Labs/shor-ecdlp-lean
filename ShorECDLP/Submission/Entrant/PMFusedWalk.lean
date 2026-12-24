@@ -3469,16 +3469,100 @@ theorem regValue_split3 (r : List Wire) (hr : r.length = 256) (b : BasisState) :
   rw [h1.1, h2.1, h2.2, h1.2, show (2 ^ 171 : Nat) = 2 ^ 86 * 2 ^ 85 by norm_num]
   linarith
 
-/-- Exact correctness of `wChunkedAdd3` under `GoodChunkedAdd3 ck (ECDSAAdd.regValue tgt s.basis)`:
-    computes `tgt ++ [ov] ← ECDSAAdd.regValue src + ECDSAAdd.regValue tgt` (`0` carry-erase errors),
-    resets all `85` `carry` wires to `false`, and preserves all wires outside `tgt ++ [ov]` and phase! -/
+/-- Exact top-`ck` carry-erase comparison for `A + A + cin` (`cin ≤ 1`) whenever `A + 2^(w - 1 - ck) < 2^w`:
+    half the failure width of the generic `GoodChunkedAdd3` bound! -/
+theorem chunk_cmp_exact_double (w ck A cin : Nat) (hck1 : 1 ≤ ck) (hck : ck < w)
+    (hA : A + 2 ^ (w - 1 - ck) < 2 ^ w) (hcin : cin ≤ 1) :
+    decide (((A + A + cin) % 2 ^ w) / 2 ^ (w - ck) < A / 2 ^ (w - ck)) =
+      decide (2 ^ w ≤ A + A + cin) := by
+  have hD_pos : 0 < 2 ^ (w - ck) := Nat.two_pow_pos (w - ck)
+  have hhalf_eq : 2 * 2 ^ (w - 1 - ck) = 2 ^ (w - ck) := by
+    rw [show w - ck = (w - 1 - ck) + 1 by omega, pow_succ']
+  have hpow : 2 ^ ck * 2 ^ (w - ck) = 2 ^ w := by rw [← pow_add, Nat.add_sub_cancel' (by omega)]
+  have hck_pos : 1 ≤ 2 ^ ck := Nat.one_le_pow _ _ (by decide)
+  by_cases hov : 2 ^ w ≤ A + A + cin
+  · rw [decide_eq_true hov]
+    have hlt : A + A + cin - 2 ^ w < 2 ^ w := by omega
+    have hmod : (A + A + cin) % 2 ^ w = A + A + cin - 2 ^ w := by
+      rw [Nat.mod_eq_sub_mod hov, Nat.mod_eq_of_lt hlt]
+    rw [hmod]
+    apply decide_eq_true
+    by_cases htop : 2 ^ w - 2 ^ (w - ck) ≤ A
+    · have hA_div : A / 2 ^ (w - ck) = 2 ^ ck - 1 := by
+        have h1 : (2 ^ ck - 1) * 2 ^ (w - ck) = 2 ^ w - 2 ^ (w - ck) := by
+          rw [Nat.sub_mul, Nat.one_mul, hpow]
+        have hlo : 2 ^ ck - 1 ≤ A / 2 ^ (w - ck) := by
+          rw [Nat.le_div_iff_mul_le hD_pos, h1]; exact htop
+        have hhi : A / 2 ^ (w - ck) < 2 ^ ck := by
+          rw [Nat.div_lt_iff_lt_mul hD_pos, hpow]; omega
+        omega
+      have hsum_lt : A + A + cin - 2 ^ w < (2 ^ ck - 1) * 2 ^ (w - ck) := by
+        have h1 : (2 ^ ck - 1) * 2 ^ (w - ck) = 2 ^ w - 2 ^ (w - ck) := by
+          rw [Nat.sub_mul, Nat.one_mul, hpow]
+        omega
+      rw [hA_div, Nat.div_lt_iff_lt_mul hD_pos]; exact hsum_lt
+    · have hgap : A + A + cin - 2 ^ w + 2 ^ (w - ck) ≤ A := by omega
+      have hdiv_le := Nat.div_le_div_right (c := 2 ^ (w - ck)) hgap
+      rw [Nat.add_div_right _ hD_pos] at hdiv_le; omega
+  · rw [decide_eq_false hov]
+    have hmod : (A + A + cin) % 2 ^ w = A + A + cin := Nat.mod_eq_of_lt (by omega)
+    rw [hmod]
+    apply decide_eq_false
+    have hle := Nat.div_le_div_right (c := 2 ^ (w - ck)) (show A ≤ A + A + cin by omega)
+    omega
+
+/-- Exact top-`ck` carry-erase comparison for complement-sum `A + B + cin = (1 + b) * 2^w - 1 - A`
+    where `b = 0 → A < 2^(w-1)` and `b = 1 → 2^(w-1) ≤ A`: ZERO failures for ALL `1 ≤ ck ≤ w`! -/
+theorem chunk_cmp_exact_comp (w ck A B cin b : Nat) (hck1 : 1 ≤ ck) (hck : ck ≤ w)
+    (hA : A < 2 ^ w) (hb : b ≤ 1)
+    (hsum : A + B + cin = (1 + b) * 2 ^ w - 1 - A)
+    (hA_lo : b = 0 → A < 2 ^ (w - 1)) (hA_hi : b = 1 → 2 ^ (w - 1) ≤ A) :
+    decide (((A + B + cin) % 2 ^ w) / 2 ^ (w - ck) < A / 2 ^ (w - ck)) =
+      decide (2 ^ w ≤ A + B + cin) := by
+  have hD_pos : 0 < 2 ^ (w - ck) := Nat.two_pow_pos (w - ck)
+  have hhalf_w : 2 * 2 ^ (w - 1) = 2 ^ w := by
+    conv_rhs => rw [show w = (w - 1) + 1 by omega, pow_succ']
+  have hpow_half : 2 ^ (ck - 1) * 2 ^ (w - ck) = 2 ^ (w - 1) := by
+    rw [← pow_add]; congr 1; omega
+  by_cases hb0 : b = 0
+  · subst hb0
+    have hAl : A < 2 ^ (w - 1) := hA_lo rfl
+    have hsum' : A + B + cin = 2 ^ w - 1 - A := by omega
+    have hlt_w : A + B + cin < 2 ^ w := by omega
+    have hnotge : ¬ 2 ^ w ≤ A + B + cin := by omega
+    rw [decide_eq_false hnotge, Nat.mod_eq_of_lt hlt_w, hsum']
+    apply decide_eq_false
+    have hle := Nat.div_le_div_right (c := 2 ^ (w - ck)) (show A ≤ 2 ^ w - 1 - A by omega)
+    omega
+  · have hb1 : b = 1 := by omega
+    subst hb1
+    have hAh : 2 ^ (w - 1) ≤ A := hA_hi rfl
+    have hsum' : A + B + cin = 2 * 2 ^ w - 1 - A := by omega
+    have hge_w : 2 ^ w ≤ A + B + cin := by omega
+    have hmod : (A + B + cin) % 2 ^ w = 2 ^ w - 1 - A := by
+      rw [Nat.mod_eq_sub_mod hge_w, show A + B + cin - 2 ^ w = 2 ^ w - 1 - A by omega,
+        Nat.mod_eq_of_lt (by omega)]
+    rw [decide_eq_true hge_w, hmod]
+    apply decide_eq_true
+    have h1 : (2 ^ w - 1 - A) / 2 ^ (w - ck) < 2 ^ (ck - 1) := by
+      rw [Nat.div_lt_iff_lt_mul hD_pos, hpow_half]; omega
+    have h2 : 2 ^ (ck - 1) ≤ A / 2 ^ (w - ck) := by
+      rw [Nat.le_div_iff_mul_le hD_pos, hpow_half]; exact hAh
+    omega
+
+/-- Exact correctness of `wChunkedAdd3` under `GoodChunkedAdd3 ck (ECDSAAdd.regValue tgt s.basis)`
+    OR the terminal doubling condition `src = tgt` with half-width guard! -/
 theorem wChunkedAdd3_correct (src tgt carry : List Wire) (ov : Wire) (ck : Nat)
     (hs : src.length = 256) (ht : tgt.length = 256) (hc : carry.length = 85) (hck : ck ≤ 80)
     (hnd : (ov :: (src ++ tgt ++ carry)).Nodup)
     (st : State) (m : List Bool)
     (hov0 : st.basis ov = false)
     (hcar0 : ∀ w ∈ carry, st.basis w = false)
-    (hgood : GoodChunkedAdd3 ck (ECDSAAdd.regValue tgt st.basis)) :
+    (hgood : GoodChunkedAdd3 ck (ECDSAAdd.regValue tgt st.basis) ∨
+      (ECDSAAdd.regValue src st.basis = ECDSAAdd.regValue tgt st.basis ∧
+       1 ≤ ck ∧
+       (ECDSAAdd.regValue tgt st.basis % 2 ^ 86) + 2 ^ (85 - ck) < 2 ^ 86 ∧
+       ((ECDSAAdd.regValue tgt st.basis / 2 ^ 86) % 2 ^ 85) + 2 ^ (84 - ck) < 2 ^ 85)) :
     let res := run (wChunkedAdd3 src tgt carry ov ck) m st
     res.phase = st.phase ∧
     (∀ q, q ∉ tgt ++ [ov] → res.basis q = st.basis q) ∧
@@ -3681,9 +3765,15 @@ theorem wChunkedAdd3_correct (src tgt carry : List Wire) (ov : Wire) (ck : Nat)
       rw [← hst2_t0_same]; exact (regValue_take_drop t0 (86 - ck) st2.basis (by omega)).2
     have hsd : ECDSAAdd.regValue (s0.drop (86 - ck)) st2.basis = A0 / 2 ^ (86 - ck) := by
       rw [← hst2_s0_same]; exact (regValue_take_drop s0 (86 - ck) st2.basis (by omega)).2
-    have hcmp := chunk_cmp_exact (w := 86) (ck := ck) (a := A0) (b := B0) (cin := 0) (by omega) hA0_lt hB0_lt (by omega)
-      (hB0_eq ▸ hgood.1)
-    simp only [Nat.add_zero] at hcmp
+    have hcmp : decide (((A0 + B0) % 2 ^ 86) / 2 ^ (86 - ck) < A0 / 2 ^ (86 - ck)) = decide (2 ^ 86 ≤ A0 + B0) := by
+      rcases hgood with hg | ⟨hAB, hck1, h0, _⟩
+      · simpa only [Nat.add_zero] using
+          chunk_cmp_exact (w := 86) (ck := ck) (a := A0) (b := B0) (cin := 0) (by omega) hA0_lt hB0_lt (by omega) (hB0_eq ▸ hg.1)
+      · have hA0_eq : A0 = B0 := by
+          have h1 : A0 = ECDSAAdd.regValue src st.basis % 2 ^ 86 := (regValue_take_drop src 86 st.basis (by omega)).1
+          rw [h1, hAB, ← hB0_eq]
+        rw [hA0_eq]
+        simpa only [Nat.add_zero] using chunk_cmp_exact_double 86 ck B0 0 hck1 (by omega) (hB0_eq ▸ h0) (by omega)
     rw [htg3, hov2, hst1_bc0, htd, hsd]; simp only [controlValue, Bool.true_and, hcmp, Bool.xor_self]
   -- Step 4: Chunk 2 `[171, 256)` with `cin = bc1`, `cout = ov` (now `false`!)
   have hst3_car84 : ∀ w ∈ carry.take 84, st3.basis w = false := fun w hw =>
@@ -3735,8 +3825,19 @@ theorem wChunkedAdd3_correct (src tgt carry : List Wire) (ov : Wire) (ck : Nat)
       rw [← hst4_t1]; exact (regValue_take_drop t1 (85 - ck) st4.basis (by omega)).2
     have hsd : ECDSAAdd.regValue (s1.drop (85 - ck)) st4.basis = A1 / 2 ^ (85 - ck) := by
       rw [← hst4_s1]; exact (regValue_take_drop s1 (85 - ck) st4.basis (by omega)).2
-    have hcmp := chunk_cmp_exact (w := 85) (ck := ck) (a := A1) (b := B1) (cin := (st1.basis ov).toNat)
-      (by omega) hA1_lt hB1_lt (by cases st1.basis ov <;> decide) (hB1_eq ▸ hgood.2)
+    have hcmp : decide (((A1 + B1 + (st1.basis ov).toNat) % 2 ^ 85) / 2 ^ (85 - ck) < A1 / 2 ^ (85 - ck)) =
+        decide (2 ^ 85 ≤ A1 + B1 + (st1.basis ov).toNat) := by
+      rcases hgood with hg | ⟨hAB, hck1, _, h1⟩
+      · exact chunk_cmp_exact (w := 85) (ck := ck) (a := A1) (b := B1) (cin := (st1.basis ov).toNat)
+          (by omega) hA1_lt hB1_lt (by cases st1.basis ov <;> decide) (hB1_eq ▸ hg.2)
+      · have hA1_eq : A1 = B1 := by
+          have ha := (regValue_take_drop src 86 st.basis (by omega)).2
+          have hb := (regValue_take_drop (src.drop 86) 85 st.basis (by simp [hs])).1
+          have h1' : A1 = (ECDSAAdd.regValue src st.basis / 2 ^ 86) % 2 ^ 85 := by rw [← ha]; exact hb
+          rw [h1', hAB, ← hB1_eq]
+        rw [hA1_eq]
+        exact chunk_cmp_exact_double 85 ck B1 (st1.basis ov).toNat hck1 (by omega) (hB1_eq ▸ h1)
+          (by cases st1.basis ov <;> decide)
     rw [htg5, hbc1_4, hst2_bc1, htd, hsd]; simp only [controlValue, Bool.true_and, hcmp, Bool.xor_self]
   -- Combine all 5 steps!
   rw [hrun_eq]
@@ -3973,7 +4074,9 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
     (st : State) (m : List Bool)
     (hcin0_0 : st.basis cin0 = false) (hov0 : st.basis ov = false)
     (hcar0 : ∀ w ∈ carry, st.basis w = false)
-    (hgood : GoodChunkedAdd3 ck (2 * ECDSAAdd.regValue (tgt.drop 1) st.basis + (st.basis sign).toNat)) :
+    (hgood : GoodChunkedAdd3 ck (2 * ECDSAAdd.regValue (tgt.drop 1) st.basis + (st.basis sign).toNat) ∨
+      (1 ≤ ck ∧ st.basis sign = true ∧
+       ECDSAAdd.regValue (tgt.drop 1) st.basis = 2 ^ 255 - 1 - (ECDSAAdd.regValue src st.basis % 2 ^ 255))) :
     let res := run (wChunkedAdd3_255 sign src tgt carry cin0 ov ck) m st
     res.phase = st.phase ∧
     (∀ q, q ∉ tgt.drop 1 ++ [ov] → res.basis q = st.basis q) ∧
@@ -4102,7 +4205,8 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
   have hB0_lt : B0 < 2 ^ 85 := ht0_l ▸ regValue_lt t0 st.basis
   have hB1_lt : B1 < 2 ^ 85 := ht1_l ▸ regValue_lt t1 st.basis
   have hB2_lt : B2 < 2 ^ 85 := ht2_l ▸ regValue_lt t2 st.basis
-  have hB0_good : B0 / 2 ^ (85 - ck) < 2 ^ ck - 1 := by
+  have hB0_good_of : GoodChunkedAdd3 ck (2 * ECDSAAdd.regValue t st.basis + (st.basis sign).toNat) → B0 / 2 ^ (85 - ck) < 2 ^ ck - 1 := by
+    intro hgood'
     have h1 : B0 = ECDSAAdd.regValue t st.basis % 2 ^ 85 := (regValue_take_drop t 85 st.basis (by omega)).1
     have h2 : (2 * ECDSAAdd.regValue t st.basis + (st.basis sign).toNat) % 2 ^ 86 = 2 * B0 + (st.basis sign).toNat := by
       have hd := Nat.div_add_mod (ECDSAAdd.regValue t st.basis) (2 ^ 85)
@@ -4111,7 +4215,7 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
       rw [show 2 * ECDSAAdd.regValue t st.basis + (st.basis sign).toNat =
           (2 * B0 + (st.basis sign).toNat) + 2 ^ 86 * (ECDSAAdd.regValue t st.basis / 2 ^ 85) by
         rw [h1, h86]; linarith, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
-    have h3 := hgood.1; rw [h2] at h3
+    have h3 := hgood'.1; rw [h2] at h3
     have hpow : 2 ^ (86 - ck) = 2 * 2 ^ (85 - ck) := by rw [show 86 - ck = (85 - ck) + 1 by omega, pow_succ']
     rw [hpow, ← Nat.div_div_eq_div_mul] at h3
     have hdiv2 : (2 * B0 + (st.basis sign).toNat) / 2 = B0 := by
@@ -4119,7 +4223,8 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
       · simp
       · simp; omega
     rwa [hdiv2] at h3
-  have hB1_good : B1 / 2 ^ (85 - ck) < 2 ^ ck - 1 := by
+  have hB1_good_of : GoodChunkedAdd3 ck (2 * ECDSAAdd.regValue t st.basis + (st.basis sign).toNat) → B1 / 2 ^ (85 - ck) < 2 ^ ck - 1 := by
+    intro hgood'
     have h1 : B1 = (ECDSAAdd.regValue t st.basis / 2 ^ 85) % 2 ^ 85 := by
       have ha := (regValue_take_drop t 85 st.basis (by omega)).2
       have hb := (regValue_take_drop (t.drop 85) 85 st.basis (by simp [ht_l])).1
@@ -4132,7 +4237,7 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
         · simp
         · simp; omega
       rw [hdiv2]
-    have h3 := hgood.2; rw [h2, ← h1] at h3; exact h3
+    have h3 := hgood'.2; rw [h2, ← h1] at h3; exact h3
   -- Step 0: CCX sign src[0] cin0 -> cin0 = cIn
   have h0_eq : st0.phase = st.phase ∧ st0.basis cin0 = cIn ∧ ∀ q, q ≠ cin0 → st0.basis q = st.basis q := by
     have h : st0 = ⟨st.phase, writeBit st.basis cin0 (st.basis cin0 ^^ cIn)⟩ := hst0.symm
@@ -4233,8 +4338,59 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
       rw [← hst3_t0]; exact (regValue_take_drop t0 (85 - ck) st3.basis (by omega)).2
     have hsd : ECDSAAdd.regValue (s0.drop (85 - ck)) st3.basis = A0 / 2 ^ (85 - ck) := by
       rw [← hst3_s0]; exact (regValue_take_drop s0 (85 - ck) st3.basis (by omega)).2
-    have hcmp := chunk_cmp_exact (w := 85) (ck := ck) (a := A0) (b := B0) (cin := cIn.toNat)
-      (by omega) hA0_lt hB0_lt (by cases cIn <;> decide) hB0_good
+    have hcmp : decide (((A0 + B0 + cIn.toNat) % 2 ^ 85) / 2 ^ (85 - ck) < A0 / 2 ^ (85 - ck)) =
+        decide (2 ^ 85 ≤ A0 + B0 + cIn.toNat) := by
+      rcases hgood with hg | ⟨hck1, hsg, ht_comp⟩
+      · exact chunk_cmp_exact (w := 85) (ck := ck) (a := A0) (b := B0) (cin := cIn.toNat)
+          (by omega) hA0_lt hB0_lt (by cases cIn <;> decide) (hB0_good_of hg)
+      · set T := ECDSAAdd.regValue src st.basis
+        have hT_split : T = cIn.toNat + 2 * ECDSAAdd.regValue s st.basis := by
+          have hc_eq : cIn = st.basis (src.headD 0) := by simp [cIn, hsg]
+          rw [hc_eq]
+          have hcons : src = src.headD 0 :: s := by cases src with | nil => simp at hs | cons _ _ => rfl
+          conv_lhs => dsimp only [T]; rw [hcons]
+          cases h : st.basis (src.headD 0) <;> (simp only [ECDSAAdd.regValue, List.foldr_cons]; rw [h]; simp)
+        have hA0_eq : A0 = ECDSAAdd.regValue s st.basis % 2 ^ 85 := (regValue_take_drop s 85 st.basis (by omega)).1
+        have hB0_eq : B0 = 2 ^ 85 - 1 - (T % 2 ^ 85) := by
+          have hb0 : B0 = ECDSAAdd.regValue t st.basis % 2 ^ 85 := (regValue_take_drop t 85 st.basis (by omega)).1
+          rw [hb0, ht_comp]
+          have hmod_lt : T % 2 ^ 255 < 2 ^ 255 := Nat.mod_lt _ (Nat.two_pow_pos 255)
+          have hq_lt : (T % 2 ^ 255) / 2 ^ 85 < 2 ^ 170 := by
+            rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 85), show 2 ^ 170 * 2 ^ 85 = 2 ^ 255 by norm_num]; exact hmod_lt
+          have hdiv := Nat.div_add_mod (T % 2 ^ 255) (2 ^ 85)
+          have hmm : (T % 2 ^ 255) % 2 ^ 85 = T % 2 ^ 85 := Nat.mod_mod_of_dvd T ⟨2 ^ 170, by norm_num⟩
+          have hmul : 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) = 2 ^ 255 - 2 ^ 85 - 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) := by
+            have h1 : 2 ^ 85 * (2 ^ 170 - 1) = 2 ^ 255 - 2 ^ 85 := by rw [Nat.mul_sub_left_distrib, Nat.mul_one]; norm_num
+            rw [Nat.mul_sub_left_distrib, h1]
+          have hle : 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) + 2 ^ 85 ≤ 2 ^ 255 := by
+            have := Nat.mul_le_mul_left (2 ^ 85) (Nat.succ_le_of_lt hq_lt)
+            rw [Nat.mul_succ, show 2 ^ 85 * 2 ^ 170 = 2 ^ 255 by norm_num] at this; exact this
+          have hlt85 : T % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+          have heq : 2 ^ 255 - 1 - T % 2 ^ 255 = (2 ^ 85 - 1 - T % 2 ^ 85) + 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) := by omega
+          rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        have hT86 : T % 2 ^ 86 = cIn.toNat + 2 * A0 := by
+          have hd := Nat.div_add_mod (ECDSAAdd.regValue s st.basis) (2 ^ 85)
+          have hc_le : cIn.toNat ≤ 1 := by cases cIn <;> decide
+          rw [hT_split, show cIn.toNat + 2 * ECDSAAdd.regValue s st.basis =
+              (cIn.toNat + 2 * A0) + 2 ^ 86 * (ECDSAAdd.regValue s st.basis / 2 ^ 85) by
+            rw [hA0_eq, show (2 ^ 86 : Nat) = 2 * 2 ^ 85 by norm_num]; linarith,
+            Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        set b85 := (T / 2 ^ 85) % 2
+        have hb85_eq : T % 2 ^ 86 = T % 2 ^ 85 + 2 ^ 85 * b85 := by
+          have h1 := Nat.div_add_mod T (2 ^ 85)
+          have h2 := Nat.div_add_mod (T / 2 ^ 85) 2
+          have hlt85 := Nat.mod_lt T (Nat.two_pow_pos 85)
+          have hlt2 : b85 < 2 := Nat.mod_lt _ (by decide)
+          have hTeq : T = (T % 2 ^ 85 + 2 ^ 85 * b85) + 2 ^ 86 * (T / 2 ^ 85 / 2) := by
+            have h86 : (2 ^ 86 : Nat) = 2 ^ 85 * 2 := by norm_num
+            dsimp only [b85]; linarith
+          conv_lhs => rw [hTeq]
+          rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        have hlt85 := Nat.mod_lt T (Nat.two_pow_pos 85)
+        have hlt2 : b85 < 2 := Nat.mod_lt _ (by decide)
+        have hc_le : cIn.toNat ≤ 1 := by cases cIn <;> decide
+        exact chunk_cmp_exact_comp 85 ck A0 B0 cIn.toNat b85 hck1 (by omega) hA0_lt (by omega)
+          (by omega) (fun h0 => by omega) (fun h1 => by omega)
     rw [htg4, hov3, hst1_bc0, htd, hsd]; simp only [controlValue, Bool.true_and, hcmp, Bool.xor_self]
   -- Step 5: Chunk 2 (cin = cin0 = bc1, cout = ov)
   have hst4_car : ∀ w ∈ carry, st4.basis w = false := fun w hw =>
@@ -4282,8 +4438,140 @@ theorem wChunkedAdd3_255_correct (sign : Wire) (src tgt carry : List Wire) (cin0
       rw [← hst5_t1]; exact (regValue_take_drop t1 (85 - ck) st5.basis (by omega)).2
     have hsd : ECDSAAdd.regValue (s1.drop (85 - ck)) st5.basis = A1 / 2 ^ (85 - ck) := by
       rw [← hst5_s1]; exact (regValue_take_drop s1 (85 - ck) st5.basis (by omega)).2
-    have hcmp := chunk_cmp_exact (w := 85) (ck := ck) (a := A1) (b := B1) (cin := (st1.basis ov).toNat)
-      (by omega) hA1_lt hB1_lt (by cases st1.basis ov <;> decide) hB1_good
+    have hcmp : decide (((A1 + B1 + (st1.basis ov).toNat) % 2 ^ 85) / 2 ^ (85 - ck) < A1 / 2 ^ (85 - ck)) =
+        decide (2 ^ 85 ≤ A1 + B1 + (st1.basis ov).toNat) := by
+      rcases hgood with hg | ⟨hck1, hsg, ht_comp⟩
+      · exact chunk_cmp_exact (w := 85) (ck := ck) (a := A1) (b := B1) (cin := (st1.basis ov).toNat)
+          (by omega) hA1_lt hB1_lt (by cases st1.basis ov <;> decide) (hB1_good_of hg)
+      · set T := ECDSAAdd.regValue src st.basis
+        have hT_split : T = cIn.toNat + 2 * ECDSAAdd.regValue s st.basis := by
+          have hc_eq : cIn = st.basis (src.headD 0) := by simp [cIn, hsg]
+          rw [hc_eq]
+          have hcons : src = src.headD 0 :: s := by cases src with | nil => simp at hs | cons _ _ => rfl
+          conv_lhs => dsimp only [T]; rw [hcons]
+          cases h : st.basis (src.headD 0) <;> (simp only [ECDSAAdd.regValue, List.foldr_cons]; rw [h]; simp)
+        have hA0_eq : A0 = ECDSAAdd.regValue s st.basis % 2 ^ 85 := (regValue_take_drop s 85 st.basis (by omega)).1
+        have hA1_eq : A1 = (ECDSAAdd.regValue s st.basis / 2 ^ 85) % 2 ^ 85 := by
+          have ha := (regValue_take_drop s 85 st.basis (by omega)).2
+          have hb := (regValue_take_drop (s.drop 85) 85 st.basis (by simp [hs_l])).1
+          rw [← ha]; exact hb
+        have hT_div2 : T / 2 = ECDSAAdd.regValue s st.basis := by
+          have hc_le : cIn.toNat ≤ 1 := by cases cIn <;> decide
+          omega
+        have hB0_eq : B0 = 2 ^ 85 - 1 - (T % 2 ^ 85) := by
+          have hb0 : B0 = ECDSAAdd.regValue t st.basis % 2 ^ 85 := (regValue_take_drop t 85 st.basis (by omega)).1
+          rw [hb0, ht_comp]
+          have hmod_lt : T % 2 ^ 255 < 2 ^ 255 := Nat.mod_lt _ (Nat.two_pow_pos 255)
+          have hq_lt : (T % 2 ^ 255) / 2 ^ 85 < 2 ^ 170 := by
+            rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 85), show 2 ^ 170 * 2 ^ 85 = 2 ^ 255 by norm_num]; exact hmod_lt
+          have hdiv := Nat.div_add_mod (T % 2 ^ 255) (2 ^ 85)
+          have hmm : (T % 2 ^ 255) % 2 ^ 85 = T % 2 ^ 85 := Nat.mod_mod_of_dvd T ⟨2 ^ 170, by norm_num⟩
+          have hmul : 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) = 2 ^ 255 - 2 ^ 85 - 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) := by
+            have h1 : 2 ^ 85 * (2 ^ 170 - 1) = 2 ^ 255 - 2 ^ 85 := by rw [Nat.mul_sub_left_distrib, Nat.mul_one]; norm_num
+            rw [Nat.mul_sub_left_distrib, h1]
+          have hle : 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) + 2 ^ 85 ≤ 2 ^ 255 := by
+            have := Nat.mul_le_mul_left (2 ^ 85) (Nat.succ_le_of_lt hq_lt)
+            rw [Nat.mul_succ, show 2 ^ 85 * 2 ^ 170 = 2 ^ 255 by norm_num] at this; exact this
+          have hlt85 : T % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+          have heq : 2 ^ 255 - 1 - T % 2 ^ 255 = (2 ^ 85 - 1 - T % 2 ^ 85) + 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) := by omega
+          rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        set U := T / 2 ^ 85
+        have hB1_eq : B1 = 2 ^ 85 - 1 - (U % 2 ^ 85) := by
+          have hb1 : B1 = (ECDSAAdd.regValue t st.basis / 2 ^ 85) % 2 ^ 85 := by
+            have ha := (regValue_take_drop t 85 st.basis (by omega)).2
+            have hb := (regValue_take_drop (t.drop 85) 85 st.basis (by simp [ht_l])).1
+            rw [← ha]; exact hb
+          rw [hb1, ht_comp]
+          have hmod_lt : T % 2 ^ 255 < 2 ^ 255 := Nat.mod_lt _ (Nat.two_pow_pos 255)
+          have hq1_lt : (T % 2 ^ 255) / 2 ^ 85 < 2 ^ 170 := by
+            rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 85), show 2 ^ 170 * 2 ^ 85 = 2 ^ 255 by norm_num]; exact hmod_lt
+          have hdiv1 := Nat.div_add_mod (T % 2 ^ 255) (2 ^ 85)
+          have hrem1_lt : (T % 2 ^ 255) % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+          have hsub_div : (2 ^ 255 - 1 - T % 2 ^ 255) / 2 ^ 85 = 2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85 := by
+            have hmul : 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) = 2 ^ 255 - 2 ^ 85 - 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) := by
+              have h1 : 2 ^ 85 * (2 ^ 170 - 1) = 2 ^ 255 - 2 ^ 85 := by rw [Nat.mul_sub_left_distrib, Nat.mul_one]; norm_num
+              rw [Nat.mul_sub_left_distrib, h1]
+            have hle : 2 ^ 85 * ((T % 2 ^ 255) / 2 ^ 85) + 2 ^ 85 ≤ 2 ^ 255 := by
+              have := Nat.mul_le_mul_left (2 ^ 85) (Nat.succ_le_of_lt hq1_lt)
+              rw [Nat.mul_succ, show 2 ^ 85 * 2 ^ 170 = 2 ^ 255 by norm_num] at this; exact this
+            have heq : 2 ^ 255 - 1 - T % 2 ^ 255 = (2 ^ 85 - 1 - (T % 2 ^ 255) % 2 ^ 85) + 2 ^ 85 * (2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85) := by omega
+            rw [heq, Nat.add_mul_div_left _ _ (Nat.two_pow_pos 85), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+          rw [hsub_div]
+          have hU_mod : (T % 2 ^ 255) / 2 ^ 85 % 2 ^ 85 = U % 2 ^ 85 := by
+            have hdivU : U = (T % 2 ^ 255) / 2 ^ 85 + 2 ^ 170 * (T / 2 ^ 255) := by
+              have hd := Nat.div_add_mod T (2 ^ 255)
+              have h255 : (2 ^ 255 : Nat) = 2 ^ 85 * 2 ^ 170 := by norm_num
+              have hTeq : T = T % 2 ^ 255 + 2 ^ 85 * (2 ^ 170 * (T / 2 ^ 255)) := by linarith
+              dsimp only [U]
+              conv_lhs => rw [hTeq]
+              rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos 85)]
+            rw [hdivU, show 2 ^ 170 * (T / 2 ^ 255) = 2 ^ 85 * (2 ^ 85 * (T / 2 ^ 255)) by ring, Nat.add_mul_mod_self_left]
+          have hq2_lt : ((T % 2 ^ 255) / 2 ^ 85) / 2 ^ 85 < 2 ^ 85 := by
+            rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 85), show 2 ^ 85 * 2 ^ 85 = 2 ^ 170 by norm_num]; exact hq1_lt
+          have hdiv2 := Nat.div_add_mod ((T % 2 ^ 255) / 2 ^ 85) (2 ^ 85)
+          have hmul2 : 2 ^ 85 * (2 ^ 85 - 1 - ((T % 2 ^ 255) / 2 ^ 85) / 2 ^ 85) = 2 ^ 170 - 2 ^ 85 - 2 ^ 85 * (((T % 2 ^ 255) / 2 ^ 85) / 2 ^ 85) := by
+            have h1 : 2 ^ 85 * (2 ^ 85 - 1) = 2 ^ 170 - 2 ^ 85 := by rw [Nat.mul_sub_left_distrib, Nat.mul_one]; norm_num
+            rw [Nat.mul_sub_left_distrib, h1]
+          have hle2 : 2 ^ 85 * (((T % 2 ^ 255) / 2 ^ 85) / 2 ^ 85) + 2 ^ 85 ≤ 2 ^ 170 := by
+            have := Nat.mul_le_mul_left (2 ^ 85) (Nat.succ_le_of_lt hq2_lt)
+            rw [Nat.mul_succ, show 2 ^ 85 * 2 ^ 85 = 2 ^ 170 by norm_num] at this; exact this
+          have hlt2' : (T % 2 ^ 255) / 2 ^ 85 % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+          have heq2 : 2 ^ 170 - 1 - (T % 2 ^ 255) / 2 ^ 85 =
+              (2 ^ 85 - 1 - (T % 2 ^ 255) / 2 ^ 85 % 2 ^ 85) + 2 ^ 85 * (2 ^ 85 - 1 - ((T % 2 ^ 255) / 2 ^ 85) / 2 ^ 85) := by omega
+          rw [heq2, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), hU_mod]
+        have hov_eq : (st1.basis ov).toNat = U % 2 := by
+          have hT86 : T % 2 ^ 86 = cIn.toNat + 2 * A0 := by
+            have hd := Nat.div_add_mod (ECDSAAdd.regValue s st.basis) (2 ^ 85)
+            have hc_le : cIn.toNat ≤ 1 := by cases cIn <;> decide
+            rw [hT_split, show cIn.toNat + 2 * ECDSAAdd.regValue s st.basis =
+                (cIn.toNat + 2 * A0) + 2 ^ 86 * (ECDSAAdd.regValue s st.basis / 2 ^ 85) by
+              rw [hA0_eq, show (2 ^ 86 : Nat) = 2 * 2 ^ 85 by norm_num]; linarith,
+              Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+          have hb85_eq : T % 2 ^ 86 = T % 2 ^ 85 + 2 ^ 85 * (U % 2) := by
+            have h1 := Nat.div_add_mod T (2 ^ 85)
+            have h2 := Nat.div_add_mod U 2
+            have hlt85 := Nat.mod_lt T (Nat.two_pow_pos 85)
+            have hlt2 := Nat.mod_lt U (by decide : 0 < 2)
+            have hTeq : T = (T % 2 ^ 85 + 2 ^ 85 * (U % 2)) + 2 ^ 86 * (U / 2) := by
+              have h86 : (2 ^ 86 : Nat) = 2 ^ 85 * 2 := by norm_num
+              dsimp only [U] at h2 ⊢; linarith
+            conv_lhs => rw [hTeq]
+            rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+          have hlt85 := Nat.mod_lt T (Nat.two_pow_pos 85)
+          have hlt2 := Nat.mod_lt U (by decide : 0 < 2)
+          have hc_le : cIn.toNat ≤ 1 := by cases cIn <;> decide
+          rw [hst1_bc0]
+          by_cases hu0 : U % 2 = 0
+          · rw [hu0, decide_eq_false (by omega)]; rfl
+          · have hu1 : U % 2 = 1 := by omega
+            rw [hu1, decide_eq_true (by omega)]; rfl
+        have hU_div2 : U / 2 = ECDSAAdd.regValue s st.basis / 2 ^ 85 := by
+          dsimp only [U]; rw [Nat.div_div_eq_div_mul, show 2 ^ 85 * 2 = 2 * 2 ^ 85 by ring, ← Nat.div_div_eq_div_mul, hT_div2]
+        have hU86 : U % 2 ^ 86 = (U % 2) + 2 * A1 := by
+          have hd := Nat.div_add_mod U 2
+          have hd2 := Nat.div_add_mod (U / 2) (2 ^ 85)
+          have hlt2 := Nat.mod_lt U (by decide : 0 < 2)
+          have hUeq : U = (U % 2 + 2 * A1) + 2 ^ 86 * (U / 2 / 2 ^ 85) := by
+            have h86 : (2 ^ 86 : Nat) = 2 * 2 ^ 85 := by norm_num
+            rw [hA1_eq, ← hU_div2]; linarith
+          conv_lhs => rw [hUeq]
+          rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        set b170 := (U / 2 ^ 85) % 2
+        have hb170_eq : U % 2 ^ 86 = U % 2 ^ 85 + 2 ^ 85 * b170 := by
+          have h1 := Nat.div_add_mod U (2 ^ 85)
+          have h2 := Nat.div_add_mod (U / 2 ^ 85) 2
+          have hlt85 := Nat.mod_lt U (Nat.two_pow_pos 85)
+          have hlt2 : b170 < 2 := Nat.mod_lt _ (by decide)
+          have hUeq : U = (U % 2 ^ 85 + 2 ^ 85 * b170) + 2 ^ 86 * (U / 2 ^ 85 / 2) := by
+            have h86 : (2 ^ 86 : Nat) = 2 ^ 85 * 2 := by norm_num
+            dsimp only [b170]; linarith
+          conv_lhs => rw [hUeq]
+          rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        have hlt85 := Nat.mod_lt U (Nat.two_pow_pos 85)
+        have hlt2 : b170 < 2 := Nat.mod_lt _ (by decide)
+        have hu2_lt := Nat.mod_lt U (by decide : 0 < 2)
+        exact chunk_cmp_exact_comp 85 ck A1 B1 (st1.basis ov).toNat b170 hck1 (by omega) hA1_lt (by omega)
+          (by omega) (fun h0 => by omega) (fun h1 => by omega)
     rw [htg6, hc5, hst3_bc1, htd, hsd]; simp only [controlValue, Bool.true_and, hcmp, Bool.xor_self]
   -- Combine all 7 steps!
   refine ⟨hp6.trans (hp5.trans (hp4.trans (hp3.trans (h2_eq.1.trans (hp1.trans h0_eq.1))))), ?_, ?_⟩
@@ -6097,6 +6385,62 @@ def GoodPMAddHalve (ck fk fw : Nat) (sign : Bool) (T S : Nat) : Prop :=
   cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 ∧
   cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256
 
+/-- Terminal-tick (`sign = false`, `T = S`) half-width goodness predicate for `pmAddHalve`:
+    requires ZERO `cNat` fold/range guards and HALF the width on `ck` and `fk`! -/
+def GoodPMAddHalveTerm (ck fk : Nat) (T : Nat) : Prop :=
+  (T % 2 ^ 86) + 2 ^ (85 - ck) < 2 ^ 86 ∧
+  ((T / 2 ^ 86) % 2 ^ 85) + 2 ^ (84 - ck) < 2 ^ 85 ∧
+  T + 2 ^ (255 - fk) < 2 ^ 256
+
+/-- Exact terminal arithmetic for `pmAddHalve` when `sign = false` and `T = S < p`:
+    `par = false`, so `minusF = plusF = plus2F = false`, `xFold = (2 * T) % 2^256`,
+    and NO `cNat ≤ sumLo` or `sumLo + 2*cNat < 2^256` guard is required! -/
+private theorem pmAddHalve_mod_exact_term (T : Nat) (hT : T < ECDSAAdd.p) :
+    let sumLo := (T + T) % 2 ^ 256
+    let ov := decide (2 ^ 256 ≤ T + T)
+    let par := decide (sumLo % 2 = 1)
+    let nsP := (!false) && par
+    let sP := par ^^ nsP
+    let minusF := (!ov) && nsP
+    let plus2F := ov && sP
+    let plusF := par ^^ false ^^ minusF
+    let xFold := if plusF then sumLo + cNat else if plus2F then sumLo + 2 * cNat else if minusF then sumLo - cNat else sumLo
+    let topBit := par ^^ ov ^^ false
+    (plusF = false ∧ plus2F = false ∧ minusF = false) ∧
+    (plusF.toNat + plus2F.toNat + minusF.toNat ≤ 1) ∧
+    (xFold < 2 ^ 256) ∧
+    (xFold % 2 = 0) ∧
+    (xFold / 2 + 2 ^ 255 * topBit.toNat =
+      halveMod ECDSAAdd.p (skywalkSignedNat ECDSAAdd.p true T T)) := by
+  have hp := p_add_cNat
+  have h256 : (2 ^ 256 : Nat) = 2 * 2 ^ 255 := by norm_num
+  have hT256 : T < 2 ^ 256 := hT.trans p_lt_two256
+  have heven : (T + T) % 2 ^ 256 % 2 = 0 := by
+    have h1 := Nat.mod_mod_of_dvd (T + T) ⟨2 ^ 255, by rw [← pow_succ']⟩
+    omega
+  have hpar : decide ((T + T) % 2 ^ 256 % 2 = 1) = false := decide_eq_false (by omega)
+  dsimp only
+  simp only [hpar, Bool.not_false, Bool.and_false, Bool.false_xor, Bool.xor_false, Bool.false_eq_true, ↓reduceIte,
+    Bool.toNat_false, Nat.add_zero]
+  refine ⟨⟨trivial, trivial, trivial⟩, by omega, Nat.mod_lt _ (Nat.two_pow_pos 256), heven, ?_⟩
+  have hhalve_self : halveMod ECDSAAdd.p (skywalkSignedNat ECDSAAdd.p true T T) = T := by
+    unfold skywalkSignedNat halveMod
+    simp only [↓reduceIte]
+    by_cases hlt : T + T < ECDSAAdd.p
+    · have hmodp : (T + T) % ECDSAAdd.p = T + T := Nat.mod_eq_of_lt hlt
+      rw [hmodp, show (T + T) % 2 = 0 by omega]; simp; omega
+    · have hmodp : (T + T) % ECDSAAdd.p = T + T - ECDSAAdd.p := by
+        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      have hp_odd : ECDSAAdd.p % 2 = 1 := by decide
+      have hodd : (T + T - ECDSAAdd.p) % 2 ≠ 0 := by omega
+      rw [hmodp, if_neg hodd]; omega
+  rw [hhalve_self]
+  by_cases hov : 2 ^ 256 ≤ T + T
+  · rw [decide_eq_true hov, Nat.mod_eq_sub_mod hov, Nat.mod_eq_of_lt (by omega)]
+    simp only [Bool.toNat_true, Nat.mul_one]; omega
+  · rw [decide_eq_false hov, Nat.mod_eq_of_lt (by omega)]
+    simp only [Bool.toNat_false, Nat.mul_zero, Nat.add_zero]; omega
+
 /-- Parametric integer arithmetic theorem for all 8 `(sign, ov, par)` cases of `pmAddHalve`
     (abstracted over `(pMod, cMod, M)` to avoid kernel reduction of `2^256`!). -/
 private theorem pmAddHalve_mod_exact_gen (pMod cMod M : Nat)
@@ -6300,7 +6644,9 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     (hov0 : s.basis ov = false) (hpar0 : s.basis par = false) (hns0 : s.basis nsP = false)
     (hsp0 : s.basis sP = false) (hmf0 : s.basis minusF = false) (hp20 : s.basis plus2F = false)
     (hcar0 : ∀ w ∈ carry, s.basis w = false)
-    (hgood : GoodPMAddHalve ck fk fw (s.basis sign) (ECDSAAdd.regValue tgt s.basis) (ECDSAAdd.regValue src s.basis)) :
+    (hgood : GoodPMAddHalve ck fk fw (s.basis sign) (ECDSAAdd.regValue tgt s.basis) (ECDSAAdd.regValue src s.basis) ∨
+      (s.basis sign = false ∧ ECDSAAdd.regValue tgt s.basis = ECDSAAdd.regValue src s.basis ∧
+       1 ≤ ck ∧ 1 ≤ fk ∧ GoodPMAddHalveTerm ck fk (ECDSAAdd.regValue tgt s.basis))) :
     let res := run (pmAddHalve ck fk fw sign src tgt carry ov par nsP sP minusF plus2F) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ tgt → res.basis q = s.basis q) ∧
@@ -6421,7 +6767,13 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
   obtain ⟨hp2, hfr2, hrv2_snoc⟩ := wChunkedAdd3_correct src tgt (carry ++ [par, nsP, sP, minusF, plus2F]) ov ck hs ht (by simp [hc]) hck hnd_add s1 m2
     ((hfr1 ov (hnot_tgt ov (by simp))).trans hov0)
     hs1_car_ext
-    (hs1_tgt.symm ▸ hgood.1)
+    (by
+      rcases hgood with hg | ⟨hsg0, hTS, hck1, _, htm⟩
+      · exact Or.inl (hs1_tgt.symm ▸ hg.1)
+      · right
+        have hT1_eq : T1 = T := by simp [T1, sg, hsg0]
+        rw [hs1_src, hs1_tgt, hT1_eq]
+        exact ⟨hTS.symm, hck1, htm.1, htm.2.1⟩)
   rw [hs2] at hp2 hfr2 hrv2_snoc
   rw [hs1_src, hs1_tgt, Nat.add_comm S T1] at hrv2_snoc
   have hT1_lt_256 : T1 < 2 ^ 256 := by dsimp only [T1]; split_ifs <;> (have := hT_lt.trans p_lt_two256; omega)
@@ -6461,7 +6813,22 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     have ht1 := (List.take_sublist fw tgt).count_le u
     have hc1 := (List.take_sublist (fw - 2) carry).count_le u
     simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have harith := pmAddHalve_mod_exact sg T S hT_lt hS_lt hgood.2.2.2.1 hgood.2.2.2.2.1
+  have harith : (pFB.toNat + p2FB.toNat + mFB.toNat ≤ 1) ∧
+      ((if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo) < 2 ^ 256) ∧
+      ((if sg then 2 ^ 256 - 1 - (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)
+        else (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)) % 2 = 0) ∧
+      ((if sg then 2 ^ 256 - 1 - (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)
+        else (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)) / 2 + 2 ^ 255 * topB.toNat =
+        halveMod ECDSAAdd.p (skywalkSignedNat ECDSAAdd.p (!sg) T S)) := by
+    rcases hgood with hg | ⟨hsg0, hTS, _, _, _⟩
+    · exact pmAddHalve_mod_exact sg T S hT_lt hS_lt hg.2.2.2.1 hg.2.2.2.2.1
+    · have hmt := pmAddHalve_mod_exact_term T hT_lt
+      have hsg' : sg = false := hsg0
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = T := by simp [T1, hsg']
+      dsimp only [pFB, p2FB, mFB, sPB, nsPB, parB, ovB, topB, sumLo] at ⊢
+      simp only [hsg', hS', hT1', Bool.false_eq_true, ↓reduceIte, Bool.not_false]
+      exact hmt.2
   have hs3_b0 : s3.basis ((tgt.take fw).headD 0) = parB := by
     have hhead : (tgt.take fw).headD 0 = tgt.headD 0 := by cases tgt with | nil => simp at ht | cons b _ => cases fw with | zero => omega | succ _ => rfl
     rw [hhead]
@@ -6524,7 +6891,20 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
     have hc_lt_fw : 2 * cNat < 2 ^ fw := by
       have h35 : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
       exact h35.trans_le (Nat.pow_le_pow_right (by decide) hfw_lo)
-    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1.1 hgood.2.2.1.2 hc_lt_fw
+    rcases hgood with hg | ⟨hsg0, hTS, _, _, _⟩
+    · exact foldDelta_recombine sumLo fw pFB p2FB mFB hg.2.1 hg.2.2.1.1 hg.2.2.1.2 hc_lt_fw
+    · have hmt := (pmAddHalve_mod_exact_term T hT_lt).1
+      have hsg' : sg = false := hsg0
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = T := by simp [T1, hsg']
+      have hfl : pFB = false ∧ p2FB = false ∧ mFB = false := by
+        dsimp only [pFB, p2FB, mFB, sPB, nsPB, parB, ovB, sumLo]
+        simp only [hsg', hS', hT1']
+        exact hmt
+      exact foldDelta_recombine sumLo fw pFB p2FB mFB
+        (fun h => by rw [hfl.2.2] at h; cases h)
+        (fun h => by rw [hfl.1] at h; cases h)
+        (fun h => by rw [hfl.2.1] at h; cases h) hc_lt_fw
   -- Phase 5: `P5` uncomputes `plus2F, minusF, nsP` and sets `par ← topB` via standalone `pmAddHalve_selUncomp_spec`!
   have hs4_not_tgt (u : Wire) (hu : u ∈ [sign, ov, par, nsP, sP, minusF, plus2F]) : s4.basis u = s3.basis u :=
     hfr4 u (fun hm => hnot_tgt u (Or.inl hu) (List.mem_of_mem_take hm))
@@ -6585,9 +6965,23 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
   have hcmp_match : decide (ECDSAAdd.regValue (tgt.drop (256 - fk)) s5.basis < ECDSAAdd.regValue (src.drop (256 - fk)) s5.basis) = ovB := by
     rw [(regValue_take_drop tgt (256 - fk) s5.basis (by omega)).2,
         (regValue_take_drop src (256 - fk) s5.basis (by omega)).2, hs5_tgt, hs5_src]
-    have hd_lo : sumLo ≤ xFold + cNat := by dsimp only [xFold]; split_ifs <;> omega
-    have hd_hi : xFold ≤ sumLo + 2 * cNat := by dsimp only [xFold]; split_ifs <;> omega
-    exact pmAddHalve_cmp_exact (by omega) T1 S xFold hT1_lt_256 hS_lt_256 hgood.2.2.2.2.2.1 hgood.2.2.2.2.2.2 hd_lo hd_hi
+    rcases hgood with hg | ⟨hsg0, hTS, _, hfk1, htm⟩
+    · have hd_lo : sumLo ≤ xFold + cNat := by dsimp only [xFold]; split_ifs <;> omega
+      have hd_hi : xFold ≤ sumLo + 2 * cNat := by dsimp only [xFold]; split_ifs <;> omega
+      exact pmAddHalve_cmp_exact (by omega) T1 S xFold hT1_lt_256 hS_lt_256 hg.2.2.2.2.2.1 hg.2.2.2.2.2.2 hd_lo hd_hi
+    · have hmt := (pmAddHalve_mod_exact_term T hT_lt).1
+      have hsg' : sg = false := hsg0
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = T := by simp [T1, hsg']
+      have hfl : pFB = false ∧ p2FB = false ∧ mFB = false := by
+        dsimp only [pFB, p2FB, mFB, sPB, nsPB, parB, ovB, sumLo]
+        simp only [hsg', hS', hT1']
+        exact hmt
+      have hxf : xFold = (T + T) % 2 ^ 256 := by
+        simp only [xFold, hfl.1, hfl.2.1, hfl.2.2, Bool.false_eq_true, ↓reduceIte, sumLo, hT1', hS']
+      have hov_eq : ovB = decide (2 ^ 256 ≤ T + T) := by simp only [ovB, hT1', hS']
+      rw [hxf, hS', hov_eq]
+      simpa only [Nat.add_zero] using chunk_cmp_exact_double 256 fk T 0 hfk1 (by omega) htm.2.2 (by omega)
   have hs6_ov : s6.basis ov = false := by
     rw [hs6_ov']; simp only [controlValue, hs5_ov, hcmp_match, Bool.true_and, Bool.xor_self]
   have hs6_ph : s6.phase = s.phase :=
@@ -6633,20 +7027,16 @@ theorem pmAddHalve_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 80) 
 
 /-- Single-scalar failure cardinality for `pmAddHalve` along a linear Skywalk ray
     `T = α * κ`, `S = β * κ` with `α ≠ 0` and `γ := α + (-1)^sign * β ≠ 0` in `Fp`!
-    Total bad `κ ∈ Fp`: `≤ 2 * 2^(256 - ck) + 2^(256 - fk) + 4 * cNat * 2^(256 - fw) + 9 * cNat`! -/
+    Parity-refined fold bound: `≤ 2 * 2^(256 - ck) + 2^(256 - fk) + (cNat + cNat / 2) * 2^(256 - fw) + 9 * cNat`! -/
 theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
     (sign : Bool) (α β : ECDSAAdd.Fp)
     (hα : α ≠ 0) (hγ : (if sign then α - β else α + β) ≠ 0) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMAddHalve ck fk fw sign (α * κ).val (β * κ).val)).card ≤
-      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 9 * cNat := by
+      2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + (cNat + cNat / 2) * 2 ^ (256 - fw) + 9 * cNat := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   haveI : Fact (Nat.Prime ECDSAAdd.p) := ⟨ECDSAAdd.Secp256k1.p_prime⟩
   let γ : ECDSAAdd.Fp := if sign then α - β else α + β
-  -- Split failure into 3 pure single-coordinate sets:
-  -- B1 (in T = α * κ): `¬ GoodChunkedAdd3 ck T1` (`≤ 2 * 2^(256 - ck)`)
-  -- B2 (in T = α * κ): `¬ (cNat ≤ T1 ∧ T1 + 2^(256 - fk) + 2*cNat < 2^256)` (`≤ 2^(256 - fk) + 3 * cNat`)
-  -- B3 (in U = γ * κ): exact sign/ov-dependent fold boundary (`≤ 2 * cNat * 2^(256 - fw) + 6 * cNat`)
   let B1 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     ¬ GoodChunkedAdd3 ck (if sign then 2 ^ 256 - 1 - (α * κ).val else (α * κ).val))
   let B2 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
@@ -6654,7 +7044,9 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
     ¬ (cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256))
   let B3 := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let U := (γ * κ).val
-    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨ U % 2 ^ fw < cNat ∨ (sign = true ∧ 2 ^ fw ≤ U % 2 ^ fw + cNat))
+    U < 3 * cNat ∨ ECDSAAdd.p ≤ U + 3 * cNat ∨
+      (U % 2 ^ fw < cNat ∧ (sign = false ∨ U % 2 = 1)) ∨
+      (sign = true ∧ 2 ^ fw ≤ U % 2 ^ fw + cNat))
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
       ¬ GoodPMAddHalve ck fk fw sign (α * κ).val (β * κ).val) ⊆ B1 ∪ B2 ∪ B3 := by
     intro κ hκ
@@ -6685,11 +7077,12 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
         have : 3 * cNat < 2 ^ 35 := by unfold cNat; decide
         exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
       cases hsi : sign
-      · -- sign = false: `γ = α + β`, `U = (T + S) % p`, `sumLo = (T + S) % 2^256`
-        have hU_eq : (γ * κ).val = ((α * κ).val + (β * κ).val) % ECDSAAdd.p := by
+      · have hU_eq : (γ * κ).val = ((α * κ).val + (β * κ).val) % ECDSAAdd.p := by
           have : γ * κ = α * κ + β * κ := by dsimp only [γ]; rw [hsi]; simp only [Bool.false_eq_true, ↓reduceIte, add_mul]
           rw [this, ZMod.val_add]
-        simp only [hsi, Bool.false_eq_true, ↓reduceIte] at h3a h3b h3c h3d ⊢
+        simp only [hsi, Bool.false_eq_true, ↓reduceIte] at h3a h3b ⊢
+        have h3c' : cNat ≤ (γ * κ).val % 2 ^ fw := by
+          by_contra hlt; exact (h3c (not_le.mp hlt)).1 hsi
         by_cases hsum_p : (α * κ).val + (β * κ).val < ECDSAAdd.p
         · have hU : (γ * κ).val = (α * κ).val + (β * κ).val := by rw [hU_eq, Nat.mod_eq_of_lt hsum_p]
           have hlo : ((α * κ).val + (β * κ).val) % 2 ^ 256 = (γ * κ).val := by rw [Nat.mod_eq_of_lt (by omega), hU]
@@ -6715,14 +7108,15 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
             have hm_lt : (γ * κ).val % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
             refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => ?_⟩, by omega, by omega⟩
             cases decide (((γ * κ).val - cNat) % 2 = 1) <;> simp at hf
-      · -- sign = true: `γ = α - β`, `U = (T + p - S) % p`, `sumLo = (2^256 - 1 - T + S) % 2^256`
-        have hU_eq : (γ * κ).val = ((α * κ).val + ECDSAAdd.p - (β * κ).val) % ECDSAAdd.p := by
+      · have hU_eq : (γ * κ).val = ((α * κ).val + ECDSAAdd.p - (β * κ).val) % ECDSAAdd.p := by
           have h1 : γ * κ = α * κ - β * κ := by dsimp only [γ]; rw [hsi]; simp only [↓reduceIte, sub_mul]
           have h2 : α * κ - β * κ = (((α * κ).val + ECDSAAdd.p - (β * κ).val : Nat) : ECDSAAdd.Fp) := by
             rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, add_zero]
           rw [h1, h2, ZMod.val_natCast]
-        simp only [hsi, ↓reduceIte] at h3a h3b h3c h3d ⊢
-        have h3d' : (γ * κ).val % 2 ^ fw + cNat < 2 ^ fw := h3d trivial
+        simp only [hsi, ↓reduceIte] at h3a h3b ⊢
+        have h3d' : (γ * κ).val % 2 ^ fw + cNat < 2 ^ fw := h3d hsi
+        have h3c_odd : (γ * κ).val % 2 = 1 → cNat ≤ (γ * κ).val % 2 ^ fw := fun hodd => by
+          by_contra hlt; exact (h3c (not_le.mp hlt)).2 hodd
         by_cases hST : (β * κ).val ≤ (α * κ).val
         · have hU : (γ * κ).val = (α * κ).val - (β * κ).val := by
             rw [hU_eq, Nat.mod_eq_sub_mod (by omega), show (α * κ).val + ECDSAAdd.p - (β * κ).val - ECDSAAdd.p = (α * κ).val - (β * κ).val by omega,
@@ -6744,7 +7138,15 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
               have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega
             rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega)]
           rw [hov, hlo, hmod_comp]
-          refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hf => by simp at hf⟩, by omega, by omega⟩
+          refine ⟨fun hf => by simp at hf, ⟨fun hpf => ?_, fun hf => by simp at hf⟩, by omega, by omega⟩
+          have hpar0 : decide ((2 ^ 256 - 1 - (γ * κ).val) % 2 = 1) = false := by
+            revert hpf; cases decide ((2 ^ 256 - 1 - (γ * κ).val) % 2 = 1) <;> simp
+          have hU_odd : (γ * κ).val % 2 = 1 := by
+            have h256_ev : (2 ^ 256 : Nat) % 2 = 0 := by decide
+            have hltU : (γ * κ).val < 2 ^ 256 := (ZMod.val_lt _).trans p_lt_two256
+            have h0 : (2 ^ 256 - 1 - (γ * κ).val) % 2 ≠ 1 := of_decide_eq_false hpar0
+            omega
+          have := h3c_odd hU_odd; omega
         · have hU : (γ * κ).val = ECDSAAdd.p - ((β * κ).val - (α * κ).val) := by
             rw [hU_eq, show (α * κ).val + ECDSAAdd.p - (β * κ).val = ECDSAAdd.p - ((β * κ).val - (α * κ).val) by omega,
               Nat.mod_eq_of_lt (by omega)]
@@ -6765,7 +7167,15 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
               have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega
             rw [heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := Nat.mod_lt (γ * κ).val (Nat.two_pow_pos fw); omega)]
           rw [hov, hlo, hmod_comp]
-          refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun _ => by omega⟩, by omega, by omega⟩
+          refine ⟨fun hf => by simp at hf, ⟨fun _ => by omega, fun hp2f => ?_⟩, by omega, by omega⟩
+          have hpar1 : decide ((ECDSAAdd.p - 1 - (γ * κ).val) % 2 = 1) = true := by
+            revert hp2f; cases decide ((ECDSAAdd.p - 1 - (γ * κ).val) % 2 = 1) <;> simp
+          have hU_odd : (γ * κ).val % 2 = 1 := by
+            have hp_odd : ECDSAAdd.p % 2 = 1 := by decide
+            have hltU : (γ * κ).val < ECDSAAdd.p := ZMod.val_lt _
+            have h1 : (ECDSAAdd.p - 1 - (γ * κ).val) % 2 = 1 := of_decide_eq_true hpar1
+            omega
+          have := h3c_odd hU_odd; omega
     exact ⟨h1, h4.1, h4.2.1, h4.2.2.1, h4.2.2.2, h2a, h2b⟩
   -- Now bound `B1.card`, `B2.card`, `B3.card` via bijections `κ ↦ α * κ` and `κ ↦ γ * κ`!
   have hB1 : B1.card ≤ 2 * 2 ^ (256 - ck) := by
@@ -6826,14 +7236,15 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
           exact ZMod.val_injective _ heq
         simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
     exact (Finset.card_le_card_of_injOn f hmaps hinj).trans hS2
-  have hB3 : B3.card ≤ 2 * cNat * 2 ^ (256 - fw) + 6 * cNat := by
+  have hB3 : B3.card ≤ (cNat + cNat / 2) * 2 ^ (256 - fw) + 6 * cNat := by
     let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun κ => γ * κ
     have hinj : Set.InjOn f (B3 : Set ECDSAAdd.Fp) := fun a _ b _ heq => mul_left_cancel₀ hγ heq
     let S3a := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val < 3 * cNat ∨ ECDSAAdd.p ≤ z.val + 3 * cNat)
-    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp => z.val % 2 ^ fw < cNat ∨ 2 ^ fw ≤ z.val % 2 ^ fw + cNat)
+    let S3b := Finset.univ.filter (fun z : ECDSAAdd.Fp =>
+      (z.val % 2 ^ fw < cNat ∧ (sign = false ∨ z.val % 2 = 1)) ∨ (sign = true ∧ 2 ^ fw ≤ z.val % 2 ^ fw + cNat))
     have hmaps : Set.MapsTo f (B3 : Set ECDSAAdd.Fp) ((S3a ∪ S3b : Finset ECDSAAdd.Fp) : Set ECDSAAdd.Fp) := by
       intro κ hκ; simp only [Finset.mem_coe, B3, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S3a, S3b, f] at hκ ⊢
-      rcases hκ with h | h | h | ⟨_, h⟩
+      rcases hκ with h | h | h | h
       · exact Or.inl (Or.inl h)
       · exact Or.inl (Or.inr h)
       · exact Or.inr (Or.inl h)
@@ -6860,42 +7271,237 @@ theorem pmAddHalve_bad_card {ck fk fw : Nat} (hck : ck ≤ 85) (hfk : fk ≤ 256
           rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at heq
           exact ZMod.val_injective _ (by omega)
       simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
-    have hc3b : S3b.card ≤ 2 * cNat * 2 ^ (256 - fw) := by
+    have hc3b : S3b.card ≤ (cNat + cNat / 2) * 2 ^ (256 - fw) := by
       have hc_pos : 0 < cNat := by unfold cNat; decide
-      let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (2 * cNat) := fun z =>
-        (⟨z.val / 2 ^ fw, by
-            rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]
-            exact z.isLt.trans p_lt_two256⟩,
-         if h1 : z.val % 2 ^ fw < cNat then ⟨z.val % 2 ^ fw, by omega⟩
-         else ⟨cNat + (2 ^ fw - 1 - z.val % 2 ^ fw) % cNat, by
-           have := Nat.mod_lt (2 ^ fw - 1 - z.val % 2 ^ fw) hc_pos; omega⟩)
-      have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
-        intro a ha b hb heq
-        simp only [Finset.mem_coe, S3b, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-        have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
-        have hr := congrArg (fun x => x.2.val) heq
-        dsimp only [g] at hr
-        have ham : ZMod.val a % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
-        have hbm : ZMod.val b % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
-        have hmod_eq : ZMod.val a % 2 ^ fw = ZMod.val b % 2 ^ fw := by
-          split_ifs at hr with h1 h2 h2
-          · exact hr
-          · dsimp only at hr; omega
-          · dsimp only at hr; omega
-          · dsimp only at hr
-            have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + cNat := by rcases ha with h | h; omega; exact h
-            have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + cNat := by rcases hb with h | h; omega; exact h
-            have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
-            have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
-            rw [hma, hmb] at hr; omega
-        exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hmod_eq])
-      have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
-      simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard
-      rw [Nat.mul_comm] at hcard; exact hcard
+      have hc_odd : cNat % 2 = 1 := by unfold cNat; decide
+      cases hsi : sign
+      · let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin cNat := fun z =>
+          (⟨z.val / 2 ^ fw, by
+              rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]
+              exact z.isLt.trans p_lt_two256⟩,
+           ⟨z.val % 2 ^ fw % cNat, Nat.mod_lt _ hc_pos⟩)
+        have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
+          intro a ha b hb heq
+          simp only [Finset.mem_coe, S3b, hsi, Bool.false_eq_true, false_and, or_false, true_or, and_true,
+            Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
+          have hr : ZMod.val a % 2 ^ fw % cNat = ZMod.val b % 2 ^ fw % cNat := congrArg (fun x => x.2.val) heq
+          rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at hr
+          exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hr])
+        have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+        simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard
+        rw [Nat.mul_comm] at hcard
+        exact hcard.trans (Nat.mul_le_mul_right _ (by omega))
+      · let g : ECDSAAdd.Fp → Fin (2 ^ (256 - fw)) × Fin (cNat + cNat / 2) := fun z =>
+          (⟨z.val / 2 ^ fw, by
+              rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos fw), ← pow_add, Nat.sub_add_cancel hfw_hi]
+              exact z.isLt.trans p_lt_two256⟩,
+           if h1 : z.val % 2 ^ fw < cNat then ⟨(z.val % 2 ^ fw) / 2, by omega⟩
+           else ⟨cNat / 2 + (2 ^ fw - 1 - z.val % 2 ^ fw) % cNat, by
+             have := Nat.mod_lt (2 ^ fw - 1 - z.val % 2 ^ fw) hc_pos; omega⟩)
+        have hginj : Set.InjOn g (S3b : Set ECDSAAdd.Fp) := by
+          intro a ha b hb heq
+          simp only [Finset.mem_coe, S3b, hsi, Bool.true_eq_false, false_or, true_and,
+            Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+          have hq : ZMod.val a / 2 ^ fw = ZMod.val b / 2 ^ fw := congrArg (fun x => x.1.val) heq
+          have hr := congrArg (fun x => x.2.val) heq
+          dsimp only [g] at hr
+          have ham : ZMod.val a % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+          have hbm : ZMod.val b % 2 ^ fw < 2 ^ fw := Nat.mod_lt _ (Nat.two_pow_pos fw)
+          have h2dvd : 2 ∣ 2 ^ fw := ⟨2 ^ (fw - 1), by rw [← pow_succ', Nat.sub_add_cancel (by omega)]⟩
+          have hmod_eq : ZMod.val a % 2 ^ fw = ZMod.val b % 2 ^ fw := by
+            split_ifs at hr with h1 h2 h2
+            · dsimp only at hr
+              have ha_odd : ZMod.val a % 2 ^ fw % 2 = 1 := by
+                rw [Nat.mod_mod_of_dvd _ h2dvd]
+                rcases ha with ⟨_, ho⟩ | hhi
+                · exact ho
+                · have hc_fw : 2 * cNat < 2 ^ fw := by
+                    have : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
+                    exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
+                  omega
+              have hb_odd : ZMod.val b % 2 ^ fw % 2 = 1 := by
+                rw [Nat.mod_mod_of_dvd _ h2dvd]
+                rcases hb with ⟨_, ho⟩ | hhi
+                · exact ho
+                · have hc_fw : 2 * cNat < 2 ^ fw := by
+                    have : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
+                    exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
+                  omega
+              omega
+            · dsimp only at hr
+              have ha_odd : ZMod.val a % 2 ^ fw % 2 = 1 := by
+                rw [Nat.mod_mod_of_dvd _ h2dvd]
+                rcases ha with ⟨_, ho⟩ | hhi
+                · exact ho
+                · have hc_fw : 2 * cNat < 2 ^ fw := by
+                    have : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
+                    exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
+                  omega
+              omega
+            · dsimp only at hr
+              have hb_odd : ZMod.val b % 2 ^ fw % 2 = 1 := by
+                rw [Nat.mod_mod_of_dvd _ h2dvd]
+                rcases hb with ⟨_, ho⟩ | hhi
+                · exact ho
+                · have hc_fw : 2 * cNat < 2 ^ fw := by
+                    have : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
+                    exact this.trans_le (Nat.pow_le_pow_right (by decide) hfw)
+                  omega
+              omega
+            · dsimp only at hr
+              have ha2 : 2 ^ fw ≤ ZMod.val a % 2 ^ fw + cNat := by rcases ha with ⟨hlt, _⟩ | h; omega; exact h
+              have hb2 : 2 ^ fw ≤ ZMod.val b % 2 ^ fw + cNat := by rcases hb with ⟨hlt, _⟩ | h; omega; exact h
+              have hma : (2 ^ fw - 1 - ZMod.val a % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val a % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+              have hmb : (2 ^ fw - 1 - ZMod.val b % 2 ^ fw) % cNat = 2 ^ fw - 1 - ZMod.val b % 2 ^ fw := Nat.mod_eq_of_lt (by omega)
+              rw [hma, hmb] at hr; omega
+          exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ fw), ← Nat.div_add_mod (ZMod.val b) (2 ^ fw), hq, hmod_eq])
+        have hcard := Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+        simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard
+        rw [Nat.mul_comm] at hcard; exact hcard
     exact (Finset.card_le_card_of_injOn f hmaps hinj).trans ((Finset.card_union_le S3a S3b).trans (by omega))
   have htot := (Finset.card_le_card hsub).trans
     ((Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add hB1 hB2)) hB3))
   omega
+
+/-- Half-width terminal failure cardinality for `GoodPMAddHalveTerm ck fk κ.val`:
+    `≤ 2 * 2^(255 - ck) + 2^(255 - fk)` with ZERO `cNat` terms! -/
+theorem pmAddHalve_term_bad_card {ck fk : Nat} (hck1 : 1 ≤ ck) (hck : ck ≤ 84) (hfk1 : 1 ≤ fk) (hfk : fk ≤ 255) :
+    (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalveTerm ck fk κ.val)).card ≤
+      2 * 2 ^ (255 - ck) + 2 ^ (255 - fk) := by
+  haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
+  let S0 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ ((κ.val % 2 ^ 86) + 2 ^ (85 - ck) < 2 ^ 86))
+  let S1 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ (((κ.val / 2 ^ 86) % 2 ^ 85) + 2 ^ (84 - ck) < 2 ^ 85))
+  let S2 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ (κ.val + 2 ^ (255 - fk) < 2 ^ 256))
+  have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalveTerm ck fk κ.val) ⊆ (S0 ∪ S1) ∪ S2 := by
+    intro κ hκ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, S0, S1, S2, GoodPMAddHalveTerm] at hκ ⊢
+    by_contra hnot; push_neg at hnot; exact hκ ⟨hnot.1.1, hnot.1.2, hnot.2⟩
+  have hS0 : S0.card ≤ 2 ^ (255 - ck) := by
+    have hD_pos : 0 < 2 ^ (85 - ck) := Nat.two_pow_pos (85 - ck)
+    have hpow0 : 2 ^ (85 - ck) * 2 ^ 170 = 2 ^ (255 - ck) := by rw [← pow_add]; congr 1; omega
+    let g : ECDSAAdd.Fp → Fin (2 ^ (255 - ck)) := fun κ =>
+      ⟨2 ^ (85 - ck) * (ZMod.val κ / 2 ^ 86) + (2 ^ 86 - 1 - ZMod.val κ % 2 ^ 86) % 2 ^ (85 - ck), by
+        have hq : ZMod.val κ / 2 ^ 86 < 2 ^ 170 := by
+          rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 86), show 2 ^ 170 * 2 ^ 86 = 2 ^ 256 by norm_num]
+          exact κ.isLt.trans p_lt_two256
+        have hr : (2 ^ 86 - 1 - ZMod.val κ % 2 ^ 86) % 2 ^ (85 - ck) < 2 ^ (85 - ck) := Nat.mod_lt _ hD_pos
+        have hmul : 2 ^ (85 - ck) * (ZMod.val κ / 2 ^ 86 + 1) ≤ 2 ^ (85 - ck) * 2 ^ 170 :=
+          Nat.mul_le_mul_left _ hq
+        rw [Nat.mul_add, Nat.mul_one, hpow0] at hmul; omega⟩
+    have hginj : Set.InjOn g (S0 : Set ECDSAAdd.Fp) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S0, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at ha hb
+      have hval := congrArg Fin.val heq
+      dsimp only [g] at hval
+      have hra : (2 ^ 86 - 1 - ZMod.val a % 2 ^ 86) % 2 ^ (85 - ck) < 2 ^ (85 - ck) := Nat.mod_lt _ hD_pos
+      have hrb : (2 ^ 86 - 1 - ZMod.val b % 2 ^ 86) % 2 ^ (85 - ck) < 2 ^ (85 - ck) := Nat.mod_lt _ hD_pos
+      have hq : ZMod.val a / 2 ^ 86 = ZMod.val b / 2 ^ 86 := by
+        have h1 := congrArg (· / 2 ^ (85 - ck)) hval
+        dsimp only at h1
+        rw [Nat.mul_add_div hD_pos, Nat.mul_add_div hD_pos, Nat.div_eq_of_lt hra, Nat.div_eq_of_lt hrb,
+          Nat.add_zero, Nat.add_zero] at h1
+        exact h1
+      have hr : (2 ^ 86 - 1 - ZMod.val a % 2 ^ 86) % 2 ^ (85 - ck) =
+          (2 ^ 86 - 1 - ZMod.val b % 2 ^ 86) % 2 ^ (85 - ck) := by
+        have h1 := congrArg (· % 2 ^ (85 - ck)) hval
+        dsimp only at h1
+        rwa [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hra, Nat.mod_eq_of_lt hrb] at h1
+      have ham : ZMod.val a % 2 ^ 86 < 2 ^ 86 := Nat.mod_lt _ (Nat.two_pow_pos 86)
+      have hbm : ZMod.val b % 2 ^ 86 < 2 ^ 86 := Nat.mod_lt _ (Nat.two_pow_pos 86)
+      have hma : (2 ^ 86 - 1 - ZMod.val a % 2 ^ 86) % 2 ^ (85 - ck) = 2 ^ 86 - 1 - ZMod.val a % 2 ^ 86 :=
+        Nat.mod_eq_of_lt (by omega)
+      have hmb : (2 ^ 86 - 1 - ZMod.val b % 2 ^ 86) % 2 ^ (85 - ck) = 2 ^ 86 - 1 - ZMod.val b % 2 ^ 86 :=
+        Nat.mod_eq_of_lt (by omega)
+      rw [hma, hmb] at hr
+      have hmod_eq : ZMod.val a % 2 ^ 86 = ZMod.val b % 2 ^ 86 := by omega
+      exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ 86), ← Nat.div_add_mod (ZMod.val b) (2 ^ 86), hq, hmod_eq])
+    simpa only [Finset.card_univ, Fintype.card_fin] using
+      Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+  have hS1 : S1.card ≤ 2 ^ (255 - ck) := by
+    have hD1_pos : 0 < 2 ^ (84 - ck) := Nat.two_pow_pos (84 - ck)
+    have hD0_pos : 0 < 2 ^ 86 := Nat.two_pow_pos 86
+    have hpow1 : 2 ^ 86 * (2 ^ (84 - ck) * 2 ^ 85) = 2 ^ (255 - ck) := by
+      rw [← pow_add, ← pow_add]; congr 1; omega
+    let g : ECDSAAdd.Fp → Fin (2 ^ (255 - ck)) := fun κ =>
+      ⟨2 ^ 86 * (2 ^ (84 - ck) * (ZMod.val κ / 2 ^ 171) + (2 ^ 85 - 1 - (ZMod.val κ / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck)) +
+        (ZMod.val κ % 2 ^ 86), by
+        have hq2 : ZMod.val κ / 2 ^ 171 < 2 ^ 85 := by
+          rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 171), show 2 ^ 85 * 2 ^ 171 = 2 ^ 256 by norm_num]
+          exact κ.isLt.trans p_lt_two256
+        have hr1 : (2 ^ 85 - 1 - (ZMod.val κ / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) < 2 ^ (84 - ck) := Nat.mod_lt _ hD1_pos
+        have hr0 : ZMod.val κ % 2 ^ 86 < 2 ^ 86 := Nat.mod_lt _ hD0_pos
+        have hmid : 2 ^ (84 - ck) * (ZMod.val κ / 2 ^ 171) +
+            (2 ^ 85 - 1 - (ZMod.val κ / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) < 2 ^ (84 - ck) * 2 ^ 85 := by
+          have hmul : 2 ^ (84 - ck) * (ZMod.val κ / 2 ^ 171 + 1) ≤ 2 ^ (84 - ck) * 2 ^ 85 :=
+            Nat.mul_le_mul_left _ hq2
+          rw [Nat.mul_add, Nat.mul_one] at hmul; omega
+        have hmul2 : 2 ^ 86 * (2 ^ (84 - ck) * (ZMod.val κ / 2 ^ 171) +
+            (2 ^ 85 - 1 - (ZMod.val κ / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) + 1) ≤
+            2 ^ 86 * (2 ^ (84 - ck) * 2 ^ 85) := Nat.mul_le_mul_left _ hmid
+        rw [Nat.mul_add, Nat.mul_one, hpow1] at hmul2; omega⟩
+    have hginj : Set.InjOn g (S1 : Set ECDSAAdd.Fp) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S1, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at ha hb
+      have hval := congrArg Fin.val heq
+      dsimp only [g] at hval
+      have hr0a : ZMod.val a % 2 ^ 86 < 2 ^ 86 := Nat.mod_lt _ hD0_pos
+      have hr0b : ZMod.val b % 2 ^ 86 < 2 ^ 86 := Nat.mod_lt _ hD0_pos
+      have hr1a : (2 ^ 85 - 1 - (ZMod.val a / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) < 2 ^ (84 - ck) := Nat.mod_lt _ hD1_pos
+      have hr1b : (2 ^ 85 - 1 - (ZMod.val b / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) < 2 ^ (84 - ck) := Nat.mod_lt _ hD1_pos
+      have h0 : ZMod.val a % 2 ^ 86 = ZMod.val b % 2 ^ 86 := by
+        have h1 := congrArg (· % 2 ^ 86) hval
+        dsimp only at h1
+        rwa [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hr0a, Nat.mod_eq_of_lt hr0b] at h1
+      have hmid_eq : 2 ^ (84 - ck) * (ZMod.val a / 2 ^ 171) + (2 ^ 85 - 1 - (ZMod.val a / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) =
+          2 ^ (84 - ck) * (ZMod.val b / 2 ^ 171) + (2 ^ 85 - 1 - (ZMod.val b / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) := by
+        have h1 := congrArg (· / 2 ^ 86) hval
+        dsimp only at h1
+        rwa [Nat.mul_add_div hD0_pos, Nat.mul_add_div hD0_pos, Nat.div_eq_of_lt hr0a, Nat.div_eq_of_lt hr0b,
+          Nat.add_zero, Nat.add_zero] at h1
+      have h2 : ZMod.val a / 2 ^ 171 = ZMod.val b / 2 ^ 171 := by
+        have h1 := congrArg (· / 2 ^ (84 - ck)) hmid_eq
+        dsimp only at h1
+        rwa [Nat.mul_add_div hD1_pos, Nat.mul_add_div hD1_pos, Nat.div_eq_of_lt hr1a, Nat.div_eq_of_lt hr1b,
+          Nat.add_zero, Nat.add_zero] at h1
+      have h1 : (2 ^ 85 - 1 - (ZMod.val a / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) =
+          (2 ^ 85 - 1 - (ZMod.val b / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) := by
+        have hm := congrArg (· % 2 ^ (84 - ck)) hmid_eq
+        dsimp only at hm
+        rwa [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hr1a, Nat.mod_eq_of_lt hr1b] at hm
+      have ham : (ZMod.val a / 2 ^ 86) % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+      have hbm : (ZMod.val b / 2 ^ 86) % 2 ^ 85 < 2 ^ 85 := Nat.mod_lt _ (Nat.two_pow_pos 85)
+      have hma : (2 ^ 85 - 1 - (ZMod.val a / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) = 2 ^ 85 - 1 - (ZMod.val a / 2 ^ 86) % 2 ^ 85 :=
+        Nat.mod_eq_of_lt (by omega)
+      have hmb : (2 ^ 85 - 1 - (ZMod.val b / 2 ^ 86) % 2 ^ 85) % 2 ^ (84 - ck) = 2 ^ 85 - 1 - (ZMod.val b / 2 ^ 86) % 2 ^ 85 :=
+        Nat.mod_eq_of_lt (by omega)
+      rw [hma, hmb] at h1
+      have h1' : (ZMod.val a / 2 ^ 86) % 2 ^ 85 = (ZMod.val b / 2 ^ 86) % 2 ^ 85 := by omega
+      have hdiv_eq : ZMod.val a / 2 ^ 86 = ZMod.val b / 2 ^ 86 := by
+        have ha2 : (ZMod.val a / 2 ^ 86) / 2 ^ 85 = ZMod.val a / 2 ^ 171 := by
+          rw [Nat.div_div_eq_div_mul, show 2 ^ 86 * 2 ^ 85 = 2 ^ 171 by norm_num]
+        have hb2 : (ZMod.val b / 2 ^ 86) / 2 ^ 85 = ZMod.val b / 2 ^ 171 := by
+          rw [Nat.div_div_eq_div_mul, show 2 ^ 86 * 2 ^ 85 = 2 ^ 171 by norm_num]
+        rw [← Nat.div_add_mod (ZMod.val a / 2 ^ 86) (2 ^ 85), ← Nat.div_add_mod (ZMod.val b / 2 ^ 86) (2 ^ 85), ha2, hb2, h2, h1']
+      exact ZMod.val_injective _ (by rw [← Nat.div_add_mod (ZMod.val a) (2 ^ 86), ← Nat.div_add_mod (ZMod.val b) (2 ^ 86), hdiv_eq, h0])
+    simpa only [Finset.card_univ, Fintype.card_fin] using
+      Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+  have hS2 : S2.card ≤ 2 ^ (255 - fk) := by
+    let g : ECDSAAdd.Fp → Fin (2 ^ (255 - fk)) := fun κ =>
+      ⟨(2 ^ 256 - 1 - κ.val) % 2 ^ (255 - fk), Nat.mod_lt _ (Nat.two_pow_pos _)⟩
+    have hginj : Set.InjOn g (S2 : Set ECDSAAdd.Fp) := by
+      intro a ha b hb heq
+      simp only [Finset.mem_coe, S2, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at ha hb
+      have hr : (2 ^ 256 - 1 - a.val) % 2 ^ (255 - fk) = (2 ^ 256 - 1 - b.val) % 2 ^ (255 - fk) :=
+        congrArg Fin.val heq
+      have ha_lt : a.val < 2 ^ 256 := a.isLt.trans p_lt_two256
+      have hb_lt : b.val < 2 ^ 256 := b.isLt.trans p_lt_two256
+      have hma : (2 ^ 256 - 1 - a.val) % 2 ^ (255 - fk) = 2 ^ 256 - 1 - a.val := Nat.mod_eq_of_lt (by omega)
+      have hmb : (2 ^ 256 - 1 - b.val) % 2 ^ (255 - fk) = 2 ^ 256 - 1 - b.val := Nat.mod_eq_of_lt (by omega)
+      rw [hma, hmb] at hr
+      exact ZMod.val_injective _ (by omega)
+    simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card_of_injOn g (fun _ _ => Finset.mem_univ _) hginj
+  exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans (by omega)) hS2))
 
 end
 end ShorECDLP.Entrant.PMFusedCells
@@ -7451,6 +8057,79 @@ def GoodPMDoubleAdd (ck fk fw : Nat) (sign : Bool) (T S : Nat) : Prop :=
   cNat ≤ sumLo ∧ sumLo + 2 * cNat < 2 ^ 256 ∧
   cNat ≤ T1 ∧ T1 + 2 ^ (256 - fk) + 2 * cNat < 2 ^ 256
 
+/-- Exact terminal arithmetic for `pmDoubleAdd` when `sign = true` and `T = S < p`:
+    `addOut = dOut`, so `routed = minusF = plus2F = plusF = false`, `xFold = 2^256 - 1 - T`,
+    and ZERO exceptions occur for ANY `T < p`! -/
+private theorem pmDoubleAdd_mod_exact_term (T : Nat) (hT : T < ECDSAAdd.p) :
+    let dOut := decide (2 ^ 255 ≤ T)
+    let Tdbl := (2 * T) % 2 ^ 256
+    let T1 := 2 ^ 256 - 1 - Tdbl
+    let sumLo := (T1 + T) % 2 ^ 256
+    let addOut := decide (2 ^ 256 ≤ T1 + T)
+    let routed := dOut && (true ^^ addOut)
+    let minusF := routed && true
+    let plus2F := routed ^^ minusF
+    let plusF := addOut ^^ dOut ^^ minusF
+    let xFold := if plusF then sumLo + cNat else if plus2F then sumLo + 2 * cNat else if minusF then sumLo - cNat else sumLo
+    let xOut := 2 ^ 256 - 1 - xFold
+    (plusF = false ∧ plus2F = false ∧ minusF = false ∧ sumLo = 2 ^ 256 - 1 - T ∧ addOut = dOut) ∧
+    (plusF.toNat + plus2F.toNat + minusF.toNat ≤ 1) ∧
+    (xFold < 2 ^ 256) ∧
+    ((decide (xFold % 2 = 1) ^^ true ^^ decide (T % 2 = 1) ^^ addOut) = dOut) ∧
+    (xOut = (2 * T + (ECDSAAdd.p - T)) % ECDSAAdd.p) := by
+  have h256 : (2 ^ 256 : Nat) = 2 * 2 ^ 255 := by norm_num
+  have hT256 : T < 2 ^ 256 := hT.trans p_lt_two256
+  have hTdbl : (2 * T) % 2 ^ 256 = if 2 ^ 255 ≤ T then 2 * T - 2 ^ 256 else 2 * T := by
+    split_ifs with hhi
+    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+    · exact Nat.mod_eq_of_lt (by omega)
+  have hadd : decide (2 ^ 256 ≤ (2 ^ 256 - 1 - (2 * T) % 2 ^ 256) + T) = decide (2 ^ 255 ≤ T) := by
+    rw [hTdbl]; split_ifs with hhi
+    · rw [decide_eq_true (by omega), decide_eq_true hhi]
+    · rw [decide_eq_false (by omega), decide_eq_false hhi]
+  have hsum : ((2 ^ 256 - 1 - (2 * T) % 2 ^ 256) + T) % 2 ^ 256 = 2 ^ 256 - 1 - T := by
+    rw [hTdbl]; split_ifs with hhi
+    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+    · rw [Nat.mod_eq_of_lt (by omega)]; omega
+  have hxout : (2 * T + (ECDSAAdd.p - T)) % ECDSAAdd.p = T := by
+    rw [show 2 * T + (ECDSAAdd.p - T) = T + ECDSAAdd.p by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hT]
+  have hpar : decide ((2 ^ 256 - 1 - T) % 2 = 1) = !(decide (T % 2 = 1)) := by
+    have h256_ev : (2 ^ 256 : Nat) % 2 = 0 := by decide
+    have h2 : T % 2 = 0 ∨ T % 2 = 1 := by omega
+    rcases h2 with h2 | h2
+    · have h1 : (2 ^ 256 - 1 - T) % 2 = 1 := by omega
+      rw [h1, h2]; decide
+    · have h1 : (2 ^ 256 - 1 - T) % 2 = 0 := by omega
+      rw [h1, h2]; decide
+  dsimp only
+  rw [hadd, hsum]
+  cases hd : decide (2 ^ 255 ≤ T)
+  all_goals (
+    simp only [Bool.true_xor, Bool.false_xor, Bool.xor_false, Bool.xor_true, Bool.not_true, Bool.not_false,
+      Bool.false_and, Bool.true_and, Bool.and_false, Bool.and_true, Bool.false_eq_true, ↓reduceIte,
+      Bool.toNat_false, Nat.add_zero, hpar, hxout]
+    refine ⟨⟨trivial, trivial, trivial, trivial, trivial⟩, by omega, by omega, ?_, by omega⟩
+    cases decide (T % 2 = 1) <;> decide)
+
+/-- Standalone exact terminal top-`fk` compare for `pmDoubleAdd` (`xFold = 2^256 - 1 - T`). -/
+private theorem pmDoubleAdd_cmp_exact_term (fk T : Nat) (hfk1 : 1 ≤ fk) (hfk : fk ≤ 255) (hT : T < 2 ^ 256) :
+    decide ((2 ^ 256 - 1 - T) / 2 ^ (256 - fk) < T / 2 ^ (256 - fk)) = decide (2 ^ 255 ≤ T) := by
+  have hD_pos : 0 < 2 ^ (256 - fk) := Nat.two_pow_pos (256 - fk)
+  have hpow_half : 2 ^ (fk - 1) * 2 ^ (256 - fk) = 2 ^ 255 := by rw [← pow_add]; congr 1; omega
+  have h256 : (2 ^ 256 : Nat) = 2 * 2 ^ 255 := by norm_num
+  by_cases hhi : 2 ^ 255 ≤ T
+  · rw [decide_eq_true hhi]
+    apply decide_eq_true
+    have h1 : (2 ^ 256 - 1 - T) / 2 ^ (256 - fk) < 2 ^ (fk - 1) := by
+      rw [Nat.div_lt_iff_lt_mul hD_pos, hpow_half]; omega
+    have h2 : 2 ^ (fk - 1) ≤ T / 2 ^ (256 - fk) := by
+      rw [Nat.le_div_iff_mul_le hD_pos, hpow_half]; exact hhi
+    omega
+  · rw [decide_eq_false hhi]
+    apply decide_eq_false
+    have hle := Nat.div_le_div_right (c := 2 ^ (256 - fk)) (show T ≤ 2 ^ 256 - 1 - T by omega)
+    omega
+
 /-- Parametric integer arithmetic theorem for all 8 `(sign, dOut, addOut)` cases of `pmDoubleAdd`
     (abstracted over `(pMod, cMod, M)` to avoid kernel reduction of `2^256`!). -/
 private theorem pmDoubleAdd_mod_exact_gen (pMod cMod M : Nat)
@@ -7639,7 +8318,8 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79)
     (hao0 : s.basis addOut = false) (hdo0 : s.basis dOut = false) (hro0 : s.basis routed = false)
     (hmf0 : s.basis minusF = false) (hp20 : s.basis plus2F = false) (hfc0 : s.basis firstC = false)
     (hcar0 : ∀ w ∈ carry, s.basis w = false)
-    (hgood : GoodPMDoubleAdd ck fk fw (s.basis sign) (ECDSAAdd.regValue tgt s.basis) (ECDSAAdd.regValue src s.basis)) :
+    (hgood : GoodPMDoubleAdd ck fk fw (s.basis sign) (ECDSAAdd.regValue tgt s.basis) (ECDSAAdd.regValue src s.basis) ∨
+      (s.basis sign = true ∧ ECDSAAdd.regValue tgt s.basis = ECDSAAdd.regValue src s.basis ∧ 1 ≤ ck ∧ 1 ≤ fk)) :
     let res := run (pmDoubleAdd ck fk fw sign src tgt carry addOut dOut routed minusF plus2F firstC) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ tgt → res.basis q = s.basis q) ∧
@@ -7814,7 +8494,15 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79)
     ((hs2_out dOut (hnot_tgt dOut (by simp))).trans hdo0)
     ((hs2_out addOut (hnot_tgt addOut (by simp))).trans hao0)
     hs2_car_ext
-    (by rw [hs2_sg, hT1_eq]; exact hgood.1)
+    (by
+      rcases hgood with hg | ⟨hsg1, hTS, hck1, _⟩
+      · exact Or.inl (by rw [hs2_sg, hT1_eq]; exact hg.1)
+      · right
+        refine ⟨hck1, hs2_sg.trans hsg1, ?_⟩
+        rw [hrv2, htdrop_len, hs1_sg, hrv1, hs2_src]
+        have hsg' : sg = true := hsg1
+        have hS' : S = T := hTS.symm
+        simp only [hsg', hS', ↓reduceIte]; rfl)
   rw [hs3a] at hp3a hfr3a hrv3a
   -- Phase 3b: 4-CX move of `dOut` from `tgt[0]` to `dOut` and set `tgt[0] ← sg ^^ s0B`
   have hnot_d1 (q : Wire) (hqt : q ∉ tgt.drop 1) (hqa : q ≠ addOut) : q ∉ tgt.drop 1 ++ [addOut] := fun hm => by
@@ -7893,7 +8581,22 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79)
       ((hs3_out firstC (hnot_tgt firstC (by simp)) hd_afc.symm hd_dfc.symm).trans hfc0)
     dsimp only at h; rw [show run _ m4 s3 = s4 from hs4] at h; exact h
   -- Phase 5: `pmFoldSelected`
-  have harith := pmDoubleAdd_mod_exact sg T S hT_lt hS_lt hgood.2.2.2.1 hgood.2.2.2.2.1
+  have harith : (pFB.toNat + p2FB.toNat + mFB.toNat ≤ 1) ∧
+      ((if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo) < 2 ^ 256) ∧
+      ((decide ((if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo) % 2 = 1) ^^
+        sg ^^ decide (S % 2 = 1) ^^ aB) = dB) ∧
+      ((if sg then 2 ^ 256 - 1 - (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)
+        else (if pFB then sumLo + cNat else if p2FB then sumLo + 2 * cNat else if mFB then sumLo - cNat else sumLo)) =
+        (2 * T + if sg then ECDSAAdd.p - S else S) % ECDSAAdd.p) := by
+    rcases hgood with hg | ⟨hsg1, hTS, _, _⟩
+    · exact pmDoubleAdd_mod_exact sg T S hT_lt hS_lt hg.2.2.2.1 hg.2.2.2.2.1
+    · have hmt := pmDoubleAdd_mod_exact_term T hT_lt
+      have hsg' : sg = true := hsg1
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = 2 ^ 256 - 1 - Tdbl := by simp [T1, hsg']
+      dsimp only [pFB, p2FB, mFB, rB, aB, dB, sumLo] at ⊢
+      simp only [hsg', hS', hT1', ↓reduceIte]
+      exact hmt.2
   have hnd_fold : (addOut :: plus2F :: minusF :: firstC :: (tgt.take fw ++ carry.take (fw - 2))).Nodup := by
     apply List.nodup_iff_count.mpr; intro u; have := hcnt u
     have ht1 := (List.take_sublist fw tgt).count_le u
@@ -7954,7 +8657,20 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79)
     have hc_lt_fw : 2 * cNat < 2 ^ fw := by
       have h35 : 2 * cNat < 2 ^ 35 := by unfold cNat; decide
       exact h35.trans_le (Nat.pow_le_pow_right (by decide) hfw_lo)
-    exact foldDelta_recombine sumLo fw pFB p2FB mFB hgood.2.1 hgood.2.2.1.1 hgood.2.2.1.2 hc_lt_fw
+    rcases hgood with hg | ⟨hsg1, hTS, _, _⟩
+    · exact foldDelta_recombine sumLo fw pFB p2FB mFB hg.2.1 hg.2.2.1.1 hg.2.2.1.2 hc_lt_fw
+    · have hmt := (pmDoubleAdd_mod_exact_term T hT_lt).1
+      have hsg' : sg = true := hsg1
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = 2 ^ 256 - 1 - Tdbl := by simp [T1, hsg']
+      have hfl : pFB = false ∧ p2FB = false ∧ mFB = false := by
+        dsimp only [pFB, p2FB, mFB, rB, aB, dB, sumLo]
+        simp only [hsg', hS', hT1']
+        exact ⟨hmt.1, hmt.2.1, hmt.2.2.1⟩
+      exact foldDelta_recombine sumLo fw pFB p2FB mFB
+        (fun h => by rw [hfl.2.2] at h; cases h)
+        (fun h => by rw [hfl.1] at h; cases h)
+        (fun h => by rw [hfl.2.1] at h; cases h) hc_lt_fw
   have hs5_b0 : s5.basis (tgt.headD 0) = decide (xFold % 2 = 1) := by
     rw [regValue_headD_parity tgt s5.basis (by omega), hs5_tgt]
   -- Phase 6: uncompute `firstC, plus2F, minusF, routed` and clear `dOut ← false`, restore `addOut ← aB`!
@@ -8061,9 +8777,22 @@ theorem pmDoubleAdd_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79)
   have hcmp_match : decide (ECDSAAdd.regValue (tgt.drop (256 - fk)) s6.basis < ECDSAAdd.regValue (src.drop (256 - fk)) s6.basis) = aB := by
     rw [(regValue_take_drop tgt (256 - fk) s6.basis (by omega)).2,
         (regValue_take_drop src (256 - fk) s6.basis (by omega)).2, hs6_tgt, hs6_src]
-    have hd_lo : sumLo ≤ xFold + cNat := by dsimp only [xFold]; split_ifs <;> omega
-    have hd_hi : xFold ≤ sumLo + 2 * cNat := by dsimp only [xFold]; split_ifs <;> omega
-    exact pmAddHalve_cmp_exact (by omega) T1 S xFold hT1_lt_256 hS_lt_256 hgood.2.2.2.2.2.1 hgood.2.2.2.2.2.2 hd_lo hd_hi
+    rcases hgood with hg | ⟨hsg1, hTS, _, hfk1⟩
+    · have hd_lo : sumLo ≤ xFold + cNat := by dsimp only [xFold]; split_ifs <;> omega
+      have hd_hi : xFold ≤ sumLo + 2 * cNat := by dsimp only [xFold]; split_ifs <;> omega
+      exact pmAddHalve_cmp_exact (by omega) T1 S xFold hT1_lt_256 hS_lt_256 hg.2.2.2.2.2.1 hg.2.2.2.2.2.2 hd_lo hd_hi
+    · have hmt := (pmDoubleAdd_mod_exact_term T hT_lt).1
+      have hsg' : sg = true := hsg1
+      have hS' : S = T := hTS.symm
+      have hT1' : T1 = 2 ^ 256 - 1 - Tdbl := by simp [T1, hsg']
+      have hfl : pFB = false ∧ p2FB = false ∧ mFB = false ∧ sumLo = 2 ^ 256 - 1 - T ∧ aB = dB := by
+        dsimp only [pFB, p2FB, mFB, rB, aB, dB, sumLo]
+        simp only [hsg', hS', hT1']
+        exact hmt
+      have hxf : xFold = 2 ^ 256 - 1 - T := by
+        simp only [xFold, hfl.1, hfl.2.1, hfl.2.2.1, Bool.false_eq_true, ↓reduceIte, hfl.2.2.2.1]
+      rw [hxf, hS', hfl.2.2.2.2]
+      exact pmDoubleAdd_cmp_exact_term fk T hfk1 (by omega) (hT_lt.trans p_lt_two256)
   have hs7_ao : s7.basis addOut = false := by
     rw [hs7_ao']; simp only [controlValue, hs6_eval.2.2.1, hcmp_match, Bool.true_and, Bool.xor_self]
   have hs7_ph : s7.phase = s.phase :=
@@ -12954,55 +13683,111 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
 
 /-! ## Section 3. 87-Group + Codec4 `pmReplayDiv460` & `pmReplayMul460` -/
 
-/-- Per-tick graduated PM replay widths:
-    `t ≤ 416`: `(ck, fk, fw)`; `t = 417..439`: per-tick optimal `(ck, fk, fw)` matching `SkyMathR8` tail masses. -/
-def pmTickCK (ck t : Nat) : Nat :=
-  if t ≤ 415 then ck else if t ≤ 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else 23
-def pmTickFK (fk t : Nat) : Nat :=
-  if t ≤ 416 then fk else if t = 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else 23
-def pmTickFW (fw t : Nat) : Nat :=
-  if t ≤ 416 then fw else if t = 417 then 59 else if t ≤ 419 then 58 else if t = 420 then 57
-  else if t ≤ 422 then 56 else if t = 423 then 55 else if t ≤ 425 then 54
-  else if t = 426 then 53 else if t ≤ 428 then 52 else if t = 429 then 51
-  else if t ≤ 431 then 50 else if t = 432 then 49 else if t ≤ 434 then 48
+def lateDivCK (t : Nat) : Nat :=
+  if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23 else 22
+
+def lateDivFK (t : Nat) : Nat :=
+  if t = 417 then 26 else if t ≤ 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23 else 22
+
+def lateDivFW (t : Nat) : Nat :=
+  if t = 417 then 59 else if t ≤ 419 then 58 else if t = 420 then 57 else if t ≤ 422 then 56
+  else if t = 423 then 55 else if t ≤ 425 then 54 else if t = 426 then 53 else if t ≤ 428 then 52
+  else if t = 429 then 51 else if t ≤ 431 then 50 else if t = 432 then 49 else if t ≤ 434 then 48
   else if t = 435 then 47 else if t ≤ 437 then 46 else if t = 438 then 45 else 44
 
-private theorem pmTickFW_late_bounds (fw t : Nat) (ht : ¬(t ≤ 416)) :
-    44 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 59 := by
-  by_cases hlt : t < 440
-  · have hchk : ∀ u ∈ List.range' 417 23, 44 ≤ pmTickFW 0 u ∧ pmTickFW 0 u ≤ 59 := by decide
-    have hmem : t ∈ List.range' 417 23 := List.mem_range'_1.mpr ⟨by omega, by omega⟩
-    have heq : pmTickFW fw t = pmTickFW 0 t := by unfold pmTickFW; rw [if_neg ht, if_neg ht]
-    rw [heq]; exact hchk t hmem
-  · have heq : pmTickFW fw t = 44 := by
-      unfold pmTickFW
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-    rw [heq]; omega
+def lateMulCK (t : Nat) : Nat :=
+  if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23
+  else if t ≤ 424 then 22 else if t = 425 then 21 else if t ≤ 427 then 20 else if t = 428 then 19
+  else if t ≤ 430 then 18 else if t = 431 then 17 else if t ≤ 433 then 16 else if t = 434 then 15
+  else if t ≤ 436 then 14 else if t = 437 then 13 else 12
 
-theorem pmTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
-    pmTickCK ck t ≤ 80 ∧ pmTickFK fk t ≤ 79 ∧ 35 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 81 := by
-  refine ⟨by unfold pmTickCK; split_ifs <;> omega, by unfold pmTickFK; split_ifs <;> omega, ?_, ?_⟩
-  · by_cases ht : t ≤ 416
-    · unfold pmTickFW; rw [if_pos ht]; exact hfw_lo
-    · exact (by omega : 35 ≤ 44).trans (pmTickFW_late_bounds fw t ht).1
-  · by_cases ht : t ≤ 416
-    · unfold pmTickFW; rw [if_pos ht]; exact hfw_hi
-    · exact (pmTickFW_late_bounds fw t ht).2.trans (by omega)
+def lateMulFW (t : Nat) : Nat :=
+  if t ≤ 418 then 59 else if t = 419 then 58 else if t ≤ 421 then 57 else if t = 422 then 56
+  else if t ≤ 424 then 55 else if t = 425 then 54 else if t ≤ 427 then 53 else if t = 428 then 52
+  else if t ≤ 430 then 51 else if t = 431 then 50 else if t ≤ 433 then 49 else if t = 434 then 48
+  else if t ≤ 436 then 47 else if t = 437 then 46 else 45
+
+private theorem ite_mem_Icc {P : Prop} [Decidable P] {lo hi a b : Nat}
+    (ha : lo ≤ a ∧ a ≤ hi) (hb : lo ≤ b ∧ b ≤ hi) : lo ≤ (if P then a else b) ∧ (if P then a else b) ≤ hi := by
+  split <;> assumption
+
+private theorem lateDivCK_bounds (t : Nat) : 22 ≤ lateDivCK t ∧ lateDivCK t ≤ 26 := by
+  unfold lateDivCK; repeat (first | apply ite_mem_Icc (by decide) | decide)
+
+private theorem lateDivFK_bounds (t : Nat) : 22 ≤ lateDivFK t ∧ lateDivFK t ≤ 26 := by
+  unfold lateDivFK; repeat (first | apply ite_mem_Icc (by decide) | decide)
+
+private theorem lateDivFW_bounds (t : Nat) : 44 ≤ lateDivFW t ∧ lateDivFW t ≤ 59 := by
+  unfold lateDivFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
+
+private theorem lateMulCK_bounds (t : Nat) : 12 ≤ lateMulCK t ∧ lateMulCK t ≤ 26 := by
+  unfold lateMulCK; repeat (first | apply ite_mem_Icc (by decide) | decide)
+
+private theorem lateMulFW_bounds (t : Nat) : 45 ≤ lateMulFW t ∧ lateMulFW t ≤ 59 := by
+  unfold lateMulFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
+
+/-- Independent per-tick graduated widths for `pmDiv` (`pmAddHalve`):
+    - `t ≤ 280` (`279` ticks, exact 5-tick group boundary `g = 0..55`): `(ck, fk, fw - 1)`,
+    - `281 ≤ t ≤ 416` (`136` ticks): `(ck, fk, fw)`,
+    - `t ∈ [417..439]` (`23` late ticks): per-tick optimum with `ck, fk ≥ 22` (half-width terminal theorem). -/
+def pmDivTickCK (ck t : Nat) : Nat := if t ≤ 416 then ck else lateDivCK t
+def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 416 then fk else lateDivFK t
+def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 280 then fw - 1 else if t ≤ 416 then fw else lateDivFW t
+
+/-- Independent per-tick graduated widths for `pmMul` (`pmDoubleAdd`):
+    - `t ≤ 416` (`415` ticks): `(ck, fk, fw)`,
+    - `t ∈ [417..439]` (`23` late ticks): unconstrained down to `(12, 12, 45)` via `pmDoubleAdd_mod_exact_term` (ZERO terminal error!). -/
+def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 416 then ck else lateMulCK t
+def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 416 then fk else lateMulCK t
+def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 416 then fw else lateMulFW t
+
+theorem pmDivTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
+    pmDivTickCK ck t ≤ 80 ∧ pmDivTickFK fk t ≤ 79 ∧ 35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 81 := by
+  have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t; have hw := lateDivFW_bounds t
+  unfold pmDivTickCK pmDivTickFK pmDivTickFW
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
+
+theorem pmMulTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
+    pmMulTickCK ck t ≤ 80 ∧ pmMulTickFK fk t ≤ 79 ∧ 35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 81 := by
+  have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
+  unfold pmMulTickCK pmMulTickFK pmMulTickFW
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega⟩
+
+theorem pmDivTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 256)
+    (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
+    1 ≤ pmDivTickCK ck t ∧ pmDivTickCK ck t ≤ 85 ∧ 1 ≤ pmDivTickFK fk t ∧ pmDivTickFK fk t ≤ 256 ∧
+    35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 256 := by
+  have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t; have hw := lateDivFW_bounds t
+  unfold pmDivTickCK pmDivTickFK pmDivTickFW
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
+    by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
+
+theorem pmDivTick_ge22 {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk) (t : Nat) :
+    22 ≤ pmDivTickCK ck t ∧ 22 ≤ pmDivTickFK fk t := by
+  have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t
+  unfold pmDivTickCK pmDivTickFK
+  exact ⟨by split <;> omega, by split <;> omega⟩
+
+theorem pmMulTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255)
+    (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
+    1 ≤ pmMulTickCK ck t ∧ pmMulTickCK ck t ≤ 85 ∧ 1 ≤ pmMulTickFK fk t ∧ pmMulTickFK fk t ≤ 255 ∧
+    35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 256 := by
+  have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
+  unfold pmMulTickCK pmMulTickFK pmMulTickFW
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
+    by split <;> omega, by split <;> omega⟩
 
 def pmDivTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
   if t = 0 then []
   else if t = 1 then pmStep1Div gW sW yReg pmRReg pmCarry pmScE pmSc0
-  else [Instr.X gW] ++ pmAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE ++
+  else [Instr.X gW] ++ pmAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE ++
        [Instr.X gW] ++ (if t = 439 then [] else swapRegisters sW pmRReg yReg)
 
 def pmMulTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
   if t = 0 then []
   else if t = 1 then pmStep1Mul gW sW yReg pmRReg pmCarry pmScE pmSc0
   else (if t = 439 then [] else swapRegisters sW pmRReg yReg) ++
-       pmDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE
+       pmDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE
 
 def pmDivGroup (ck fk fw : Nat) (yReg : List Wire) (g : Nat) : Program :=
   MeasuredCodec5.decodeAt (groupMap g) ++
@@ -13175,6 +13960,21 @@ private theorem sum_range_78 (f : Nat → Nat) (a b : Nat)
       simpa using hmid (1 + i) (by omega) (by simp at hi; omega)
   rw [hrep, List.sum_replicate, smul_eq_mul]
 
+private theorem sum_range_78_split (f : Nat → Nat) (a b1 b2 : Nat)
+    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 56 → f g = b1) (hhi : ∀ g, 56 ≤ g → g < 78 → f g = b2) :
+    ((List.range 78).map f).sum = a + 55 * b1 + 22 * b2 := by
+  have hsp : List.range 78 = 0 :: (List.range' 1 55 ++ List.range' 56 22) := by decide
+  rw [hsp, List.map_cons, List.sum_cons, List.map_append, List.sum_append, h0]
+  have hr1 : (List.range' 1 55).map f = List.replicate 55 b1 := by
+    apply List.ext_getElem; · simp
+    · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
+      simpa using hlo (1 + i) (by omega) (by simp at hi; omega)
+  have hr2 : (List.range' 56 22).map f = List.replicate 22 b2 := by
+    apply List.ext_getElem; · simp
+    · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
+      simpa using hhi (56 + i) (by omega) (by simp at hi; omega)
+  rw [hr1, hr2, List.sum_replicate, List.sum_replicate, smul_eq_mul, smul_eq_mul]; omega
+
 private theorem sum_range_78_9 (f : Nat → Nat) (b c83 c84 c85 c86 : Nat)
     (hmid : ∀ g, 78 ≤ g → g < 83 → f g = b)
     (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
@@ -13186,24 +13986,26 @@ private theorem sum_range_78_9 (f : Nat → Nat) (b c83 c84 c85 c86 : Nat)
     hmid 81 (by omega) (by omega), hmid 82 (by omega) (by omega), h83, h84, h85, h86]
   omega
 
-theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmReplayDiv460 ck fk fw yReg) =
-      17343 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      16451 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
-      9669 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      9036 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      17343 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      16484 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      9669 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk := by
-  let cellT (t : Nat) : Nat := 256 + 2 * pmTickCK ck t + 3 + (pmTickFW fw t - 2) + pmTickFK fk t
-  let cellM (t : Nat) : Nat := 253 + 2 * pmTickCK ck t + 3 + (pmTickFW fw t - 2) + pmTickFK fk t
+      9069 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+  let cellDT (t : Nat) : Nat := 256 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
+  let cellDM (t : Nat) : Nat := 253 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
+  let cellMT (t : Nat) : Nat := 256 + 2 * pmMulTickCK ck t + 3 + (pmMulTickFW fw t - 2) + pmMulTickFK fk t
+  let cellMM (t : Nat) : Nat := 253 + 2 * pmMulTickCK ck t + 3 + (pmMulTickFW fw t - 2) + pmMulTickFK fk t
   have htick_d (t : Nat) (gW sW : Wire)
       (hnd : (gW :: sW :: pmScE :: pmSc0 :: (yReg ++ pmRReg ++ pmCarry)).Nodup) :
       ECDSAAdd.toffoliCount (pmDivTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 312 else if t = 439 then cellT t else cellT t + 256) ∧
+        (if t = 0 then 0 else if t = 1 then 312 else if t = 439 then cellDT t else cellDT t + 256) ∧
       ECDSAAdd.measurementCount (pmDivTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 56 else cellM t) := by
+        (if t = 0 then 0 else if t = 1 then 56 else cellDM t) := by
     have hcnt := List.nodup_iff_count.mp hnd
     have hnd_sw : (sW :: (pmRReg ++ yReg)).Nodup := by
       apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
@@ -13214,21 +14016,21 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       · simp only [h0, h1, ↓reduceIte]
         exact pmStep1Div_counts gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len hnd_sw
       · simp only [h0, h1, ↓reduceIte]
-        have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t
-        have ha := pmAddHalve_counts (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega)
+        have htb := pmDivTick_bounds hck hfk hfw_lo hfw_hi t
+        have ha := pmAddHalve_counts (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega)
           gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := swapRegisters_resources sW pmRReg yReg (by rw [pmRReg_len, hy]) hnd_sw
         by_cases h449 : t = 439
         · rw [if_pos h449, if_pos h449]; simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2,
-            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; exact ⟨by omega, by omega⟩
+            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellDT, cellDM]; exact ⟨by omega, by omega⟩
         · rw [if_neg h449, if_neg h449]; simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2, hs.1, hs.2.1, pmRReg_len,
-            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; exact ⟨by omega, by omega⟩
+            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellDT, cellDM]; exact ⟨by omega, by omega⟩
   have htick_m (t : Nat) (gW sW : Wire)
       (hnd : (gW :: sW :: pmScE :: pmSc0 :: (yReg ++ pmRReg ++ pmCarry)).Nodup) :
       ECDSAAdd.toffoliCount (pmMulTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 312 else if t = 439 then cellT t else cellT t + 256) ∧
+        (if t = 0 then 0 else if t = 1 then 312 else if t = 439 then cellMT t else cellMT t + 256) ∧
       ECDSAAdd.measurementCount (pmMulTick ck fk fw yReg t gW sW) =
-        (if t = 0 then 0 else if t = 1 then 56 else cellM t) := by
+        (if t = 0 then 0 else if t = 1 then 56 else cellMM t) := by
     have hcnt := List.nodup_iff_count.mp hnd
     have hnd_sw : (sW :: (pmRReg ++ yReg)).Nodup := by
       apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
@@ -13239,29 +14041,36 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       · simp only [h0, h1, ↓reduceIte]
         exact pmStep1Mul_counts gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len hnd_sw
       · simp only [h0, h1, ↓reduceIte]
-        have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t
-        have ha := pmDoubleAdd_counts (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2
+        have htb := pmMulTick_bounds hck hfk hfw_lo hfw_hi t
+        have ha := pmDoubleAdd_counts (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2
           gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := swapRegisters_resources sW pmRReg yReg (by rw [pmRReg_len, hy]) hnd_sw
         by_cases h449 : t = 439
         · rw [if_pos h449, if_pos h449]; simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2,
-            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; exact ⟨by omega, by omega⟩
+            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellMT, cellMM]; exact ⟨by omega, by omega⟩
         · rw [if_neg h449, if_neg h449]; simp only [ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append, ha.1, ha.2, hs.1, hs.2.1, pmRReg_len,
-            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellT, cellM]; exact ⟨by omega, by omega⟩
+            ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount, List.foldr, cellMT, cellMM]; exact ⟨by omega, by omega⟩
   set cT0 := 512 + 2 * ck + 3 + (fw - 2) + fk
   set cM0 := 253 + 2 * ck + 3 + (fw - 2) + fk
-  have hcell_lo (t : Nat) (ht : t ≤ 415) : cellT t + 256 = cT0 ∧ cellM t = cM0 := by
+  set cT1 := cT0 - 1
+  set cM1 := cM0 - 1
+  have hcellD_lo (t : Nat) (ht : t ≤ 280) : cellDT t + 256 = cT1 ∧ cellDM t = cM1 := by
     have ht16 : t ≤ 416 := by omega
-    simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW, ht, ht16, ↓reduceIte, cT0, cM0]; exact ⟨by omega, trivial⟩
-  have hcell_416 : cellT 416 + 256 = 567 + (fw - 2) + fk ∧ cellM 416 = 308 + (fw - 2) + fk := by
-    simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; omega
+    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ht16, ↓reduceIte, cT1, cM1, cT0, cM0]
+    exact ⟨by omega, by omega⟩
+  have hcellD_hi (t : Nat) (ht1 : ¬ t ≤ 280) (ht2 : t ≤ 416) : cellDT t + 256 = cT0 ∧ cellDM t = cM0 := by
+    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht1, ht2, ↓reduceIte, cT0, cM0]
+    exact ⟨by omega, trivial⟩
+  have hcellM_lo (t : Nat) (ht : t ≤ 416) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
+    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ↓reduceIte, cT0, cM0]
+    exact ⟨by omega, trivial⟩
   have hgrp_d (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then 3171 + (fw - 2) + fk else if g = 84 then 3205 else if g = 85 then 3188 else 3172) ∧
+        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 56 then 20 + 5 * cT1 else if g < 83 then 20 + 5 * cT0
+         else if g = 83 then cT0 + 2606 else if g = 84 then 3199 else if g = 85 then 3173 else 3157) ∧
       ECDSAAdd.measurementCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then 1862 + (fw - 2) + fk else if g = 84 then 1896 else if g = 85 then 1879 else 1863) := by
+        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 56 then 6 + 5 * cM1 else if g < 83 then 6 + 5 * cM0
+         else if g = 83 then cM0 + 1556 else if g = 84 then 1890 else if g = 85 then 1864 else 1848) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_d (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_d (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -13273,39 +14082,52 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
     clear hc t0 t1 t2 t3 t4 htick_d htick_m hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num
-      have h1 := hcell_lo 2 (by decide); have h2 := hcell_lo 3 (by decide); have h3 := hcell_lo 4 (by decide); have h4 := hcell_lo 5 (by decide)
+      have h1 := hcellD_lo 2 (by decide); have h2 := hcellD_lo 3 (by decide)
+      have h3 := hcellD_lo 4 (by decide); have h4 := hcellD_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
-    · by_cases hg83 : g < 83
+    · by_cases hg56 : g < 56
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
-        have c0 := hcell_lo (5 * g + 1) (by omega); have c1 := hcell_lo (5 * g + 2) (by omega)
-        have c2 := hcell_lo (5 * g + 3) (by omega); have c3 := hcell_lo (5 * g + 4) (by omega); have c4 := hcell_lo (5 * g + 5) (by omega)
-        simp only [hg0, hg83, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+        have c0 := hcellD_lo (5 * g + 1) (by omega); have c1 := hcellD_lo (5 * g + 2) (by omega)
+        have c2 := hcellD_lo (5 * g + 3) (by omega); have c3 := hcellD_lo (5 * g + 4) (by omega); have c4 := hcellD_lo (5 * g + 5) (by omega)
+        simp only [hg0, hg56, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
-      · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
-        rcases h4 with rfl | rfl | rfl | rfl
-        · simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
-            Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-          rw [hcell_416.1, hcell_416.2]
-          have h1 : cellT 417 + 256 = 650 ∧ cellM 417 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h2 : cellT 418 + 256 = 646 ∧ cellM 418 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h3 : cellT 419 + 256 = 646 ∧ cellM 419 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h4 : cellT 420 + 256 = 642 ∧ cellM 420 = 383 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+      · by_cases hg83 : g < 83
+        · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
+              5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
+              5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
+          have c0 := hcellD_hi (5 * g + 1) (by omega) (by omega); have c1 := hcellD_hi (5 * g + 2) (by omega) (by omega)
+          have c2 := hcellD_hi (5 * g + 3) (by omega) (by omega); have c3 := hcellD_hi (5 * g + 4) (by omega) (by omega)
+          have c4 := hcellD_hi (5 * g + 5) (by omega) (by omega)
+          simp only [hg0, hg56, hg83, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
           exact ⟨by omega, by omega⟩
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
+        · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
+          rcases h4 with rfl | rfl | rfl | rfl
+          · simp only [show ¬(83 = 0) by decide, show ¬(83 < 56) by decide, show ¬(83 < 83) by decide,
+              Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+            have h0 := hcellD_hi 416 (by decide) (by decide)
+            have h1 : cellDT 417 + 256 = 650 ∧ cellDM 417 = 391 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+            have h2 : cellDT 418 + 256 = 648 ∧ cellDM 418 = 389 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+            have h3 : cellDT 419 + 256 = 646 ∧ cellDM 419 = 387 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+            have h4 : cellDT 420 + 256 = 642 ∧ cellDM 420 = 383 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+            exact ⟨by omega, by omega⟩
+          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
   have hgrp_m (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 20 + 312 + 4 * cT0 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then 3171 + (fw - 2) + fk else if g = 84 then 3205 else if g = 85 then 3188 else 3172) ∧
+         else if g = 83 then cT0 + 2608 else if g = 84 then 3198 else if g = 85 then 3130 else 3062) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
         (if g = 0 then 6 + 56 + 4 * cM0 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then 1862 + (fw - 2) + fk else if g = 84 then 1896 else if g = 85 then 1879 else 1863) := by
+         else if g = 83 then cM0 + 1558 else if g = 84 then 1889 else if g = 85 then 1821 else 1753) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_m (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -13317,14 +14139,15 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
     clear hc t0 t1 t2 t3 t4 htick_d htick_m hgrp_d hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num
-      have h1 := hcell_lo 2 (by decide); have h2 := hcell_lo 3 (by decide); have h3 := hcell_lo 4 (by decide); have h4 := hcell_lo 5 (by decide)
+      have h1 := hcellM_lo 2 (by decide); have h2 := hcellM_lo 3 (by decide)
+      have h3 := hcellM_lo 4 (by decide); have h4 := hcellM_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
     · by_cases hg83 : g < 83
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
-        have c0 := hcell_lo (5 * g + 1) (by omega); have c1 := hcell_lo (5 * g + 2) (by omega)
-        have c2 := hcell_lo (5 * g + 3) (by omega); have c3 := hcell_lo (5 * g + 4) (by omega); have c4 := hcell_lo (5 * g + 5) (by omega)
+        have c0 := hcellM_lo (5 * g + 1) (by omega); have c1 := hcellM_lo (5 * g + 2) (by omega)
+        have c2 := hcellM_lo (5 * g + 3) (by omega); have c3 := hcellM_lo (5 * g + 4) (by omega); have c4 := hcellM_lo (5 * g + 5) (by omega)
         simp only [hg0, hg83, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -13334,17 +14157,17 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
         rcases h4 with rfl | rfl | rfl | rfl
         · simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
             Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-          rw [hcell_416.1, hcell_416.2]
-          have h1 : cellT 417 + 256 = 650 ∧ cellM 417 = 391 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h2 : cellT 418 + 256 = 646 ∧ cellM 418 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h3 : cellT 419 + 256 = 646 ∧ cellM 419 = 387 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
-          have h4 : cellT 420 + 256 = 642 ∧ cellM 420 = 383 := by simp [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+          have h0 := hcellM_lo 416 (by decide)
+          have h1 : cellMT 417 + 256 = 650 ∧ cellMM 417 = 391 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+          have h2 : cellMT 418 + 256 = 650 ∧ cellMM 418 = 391 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+          have h3 : cellMT 419 + 256 = 646 ∧ cellMM 419 = 387 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+          have h4 : cellMT 420 + 256 = 642 ∧ cellMM 420 = 383 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
           exact ⟨by omega, by omega⟩
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-        · simp only [cellT, cellM, pmTickCK, pmTickFK, pmTickFW]; norm_num
-  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2281 ∧
-      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1473 := by
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2269 ∧
+      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1461 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_d 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_d 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -13352,10 +14175,10 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
     have t3 := htick_d 439 (codec4Map 6) (codec4Map 7) (codec4_nodup_pair yReg hy_nd hy_disj 6 7 (by decide))
     simp only [pmDivCodec4Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2,
-      cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+      cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
     norm_num
-  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2281 ∧
-      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1473 := by
+  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2160 ∧
+      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1352 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_m 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_m 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -13363,7 +14186,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
     have t3 := htick_m 439 (codec4Map 6) (codec4Map 7) (codec4_nodup_pair yReg hy_nd hy_disj 6 7 (by decide))
     simp only [pmMulCodec4Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2,
-      cellT, cellM, pmTickCK, pmTickFK, pmTickFW]
+      cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
     norm_num
   have hcp := copyRegister_counts none yReg pmRReg (by rw [hy, pmRReg_len])
   have hcpT : ECDSAAdd.toffoliCount (copyRegister none yReg pmRReg) = 0 := by
@@ -13372,31 +14195,33 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
   have hsc78 := SuperCodec.countsAt (bankMap 78)
   have hsc0 := SuperCodec.countsAt (bankMap 0)
   have hd_flat1T : ECDSAAdd.toffoliCount ((List.range 78).flatMap (pmDivGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT0) + 77 * (20 + 5 * cT0) := by
+      (20 + 312 + 4 * cT1) + 55 * (20 + 5 * cT1) + 22 * (20 + 5 * cT0) := by
     rw [toffoliCount_flatMap]
-    exact sum_range_78 _ _ _
+    exact sum_range_78_split _ _ _ _
       (by simpa using (hgrp_d 0 (by decide)).1)
-      (fun g h1 h78 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 h56 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h56] at this; exact this)
+      (fun g h56 h78 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hd_flat1M : ECDSAAdd.measurementCount ((List.range 78).flatMap (pmDivGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM0) + 77 * (6 + 5 * cM0) := by
+      (6 + 56 + 4 * cM1) + 55 * (6 + 5 * cM1) + 22 * (6 + 5 * cM0) := by
     rw [measurementCount_flatMap]
-    exact sum_range_78 _ _ _
+    exact sum_range_78_split _ _ _ _
       (by simpa using (hgrp_d 0 (by decide)).2)
-      (fun g h1 h78 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 h56 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h56] at this; exact this)
+      (fun g h56 h78 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hd_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (3171 + (fw - 2) + fk) + 3205 + 3188 + 3172 := by
+      5 * (20 + 5 * cT0) + (cT0 + 2606) + 3199 + 3173 + 3157 := by
     rw [toffoliCount_flatMap]
     exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h83] at this; exact this)
+      (fun g h1 h83 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos h83] at this; exact this)
       (by simpa using (hgrp_d 83 (by decide)).1)
       (by simpa using (hgrp_d 84 (by decide)).1)
       (by simpa using (hgrp_d 85 (by decide)).1)
       (by simpa using (hgrp_d 86 (by decide)).1)
   have hd_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (1862 + (fw - 2) + fk) + 1896 + 1879 + 1863 := by
+      5 * (6 + 5 * cM0) + (cM0 + 1556) + 1890 + 1864 + 1848 := by
     rw [measurementCount_flatMap]
     exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h83] at this; exact this)
+      (fun g h1 h83 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos h83] at this; exact this)
       (by simpa using (hgrp_d 83 (by decide)).2)
       (by simpa using (hgrp_d 84 (by decide)).2)
       (by simpa using (hgrp_d 85 (by decide)).2)
@@ -13414,7 +14239,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_m 0 (by decide)).2)
       (fun g h1 h78 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hm_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (3171 + (fw - 2) + fk) + 3205 + 3188 + 3172 := by
+      5 * (20 + 5 * cT0) + (cT0 + 2608) + 3198 + 3130 + 3062 := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13423,7 +14248,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_m 85 (by decide)).1)
       (by simpa using (hgrp_m 86 (by decide)).1)
   have hm_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (1862 + (fw - 2) + fk) + 1896 + 1879 + 1863 := by
+      5 * (6 + 5 * cM0) + (cM0 + 1558) + 1889 + 1821 + 1753 := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_78_9 _ _ _ _ _ _
       (fun g h1 h83 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos h83] at this; exact this)
@@ -13433,15 +14258,15 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       (by simpa using (hgrp_m 86 (by decide)).2)
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [pmReplayDiv460, ECDSAAdd.toffoliCount_append, hsc78.1, hsc78.2.2.1, hsc0.1, hsc0.2.2.1,
-      hd_flat1T, hd_flat2T, hc4_d.1, hcpT, cT0]; omega
+      hd_flat1T, hd_flat2T, hc4_d.1, hcpT, cT1, cT0]; omega
   · simp only [pmReplayDiv460, ECDSAAdd.measurementCount_append, hsc78.2.1, hsc78.2.2.2, hsc0.2.1, hsc0.2.2.2,
-      hd_flat1M, hd_flat2M, hc4_d.2, hcpM, cM0]; omega
+      hd_flat1M, hd_flat2M, hc4_d.2, hcpM, cM1, cM0]; omega
   · simp only [pmReplayMul460, ECDSAAdd.toffoliCount_append, hsc78.1, hsc78.2.2.1, hsc0.1, hsc0.2.2.1,
       hm_flat1T, hm_flat2T, hc4_m.1, hcpT, cT0]; omega
   · simp only [pmReplayMul460, ECDSAAdd.measurementCount_append, hsc78.2.1, hsc78.2.2.2, hsc0.2.1, hsc0.2.2.2,
       hm_flat1M, hm_flat2M, hc4_m.2, hcpM, cM0]; omega
 
-theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) :
     ECDSAAdd.Challenge.gateSlots (pmReplayDiv460 ck fk fw yReg) ≤ 6000000 ∧
     ECDSAAdd.Challenge.gateSlots (pmReplayMul460 ck fk fw yReg) ≤ 6000000 := by
@@ -13457,7 +14282,7 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
       · simp only [if_neg h0, if_pos h1]
         have := pmStep1Div_slots gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len; omega
       · simp only [if_neg h0, if_neg h1]
-        have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmAddHalve_slots (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
+        have htb := pmDivTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmAddHalve_slots (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := hsw_any sW
         have hx : ECDSAAdd.Challenge.gateSlots [Instr.X gW] = 1 := rfl
         have hopt : ECDSAAdd.Challenge.gateSlots (if t = 439 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
@@ -13473,7 +14298,7 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
       · simp only [if_neg h0, if_pos h1]
         have := pmStep1Mul_slots gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len; omega
       · simp only [if_neg h0, if_neg h1]
-        have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmDoubleAdd_slots (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
+        have htb := pmMulTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmDoubleAdd_slots (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
         have hs := hsw_any sW
         have hopt : ECDSAAdd.Challenge.gateSlots (if t = 439 then [] else swapRegisters sW pmRReg yReg) ≤ 1600 := by
           split_ifs
@@ -13533,7 +14358,7 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
   simp only [List.length_range, List.length_range', List.length_reverse] at hd1 hd2 hm1 hm2
   exact ⟨by omega, by omega⟩
 
-theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     GatePhysical (pmReplayDiv460 ck fk fw yReg) ∧ GatePhysical (pmReplayMul460 ck fk fw yReg) := by
   have hnd_cp : (yReg ++ pmRReg).Nodup := by
@@ -13566,7 +14391,7 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
         · simp only [h0, h1, ↓reduceIte]
           exact pmStep1Div_physical gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len hnd
         · simp only [h0, h1, ↓reduceIte, gatePhysical_append]
-          exact ⟨⟨⟨hx_p, pmAddHalve_physical (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (pmTick_bounds hck hfk hfw_lo hfw_hi t).1 (by have := (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.1; omega) (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.2.1 (by have := (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.2.2; omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm⟩, hx_p⟩, hsw_p⟩
+          exact ⟨⟨⟨hx_p, pmAddHalve_physical (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (pmDivTick_bounds hck hfk hfw_lo hfw_hi t).1 (by have := (pmDivTick_bounds hck hfk hfw_lo hfw_hi t).2.1; omega) (pmDivTick_bounds hck hfk hfw_lo hfw_hi t).2.2.1 (by have := (pmDivTick_bounds hck hfk hfw_lo hfw_hi t).2.2.2; omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm⟩, hx_p⟩, hsw_p⟩
     · unfold pmMulTick
       by_cases h0 : t = 0
       · simp only [h0, ↓reduceIte]; intro i hi; cases hi
@@ -13574,7 +14399,7 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
         · simp only [h0, h1, ↓reduceIte]
           exact pmStep1Mul_physical gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len hnd
         · simp only [h0, h1, ↓reduceIte, gatePhysical_append]
-          exact ⟨hsw_p, pmDoubleAdd_physical (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (pmTick_bounds hck hfk hfw_lo hfw_hi t).1 (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.1 (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.2.1 (pmTick_bounds hck hfk hfw_lo hfw_hi t).2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm⟩
+          exact ⟨hsw_p, pmDoubleAdd_physical (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.2.1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm⟩
   have hc4_p : GatePhysical (pmDivCodec4Group ck fk fw yReg) ∧ GatePhysical (pmMulCodec4Group ck fk fw yReg) := by
     have hc := Codec4.physicalAt codec4Map codec4Map_props.2.2.1
     have t0 := htick_p 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
@@ -13616,7 +14441,7 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
       hsc78p.2⟩
 
 set_option maxHeartbeats 2400000 in
-theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) :
     ECDSAAdd.wires (pmReplayDiv460 ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset ∧
     ECDSAAdd.wires (pmReplayMul460 ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset := by
@@ -13672,7 +14497,7 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
           · exact hclean_sub _ (pmWork_mem_clean345.1 _ h)
           · exact hcar_mem _ h
         · simp only [h0, h1, ↓reduceIte, ECDSAAdd.wires_append]
-          have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmAddHalve_wires (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
+          have htb := pmDivTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmAddHalve_wires (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
           refine Finset.union_subset (Finset.union_subset (Finset.union_subset hx_w ?_) hx_w) hsw_w
           intro w hw; have hm := ha hw; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm
           rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | (h | h) | h
@@ -13702,7 +14527,7 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
           · exact hclean_sub _ (pmWork_mem_clean345.1 _ h)
           · exact hcar_mem _ h
         · simp only [h0, h1, ↓reduceIte, ECDSAAdd.wires_append]
-          have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmDoubleAdd_wires (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
+          have htb := pmMulTick_bounds hck hfk hfw_lo hfw_hi t; have ha := pmDoubleAdd_wires (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len
           refine Finset.union_subset hsw_w ?_
           intro w hw; have hm := ha hw; simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm
           rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | (h | h) | h
@@ -13796,8 +14621,9 @@ def GoodPMDivWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
   GoodStep1 ((x : ECDSAAdd.Fp) * κ).val ∧
   ∀ t, 2 ≤ t → t < 440 →
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-    GoodPMAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (!(decide (z.u % 2 = 0)))
-      (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val
+    GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (!(decide (z.u % 2 = 0)))
+      (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val ∨
+    (z.u = 0 ∧ GoodPMAddHalveTerm (pmDivTickCK ck t) (pmDivTickFK fk t) κ.val)
 
 def GoodPMMulWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
   GoodStep1 ((x : ECDSAAdd.Fp) * κ).val ∧
@@ -13806,78 +14632,50 @@ def GoodPMMulWalk (ck fk fw : Nat) (x : Nat) (κ : ECDSAAdd.Fp) : Prop :=
     let z1 := ECDSAAdd.SkywalkNat.step z
     let α1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.u : ECDSAAdd.Fp) else ((2 * z1.u + z1.v : Nat) : ECDSAAdd.Fp)
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
-    GoodPMDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val
+    z.u ≠ 0 →
+      GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val
 
-def pmTickBadBound (ck fk fw : Nat) : Nat :=
+def pmDivTickBadBound (ck fk fw : Nat) : Nat :=
+  2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + (cNat + cNat / 2) * 2 ^ (256 - fw) + 9 * cNat
+
+def pmMulTickBadBound (ck fk fw : Nat) : Nat :=
   2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat
 
-def pmTermBadBound : Nat :=
-  2 * 2 ^ (256 - 23) + 2 ^ (256 - 23) + 12 * cNat
+def pmTermBadBoundDiv : Nat :=
+  2 * 2 ^ (255 - 22) + 2 ^ (255 - 22)
 
-/-- Input-dependent terminal-deduplicated PM walk failure bound for odd `0 < x < p`.
-    All terminal ticks (`z_t = (0, 1)`) collapse into ONE `pmTermBadBound` check independent of `fw`,
-    while late ticks `t ∈ [417..439]` are gated per-tick on `(step^[t] (init x p)).u ≠ 0`! -/
-def pmWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
-  3 * cNat * 2 ^ 196 +
-  pmTermBadBound +
-  414 * pmTickBadBound ck fk fw +
-  pmTickBadBound 26 fk fw +
+def pmDivWalkLateBound (x : Nat) : Nat :=
   ((List.range' 417 23).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-    else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t))).sum
+    else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t))).sum
 
-private theorem goodChunkedAdd3_mono {ck1 ck2 t0 : Nat} (hle : ck1 ≤ ck2) (hck2 : ck2 ≤ 85)
-    (h : GoodChunkedAdd3 ck1 t0) : GoodChunkedAdd3 ck2 t0 := by
-  have hstep : ∀ (w a : Nat), ck2 ≤ w → a / 2 ^ (w - ck1) < 2 ^ ck1 - 1 → a / 2 ^ (w - ck2) < 2 ^ ck2 - 1 := by
-    intro w a hw ha
-    have hpow : 2 ^ (w - ck1) = 2 ^ (w - ck2) * 2 ^ (ck2 - ck1) := by rw [← pow_add]; congr 1; omega
-    have hpow2 : 2 ^ ck2 = 2 ^ ck1 * 2 ^ (ck2 - ck1) := by rw [← pow_add]; congr 1; omega
-    have h1 : a / 2 ^ (w - ck2) / 2 ^ (ck2 - ck1) = a / 2 ^ (w - ck1) := by rw [Nat.div_div_eq_div_mul, ← hpow]
-    have h2 : a / 2 ^ (w - ck2) < (a / 2 ^ (w - ck1) + 1) * 2 ^ (ck2 - ck1) := by
-      have := Nat.div_add_mod (a / 2 ^ (w - ck2)) (2 ^ (ck2 - ck1))
-      have := Nat.mod_lt (a / 2 ^ (w - ck2)) (Nat.two_pow_pos (ck2 - ck1))
-      rw [h1] at *; nlinarith
-    have h3 : (a / 2 ^ (w - ck1) + 1) ≤ 2 ^ ck1 - 1 := ha
-    have h4 : (a / 2 ^ (w - ck1) + 1) * 2 ^ (ck2 - ck1) ≤ (2 ^ ck1 - 1) * 2 ^ (ck2 - ck1) :=
-      Nat.mul_le_mul_right _ h3
-    have h5 : (2 ^ ck1 - 1) * 2 ^ (ck2 - ck1) = 2 ^ ck2 - 2 ^ (ck2 - ck1) := by
-      rw [Nat.sub_mul, Nat.one_mul, ← hpow2]
-    have h6 : 1 ≤ 2 ^ (ck2 - ck1) := Nat.one_le_pow _ _ (by decide)
-    omega
-  exact ⟨hstep 86 _ (by omega) h.1, hstep 85 _ hck2 h.2⟩
+def pmMulWalkLateBound (x : Nat) : Nat :=
+  ((List.range' 417 23).map (fun t =>
+    if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
+    else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t))).sum
 
-private theorem goodPMAddHalve_term_mono {ck fk fw : Nat} (hck1 : 23 ≤ ck) (hck2 : ck ≤ 85) (hfk1 : 23 ≤ fk)
-    (T : Nat) (h : GoodPMAddHalve 23 23 256 false T T) :
-    GoodPMAddHalve ck fk fw false T T := by
-  unfold GoodPMAddHalve at h ⊢
-  simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.true_and] at h ⊢
-  have heven : (T + T) % 2 ^ 256 % 2 = 0 := by
-    have h1 := Nat.mod_mod_of_dvd (T + T) ⟨2 ^ 255, by rw [← pow_succ']⟩
-    omega
-  have hpar : decide ((T + T) % 2 ^ 256 % 2 = 1) = false := decide_eq_false (by omega)
-  simp only [hpar, Bool.and_false, Bool.false_xor, Bool.xor_false, Bool.false_eq_true, IsEmpty.forall_iff, true_and] at h ⊢
-  have hpow : 2 ^ (256 - fk) ≤ 2 ^ (256 - 23) := Nat.pow_le_pow_right (by decide) (by omega)
-  exact ⟨goodChunkedAdd3_mono hck1 hck2 h.1, h.2.1, h.2.2.1, h.2.2.2.1, by omega⟩
+/-- Input-dependent terminal-deduplicated `pmDiv` walk failure bound for odd `0 < x < p`. -/
+def pmDivWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
+  3 * cNat * 2 ^ 196 +
+  pmTermBadBoundDiv +
+  279 * pmDivTickBadBound ck fk (fw - 1) +
+  136 * pmDivTickBadBound ck fk fw +
+  pmDivWalkLateBound x
 
-private theorem goodPMDoubleAdd_term_mono {ck fk fw : Nat} (hck1 : 23 ≤ ck) (hck2 : ck ≤ 85) (hfk1 : 23 ≤ fk)
-    (T : Nat) (hT : T < ECDSAAdd.p) (h : GoodPMDoubleAdd 23 23 256 true T T) :
-    GoodPMDoubleAdd ck fk fw true T T := by
-  have hT256 : T < 2 ^ 256 := hT.trans p_lt_two256
-  have haddOut : decide (2 ^ 256 ≤ (2 ^ 256 - 1 - (2 * T) % 2 ^ 256) + T) = decide (2 ^ 255 ≤ T) := by
-    by_cases hhi : 2 ^ 255 ≤ T
-    · have hmod : (2 * T) % 2 ^ 256 = 2 * T - 2 ^ 256 := by
-        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-      rw [decide_eq_true hhi, hmod]; exact decide_eq_true (by omega)
-    · have hmod : (2 * T) % 2 ^ 256 = 2 * T := Nat.mod_eq_of_lt (by omega)
-      rw [decide_eq_false hhi, hmod]; exact decide_eq_false (by omega)
-  unfold GoodPMDoubleAdd at h ⊢
-  simp only [↓reduceIte, haddOut] at h ⊢
-  cases hd : decide (2 ^ 255 ≤ T)
-  all_goals (
-    simp only [hd, Bool.not_true, Bool.not_false, Bool.false_and, Bool.true_and, Bool.xor_false, Bool.xor_true, Bool.false_xor, Bool.true_xor,
-      Bool.false_eq_true, IsEmpty.forall_iff, true_and] at h ⊢
-    have hpow : 2 ^ (256 - fk) ≤ 2 ^ (256 - 23) := Nat.pow_le_pow_right (by decide) (by omega)
-    exact ⟨goodChunkedAdd3_mono hck1 hck2 h.1, h.2.1, h.2.2.1, h.2.2.2.1, by omega⟩)
+/-- Input-dependent zero-terminal-error `pmMul` walk failure bound for odd `0 < x < p`. -/
+def pmMulWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
+  3 * cNat * 2 ^ 196 +
+  415 * pmMulTickBadBound ck fk fw +
+  pmMulWalkLateBound x
+
+private theorem goodPMAddHalveTerm_mono {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk)
+    (T : Nat) (h : GoodPMAddHalveTerm 22 22 T) :
+    GoodPMAddHalveTerm ck fk T := by
+  unfold GoodPMAddHalveTerm at h ⊢
+  have h1 : 2 ^ (85 - ck) ≤ 2 ^ (85 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h2 : 2 ^ (84 - ck) ≤ 2 ^ (84 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h3 : 2 ^ (255 - fk) ≤ 2 ^ (255 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
+  exact ⟨by omega, by omega, by omega⟩
 
 private theorem skywalkNat_terminal_tail_local {S x k : Nat} (hx0 : 0 < x) (hx : x < ECDSAAdd.p)
     (hfast : (ECDSAAdd.SkywalkNat.step^[S] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0) (hk : S ≤ k) :
@@ -13910,216 +14708,204 @@ private theorem skywalkNat_term_mono_local {x T t : Nat} (hx_odd : x % 2 = 1) (h
     (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).v = 1 :=
   skywalkNat_terminal_tail_local (by omega) hx_lt hT hle
 
+private theorem sum_toFinset_nodup (l : List Nat) (hnd : l.Nodup) (f : Nat → Nat) :
+    ∑ t ∈ l.toFinset, f t = (l.map f).sum := by
+  induction l with
+  | nil => simp
+  | cons a as ih =>
+    obtain ⟨ha, hnd'⟩ := List.nodup_cons.mp hnd
+    rw [List.toFinset_cons, Finset.sum_insert (by simpa using ha), ih hnd', List.map_cons, List.sum_cons]
+
+private theorem sum_ico_417_440 (f : Nat → Nat) :
+    ∑ t ∈ Finset.Ico 417 440, f t = ((List.range' 417 23).map f).sum := by
+  have h : (Finset.Ico 417 440 : Finset Nat) = (List.range' 417 23).toFinset := by decide
+  rw [h, sum_toFinset_nodup _ List.nodup_range']
+
 /-- Single-scalar terminal-deduplicated failure cardinality bound for `GoodPMDivWalk`. -/
-theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck ≤ 85)
-    (hfk_lo : 23 ≤ fk) (hfk : fk ≤ 256) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
+theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck ≤ 84)
+    (hfk_lo : 22 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ)).card ≤
-      pmWalkBadBound ck fk fw x := by
+      pmDivWalkBadBound ck fk fw x := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
   let S0 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodStep1 ((x : ECDSAAdd.Fp) * κ).val)
-  let Sterm := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalve 23 23 256 false ((1 : ECDSAAdd.Fp) * κ).val ((1 : ECDSAAdd.Fp) * κ).val)
+  let Sterm := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalveTerm 22 22 κ.val)
   let St (t : Nat) := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     z.u ≠ 0 ∧
-    ¬ GoodPMAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (!(decide (z.u % 2 = 0)))
+    ¬ GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (!(decide (z.u % 2 = 0)))
         (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val)
-  let B0 := (Finset.Ico 2 416).biUnion St
-  let B416 := St 416
-  let Blate := (Finset.Ico 417 440).biUnion St
+  let B_lo := (Finset.Ico 2 281).biUnion St
+  let B_hi := (Finset.Ico 281 417).biUnion St
+  let B_late := (Finset.Ico 417 440).biUnion (fun t =>
+    if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ) ⊆
-      (((S0 ∪ Sterm) ∪ B0) ∪ B416) ∪ Blate := by
+      (((S0 ∪ Sterm) ∪ B_lo) ∪ B_hi) ∪ B_late := by
     intro κ hκ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMDivWalk, not_and, not_forall] at hκ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMDivWalk, not_and, not_forall, not_or] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
-    · obtain ⟨t, ht1, ht2, hbad⟩ := hκ h0
+    · obtain ⟨t, ht1, ht2, hbad1, hbad2⟩ := hκ h0
       set z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       by_cases hzu : z.u = 0
-      · have hzv : z.v = 1 := (skywalkNat_term_mono_local hx_odd hx_lt hzu (le_refl t)).2
-        have hnt : ¬ GoodPMAddHalve 23 23 256 false ((1 : ECDSAAdd.Fp) * κ).val ((1 : ECDSAAdd.Fp) * κ).val := fun hg => by
-          apply hbad
-          rw [hzu, hzv]; simp only [Nat.mul_zero, Nat.zero_add, Nat.cast_one, Nat.zero_mod, decide_true, Bool.not_true]
-          exact goodPMAddHalve_term_mono (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickCK; split_ifs <;> omega)
-            (by unfold pmTickFK; split_ifs <;> omega) _ hg
-        simp only [Finset.mem_union, Sterm, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Or.inl (Or.inl (Or.inl (Or.inr hnt)))
-      · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad⟩
-        by_cases hlt1 : t < 416
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
-        · by_cases h416 : t = 416
-          · subst h416; exact Finset.mem_union_left _ (Finset.mem_union_right _ hmem)
-          · exact Finset.mem_union_right _
-              (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
+      · have hge22 := pmDivTick_ge22 hck_lo hfk_lo t
+        have hnt : ¬ GoodPMAddHalveTerm 22 22 κ.val := fun hg =>
+          hbad2 hzu (goodPMAddHalveTerm_mono hge22.1 hge22.2 _ hg)
+        exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+          (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnt⟩))))
+      · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad1⟩
+        by_cases hlt1 : t < 281
+        · exact Finset.mem_union_left _ (Finset.mem_union_left _
+            (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
+        · by_cases hlt2 : t < 417
+          · exact Finset.mem_union_left _
+              (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, hlt2⟩, hmem⟩))
+          · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
+              by rw [if_neg hzu]; exact hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
   have hS0 := goodStep1_bad_card hx_ne
-  have hSterm : Sterm.card ≤ pmTermBadBound := by
-    have h1 := pmAddHalve_bad_card (ck := 23) (fk := 23) (fw := 256) (by decide) (by decide) (by decide) (by decide)
-      false (1 : ECDSAAdd.Fp) (1 : ECDSAAdd.Fp) (by decide) (by decide)
-    exact h1.trans (by unfold pmTermBadBound; rw [Nat.sub_self, pow_zero, Nat.mul_one]; generalize 2 ^ (256 - 23) = A; omega)
+  have hSterm : Sterm.card ≤ pmTermBadBoundDiv :=
+    pmAddHalve_term_bad_card (ck := 22) (fk := 22) (by decide) (by decide) (by decide) (by decide)
   have hSt (t : Nat) (ht2 : 2 ≤ t) :
-      (St t).card ≤ pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) := by
+      (St t).card ≤ pmDivTickBadBound (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) := by
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     have hsub_t : St t ⊆ Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
         let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-        ¬ GoodPMAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (!(decide (z.u % 2 = 0)))
+        ¬ GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (!(decide (z.u % 2 = 0)))
             (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val) :=
       fun κ hκ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hκ).2.2⟩
-    have hfw_b : 35 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 256 := by
-      by_cases ht : t ≤ 416
-      · unfold pmTickFW; rw [if_pos ht]; exact ⟨hfw, hfw_hi⟩
-      · have hlb := pmTickFW_late_bounds fw t ht; exact ⟨by omega, by omega⟩
+    have hrg := pmDivTick_range (ck := ck) (fk := fk) (fw := fw) (by omega) (by omega) (by omega) (by omega) hfw hfw_hi t
     have hcard := pmAddHalve_bad_card
-      (ck := pmTickCK ck t) (fk := pmTickFK fk t) (fw := pmTickFW fw t)
-      (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickFK; split_ifs <;> omega)
-      hfw_b.1 hfw_b.2
+      (ck := pmDivTickCK ck t) (fk := pmDivTickFK fk t) (fw := pmDivTickFW fw t)
+      hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.1 hnd.2.1
-    exact (Finset.card_le_card hsub_t).trans (hcard.trans (by unfold pmTickBadBound; generalize 2 ^ (256 - pmTickCK ck t) = A; generalize 2 ^ (256 - pmTickFK fk t) = B; generalize 2 ^ (256 - pmTickFW fw t) = C; omega))
-  have hB0 : B0.card ≤ 414 * pmTickBadBound ck fk fw :=
+    exact (Finset.card_le_card hsub_t).trans hcard
+  have hB_lo : B_lo.card ≤ 279 * pmDivTickBadBound ck fk (fw - 1) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
-      have heq : pmTickCK ck t = ck ∧ pmTickFK fk t = fk ∧ pmTickFW fw t = fw := by
-        unfold pmTickCK pmTickFK pmTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
+      have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw - 1 := by
+        unfold pmDivTickCK pmDivTickFK pmDivTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
-  have hB416 : B416.card ≤ pmTickBadBound 26 fk fw := by
-    have hle := hSt 416 (by decide)
-    have heq : pmTickCK ck 416 = 26 ∧ pmTickFK fk 416 = fk ∧ pmTickFW fw 416 = fw := by
-      unfold pmTickCK pmTickFK pmTickFW; simp
-    rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle
-  have hIco_eq : Finset.Ico 417 440 = (List.range' 417 23).toFinset := by decide
-  have hBlate : Blate.card ≤ ((List.range' 417 23).map (fun t =>
-      if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-      else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t))).sum := by
-    have h1 : Blate.card ≤ ∑ t ∈ Finset.Ico 417 440,
-        (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-         else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t)) := by
-      refine Finset.card_biUnion_le.trans (Finset.sum_le_sum fun t ht => ?_)
+  have hB_hi : B_hi.card ≤ 136 * pmDivTickBadBound ck fk fw :=
+    (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
-      split_ifs with hz
-      · have hem : St t = ∅ := Finset.filter_eq_empty_iff.mpr (fun _ _ h => h.1 hz)
-        rw [hem, Finset.card_empty]
-      · exact hSt t (by omega)
-    rw [hIco_eq, List.sum_toFinset _ List.nodup_range'] at h1
-    exact h1
+      have hle := hSt t (by omega)
+      have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw := by
+        unfold pmDivTickCK pmDivTickFK pmDivTickFW
+        exact ⟨if_pos (by omega), if_pos (by omega), by rw [if_neg (by omega), if_pos (by omega)]⟩
+      rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
+  have hB_late : B_late.card ≤ pmDivWalkLateBound x := by
+    refine (Finset.card_biUnion_le).trans ?_
+    have hsum_le : ∑ t ∈ Finset.Ico 417 440,
+        (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
+        ∑ t ∈ Finset.Ico 417 440,
+          (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
+           else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t)) := by
+      refine Finset.sum_le_sum (fun t ht => ?_)
+      have h1 := Finset.mem_Ico.mp ht
+      split_ifs
+      · simp
+      · have hle := hSt t (by omega)
+        have heq : pmDivTickCK ck t = pmDivTickCK 27 t ∧ pmDivTickFK fk t = pmDivTickFK 27 t ∧
+            pmDivTickFW fw t = pmDivTickFW 60 t := by
+          unfold pmDivTickCK pmDivTickFK pmDivTickFW
+          have hnt1 : ¬ t ≤ 416 := by omega
+          have hnt2 : ¬ t ≤ 280 := by omega
+          simp only [hnt1, hnt2, ↓reduceIte, and_self]
+        rwa [heq.1, heq.2.1, heq.2.2] at hle
+    exact hsum_le.trans (le_of_eq (sum_ico_417_440 _))
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B0) ∪ B416) Blate
-  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B416
-  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B0
+  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B_lo) ∪ B_hi) B_late
+  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B_lo) B_hi
+  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B_lo
   have hu5 := Finset.card_union_le S0 Sterm
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
-  unfold pmWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
+  unfold pmDivWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
-/-- Single-scalar terminal-deduplicated failure cardinality bound for `GoodPMMulWalk`. -/
-theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck ≤ 85)
-    (hfk_lo : 23 ≤ fk) (hfk : fk ≤ 255) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
+/-- Single-scalar zero-terminal-error failure cardinality bound for `GoodPMMulWalk`. -/
+theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85)
+    (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ)).card ≤
-      pmWalkBadBound ck fk fw x := by
+      pmMulWalkBadBound ck fk fw x := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
   let S0 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodStep1 ((x : ECDSAAdd.Fp) * κ).val)
-  let Sterm := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDoubleAdd 23 23 256 true ((1 : ECDSAAdd.Fp) * κ).val ((1 : ECDSAAdd.Fp) * κ).val)
   let St (t : Nat) := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     let z1 := ECDSAAdd.SkywalkNat.step z
     let α1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.u : ECDSAAdd.Fp) else ((2 * z1.u + z1.v : Nat) : ECDSAAdd.Fp)
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     z.u ≠ 0 ∧
-    ¬ GoodPMDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
-  let B0 := (Finset.Ico 2 416).biUnion St
-  let B416 := St 416
-  let Blate := (Finset.Ico 417 440).biUnion St
+    ¬ GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
+  let B0 := (Finset.Ico 2 417).biUnion St
+  let B_late := (Finset.Ico 417 440).biUnion (fun t =>
+    if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
-      (((S0 ∪ Sterm) ∪ B0) ∪ B416) ∪ Blate := by
+      (S0 ∪ B0) ∪ B_late := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMMulWalk, not_and, not_forall] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
-    · obtain ⟨t, ht1, ht2, hbad⟩ := hκ h0
-      set z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      by_cases hzu : z.u = 0
-      · have hzv : z.v = 1 := (skywalkNat_term_mono_local hx_odd hx_lt hzu (le_refl t)).2
-        have hz1 : ECDSAAdd.SkywalkNat.step z = z := by unfold ECDSAAdd.SkywalkNat.step; rw [if_pos hzu]
-        have hnt : ¬ GoodPMDoubleAdd 23 23 256 true ((1 : ECDSAAdd.Fp) * κ).val ((1 : ECDSAAdd.Fp) * κ).val := fun hg => by
-          apply hbad
-          rw [hz1, hzu, hzv]; simp only [Nat.zero_mod, ne_eq, not_true_eq_false, false_and, ↓reduceIte, Nat.mul_zero, Nat.zero_add, Nat.cast_one, decide_true]
-          exact goodPMDoubleAdd_term_mono (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickCK; split_ifs <;> omega)
-            (by unfold pmTickFK; split_ifs <;> omega) _ (ZMod.val_lt _) hg
-        simp only [Finset.mem_union, Sterm, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Or.inl (Or.inl (Or.inl (Or.inr hnt)))
-      · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad⟩
-        by_cases hlt1 : t < 416
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
-        · by_cases h416 : t = 416
-          · subst h416; exact Finset.mem_union_left _ (Finset.mem_union_right _ hmem)
-          · exact Finset.mem_union_right _
-              (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩, hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
+    · obtain ⟨t, ht1, ht2, hzu, hng⟩ := hκ h0
+      have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hng⟩
+      by_cases hlt1 : t < 417
+      · exact Finset.mem_union_left _
+          (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
+      · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
+          by rw [if_neg hzu]; exact hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))
   have hS0 := goodStep1_bad_card hx_ne
-  have hSterm : Sterm.card ≤ pmTermBadBound := by
-    have h1 := pmDoubleAdd_bad_card (ck := 23) (fk := 23) (fw := 256) (by decide) (by decide) (by decide) (by decide)
-      true (1 : ECDSAAdd.Fp) (1 : ECDSAAdd.Fp) (by decide) (by decide)
-    exact h1.trans (by unfold pmTermBadBound; rw [Nat.sub_self, pow_zero, Nat.mul_one]; generalize 2 ^ (256 - 23) = A; omega)
   have hSt (t : Nat) (ht2 : 2 ≤ t) :
-      (St t).card ≤ pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) := by
+      (St t).card ≤ pmMulTickBadBound (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) := by
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
     have hsub_t : St t ⊆ Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
         let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
         let z1 := ECDSAAdd.SkywalkNat.step z
         let α1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.u : ECDSAAdd.Fp) else ((2 * z1.u + z1.v : Nat) : ECDSAAdd.Fp)
         let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
-        ¬ GoodPMDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val) :=
+        ¬ GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val) :=
       fun κ hκ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hκ).2.2⟩
-    have hfw_b : 35 ≤ pmTickFW fw t ∧ pmTickFW fw t ≤ 256 := by
-      by_cases ht : t ≤ 416
-      · unfold pmTickFW; rw [if_pos ht]; exact ⟨hfw, hfw_hi⟩
-      · have hlb := pmTickFW_late_bounds fw t ht; exact ⟨by omega, by omega⟩
+    have hrg := pmMulTick_range hck_lo hck hfk_lo hfk hfw hfw_hi t
     have hcard := pmDoubleAdd_bad_card
-      (ck := pmTickCK ck t) (fk := pmTickFK fk t) (fw := pmTickFW fw t)
-      (by unfold pmTickCK; split_ifs <;> omega) (by unfold pmTickFK; split_ifs <;> omega)
-      hfw_b.1 hfw_b.2
+      (ck := pmMulTickCK ck t) (fk := pmMulTickFK fk t) (fw := pmMulTickFW fw t)
+      hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.2.2.1 hnd.2.2.2
-    exact (Finset.card_le_card hsub_t).trans (hcard.trans (by unfold pmTickBadBound; generalize 2 ^ (256 - pmTickCK ck t) = A; generalize 2 ^ (256 - pmTickFK fk t) = B; generalize 2 ^ (256 - pmTickFW fw t) = C; omega))
-  have hB0 : B0.card ≤ 414 * pmTickBadBound ck fk fw :=
+    exact (Finset.card_le_card hsub_t).trans hcard
+  have hB0 : B0.card ≤ 415 * pmMulTickBadBound ck fk fw :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
-      have heq : pmTickCK ck t = ck ∧ pmTickFK fk t = fk ∧ pmTickFW fw t = fw := by
-        unfold pmTickCK pmTickFK pmTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
+      have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw := by
+        unfold pmMulTickCK pmMulTickFK pmMulTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
-  have hB416 : B416.card ≤ pmTickBadBound 26 fk fw := by
-    have hle := hSt 416 (by decide)
-    have heq : pmTickCK ck 416 = 26 ∧ pmTickFK fk 416 = fk ∧ pmTickFW fw 416 = fw := by
-      unfold pmTickCK pmTickFK pmTickFW; simp
-    rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle
-  have hIco_eq : Finset.Ico 417 440 = (List.range' 417 23).toFinset := by decide
-  have hBlate : Blate.card ≤ ((List.range' 417 23).map (fun t =>
-      if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-      else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t))).sum := by
-    have h1 : Blate.card ≤ ∑ t ∈ Finset.Ico 417 440,
-        (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-         else pmTickBadBound (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t)) := by
-      refine Finset.card_biUnion_le.trans (Finset.sum_le_sum fun t ht => ?_)
+  have hB_late : B_late.card ≤ pmMulWalkLateBound x := by
+    refine (Finset.card_biUnion_le).trans ?_
+    have hsum_le : ∑ t ∈ Finset.Ico 417 440,
+        (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
+        ∑ t ∈ Finset.Ico 417 440,
+          (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
+           else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t)) := by
+      refine Finset.sum_le_sum (fun t ht => ?_)
       have h1 := Finset.mem_Ico.mp ht
-      split_ifs with hz
-      · have hem : St t = ∅ := Finset.filter_eq_empty_iff.mpr (fun _ _ h => h.1 hz)
-        rw [hem, Finset.card_empty]
-      · exact hSt t (by omega)
-    rw [hIco_eq, List.sum_toFinset _ List.nodup_range'] at h1
-    exact h1
+      split_ifs
+      · simp
+      · have hle := hSt t (by omega)
+        have heq : pmMulTickCK ck t = pmMulTickCK 27 t ∧ pmMulTickFK fk t = pmMulTickFK 27 t ∧
+            pmMulTickFW fw t = pmMulTickFW 60 t := by
+          unfold pmMulTickCK pmMulTickFK pmMulTickFW
+          have hnt1 : ¬ t ≤ 416 := by omega
+          simp only [hnt1, ↓reduceIte, and_self]
+        rwa [heq.1, heq.2.1, heq.2.2] at hle
+    exact hsum_le.trans (le_of_eq (sum_ico_417_440 _))
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B0) ∪ B416) Blate
-  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B416
-  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B0
-  have hu5 := Finset.card_union_le S0 Sterm
+  have hu2 := Finset.card_union_le (S0 ∪ B0) B_late
+  have hu3 := Finset.card_union_le S0 B0
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
-  unfold pmWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
+  unfold pmMulWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
 private theorem run_X_single (a : Wire) (m : List Bool) (s : State) :
     (ECDSAAdd.run [Instr.X a] m s).phase = s.phase ∧
@@ -14571,7 +15357,7 @@ private theorem skywalkFieldNat_snd (pMod : Nat) (G S : Bool) (X Y : Nat) :
   cases S <;> rfl
 
 /-- Generic single-tick (`1 ≤ t < 440`) forward division invariant on `(pmRReg, yReg)`. -/
-private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+private theorem pmDivTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp)
     (hgood : GoodPMDivWalk ck fk fw x κ)
@@ -14675,24 +15461,36 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
     obtain ⟨m12, m3, h'⟩ := hsplit _ _ m123 s; rw [h']; clear h'
     obtain ⟨m1, m2, h'⟩ := hsplit _ _ m12 s; rw [h']; clear h'
     obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run [Instr.X gW] m1 s = st := ⟨_, rfl⟩; rw [hs1]
-    obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
+    obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
     obtain ⟨s3, hs3⟩ : ∃ st, ECDSAAdd.run [Instr.X gW] m3 s2 = st := ⟨_, rfl⟩; rw [hs3]
     obtain ⟨s4, hs4⟩ : ∃ st, ECDSAAdd.run (if t = 439 then [] else swapRegisters sW pmRReg yReg) m4 s3 = st := ⟨_, rfl⟩; rw [hs4]
     have hx1 := run_X_single gW m1 s; rw [hs1] at hx1
     have hcls1 : (SkywalkTrace.code (SkywalkTrace.next^[t] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 =
         decide (z.u % 2 = 0) := hcls.1
-    have hgood_t : GoodPMAddHalve (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (s1.basis gW) (skywalkPayloadFor z.u z.v κ).1.val (skywalkPayloadFor z.u z.v κ).2.val := by
-      rw [hx1.2.1, hbits_g, hcls1]
-      have h1 : (skywalkPayloadFor z.u z.v κ).1 = ((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ := by
-        unfold skywalkPayloadFor; push_cast; ring
-      have h2 : (skywalkPayloadFor z.u z.v κ).2 = (z.v : ECDSAAdd.Fp) * κ := rfl
-      rw [h1, h2]; exact hgood.2 t ht2 ht_lt
+    have hgood_t : GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (s1.basis gW) (skywalkPayloadFor z.u z.v κ).1.val (skywalkPayloadFor z.u z.v κ).2.val ∨
+        (s1.basis gW = false ∧ (skywalkPayloadFor z.u z.v κ).1.val = (skywalkPayloadFor z.u z.v κ).2.val ∧
+         1 ≤ pmDivTickCK ck t ∧ 1 ≤ pmDivTickFK fk t ∧ GoodPMAddHalveTerm (pmDivTickCK ck t) (pmDivTickFK fk t) (skywalkPayloadFor z.u z.v κ).1.val) := by
+      have hg2 := hgood.2 t ht2 ht_lt
+      rcases hg2 with hg2 | ⟨hzu, htm⟩
+      · left
+        rw [hx1.2.1, hbits_g, hcls1]
+        have h1 : (skywalkPayloadFor z.u z.v κ).1 = ((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ := by
+          unfold skywalkPayloadFor; push_cast; ring
+        have h2 : (skywalkPayloadFor z.u z.v κ).2 = (z.v : ECDSAAdd.Fp) * κ := rfl
+        rw [h1, h2]; exact hg2
+      · right
+        have hzv : z.v = 1 := (skywalkNat_term_mono_local hx_odd hx_lt hzu (le_refl t)).2
+        have hpay_eq : (skywalkPayloadFor z.u z.v κ).1 = κ ∧ (skywalkPayloadFor z.u z.v κ).2 = κ := by
+          unfold skywalkPayloadFor; rw [hzu, hzv]; simp
+        have hrg := pmDivTick_range hck.1 (by omega) hfk.1 (by omega) hfw_lo (by omega) t
+        refine ⟨by rw [hx1.2.1, hbits_g, hcls1, hzu]; decide, by rw [hpay_eq.1, hpay_eq.2],
+          hrg.1, hrg.2.2.1, by rw [hpay_eq.1]; exact htm⟩
     have hs1_y : ECDSAAdd.regValue yReg s1.basis = (skywalkPayloadFor z.u z.v κ).2.val :=
       (ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hx1.2.2 q (fun e => hgW_not_ry.2 (e ▸ hq)))).trans hpay.2
     have hs1_r : ECDSAAdd.regValue pmRReg s1.basis = (skywalkPayloadFor z.u z.v κ).1.val :=
       (ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hx1.2.2 q (fun e => hgW_not_ry.1 (e ▸ hq)))).trans hpay.1
-    have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t
-    have hpm := pmAddHalve_correct (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80
+    have htb := pmDivTick_bounds hck.2 hfk.2 hfw_lo hfw_hi t
+    have hpm := pmAddHalve_correct (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) htb.1 (by omega) htb.2.2.1 (by omega) gW yReg pmRReg pmCarry80
       pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm s1 m2
       (by rw [hs1_y]; exact ZMod.val_lt _) (by rw [hs1_r]; exact ZMod.val_lt _)
       ((hx1.2.2 _ hgW_ne_sc0.symm).trans hsc0)
@@ -14768,7 +15566,7 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
         exact hv
 
 /-- Generic single-tick (`1 ≤ t < 440`) reverse multiplication invariant on `(pmRReg, yReg)`. -/
-private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+private theorem pmMulTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp)
     (hgood : GoodPMMulWalk ck fk fw x κ)
@@ -14853,7 +15651,7 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
       ⟨_, _, ECDSAAdd.run_append p q r st⟩
     obtain ⟨m1, m2, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
     obtain ⟨s1, hs1⟩ : ∃ st, ECDSAAdd.run (if t = 439 then [] else swapRegisters sW pmRReg yReg) m1 s = st := ⟨_, rfl⟩; rw [hs1]
-    obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
+    obtain ⟨s2, hs2⟩ : ∃ st, ECDSAAdd.run (pmDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
     dsimp only at hpay; rw [hz_succ] at hpay
     have hsw : s1.phase = s.phase ∧
         (∀ q, q ∉ pmRReg → q ∉ yReg → s1.basis q = s.basis q) ∧
@@ -14938,10 +15736,20 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
       rw [hsw.2.2.2, hunsw.2]
     have hcls1 : (SkywalkTrace.code (SkywalkTrace.next^[t] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 =
         decide (z.u % 2 = 0) := hcls.1
-    have hgood_t : GoodPMDoubleAdd (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) (s1.basis gW) (α1 * κ).val (β1 * κ).val := by
-      rw [hs1_gW, hbits_g, hcls1]; exact hgood.2 t ht2 ht_lt
-    have htb := pmTick_bounds hck hfk hfw_lo hfw_hi t
-    have hpm := pmDoubleAdd_correct (pmTickCK ck t) (pmTickFK fk t) (pmTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80
+    have hgood_t : GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (s1.basis gW) (α1 * κ).val (β1 * κ).val ∨
+        (s1.basis gW = true ∧ (α1 * κ).val = (β1 * κ).val ∧ 1 ≤ pmMulTickCK ck t ∧ 1 ≤ pmMulTickFK fk t) := by
+      by_cases hzu : z.u = 0
+      · right
+        have hzv : z.v = 1 := (skywalkNat_term_mono_local hx_odd hx_lt hzu (le_refl t)).2
+        have hz1 : z1 = z := by dsimp only [z1]; unfold ECDSAAdd.SkywalkNat.step; rw [if_pos hzu]
+        have hab : α1 = 1 ∧ β1 = 1 := by
+          dsimp only [α1, β1]; rw [hz1, hzu, hzv]; simp
+        have hrg := pmMulTick_range (ck := ck) (fk := fk) (fw := fw) hck.1 (by omega) hfk.1 (by omega) (by omega) (by omega) t
+        refine ⟨by rw [hs1_gW, hbits_g, hcls1, hzu]; decide, by rw [hab.1, hab.2],
+          hrg.1, hrg.2.2.1⟩
+      · left; rw [hs1_gW, hbits_g, hcls1]; exact hgood.2 t ht2 ht_lt hzu
+    have htb := pmMulTick_bounds hck.2 hfk.2 hfw_lo hfw_hi t
+    have hpm := pmDoubleAdd_correct (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) htb.1 htb.2.1 htb.2.2.1 htb.2.2.2 gW yReg pmRReg pmCarry80
       pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm s1 m2
       (by rw [hs1_y]; exact ZMod.val_lt _) (by rw [hs1_r]; exact ZMod.val_lt _)
       ((hsw.2.1 _ (hnot_ry _ (by simp)).1 (hnot_ry _ (by simp)).2).trans hsc0)
@@ -14986,7 +15794,7 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk �
 
 set_option maxHeartbeats 2400000 in
 /-- End-to-end correctness of `pmReplayDiv460` at `t = 440`! -/
-theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
     (κ : ECDSAAdd.Fp) (hgood_pm : GoodPMDivWalk ck fk fw x κ)
@@ -15488,7 +16296,7 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 
 
 set_option maxHeartbeats 2400000 in
 /-- End-to-end correctness of `pmReplayMul460` at `t = 440`! -/
-theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
     (κ : ECDSAAdd.Fp) (hgood_pm : GoodPMMulWalk ck fk fw x κ)
@@ -16012,16 +16820,16 @@ def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
   pmReverse460 ++
   pmOddLiftPost pmXReg pmCarry255 isEven pmCin
 
-theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      276269 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      275377 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      140134 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      139501 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      276269 + 414 * (512 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk ∧
+      275410 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      140134 + 414 * (253 + 2 * ck + 3 + (fw - 2) + fk) + (fw - 2) + fk := by
+      139534 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
@@ -16030,7 +16838,7 @@ theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
     hrp.1, hrp.2.1, hrp.2.2.1, hrp.2.2.2]
   exact ⟨by omega, by omega, by omega, by omega⟩
 
-theorem pmDivMul460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) :
     ECDSAAdd.Challenge.gateSlots (pmDiv460 ck fk fw yReg isEven) ≤ 15000000 ∧
     ECDSAAdd.Challenge.gateSlots (pmMul460 ck fk fw yReg isEven) ≤ 15000000 := by
@@ -16040,7 +16848,7 @@ theorem pmDivMul460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
   simp only [pmDiv460, pmMul460, ECDSAAdd.Challenge.gateSlots_append]
   exact ⟨by omega, by omega⟩
 
-theorem pmDivMul460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg) :
     GatePhysical (pmDiv460 ck fk fw yReg isEven) ∧ GatePhysical (pmMul460 ck fk fw yReg isEven) := by
@@ -16078,7 +16886,7 @@ theorem pmDivMul460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
   simp only [pmDiv460, pmMul460, gatePhysical_append]
   exact ⟨⟨⟨⟨⟨hol.1, hfr.1⟩, hrp.1⟩, hfr.2⟩, hol.2⟩, ⟨⟨⟨⟨hol.1, hfr.1⟩, hrp.2⟩, hfr.2⟩, hol.2⟩⟩
 
-theorem pmDivMul460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) :
     ECDSAAdd.wires (pmDiv460 ck fk fw yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset ∧
     ECDSAAdd.wires (pmMul460 ck fk fw yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset := by
@@ -16112,7 +16920,7 @@ theorem pmDivMul460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
       (hol.1.trans hsub_ol1) (hfr.1.trans hsub_p)) (hrp.2.trans hsub_py)) (hfr.2.trans hsub_p)) (hol.2.trans hsub_ol2)⟩
 
 /-- End-to-end correctness of `pmDiv460`: maps `(X, Y) ↦ (X, Y / X)` with zero side effects outside `yReg`! -/
-theorem pmDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg)
     (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 : 0 < Y) (hY : Y < ECDSAAdd.p)
@@ -16236,7 +17044,7 @@ theorem pmDiv460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (h
         (h4.2.2 q (hy_disj q hq))), h3.2.2]
 
 /-- End-to-end correctness of `pmMul460`: maps `(X, Y) ↦ (X, Y * X)` with zero side effects outside `yReg`! -/
-theorem pmMul460_correct (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg)
     (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 : 0 < Y) (hY : Y < ECDSAAdd.p)
