@@ -1416,22 +1416,19 @@ theorem ptriLeafRev_counts (zpad : Wire) (x prodAct hold : List Wire)
 -- ============================================================================
 
 /-- Truncated constant multiply mod `2^16`: `dst ← (13617 * src) mod 2^16` into clean `dst`.
-    `13617 = 1 - 2^4 + 2^6 + 2^8 + 2^10 - 2^12 + 2^14` (`11+9+7+5+3+1 = 36` Toffolis!). -/
+    Factored 2-stage disjoint form: `13617 ≡ (1 - 2^4 + 2^6 + 2^10) * (1 + 2^8) (mod 2^16)`
+    (`11 + 9 + 5 + 7 = 32` Toffolis; `dst.take 8` and `dst.drop 8` are disjoint!). -/
 def truncMulInv977 (src dst car : List Wire) (cin0 : Wire) : Program :=
   copyRegister none src dst ++
   subInPlace (src.take 12) (dst.drop 4) (car.take 11) cin0 ++
   addInPlace (src.take 10) (dst.drop 6) (car.take 9) cin0 ++
-  addInPlace (src.take 8)  (dst.drop 8) (car.take 7) cin0 ++
   addInPlace (src.take 6)  (dst.drop 10) (car.take 5) cin0 ++
-  subInPlace (src.take 4)  (dst.drop 12) (car.take 3) cin0 ++
-  addInPlace (src.take 2)  (dst.drop 14) (car.take 1) cin0
+  addInPlace (dst.take 8)  (dst.drop 8) (car.take 7) cin0
 
-/-- Exact inverse of `truncMulInv977`: uncomputes `dst = (13617 * src) mod 2^16` back to `0` (`36` Tof). -/
+/-- Exact inverse of `truncMulInv977`: uncomputes `dst = (13617 * src) mod 2^16` back to `0` (`32` Tof). -/
 def truncMulInv977Inv (src dst car : List Wire) (cin0 : Wire) : Program :=
-  subInPlace (src.take 2)  (dst.drop 14) (car.take 1) cin0 ++
-  addInPlace (src.take 4)  (dst.drop 12) (car.take 3) cin0 ++
+  subInPlace (dst.take 8)  (dst.drop 8) (car.take 7) cin0 ++
   subInPlace (src.take 6)  (dst.drop 10) (car.take 5) cin0 ++
-  subInPlace (src.take 8)  (dst.drop 8) (car.take 7) cin0 ++
   subInPlace (src.take 10) (dst.drop 6) (car.take 9) cin0 ++
   addInPlace (src.take 12) (dst.drop 4) (car.take 11) cin0 ++
   copyRegister none src dst
@@ -1455,24 +1452,25 @@ def mul977Unkeep (u t28 hold z6 : List Wire) (cin0 : Wire) : Program :=
   subKept (u ++ z6.take 1) ((t28.drop 4).take 17) (hold.take 16) cin0 ++
   copyRegister none u (t28.take 16)
 
-/-- Strictly-LIFO `REDC(16)` forward step (`g` guard bits, e.g. `g = 34`):
-    consumes `u = pool.take 16`, zeroes `view.take 16`, and returns rotated registers
+/-- Strictly-LIFO zero-lo fused `REDC(16)` forward step (`g` guard bits):
+    consumes `u = pool.take 16`, zeroes `view.take 16` via `0`-Tof `copyRegister` (since `(977*u) % 2^16 = view[0..15]`),
+    subtracts `q = (977*u)/2^16 + 2^16*u` in a single `(32 + g)`-bit `subInPlace`, and returns rotated registers
     `view' = view.drop 16 ++ pool.take 16`, `pool' = pool.drop 16 ++ view.take 16`.
-    Costs `36 + 53 + (26 + g - 1) + (16 + g - 1) = 129 + 2*g` Toffolis (`197` at `g = 34`). -/
+    Costs `32 + 53 + (31 + g) = 116 + g` Toffolis (`143` at `g = 27`, down from `183`) and `badMult = 1`! -/
 def redc16Fwd (g : Nat) (view pool : List Wire) : Program :=
   let u := pool.take 16
   let t28 := (pool.drop 16).take 28
   let hold := (pool.drop 44).take 53
-  let zpad := (pool.drop 97).take g
-  let car := (pool.drop (97 + g)).take (25 + g)
-  let cin0 := pool.getD (122 + 2 * g) 0
+  let zpad := (pool.drop 97).take (6 + g)
+  let car := (pool.drop (103 + g)).take (31 + g)
+  let cin0 := pool.getD (134 + 2 * g) 0
   truncMulInv977 (view.take 16) u (car.take 11) cin0 ++
   mul977Keep u t28 hold (zpad.take 6) cin0 ++
-  subInPlace (t28.take 26 ++ zpad) (view.take (26 + g)) car cin0 ++
-  subInPlace (u ++ zpad) ((view.drop 32).take (16 + g)) (car.take (15 + g)) cin0 ++
+  copyRegister none (t28.take 16) (view.take 16) ++
+  subInPlace ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ((view.drop 16).take (32 + g)) car cin0 ++
   mul977Unkeep u t28 hold (zpad.take 6) cin0
 
-/-- Strictly-LIFO `REDC_INV(16)` step (exact inverse of `redc16Fwd`):
+/-- Strictly-LIFO zero-lo fused `REDC_INV(16)` step (exact inverse of `redc16Fwd`):
     recovers `u = view.drop 240`, `lo = pool.drop (pool.length - 16)`, restores
     `oldView = lo ++ view.take 240` and `oldPool = u ++ pool.take (pool.length - 16)`. -/
 def redc16Inv (g : Nat) (view pool : List Wire) : Program :=
@@ -1481,12 +1479,12 @@ def redc16Inv (g : Nat) (view pool : List Wire) : Program :=
   let oldView := lo ++ view.take 240
   let t28 := pool.take 28
   let hold := (pool.drop 28).take 53
-  let zpad := (pool.drop 81).take g
-  let car := (pool.drop (81 + g)).take (25 + g)
-  let cin0 := pool.getD (106 + 2 * g) 0
+  let zpad := (pool.drop 81).take (6 + g)
+  let car := (pool.drop (87 + g)).take (31 + g)
+  let cin0 := pool.getD (118 + 2 * g) 0
   mul977Keep u t28 hold (zpad.take 6) cin0 ++
-  addInPlace (u ++ zpad) ((oldView.drop 32).take (16 + g)) (car.take (15 + g)) cin0 ++
-  addInPlace (t28.take 26 ++ zpad) (oldView.take (26 + g)) car cin0 ++
+  addInPlace ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ((oldView.drop 16).take (32 + g)) car cin0 ++
+  copyRegister none (t28.take 16) lo ++
   mul977Unkeep u t28 hold (zpad.take 6) cin0 ++
   truncMulInv977Inv (oldView.take 16) u (car.take 11) cin0
 
@@ -1530,37 +1528,33 @@ theorem lifoFwd_nodup (v p : List Wire) (hv : v.length = 256) (hp : 16 ≤ p.len
 
 theorem truncMulInv977_counts (src dst car : List Wire) (cin0 : Wire)
     (hs : src.length = 16) (hd : dst.length = 16) (hc : 11 ≤ car.length) :
-    toffoliCount (truncMulInv977 src dst car cin0) = 36 ∧
-    measurementCount (truncMulInv977 src dst car cin0) = 36 := by
+    toffoliCount (truncMulInv977 src dst car cin0) = 32 ∧
+    measurementCount (truncMulInv977 src dst car cin0) = 32 := by
   have h0 := copyRegister_counts none src dst (by omega)
   have h1 := subInPlace_counts (src.take 12) (dst.drop 4) (car.take 11) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
   have h2 := addInPlace_counts (src.take 10) (dst.drop 6) (car.take 9) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h3 := addInPlace_counts (src.take 8) (dst.drop 8) (car.take 7) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h4 := addInPlace_counts (src.take 6) (dst.drop 10) (car.take 5) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h5 := subInPlace_counts (src.take 4) (dst.drop 12) (car.take 3) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h6 := addInPlace_counts (src.take 2) (dst.drop 14) (car.take 1) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
+  have h3 := addInPlace_counts (src.take 6) (dst.drop 10) (car.take 5) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
+  have h4 := addInPlace_counts (dst.take 8) (dst.drop 8) (car.take 7) cin0 (by simp [hd]) (by simp [hd]; omega)
   have hnone : (none : Option Wire).isSome = false := rfl
   unfold truncMulInv977
   simp only [toffoliCount_append, measurementCount_append, h0.1, h0.2, h1.1, h1.2, h2.1, h2.2,
-    h3.1, h3.2, h4.1, h4.2, h5.1, h5.2, h6.1, h6.2, hnone, Bool.false_eq_true, ↓reduceIte,
+    h3.1, h3.2, h4.1, h4.2, hnone, Bool.false_eq_true, ↓reduceIte,
     List.length_drop, hd]
   exact ⟨by decide, by decide⟩
 
 theorem truncMulInv977Inv_counts (src dst car : List Wire) (cin0 : Wire)
     (hs : src.length = 16) (hd : dst.length = 16) (hc : 11 ≤ car.length) :
-    toffoliCount (truncMulInv977Inv src dst car cin0) = 36 ∧
-    measurementCount (truncMulInv977Inv src dst car cin0) = 36 := by
+    toffoliCount (truncMulInv977Inv src dst car cin0) = 32 ∧
+    measurementCount (truncMulInv977Inv src dst car cin0) = 32 := by
   have h0 := copyRegister_counts none src dst (by omega)
-  have h1 := subInPlace_counts (src.take 2) (dst.drop 14) (car.take 1) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h2 := addInPlace_counts (src.take 4) (dst.drop 12) (car.take 3) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h3 := subInPlace_counts (src.take 6) (dst.drop 10) (car.take 5) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h4 := subInPlace_counts (src.take 8) (dst.drop 8) (car.take 7) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h5 := subInPlace_counts (src.take 10) (dst.drop 6) (car.take 9) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
-  have h6 := addInPlace_counts (src.take 12) (dst.drop 4) (car.take 11) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
+  have h1 := subInPlace_counts (dst.take 8) (dst.drop 8) (car.take 7) cin0 (by simp [hd]) (by simp [hd]; omega)
+  have h2 := subInPlace_counts (src.take 6) (dst.drop 10) (car.take 5) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
+  have h3 := subInPlace_counts (src.take 10) (dst.drop 6) (car.take 9) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
+  have h4 := addInPlace_counts (src.take 12) (dst.drop 4) (car.take 11) cin0 (by simp [hs, hd]) (by simp [hd]; omega)
   have hnone : (none : Option Wire).isSome = false := rfl
   unfold truncMulInv977Inv
   simp only [toffoliCount_append, measurementCount_append, h0.1, h0.2, h1.1, h1.2, h2.1, h2.2,
-    h3.1, h3.2, h4.1, h4.2, h5.1, h5.2, h6.1, h6.2, hnone, Bool.false_eq_true, ↓reduceIte,
+    h3.1, h3.2, h4.1, h4.2, hnone, Bool.false_eq_true, ↓reduceIte,
     List.length_drop, hd]
   exact ⟨by decide, by decide⟩
 
@@ -1595,44 +1589,46 @@ theorem mul977Unkeep_counts (u t28 hold z6 : List Wire) (cin0 : Wire)
   exact ⟨by decide, by decide⟩
 
 theorem redc16Fwd_counts (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256) :
-    toffoliCount (redc16Fwd g view pool) = 129 + 2 * g ∧
-    measurementCount (redc16Fwd g view pool) = 129 + 2 * g := by
-  have ht := truncMulInv977_counts (view.take 16) (pool.take 16) (((pool.drop (97 + g)).take (25 + g)).take 11) (pool.getD (122 + 2 * g) 0)
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256) :
+    toffoliCount (redc16Fwd g view pool) = 116 + g ∧
+    measurementCount (redc16Fwd g view pool) = 116 + g := by
+  have ht := truncMulInv977_counts (view.take 16) (pool.take 16) (((pool.drop (103 + g)).take (31 + g)).take 11) (pool.getD (134 + 2 * g) 0)
     (by simp [hv]) (by simp; omega) (by simp; omega)
-  have hm := mul977Keep_counts (pool.take 16) ((pool.drop 16).take 28) ((pool.drop 44).take 53) (((pool.drop 97).take g).take 6) (pool.getD (122 + 2 * g) 0)
+  have hm := mul977Keep_counts (pool.take 16) ((pool.drop 16).take 28) ((pool.drop 44).take 53) (((pool.drop 97).take (6 + g)).take 6) (pool.getD (134 + 2 * g) 0)
     (by simp; omega) (by simp; omega) (by simp; omega) (by simp; omega)
-  have hu := mul977Unkeep_counts (pool.take 16) ((pool.drop 16).take 28) ((pool.drop 44).take 53) (((pool.drop 97).take g).take 6) (pool.getD (122 + 2 * g) 0)
+  have hcp := copyRegister_counts none (((pool.drop 16).take 28).take 16) (view.take 16) (by simp [hv]; omega)
+  have hs := subInPlace_counts ((((pool.drop 16).take 28).drop 16).take 10 ++ ((pool.drop 97).take (6 + g)).take 6 ++ pool.take 16 ++ ((pool.drop 97).take (6 + g)).drop 6)
+    ((view.drop 16).take (32 + g)) ((pool.drop (103 + g)).take (31 + g)) (pool.getD (134 + 2 * g) 0)
+    (by simp [hv]; omega) (by simp [hv]; omega)
+  have hu := mul977Unkeep_counts (pool.take 16) ((pool.drop 16).take 28) ((pool.drop 44).take 53) (((pool.drop 97).take (6 + g)).take 6) (pool.getD (134 + 2 * g) 0)
     (by simp; omega) (by simp; omega) (by simp; omega) (by simp; omega)
-  have hs1 := subInPlace_counts (((pool.drop 16).take 28).take 26 ++ (pool.drop 97).take g) (view.take (26 + g)) ((pool.drop (97 + g)).take (25 + g)) (pool.getD (122 + 2 * g) 0)
-    (by simp [hv]; omega) (by simp [hv]; omega)
-  have hs2 := subInPlace_counts (pool.take 16 ++ (pool.drop 97).take g) ((view.drop 32).take (16 + g)) (((pool.drop (97 + g)).take (25 + g)).take (15 + g)) (pool.getD (122 + 2 * g) 0)
-    (by simp [hv]; omega) (by simp [hv]; omega)
+  have hnone : (none : Option Wire).isSome = false := rfl
   unfold redc16Fwd
-  simp only [toffoliCount_append, measurementCount_append, ht.1, ht.2, hm.1, hm.2, hu.1, hu.2,
-    hs1.1, hs1.2, hs2.1, hs2.2, List.length_take, List.length_drop, hv]
+  simp only [toffoliCount_append, measurementCount_append, ht.1, ht.2, hm.1, hm.2, hcp.1, hcp.2, hu.1, hu.2,
+    hs.1, hs.2, hnone, Bool.false_eq_true, ↓reduceIte, List.length_take, List.length_drop, hv]
   exact ⟨by omega, by omega⟩
 
 theorem redc16Inv_counts (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256) :
-    toffoliCount (redc16Inv g view pool) = 129 + 2 * g ∧
-    measurementCount (redc16Inv g view pool) = 129 + 2 * g := by
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256) :
+    toffoliCount (redc16Inv g view pool) = 116 + g ∧
+    measurementCount (redc16Inv g view pool) = 116 + g := by
   let oldView := pool.drop (pool.length - 16) ++ view.take 240
   have hov : oldView.length = 256 := by simp [oldView, hv]; omega
-  have ht := truncMulInv977Inv_counts (oldView.take 16) (view.drop 240) (((pool.drop (81 + g)).take (25 + g)).take 11) (pool.getD (106 + 2 * g) 0)
+  have ht := truncMulInv977Inv_counts (oldView.take 16) (view.drop 240) (((pool.drop (87 + g)).take (31 + g)).take 11) (pool.getD (118 + 2 * g) 0)
     (by simp [hov]) (by simp [hv]) (by simp; omega)
-  have hm := mul977Keep_counts (view.drop 240) (pool.take 28) ((pool.drop 28).take 53) (((pool.drop 81).take g).take 6) (pool.getD (106 + 2 * g) 0)
+  have hm := mul977Keep_counts (view.drop 240) (pool.take 28) ((pool.drop 28).take 53) (((pool.drop 81).take (6 + g)).take 6) (pool.getD (118 + 2 * g) 0)
     (by simp [hv]) (by simp; omega) (by simp; omega) (by simp; omega)
-  have hu := mul977Unkeep_counts (view.drop 240) (pool.take 28) ((pool.drop 28).take 53) (((pool.drop 81).take g).take 6) (pool.getD (106 + 2 * g) 0)
-    (by simp [hv]) (by simp; omega) (by simp; omega) (by simp; omega)
-  have hs1 := addInPlace_counts ((pool.take 28).take 26 ++ (pool.drop 81).take g) (oldView.take (26 + g)) ((pool.drop (81 + g)).take (25 + g)) (pool.getD (106 + 2 * g) 0)
-    (by simp [hov]; omega) (by simp [hov]; omega)
-  have hs2 := addInPlace_counts (view.drop 240 ++ (pool.drop 81).take g) ((oldView.drop 32).take (16 + g)) (((pool.drop (81 + g)).take (25 + g)).take (15 + g)) (pool.getD (106 + 2 * g) 0)
+  have hcp := copyRegister_counts none ((pool.take 28).take 16) (pool.drop (pool.length - 16)) (by simp; omega)
+  have ha := addInPlace_counts (((pool.take 28).drop 16).take 10 ++ ((pool.drop 81).take (6 + g)).take 6 ++ view.drop 240 ++ ((pool.drop 81).take (6 + g)).drop 6)
+    ((oldView.drop 16).take (32 + g)) ((pool.drop (87 + g)).take (31 + g)) (pool.getD (118 + 2 * g) 0)
     (by simp [hov, hv]; omega) (by simp [hov]; omega)
+  have hu := mul977Unkeep_counts (view.drop 240) (pool.take 28) ((pool.drop 28).take 53) (((pool.drop 81).take (6 + g)).take 6) (pool.getD (118 + 2 * g) 0)
+    (by simp [hv]) (by simp; omega) (by simp; omega) (by simp; omega)
+  have hnone : (none : Option Wire).isSome = false := rfl
   unfold redc16Inv
-  dsimp only [oldView] at ht hm hu hs1 hs2 hov ⊢
-  simp only [toffoliCount_append, measurementCount_append, ht.1, ht.2, hm.1, hm.2, hu.1, hu.2,
-    hs1.1, hs1.2, hs2.1, hs2.2, List.length_take, List.length_drop, List.length_append, hv]
+  dsimp only [oldView] at ht hm hcp ha hu hov ⊢
+  simp only [toffoliCount_append, measurementCount_append, ht.1, ht.2, hm.1, hm.2, hcp.1, hcp.2, hu.1, hu.2,
+    ha.1, ha.2, hnone, Bool.false_eq_true, ↓reduceIte, List.length_take, List.length_drop, List.length_append, hv]
   exact ⟨by omega, by omega⟩
 
 -- ============================================================================
@@ -2995,6 +2991,96 @@ private theorem subShift16_zmod (k : Nat) (hk : k < 16) (src dst car : List Wire
       zmod_pow2_mul_mod k (16 - k) _ (by omega), Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hcast_sub, mul_sub, mul_add, h2pow, hsrc_mod]
   ring
 
+private theorem addSelfShift8_zmod (dst car : List Wire) (cin0 : Wire)
+    (hd : dst.length = 16) (hc : car.length + 1 = 8)
+    (hnd : (cin0 :: (dst ++ car)).Nodup)
+    (s : State) (m : List Bool) (hcin : s.basis cin0 = false) (hcl : ∀ w ∈ car, s.basis w = false) :
+    let out := run (addInPlace (dst.take 8) (dst.drop 8) car cin0) m s
+    out.phase = s.phase ∧
+    (∀ w, w ∉ dst → out.basis w = s.basis w) ∧
+    ((regValue dst out.basis : Nat) : ZMod (2 ^ 16)) =
+      (257 : ZMod (2 ^ 16)) * ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+  have hdst_sp : dst = dst.take 8 ++ dst.drop 8 := (List.take_append_drop 8 dst).symm
+  have hnd_sub : (cin0 :: (dst.take 8 ++ dst.drop 8 ++ car)).Nodup := by simpa [← hdst_sp] using hnd
+  have hadd := addInPlace_correct (dst.take 8) (dst.drop 8) car cin0 hnd_sub (by simp [hd]) (by simp [hd]; omega) s m hcl
+  refine ⟨hadd.1, fun w hw => hadd.2.1 w (fun hm => hw (List.mem_of_mem_drop hm)), ?_⟩
+  have hcnt := List.nodup_iff_count.mp hnd_sub
+  have htak_eq : regValue (dst.take 8) (run (addInPlace (dst.take 8) (dst.drop 8) car cin0) m s).basis =
+      regValue (dst.take 8) s.basis :=
+    regValue_congr _ _ _ (fun w hw => hadd.2.1 w (fun hm => by
+      have hw1 := hcnt w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_cons, List.count_append] at hw1; omega))
+  have htak_len : (dst.take 8).length = 8 := by simp [hd]
+  have hdrop_len : (dst.drop 8).length = 8 := by simp [hd]
+  have htak_mod : regValue (dst.take 8) s.basis = regValue dst s.basis % 2 ^ 8 := regValue_take_eq dst 8 (by omega) s.basis
+  have hval_out : regValue dst (run (addInPlace (dst.take 8) (dst.drop 8) car cin0) m s).basis =
+      regValue (dst.take 8) s.basis + 2 ^ 8 * ((regValue (dst.take 8) s.basis + regValue (dst.drop 8) s.basis) % 2 ^ 8) := by
+    conv_lhs => arg 1; rw [hdst_sp]
+    rw [regValue_append, htak_len, htak_eq, hadd.2.2, hcin, Bool.toNat_false, Nat.add_zero, hdrop_len]
+  have hval_in : regValue dst s.basis = regValue (dst.take 8) s.basis + 2 ^ 8 * regValue (dst.drop 8) s.basis := by
+    conv_lhs => arg 1; rw [hdst_sp]
+    rw [regValue_append, htak_len]
+  have hlo_mod : (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue (dst.take 8) s.basis : Nat) : ZMod (2 ^ 16)) =
+      (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+    rw [htak_mod]
+    have h := zmod_pow2_mul_mod 8 8 (regValue dst s.basis) rfl
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using h
+  rw [hval_out, Nat.cast_add, zmod_pow2_mul_mod 8 8 _ rfl, Nat.cast_add, mul_add, hlo_mod]
+  have hvin_z : ((regValue (dst.take 8) s.basis : Nat) : ZMod (2 ^ 16)) +
+      (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue (dst.drop 8) s.basis : Nat) : ZMod (2 ^ 16)) =
+      ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+    rw [hval_in]; simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  have h257 : (257 : ZMod (2 ^ 16)) = 1 + 2 ^ 8 := by decide
+  rw [h257]; linear_combination hvin_z
+
+private theorem subSelfShift8_zmod (dst car : List Wire) (cin0 : Wire)
+    (hd : dst.length = 16) (hc : car.length + 1 = 8)
+    (hnd : (cin0 :: (dst ++ car)).Nodup)
+    (s : State) (m : List Bool) (hcin : s.basis cin0 = false) (hcl : ∀ w ∈ car, s.basis w = false) :
+    let out := run (subInPlace (dst.take 8) (dst.drop 8) car cin0) m s
+    out.phase = s.phase ∧
+    (∀ w, w ∉ dst → out.basis w = s.basis w) ∧
+    ((regValue dst out.basis : Nat) : ZMod (2 ^ 16)) =
+      (1 - 2 ^ 8 : ZMod (2 ^ 16)) * ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+  have hdst_sp : dst = dst.take 8 ++ dst.drop 8 := (List.take_append_drop 8 dst).symm
+  have hnd_sub : (cin0 :: (dst.take 8 ++ dst.drop 8 ++ car)).Nodup := by simpa [← hdst_sp] using hnd
+  have hsub := subInPlace_any_correct (dst.take 8) (dst.drop 8) car cin0 hnd_sub (by simp [hd]) (by simp [hd]; omega) s m hcl
+  refine ⟨hsub.1, fun w hw => hsub.2.1 w (fun hm => hw (List.mem_of_mem_drop hm)), ?_⟩
+  have hcnt := List.nodup_iff_count.mp hnd_sub
+  have htak_eq : regValue (dst.take 8) (run (subInPlace (dst.take 8) (dst.drop 8) car cin0) m s).basis =
+      regValue (dst.take 8) s.basis :=
+    regValue_congr _ _ _ (fun w hw => hsub.2.1 w (fun hm => by
+      have hw1 := hcnt w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_cons, List.count_append] at hw1; omega))
+  have htak_len : (dst.take 8).length = 8 := by simp [hd]
+  have hdrop_len : (dst.drop 8).length = 8 := by simp [hd]
+  have htak_mod : regValue (dst.take 8) s.basis = regValue dst s.basis % 2 ^ 8 := regValue_take_eq dst 8 (by omega) s.basis
+  have htak_lt : regValue (dst.take 8) s.basis < 2 ^ 8 := by
+    simpa [htak_len] using regValue_lt (dst.take 8) s.basis
+  have hval_out : regValue dst (run (subInPlace (dst.take 8) (dst.drop 8) car cin0) m s).basis =
+      regValue (dst.take 8) s.basis + 2 ^ 8 * ((regValue (dst.drop 8) s.basis + 2 ^ 8 - regValue (dst.take 8) s.basis) % 2 ^ 8) := by
+    conv_lhs => arg 1; rw [hdst_sp]
+    rw [regValue_append, htak_len, htak_eq, hsub.2.2, hcin, Bool.toNat_false, Nat.sub_zero, hdrop_len]
+  have hval_in : regValue dst s.basis = regValue (dst.take 8) s.basis + 2 ^ 8 * regValue (dst.drop 8) s.basis := by
+    conv_lhs => arg 1; rw [hdst_sp]
+    rw [regValue_append, htak_len]
+  have hcast_sub : ((regValue (dst.drop 8) s.basis + 2 ^ 8 - regValue (dst.take 8) s.basis : Nat) : ZMod (2 ^ 16)) =
+      (regValue (dst.drop 8) s.basis : ZMod (2 ^ 16)) + (2 ^ 8 : ZMod (2 ^ 16)) - (regValue (dst.take 8) s.basis : ZMod (2 ^ 16)) := by
+    have hle : regValue (dst.take 8) s.basis ≤ regValue (dst.drop 8) s.basis + 2 ^ 8 := by omega
+    rw [Nat.cast_sub hle, Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat]
+  have h2pow : (2 ^ 8 : ZMod (2 ^ 16)) * (2 ^ 8 : ZMod (2 ^ 16)) = 0 := by decide
+  have hlo_mod : (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue (dst.take 8) s.basis : Nat) : ZMod (2 ^ 16)) =
+      (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+    rw [htak_mod]
+    have h := zmod_pow2_mul_mod 8 8 (regValue dst s.basis) rfl
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using h
+  have hvin_z : ((regValue (dst.take 8) s.basis : Nat) : ZMod (2 ^ 16)) +
+      (2 ^ 8 : ZMod (2 ^ 16)) * ((regValue (dst.drop 8) s.basis : Nat) : ZMod (2 ^ 16)) =
+      ((regValue dst s.basis : Nat) : ZMod (2 ^ 16)) := by
+    rw [hval_in]; simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  rw [hval_out, Nat.cast_add, zmod_pow2_mul_mod 8 8 _ rfl, hcast_sub, mul_sub, mul_add, h2pow, hlo_mod]
+  linear_combination hvin_z
+
 theorem truncMulInv977_correct (src dst car : List Wire) (cin0 : Wire)
     (hs : src.length = 16) (hd : dst.length = 16) (hc : 11 ≤ car.length)
     (hnd : (cin0 :: (src ++ dst ++ car)).Nodup)
@@ -3011,6 +3097,12 @@ theorem truncMulInv977_correct (src dst car : List Wire) (cin0 : Wire)
     have hsp : car = car.take n ++ car.drop n := (List.take_append_drop n car).symm
     conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [hsp, List.count_append]
     simp only [List.count_cons, List.count_append] at hw ⊢; omega
+  have hself_nd : (cin0 :: (dst ++ car.take 7)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro w
+    have hw := hcnt w
+    have hsp : car = car.take 7 ++ car.drop 7 := (List.take_append_drop 7 car).symm
+    conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [hsp, List.count_append]
+    simp only [List.count_cons, List.count_append] at hw ⊢; omega
   have hnd_sd : (src ++ dst).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w
     simp only [List.count_cons, List.count_append] at this ⊢; omega
@@ -3024,14 +3116,12 @@ theorem truncMulInv977_correct (src dst car : List Wire) (cin0 : Wire)
     have := hcnt w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
     simp only [List.count_cons, List.count_append] at this; omega
   unfold truncMulInv977
-  rw [run_append, run_append, run_append, run_append, run_append, run_append]
-  generalize ((((((m.take _).take _).take _).take _).take _).take _) = m0
-  generalize ((((((m.take _).take _).take _).take _).take _).drop _) = m1
-  generalize (((((m.take _).take _).take _).take _).drop _) = m2
-  generalize ((((m.take _).take _).take _).drop _) = m3
-  generalize (((m.take _).take _).drop _) = m4
-  generalize ((m.take _).drop _) = m5
-  generalize (m.drop _) = m6
+  rw [run_append, run_append, run_append, run_append]
+  generalize ((((m.take _).take _).take _).take _) = m0
+  generalize ((((m.take _).take _).take _).drop _) = m1
+  generalize (((m.take _).take _).drop _) = m2
+  generalize ((m.take _).drop _) = m3
+  generalize (m.drop _) = m4
   set s0 := run (copyRegister none src dst) m0 s
   have h0 := copyRegister_correct none src dst (by omega) hnd_sd (by simp) s m0
   have hs0_dst : regValue dst s0.basis = regValue src s.basis := by
@@ -3050,28 +3140,20 @@ theorem truncMulInv977_correct (src dst car : List Wire) (cin0 : Wire)
   have h2 := addShift16_zmod 6 (by decide) src dst (car.take 9) cin0 hs hd (by simp; omega) (hsub_nd 9) s1 m2 hi1.1 (hi1.2.1 9)
   have hf2 : ∀ w, w ∉ dst → s2.basis w = s.basis w := fun w hw => (h2.2.1 w hw).trans (hf1 w hw)
   have hi2 := step_inv s2 hf2
-  set s3 := run (addInPlace (src.take 8) (dst.drop 8) (car.take 7) cin0) m3 s2
-  have h3 := addShift16_zmod 8 (by decide) src dst (car.take 7) cin0 hs hd (by simp; omega) (hsub_nd 7) s2 m3 hi2.1 (hi2.2.1 7)
+  set s3 := run (addInPlace (src.take 6) (dst.drop 10) (car.take 5) cin0) m3 s2
+  have h3 := addShift16_zmod 10 (by decide) src dst (car.take 5) cin0 hs hd (by simp; omega) (hsub_nd 5) s2 m3 hi2.1 (hi2.2.1 5)
   have hf3 : ∀ w, w ∉ dst → s3.basis w = s.basis w := fun w hw => (h3.2.1 w hw).trans (hf2 w hw)
   have hi3 := step_inv s3 hf3
-  set s4 := run (addInPlace (src.take 6) (dst.drop 10) (car.take 5) cin0) m4 s3
-  have h4 := addShift16_zmod 10 (by decide) src dst (car.take 5) cin0 hs hd (by simp; omega) (hsub_nd 5) s3 m4 hi3.1 (hi3.2.1 5)
-  have hf4 : ∀ w, w ∉ dst → s4.basis w = s.basis w := fun w hw => (h4.2.1 w hw).trans (hf3 w hw)
-  have hi4 := step_inv s4 hf4
-  set s5 := run (subInPlace (src.take 4) (dst.drop 12) (car.take 3) cin0) m5 s4
-  have h5 := subShift16_zmod 12 (by decide) src dst (car.take 3) cin0 hs hd (by simp; omega) (hsub_nd 3) s4 m5 hi4.1 (hi4.2.1 3)
-  have hf5 : ∀ w, w ∉ dst → s5.basis w = s.basis w := fun w hw => (h5.2.1 w hw).trans (hf4 w hw)
-  have hi5 := step_inv s5 hf5
-  set s6 := run (addInPlace (src.take 2) (dst.drop 14) (car.take 1) cin0) m6 s5
-  have h6 := addShift16_zmod 14 (by decide) src dst (car.take 1) cin0 hs hd (by simp; omega) (hsub_nd 1) s5 m6 hi5.1 (hi5.2.1 1)
-  refine ⟨h6.1.trans (h5.1.trans (h4.1.trans (h3.1.trans (h2.1.trans (h1.1.trans h0.1))))),
-    fun w hw => (h6.2.1 w hw).trans (hf5 w hw), ?_⟩
-  have hz : ((regValue dst s6.basis : Nat) : ZMod (2 ^ 16)) = ((inv977_16 * regValue src s.basis : Nat) : ZMod (2 ^ 16)) := by
-    rw [h6.2.2, h5.2.2, h4.2.2, h3.2.2, h2.2.2, h1.2.2, hs0_dst, hi5.2.2, hi4.2.2, hi3.2.2, hi2.2.2, hi1.2.2, hi0.2.2]
-    have hcoeff : (1 - 2 ^ 4 + 2 ^ 6 + 2 ^ 8 + 2 ^ 10 - 2 ^ 12 + 2 ^ 14 : ZMod (2 ^ 16)) = (inv977_16 : ZMod (2 ^ 16)) := by decide
+  set s4 := run (addInPlace (dst.take 8) (dst.drop 8) (car.take 7) cin0) m4 s3
+  have h4 := addSelfShift8_zmod dst (car.take 7) cin0 hd (by simp; omega) hself_nd s3 m4 hi3.1 (hi3.2.1 7)
+  refine ⟨h4.1.trans (h3.1.trans (h2.1.trans (h1.1.trans h0.1))),
+    fun w hw => (h4.2.1 w hw).trans (hf3 w hw), ?_⟩
+  have hz : ((regValue dst s4.basis : Nat) : ZMod (2 ^ 16)) = ((inv977_16 * regValue src s.basis : Nat) : ZMod (2 ^ 16)) := by
+    rw [h4.2.2, h3.2.2, h2.2.2, h1.2.2, hs0_dst, hi2.2.2, hi1.2.2, hi0.2.2]
+    have hcoeff : ((257 : ZMod (2 ^ 16)) * (1 - 2 ^ 4 + 2 ^ 6 + 2 ^ 10) : ZMod (2 ^ 16)) = (inv977_16 : ZMod (2 ^ 16)) := by decide
     rw [Nat.cast_mul, ← hcoeff]; ring
   have hv := congrArg ZMod.val hz
-  have hlt : regValue dst s6.basis < 2 ^ 16 := hd ▸ regValue_lt dst s6.basis
+  have hlt : regValue dst s4.basis < 2 ^ 16 := hd ▸ regValue_lt dst s4.basis
   rwa [ZMod.val_natCast_of_lt hlt, ZMod.val_natCast] at hv
 
 theorem truncMulInv977Inv_correct (src dst car : List Wire) (cin0 : Wire)
@@ -3087,6 +3169,12 @@ theorem truncMulInv977Inv_correct (src dst car : List Wire) (cin0 : Wire)
     apply List.nodup_iff_count.mpr; intro w
     have hw := hcnt w
     have hsp : car = car.take n ++ car.drop n := (List.take_append_drop n car).symm
+    conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [hsp, List.count_append]
+    simp only [List.count_cons, List.count_append] at hw ⊢; omega
+  have hself_nd : (cin0 :: (dst ++ car.take 7)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro w
+    have hw := hcnt w
+    have hsp : car = car.take 7 ++ car.drop 7 := (List.take_append_drop 7 car).symm
     conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [hsp, List.count_append]
     simp only [List.count_cons, List.count_append] at hw ⊢; omega
   have hnd_sd : (src ++ dst).Nodup := by
@@ -3107,53 +3195,43 @@ theorem truncMulInv977Inv_correct (src dst car : List Wire) (cin0 : Wire)
       fun n w hw => (hf w (hcar_not w (List.mem_of_mem_take hw))).trans (hcl w (List.mem_of_mem_take hw)),
       regValue_congr _ _ _ (fun w hw => hf w (hsrc_not w hw))⟩
   unfold truncMulInv977Inv
-  rw [run_append, run_append, run_append, run_append, run_append, run_append]
-  generalize ((((((m.take _).take _).take _).take _).take _).take _) = m1
-  generalize ((((((m.take _).take _).take _).take _).take _).drop _) = m2
-  generalize (((((m.take _).take _).take _).take _).drop _) = m3
-  generalize ((((m.take _).take _).take _).drop _) = m4
-  generalize (((m.take _).take _).drop _) = m5
-  generalize ((m.take _).drop _) = m6
-  generalize (m.drop _) = m7
-  set s1 := run (subInPlace (src.take 2) (dst.drop 14) (car.take 1) cin0) m1 s
-  have h1 := subShift16_zmod 14 (by decide) src dst (car.take 1) cin0 hs hd (by simp; omega) (hsub_nd 1) s m1 hcin (fun w hw => hcl w (List.mem_of_mem_take hw))
+  rw [run_append, run_append, run_append, run_append]
+  generalize ((((m.take _).take _).take _).take _) = m1
+  generalize ((((m.take _).take _).take _).drop _) = m2
+  generalize (((m.take _).take _).drop _) = m3
+  generalize ((m.take _).drop _) = m4
+  generalize (m.drop _) = m5
+  set s1 := run (subInPlace (dst.take 8) (dst.drop 8) (car.take 7) cin0) m1 s
+  have h1 := subSelfShift8_zmod dst (car.take 7) cin0 hd (by simp; omega) hself_nd s m1 hcin (fun w hw => hcl w (List.mem_of_mem_take hw))
   have hi1 := step_inv s1 h1.2.1
-  set s2 := run (addInPlace (src.take 4) (dst.drop 12) (car.take 3) cin0) m2 s1
-  have h2 := addShift16_zmod 12 (by decide) src dst (car.take 3) cin0 hs hd (by simp; omega) (hsub_nd 3) s1 m2 hi1.1 (hi1.2.1 3)
+  set s2 := run (subInPlace (src.take 6) (dst.drop 10) (car.take 5) cin0) m2 s1
+  have h2 := subShift16_zmod 10 (by decide) src dst (car.take 5) cin0 hs hd (by simp; omega) (hsub_nd 5) s1 m2 hi1.1 (hi1.2.1 5)
   have hf2 : ∀ w, w ∉ dst → s2.basis w = s.basis w := fun w hw => (h2.2.1 w hw).trans (h1.2.1 w hw)
   have hi2 := step_inv s2 hf2
-  set s3 := run (subInPlace (src.take 6) (dst.drop 10) (car.take 5) cin0) m3 s2
-  have h3 := subShift16_zmod 10 (by decide) src dst (car.take 5) cin0 hs hd (by simp; omega) (hsub_nd 5) s2 m3 hi2.1 (hi2.2.1 5)
+  set s3 := run (subInPlace (src.take 10) (dst.drop 6) (car.take 9) cin0) m3 s2
+  have h3 := subShift16_zmod 6 (by decide) src dst (car.take 9) cin0 hs hd (by simp; omega) (hsub_nd 9) s2 m3 hi2.1 (hi2.2.1 9)
   have hf3 : ∀ w, w ∉ dst → s3.basis w = s.basis w := fun w hw => (h3.2.1 w hw).trans (hf2 w hw)
   have hi3 := step_inv s3 hf3
-  set s4 := run (subInPlace (src.take 8) (dst.drop 8) (car.take 7) cin0) m4 s3
-  have h4 := subShift16_zmod 8 (by decide) src dst (car.take 7) cin0 hs hd (by simp; omega) (hsub_nd 7) s3 m4 hi3.1 (hi3.2.1 7)
+  set s4 := run (addInPlace (src.take 12) (dst.drop 4) (car.take 11) cin0) m4 s3
+  have h4 := addShift16_zmod 4 (by decide) src dst (car.take 11) cin0 hs hd (by simp; omega) (hsub_nd 11) s3 m4 hi3.1 (hi3.2.1 11)
   have hf4 : ∀ w, w ∉ dst → s4.basis w = s.basis w := fun w hw => (h4.2.1 w hw).trans (hf3 w hw)
   have hi4 := step_inv s4 hf4
-  set s5 := run (subInPlace (src.take 10) (dst.drop 6) (car.take 9) cin0) m5 s4
-  have h5 := subShift16_zmod 6 (by decide) src dst (car.take 9) cin0 hs hd (by simp; omega) (hsub_nd 9) s4 m5 hi4.1 (hi4.2.1 9)
-  have hf5 : ∀ w, w ∉ dst → s5.basis w = s.basis w := fun w hw => (h5.2.1 w hw).trans (hf4 w hw)
-  have hi5 := step_inv s5 hf5
-  set s6 := run (addInPlace (src.take 12) (dst.drop 4) (car.take 11) cin0) m6 s5
-  have h6 := addShift16_zmod 4 (by decide) src dst (car.take 11) cin0 hs hd (by simp; omega) (hsub_nd 11) s5 m6 hi5.1 (hi5.2.1 11)
-  have hf6 : ∀ w, w ∉ dst → s6.basis w = s.basis w := fun w hw => (h6.2.1 w hw).trans (hf5 w hw)
-  have hi6 := step_inv s6 hf6
-  have hs6_eq : regValue dst s6.basis = regValue src s.basis := by
-    have hz : ((regValue dst s6.basis : Nat) : ZMod (2 ^ 16)) = ((regValue src s.basis : Nat) : ZMod (2 ^ 16)) := by
+  have hs4_eq : regValue dst s4.basis = regValue src s.basis := by
+    have hz : ((regValue dst s4.basis : Nat) : ZMod (2 ^ 16)) = ((regValue src s.basis : Nat) : ZMod (2 ^ 16)) := by
       have hmod : (((inv977_16 * regValue src s.basis) % 2 ^ 16 : Nat) : ZMod (2 ^ 16)) =
           (inv977_16 : ZMod (2 ^ 16)) * (regValue src s.basis : ZMod (2 ^ 16)) := by
         have h := zmod_pow2_mul_mod 0 16 (inv977_16 * regValue src s.basis) rfl
         simpa only [pow_zero, one_mul, Nat.cast_mul] using h
-      rw [h6.2.2, h5.2.2, h4.2.2, h3.2.2, h2.2.2, h1.2.2, hdst, hi5.2.2, hi4.2.2, hi3.2.2, hi2.2.2, hi1.2.2, hmod]
-      have hcoeff : ((inv977_16 : ZMod (2 ^ 16)) - 2 ^ 14 + 2 ^ 12 - 2 ^ 10 - 2 ^ 8 - 2 ^ 6 + 2 ^ 4 : ZMod (2 ^ 16)) = 1 := by decide
+      rw [h4.2.2, h3.2.2, h2.2.2, h1.2.2, hdst, hi3.2.2, hi2.2.2, hi1.2.2, hmod]
+      have hcoeff : ((1 - 2 ^ 8 : ZMod (2 ^ 16)) * (inv977_16 : ZMod (2 ^ 16)) - 2 ^ 10 - 2 ^ 6 + 2 ^ 4 : ZMod (2 ^ 16)) = 1 := by decide
       linear_combination (regValue src s.basis : ZMod (2 ^ 16)) * hcoeff
     have hv := congrArg ZMod.val hz
-    rwa [ZMod.val_natCast_of_lt (hd ▸ regValue_lt dst s6.basis), ZMod.val_natCast_of_lt (hs ▸ regValue_lt src s.basis)] at hv
-  have h7 := copyRegister_correct none src dst (by omega) hnd_sd (by simp) s6 m7
-  refine ⟨h7.1.trans (h6.1.trans (h5.1.trans (h4.1.trans (h3.1.trans (h2.1.trans h1.1))))),
-    fun w hw => (h7.2.1 w hw).trans (hf6 w hw), ?_⟩
+    rwa [ZMod.val_natCast_of_lt (hd ▸ regValue_lt dst s4.basis), ZMod.val_natCast_of_lt (hs ▸ regValue_lt src s.basis)] at hv
+  have h5 := copyRegister_correct none src dst (by omega) hnd_sd (by simp) s4 m5
+  refine ⟨h5.1.trans (h4.1.trans (h3.1.trans (h2.1.trans h1.1))),
+    fun w hw => (h5.2.1 w hw).trans (hf4 w hw), ?_⟩
   apply (regValue_zero dst _).mp
-  rw [h7.2.2, hs6_eq, copyValue, hi6.2.2, Nat.xor_self]
+  rw [h5.2.2, hs4_eq, copyValue, hi4.2.2, Nat.xor_self]
 
 theorem mul977Keep_correct (u t28 hold z6 : List Wire) (cin0 : Wire)
     (hu : u.length = 16) (ht : t28.length = 28) (hh : hold.length = 53) (hz : z6.length = 6)
@@ -3694,23 +3772,28 @@ theorem mul977Unkeep_roundtrip (u t28 hold z6 : List Wire) (cin0 : Wire)
     rw [ht6.2.1 w hwn6, ht5.2.2.2 w hwn5, ht4.2.2.2 w hwn4, ht3]; simp only [hwn3, ↓reduceIte]
     rw [ht2.2.2.2 w hwn2, ht1]; simp [hwn3]
 
-/-- Exact forward guard predicate for `redc16Fwd g`: zero borrow out of `view.take (26 + g)`
-    and `(view.drop 32).take (16 + g)`. -/
+/-- Exact forward guard predicate for zero-lo fused `redc16Fwd g`: zero borrow out of
+    `(view.drop 16).take (32 + g)` when subtracting `q = (977 * u) / 2^16 + 2^16 * u`. -/
 def GoodRedc16Fwd (g v : Nat) : Prop :=
   let u := (inv977_16 * (v % 2 ^ 16)) % 2 ^ 16
-  977 * u ≤ v % 2 ^ (26 + g) ∧ u ≤ ((v - 977 * u) / 2 ^ 32) % 2 ^ (16 + g)
+  (977 * u) / 2 ^ 16 + 2 ^ 16 * u ≤ (v / 2 ^ 16) % 2 ^ (32 + g)
 
 /-- Exact inverse guard predicate for `redc16Inv g`: equivalent to `GoodRedc16Fwd g` on the
     bijective preimage `(2^16 * v) % p`! -/
 def GoodRedc16Inv (g v : Nat) : Prop :=
   GoodRedc16Fwd g ((2 ^ 16 * v) % ECDSAAdd.p)
 
-/-- Exact correctness of `redc16Fwd`: under `GoodRedc16Fwd g (regValue view s.basis)` and clean `pool`,
-    clears `view.take 16` to `false` (leaving `pool' = pool.drop 16 ++ view.take 16` 100% clean!),
-    and writes `view' = view.drop 16 ++ pool.take 16` with value `(v + u * p) / 2^16 < p`
-    satisfying `(2^16 * v') % p = v`. -/
+private theorem mul977_inv_mod16 (V : Nat) :
+    (977 * ((inv977_16 * (V % 2 ^ 16)) % 2 ^ 16)) % 2 ^ 16 = V % 2 ^ 16 := by
+  have hinv : (977 * inv977_16) % 2 ^ 16 = 1 := by decide
+  rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod, ← Nat.mul_assoc, Nat.mul_mod, hinv, Nat.one_mul, Nat.mod_mod, Nat.mod_mod]
+
+/-- Exact correctness of zero-lo fused `redc16Fwd`: under `GoodRedc16Fwd g (regValue view s.basis)`
+    and clean `pool`, clears `view.take 16` via `0`-Tof `copyRegister`, subtracts `q` in one
+    `(32 + g)`-bit `subInPlace`, and returns `view' = view.drop 16 ++ pool.take 16` with value
+    `(v + u * p) / 2^16 < p` satisfying `(2^16 * v') % p = v`. -/
 theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
     (hnd : (view ++ pool).Nodup)
     (s : State) (m : List Bool)
     (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -3731,23 +3814,24 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
   set u := pool.take 16
   set t28 := (pool.drop 16).take 28
   set hold := (pool.drop 44).take 53
-  set zpad := (pool.drop 97).take g
-  set car := (pool.drop (97 + g)).take (25 + g)
-  set cin0 := pool.getD (122 + 2 * g) 0
-  have hcin_eq : cin0 = pool[122 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  -- Partition `pool` into disjoint blocks: `u ++ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ rest`!
-  have hpool_sp : pool = u ++ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (123 + 2 * g) := by
+  set zpad := (pool.drop 97).take (6 + g)
+  set car := (pool.drop (103 + g)).take (31 + g)
+  set cin0 := pool.getD (134 + 2 * g) 0
+  have hcin_eq : cin0 = pool[134 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hpool_sp : pool = u ++ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (135 + 2 * g) := by
     have h1 : pool = u ++ pool.drop 16 := (List.take_append_drop 16 pool).symm
     have h2 : pool.drop 16 = t28 ++ pool.drop 44 := by simpa [t28, List.drop_drop] using (List.take_append_drop 28 (pool.drop 16)).symm
     have h3 : pool.drop 44 = hold ++ pool.drop 97 := by simpa [hold, List.drop_drop] using (List.take_append_drop 53 (pool.drop 44)).symm
-    have h4 : pool.drop 97 = zpad ++ pool.drop (97 + g) := by simpa [zpad, List.drop_drop] using (List.take_append_drop g (pool.drop 97)).symm
-    have h5 : pool.drop (97 + g) = car ++ pool.drop (122 + 2 * g) := by
-      have he : (97 + g) + (25 + g) = 122 + 2 * g := by omega
-      simpa [car, List.drop_drop, he] using (List.take_append_drop (25 + g) (pool.drop (97 + g))).symm
-    have h6 : pool.drop (122 + 2 * g) = [cin0] ++ pool.drop (123 + 2 * g) := by
-      rw [hcin_eq, show [pool[122 + 2 * g]'(by omega)] ++ pool.drop (123 + 2 * g) =
-        pool[122 + 2 * g]'(by omega) :: pool.drop ((122 + 2 * g) + 1) by
-          rw [show 123 + 2 * g = (122 + 2 * g) + 1 by omega]; rfl]
+    have h4 : pool.drop 97 = zpad ++ pool.drop (103 + g) := by
+      have he : 97 + (6 + g) = 103 + g := by omega
+      simpa [zpad, List.drop_drop, he] using (List.take_append_drop (6 + g) (pool.drop 97)).symm
+    have h5 : pool.drop (103 + g) = car ++ pool.drop (134 + 2 * g) := by
+      have he : (103 + g) + (31 + g) = 134 + 2 * g := by omega
+      simpa [car, List.drop_drop, he] using (List.take_append_drop (31 + g) (pool.drop (103 + g))).symm
+    have h6 : pool.drop (134 + 2 * g) = [cin0] ++ pool.drop (135 + 2 * g) := by
+      rw [hcin_eq, show [pool[134 + 2 * g]'(by omega)] ++ pool.drop (135 + 2 * g) =
+        pool[134 + 2 * g]'(by omega) :: pool.drop ((134 + 2 * g) + 1) by
+          rw [show 135 + 2 * g = (134 + 2 * g) + 1 by omega]; rfl]
       exact List.drop_eq_getElem_cons (by omega)
     conv_lhs => rw [h1, h2, h3, h4, h5, h6]
     simp only [List.append_assoc]
@@ -3763,32 +3847,42 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     have hz_sp : zpad = zpad.take 6 ++ zpad.drop 6 := (List.take_append_drop 6 zpad).symm
     conv at hw => lhs; rw [hz_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_s1 : (cin0 :: ((t28.take 26 ++ zpad) ++ view.take (26 + g) ++ car)).Nodup := by
+  have hnd_cp : (t28.take 16 ++ view.take 16).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have ht_sp : t28 = t28.take 26 ++ t28.drop 26 := (List.take_append_drop 26 t28).symm
-    have hv_sp : view = view.take (26 + g) ++ view.drop (26 + g) := (List.take_append_drop (26 + g) view).symm
+    have ht_sp := (List.take_append_drop 16 t28).symm
+    have hv_sp := (List.take_append_drop 16 view).symm
     conv at hw => lhs; rw [ht_sp, hv_sp]
-    simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_s2 : (cin0 :: ((u ++ zpad) ++ (view.drop 32).take (16 + g) ++ car.take (15 + g))).Nodup := by
+    simp only [List.count_append] at hw ⊢; omega
+  set src4 := (t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6
+  have hnd_s4 : (cin0 :: (src4 ++ (view.drop 16).take (32 + g) ++ car)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have hc_sp : car = car.take (15 + g) ++ car.drop (15 + g) := (List.take_append_drop (15 + g) car).symm
-    have hv_sp : view = view.take 32 ++ (view.drop 32).take (16 + g) ++ view.drop (48 + g) := by
-      have h1 : view.drop 32 = (view.drop 32).take (16 + g) ++ view.drop (48 + g) := by
-        simpa [List.drop_drop, show 32 + (16 + g) = 48 + g by omega] using (List.take_append_drop (16 + g) (view.drop 32)).symm
+    have ht_sp : t28 = t28.take 16 ++ (t28.drop 16).take 10 ++ t28.drop 26 := by
+      have h1 : t28.drop 16 = (t28.drop 16).take 10 ++ t28.drop 26 := by
+        simpa [List.drop_drop] using (List.take_append_drop 10 (t28.drop 16)).symm
       rw [List.append_assoc, ← h1, List.take_append_drop]
-    conv at hw => lhs; rw [hc_sp, hv_sp]
-    simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
+    have hz_sp : zpad = zpad.take 6 ++ zpad.drop 6 := (List.take_append_drop 6 zpad).symm
+    have hv_sp : view = view.take 16 ++ (view.drop 16).take (32 + g) ++ view.drop (48 + g) := by
+      have h1 : view.drop 16 = (view.drop 16).take (32 + g) ++ view.drop (48 + g) := by
+        simpa [List.drop_drop, show 16 + (32 + g) = 48 + g by omega] using (List.take_append_drop (32 + g) (view.drop 16)).symm
+      rw [List.append_assoc, ← h1, List.take_append_drop]
+    conv at hw => lhs; rw [ht_sp, hz_sp, hv_sp]
+    simp only [src4, List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
   have hcin_mem : cin0 ∈ pool := by rw [hcin_eq]; exact List.getElem_mem _
-  have hpool_sub : ∀ w ∈ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (123 + 2 * g), w ∈ pool := fun w hw => by
-    rw [hpool_sp]; simp only [List.mem_append] at hw ⊢; tauto
-  have hpool_d16 : pool.drop 16 = t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (123 + 2 * g) := by
-    have h1 : u ++ pool.drop 16 = u ++ (t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (123 + 2 * g)) := by
+  have hpool_d16 : pool.drop 16 = t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (135 + 2 * g) := by
+    have h1 : u ++ pool.drop 16 = u ++ (t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (135 + 2 * g)) := by
       conv_lhs => rw [List.take_append_drop, hpool_sp]
       simp only [List.append_assoc]
     exact List.append_cancel_left h1
+  have hd16_mem : ∀ w, (w ∈ t28 ∨ w ∈ hold ∨ w ∈ zpad ∨ w ∈ car ∨ w = cin0) → w ∈ pool.drop 16 := fun w hw => by
+    rw [hpool_d16]; simp only [List.mem_append, List.mem_singleton]; tauto
   set V := regValue view s.basis
   set uVal := (inv977_16 * (V % 2 ^ 16)) % 2 ^ 16
+  set qVal := (977 * uVal) / 2 ^ 16 + 2 ^ 16 * uVal
   have huVal_lt : uVal < 2 ^ 16 := Nat.mod_lt _ (by decide)
+  have h977_mod : (977 * uVal) % 2 ^ 16 = V % 2 ^ 16 := mul977_inv_mod16 V
+  have h2q_eq : 2 ^ 16 * qVal + V % 2 ^ 16 = uVal * secpC := by
+    have hdm := Nat.div_add_mod (977 * uVal) (2 ^ 16)
+    unfold secpC qVal; omega
   -- Unfold `redc16Fwd` and trace the 5 stages!
   unfold redc16Fwd
   rw [run_append, run_append, run_append, run_append]
@@ -3814,9 +3908,6 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hw
       simp only [List.count_append] at hc; omega
     exact (h1.2.1 w hwn).trans (hp0 w (List.mem_of_mem_drop hw))
-  -- Helper: any member of `t28, hold, zpad, car, [cin0]` is in `pool.drop 16`!
-  have hd16_mem : ∀ w, (w ∈ t28 ∨ w ∈ hold ∨ w ∈ zpad ∨ w ∈ car ∨ w = cin0) → w ∈ pool.drop 16 := fun w hw => by
-    rw [hpool_d16]; simp only [List.mem_append, List.mem_singleton]; tauto
   -- Stage 2: `mul977Keep u t28 hold (zpad.take 6) cin0`
   set s2 := run (mul977Keep u t28 hold (zpad.take 6) cin0) m2 s1
   have h2 := mul977Keep_correct u t28 hold (zpad.take 6) cin0 (by simp [u]; omega) (by simp [t28]; omega)
@@ -3826,14 +3917,6 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     (fun w hw => hs1_d16 w (hd16_mem w (by tauto)))
     (fun w hw => hs1_d16 w (hd16_mem w (Or.inr (Or.inr (Or.inl (List.mem_of_mem_take hw))))))
   have hs2_t28 : regValue t28 s2.basis = 977 * uVal := by rw [h2.2.2, hs1_u]
-  have hs2_t26 : regValue (t28.take 26 ++ zpad) s2.basis = 977 * uVal := by
-    have hz0 : ∀ w ∈ zpad, s2.basis w = false := fun w hw => by
-      have hwn : w ∉ t28 ++ hold := fun hm => by
-        have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-        simp only [List.count_append] at hc p2; omega
-      exact (h2.2.1 w hwn).trans (hs1_d16 w (hd16_mem w (by tauto)))
-    rw [regValue_append, (regValue_zero zpad _).mpr hz0, Nat.mul_zero, Nat.add_zero,
-      regValue_take_eq t28 26 (by simp [t28]; omega), hs2_t28, Nat.mod_eq_of_lt (by omega)]
   have hs2_v : regValue view s2.basis = V := by
     have h1' : regValue view s2.basis = regValue view s1.basis := regValue_congr _ _ _ (fun w hw => h2.2.1 w (fun hm => by
       have := hcnt w; have p1 := List.count_pos_iff.mpr hw
@@ -3843,8 +3926,12 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
         · exact hd16_mem w (Or.inr (Or.inl h2)))
       have p2 := List.count_pos_iff.mpr hm_p; simp only [List.count_append] at this; omega))
     exact h1'.trans hs1_v
-  -- Stage 3: `subInPlace (t28.take 26 ++ zpad) (view.take (26 + g)) car cin0`
   have hs2_car : ∀ w ∈ car, s2.basis w = false := fun w hw => by
+    have hwn : w ∉ t28 ++ hold := fun hm => by
+      have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_append] at hc p2; omega
+    exact (h2.2.1 w hwn).trans (hs1_d16 w (hd16_mem w (by tauto)))
+  have hs2_zpad : ∀ w ∈ zpad, s2.basis w = false := fun w hw => by
     have hwn : w ∉ t28 ++ hold := fun hm => by
       have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
       simp only [List.count_append] at hc p2; omega
@@ -3854,78 +3941,82 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       have hc := hcnt_sp cin0; have p2 := List.count_pos_iff.mpr hm
       simp only [List.count_append, List.count_cons, List.count_nil, beq_self_eq_true, ↓reduceIte] at hc p2; omega
     exact (h2.2.1 cin0 hwn).trans (hs1_d16 cin0 (hd16_mem cin0 (by tauto)))
-  set s3 := run (subInPlace (t28.take 26 ++ zpad) (view.take (26 + g)) car cin0) m3 s2
-  have h3 := subInPlace_any_correct (t28.take 26 ++ zpad) (view.take (26 + g)) car cin0 hnd_s1
-    (by simp [t28, zpad, hv]; omega) (by simp [car, hv]; omega) s2 m3 hs2_car
-  have hs3_v : regValue view s3.basis = V - 977 * uVal := by
-    have hfr : ∀ w ∈ view, w ∉ (view.drop 0).take (26 + g) → s3.basis w = s2.basis w := fun w _ hwn =>
-      h3.2.1 w (by simpa using hwn)
-    have hdel := regValue_slice_delta view 0 (26 + g) (by omega) hnd_v s2.basis s3.basis hfr
-    simp only [List.drop_zero, pow_zero, one_mul] at hdel
-    have htak2 : regValue (view.take (26 + g)) s2.basis = V % 2 ^ (26 + g) := by
-      rw [regValue_take_eq view (26 + g) (by omega), hs2_v]
-    have htak3 : regValue (view.take (26 + g)) s3.basis = V % 2 ^ (26 + g) - 977 * uVal := by
-      rw [h3.2.2, hs2_t26, htak2, hs2_cin, Bool.toNat_false, Nat.sub_zero,
-        show (view.take (26 + g)).length = 26 + g by simp [hv]; omega]
-      have hg1 : 977 * uVal ≤ V % 2 ^ (26 + g) := hgood.1
-      have hlt_m : V % 2 ^ (26 + g) < 2 ^ (26 + g) := Nat.mod_lt _ (Nat.two_pow_pos _)
-      have hrew : V % 2 ^ (26 + g) + 2 ^ (26 + g) - 977 * uVal = (V % 2 ^ (26 + g) - 977 * uVal) + 2 ^ (26 + g) := by omega
-      rw [hrew, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hg1 : 977 * uVal ≤ V % 2 ^ (26 + g) := hgood.1
-    have hV_ge : 977 * uVal ≤ V := hg1.trans (Nat.mod_le V _)
-    rw [hs2_v, htak2, htak3] at hdel; omega
-  -- Stage 4: `subInPlace (u ++ zpad) ((view.drop 32).take (16 + g)) (car.take (15 + g)) cin0`
+  have hs2_u : regValue u s2.basis = uVal := by
+    have heq : regValue u s2.basis = regValue u s1.basis := regValue_congr _ _ _ (fun w hw => h2.2.1 w (fun hm => by
+      have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_append] at hc p2; omega))
+    exact heq.trans hs1_u
+  -- Stage 3: `copyRegister none (t28.take 16) (view.take 16)` zeroes `view.take 16` (`0` Tof)!
+  set s3 := run (copyRegister none (t28.take 16) (view.take 16)) m3 s2
+  have h3 := copyRegister_correct none (t28.take 16) (view.take 16) (by simp [t28, hv]; omega) hnd_cp (by simp) s2 m3
   have hs3_pool : ∀ w ∈ pool, s3.basis w = s2.basis w := fun w hw => h3.2.1 w (fun hm => by
     have := hcnt w; have p1 := List.count_pos_iff.mpr (List.mem_of_mem_take hm); have p2 := List.count_pos_iff.mpr hw
     simp only [List.count_append] at this; omega)
-  have hs3_uz : regValue (u ++ zpad) s3.basis = uVal := by
-    have hu3 : regValue u s3.basis = uVal := by
-      have h_eq : regValue u s3.basis = regValue u s1.basis := regValue_congr _ _ _ (fun w hw => by
-        have hwn : w ∉ t28 ++ hold := fun hm => by
-          have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-          simp only [List.count_append] at hc p2; omega
-        exact (hs3_pool w (List.mem_of_mem_take hw)).trans (h2.2.1 w hwn))
-      exact h_eq.trans hs1_u
-    have hz3 : regValue zpad s3.basis = 0 := (regValue_zero zpad _).mpr (fun w hw => by
-      have hwn : w ∉ t28 ++ hold := fun hm => by
-        have hc := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-        simp only [List.count_append] at hc p2; omega
-      exact ((hs3_pool w (List.mem_of_mem_drop (hd16_mem w (by tauto)))).trans (h2.2.1 w hwn)).trans
-        (hs1_d16 w (hd16_mem w (by tauto))))
-    rw [regValue_append, hu3, hz3, Nat.mul_zero, Nat.add_zero]
-  set s4 := run (subInPlace (u ++ zpad) ((view.drop 32).take (16 + g)) (car.take (15 + g)) cin0) m4 s3
-  have h4 := subInPlace_any_correct (u ++ zpad) ((view.drop 32).take (16 + g)) (car.take (15 + g)) cin0 hnd_s2
-    (by simp [u, zpad, hv]; omega) (by simp [car, hv]; omega) s3 m4
-    (fun w hw => (hs3_pool w (List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inr (Or.inr (Or.inl (List.mem_of_mem_take hw)))))))).trans (hs2_car w (List.mem_of_mem_take hw)))
-  have hs4_v : regValue view s4.basis = V - 977 * uVal - 2 ^ 32 * uVal := by
-    have hfr : ∀ w ∈ view, w ∉ (view.drop 32).take (16 + g) → s4.basis w = s3.basis w := fun w _ hwn => h4.2.1 w hwn
-    have hdel := regValue_slice_delta view 32 (16 + g) (by omega) hnd_v s3.basis s4.basis hfr
-    have hsl3 : regValue ((view.drop 32).take (16 + g)) s3.basis = ((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) := by
-      rw [regValue_slice_eq view 32 (16 + g) (by omega), hs3_v]
+  have hs3_lo0 : ∀ w ∈ view.take 16, s3.basis w = false := by
+    apply (regValue_zero (view.take 16) s3.basis).mp
+    rw [h3.2.2, copyValue, regValue_take_eq view 16 (by omega) s2.basis, hs2_v,
+      regValue_take_eq t28 16 (by simp [t28]; omega) s2.basis, hs2_t28, h977_mod, Nat.xor_self]
+  have hs3_v : regValue view s3.basis = 2 ^ 16 * (V / 2 ^ 16) := by
+    have hsp : view = view.take 16 ++ view.drop 16 := (List.take_append_drop 16 view).symm
+    have hd16_eq : regValue (view.drop 16) s3.basis = V / 2 ^ 16 := by
+      have h1' : regValue (view.drop 16) s3.basis = regValue (view.drop 16) s2.basis := regValue_congr _ _ _ (fun w hw => h3.2.1 w (fun hm => by
+        have hc := List.nodup_iff_count.mp (hsp ▸ hnd_v) w; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hw
+        simp only [List.count_append] at hc; omega))
+      rw [h1', regValue_drop_eq view 16 (by omega) s2.basis, hs2_v]
+    conv_lhs => rw [hsp]
+    rw [regValue_append, show (view.take 16).length = 16 by simp [hv], (regValue_zero _ _).mpr hs3_lo0, zero_add, hd16_eq]
+  -- Stage 4: `subInPlace src4 ((view.drop 16).take (32 + g)) car cin0`
+  have hs3_src4 : regValue src4 s3.basis = qVal := by
+    have ht10 : regValue ((t28.drop 16).take 10) s3.basis = (977 * uVal) / 2 ^ 16 := by
+      have heq : regValue ((t28.drop 16).take 10) s3.basis = regValue ((t28.drop 16).take 10) s2.basis :=
+        regValue_congr _ _ _ (fun w hw => hs3_pool w (List.mem_of_mem_drop (hd16_mem w (Or.inl (List.mem_of_mem_drop (List.mem_of_mem_take hw))))))
+      rw [heq, regValue_slice_eq t28 16 10 (by simp [t28]; omega) s2.basis, hs2_t28, Nat.mod_eq_of_lt (by omega)]
+    have hz6 : regValue (zpad.take 6) s3.basis = 0 := (regValue_zero _ _).mpr (fun w hw =>
+      (hs3_pool w (List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inr (Or.inl (List.mem_of_mem_take hw))))))).trans (hs2_zpad w (List.mem_of_mem_take hw)))
+    have hzg : regValue (zpad.drop 6) s3.basis = 0 := (regValue_zero _ _).mpr (fun w hw =>
+      (hs3_pool w (List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inr (Or.inl (List.mem_of_mem_drop hw))))))).trans (hs2_zpad w (List.mem_of_mem_drop hw)))
+    have hu3 : regValue u s3.basis = uVal := (regValue_congr _ _ _ (fun w hw => hs3_pool w (List.mem_of_mem_take hw))).trans hs2_u
+    dsimp only [src4]
+    rw [regValue_append, regValue_append, regValue_append, ht10, hz6, hu3, hzg,
+      List.length_append, List.length_append,
+      show ((t28.drop 16).take 10).length = 10 by simp [t28]; omega,
+      show (zpad.take 6).length = 6 by simp [zpad]; omega]
+    dsimp only [qVal]; omega
+  set s4 := run (subInPlace src4 ((view.drop 16).take (32 + g)) car cin0) m4 s3
+  have h4 := subInPlace_any_correct src4 ((view.drop 16).take (32 + g)) car cin0 hnd_s4
+    (by simp [src4, t28, zpad, u, hv]; omega) (by simp [car, hv]; omega) s3 m4
+    (fun w hw => (hs3_pool w (List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inr (Or.inr (Or.inl hw))))))).trans (hs2_car w hw))
+  have hs4_lo0 : ∀ w ∈ view.take 16, s4.basis w = false := fun w hw => by
+    have hwn : w ∉ (view.drop 16).take (32 + g) := fun hm => by
+      have hsp := (List.take_append_drop 16 view).symm
+      have hc := List.nodup_iff_count.mp (hsp ▸ hnd_v) w; have p1 := List.count_pos_iff.mpr hw
+      have p2 := List.count_pos_iff.mpr (List.mem_of_mem_take hm); simp only [List.count_append] at hc; omega
+    exact (h4.2.1 w hwn).trans (hs3_lo0 w hw)
+  have hs4_v : regValue view s4.basis = V - uVal * secpC := by
+    have hfr : ∀ w ∈ view, w ∉ (view.drop 16).take (32 + g) → s4.basis w = s3.basis w := fun w _ hwn => h4.2.1 w hwn
+    have hdel := regValue_slice_delta view 16 (32 + g) (by omega) hnd_v s3.basis s4.basis hfr
+    have hsl3 : regValue ((view.drop 16).take (32 + g)) s3.basis = (V / 2 ^ 16) % 2 ^ (32 + g) := by
+      rw [regValue_slice_eq view 16 (32 + g) (by omega), hs3_v, Nat.mul_div_cancel_left _ (by decide : 0 < 2 ^ 16)]
     have hs3_cin : s3.basis cin0 = false := (hs3_pool cin0 hcin_mem).trans hs2_cin
-    have hg2 : uVal ≤ ((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) := hgood.2
-    have hsl4 : regValue ((view.drop 32).take (16 + g)) s4.basis = ((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) - uVal := by
-      rw [h4.2.2, hs3_uz, hsl3, hs3_cin, Bool.toNat_false, Nat.sub_zero,
-        show ((view.drop 32).take (16 + g)).length = 16 + g by simp [hv]; omega]
-      have hlt_m := Nat.mod_lt ((V - 977 * uVal) / 2 ^ 32) (Nat.two_pow_pos (16 + g))
-      have hrew : ((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) + 2 ^ (16 + g) - uVal =
-          (((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) - uVal) + 2 ^ (16 + g) := by omega
+    have hgood' : qVal ≤ (V / 2 ^ 16) % 2 ^ (32 + g) := hgood
+    have hsl4 : regValue ((view.drop 16).take (32 + g)) s4.basis = (V / 2 ^ 16) % 2 ^ (32 + g) - qVal := by
+      rw [h4.2.2, hs3_src4, hsl3, hs3_cin, Bool.toNat_false, Nat.sub_zero,
+        show ((view.drop 16).take (32 + g)).length = 32 + g by simp [hv]; omega]
+      have hlt_m := Nat.mod_lt (V / 2 ^ 16) (Nat.two_pow_pos (32 + g))
+      have hrew : (V / 2 ^ 16) % 2 ^ (32 + g) + 2 ^ (32 + g) - qVal = ((V / 2 ^ 16) % 2 ^ (32 + g) - qVal) + 2 ^ (32 + g) := by omega
       rw [hrew, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hge_32 : uVal ≤ (V - 977 * uVal) / 2 ^ 32 := hg2.trans (Nat.mod_le _ _)
-    have hge_mul : 2 ^ 32 * uVal ≤ V - 977 * uVal := by
-      have hdm := Nat.div_add_mod (V - 977 * uVal) (2 ^ 32)
-      exact (Nat.mul_le_mul_left (2 ^ 32) hge_32).trans (by omega)
+    have hge_q : qVal ≤ V / 2 ^ 16 := hgood'.trans (Nat.mod_le _ _)
+    have hdmV := Nat.div_add_mod V (2 ^ 16)
     rw [hs3_v, hsl3, hsl4] at hdel
-    have hsub_i : ((((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) - uVal : Nat) : Int) -
-        ((((V - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) : Nat) : Int) = -(uVal : Int) := by omega
+    have hsub_i : ((((V / 2 ^ 16) % 2 ^ (32 + g) - qVal : Nat) : Int) -
+        (((V / 2 ^ 16) % 2 ^ (32 + g) : Nat) : Int)) = -(qVal : Int) := by omega
     rw [hsub_i] at hdel; omega
   -- Stage 5: `mul977Unkeep u t28 hold (zpad.take 6) cin0`!
   have hs4_pool : ∀ w ∈ pool, s4.basis w = s2.basis w := fun w hw => by
-    have hwn : w ∉ (view.drop 32).take (16 + g) := fun hm => by
+    have hwn : w ∉ (view.drop 16).take (32 + g) := fun hm => by
       have := hcnt w; have p1 := List.count_pos_iff.mpr (List.mem_of_mem_drop (List.mem_of_mem_take hm))
       have p2 := List.count_pos_iff.mpr hw; simp only [List.count_append] at this; omega
     exact (h4.2.1 w hwn).trans (hs3_pool w hw)
-  -- `mul977Keep` has `measurementCount = 0`, so `run (mul977Keep ...) m2 s1 = run (mul977Keep ...) [] s1`!
   have hm2_eq : s2 = run (mul977Keep u t28 hold (zpad.take 6) cin0) [] s1 := by
     have hrun_eq : ∀ (p : Program) (st : State) (r1 r2 : List Bool), measurementCount p = 0 → run p r1 st = run p r2 st := by
       intro p; induction p with
@@ -3936,6 +4027,7 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
         all_goals exact ih _ _ _ hm0
     exact hrun_eq _ s1 m2 [] (mul977Keep_counts u t28 hold (zpad.take 6) cin0 (by simp [u]; omega)
       (by simp [t28]; omega) (by simp [hold]; omega) (by simp [zpad]; omega)).2
+  set s5 := run (mul977Unkeep u t28 hold (zpad.take 6) cin0) m5 s4
   have h5 := mul977Unkeep_roundtrip u t28 hold (zpad.take 6) cin0 (by simp [u]; omega) (by simp [t28]; omega)
     (by simp [hold]; omega) (by simp [zpad]; omega) hnd_mul s1 s4 m5
     (fun w hw => hs1_d16 w (hd16_mem w (by tauto)))
@@ -3949,9 +4041,7 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · exact List.mem_of_mem_drop (hd16_mem w (Or.inl ht'))
       · exact List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inl hh')))
       · exact List.mem_of_mem_drop (hd16_mem w (Or.inr (Or.inr (Or.inl (List.mem_of_mem_take hz'))))))
-  -- Assemble all 5 postconditions!
-  set s5 := run (mul977Unkeep u t28 hold (zpad.take 6) cin0) m5 s4
-  have hs5_v : regValue view s5.basis = V - 977 * uVal - 2 ^ 32 * uVal := by
+  have hs5_v : regValue view s5.basis = V - uVal * secpC := by
     have heq : regValue view s5.basis = regValue view s4.basis := regValue_congr _ _ _ (fun w hw => h5.2.2.2 w (fun hm => by
       have := hcnt w; have p1 := List.count_pos_iff.mpr hw
       have hm_p : w ∈ pool := List.mem_of_mem_drop (by
@@ -3968,28 +4058,21 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       ((h5.2.2.2 w (hwn w hw)).trans (hs4_pool w (List.mem_of_mem_take hw))).trans (h2.2.1 w (hwn w hw)))
     exact heq.trans hs1_u
   have hge_c : uVal * secpC ≤ V := by
-    have hg1 : 977 * uVal ≤ V := hgood.1.trans (Nat.mod_le V _)
-    have hg2 : uVal ≤ (V - 977 * uVal) / 2 ^ 32 := hgood.2.trans (Nat.mod_le _ _)
-    have hmul : 2 ^ 32 * uVal ≤ V - 977 * uVal := by
-      have hdm := Nat.div_add_mod (V - 977 * uVal) (2 ^ 32)
-      exact (Nat.mul_le_mul_left (2 ^ 32) hg2).trans (by omega)
-    unfold secpC; omega
-  have hv_exact : V - 977 * uVal - 2 ^ 32 * uVal = V - uVal * secpC := by unfold secpC; omega
+    have hge_q : qVal ≤ V / 2 ^ 16 := hgood.trans (Nat.mod_le _ _)
+    have hdmV := Nat.div_add_mod V (2 ^ 16)
+    omega
   have hredc := secp_redc16_exact V
-  have hv_mod16 : (V - uVal * secpC) % 2 ^ 16 = 0 := by
-    have hp_c := secp_p_add_c
-    have hsum : (V - uVal * secpC) + uVal * 2 ^ 256 = V + uVal * ECDSAAdd.p := by
-      have : uVal * ECDSAAdd.p + uVal * secpC = uVal * 2 ^ 256 := by rw [← Nat.mul_add, hp_c]
-      omega
-    have hmod : ((V - uVal * secpC) + uVal * 2 ^ 256) % 2 ^ 16 = (V - uVal * secpC) % 2 ^ 16 := by
-      have h256 : 2 ^ 256 = 2 ^ 16 * 2 ^ 240 := by norm_num
-      rw [h256, ← Nat.mul_assoc, Nat.mul_comm uVal (2 ^ 16), Nat.mul_assoc, Nat.add_mul_mod_self_left]
-    rw [← hmod, hsum]; exact hredc.1
-  have hlo0 : ∀ w ∈ view.take 16, s5.basis w = false := by
-    apply (regValue_zero (view.take 16) s5.basis).mp
-    rw [regValue_take_eq view 16 (by omega), hs5_v, hv_exact, hv_mod16]
+  have hlo0 : ∀ w ∈ view.take 16, s5.basis w = false := fun w hw => by
+    have hwn : w ∉ t28 ++ hold := fun hm => by
+      have := hcnt w; have p1 := List.count_pos_iff.mpr (List.mem_of_mem_take hw)
+      have hm_p : w ∈ pool := List.mem_of_mem_drop (by
+        rcases List.mem_append.mp hm with h' | h'
+        · exact hd16_mem w (Or.inl h')
+        · exact hd16_mem w (Or.inr (Or.inl h')))
+      have p2 := List.count_pos_iff.mpr hm_p; simp only [List.count_append] at this; omega
+    exact (h5.2.2.2 w hwn).trans (hs4_lo0 w hw)
   have hvp1_val : regValue (view.drop 16 ++ u) s5.basis = (V + uVal * ECDSAAdd.p) / 2 ^ 16 := by
-    rw [regValue_append, show (view.drop 16).length = 240 by simp [hv], regValue_drop_eq view 16 (by omega), hs5_v, hv_exact, hs5_u]
+    rw [regValue_append, show (view.drop 16).length = 240 by simp [hv], regValue_drop_eq view 16 (by omega), hs5_v, hs5_u]
     have hp_c := secp_p_add_c
     have h256 : 2 ^ 256 = 2 ^ 16 * 2 ^ 240 := by norm_num
     have hsum : V + uVal * ECDSAAdd.p = (V - uVal * secpC) + 2 ^ 16 * (2 ^ 240 * uVal) := by
@@ -4004,8 +4087,8 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       rcases List.mem_append.mp hm with h' | h'
       · exact hd16_mem w (Or.inl h')
       · exact hd16_mem w (Or.inr (Or.inl h'))))
-    have hwn4 : w ∉ (view.drop 32).take (16 + g) := fun hm => hwn_v (List.mem_of_mem_drop (List.mem_of_mem_take hm))
-    have hwn3 : w ∉ view.take (26 + g) := fun hm => hwn_v (List.mem_of_mem_take hm)
+    have hwn4 : w ∉ (view.drop 16).take (32 + g) := fun hm => hwn_v (List.mem_of_mem_drop (List.mem_of_mem_take hm))
+    have hwn3 : w ∉ view.take 16 := fun hm => hwn_v (List.mem_of_mem_take hm)
     have hwn1 : w ∉ u := fun hm => hwn_p (List.mem_of_mem_take hm)
     rw [h5.2.2.2 w hwn5, h4.2.1 w hwn4, h3.2.1 w hwn3, h2.2.1 w hwn5, h1.2.1 w hwn1]
   · simp only [lifoFwdState, List.mem_append] at hw
@@ -4021,97 +4104,44 @@ theorem redc16Fwd_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     exact Nat.div_lt_of_lt_mul (by nlinarith)
   · simp only [lifoFwdState]; rw [hvp1_val, hredc.2, Nat.mod_eq_of_lt hv_lt]
 
-/-- Bad-value cardinality for `GoodRedc16Fwd g` over `ECDSAAdd.Fp`: at most `3 * 2^(256 - g)`! -/
+/-- Bad-value cardinality for zero-lo fused `GoodRedc16Fwd g` over `ECDSAAdd.Fp`:
+    tightly bounded by `1 * 2^(256 - g)` (3× tighter than the 2-subtractor version)! -/
 theorem goodRedc16Fwd_bad_card (g : Nat) (hg : 6 ≤ g) (hvg : 48 + g ≤ 256) :
-    (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g x.val)).card ≤ 3 * 2 ^ (256 - g) := by
-  let B1 := Finset.univ.filter (fun x : ECDSAAdd.Fp => x.val % 2 ^ (26 + g) < 2 ^ 26)
-  let B2 := Finset.univ.filter (fun x : ECDSAAdd.Fp => (x.val / 2 ^ 32) % 2 ^ (16 + g) < 2 ^ 16 + 1)
-  have hsub : Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g x.val) ⊆ B1 ∪ B2 := by
-    intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2] at hx ⊢
-    by_cases h1 : x.val % 2 ^ (26 + g) < 2 ^ 26
-    · exact Or.inl h1
-    · right
-      set u := (inv977_16 * (x.val % 2 ^ 16)) % 2 ^ 16
-      have hu_lt : u < 2 ^ 16 := Nat.mod_lt _ (by decide)
-      have hg1 : 977 * u ≤ x.val % 2 ^ (26 + g) := by omega
-      have hnot2 : ¬ (u ≤ ((x.val - 977 * u) / 2 ^ 32) % 2 ^ (16 + g)) := fun hg2 => hx ⟨hg1, hg2⟩
-      have hlt_u : ((x.val - 977 * u) / 2 ^ 32) % 2 ^ (16 + g) < u := by omega
-      -- Since `977 * u < 2^26 < 2^32`, `(x.val - 977 * u) / 2^32` is either `x.val / 2^32` or `x.val / 2^32 - 1`!
-      have hx_ge : 977 * u ≤ x.val := hg1.trans (Nat.mod_le _ _)
-      have hdiv_ge : x.val / 2 ^ 32 ≤ (x.val - 977 * u) / 2 ^ 32 + 1 := by
-        have h1' := Nat.div_add_mod x.val (2 ^ 32)
-        have h2' := Nat.div_add_mod (x.val - 977 * u) (2 ^ 32)
-        have h3' := Nat.mod_lt (x.val - 977 * u) (by decide : 0 < 2 ^ 32)
-        have h4' : 977 * u < 2 ^ 32 := by omega
-        omega
-      have hdiv_le : (x.val - 977 * u) / 2 ^ 32 ≤ x.val / 2 ^ 32 := Nat.div_le_div_right (Nat.sub_le _ _)
-      rcases (show x.val / 2 ^ 32 = (x.val - 977 * u) / 2 ^ 32 ∨
-          x.val / 2 ^ 32 = (x.val - 977 * u) / 2 ^ 32 + 1 by omega) with heq | heq
-      · rw [heq]; omega
-      · rw [heq]
-        have hm := Nat.add_mod ((x.val - 977 * u) / 2 ^ 32) 1 (2 ^ (16 + g))
-        have h1m : 1 % 2 ^ (16 + g) = 1 := Nat.mod_eq_of_lt (by have := Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ 16 + g by omega); omega)
-        rw [hm, h1m]
-        have hmod_le : ((x.val - 977 * u) / 2 ^ 32) % 2 ^ (16 + g) + 1 ≤ 2 ^ 16 := by omega
-        have hlt_pow : 2 ^ 16 < 2 ^ (16 + g) := Nat.pow_lt_pow_right (by decide) (by omega)
-        rw [Nat.mod_eq_of_lt (by omega)]; omega
+    (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g x.val)).card ≤ 1 * 2 ^ (256 - g) := by
   have hp_lt : ECDSAAdd.p < 2 ^ 256 := by norm_num [ECDSAAdd.p]
-  have hB1 : B1.card ≤ 2 ^ (256 - g) := by
-    let f : ECDSAAdd.Fp → Fin (2 ^ (256 - (26 + g))) × Fin (2 ^ 26) := fun x =>
-      (⟨x.val / 2 ^ (26 + g), Nat.div_lt_of_lt_mul (by
-          have hmul : 2 ^ (26 + g) * 2 ^ (256 - (26 + g)) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
-          rw [hmul]; exact (ZMod.val_lt x).trans hp_lt)⟩,
-       ⟨x.val % 2 ^ (26 + g) % 2 ^ 26, Nat.mod_lt _ (by decide)⟩)
-    have hinj : Set.InjOn f (B1 : Set ECDSAAdd.Fp) := fun a ha b hb heq => by
-      simp only [Finset.mem_coe, B1, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-      have h1 := congrArg (fun p => p.1.val) heq
-      have h2 := congrArg (fun p => p.2.val) heq
-      dsimp only [f] at h1 h2
-      rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h2
-      have hval : a.val = b.val := by
-        rw [← Nat.div_add_mod a.val (2 ^ (26 + g)), ← Nat.div_add_mod b.val (2 ^ (26 + g)), h1, h2]
-      exact ZMod.val_injective ECDSAAdd.p hval
-    have hcard := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
-    simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hcard
-    have hpow : 2 ^ (256 - (26 + g)) * 2 ^ 26 = 2 ^ (256 - g) := by rw [← pow_add]; congr 1; omega
-    rwa [hpow] at hcard
-  have hB2 : B2.card ≤ 2 * 2 ^ (256 - g) := by
-    let f : ECDSAAdd.Fp → Nat × Nat × Nat := fun x =>
-      (x.val % 2 ^ 32, (x.val / 2 ^ 32) % 2 ^ (16 + g), x.val / 2 ^ (48 + g))
-    let T : Finset (Nat × Nat × Nat) :=
-      Finset.range (2 ^ 32) ×ˢ (Finset.range (2 ^ 16 + 1) ×ˢ Finset.range (2 ^ (256 - (48 + g))))
-    have hmaps : Set.MapsTo f (B2 : Set ECDSAAdd.Fp) (T : Set (Nat × Nat × Nat)) := fun x hx => by
-      simp only [Finset.mem_coe, B2, Finset.mem_filter, Finset.mem_univ, true_and] at hx
-      simp only [Finset.mem_coe, T, Finset.mem_product, Finset.mem_range, f]
-      refine ⟨Nat.mod_lt _ (by decide), hx, Nat.div_lt_of_lt_mul (by
-        have hmul : 2 ^ (48 + g) * 2 ^ (256 - (48 + g)) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
-        rw [hmul]; exact (ZMod.val_lt x).trans hp_lt)⟩
-    have hinj : Set.InjOn f (B2 : Set ECDSAAdd.Fp) := fun a _ b _ heq => by
-      have h1 := congrArg (fun p => p.1) heq
-      have h2 := congrArg (fun p => p.2.1) heq
-      have h3 := congrArg (fun p => p.2.2) heq
-      dsimp only [f] at h1 h2 h3
-      have hdiv_eq : a.val / 2 ^ 32 = b.val / 2 ^ 32 := by
-        have hda : (a.val / 2 ^ 32) / 2 ^ (16 + g) = a.val / 2 ^ (48 + g) := by
-          rw [Nat.div_div_eq_div_mul, ← pow_add, show 32 + (16 + g) = 48 + g by omega]
-        have hdb : (b.val / 2 ^ 32) / 2 ^ (16 + g) = b.val / 2 ^ (48 + g) := by
-          rw [Nat.div_div_eq_div_mul, ← pow_add, show 32 + (16 + g) = 48 + g by omega]
-        rw [← Nat.div_add_mod (a.val / 2 ^ 32) (2 ^ (16 + g)), ← Nat.div_add_mod (b.val / 2 ^ 32) (2 ^ (16 + g)), hda, hdb, h3, h2]
-      have hval : a.val = b.val := by
-        rw [← Nat.div_add_mod a.val (2 ^ 32), ← Nat.div_add_mod b.val (2 ^ 32), hdiv_eq, h1]
-      exact ZMod.val_injective ECDSAAdd.p hval
-    have hcard := Finset.card_le_card_of_injOn f hmaps hinj
-    simp only [T, Finset.card_product, Finset.card_range] at hcard
-    have hle : 2 ^ 32 * ((2 ^ 16 + 1) * 2 ^ (256 - (48 + g))) ≤ 2 * 2 ^ (256 - g) := by
-      have h1 : 2 ^ 32 * (2 * 2 ^ 16 * 2 ^ (256 - (48 + g))) = 2 * 2 ^ (256 - g) := by
-        have hpow : 2 ^ 32 * 2 ^ 16 * 2 ^ (256 - (48 + g)) = 2 ^ (256 - g) := by
-          rw [← pow_add, ← pow_add]; congr 1; omega
-        linarith [hpow]
-      have h2 : 2 ^ 16 + 1 ≤ 2 * 2 ^ 16 := by decide
-      nlinarith
-    exact hcard.trans hle
-  exact ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (by omega)
+  let B := Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g x.val)
+  let f : ECDSAAdd.Fp → Nat × Nat × Nat := fun x =>
+    (x.val % 2 ^ 16, (x.val / 2 ^ 16) % 2 ^ (32 + g), x.val / 2 ^ (48 + g))
+  let T : Finset (Nat × Nat × Nat) :=
+    Finset.range (2 ^ 16) ×ˢ (Finset.range (2 ^ 32) ×ˢ Finset.range (2 ^ (256 - (48 + g))))
+  have hmaps : Set.MapsTo f (B : Set ECDSAAdd.Fp) (T : Set (Nat × Nat × Nat)) := fun x hx => by
+    simp only [Finset.mem_coe, B, Finset.mem_filter, Finset.mem_univ, true_and, GoodRedc16Fwd] at hx
+    simp only [Finset.mem_coe, T, Finset.mem_product, Finset.mem_range, f]
+    have hu : (inv977_16 * (x.val % 2 ^ 16)) % 2 ^ 16 < 2 ^ 16 := Nat.mod_lt _ (by decide)
+    have hq_lt : (977 * ((inv977_16 * (x.val % 2 ^ 16)) % 2 ^ 16)) / 2 ^ 16 +
+        2 ^ 16 * ((inv977_16 * (x.val % 2 ^ 16)) % 2 ^ 16) < 2 ^ 32 := by omega
+    refine ⟨Nat.mod_lt _ (by decide), by omega, Nat.div_lt_of_lt_mul (by
+      have hmul : 2 ^ (48 + g) * 2 ^ (256 - (48 + g)) = 2 ^ 256 := by rw [← pow_add]; congr 1; omega
+      rw [hmul]; exact (ZMod.val_lt x).trans hp_lt)⟩
+  have hinj : Set.InjOn f (B : Set ECDSAAdd.Fp) := fun a _ b _ heq => by
+    have h1 := congrArg (fun p => p.1) heq
+    have h2 := congrArg (fun p => p.2.1) heq
+    have h3 := congrArg (fun p => p.2.2) heq
+    dsimp only [f] at h1 h2 h3
+    have hdiv_eq : a.val / 2 ^ 16 = b.val / 2 ^ 16 := by
+      have hda : (a.val / 2 ^ 16) / 2 ^ (32 + g) = a.val / 2 ^ (48 + g) := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add, show 16 + (32 + g) = 48 + g by omega]
+      have hdb : (b.val / 2 ^ 16) / 2 ^ (32 + g) = b.val / 2 ^ (48 + g) := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add, show 16 + (32 + g) = 48 + g by omega]
+      rw [← Nat.div_add_mod (a.val / 2 ^ 16) (2 ^ (32 + g)), ← Nat.div_add_mod (b.val / 2 ^ 16) (2 ^ (32 + g)), hda, hdb, h3, h2]
+    have hval : a.val = b.val := by
+      rw [← Nat.div_add_mod a.val (2 ^ 16), ← Nat.div_add_mod b.val (2 ^ 16), hdiv_eq, h1]
+    exact ZMod.val_injective ECDSAAdd.p hval
+  have hcard := Finset.card_le_card_of_injOn f hmaps hinj
+  simp only [T, Finset.card_product, Finset.card_range] at hcard
+  have hpow : 2 ^ 16 * (2 ^ 32 * 2 ^ (256 - (48 + g))) = 1 * 2 ^ (256 - g) := by
+    rw [one_mul, ← pow_add, ← pow_add]; congr 1; omega
+  rwa [hpow] at hcard
 
 def inv2Pow16Fp : ECDSAAdd.Fp := ((((ECDSAAdd.p + 1) / 2) ^ 16 : Nat) : ECDSAAdd.Fp)
 
@@ -4132,7 +4162,7 @@ theorem mul_2Pow16_inj {a b : ECDSAAdd.Fp} (h : (2 ^ 16 : ECDSAAdd.Fp) * a = (2 
   exact h1
 
 theorem goodRedc16Inv_bad_card (g : Nat) (hg : 6 ≤ g) (hvg : 48 + g ≤ 256) :
-    (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Inv g x.val)).card ≤ 3 * 2 ^ (256 - g) := by
+    (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Inv g x.val)).card ≤ 1 * 2 ^ (256 - g) := by
   let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun x => (2 ^ 16 : ECDSAAdd.Fp) * x
   have hinj : Set.InjOn f (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc16Inv g x.val) : Set ECDSAAdd.Fp) :=
     fun _ _ _ _ heq => mul_2Pow16_inj heq
@@ -4148,11 +4178,11 @@ theorem goodRedc16Inv_bad_card (g : Nat) (hg : 6 ≤ g) (hvg : 48 + g ≤ 256) :
     rwa [hval]
   exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (goodRedc16Fwd_bad_card g hg hvg)
 
-/-- Exact correctness of `redc16Inv`: under `GoodRedc16Inv g (regValue view s.basis)`,
+/-- Exact correctness of zero-lo fused `redc16Inv`: under `GoodRedc16Inv g (regValue view s.basis)`,
     inverts `redc16Fwd` cleanly back to `lifoInvState (view, pool)` with `vp1.2` all `false`
     and `regValue vp1.1 = (2^16 * regValue view) % p`! -/
 theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
     (hnd : (view ++ pool).Nodup)
     (s : State) (m : List Bool)
     (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -4171,26 +4201,28 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
   set oldView := lo ++ view.take 240
   set t28 := pool.take 28
   set hold := (pool.drop 28).take 53
-  set zpad := (pool.drop 81).take g
-  set car := (pool.drop (81 + g)).take (25 + g)
-  set cin0 := pool.getD (106 + 2 * g) 0
-  set mid := (pool.drop (107 + 2 * g)).take (pool.length - 16 - (107 + 2 * g))
-  have hcin_eq : cin0 = pool[106 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  set zpad := (pool.drop 81).take (6 + g)
+  set car := (pool.drop (87 + g)).take (31 + g)
+  set cin0 := pool.getD (118 + 2 * g) 0
+  set mid := (pool.drop (119 + 2 * g)).take (pool.length - 16 - (119 + 2 * g))
+  have hcin_eq : cin0 = pool[118 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
   have hpool_sp : pool = t28 ++ hold ++ zpad ++ car ++ [cin0] ++ mid ++ lo := by
     have h1 : pool = t28 ++ pool.drop 28 := (List.take_append_drop 28 pool).symm
     have h2 : pool.drop 28 = hold ++ pool.drop 81 := by simpa [hold, List.drop_drop] using (List.take_append_drop 53 (pool.drop 28)).symm
-    have h3 : pool.drop 81 = zpad ++ pool.drop (81 + g) := by simpa [zpad, List.drop_drop] using (List.take_append_drop g (pool.drop 81)).symm
-    have h4 : pool.drop (81 + g) = car ++ pool.drop (106 + 2 * g) := by
-      have he : (81 + g) + (25 + g) = 106 + 2 * g := by omega
-      simpa [car, List.drop_drop, he] using (List.take_append_drop (25 + g) (pool.drop (81 + g))).symm
-    have h5 : pool.drop (106 + 2 * g) = [cin0] ++ pool.drop (107 + 2 * g) := by
-      rw [hcin_eq, show [pool[106 + 2 * g]'(by omega)] ++ pool.drop (107 + 2 * g) =
-        pool[106 + 2 * g]'(by omega) :: pool.drop ((106 + 2 * g) + 1) by
-          rw [show 107 + 2 * g = (106 + 2 * g) + 1 by omega]; rfl]
+    have h3 : pool.drop 81 = zpad ++ pool.drop (87 + g) := by
+      have he : 81 + (6 + g) = 87 + g := by omega
+      simpa [zpad, List.drop_drop, he] using (List.take_append_drop (6 + g) (pool.drop 81)).symm
+    have h4 : pool.drop (87 + g) = car ++ pool.drop (118 + 2 * g) := by
+      have he : (87 + g) + (31 + g) = 118 + 2 * g := by omega
+      simpa [car, List.drop_drop, he] using (List.take_append_drop (31 + g) (pool.drop (87 + g))).symm
+    have h5 : pool.drop (118 + 2 * g) = [cin0] ++ pool.drop (119 + 2 * g) := by
+      rw [hcin_eq, show [pool[118 + 2 * g]'(by omega)] ++ pool.drop (119 + 2 * g) =
+        pool[118 + 2 * g]'(by omega) :: pool.drop ((118 + 2 * g) + 1) by
+          rw [show 119 + 2 * g = (118 + 2 * g) + 1 by omega]; rfl]
       exact List.drop_eq_getElem_cons (by omega)
-    have h6 : pool.drop (107 + 2 * g) = mid ++ lo := by
-      have he : (107 + 2 * g) + (pool.length - 16 - (107 + 2 * g)) = pool.length - 16 := by omega
-      simpa [mid, lo, List.drop_drop, he] using (List.take_append_drop (pool.length - 16 - (107 + 2 * g)) (pool.drop (107 + 2 * g))).symm
+    have h6 : pool.drop (119 + 2 * g) = mid ++ lo := by
+      have he : (119 + 2 * g) + (pool.length - 16 - (119 + 2 * g)) = pool.length - 16 := by omega
+      simpa [mid, lo, List.drop_drop, he] using (List.take_append_drop (pool.length - 16 - (119 + 2 * g)) (pool.drop (119 + 2 * g))).symm
     conv_lhs => rw [h1, h2, h3, h4, h5, h6]
     simp only [List.append_assoc]
   have hview_sp : view = view.take 240 ++ u := (List.take_append_drop 240 view).symm
@@ -4206,60 +4238,60 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
     simp only [oldView, List.count_append] at hw ⊢; omega
   have hov_len : oldView.length = 256 := by simp [oldView, lo, hv]; omega
+  have hlo_eq : oldView.take 16 = lo := by
+    simp only [oldView]
+    rw [List.take_append_of_le_length (by simp [lo]; omega), List.take_of_length_le (by simp [lo]; omega)]
   have hnd_mul : (cin0 :: (u ++ t28 ++ hold ++ zpad.take 6)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
     have hz_sp : zpad = zpad.take 6 ++ zpad.drop 6 := (List.take_append_drop 6 zpad).symm
     conv at hw => lhs; rw [hz_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_a1 : (cin0 :: ((u ++ zpad) ++ (oldView.drop 32).take (16 + g) ++ car.take (15 + g))).Nodup := by
+  set src2 := (t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6
+  have hnd_a2 : (cin0 :: (src2 ++ (oldView.drop 16).take (32 + g) ++ car)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have hc_sp : car = car.take (15 + g) ++ car.drop (15 + g) := (List.take_append_drop (15 + g) car).symm
-    have ho_sp : oldView = oldView.take 32 ++ (oldView.drop 32).take (16 + g) ++ oldView.drop (48 + g) := by
-      have h1 : oldView.drop 32 = (oldView.drop 32).take (16 + g) ++ oldView.drop (48 + g) := by
-        simpa [List.drop_drop, show 32 + (16 + g) = 48 + g by omega] using (List.take_append_drop (16 + g) (oldView.drop 32)).symm
+    have ht_sp : t28 = t28.take 16 ++ (t28.drop 16).take 10 ++ t28.drop 26 := by
+      have h1 : t28.drop 16 = (t28.drop 16).take 10 ++ t28.drop 26 := by
+        simpa [List.drop_drop] using (List.take_append_drop 10 (t28.drop 16)).symm
+      rw [List.append_assoc, ← h1, List.take_append_drop]
+    have hz_sp : zpad = zpad.take 6 ++ zpad.drop 6 := (List.take_append_drop 6 zpad).symm
+    have ho_sp : oldView = oldView.take 16 ++ (oldView.drop 16).take (32 + g) ++ oldView.drop (48 + g) := by
+      have h1 : oldView.drop 16 = (oldView.drop 16).take (32 + g) ++ oldView.drop (48 + g) := by
+        simpa [List.drop_drop, show 16 + (32 + g) = 48 + g by omega] using (List.take_append_drop (32 + g) (oldView.drop 16)).symm
       rw [List.append_assoc, ← h1, List.take_append_drop]
     have hov_cnt : List.count w oldView = List.count w lo + List.count w (view.take 240) := by simp [oldView, List.count_append]
-    have hsub_cnt : List.count w ((oldView.drop 32).take (16 + g)) ≤ List.count w oldView := by
+    have hsub_cnt : List.count w ((oldView.drop 16).take (32 + g)) ≤ List.count w oldView := by
       conv_rhs => rw [ho_sp]
       simp only [List.count_append]; omega
-    conv at hw => lhs; rw [hc_sp]
-    simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_a2 : (cin0 :: ((t28.take 26 ++ zpad) ++ oldView.take (26 + g) ++ car)).Nodup := by
+    conv at hw => lhs; rw [ht_sp, hz_sp]
+    simp only [src2, List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
+  have hnd_cp : (t28.take 16 ++ lo).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have ht_sp : t28 = t28.take 26 ++ t28.drop 26 := (List.take_append_drop 26 t28).symm
-    have ho_sp : oldView = oldView.take (26 + g) ++ oldView.drop (26 + g) := (List.take_append_drop (26 + g) oldView).symm
-    have hov_cnt : List.count w oldView = List.count w lo + List.count w (view.take 240) := by simp [oldView, List.count_append]
-    have hsub_cnt : List.count w (oldView.take (26 + g)) ≤ List.count w oldView := by
-      conv_rhs => rw [ho_sp]
-      simp only [List.count_append]; omega
+    have ht_sp := (List.take_append_drop 16 t28).symm
     conv at hw => lhs; rw [ht_sp]
-    simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
+    simp only [List.count_append] at hw ⊢; omega
   have hnd_tm : (cin0 :: (oldView.take 16 ++ u ++ car.take 11)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
     have hc_sp : car = car.take 11 ++ car.drop 11 := (List.take_append_drop 11 car).symm
-    have hlo_eq : oldView.take 16 = lo := by
-      simp only [oldView]
-      rw [List.take_append_of_le_length (by simp [lo]; omega), List.take_of_length_le (by simp [lo]; omega)]
     conv at hw => lhs; rw [hc_sp]
     rw [hlo_eq]; simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
   have hcin_mem : cin0 ∈ pool := by rw [hcin_eq]; exact List.getElem_mem _
-  have hlo_eq : oldView.take 16 = lo := by
-    simp only [oldView]
-    rw [List.take_append_of_le_length (by simp [lo]; omega), List.take_of_length_le (by simp [lo]; omega)]
-  -- Number-theoretic decomposition of `V` into `uVal` and `(oldV - uVal * secpC) / 2^16`:
+  -- Number-theoretic decomposition of `V` into `uVal` and `(oldV - uVal * secpC) / 2^16 = oldV / 2^16 - qVal`:
   set V := regValue view s.basis
   set oldV := (2 ^ 16 * V) % ECDSAAdd.p
   have holdV_lt : oldV < ECDSAAdd.p := Nat.mod_lt _ (by norm_num [ECDSAAdd.p])
   have hgood_fwd : GoodRedc16Fwd g oldV := hgood
   set uVal := (inv977_16 * (oldV % 2 ^ 16)) % 2 ^ 16
+  set qVal := (977 * uVal) / 2 ^ 16 + 2 ^ 16 * uVal
   have hu_lt : uVal < 2 ^ 16 := Nat.mod_lt _ (by decide)
+  have hq_lt : qVal < 2 ^ 32 := by dsimp only [qVal]; omega
+  have h977_mod : (977 * uVal) % 2 ^ 16 = oldV % 2 ^ 16 := mul977_inv_mod16 oldV
+  have h2q_eq : 2 ^ 16 * qVal + oldV % 2 ^ 16 = uVal * secpC := by
+    have hdm := Nat.div_add_mod (977 * uVal) (2 ^ 16)
+    unfold secpC qVal; omega
+  have hge_q : qVal ≤ oldV / 2 ^ 16 := hgood_fwd.trans (Nat.mod_le _ _)
   have hge_c : uVal * secpC ≤ oldV := by
-    have hg1 : 977 * uVal ≤ oldV := hgood_fwd.1.trans (Nat.mod_le oldV _)
-    have hg2 : uVal ≤ (oldV - 977 * uVal) / 2 ^ 32 := hgood_fwd.2.trans (Nat.mod_le _ _)
-    have hmul : 2 ^ 32 * uVal ≤ oldV - 977 * uVal := by
-      have hdm := Nat.div_add_mod (oldV - 977 * uVal) (2 ^ 32)
-      exact (Nat.mul_le_mul_left (2 ^ 32) hg2).trans (by omega)
-    unfold secpC; omega
+    have hdm := Nat.div_add_mod oldV (2 ^ 16)
+    omega
   have hredc := secp_redc16_exact oldV
   have hV_eq_redc : (oldV + uVal * ECDSAAdd.p) / 2 ^ 16 = V := by
     have hdiv_mul : 2 ^ 16 * ((oldV + uVal * ECDSAAdd.p) / 2 ^ 16) = oldV + uVal * ECDSAAdd.p := by
@@ -4277,43 +4309,34 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       exact hc
     have hinj := mul_2Pow16_inj (hfp1.trans hfp2)
     have hval := congrArg ZMod.val hinj
-    have hq_lt : (oldV + uVal * ECDSAAdd.p) / 2 ^ 16 < ECDSAAdd.p := Nat.div_lt_of_lt_mul (by nlinarith)
-    rwa [ZMod.val_natCast_of_lt hq_lt, ZMod.val_natCast_of_lt hv_lt] at hval
-  have hsub_mod16 : (oldV - uVal * secpC) % 2 ^ 16 = 0 := by
-    have hp_c := secp_p_add_c
-    have hsum : (oldV - uVal * secpC) + uVal * 2 ^ 256 = oldV + uVal * ECDSAAdd.p := by
-      have : uVal * ECDSAAdd.p + uVal * secpC = uVal * 2 ^ 256 := by rw [← Nat.mul_add, hp_c]
-      omega
-    have hmod : ((oldV - uVal * secpC) + uVal * 2 ^ 256) % 2 ^ 16 = (oldV - uVal * secpC) % 2 ^ 16 := by
-      have h256 : 2 ^ 256 = 2 ^ 16 * 2 ^ 240 := by norm_num
-      rw [h256, ← Nat.mul_assoc, Nat.mul_comm uVal (2 ^ 16), Nat.mul_assoc, Nat.add_mul_mod_self_left]
-    rw [← hmod, hsum]; exact hredc.1
-  have hV_decomp : V = (oldV - uVal * secpC) / 2 ^ 16 + 2 ^ 240 * uVal := by
+    have hq_lt' : (oldV + uVal * ECDSAAdd.p) / 2 ^ 16 < ECDSAAdd.p := Nat.div_lt_of_lt_mul (by nlinarith)
+    rwa [ZMod.val_natCast_of_lt hq_lt', ZMod.val_natCast_of_lt hv_lt] at hval
+  have hsub_eq_2q : oldV - uVal * secpC = 2 ^ 16 * (oldV / 2 ^ 16 - qVal) := by
+    have hdm := Nat.div_add_mod oldV (2 ^ 16); omega
+  have hV_decomp : V = (oldV / 2 ^ 16 - qVal) + 2 ^ 240 * uVal := by
     have hp_c := secp_p_add_c
     have hsum : oldV + uVal * ECDSAAdd.p = (oldV - uVal * secpC) + 2 ^ 16 * (2 ^ 240 * uVal) := by
       have : uVal * ECDSAAdd.p + uVal * secpC = uVal * 2 ^ 256 := by rw [← Nat.mul_add, hp_c]
       have h256 : 2 ^ 256 = 2 ^ 16 * 2 ^ 240 := by norm_num
       have hmul : uVal * 2 ^ 256 = 2 ^ 16 * (2 ^ 240 * uVal) := by rw [h256]; ring
       omega
-    rw [← hV_eq_redc, hsum, Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 16)]
-  have hlow_lt : (oldV - uVal * secpC) / 2 ^ 16 < 2 ^ 240 := by
+    rw [← hV_eq_redc, hsum, hsub_eq_2q, ← Nat.mul_add, Nat.mul_div_cancel_left _ (by decide : 0 < 2 ^ 16)]
+  have hlow_lt : oldV / 2 ^ 16 - qVal < 2 ^ 240 := by
     have hp_lt : ECDSAAdd.p < 2 ^ 256 := by norm_num [ECDSAAdd.p]
-    exact Nat.div_lt_of_lt_mul (by omega)
+    have hdiv_lt : oldV / 2 ^ 16 < 2 ^ 240 := Nat.div_lt_of_lt_mul (by omega)
+    omega
   have hs0_u : regValue u s.basis = uVal := by
     rw [regValue_drop_eq view 240 (by omega)]
     change V / 2 ^ 240 = uVal
     rw [hV_decomp, Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 240), Nat.div_eq_of_lt hlow_lt, zero_add]
-  have hs0_ov : regValue oldView s.basis = oldV - 977 * uVal - 2 ^ 32 * uVal := by
+  have hs0_ov : regValue oldView s.basis = 2 ^ 16 * (oldV / 2 ^ 16 - qVal) := by
     have hlo0 : regValue lo s.basis = 0 := (regValue_zero lo s.basis).mpr (fun w hw => hp0 w (List.mem_of_mem_drop hw))
-    have htak : regValue (view.take 240) s.basis = (oldV - uVal * secpC) / 2 ^ 16 := by
+    have htak : regValue (view.take 240) s.basis = oldV / 2 ^ 16 - qVal := by
       rw [regValue_take_eq view 240 (by omega)]
-      change V % 2 ^ 240 = (oldV - uVal * secpC) / 2 ^ 16
+      change V % 2 ^ 240 = oldV / 2 ^ 16 - qVal
       rw [hV_decomp, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlow_lt]
     rw [show oldView = lo ++ view.take 240 from rfl, regValue_append, show lo.length = 16 by simp [lo]; omega,
       hlo0, zero_add, htak]
-    have hd := Nat.div_add_mod (oldV - uVal * secpC) (2 ^ 16)
-    have hsub_eq : oldV - uVal * secpC = oldV - 977 * uVal - 2 ^ 32 * uVal := by unfold secpC; omega
-    omega
   -- Split execution of the 5 stages:
   unfold redc16Inv
   dsimp only
@@ -4331,28 +4354,29 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     (fun w hw => hp0 w (List.mem_of_mem_take hw))
     (fun w hw => hp0 w (List.mem_of_mem_drop (List.mem_of_mem_take hw)))
     (fun w hw => hp0 w (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take hw))))
-  have hs1_t26 : regValue (t28.take 26 ++ zpad) s1.basis = 977 * uVal := by
-    have h1' : regValue (t28.take 26) s1.basis = 977 * uVal := by
-      rw [regValue_take_eq t28 26 (by simp [t28]; omega), h1.2.2, hs0_u, Nat.mod_eq_of_lt (by omega)]
-    have hz1 : regValue zpad s1.basis = 0 := (regValue_zero zpad _).mpr (fun w hw => by
-      have hwn : w ∉ t28 ++ hold := fun hm => by
-        have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-        simp only [List.count_append] at this p2; omega
-      exact (h1.2.1 w hwn).trans (hp0 w (List.mem_of_mem_drop (List.mem_of_mem_take hw))))
-    rw [regValue_append, h1', hz1, Nat.mul_zero, Nat.add_zero]
-  have hs1_uz : regValue (u ++ zpad) s1.basis = uVal := by
-    have hu1 : regValue u s1.basis = uVal := by
-      have heq : regValue u s1.basis = regValue u s.basis := regValue_congr _ _ _ (fun w hw => h1.2.1 w (fun hm => by
-        have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-        simp only [List.count_append] at this p2; omega))
-      exact heq.trans hs0_u
-    have hz1 : regValue zpad s1.basis = 0 := (regValue_zero zpad _).mpr (fun w hw => by
-      have hwn : w ∉ t28 ++ hold := fun hm => by
-        have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
-        simp only [List.count_append] at this p2; omega
-      exact (h1.2.1 w hwn).trans (hp0 w (List.mem_of_mem_drop (List.mem_of_mem_take hw))))
-    rw [regValue_append, hu1, hz1, Nat.mul_zero, Nat.add_zero]
-  have hs1_ov : regValue oldView s1.basis = oldV - 977 * uVal - 2 ^ 32 * uVal := by
+  have hs1_t28 : regValue t28 s1.basis = 977 * uVal := by rw [h1.2.2, hs0_u]
+  have hs1_u : regValue u s1.basis = uVal := by
+    have heq : regValue u s1.basis = regValue u s.basis := regValue_congr _ _ _ (fun w hw => h1.2.1 w (fun hm => by
+      have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_append] at this p2; omega))
+    exact heq.trans hs0_u
+  have hs1_zpad : ∀ w ∈ zpad, s1.basis w = false := fun w hw => by
+    have hwn : w ∉ t28 ++ hold := fun hm => by
+      have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_append] at this p2; omega
+    exact (h1.2.1 w hwn).trans (hp0 w (List.mem_of_mem_drop (List.mem_of_mem_take hw)))
+  have hs1_src2 : regValue src2 s1.basis = qVal := by
+    have ht10 : regValue ((t28.drop 16).take 10) s1.basis = (977 * uVal) / 2 ^ 16 := by
+      rw [regValue_slice_eq t28 16 10 (by simp [t28]; omega) s1.basis, hs1_t28, Nat.mod_eq_of_lt (by omega)]
+    have hz6 : regValue (zpad.take 6) s1.basis = 0 := (regValue_zero _ _).mpr (fun w hw => hs1_zpad w (List.mem_of_mem_take hw))
+    have hzg : regValue (zpad.drop 6) s1.basis = 0 := (regValue_zero _ _).mpr (fun w hw => hs1_zpad w (List.mem_of_mem_drop hw))
+    dsimp only [src2]
+    rw [regValue_append, regValue_append, regValue_append, ht10, hz6, hs1_u, hzg,
+      List.length_append, List.length_append,
+      show ((t28.drop 16).take 10).length = 10 by simp [t28]; omega,
+      show (zpad.take 6).length = 6 by simp [zpad]; omega]
+    dsimp only [qVal]; omega
+  have hs1_ov : regValue oldView s1.basis = 2 ^ 16 * (oldV / 2 ^ 16 - qVal) := by
     have heq : regValue oldView s1.basis = regValue oldView s.basis := regValue_congr _ _ _ (fun w hw => h1.2.1 w (fun hm => by
       have := hcnt_sp w; have p2 := List.count_pos_iff.mpr hm
       simp only [oldView, List.mem_append] at hw
@@ -4360,6 +4384,11 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · have p1 := List.count_pos_iff.mpr hlo_m; simp only [List.count_append] at this p2; omega
       · have p1 := List.count_pos_iff.mpr hv_m; simp only [List.count_append] at this p2; omega))
     exact heq.trans hs0_ov
+  have hs1_lo0 : ∀ w ∈ lo, s1.basis w = false := fun w hw => by
+    have hwn : w ∉ t28 ++ hold := fun hm => by
+      have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
+      simp only [List.count_append] at this p2; omega
+    exact (h1.2.1 w hwn).trans (hp0 w (List.mem_of_mem_drop hw))
   have hs1_car : ∀ w ∈ car, s1.basis w = false := fun w hw => by
     have hwn : w ∉ t28 ++ hold := fun hm => by
       have := hcnt_sp w; have p1 := List.count_pos_iff.mpr hw; have p2 := List.count_pos_iff.mpr hm
@@ -4370,37 +4399,25 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       have := hcnt_sp cin0; have p2 := List.count_pos_iff.mpr hm
       simp only [List.count_append, List.count_cons, List.count_nil, beq_self_eq_true, ↓reduceIte] at this p2; omega
     exact (h1.2.1 cin0 hwn).trans (hp0 cin0 hcin_mem)
-  -- Stage 2: `addInPlace (u ++ zpad) ((oldView.drop 32).take (16 + g)) (car.take (15 + g)) cin0`
-  set s2 := run (addInPlace (u ++ zpad) ((oldView.drop 32).take (16 + g)) (car.take (15 + g)) cin0) m2 s1
-  have h2 := addInPlace_correct (u ++ zpad) ((oldView.drop 32).take (16 + g)) (car.take (15 + g)) cin0 hnd_a1
-    (by simp [u, zpad, hv, hov_len]; omega) (by simp [car, hov_len]; omega) s1 m2
-    (fun w hw => hs1_car w (List.mem_of_mem_take hw))
-  have hs2_ov : regValue oldView s2.basis = oldV - 977 * uVal := by
-    have hfr : ∀ w ∈ oldView, w ∉ (oldView.drop 32).take (16 + g) → s2.basis w = s1.basis w := fun w _ hwn => h2.2.1 w hwn
-    have hdel := regValue_slice_delta oldView 32 (16 + g) (by omega) hnd_ov s1.basis s2.basis hfr
-    have hsl1 : regValue ((oldView.drop 32).take (16 + g)) s1.basis = ((oldV - 977 * uVal - 2 ^ 32 * uVal) / 2 ^ 32) % 2 ^ (16 + g) := by
-      rw [regValue_slice_eq oldView 32 (16 + g) (by omega), hs1_ov]
-    have hg1 : 977 * uVal ≤ oldV := hgood_fwd.1.trans (Nat.mod_le _ _)
-    have hg2 : uVal ≤ ((oldV - 977 * uVal) / 2 ^ 32) % 2 ^ (16 + g) := hgood_fwd.2
-    have hge_32 : uVal ≤ (oldV - 977 * uVal) / 2 ^ 32 := hg2.trans (Nat.mod_le _ _)
-    have hge_mul : 2 ^ 32 * uVal ≤ oldV - 977 * uVal := by
-      have hdm := Nat.div_add_mod (oldV - 977 * uVal) (2 ^ 32)
-      exact (Nat.mul_le_mul_left (2 ^ 32) hge_32).trans (by omega)
-    have hq_add : (oldV - 977 * uVal - 2 ^ 32 * uVal) / 2 ^ 32 + uVal = (oldV - 977 * uVal) / 2 ^ 32 := by
-      have h1' : (oldV - 977 * uVal - 2 ^ 32 * uVal) + 2 ^ 32 * uVal = oldV - 977 * uVal := by omega
-      conv_rhs => rw [← h1']
-      rw [Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 32)]
-    have hnowrap : ((oldV - 977 * uVal - 2 ^ 32 * uVal) / 2 ^ 32) % 2 ^ (16 + g) + uVal < 2 ^ (16 + g) := by
-      have h2g : 2 ^ 16 < 2 ^ (16 + g) := Nat.pow_lt_pow_right (by decide) (by omega)
-      rw [← hq_add] at hg2
-      exact mod_add_lt_of_le_mod (hu_lt.trans h2g) hg2
-    have hsl2 : regValue ((oldView.drop 32).take (16 + g)) s2.basis =
-        ((oldV - 977 * uVal - 2 ^ 32 * uVal) / 2 ^ 32) % 2 ^ (16 + g) + uVal := by
-      rw [h2.2.2, hs1_uz, hsl1, hs1_cin, Bool.toNat_false, Nat.add_zero,
-        show ((oldView.drop 32).take (16 + g)).length = 16 + g by simp [hov_len]; omega,
-        Nat.add_comm uVal, Nat.mod_eq_of_lt hnowrap]
+  -- Stage 2: `addInPlace src2 ((oldView.drop 16).take (32 + g)) car cin0`
+  set s2 := run (addInPlace src2 ((oldView.drop 16).take (32 + g)) car cin0) m2 s1
+  have h2 := addInPlace_correct src2 ((oldView.drop 16).take (32 + g)) car cin0 hnd_a2
+    (by simp [src2, t28, zpad, u, hv, hov_len]; omega) (by simp [car, hov_len]; omega) s1 m2 hs1_car
+  have hs2_ov : regValue oldView s2.basis = 2 ^ 16 * (oldV / 2 ^ 16) := by
+    have hfr : ∀ w ∈ oldView, w ∉ (oldView.drop 16).take (32 + g) → s2.basis w = s1.basis w := fun w _ hwn => h2.2.1 w hwn
+    have hdel := regValue_slice_delta oldView 16 (32 + g) (by omega) hnd_ov s1.basis s2.basis hfr
+    have hsl1 : regValue ((oldView.drop 16).take (32 + g)) s1.basis = (oldV / 2 ^ 16 - qVal) % 2 ^ (32 + g) := by
+      rw [regValue_slice_eq oldView 16 (32 + g) (by omega), hs1_ov, Nat.mul_div_cancel_left _ (by decide : 0 < 2 ^ 16)]
+    have hnowrap : (oldV / 2 ^ 16 - qVal) % 2 ^ (32 + g) + qVal < 2 ^ (32 + g) := by
+      have h32g : 2 ^ 32 < 2 ^ (32 + g) := Nat.pow_lt_pow_right (by decide) (by omega)
+      have heq : (oldV / 2 ^ 16 - qVal) + qVal = oldV / 2 ^ 16 := by omega
+      have hgf : qVal ≤ ((oldV / 2 ^ 16 - qVal) + qVal) % 2 ^ (32 + g) := heq.symm ▸ hgood_fwd
+      exact mod_add_lt_of_le_mod (hq_lt.trans h32g) hgf
+    have hsl2 : regValue ((oldView.drop 16).take (32 + g)) s2.basis = (oldV / 2 ^ 16 - qVal) % 2 ^ (32 + g) + qVal := by
+      rw [h2.2.2, hs1_src2, hsl1, hs1_cin, Bool.toNat_false, Nat.add_zero,
+        show ((oldView.drop 16).take (32 + g)).length = 32 + g by simp [hov_len]; omega,
+        Nat.add_comm qVal, Nat.mod_eq_of_lt hnowrap]
     rw [hs1_ov, hsl1, hsl2] at hdel; omega
-  -- Stage 3: `addInPlace (t28.take 26 ++ zpad) (oldView.take (26 + g)) car cin0`
   have hs2_not_ov : ∀ w, w ∉ oldView → s2.basis w = s1.basis w := fun w hw =>
     h2.2.1 w (fun hm => hw (List.mem_of_mem_drop (List.mem_of_mem_take hm)))
   have hnot_ov_pool_pre : ∀ w ∈ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ mid, w ∉ oldView := fun w hw hm => by
@@ -4409,43 +4426,36 @@ theorem redc16Inv_correct (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     rcases hm with hlo_m | hv_m
     · have p2 := List.count_pos_iff.mpr hlo_m; simp only [List.count_append] at this p1; omega
     · have p2 := List.count_pos_iff.mpr hv_m; simp only [List.count_append] at this p1; omega
-  have hs2_t26 : regValue (t28.take 26 ++ zpad) s2.basis = 977 * uVal := by
-    have heq : regValue (t28.take 26 ++ zpad) s2.basis = regValue (t28.take 26 ++ zpad) s1.basis :=
-      regValue_congr _ _ _ (fun w hw => hs2_not_ov w (hnot_ov_pool_pre w (by
-        simp only [List.mem_append] at hw ⊢
-        rcases hw with ht' | hz'
-        · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (List.mem_of_mem_take ht')))))
-        · exact Or.inl (Or.inl (Or.inl (Or.inr hz'))))))
-    exact heq.trans hs1_t26
-  have hs2_car : ∀ w ∈ car, s2.basis w = false := fun w hw =>
-    (hs2_not_ov w (hnot_ov_pool_pre w (by simp [hw]))).trans (hs1_car w hw)
-  have hs2_cin : s2.basis cin0 = false :=
-    (hs2_not_ov cin0 (hnot_ov_pool_pre cin0 (by simp))).trans hs1_cin
-  set s3 := run (addInPlace (t28.take 26 ++ zpad) (oldView.take (26 + g)) car cin0) m3 s2
-  have h3 := addInPlace_correct (t28.take 26 ++ zpad) (oldView.take (26 + g)) car cin0 hnd_a2
-    (by simp [t28, zpad, hov_len]; omega) (by simp [car, hov_len]; omega) s2 m3 hs2_car
+  have hs2_lo0 : ∀ w ∈ lo, s2.basis w = false := fun w hw => by
+    have hwn : w ∉ (oldView.drop 16).take (32 + g) := fun hm => by
+      have hsp : oldView = lo ++ oldView.drop 16 := by rw [← hlo_eq]; exact (List.take_append_drop 16 oldView).symm
+      have hc := List.nodup_iff_count.mp (hsp ▸ hnd_ov) w; have p1 := List.count_pos_iff.mpr hw
+      have p2 := List.count_pos_iff.mpr (List.mem_of_mem_take hm); simp only [List.count_append] at hc; omega
+    exact (h2.2.1 w hwn).trans (hs1_lo0 w hw)
+  -- Stage 3: `copyRegister none (t28.take 16) lo` restores `lo = oldV % 2^16` (`0` Tof)!
+  set s3 := run (copyRegister none (t28.take 16) lo) m3 s2
+  have h3 := copyRegister_correct none (t28.take 16) lo (by simp [t28, lo]; omega) hnd_cp (by simp) s2 m3
   have hs3_ov : regValue oldView s3.basis = oldV := by
-    have hfr : ∀ w ∈ oldView, w ∉ (oldView.drop 0).take (26 + g) → s3.basis w = s2.basis w := fun w _ hwn =>
-      h3.2.1 w (by simpa using hwn)
-    have hdel := regValue_slice_delta oldView 0 (26 + g) (by omega) hnd_ov s2.basis s3.basis hfr
-    simp only [List.drop_zero, pow_zero, one_mul] at hdel
-    have htak2 : regValue (oldView.take (26 + g)) s2.basis = (oldV - 977 * uVal) % 2 ^ (26 + g) := by
-      rw [regValue_take_eq oldView (26 + g) (by omega), hs2_ov]
-    have hg1 : 977 * uVal ≤ oldV % 2 ^ (26 + g) := hgood_fwd.1
-    have hge_977 : 977 * uVal ≤ oldV := hg1.trans (Nat.mod_le _ _)
-    have hnowrap : (oldV - 977 * uVal) % 2 ^ (26 + g) + 977 * uVal < 2 ^ (26 + g) := by
-      have h26g : 2 ^ 26 < 2 ^ (26 + g) := Nat.pow_lt_pow_right (by decide) (by omega)
-      have heq : (oldV - 977 * uVal) + 977 * uVal = oldV := by omega
-      rw [← heq] at hg1
-      exact mod_add_lt_of_le_mod (lt_trans (by omega : 977 * uVal < 2 ^ 26) h26g) hg1
-    have htak3 : regValue (oldView.take (26 + g)) s3.basis = (oldV - 977 * uVal) % 2 ^ (26 + g) + 977 * uVal := by
-      rw [h3.2.2, hs2_t26, htak2, hs2_cin, Bool.toNat_false, Nat.add_zero,
-        show (oldView.take (26 + g)).length = 26 + g by simp [hov_len]; omega,
-        Nat.add_comm (977 * uVal), Nat.mod_eq_of_lt hnowrap]
-    rw [hs2_ov, htak2, htak3] at hdel; omega
+    have ht16 : regValue (t28.take 16) s2.basis = oldV % 2 ^ 16 := by
+      have heq : regValue (t28.take 16) s2.basis = regValue (t28.take 16) s1.basis :=
+        regValue_congr _ _ _ (fun w hw => hs2_not_ov w (hnot_ov_pool_pre w (by simp [List.mem_of_mem_take hw])))
+      rw [heq, regValue_take_eq t28 16 (by simp [t28]; omega) s1.basis, hs1_t28, h977_mod]
+    have hlo3 : regValue lo s3.basis = oldV % 2 ^ 16 := by
+      rw [h3.2.2, (regValue_zero lo _).mpr hs2_lo0, copyValue, ht16, Nat.zero_xor]
+    have hd16 : regValue (oldView.drop 16) s3.basis = oldV / 2 ^ 16 := by
+      have hsp : oldView = lo ++ oldView.drop 16 := by rw [← hlo_eq]; exact (List.take_append_drop 16 oldView).symm
+      have heq : regValue (oldView.drop 16) s3.basis = regValue (oldView.drop 16) s2.basis :=
+        regValue_congr _ _ _ (fun w hw => h3.2.1 w (fun hm => by
+          have hc := List.nodup_iff_count.mp (hsp ▸ hnd_ov) w; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hw
+          simp only [List.count_append] at hc; omega))
+      rw [heq, regValue_drop_eq oldView 16 (by omega) s2.basis, hs2_ov, Nat.mul_div_cancel_left _ (by decide : 0 < 2 ^ 16)]
+    have hsp : oldView = lo ++ oldView.drop 16 := by rw [← hlo_eq]; exact (List.take_append_drop 16 oldView).symm
+    conv_lhs => rw [hsp]
+    rw [regValue_append, show lo.length = 16 by simp [lo]; omega, hlo3, hd16]
+    have hdm := Nat.div_add_mod oldV (2 ^ 16); omega
   -- Stage 4: `mul977Unkeep u t28 hold (zpad.take 6) cin0`
   have hs3_not_ov : ∀ w, w ∉ oldView → s3.basis w = s1.basis w := fun w hw =>
-    (h3.2.1 w (fun hm => hw (List.mem_of_mem_take hm))).trans (hs2_not_ov w hw)
+    (h3.2.1 w (fun hm => hw (List.mem_append_left _ hm))).trans (hs2_not_ov w hw)
   have hm1_eq : s1 = run (mul977Keep u t28 hold (zpad.take 6) cin0) [] s := by
     have hrun_eq : ∀ (p : Program) (st : State) (r1 r2 : List Bool), measurementCount p = 0 → run p r1 st = run p r2 st := by
       intro p; induction p with
@@ -4560,6 +4570,12 @@ private theorem truncMulInv977_props (src dst car : List Wire) (cin0 : Wire)
     have h3 := (List.take_append_drop c car).symm
     conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [h1, h2, h3]
     simp only [List.count_cons, List.count_append] at hw ⊢; omega
+  have hnd_dd : (cin0 :: (dst.take 8 ++ dst.drop 8 ++ car.take 7)).Nodup := by
+    rw [List.take_append_drop]
+    apply List.nodup_iff_count.mpr; intro w; have hw := hcnt w
+    have h3 := (List.take_append_drop 7 car).symm
+    conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [h3]
+    simp only [List.count_cons, List.count_append] at hw ⊢; omega
   unfold truncMulInv977
   refine ⟨?_, ?_, ?_⟩
   · intro w hw
@@ -4572,34 +4588,42 @@ private theorem truncMulInv977_props (src dst car : List Wire) (cin0 : Wire)
       subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
       addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
       addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
-      addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
-      subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
-      addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega)] at hw
+      addInPlace_wires _ _ _ _ (by simp [hd]) (by simp [hd]; omega)] at hw
     simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hw ⊢
-    rcases hw with (((((h | h) | h) | h) | h) | h) | h
+    rcases hw with (((h | h) | h) | h) | h
     · tauto
-    all_goals
-      rcases h with rfl | ((h1 | h2) | h3)
+    · rcases h with rfl | ((h1 | h2) | h3)
       · exact Or.inl rfl
       · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
       · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
       · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
+    · rcases h with rfl | ((h1 | h2) | h3)
+      · exact Or.inl rfl
+      · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
+      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
+      · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
+    · rcases h with rfl | ((h1 | h2) | h3)
+      · exact Or.inl rfl
+      · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
+      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
+      · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
+    · rcases h with rfl | ((h1 | h2) | h3)
+      · exact Or.inl rfl
+      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_take h1)))
+      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
+      · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
   · simp only [gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨copyRegister_physical none src dst hnd_sd (by simp),
+    exact ⟨⟨⟨⟨copyRegister_physical none src dst hnd_sd (by simp),
       subInPlace_physical _ _ _ _ (hnd_sub 4 11 (by decide) (by omega))⟩,
       addInPlace_physical _ _ _ _ (hnd_sub 6 9 (by decide) (by omega))⟩,
-      addInPlace_physical _ _ _ _ (hnd_sub 8 7 (by decide) (by omega))⟩,
       addInPlace_physical _ _ _ _ (hnd_sub 10 5 (by decide) (by omega))⟩,
-      subInPlace_physical _ _ _ _ (hnd_sub 12 3 (by decide) (by omega))⟩,
-      addInPlace_physical _ _ _ _ (hnd_sub 14 1 (by decide) (by omega))⟩
+      addInPlace_physical _ _ _ _ hnd_dd⟩
   · simp only [gateSlots_append, copyRegister_gateSlots, hs, hd]
     have h1 := subInPlace_gateSlots_le (src.take 12) (dst.drop 4) (car.take 11) cin0
     have h2 := addInPlace_gateSlots_le (src.take 10) (dst.drop 6) (car.take 9) cin0
-    have h3 := addInPlace_gateSlots_le (src.take 8) (dst.drop 8) (car.take 7) cin0
-    have h4 := addInPlace_gateSlots_le (src.take 6) (dst.drop 10) (car.take 5) cin0
-    have h5 := subInPlace_gateSlots_le (src.take 4) (dst.drop 12) (car.take 3) cin0
-    have h6 := addInPlace_gateSlots_le (src.take 2) (dst.drop 14) (car.take 1) cin0
-    simp only [List.length_take, List.length_drop, hs, hd] at h1 h2 h3 h4 h5 h6
+    have h3 := addInPlace_gateSlots_le (src.take 6) (dst.drop 10) (car.take 5) cin0
+    have h4 := addInPlace_gateSlots_le (dst.take 8) (dst.drop 8) (car.take 7) cin0
+    simp only [List.length_take, List.length_drop, hs, hd] at h1 h2 h3 h4
     omega
 
 private theorem truncMulInv977Inv_props (src dst car : List Wire) (cin0 : Wire)
@@ -4619,6 +4643,12 @@ private theorem truncMulInv977Inv_props (src dst car : List Wire) (cin0 : Wire)
     have h3 := (List.take_append_drop c car).symm
     conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [h1, h2, h3]
     simp only [List.count_cons, List.count_append] at hw ⊢; omega
+  have hnd_dd : (cin0 :: (dst.take 8 ++ dst.drop 8 ++ car.take 7)).Nodup := by
+    rw [List.take_append_drop]
+    apply List.nodup_iff_count.mpr; intro w; have hw := hcnt w
+    have h3 := (List.take_append_drop 7 car).symm
+    conv at hw => lhs; simp only [List.count_cons, List.count_append]; rw [h3]
+    simp only [List.count_cons, List.count_append] at hw ⊢; omega
   unfold truncMulInv977Inv
   refine ⟨?_, ?_, ?_⟩
   · intro w hw
@@ -4628,27 +4658,15 @@ private theorem truncMulInv977Inv_props (src dst car : List Wire) (cin0 : Wire)
       rw [copyRegister_wires none src dst (by omega)]
       simp [List.isEmpty_iff, hne]
     rw [hc0,
-      subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
-      addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
-      subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
+      subInPlace_wires _ _ _ _ (by simp [hd]) (by simp [hd]; omega),
       subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
       subInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega),
       addInPlace_wires _ _ _ _ (by simp [hs, hd]) (by simp [hd]; omega)] at hw
     simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hw ⊢
-    rcases hw with (((((h | h) | h) | h) | h) | h) | h
+    rcases hw with (((h | h) | h) | h) | h
     · rcases h with rfl | ((h1 | h2) | h3)
       · exact Or.inl rfl
-      · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
-      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
-      · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
-    · rcases h with rfl | ((h1 | h2) | h3)
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
-      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
-      · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
-    · rcases h with rfl | ((h1 | h2) | h3)
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl (Or.inl (List.mem_of_mem_take h1)))
+      · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_take h1)))
       · exact Or.inr (Or.inl (Or.inr (List.mem_of_mem_drop h2)))
       · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
     · rcases h with rfl | ((h1 | h2) | h3)
@@ -4668,21 +4686,17 @@ private theorem truncMulInv977Inv_props (src dst car : List Wire) (cin0 : Wire)
       · exact Or.inr (Or.inr (List.mem_of_mem_take h3))
     · tauto
   · simp only [gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨subInPlace_physical _ _ _ _ (hnd_sub 14 1 (by decide) (by omega)),
-      addInPlace_physical _ _ _ _ (hnd_sub 12 3 (by decide) (by omega))⟩,
+    exact ⟨⟨⟨⟨subInPlace_physical _ _ _ _ hnd_dd,
       subInPlace_physical _ _ _ _ (hnd_sub 10 5 (by decide) (by omega))⟩,
-      subInPlace_physical _ _ _ _ (hnd_sub 8 7 (by decide) (by omega))⟩,
       subInPlace_physical _ _ _ _ (hnd_sub 6 9 (by decide) (by omega))⟩,
       addInPlace_physical _ _ _ _ (hnd_sub 4 11 (by decide) (by omega))⟩,
       copyRegister_physical none src dst hnd_sd (by simp)⟩
   · simp only [gateSlots_append, copyRegister_gateSlots, hs, hd]
-    have h1 := subInPlace_gateSlots_le (src.take 2) (dst.drop 14) (car.take 1) cin0
-    have h2 := addInPlace_gateSlots_le (src.take 4) (dst.drop 12) (car.take 3) cin0
-    have h3 := subInPlace_gateSlots_le (src.take 6) (dst.drop 10) (car.take 5) cin0
-    have h4 := subInPlace_gateSlots_le (src.take 8) (dst.drop 8) (car.take 7) cin0
-    have h5 := subInPlace_gateSlots_le (src.take 10) (dst.drop 6) (car.take 9) cin0
-    have h6 := addInPlace_gateSlots_le (src.take 12) (dst.drop 4) (car.take 11) cin0
-    simp only [List.length_take, List.length_drop, hs, hd] at h1 h2 h3 h4 h5 h6
+    have h1 := subInPlace_gateSlots_le (dst.take 8) (dst.drop 8) (car.take 7) cin0
+    have h2 := subInPlace_gateSlots_le (src.take 6) (dst.drop 10) (car.take 5) cin0
+    have h3 := subInPlace_gateSlots_le (src.take 10) (dst.drop 6) (car.take 9) cin0
+    have h4 := addInPlace_gateSlots_le (src.take 12) (dst.drop 4) (car.take 11) cin0
+    simp only [List.length_take, List.length_drop, hs, hd] at h1 h2 h3 h4
     omega
 
 private theorem mul977Keep_props (u t28 hold z6 : List Wire) (cin0 : Wire)
@@ -4856,7 +4870,7 @@ private theorem mul977Unkeep_props (u t28 hold z6 : List Wire) (cin0 : Wire)
     omega
 
 theorem redc16Fwd_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
     (hnd : (view ++ pool).Nodup) :
     ECDSAAdd.wires (redc16Fwd g view pool) ⊆ (view ++ pool).toFinset ∧
     GatePhysical (redc16Fwd g view pool) ∧
@@ -4864,23 +4878,25 @@ theorem redc16Fwd_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
   set u := pool.take 16
   set t28 := (pool.drop 16).take 28
   set hold := (pool.drop 44).take 53
-  set zpad := (pool.drop 97).take g
-  set car := (pool.drop (97 + g)).take (25 + g)
-  set cin0 := pool.getD (122 + 2 * g) 0
-  have hcin_eq : cin0 = pool[122 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  set zpad := (pool.drop 97).take (6 + g)
+  set car := (pool.drop (103 + g)).take (31 + g)
+  set cin0 := pool.getD (134 + 2 * g) 0
+  have hcin_eq : cin0 = pool[134 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
   have hcin_mem : cin0 ∈ pool := hcin_eq ▸ List.getElem_mem _
-  have hpool_sp : pool = u ++ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (123 + 2 * g) := by
+  have hpool_sp : pool = u ++ t28 ++ hold ++ zpad ++ car ++ [cin0] ++ pool.drop (135 + 2 * g) := by
     have h1 : pool = u ++ pool.drop 16 := (List.take_append_drop 16 pool).symm
     have h2 : pool.drop 16 = t28 ++ pool.drop 44 := by simpa [t28, List.drop_drop] using (List.take_append_drop 28 (pool.drop 16)).symm
     have h3 : pool.drop 44 = hold ++ pool.drop 97 := by simpa [hold, List.drop_drop] using (List.take_append_drop 53 (pool.drop 44)).symm
-    have h4 : pool.drop 97 = zpad ++ pool.drop (97 + g) := by simpa [zpad, List.drop_drop] using (List.take_append_drop g (pool.drop 97)).symm
-    have h5 : pool.drop (97 + g) = car ++ pool.drop (122 + 2 * g) := by
-      have he : (97 + g) + (25 + g) = 122 + 2 * g := by omega
-      simpa [car, List.drop_drop, he] using (List.take_append_drop (25 + g) (pool.drop (97 + g))).symm
-    have h6 : pool.drop (122 + 2 * g) = [cin0] ++ pool.drop (123 + 2 * g) := by
-      rw [hcin_eq, show [pool[122 + 2 * g]'(by omega)] ++ pool.drop (123 + 2 * g) =
-        pool[122 + 2 * g]'(by omega) :: pool.drop ((122 + 2 * g) + 1) by
-          rw [show 123 + 2 * g = (122 + 2 * g) + 1 by omega]; rfl]
+    have h4 : pool.drop 97 = zpad ++ pool.drop (103 + g) := by
+      have he : 97 + (6 + g) = 103 + g := by omega
+      simpa [zpad, List.drop_drop, he] using (List.take_append_drop (6 + g) (pool.drop 97)).symm
+    have h5 : pool.drop (103 + g) = car ++ pool.drop (134 + 2 * g) := by
+      have he : (103 + g) + (31 + g) = 134 + 2 * g := by omega
+      simpa [car, List.drop_drop, he] using (List.take_append_drop (31 + g) (pool.drop (103 + g))).symm
+    have h6 : pool.drop (134 + 2 * g) = [cin0] ++ pool.drop (135 + 2 * g) := by
+      rw [hcin_eq, show [pool[134 + 2 * g]'(by omega)] ++ pool.drop (135 + 2 * g) =
+        pool[134 + 2 * g]'(by omega) :: pool.drop ((134 + 2 * g) + 1) by
+          rw [show 135 + 2 * g = (134 + 2 * g) + 1 by omega]; rfl]
       exact List.drop_eq_getElem_cons (by omega)
     conv_lhs => rw [h1, h2, h3, h4, h5, h6]
     simp only [List.append_assoc]
@@ -4895,19 +4911,23 @@ theorem redc16Fwd_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     have hz_sp := (List.take_append_drop 6 zpad).symm
     conv at hw => lhs; rw [hz_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_s1 : (cin0 :: ((t28.take 26 ++ zpad) ++ view.take (26 + g) ++ car)).Nodup := by
+  have hnd_cp : (t28.take 16 ++ view.take 16).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have ht_sp := (List.take_append_drop 26 t28).symm; have hv_sp := (List.take_append_drop (26 + g) view).symm
-    conv at hw => lhs; rw [ht_sp, hv_sp]
+    have hv_sp := (List.take_append_drop 16 view).symm; have ht_sp := (List.take_append_drop 16 t28).symm
+    conv at hw => lhs; rw [hv_sp, ht_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_s2 : (cin0 :: ((u ++ zpad) ++ (view.drop 32).take (16 + g) ++ car.take (15 + g))).Nodup := by
+  have hnd_s1 : (cin0 :: (((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ++ (view.drop 16).take (32 + g) ++ car)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have hc_sp := (List.take_append_drop (15 + g) car).symm
-    have hv_sp : view = view.take 32 ++ (view.drop 32).take (16 + g) ++ view.drop (48 + g) := by
-      have h1 : view.drop 32 = (view.drop 32).take (16 + g) ++ view.drop (48 + g) := by
-        simpa [List.drop_drop, show 32 + (16 + g) = 48 + g by omega] using (List.take_append_drop (16 + g) (view.drop 32)).symm
+    have ht_sp : t28 = t28.take 16 ++ (t28.drop 16).take 10 ++ t28.drop 26 := by
+      have h1 : t28.drop 16 = (t28.drop 16).take 10 ++ t28.drop 26 := by
+        simpa [List.drop_drop] using (List.take_append_drop 10 (t28.drop 16)).symm
       rw [List.append_assoc, ← h1, List.take_append_drop]
-    conv at hw => lhs; rw [hc_sp, hv_sp]
+    have hz_sp := (List.take_append_drop 6 zpad).symm
+    have hv_sp : view = view.take 16 ++ (view.drop 16).take (32 + g) ++ view.drop (48 + g) := by
+      have h1 : view.drop 16 = (view.drop 16).take (32 + g) ++ view.drop (48 + g) := by
+        simpa [List.drop_drop, show 16 + (32 + g) = 48 + g by omega] using (List.take_append_drop (32 + g) (view.drop 16)).symm
+      rw [List.append_assoc, ← h1, List.take_append_drop]
+    conv at hw => lhs; rw [ht_sp, hz_sp, hv_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
   have hp1 := truncMulInv977_props (view.take 16) u (car.take 11) cin0 (by simp [hv]) (by simp [u]; omega) (by simp [car]; omega) hnd_tm
   have hp2 := mul977Keep_props u t28 hold (zpad.take 6) cin0 (by simp [u]; omega) (by simp [t28]; omega) (by simp [hold]; omega) (by simp [zpad]; omega) hnd_mul
@@ -4932,22 +4952,24 @@ theorem redc16Fwd_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
-    · rw [subInPlace_wires _ _ _ _ (by simp [t28, zpad, hv]; omega) (by simp [car, hv]; omega), List.mem_toFinset] at h3
-      simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h3 ⊢
-      rcases h3 with rfl | (((h' | h') | h') | h')
-      · exact Or.inr hcin_mem
+    · rw [copyRegister_wires none (t28.take 16) (view.take 16) (by simp [t28, hv]; omega)] at h3
+      have hne : t28.take 16 ≠ [] := fun he => by
+        have hlen := congrArg List.length he; simp [t28] at hlen; omega
+      simp only [List.isEmpty_iff, hne, ↓reduceIte, Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append] at h3
+      simp only [List.mem_toFinset, List.mem_append]
+      rcases h3 with h' | h'
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
       · exact Or.inl (List.mem_of_mem_take h')
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
-    · rw [subInPlace_wires _ _ _ _ (by simp [u, zpad, hv]; omega) (by simp [car, hv]; omega), List.mem_toFinset] at h4
+    · rw [subInPlace_wires _ _ _ _ (by simp [t28, zpad, u, hv]; omega) (by simp [car, hv]; omega), List.mem_toFinset] at h4
       simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h4 ⊢
-      rcases h4 with rfl | (((h' | h') | h') | h')
+      rcases h4 with rfl | (((((h' | h') | h') | h') | h') | h')
       · exact Or.inr hcin_mem
-      · exact Or.inr (List.mem_of_mem_take h')
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
-      · exact Or.inl (List.mem_of_mem_drop (List.mem_of_mem_take h'))
+      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_drop (List.mem_of_mem_take h'))))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
+      · exact Or.inr (List.mem_of_mem_take h')
+      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_drop h')))
+      · exact Or.inl (List.mem_of_mem_drop (List.mem_of_mem_take h'))
+      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
     · have hm := List.mem_toFinset.mp (hp5.1 h5)
       simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
       rcases hm with rfl | (((h' | h') | h') | h')
@@ -4957,20 +4979,20 @@ theorem redc16Fwd_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
   · simp only [gatePhysical_append]
-    exact ⟨⟨⟨⟨hp1.2.1, hp2.2.1⟩, subInPlace_physical _ _ _ _ hnd_s1⟩, subInPlace_physical _ _ _ _ hnd_s2⟩, hp5.2.1⟩
-  · simp only [gateSlots_append]
-    have h3 := subInPlace_gateSlots_le (t28.take 26 ++ zpad) (view.take (26 + g)) car cin0
-    have h4 := subInPlace_gateSlots_le (u ++ zpad) ((view.drop 32).take (16 + g)) (car.take (15 + g)) cin0
-    have hl1 : (t28.take 26 ++ zpad).length = 26 + g := by simp [t28, zpad]; omega
-    have hl2 : (view.take (26 + g)).length = 26 + g := by simp [hv]; omega
-    have hl3 : (u ++ zpad).length = 16 + g := by simp [u, zpad]; omega
-    have hl4 : ((view.drop 32).take (16 + g)).length = 16 + g := by simp [hv]; omega
-    rw [hl1, hl2] at h3; rw [hl3, hl4] at h4
+    exact ⟨⟨⟨⟨hp1.2.1, hp2.2.1⟩, copyRegister_physical none (t28.take 16) (view.take 16) hnd_cp (by simp)⟩,
+      subInPlace_physical _ _ _ _ hnd_s1⟩, hp5.2.1⟩
+  · simp only [gateSlots_append, copyRegister_gateSlots]
+    have h4 := subInPlace_gateSlots_le ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ((view.drop 16).take (32 + g)) car cin0
+    have hl1 : ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6).length = 32 + g := by simp [t28, zpad, u]; omega
+    have hl2 : ((view.drop 16).take (32 + g)).length = 32 + g := by simp [hv]; omega
+    have hl3 : (t28.take 16).length = 16 := by simp [t28]; omega
+    have hl4 : (view.take 16).length = 16 := by simp [hv]
+    rw [hl1, hl2] at h4; rw [hl3, hl4]; simp only [min_self]
     have h1' := hp1.2.2; have h2' := hp2.2.2; have h5' := hp5.2.2
-    linarith [h1', h2', h3, h4, h5']
+    linarith [h1', h2', h4, h5']
 
 theorem redc16Inv_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
-    (hv : view.length = 256) (hp : 123 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
+    (hv : view.length = 256) (hp : 135 + 2 * g ≤ pool.length) (hvg : 48 + g ≤ 256)
     (hnd : (view ++ pool).Nodup) :
     ECDSAAdd.wires (redc16Inv g view pool) ⊆ (view ++ pool).toFinset ∧
     GatePhysical (redc16Inv g view pool) ∧
@@ -4980,28 +5002,30 @@ theorem redc16Inv_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
   set oldView := lo ++ view.take 240
   set t28 := pool.take 28
   set hold := (pool.drop 28).take 53
-  set zpad := (pool.drop 81).take g
-  set car := (pool.drop (81 + g)).take (25 + g)
-  set cin0 := pool.getD (106 + 2 * g) 0
-  set mid := (pool.drop (107 + 2 * g)).take (pool.length - 16 - (107 + 2 * g))
-  have hcin_eq : cin0 = pool[106 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  set zpad := (pool.drop 81).take (6 + g)
+  set car := (pool.drop (87 + g)).take (31 + g)
+  set cin0 := pool.getD (118 + 2 * g) 0
+  set mid := (pool.drop (119 + 2 * g)).take (pool.length - 16 - (119 + 2 * g))
+  have hcin_eq : cin0 = pool[118 + 2 * g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
   have hcin_mem : cin0 ∈ pool := hcin_eq ▸ List.getElem_mem _
   have hov_len : oldView.length = 256 := by simp [oldView, lo, hv]; omega
   have hpool_sp : pool = t28 ++ hold ++ zpad ++ car ++ [cin0] ++ mid ++ lo := by
     have h1 : pool = t28 ++ pool.drop 28 := (List.take_append_drop 28 pool).symm
     have h2 : pool.drop 28 = hold ++ pool.drop 81 := by simpa [hold, List.drop_drop] using (List.take_append_drop 53 (pool.drop 28)).symm
-    have h3 : pool.drop 81 = zpad ++ pool.drop (81 + g) := by simpa [zpad, List.drop_drop] using (List.take_append_drop g (pool.drop 81)).symm
-    have h4 : pool.drop (81 + g) = car ++ pool.drop (106 + 2 * g) := by
-      have he : (81 + g) + (25 + g) = 106 + 2 * g := by omega
-      simpa [car, List.drop_drop, he] using (List.take_append_drop (25 + g) (pool.drop (81 + g))).symm
-    have h5 : pool.drop (106 + 2 * g) = [cin0] ++ pool.drop (107 + 2 * g) := by
-      rw [hcin_eq, show [pool[106 + 2 * g]'(by omega)] ++ pool.drop (107 + 2 * g) =
-        pool[106 + 2 * g]'(by omega) :: pool.drop ((106 + 2 * g) + 1) by
-          rw [show 107 + 2 * g = (106 + 2 * g) + 1 by omega]; rfl]
+    have h3 : pool.drop 81 = zpad ++ pool.drop (87 + g) := by
+      have he : 81 + (6 + g) = 87 + g := by omega
+      simpa [zpad, List.drop_drop, he] using (List.take_append_drop (6 + g) (pool.drop 81)).symm
+    have h4 : pool.drop (87 + g) = car ++ pool.drop (118 + 2 * g) := by
+      have he : (87 + g) + (31 + g) = 118 + 2 * g := by omega
+      simpa [car, List.drop_drop, he] using (List.take_append_drop (31 + g) (pool.drop (87 + g))).symm
+    have h5 : pool.drop (118 + 2 * g) = [cin0] ++ pool.drop (119 + 2 * g) := by
+      rw [hcin_eq, show [pool[118 + 2 * g]'(by omega)] ++ pool.drop (119 + 2 * g) =
+        pool[118 + 2 * g]'(by omega) :: pool.drop ((118 + 2 * g) + 1) by
+          rw [show 119 + 2 * g = (118 + 2 * g) + 1 by omega]; rfl]
       exact List.drop_eq_getElem_cons (by omega)
-    have h6 : pool.drop (107 + 2 * g) = mid ++ lo := by
-      have he : (107 + 2 * g) + (pool.length - 16 - (107 + 2 * g)) = pool.length - 16 := by omega
-      simpa [mid, lo, List.drop_drop, he] using (List.take_append_drop (pool.length - 16 - (107 + 2 * g)) (pool.drop (107 + 2 * g))).symm
+    have h6 : pool.drop (119 + 2 * g) = mid ++ lo := by
+      have he : (119 + 2 * g) + (pool.length - 16 - (119 + 2 * g)) = pool.length - 16 := by omega
+      simpa [mid, lo, List.drop_drop, he] using (List.take_append_drop (pool.length - 16 - (119 + 2 * g)) (pool.drop (119 + 2 * g))).symm
     conv_lhs => rw [h1, h2, h3, h4, h5, h6]
     simp only [List.append_assoc]
   have hview_sp : view = view.take 240 ++ u := (List.take_append_drop 240 view).symm
@@ -5016,27 +5040,25 @@ theorem redc16Inv_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
     have hz_sp := (List.take_append_drop 6 zpad).symm
     conv at hw => lhs; rw [hz_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_a1 : (cin0 :: ((u ++ zpad) ++ (oldView.drop 32).take (16 + g) ++ car.take (15 + g))).Nodup := by
+  have hnd_a1 : (cin0 :: (((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ++ (oldView.drop 16).take (32 + g) ++ car)).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have hc_sp := (List.take_append_drop (15 + g) car).symm
-    have ho_sp : oldView = oldView.take 32 ++ (oldView.drop 32).take (16 + g) ++ oldView.drop (48 + g) := by
-      have h1 : oldView.drop 32 = (oldView.drop 32).take (16 + g) ++ oldView.drop (48 + g) := by
-        simpa [List.drop_drop, show 32 + (16 + g) = 48 + g by omega] using (List.take_append_drop (16 + g) (oldView.drop 32)).symm
+    have ht_sp : t28 = t28.take 16 ++ (t28.drop 16).take 10 ++ t28.drop 26 := by
+      have h1 : t28.drop 16 = (t28.drop 16).take 10 ++ t28.drop 26 := by
+        simpa [List.drop_drop] using (List.take_append_drop 10 (t28.drop 16)).symm
       rw [List.append_assoc, ← h1, List.take_append_drop]
-    have hov_cnt : List.count w oldView = List.count w lo + List.count w (view.take 240) := by simp [oldView, List.count_append]
-    have hsub_cnt : List.count w ((oldView.drop 32).take (16 + g)) ≤ List.count w oldView := by
-      conv_rhs => rw [ho_sp]
-      simp only [List.count_append]; omega
-    conv at hw => lhs; rw [hc_sp]
+    have hz_sp := (List.take_append_drop 6 zpad).symm
+    have ho_sp : oldView.drop 16 = view.take 240 := by
+      simp only [oldView]
+      rw [List.drop_append_of_le_length (by simp [lo]; omega)]; simp [lo]; omega
+    have hsub_cnt : List.count w ((oldView.drop 16).take (32 + g)) ≤ List.count w (view.take 240) := by
+      rw [ho_sp]
+      conv_rhs => rw [← List.take_append_drop (32 + g) (view.take 240)]
+      rw [List.count_append]; omega
+    conv at hw => lhs; rw [ht_sp, hz_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
-  have hnd_a2 : (cin0 :: ((t28.take 26 ++ zpad) ++ oldView.take (26 + g) ++ car)).Nodup := by
+  have hnd_cp : (t28.take 16 ++ lo).Nodup := by
     apply List.nodup_iff_count.mpr; intro w; have hw := hcnt_sp w
-    have ht_sp := (List.take_append_drop 26 t28).symm
-    have ho_sp := (List.take_append_drop (26 + g) oldView).symm
-    have hov_cnt : List.count w oldView = List.count w lo + List.count w (view.take 240) := by simp [oldView, List.count_append]
-    have hsub_cnt : List.count w (oldView.take (26 + g)) ≤ List.count w oldView := by
-      conv_rhs => rw [ho_sp]
-      simp only [List.count_append]; omega
+    have ht_sp := (List.take_append_drop 16 t28).symm
     conv at hw => lhs; rw [ht_sp]
     simp only [List.count_cons, List.count_append, List.count_nil] at hw ⊢; omega
   have hnd_tm : (cin0 :: (oldView.take 16 ++ u ++ car.take 11)).Nodup := by
@@ -5063,22 +5085,24 @@ theorem redc16Inv_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · exact Or.inr (List.mem_of_mem_take h')
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
-    · rw [addInPlace_wires _ _ _ _ (by simp [u, zpad, hv, hov_len]; omega) (by simp [car, hov_len]; omega), List.mem_toFinset] at h2
+    · rw [addInPlace_wires _ _ _ _ (by simp [t28, zpad, u, hv, hov_len]; omega) (by simp [car, hov_len]; omega), List.mem_toFinset] at h2
       simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h2 ⊢
-      rcases h2 with rfl | (((h' | h') | h') | h')
+      rcases h2 with rfl | (((((h' | h') | h') | h') | h') | h')
       · exact Or.inr hcin_mem
-      · exact Or.inl (List.mem_of_mem_drop h')
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
-      · exact List.mem_append.mp (hov_mem w (List.mem_of_mem_drop (List.mem_of_mem_take h')))
+      · exact Or.inr (List.mem_of_mem_take (List.mem_of_mem_drop (List.mem_of_mem_take h')))
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
-    · rw [addInPlace_wires _ _ _ _ (by simp [t28, zpad, hov_len]; omega) (by simp [car, hov_len]; omega), List.mem_toFinset] at h3
-      simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at h3 ⊢
-      rcases h3 with rfl | (((h' | h') | h') | h')
-      · exact Or.inr hcin_mem
+      · exact Or.inl (List.mem_of_mem_drop h')
+      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_drop h')))
+      · exact List.mem_append.mp (hov_mem w (List.mem_of_mem_drop (List.mem_of_mem_take h')))
+      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
+    · rw [copyRegister_wires none (t28.take 16) lo (by simp [t28, lo]; omega)] at h3
+      have hne : t28.take 16 ≠ [] := fun he => by
+        have hlen := congrArg List.length he; simp only [t28, List.length_take, List.length_nil] at hlen; omega
+      simp only [List.isEmpty_iff, hne, ↓reduceIte, Option.toList_none, List.nil_append, List.mem_toFinset, List.mem_append] at h3
+      simp only [List.mem_toFinset, List.mem_append]
+      rcases h3 with h' | h'
       · exact Or.inr (List.mem_of_mem_take (List.mem_of_mem_take h'))
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
-      · exact List.mem_append.mp (hov_mem w (List.mem_of_mem_take h'))
-      · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h'))
+      · exact Or.inr (List.mem_of_mem_drop h')
     · have hm := List.mem_toFinset.mp (hp4.1 h4)
       simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
       rcases hm with rfl | (((h' | h') | h') | h')
@@ -5095,15 +5119,16 @@ theorem redc16Inv_props (g : Nat) (hg : 6 ≤ g) (view pool : List Wire)
       · exact Or.inl (List.mem_of_mem_drop h')
       · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take (List.mem_of_mem_take h')))
   · simp only [gatePhysical_append]
-    exact ⟨⟨⟨⟨hp1.2.1, addInPlace_physical _ _ _ _ hnd_a1⟩, addInPlace_physical _ _ _ _ hnd_a2⟩, hp4.2.1⟩, hp5.2.1⟩
-  · simp only [gateSlots_append]
-    have h2 := addInPlace_gateSlots_le (u ++ zpad) ((oldView.drop 32).take (16 + g)) (car.take (15 + g)) cin0
-    have h3 := addInPlace_gateSlots_le (t28.take 26 ++ zpad) (oldView.take (26 + g)) car cin0
-    have hl1 : (u ++ zpad).length = 16 + g := by simp [u, zpad, hv]; omega
-    have hl2 : (t28.take 26 ++ zpad).length = 26 + g := by simp [t28, zpad]; omega
-    rw [hl1] at h2; rw [hl2] at h3
+    exact ⟨⟨⟨⟨hp1.2.1, addInPlace_physical _ _ _ _ hnd_a1⟩, copyRegister_physical none (t28.take 16) lo hnd_cp (by simp)⟩,
+      hp4.2.1⟩, hp5.2.1⟩
+  · simp only [gateSlots_append, copyRegister_gateSlots]
+    have h2 := addInPlace_gateSlots_le ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6) ((oldView.drop 16).take (32 + g)) car cin0
+    have hl1 : ((t28.drop 16).take 10 ++ zpad.take 6 ++ u ++ zpad.drop 6).length = 32 + g := by simp [t28, zpad, u, hv]; omega
+    have hl3 : (t28.take 16).length = 16 := by simp [t28]; omega
+    have hl4 : lo.length = 16 := by simp [lo]; omega
+    rw [hl1] at h2; rw [hl3, hl4]; simp only [min_self]
     have h1' := hp1.2.2; have h4' := hp4.2.2; have h5' := hp5.2.2
-    linarith [h1', h2, h3, h4', h5']
+    linarith [h1', h2, h4', h5']
 
 attribute [local irreducible] redc16Fwd redc16Inv
 
@@ -5267,17 +5292,28 @@ theorem foldWindowed_correct (isAdd : Bool) (off w g : Nat) (src view zpad car :
       by rw [hout_nat, Nat.mul_comm]; exact hgood.2, ?_⟩
     rw [hout_nat, Nat.cast_add, Nat.cast_mul, one_mul]
 
-/-- Exact bad-value cardinality for `GoodFold`: `≤ 2 * 2^(256-g)` for `add`, `≤ 2^(256-g)` for `sub`! -/
+/-- Unit for bounding `p`-wrap `B2` bad sets (`2^(off+w) ≤ b2Unit (off+w) * 2^221`).
+    Since `256 * 2^221 = 2^229 ≤ 2^(256 - g)` for every `g ≤ 27`, aggregating `≤ 256` units collapses
+    all `B2` wrap terms across the entire schedule into a single `+1 * 2^(256 - g)` term! -/
+def b2Unit (e : Nat) : Nat := if e ≤ 221 then 1 else 2 ^ (e - 221)
+
+theorem two_pow_le_b2Unit (e : Nat) : 2 ^ e ≤ b2Unit e * 2 ^ 221 := by
+  unfold b2Unit
+  split_ifs with h
+  · rw [one_mul]; exact Nat.pow_le_pow_right (by decide) h
+  · rw [← pow_add, show e - 221 + 221 = e by omega]
+
+/-- Exact bad-value cardinality for `GoodFold`: `≤ 2^(256-g) + 2^(off+w)` for `add`, `≤ 2^(256-g)` for `sub`! -/
 theorem goodFold_bad_card (isAdd : Bool) (off w g val : Nat)
     (hval : val < 2 ^ w) (hof : off + w + g ≤ 256) :
     (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodFold isAdd off w g val x.val)).card ≤
-      (if isAdd then 2 else 1) * 2 ^ (256 - g) := by
+      2 ^ (256 - g) + (if isAdd then 2 ^ (off + w) else 0) := by
   have hp_lt : ECDSAAdd.p < 2 ^ 256 := by norm_num [ECDSAAdd.p]
   have hpow_tot : 2 ^ off * (2 ^ w * 2 ^ (256 - (off + w + g))) = 2 ^ (256 - g) := by
     rw [← pow_add, ← pow_add]; congr 1; omega
   have h2wg : 2 ^ w ≤ 2 ^ (w + g) := Nat.pow_le_pow_right (by decide) (by omega)
   cases isAdd
-  · simp only [GoodFold, Bool.false_eq_true, ↓reduceIte, one_mul]
+  · simp only [GoodFold, Bool.false_eq_true, ↓reduceIte, add_zero]
     let B := Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ val ≤ (x.val / 2 ^ off) % 2 ^ (w + g))
     let f : ECDSAAdd.Fp → Nat × Nat × Nat := fun x =>
       (x.val % 2 ^ off, (x.val / 2 ^ off) % 2 ^ (w + g), x.val / 2 ^ (off + w + g))
@@ -5342,13 +5378,13 @@ theorem goodFold_bad_card (isAdd : Bool) (off w g val : Nat)
       have hcard := Finset.card_le_card_of_injOn f hmaps hinj
       simp only [T, Finset.card_product, Finset.card_range] at hcard
       rwa [hpow_tot] at hcard
-    have hB2 : B2.card ≤ 2 ^ (256 - g) := by
-      let f : ECDSAAdd.Fp → Fin (2 ^ (256 - g)) := fun x =>
-        ⟨(ECDSAAdd.p - 1 - x.val) % 2 ^ (256 - g), Nat.mod_lt _ (Nat.two_pow_pos _)⟩
-      have hvo : val * 2 ^ off < 2 ^ (256 - g) := by
+    have hB2 : B2.card ≤ 2 ^ (off + w) := by
+      let f : ECDSAAdd.Fp → Fin (2 ^ (off + w)) := fun x =>
+        ⟨(ECDSAAdd.p - 1 - x.val) % 2 ^ (off + w), Nat.mod_lt _ (Nat.two_pow_pos _)⟩
+      have hvo : val * 2 ^ off < 2 ^ (off + w) := by
         have h1 : val * 2 ^ off < 2 ^ w * 2 ^ off := Nat.mul_lt_mul_of_pos_right hval (Nat.two_pow_pos off)
-        have h2 : 2 ^ w * 2 ^ off ≤ 2 ^ (256 - g) := by rw [← pow_add]; exact Nat.pow_le_pow_right (by decide) (by omega)
-        exact h1.trans_le h2
+        have h2 : 2 ^ w * 2 ^ off = 2 ^ (off + w) := by rw [← pow_add, Nat.add_comm]
+        exact h1.trans_eq h2
       have hinj : Set.InjOn f (B2 : Set ECDSAAdd.Fp) := fun a ha b hb heq => by
         simp only [Finset.mem_coe, B2, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
         have h1 := congrArg Fin.val heq
@@ -5358,7 +5394,7 @@ theorem goodFold_bad_card (isAdd : Bool) (off w g val : Nat)
         exact ZMod.val_injective ECDSAAdd.p (by omega)
       have hcard := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinj
       simpa only [Finset.card_univ, Fintype.card_fin] using hcard
-    exact ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (by omega)
+    exact ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (Nat.add_le_add hB1 hB2)
 
 /-- Sequential multi-offset fold of a single `src` register across a list of `(off, isAdd)` targets. -/
 def foldMany (w g : Nat) (src view zpad car : List Wire) (cin0 : Wire) : List (Nat × Bool) → Program
@@ -5379,7 +5415,11 @@ def foldManyGood (w g val : Nat) (v : ECDSAAdd.Fp) : List (Nat × Bool) → Prop
 
 def foldManyBadMult : List (Nat × Bool) → Nat
   | [] => 0
-  | (_, isAdd) :: rest => (if isAdd then 2 else 1) + foldManyBadMult rest
+  | _ :: rest => 1 + foldManyBadMult rest
+
+def foldManyB2Units (w : Nat) : List (Nat × Bool) → Nat
+  | [] => 0
+  | (off, isAdd) :: rest => (if isAdd then b2Unit (off + w) else 0) + foldManyB2Units w rest
 
 theorem foldMany_counts (w g : Nat) (src view zpad car : List Wire) (cin0 : Wire)
     (hs : src.length = w) (hz : zpad.length = g) (hv : view.length = 256)
@@ -5466,10 +5506,10 @@ theorem foldMany_correct (w g : Nat) (src view zpad car : List Wire) (cin0 : Wir
 theorem foldMany_bad_card (w g val : Nat) (hval : val < 2 ^ w) :
     ∀ folds : List (Nat × Bool), (∀ p ∈ folds, p.1 + w + g ≤ 256) →
       (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ foldManyGood w g val x folds)).card ≤
-        foldManyBadMult folds * 2 ^ (256 - g) := by
+        foldManyBadMult folds * 2 ^ (256 - g) + foldManyB2Units w folds * 2 ^ 221 := by
   intro folds
   induction folds with
-  | nil => intro _; simp [foldManyGood, foldManyBadMult]
+  | nil => intro _; simp [foldManyGood, foldManyBadMult, foldManyB2Units]
   | cons p rest ih =>
     rcases p with ⟨off, isAdd⟩
     intro hof
@@ -5480,8 +5520,14 @@ theorem foldMany_bad_card (w g val : Nat) (hval : val < 2 ^ w) :
       intro x hx
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, foldManyGood, not_and_or] at hx ⊢
       exact hx
-    have hB1 := goodFold_bad_card isAdd off w g val hval (hof _ List.mem_cons_self)
-    have hB2 : B2.card ≤ foldManyBadMult rest * 2 ^ (256 - g) := by
+    have hB1 : B1.card ≤ 2 ^ (256 - g) + (if isAdd then b2Unit (off + w) else 0) * 2 ^ 221 := by
+      have h0 := goodFold_bad_card isAdd off w g val hval (hof _ List.mem_cons_self)
+      have hb : (if isAdd then 2 ^ (off + w) else 0) ≤ (if isAdd then b2Unit (off + w) else 0) * 2 ^ 221 := by
+        cases isAdd
+        · simp
+        · simpa using two_pow_le_b2Unit (off + w)
+      exact h0.trans (Nat.add_le_add_left hb _)
+    have hB2 : B2.card ≤ foldManyBadMult rest * 2 ^ (256 - g) + foldManyB2Units w rest * 2 ^ 221 := by
       let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun x => x + delta
       have hinj : Set.InjOn f (B2 : Set ECDSAAdd.Fp) := fun a _ b _ heq => add_right_cancel heq
       have hmaps : Set.MapsTo f (B2 : Set ECDSAAdd.Fp)
@@ -5489,7 +5535,8 @@ theorem foldMany_bad_card (w g val : Nat) (hval : val < 2 ^ w) :
         simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2, f] using hx
       exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (ih (fun q hq => hof q (List.mem_cons_of_mem _ hq)))
     have htot := ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (Nat.add_le_add hB1 hB2)
-    simpa only [foldManyBadMult, Nat.add_mul] using htot
+    simp only [foldManyBadMult, foldManyB2Units, Nat.add_mul, one_mul]
+    omega
 
 /-- Pure-`X` constant loader/unloader (`0` Toffolis, `0` measurements, involution!). -/
 def xorConstBits : List Wire → Nat → Program
@@ -9137,7 +9184,7 @@ def GoodLeaf1Extra (wrapPos : Bool) (g pa : Nat) (v : ECDSAAdd.Fp) : Prop :=
 
 theorem goodLeaf1Extra_bad_card (wrapPos : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (hpa : pa < 2 ^ 62) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf1Extra wrapPos g pa v)).card ≤
-      (if wrapPos then 6 else 5) * 2 ^ (256 - g) := by
+      4 * 2 ^ (256 - g) + (if wrapPos then 2 else 8) * 2 ^ 221 := by
   set lo := pa % 2 ^ 31
   set hi := pa / 2 ^ 31
   have hlo : lo < 2 ^ 31 := Nat.mod_lt _ (Nat.two_pow_pos 31)
@@ -9162,14 +9209,15 @@ theorem goodLeaf1Extra_bad_card (wrapPos : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg
     by_contra hnot
     push_neg at hnot
     exact hv ⟨hnot.1.1.1, hnot.1.1.2, hnot.1.2, hnot.2⟩
-  have h1 : B1.card ≤ (if !wrapPos then 2 else 1) * 2 ^ (256 - g) := goodFold_bad_card (!wrapPos) 193 31 g lo hlo (by omega)
-  have h2 : B2.card ≤ (if wrapPos then 2 else 1) * 2 ^ (256 - g) := by
+  have h1 : B1.card ≤ 2 ^ (256 - g) + (if !wrapPos then 2 ^ (193 + 31) else 0) :=
+    goodFold_bad_card (!wrapPos) 193 31 g lo hlo (by omega)
+  have h2 : B2.card ≤ 2 ^ (256 - g) + (if wrapPos then 2 ^ (32 + 31) else 0) := by
     have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => v + d1) (B2 : Set ECDSAAdd.Fp) := fun a _ b _ heq => add_right_cancel heq
     have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => v + d1) (B2 : Set ECDSAAdd.Fp)
         (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodFold wrapPos 32 31 g hi x.val) : Set ECDSAAdd.Fp) := fun x hx => by
       simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
     exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodFold_bad_card wrapPos 32 31 g hi hhi (by omega))
-  have h3 : B3.card ≤ (if wrapPos then 2 else 1) * 2 ^ (256 - g) := by
+  have h3 : B3.card ≤ 2 ^ (256 - g) + (if wrapPos then 2 ^ (0 + 41) else 0) := by
     have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => v + d1 + d2) (B3 : Set ECDSAAdd.Fp) := fun a _ b _ heq => add_right_cancel (add_right_cancel heq)
     have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => v + d1 + d2) (B3 : Set ECDSAAdd.Fp)
         (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodFold wrapPos 0 41 g (977 * hi) x.val) : Set ECDSAAdd.Fp) := fun x hx => by
@@ -9182,6 +9230,10 @@ theorem goodLeaf1Extra_bad_card (wrapPos : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg
       simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B4] using hx
     exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodFoldWrapped32_bad_card wrapPos 33 g diff32 (-brw) hg hg27 hdiff (Or.inl ⟨rfl, hbrw.1, hbrw.2⟩))
   have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_union_le _ _) le_rfl)) le_rfl))
+  have hp224 : 2 ^ (193 + 31) = 8 * 2 ^ 221 := by
+    rw [show 193 + 31 = 3 + 221 by decide, pow_add]; norm_num
+  have hp63 : 2 ^ (32 + 31) ≤ 2 ^ 221 := Nat.pow_le_pow_right (by decide) (by decide)
+  have hp41 : 2 ^ (0 + 41) ≤ 2 ^ 221 := Nat.pow_le_pow_right (by decide) (by decide)
   cases wrapPos <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h1 h2 h3 ⊢ <;> omega
 
 theorem leaf1ExtraWrap_counts (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
@@ -9735,7 +9787,7 @@ def GoodLeaf2Extra (isAdd : Bool) (g pa : Nat) (v : ECDSAAdd.Fp) : Prop :=
 
 theorem goodLeaf2Extra_bad_card (isAdd : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (hpa : pa < 2 ^ 64) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf2Extra isAdd g pa v)).card ≤
-      (if isAdd then 3 else 2) * 2 ^ (256 - g) := by
+      2 * 2 ^ (256 - g) + (if isAdd then 8 else 0) * 2 ^ 221 := by
   set lo := pa % 2 ^ 31
   set hi := (pa / 2 ^ 31) % 2 ^ 32
   set b63 : Int := ((pa / 2 ^ 63 : Nat) : Int)
@@ -9750,7 +9802,8 @@ theorem goodLeaf2Extra_bad_card (isAdd : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg27
   have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf2Extra isAdd g pa v) ⊆ B1 ∪ B2 := by
     intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, GoodLeaf2Extra] at hv ⊢
     by_contra hnot; push_neg at hnot; exact hv hnot
-  have h1 : B1.card ≤ (if isAdd then 2 else 1) * 2 ^ (256 - g) := goodFold_bad_card isAdd 193 31 g lo hlo (by omega)
+  have h1 : B1.card ≤ 2 ^ (256 - g) + (if isAdd then 2 ^ (193 + 31) else 0) :=
+    goodFold_bad_card isAdd 193 31 g lo hlo (by omega)
   have h2 : B2.card ≤ 2 ^ (256 - g) := by
     have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => v + d1) (B2 : Set ECDSAAdd.Fp) := fun a _ b _ heq => add_right_cancel heq
     have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => v + d1) (B2 : Set ECDSAAdd.Fp)
@@ -9758,6 +9811,8 @@ theorem goodLeaf2Extra_bad_card (isAdd : Bool) (g pa : Nat) (hg : 6 ≤ g) (hg27
       simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
     exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodFoldWrapped32_bad_card isAdd 34 g hi b63 hg hg27 hhi (Or.inr ⟨rfl, hb63.1, hb63.2⟩))
   have hu := (Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)
+  have hp224 : 2 ^ (193 + 31) = 8 * 2 ^ 221 := by
+    rw [show 193 + 31 = 3 + 221 by decide, pow_add]; norm_num
   cases isAdd <;> simp only [Bool.false_eq_true, ↓reduceIte] at h1 ⊢ <;> omega
 
 theorem leaf2ExtraWrap_counts (isAdd : Bool) (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
@@ -10598,8 +10653,8 @@ def actionTof (g : Nat) : SqcAction → Nat
   | .yWrapSub _ => 96 + g
   | .yMul977Sub _ => 142 + g
   | .const _ _ => 127 + g
-  | .redcFwd => 129 + 2 * g
-  | .redcInv => 129 + 2 * g
+  | .redcFwd => 116 + g
+  | .redcInv => 116 + g
 
 def actionSlots (g : Nat) : SqcAction → Nat
   | .leaf1Wrap _ folds _ => 41000 + folds.length * (14 * (62 + g)) + 80 * g
@@ -10616,18 +10671,34 @@ def actionSlots (g : Nat) : SqcAction → Nat
   | .redcInv => 3400 + 28 * g
 
 def actionBadMult : SqcAction → Nat
-  | .leaf1Wrap _ folds wrapPos => foldManyBadMult folds + (if wrapPos then 6 else 5)
+  | .leaf1Wrap _ folds _ => foldManyBadMult folds + 4
   | .leaf2 _ _ folds wrapSign =>
       match wrapSign with
       | none => foldManyBadMult folds
-      | some isAdd => foldManyBadMult folds + (if isAdd then 3 else 2)
+      | some _ => foldManyBadMult folds + 2
   | .leafSeq _ _ _ folds => foldManyBadMult folds
-  | .ySlice isAdd _ _ _ => if isAdd then 2 else 1
+  | .ySlice _ _ _ _ => 1
   | .yWrapSub _ => 1
   | .yMul977Sub _ => 1
-  | .const _ _ => 2
-  | .redcFwd => 3
-  | .redcInv => 3
+  | .const _ _ => 1
+  | .redcFwd => 1
+  | .redcInv => 1
+
+def actionB2Units : SqcAction → Nat
+  | .leaf1Wrap _ folds wrapPos =>
+      foldManyB2Units 62 (folds.map (fun p => (p.1 + 1, p.2))) + (if wrapPos then 2 else 8)
+  | .leaf2 _ _ folds wrapSign =>
+      foldManyB2Units 64 (folds.map (fun p => (p.1 + 1, p.2))) +
+      match wrapSign with
+      | none => 0
+      | some isAdd => if isAdd then 8 else 0
+  | .leafSeq _ _ m folds => foldManyB2Units (2 * m - 2) (folds.map (fun p => (p.1 + 1, p.2)))
+  | .ySlice isAdd _ nLimbs off => if isAdd then b2Unit (off + 32 * nLimbs) else 0
+  | .yWrapSub _ => 0
+  | .yMul977Sub _ => 0
+  | .const _ off => b2Unit (off + 128)
+  | .redcFwd => 0
+  | .redcInv => 0
 
 theorem foldManyBadMult_map_shift1 : ∀ folds : List (Nat × Bool),
     foldManyBadMult (folds.map (fun p => (p.1 + 1, p.2))) = foldManyBadMult folds := by
@@ -10658,7 +10729,7 @@ theorem actionFp_inj (Yval : Nat) (a : SqcAction) : Function.Injective (fun v =>
 
 theorem action_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (a : SqcAction) (hval : actionValid g a) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ actionGood g Yval v a)).card ≤
-      actionBadMult a * 2 ^ (256 - g) := by
+      actionBadMult a * 2 ^ (256 - g) + actionB2Units a * 2 ^ 221 := by
   cases a with
   | leaf1Wrap i0 folds wrapPos =>
     have hx_lt : (Yval / 2 ^ (32 * i0)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
@@ -10673,14 +10744,14 @@ theorem action_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (a : Sqc
     have h1 := foldMany_bad_card 62 g pa hlt (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by
       rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hval.2 p hp; omega)
     rw [foldManyBadMult_map_shift1] at h1
-    have h2 : B2.card ≤ (if wrapPos then 6 else 5) * 2 ^ (256 - g) := by
+    have h2 : B2.card ≤ 4 * 2 ^ (256 - g) + (if wrapPos then 2 else 8) * 2 ^ 221 := by
       have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => v + foldManyDeltaInt pv folds) (B2 : Set ECDSAAdd.Fp) := fun x _ y _ heq => add_right_cancel heq
       have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => v + foldManyDeltaInt pv folds) (B2 : Set ECDSAAdd.Fp)
           (Finset.univ.filter (fun z : ECDSAAdd.Fp => ¬ GoodLeaf1Extra wrapPos g pa z) : Set ECDSAAdd.Fp) := fun x hx => by
         simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
       exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodLeaf1Extra_bad_card wrapPos g pa hg hg27 hlt)
     have htot := ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (Nat.add_le_add h1 h2)
-    simpa only [actionBadMult, Nat.add_mul] using htot
+    simp only [actionBadMult, actionB2Units, Nat.add_mul]; omega
   | leaf2 i0 i1 folds wrapSign =>
     have h0 := Nat.mod_lt (Yval / 2 ^ (32 * i0)) (Nat.two_pow_pos 32)
     have h1 := Nat.mod_lt (Yval / 2 ^ (32 * i1)) (Nat.two_pow_pos 32)
@@ -10692,20 +10763,20 @@ theorem action_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (a : Sqc
       rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hval.2.2.2 p hp; omega)
     rw [foldManyBadMult_map_shift1] at hfm
     cases wrapSign with
-    | none => simpa only [actionGood, actionBadMult] using hfm
+    | none => simpa only [actionGood, actionBadMult, actionB2Units, add_zero] using hfm
     | some isAdd =>
       let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 64 g pa v (folds.map (fun p => (p.1 + 1, p.2))))
       let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf2Extra isAdd g pa (v + foldManyDeltaInt pv folds))
       have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ actionGood g Yval v (.leaf2 i0 i1 folds (some isAdd))) ⊆ B1 ∪ B2 := by
         intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, actionGood, not_and_or] at hv ⊢; exact hv
-      have h2 : B2.card ≤ (if isAdd then 3 else 2) * 2 ^ (256 - g) := by
+      have h2 : B2.card ≤ 2 * 2 ^ (256 - g) + (if isAdd then 8 else 0) * 2 ^ 221 := by
         have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => v + foldManyDeltaInt pv folds) (B2 : Set ECDSAAdd.Fp) := fun x _ y _ heq => add_right_cancel heq
         have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => v + foldManyDeltaInt pv folds) (B2 : Set ECDSAAdd.Fp)
             (Finset.univ.filter (fun z : ECDSAAdd.Fp => ¬ GoodLeaf2Extra isAdd g pa z) : Set ECDSAAdd.Fp) := fun x hx => by
           simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
         exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodLeaf2Extra_bad_card isAdd g pa hg hg27 hlt)
       have htot := ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (Nat.add_le_add hfm h2)
-      simpa only [actionBadMult, Nat.add_mul] using htot
+      simp only [actionBadMult, actionB2Units, Nat.add_mul]; omega
   | leafSeq i0 tail m folds =>
     rcases hval with ⟨hm1, hm2, _, _, hlen, hof⟩
     have hls : limbSumVal Yval (i0 :: tail) < 2 ^ m := by
@@ -10728,21 +10799,31 @@ theorem action_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (a : Sqc
       omega
     have h := foldMany_bad_card (2 * m - 2) g _ hlt (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by
       rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
-    simpa [actionGood, actionBadMult, foldManyBadMult_map_shift1] using h
+    simpa [actionGood, actionBadMult, actionB2Units, foldManyBadMult_map_shift1] using h
   | ySlice isAdd start nLimbs off =>
-    exact goodFold_bad_card isAdd off (32 * nLimbs) g _ (Nat.mod_lt _ (Nat.two_pow_pos _)) hval.2.2
+    have h := goodFold_bad_card isAdd off (32 * nLimbs) g ((Yval / 2 ^ (32 * start)) % 2 ^ (32 * nLimbs)) (Nat.mod_lt _ (Nat.two_pow_pos _)) hval.2.2
+    have hb : (if isAdd then 2 ^ (off + 32 * nLimbs) else 0) ≤ (if isAdd then b2Unit (off + 32 * nLimbs) else 0) * 2 ^ 221 := by
+      cases isAdd
+      · simp
+      · simpa using two_pow_le_b2Unit (off + 32 * nLimbs)
+    simp only [actionGood, actionBadMult, actionB2Units, one_mul]
+    exact h.trans (Nat.add_le_add_left hb _)
   | yWrapSub k =>
-    simpa only [actionGood, actionBadMult, one_mul] using
+    simpa only [actionGood, actionBadMult, actionB2Units, one_mul, zero_mul, add_zero] using
       goodFoldWrapped32_bad_card false 33 g _ 0 hg hg27 (Nat.mod_lt _ (Nat.two_pow_pos 32)) (Or.inl ⟨rfl, by omega, by omega⟩)
   | yMul977Sub k =>
     have hlt : (Yval / 2 ^ (32 * k)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
     have h977 : 977 * ((Yval / 2 ^ (32 * k)) % 2 ^ 32) < 2 ^ 42 := by omega
-    simpa only [actionGood, actionBadMult, Bool.false_eq_true, ↓reduceIte] using
+    simpa only [actionGood, actionBadMult, actionB2Units, Bool.false_eq_true, ↓reduceIte, one_mul, zero_mul, add_zero] using
       goodFold_bad_card false 0 42 g _ h977 (by omega)
   | const val off =>
-    exact goodFold_bad_card true off 128 g val hval.1 hval.2
-  | redcFwd => exact goodRedc16Fwd_bad_card g hg hval
-  | redcInv => exact goodRedc16Inv_bad_card g hg hval
+    have h := goodFold_bad_card true off 128 g val hval.1 hval.2
+    have hb := two_pow_le_b2Unit (off + 128)
+    simp only [actionGood, actionBadMult, actionB2Units, ↓reduceIte, one_mul] at h ⊢; omega
+  | redcFwd =>
+    simpa only [actionGood, actionBadMult, actionB2Units, zero_mul, add_zero] using goodRedc16Fwd_bad_card g hg hval
+  | redcInv =>
+    simpa only [actionGood, actionBadMult, actionB2Units, zero_mul, add_zero] using goodRedc16Inv_bad_card g hg hval
 
 theorem actionProg_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
@@ -11641,6 +11722,10 @@ def listActionBadMult : List SqcAction → Nat
   | [] => 0
   | a :: rest => actionBadMult a + listActionBadMult rest
 
+def listActionB2Units : List SqcAction → Nat
+  | [] => 0
+  | a :: rest => actionB2Units a + listActionB2Units rest
+
 theorem actionVP_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 786 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcAction) :
     let vp1 := actionVP (view, pool) a
@@ -11755,9 +11840,9 @@ theorem runActions_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (yReg : Li
 theorem runActions_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
     ∀ acts : List SqcAction, (∀ a ∈ acts, actionValid g a) →
       (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ listActionGood g Yval v acts)).card ≤
-        listActionBadMult acts * 2 ^ (256 - g) := by
+        listActionBadMult acts * 2 ^ (256 - g) + listActionB2Units acts * 2 ^ 221 := by
   intro acts; induction acts with
-  | nil => intro _; simp [listActionGood, listActionBadMult]
+  | nil => intro _; simp [listActionGood, listActionBadMult, listActionB2Units]
   | cons a rest ih =>
     intro hval
     let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ actionGood g Yval v a)
@@ -11767,7 +11852,7 @@ theorem runActions_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, listActionGood, not_and_or] at hv ⊢
       exact hv
     have hB1 := action_bad_card g Yval hg hg27 a (hval a List.mem_cons_self)
-    have hB2 : B2.card ≤ listActionBadMult rest * 2 ^ (256 - g) := by
+    have hB2 : B2.card ≤ listActionBadMult rest * 2 ^ (256 - g) + listActionB2Units rest * 2 ^ 221 := by
       let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => actionFp Yval v a
       have hinj : Set.InjOn f (B2 : Set ECDSAAdd.Fp) := fun u _ v _ heq => actionFp_inj Yval a heq
       have hmaps : Set.MapsTo f (B2 : Set ECDSAAdd.Fp)
@@ -11775,7 +11860,8 @@ theorem runActions_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
         simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2, f] using hx
       exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (ih (fun b hb => hval b (List.mem_cons_of_mem _ hb)))
     have htot := ((Finset.card_le_card hsub).trans (Finset.card_union_le B1 B2)).trans (Nat.add_le_add hB1 hB2)
-    simpa only [listActionBadMult, Nat.add_mul] using htot
+    simp only [listActionBadMult, listActionB2Units, Nat.add_mul]
+    omega
 
 theorem listActionVP_append (vp : List Wire × List Wire) (xs ys : List SqcAction) :
     listActionVP vp (xs ++ ys) = listActionVP (listActionVP vp xs) ys := by
@@ -11858,16 +11944,14 @@ def frame7 : List SqcAction := [
   .leafSeq 2 [6, 3, 7] 34 [(0, true), (64, false)],
   .leafSeq 1 [5, 3, 7] 34 [(0, true), (32, false)],
   .leafSeq 0 [4, 2, 6, 1, 5, 3, 7] 35 [(0, false)],
-  .ySlice false 0 4 0,
-  .ySlice false 0 4 32,
+  .ySlice false 0 7 0,
+  .ySlice false 0 6 32,
   .ySlice false 4 4 0,
   .ySlice false 5 3 64,
   .ySlice false 4 1 64,
   .ySlice false 6 2 128,
   .ySlice false 4 2 96,
   .ySlice false 7 1 192,
-  .ySlice false 4 3 128,
-  .ySlice false 4 2 160,
   .yWrapSub 6,
   .ySlice false 7 1 32,
   .yMul977Sub 7
@@ -11906,7 +11990,7 @@ theorem secpSqcSchedule_valid (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
         rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> omega
 
 theorem secpSqcSchedule_tof (g : Nat) (hg : 6 ≤ g) :
-    listActionTof g secpSqcSchedule = 31022 + 227 * g := by
+    listActionTof g secpSqcSchedule = 30660 + 197 * g := by
   simp only [secpSqcSchedule, frame0, frame1, frame2, frame3, frame4, frame5, frame6, frame7,
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionTof, actionTof, List.length_cons, List.length_nil]
   omega
@@ -11917,7 +12001,8 @@ theorem secpSqcSchedule_slots (g : Nat) (hg27 : g ≤ 27) :
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionSlots, actionSlots, List.length_cons, List.length_nil]
   omega
 
-theorem secpSqcSchedule_badMult : listActionBadMult secpSqcSchedule = 324 := by decide
+theorem secpSqcSchedule_badMult : listActionBadMult secpSqcSchedule = 197 := by decide
+theorem secpSqcSchedule_b2Units : listActionB2Units secpSqcSchedule ≤ 256 := by decide
 
 theorem secpSqcSchedule_vp (view pool : List Wire) (hv : view.length = 256) (hp : 16 ≤ pool.length) :
     listActionVP (view, pool) secpSqcSchedule = (view, pool) := by
@@ -12132,6 +12217,24 @@ theorem secpSqcSchedule_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.Fp)
   have hys62 : (((Yval / 2 ^ 192) % 2 ^ 64 : Nat) : ECDSAAdd.Fp) = (y 6 : ECDSAAdd.Fp) + B * (y 7 : ECDSAAdd.Fp) := by simpa using hyslice2 6
   have hys42 : (((Yval / 2 ^ 128) % 2 ^ 64 : Nat) : ECDSAAdd.Fp) = (y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp) := by simpa using hyslice2 4
   have hys43 : (((Yval / 2 ^ 128) % 2 ^ 96 : Nat) : ECDSAAdd.Fp) = (y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp) + B ^ 2 * (y 6 : ECDSAAdd.Fp) := by simpa using hyslice3 4
+  have hys06 : ((Yval % 2 ^ 192 : Nat) : ECDSAAdd.Fp) = Ylo + B ^ 4 * ((y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp)) := by
+    have hnat : Yval % 2 ^ 192 = Yval % 2 ^ 128 + 2 ^ 128 * ((Yval / 2 ^ 128) % 2 ^ 64) := by
+      have hd1 := Nat.div_add_mod Yval (2 ^ 128)
+      have hd2 := Nat.div_add_mod (Yval / 2 ^ 128) (2 ^ 64)
+      have hd3 := Nat.div_add_mod Yval (2 ^ 192)
+      have hdiv : (Yval / 2 ^ 128) / 2 ^ 64 = Yval / 2 ^ 192 := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add]
+      rw [hdiv] at hd2; omega
+    rw [hnat, Nat.cast_add, Nat.cast_mul, hYlo, hys42, h128_eq]
+  have hys07 : ((Yval % 2 ^ 224 : Nat) : ECDSAAdd.Fp) = Ylo + B ^ 4 * ((y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp) + B ^ 2 * (y 6 : ECDSAAdd.Fp)) := by
+    have hnat : Yval % 2 ^ 224 = Yval % 2 ^ 128 + 2 ^ 128 * ((Yval / 2 ^ 128) % 2 ^ 96) := by
+      have hd1 := Nat.div_add_mod Yval (2 ^ 128)
+      have hd2 := Nat.div_add_mod (Yval / 2 ^ 128) (2 ^ 96)
+      have hd3 := Nat.div_add_mod Yval (2 ^ 224)
+      have hdiv : (Yval / 2 ^ 128) / 2 ^ 96 = Yval / 2 ^ 224 := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add]
+      rw [hdiv] at hd2; omega
+    rw [hnat, Nat.cast_add, Nat.cast_mul, hYlo, hys43, h128_eq]
   have hls_fp0 : ∀ x, listActionFp Yval x frame0 =
       x + (((-1) * 1 * p0 + 1 * B * p0 + 1 * B ^ 2 * p0 + (-1) * B ^ 3 * p0 + 1 * B ^ 4 * p0 + (-1) * B ^ 5 * p0 + (B ^ 7 - B ^ 6) * p0) + (y 0 : ECDSAAdd.Fp) + D0) := fun x => by
     simp only [frame0, listActionFp, actionFp, foldManyDeltaInt, Bool.false_eq_true, ↓reduceIte, add_zero, h0_eq, h32_eq, h64_eq, h96_eq, h128_eq, h160_eq, Nat.mul_zero, pow_zero, Nat.div_one, hys01]
@@ -12172,7 +12275,7 @@ theorem secpSqcSchedule_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.Fp)
     rw [h15', h21']; change _ = _; ring
   have hls_fp7 : ∀ x, listActionFp Yval x frame7 =
       x + ((1 * 1 * p13 + (-1) * B * p13 + (-1) * B ^ 2 * p13 + 1 * B ^ 3 * p13 + (-1) * B ^ 4 * p13 + 1 * B ^ 5 * p13 - (B ^ 7 - B ^ 6) * p13) + ((-1) * 1 * p14 + 1 * B ^ 2 * p14 + 1 * B ^ 4 * p14 - B ^ 6 * p14) + ((-1) * 1 * p16 + 1 * B * p16 + 1 * B ^ 4 * p16 + (-1) * B ^ 5 * p16) + (1 * 1 * p17 + (-1) * B ^ 4 * p17) + ((-1) * 1 * p22 + 1 * B * p22 + 1 * B ^ 2 * p22 + (-1) * B ^ 3 * p22) + (1 * 1 * p23 + (-1) * B ^ 2 * p23) + (1 * 1 * p25 + (-1) * B * p25) + ((-1) * 1 * p26) + (-Ylo - B * Ylo - Yhi - B ^ 2 * ((y 5 : ECDSAAdd.Fp) + B * (y 6 : ECDSAAdd.Fp) + B ^ 2 * (y 7 : ECDSAAdd.Fp)) - B ^ 2 * (y 4 : ECDSAAdd.Fp) - B ^ 4 * ((y 6 : ECDSAAdd.Fp) + B * (y 7 : ECDSAAdd.Fp)) - B ^ 3 * ((y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp)) - B ^ 6 * (y 7 : ECDSAAdd.Fp) - B ^ 4 * ((y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp) + B ^ 2 * (y 6 : ECDSAAdd.Fp)) - B ^ 5 * ((y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp)) - B ^ 7 * (y 6 : ECDSAAdd.Fp) - B ^ 8 * (y 7 : ECDSAAdd.Fp))) := fun x => by
-    simp only [frame7, listActionFp, actionFp, foldManyDeltaInt, Bool.false_eq_true, ↓reduceIte, add_zero, h0_eq, h32_eq, h64_eq, h96_eq, h128_eq, h160_eq, h192_eq, h224_eq, Nat.mul_zero, pow_zero, Nat.div_one, hYlo, hYhi, hys53, hys62, hys42, hys43, hsum4 4 6 5 7, hsum4 2 6 3 7, hsum4 1 5 3 7, hsum8, Nat.cast_mul, Nat.cast_ofNat]
+    simp only [frame7, listActionFp, actionFp, foldManyDeltaInt, Bool.false_eq_true, ↓reduceIte, add_zero, h0_eq, h32_eq, h64_eq, h96_eq, h128_eq, h160_eq, h192_eq, h224_eq, Nat.mul_zero, pow_zero, Nat.div_one, hYhi, hys06, hys07, hys53, hys62, hys42, hsum4 4 6 5 7, hsum4 2 6 3 7, hsum4 1 5 3 7, hsum8, Nat.cast_mul, Nat.cast_ofNat]
     have h14' : (((Yval / 2 ^ 192 % 2 ^ 32 + Yval / 2 ^ 224 % 2 ^ 32 : Nat) : Int)) = (y 6 : Int) + (y 7 : Int) := by simp [y]
     have h16' : (((Yval / 2 ^ 160 % 2 ^ 32 + Yval / 2 ^ 224 % 2 ^ 32 : Nat) : Int)) = (y 5 : Int) + (y 7 : Int) := by simp [y]
     have h22' : (((Yval / 2 ^ 96 % 2 ^ 32 + Yval / 2 ^ 224 % 2 ^ 32 : Nat) : Int)) = (y 3 : Int) + (y 7 : Int) := by simp [y]
@@ -12211,8 +12314,8 @@ def GoodSqcStrk (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
 theorem sqcStrkCoreSub_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
-    toffoliCount (sqcStrkCoreSub g yReg view pool) = 31022 + 227 * g ∧
-    measurementCount (sqcStrkCoreSub g yReg view pool) = 31022 + 227 * g := by
+    toffoliCount (sqcStrkCoreSub g yReg view pool) = 30660 + 197 * g ∧
+    measurementCount (sqcStrkCoreSub g yReg view pool) = 30660 + 197 * g := by
   have h := runActions_counts g hg hg27 yReg hy secpSqcSchedule (view, pool) hv hp hnd (secpSqcSchedule_valid g hg hg27)
   rw [secpSqcSchedule_tof g hg] at h; exact h
 
@@ -12249,9 +12352,17 @@ theorem sqcStrkCoreSub_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     rwa [ZMod.val_natCast_of_lt h.2.2.2.1] at hval
 
 theorem goodSqcStrk_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
-    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrk g Yval v)).card ≤ 324 * 2 ^ (256 - g) := by
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrk g Yval v)).card ≤ 198 * 2 ^ (256 - g) := by
+  unfold GoodSqcStrk
   have h := runActions_bad_card g Yval hg hg27 secpSqcSchedule (secpSqcSchedule_valid g hg hg27)
-  rwa [secpSqcSchedule_badMult] at h
+  have hb := secpSqcSchedule_b2Units
+  have hpow : 256 * 2 ^ 221 ≤ 2 ^ (256 - g) := by
+    rw [show (256 : Nat) = 2 ^ 8 by decide, ← pow_add]
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  have hmul : listActionB2Units secpSqcSchedule * 2 ^ 221 ≤ 2 ^ (256 - g) :=
+    (Nat.mul_le_mul_right _ hb).trans hpow
+  rw [secpSqcSchedule_badMult] at h
+  omega
 
 end
 end ShorECDLP.Entrant.SQCSTRK

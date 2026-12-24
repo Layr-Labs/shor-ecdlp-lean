@@ -13,7 +13,7 @@ namespace ShorECDLP.Entrant.Env460Walk
 /-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 440 ≤ i then 2 else
-  (if i < 282 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 42 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 56 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 84 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 152 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 172 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 270 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 203 then 144 else 143)) else (if i < 208 then (if i < 206 then 142 else 141) else (if i < 269 then 140 else 139))) else (if i < 276 then (if i < 273 then (if i < 272 then 138 else 137) else (if i < 274 then 136 else 135)) else (if i < 279 then (if i < 277 then 134 else 133) else (if i < 280 then 132 else 131))))))) else (if i < 375 then (if i < 328 then (if i < 305 then (if i < 293 then (if i < 287 then (if i < 285 then (if i < 283 then 130 else 129) else (if i < 286 then 128 else 127)) else (if i < 290 then (if i < 289 then 126 else 125) else (if i < 292 then 124 else 123))) else (if i < 299 then (if i < 296 then (if i < 295 then 122 else 121) else (if i < 298 then 120 else 119)) else (if i < 302 then (if i < 301 then 118 else 117) else (if i < 303 then 116 else 115)))) else (if i < 317 then (if i < 311 then (if i < 308 then (if i < 306 then 114 else 113) else (if i < 309 then 112 else 111)) else (if i < 314 then (if i < 312 then 110 else 109) else (if i < 315 then 108 else 107))) else (if i < 322 then (if i < 319 then (if i < 318 then 106 else 105) else (if i < 321 then 104 else 103)) else (if i < 325 then (if i < 324 then 102 else 101) else (if i < 327 then 100 else 99))))) else (if i < 351 then (if i < 340 then (if i < 334 then (if i < 331 then (if i < 330 then 98 else 97) else (if i < 332 then 96 else 95)) else (if i < 337 then (if i < 335 then 94 else 93) else (if i < 338 then 92 else 91))) else (if i < 346 then (if i < 343 then (if i < 341 then 90 else 89) else (if i < 344 then 88 else 87)) else (if i < 348 then (if i < 347 then 86 else 85) else (if i < 350 then 84 else 83)))) else (if i < 363 then (if i < 357 then (if i < 354 then (if i < 353 then 82 else 81) else (if i < 356 then 80 else 79)) else (if i < 360 then (if i < 359 then 78 else 77) else (if i < 361 then 76 else 75))) else (if i < 371 then (if i < 366 then (if i < 364 then 74 else 73) else (if i < 370 then 72 else 71)) else (if i < 373 then (if i < 372 then 70 else 69) else (if i < 374 then 68 else 67)))))) else (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 66 else 65) else (if i < 378 then 64 else 63)) else (if i < 381 then (if i < 380 then 62 else 61) else (if i < 382 then 60 else 59))) else (if i < 387 then (if i < 385 then (if i < 384 then 58 else 57) else (if i < 386 then 56 else 55)) else (if i < 389 then (if i < 388 then 54 else 53) else (if i < 390 then 52 else 51)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 50 else 49) else (if i < 394 then 48 else 47)) else (if i < 397 then (if i < 396 then 46 else 45) else (if i < 398 then 44 else 43))) else (if i < 403 then (if i < 401 then (if i < 400 then 42 else 41) else (if i < 402 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
+  (if i < 281 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 56 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 70 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 84 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 101 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 115 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 135 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 155 then (if i < 152 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 172 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 192 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 270 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 268 then 140 else 139))) else (if i < 275 then (if i < 273 then (if i < 271 then 138 else 137) else (if i < 274 then 136 else 135)) else (if i < 278 then (if i < 277 then 134 else 133) else (if i < 280 then 132 else 131))))))) else (if i < 375 then (if i < 328 then (if i < 304 then (if i < 293 then (if i < 287 then (if i < 284 then (if i < 283 then 130 else 129) else (if i < 286 then 128 else 127)) else (if i < 290 then (if i < 288 then 126 else 125) else (if i < 291 then 124 else 123))) else (if i < 299 then (if i < 296 then (if i < 294 then 122 else 121) else (if i < 297 then 120 else 119)) else (if i < 301 then (if i < 300 then 118 else 117) else (if i < 303 then 116 else 115)))) else (if i < 316 then (if i < 310 then (if i < 307 then (if i < 306 then 114 else 113) else (if i < 309 then 112 else 111)) else (if i < 313 then (if i < 312 then 110 else 109) else (if i < 315 then 108 else 107))) else (if i < 322 then (if i < 319 then (if i < 317 then 106 else 105) else (if i < 320 then 104 else 103)) else (if i < 325 then (if i < 323 then 102 else 101) else (if i < 326 then 100 else 99))))) else (if i < 351 then (if i < 339 then (if i < 333 then (if i < 330 then (if i < 329 then 98 else 97) else (if i < 332 then 96 else 95)) else (if i < 336 then (if i < 335 then 94 else 93) else (if i < 338 then 92 else 91))) else (if i < 345 then (if i < 342 then (if i < 341 then 90 else 89) else (if i < 344 then 88 else 87)) else (if i < 348 then (if i < 346 then 86 else 85) else (if i < 349 then 84 else 83)))) else (if i < 362 then (if i < 357 then (if i < 354 then (if i < 352 then 82 else 81) else (if i < 355 then 80 else 79)) else (if i < 359 then (if i < 358 then 78 else 77) else (if i < 361 then 76 else 75))) else (if i < 368 then (if i < 365 then (if i < 364 then 74 else 73) else (if i < 367 then 72 else 71)) else (if i < 373 then (if i < 370 then 70 else 69) else (if i < 374 then 68 else 67)))))) else (if i < 407 then (if i < 391 then (if i < 383 then (if i < 379 then (if i < 377 then (if i < 376 then 66 else 65) else (if i < 378 then 64 else 63)) else (if i < 381 then (if i < 380 then 62 else 61) else (if i < 382 then 60 else 59))) else (if i < 387 then (if i < 385 then (if i < 384 then 58 else 57) else (if i < 386 then 56 else 55)) else (if i < 389 then (if i < 388 then 54 else 53) else (if i < 390 then 52 else 51)))) else (if i < 399 then (if i < 395 then (if i < 393 then (if i < 392 then 50 else 49) else (if i < 394 then 48 else 47)) else (if i < 397 then (if i < 396 then 46 else 45) else (if i < 398 then 44 else 43))) else (if i < 403 then (if i < 401 then (if i < 400 then 42 else 41) else (if i < 402 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
 
 theorem env460PostW_inner : ∀ i < 439, 3 ≤ env460PostW i := by decide +kernel
 theorem env460PostW_bounds : ∀ i < 440, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 440 - i + 1 := by decide +kernel
@@ -608,7 +608,14 @@ def envTickF (E : EnvWidths) (w : Nat → Wire) (i : Nat) : ECDSAAdd.Program :=
     narrowSkywalkTick L (E.postW i) ++ envTickCleanup E w i
 
 def envTickR (E : EnvWidths) (w : Nat → Wire) (i : Nat) : ECDSAAdd.Program :=
-  envTickExpand E w i ++ W.ReverseCarry.receiverUntick (envTickLayout E w i) (E.postW i)
+  let L := envTickLayout E w i
+  if E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1) then
+    envTickExpand E w i ++ ([.CX L.previous L.a0] ++
+      W.ReverseCarry.narrowReceiver (narrowSkywalkRecordLayout L (E.postW i)) (E.postW i) ++
+      skywalkSignedHalf L.aSign L.ext ++ [.CX L.a0 L.b0] ++
+      [.CX L.a0 L.previous] ++ W.repairedSwap L ++ [.CX L.a0 L.previous])
+  else
+    envTickExpand E w i ++ W.ReverseCarry.receiverUntick L (E.postW i)
 
 
 /-! ### 2b. 4-Tick Measured Compression Codec (`Codec4`: 8 Tof encode, 9 Tof decode, 8 -> 7 bits + 1 clean anc) -/
@@ -1058,9 +1065,12 @@ def envTickFMeasW (E : EnvWidths) (i : Nat) : Nat :=
   (E.postW i - 1) + (if E.postW i < E.preW i then 1 else 0)
 
 def envTickRTofW (E : EnvWidths) (i : Nat) : Nat :=
-  (E.preW i - 1) + (E.postW i - 2)
+  (E.preW i - 1) + (E.postW i - 2) -
+    (if E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1) then 1 else 0)
 
-def envTickRMeasW (E : EnvWidths) (i : Nat) : Nat := E.postW i - 1
+def envTickRMeasW (E : EnvWidths) (i : Nat) : Nat :=
+  (E.postW i - 1) +
+    (if E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1) then 1 else 0)
 
 def envPackCount (i : Nat) : Nat → Nat
   | 0 => 0
@@ -1102,8 +1112,26 @@ theorem envTick_support (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < E
       tauto
     · simp only [envTickF, if_neg hdrop, ECDSAAdd.wires_append, Finset.union_subset_iff]
       exact ⟨hn_sub, hcl⟩
-  · simp only [envTickR, ECDSAAdd.wires_append, Finset.union_subset_iff]
-    exact ⟨hex, hr_sub⟩
+  · by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+    · have hpos : 0 < (envTickLayout E w i).aMid.length := by simp [envTickLayout, wireBlock_length]; omega
+      have hrep := W.repairedRoute_support (envTickLayout E w i) hv hpos
+      simp only [W.repairedRoute, ECDSAAdd.wires_append, Finset.union_subset_iff] at hrep
+      simp only [W.ReverseCarry.receiverUntick, ECDSAAdd.wires_append, Finset.union_subset_iff] at hr_sub
+      have hcx : ECDSAAdd.wires [.CX (envTickLayout E w i).a0 (envTickLayout E w i).previous] ⊆ (envTickLayout E w i).wires.toFinset := by
+        intro q hq
+        simp only [ECDSAAdd.wires, ECDSAAdd.Instr.wires, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty, or_false] at hq
+        simp only [SkywalkIntegerLayout.wires, List.mem_toFinset, List.mem_cons, List.mem_append]; tauto
+      simp only [envTickR, if_pos hdrop, ECDSAAdd.wires_append, Finset.union_subset_iff]
+      tauto
+    · simp only [envTickR, if_neg hdrop, ECDSAAdd.wires_append, Finset.union_subset_iff]
+      exact ⟨hex, hr_sub⟩
+
+private theorem envTick_swap_nodup (L : SkywalkIntegerLayout) (hv : L.Valid) :
+    (L.a0 :: (L.ah ++ L.bh)).Nodup := by
+  have h := L.route_nodup hv
+  exact List.nodup_cons.mpr
+    ⟨fun hm => (List.nodup_cons.mp h).1 (List.mem_cons_of_mem _ hm),
+     (List.nodup_cons.mp (List.nodup_cons.mp h).2).2⟩
 
 theorem envTick_counts (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < E.S)
     (hn : (skywalkPoolWires w).Nodup) :
@@ -1150,8 +1178,30 @@ theorem envTick_counts (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < E.
         simp only [ECDSAAdd.measurementCount]
       rw [hcx]; omega
     · simp only [envTickF, envTickFMeasW, if_neg hdrop, ECDSAAdd.measurementCount_append, hnt.2.1, hclM]
-  · simp only [envTickR, envTickRTofW, ECDSAAdd.toffoliCount_append, hexT, hru.1, hlenAh]; omega
-  · simp only [envTickR, envTickRMeasW, ECDSAAdd.measurementCount_append, hexM, hru.2]; omega
+  · by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+    · have hrep := W.repairedRoute_counts (envTickLayout E w i) hv
+      have hsw := swapRegisters_resources (envTickLayout E w i).a0 (envTickLayout E w i).ah (envTickLayout E w i).bh
+        ((envTickLayout E w i).high_lengths hv) (envTick_swap_nodup (envTickLayout E w i) hv)
+      have hru1 := hru.1
+      simp only [W.ReverseCarry.receiverUntick, ECDSAAdd.toffoliCount_append, hsw.1, hlenAh] at hru1
+      simp only [W.repairedRoute, ECDSAAdd.toffoliCount_append, ECDSAAdd.toffoliCount, Nat.add_zero] at hrep
+      have hcx : ECDSAAdd.toffoliCount [.CX (envTickLayout E w i).a0 (envTickLayout E w i).previous] = 0 := by
+        simp only [ECDSAAdd.toffoliCount]
+      simp only [envTickR, envTickRTofW, if_pos hdrop, ECDSAAdd.toffoliCount_append, hexT, hrep.1, hcx, hlenAmid]
+      omega
+    · simp only [envTickR, envTickRTofW, if_neg hdrop, ECDSAAdd.toffoliCount_append, hexT, hru.1, hlenAh]; omega
+  · by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+    · have hrep := W.repairedRoute_counts (envTickLayout E w i) hv
+      have hsw := swapRegisters_resources (envTickLayout E w i).a0 (envTickLayout E w i).ah (envTickLayout E w i).bh
+        ((envTickLayout E w i).high_lengths hv) (envTick_swap_nodup (envTickLayout E w i) hv)
+      have hru2 := hru.2
+      simp only [W.ReverseCarry.receiverUntick, ECDSAAdd.measurementCount_append, hsw.2.1] at hru2
+      simp only [W.repairedRoute, ECDSAAdd.measurementCount_append, ECDSAAdd.measurementCount, Nat.add_zero] at hrep
+      have hcx : ECDSAAdd.measurementCount [.CX (envTickLayout E w i).a0 (envTickLayout E w i).previous] = 0 := by
+        simp only [ECDSAAdd.measurementCount]
+      simp only [envTickR, envTickRMeasW, if_pos hdrop, ECDSAAdd.measurementCount_append, hexM, hrep.2, hcx]
+      omega
+    · simp only [envTickR, envTickRMeasW, if_neg hdrop, ECDSAAdd.measurementCount_append, hexM, hru.2]; omega
 
 theorem envTick_physical (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < E.S)
     (hn : (skywalkPoolWires w).Nodup) :
@@ -1200,13 +1250,44 @@ theorem envTick_physical (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < 
       exact ⟨⟨⟨⟨⟨⟨hlow, hrep⟩, hnt1.1.1.1.2⟩, hnt1.1.1.2⟩, hnt1.1.2⟩, hnt1.2⟩, ⟨hpa.1, hpb.1⟩⟩
     · simp only [envTickF, if_neg hdrop, envTickCleanup, gatePhysical_append]
       exact ⟨hnt.1, hpa.1, hpb.1⟩
-  · simp only [envTickR, envTickExpand, gatePhysical_append]
-    exact ⟨⟨hpb.2, hpa.2⟩, hru⟩
+  · by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+    · set L := envTickLayout E w i
+      let t := L.bMid.getD (L.bMid.length - 1) 0
+      have hposB : 0 < L.bMid.length := by simp [L, envTickLayout, wireBlock_length]; omega
+      have tmem : t ∈ L.bMid := W.repair_member_getD L.bMid (L.bMid.length - 1) (by omega)
+      have ab : L.aSign ≠ L.bSign := by
+        intro he; have h := List.nodup_iff_count.mp hv.nodup L.aSign
+        simp only [SkywalkIntegerLayout.wires, SkywalkIntegerLayout.ah, SkywalkIntegerLayout.bh,
+          List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, if_true] at h
+        simp [← he] at h; omega
+      have hat : L.aSign ≠ t := by
+        intro he; have pos := List.count_pos_iff.mpr (he.symm ▸ tmem)
+        have h := List.nodup_iff_count.mp hv.nodup L.aSign
+        simp only [SkywalkIntegerLayout.wires, SkywalkIntegerLayout.ah, SkywalkIntegerLayout.bh,
+          List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, if_true] at h; omega
+      have bt : L.bSign ≠ t := by
+        intro he; have pos := List.count_pos_iff.mpr (he.symm ▸ tmem)
+        have h := List.nodup_iff_count.mp hv.nodup L.bSign
+        simp only [SkywalkIntegerLayout.wires, SkywalkIntegerLayout.ah, SkywalkIntegerLayout.bh,
+          List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, if_true] at h; omega
+      have hap : L.a0 ≠ L.previous :=
+        fun he => (List.nodup_cons.mp hv.nodup).1 (by simp [he])
+      have hrep : ECDSAAdd.Arithmetic.GatePhysical (W.signRepair L.aSign L.bSign L.previous t) := by
+        simp [W.signRepair, ECDSAAdd.Arithmetic.GatePhysical, ECDSAAdd.RecordedQuantum.PhysicalInstr, ProperGate,
+          ab, ab.symm, hat, hat.symm, bt, bt.symm]
+      have hcx : ECDSAAdd.Arithmetic.GatePhysical [.CX L.a0 L.previous] := by
+        simp [ECDSAAdd.Arithmetic.GatePhysical, ECDSAAdd.RecordedQuantum.PhysicalInstr, ProperGate, hap]
+      have hlow := swapRegisters_physical L.a0 L.aMid L.bMid (W.repair_mid_nodup L hv)
+      simp only [W.ReverseCarry.receiverUntick, gatePhysical_append] at hru
+      simp only [envTickR, if_pos hdrop, envTickExpand, W.repairedSwap, gatePhysical_append]
+      exact ⟨⟨hpb.2, hpa.2⟩, ⟨⟨⟨⟨⟨⟨hru.1.1.1.1, hru.1.1.1.2⟩, hru.1.1.2⟩, hru.1.2⟩, hcx⟩, ⟨hlow, hrep⟩⟩, hcx⟩⟩
+    · simp only [envTickR, if_neg hdrop, envTickExpand, gatePhysical_append]
+      exact ⟨⟨hpb.2, hpa.2⟩, hru⟩
 
 theorem envTick_gateSlots_le (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : i < E.S)
     (hn : (skywalkPoolWires w).Nodup) :
     ECDSAAdd.Challenge.gateSlots (envTickF E w i) ≤ 6004 ∧
-    ECDSAAdd.Challenge.gateSlots (envTickR E w i) ≤ 6000 := by
+    ECDSAAdd.Challenge.gateSlots (envTickR E w i) ≤ 6006 := by
   have hb := E.width_bounds i hi
   have hv := envTickLayout_valid E w i hi hn
   have hviews := envTickLayout_views E w i hi
@@ -1236,7 +1317,15 @@ theorem envTick_gateSlots_le (E : EnvWidths) (w : Nat → Wire) (i : Nat) (hi : 
           hv.mids, Nat.min_self]; omega
       simp only [ECDSAAdd.Challenge.gateSlots_append] at hsub; omega
     · simp only [envTickF, if_neg hdrop, ECDSAAdd.Challenge.gateSlots_append]; omega
-  · simp only [envTickR, ECDSAAdd.Challenge.gateSlots_append]; omega
+  · by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+    · have hrep : ECDSAAdd.Challenge.gateSlots (W.signRepair (envTickLayout E w i).aSign (envTickLayout E w i).bSign
+          (envTickLayout E w i).previous ((envTickLayout E w i).bMid.getD ((envTickLayout E w i).bMid.length - 1) 0)) = 7 := rfl
+      have hcx : ECDSAAdd.Challenge.gateSlots [.CX (envTickLayout E w i).a0 (envTickLayout E w i).previous] = 1 := rfl
+      simp only [W.ReverseCarry.receiverUntick, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.swapRegisters_gateSlots] at hru
+      simp only [envTickR, if_pos hdrop, W.repairedSwap, ECDSAAdd.Challenge.gateSlots_append, ECDSAAdd.Baselines.swapRegisters_gateSlots, hrep, hcx]
+      simp only [SkywalkIntegerLayout.ah, SkywalkIntegerLayout.bh, List.length_append, List.length_singleton, hv.mids, Nat.min_self] at hru ⊢
+      omega
+    · simp only [envTickR, if_neg hdrop, ECDSAAdd.Challenge.gateSlots_append]; omega
 
 /-! ### 3. Stage invariant (`EnvStage`), forward simulation, and exact reverse roundtrip -/
 
@@ -1563,6 +1652,75 @@ theorem envStage_step (E : EnvWidths) (w : Nat → Wire) (hn : (skywalkPoolWires
     · rw [hnot_L k (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)]
       exact hs.2.2.2.2.2.2.2.2 (w k) (List.mem_map.mpr ⟨k, by simp only [List.mem_range'_1]; unfold EnvWidths.preW at *; omega, rfl⟩)
 
+private theorem run_cx_single (c t : Wire) (m : List Bool) (s : ECDSAAdd.State) :
+    ECDSAAdd.run [.CX c t] m s = ⟨s.phase, ECDSAAdd.writeBit s.basis t (s.basis t ^^ s.basis c)⟩ := by
+  unfold ECDSAAdd.run; unfold ECDSAAdd.run; rfl
+
+private theorem swapRegisters_invol_local (c : Wire) (a b : List Wire) (hl : a.length = b.length)
+    (hn : (c :: (a ++ b)).Nodup) (s : ECDSAAdd.State) :
+    ECDSAAdd.run (swapRegisters c a b) List.nil (ECDSAAdd.run (swapRegisters c a b) List.nil s) = s := by
+  let t := ECDSAAdd.run (swapRegisters c a b) List.nil s
+  let v := ECDSAAdd.run (swapRegisters c a b) List.nil t
+  obtain ⟨p1, e1, a1, b1⟩ := swapRegisters_correct c a b hl hn s List.nil
+  obtain ⟨p2, e2, a2, b2⟩ := swapRegisters_correct c a b hl hn t List.nil
+  have hc : t.basis c = s.basis c := e1 c
+    (fun h => (List.nodup_cons.mp hn).1 (List.mem_append_left b h))
+    (fun h => (List.nodup_cons.mp hn).1 (List.mem_append_right a h))
+  have ha : ECDSAAdd.regValue a v.basis = ECDSAAdd.regValue a s.basis := by
+    rw [a2, hc, a1, b1]; cases s.basis c <;> rfl
+  have hb : ECDSAAdd.regValue b v.basis = ECDSAAdd.regValue b s.basis := by
+    rw [b2, hc, a1, b1]; cases s.basis c <;> rfl
+  apply ECDSAAdd.State.extensionality
+  · exact p2.trans p1
+  · funext q
+    by_cases hqa : q ∈ a
+    · exact (ECDSAAdd.Arithmetic.regValue_eq_iff a v.basis s.basis).mp ha q hqa
+    · by_cases hqb : q ∈ b
+      · exact (ECDSAAdd.Arithmetic.regValue_eq_iff b v.basis s.basis).mp hb q hqb
+      · exact (e2 q hqa hqb).trans (e1 q hqa hqb)
+
+private theorem cx_swapRegisters_conj (c p : Wire) (a b : List Wire) (hl : a.length = b.length)
+    (hn : (c :: (a ++ b)).Nodup) (hcp : c ≠ p) (hpa : p ∉ a) (hpb : p ∉ b) (s : ECDSAAdd.State) :
+    ECDSAAdd.run [.CX c p] List.nil (ECDSAAdd.run (swapRegisters c a b) List.nil (ECDSAAdd.run [.CX c p] List.nil s)) =
+      ECDSAAdd.run (swapRegisters c a b) List.nil s := by
+  let s1 := ECDSAAdd.run [.CX c p] List.nil s
+  let s2 := ECDSAAdd.run (swapRegisters c a b) List.nil s1
+  let s3 := ECDSAAdd.run [.CX c p] List.nil s2
+  let r := ECDSAAdd.run (swapRegisters c a b) List.nil s
+  have hcx1 : s1.phase = s.phase ∧ s1.basis p = (s.basis p ^^ s.basis c) ∧ ∀ q, q ≠ p → s1.basis q = s.basis q := by
+    dsimp only [s1]; rw [run_cx_single]
+    exact ⟨rfl, by simp [ECDSAAdd.writeBit], fun q hq => by simp [ECDSAAdd.writeBit, hq]⟩
+  have hcx3 : s3.phase = s2.phase ∧ s3.basis p = (s2.basis p ^^ s2.basis c) ∧ ∀ q, q ≠ p → s3.basis q = s2.basis q := by
+    dsimp only [s3]; rw [run_cx_single]
+    exact ⟨rfl, by simp [ECDSAAdd.writeBit], fun q hq => by simp [ECDSAAdd.writeBit, hq]⟩
+  obtain ⟨p1, e1, a1, b1⟩ := swapRegisters_correct c a b hl hn s1 List.nil
+  obtain ⟨pr, er, ar, br⟩ := swapRegisters_correct c a b hl hn s List.nil
+  have hsc : s1.basis c = s.basis c := hcx1.2.2 c hcp
+  have hs2c : s2.basis c = s.basis c := (e1 c
+    (fun h => (List.nodup_cons.mp hn).1 (List.mem_append_left b h))
+    (fun h => (List.nodup_cons.mp hn).1 (List.mem_append_right a h))).trans hsc
+  have ha_eq : ECDSAAdd.regValue a s1.basis = ECDSAAdd.regValue a s.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr a s1.basis s.basis (fun q hq => hcx1.2.2 q (fun e => hpa (e ▸ hq)))
+  have hb_eq : ECDSAAdd.regValue b s1.basis = ECDSAAdd.regValue b s.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr b s1.basis s.basis (fun q hq => hcx1.2.2 q (fun e => hpb (e ▸ hq)))
+  have ha_s2 : ECDSAAdd.regValue a s2.basis = ECDSAAdd.regValue a r.basis := by
+    rw [a1, hsc, ha_eq, hb_eq, ar]
+  have hb_s2 : ECDSAAdd.regValue b s2.basis = ECDSAAdd.regValue b r.basis := by
+    rw [b1, hsc, ha_eq, hb_eq, br]
+  apply ECDSAAdd.State.extensionality
+  · exact hcx3.1.trans (p1.trans (hcx1.1.trans pr.symm))
+  · funext q
+    by_cases hqp : q = p
+    · subst q
+      rw [hcx3.2.1, e1 p hpa hpb, hcx1.2.1, hs2c, er p hpa hpb]
+      cases s.basis p <;> cases s.basis c <;> rfl
+    · rw [hcx3.2.2 q hqp]
+      by_cases hqa : q ∈ a
+      · exact (ECDSAAdd.Arithmetic.regValue_eq_iff a s2.basis r.basis).mp ha_s2 q hqa
+      · by_cases hqb : q ∈ b
+        · exact (ECDSAAdd.Arithmetic.regValue_eq_iff b s2.basis r.basis).mp hb_s2 q hqb
+        · exact (e1 q hqa hqb).trans ((hcx1.2.2 q hqp).trans (er q hqa hqb).symm)
+
 theorem envTickR_roundtrip (E : EnvWidths) (w : Nat → Wire) (hn : (skywalkPoolWires w).Nodup)
     (x i : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStackW512 E x)
     (hi1 : 1 ≤ i) (hi : i < E.S) (s : ECDSAAdd.State) (m1 m2 : List Bool)
@@ -1576,7 +1734,6 @@ theorem envTickR_roundtrip (E : EnvWidths) (w : Nat → Wire) (hn : (skywalkPool
   have hlenB : L.b.length = E.preW i := by rw [hviews.2.2.2.1, wireBlock_length]
   obtain ⟨hndH, hndB⟩ := envTickLayout_half_b_nodup E w i hi hn
   obtain ⟨m1', heqF⟩ := envTickF_eq_narrow E w hn x i hx0 hx hgood hi1 hi s m1 hs
-  rw [heqF, envTickR, envTickCleanup, envTickExpand]
   have hca := compactSkywalkSignRelease_counts (envTickARelease E w i)
   have hcb := compactSkywalkSignRelease_counts (envTickBRelease E w i)
   have hrtA := fun st ma mb => (compactSkywalkSignRelease_roundtrip (envTickARelease E w i)
@@ -1584,14 +1741,184 @@ theorem envTickR_roundtrip (E : EnvWidths) (w : Nat → Wire) (hn : (skywalkPool
   have hrtB := fun st ma mb => (compactSkywalkSignRelease_roundtrip (envTickBRelease E w i)
     (compactSkywalkSignWord_valid _ _ (by omega) (by rw [hlenB]; omega) hndB) st ma mb).1
   have hin := envStage_local_input E w (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)) i hi1 hi s.basis hs
-  have hmc_ex : ECDSAAdd.measurementCount (compactSkywalkSignExpand (envTickBRelease E w i) ++
-      compactSkywalkSignExpand (envTickARelease E w i)) = 0 := by
-    simp only [ECDSAAdd.measurementCount_append, hca.2.2.2, hcb.2.2.2]
-  rw [ECDSAAdd.run_append, hmc_ex, List.take_zero, List.drop_zero, ECDSAAdd.run_append,
-    ECDSAAdd.run_append, ECDSAAdd.run_append]
-  rw [hrtB, hrtA]
-  exact W.ReverseCarry.receiverTick_roundtrip L hv (E.postW i) (by omega) (by omega) s
-    (m1'.take (ECDSAAdd.measurementCount (narrowSkywalkTick L (E.postW i)))) m2 hin.2.2.2.2.1 hin.2.2.2.2.2
+  have hmc_ex : ECDSAAdd.measurementCount (envTickExpand E w i) = 0 := by
+    simp only [envTickExpand, ECDSAAdd.measurementCount_append, hca.2.2.2, hcb.2.2.2]
+  set t0 := ECDSAAdd.run (narrowSkywalkTick L (E.postW i))
+    (m1'.take (ECDSAAdd.measurementCount (narrowSkywalkTick L (E.postW i)))) s
+  have hclean_cancel :
+      ECDSAAdd.run (envTickExpand E w i) List.nil
+        (ECDSAAdd.run (narrowSkywalkTick L (E.postW i) ++ envTickCleanup E w i) m1' s) = t0 := by
+    rw [ECDSAAdd.run_append]
+    simp only [envTickExpand, envTickCleanup, ECDSAAdd.run_append, hrtB, hrtA]; rfl
+  have hrt_orig : ECDSAAdd.run (W.ReverseCarry.receiverUntick L (E.postW i)) m2 t0 = s :=
+    W.ReverseCarry.receiverTick_roundtrip L hv (E.postW i) (by omega) (by omega) s
+      (m1'.take (ECDSAAdd.measurementCount (narrowSkywalkTick L (E.postW i)))) m2 hin.2.2.2.2.1 hin.2.2.2.2.2
+  by_cases hdrop : E.postW i < E.preW i ∧ E.postW i < (if E.S = 512 then 512 - i else E.S - i + 1)
+  · rw [heqF, envTickR, if_pos hdrop, ECDSAAdd.run_append, hmc_ex, List.take_zero, List.drop_zero, hclean_cancel]
+    let P_pre : ECDSAAdd.Program :=
+      [.CX L.previous L.a0] ++ W.ReverseCarry.narrowReceiver (narrowSkywalkRecordLayout L (E.postW i)) (E.postW i) ++
+        skywalkSignedHalf L.aSign L.ext ++ [.CX L.a0 L.b0]
+    have hsw_nd := envTick_swap_nodup L hv
+    have hsw_m : ECDSAAdd.measurementCount (swapRegisters L.a0 L.ah L.bh) = 0 :=
+      (swapRegisters_resources L.a0 L.ah L.bh (L.high_lengths hv) hsw_nd).2.1
+    have hru_m : ECDSAAdd.measurementCount (W.ReverseCarry.receiverUntick L (E.postW i)) = E.postW i - 1 :=
+      (W.ReverseCarry.receiverUntick_counts L (E.postW i) hv (by omega) (by omega)).2
+    have hpre_m : ECDSAAdd.measurementCount P_pre = E.postW i - 1 := by
+      have hru_eq : W.ReverseCarry.receiverUntick L (E.postW i) = P_pre ++ swapRegisters L.a0 L.ah L.bh := rfl
+      rw [hru_eq, ECDSAAdd.measurementCount_append, hsw_m, Nat.add_zero] at hru_m; exact hru_m
+    have hcx_m : ECDSAAdd.measurementCount [.CX L.a0 L.previous] = 0 := by
+      simp only [ECDSAAdd.measurementCount]
+    have hrep_m : ECDSAAdd.measurementCount (W.repairedSwap L) = 1 := by
+      have h := (W.repairedRoute_counts L hv).2
+      simpa only [W.repairedRoute, ECDSAAdd.measurementCount_append, ECDSAAdd.measurementCount, Nat.add_zero] using h
+    set u := ECDSAAdd.run P_pre (m2.take (E.postW i - 1)) t0
+    have hsw_u : ECDSAAdd.run (swapRegisters L.a0 L.ah L.bh) List.nil u = s := by
+      have hru_eq : W.ReverseCarry.receiverUntick L (E.postW i) = P_pre ++ swapRegisters L.a0 L.ah L.bh := rfl
+      rw [hru_eq, ECDSAAdd.run_append, hpre_m] at hrt_orig
+      have htk := ECDSAAdd.run_take (swapRegisters L.a0 L.ah L.bh) (m2.drop (E.postW i - 1)) u
+      rw [hsw_m, List.take_zero] at htk
+      exact htk.trans hrt_orig
+    have hu_eq : u = ECDSAAdd.run (swapRegisters L.a0 L.ah L.bh) List.nil s := by
+      rw [← hsw_u, swapRegisters_invol_local L.a0 L.ah L.bh (L.high_lengths hv) hsw_nd u]
+    have hprog_eq :
+        [.CX L.previous L.a0] ++ W.ReverseCarry.narrowReceiver (narrowSkywalkRecordLayout L (E.postW i)) (E.postW i) ++
+          skywalkSignedHalf L.aSign L.ext ++ [.CX L.a0 L.b0] ++
+          [.CX L.a0 L.previous] ++ W.repairedSwap L ++ [.CX L.a0 L.previous] =
+        P_pre ++ ([.CX L.a0 L.previous] ++ (W.repairedSwap L ++ [.CX L.a0 L.previous])) := by
+      simp only [P_pre, List.append_assoc]
+    rw [hprog_eq, ECDSAAdd.run_append, hpre_m, ECDSAAdd.run_append, hcx_m, List.take_zero, List.drop_zero,
+      ECDSAAdd.run_append, hrep_m]
+    have htk_cx := ECDSAAdd.run_take [.CX L.a0 L.previous] ((m2.drop (E.postW i - 1)).drop 1)
+      (ECDSAAdd.run (W.repairedSwap L) ((m2.drop (E.postW i - 1)).take 1) (ECDSAAdd.run [.CX L.a0 L.previous] List.nil u))
+    rw [hcx_m, List.take_zero] at htk_cx
+    rw [← htk_cx]
+    -- Prove `W.repairedSwap_eq` at state `u' = run [.CX L.a0 L.previous] List.nil u`:
+    let r := SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)
+    let ri := SkywalkTrace.next^[i] r
+    let z := ECDSAAdd.SkywalkNat.step^[i] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+    have hp0 : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
+    have hpodd : ECDSAAdd.p % 2 = 1 := by norm_num [ECDSAAdd.p]
+    obtain ⟨G, S, henc⟩ := SkywalkTrace.iter_encoded i false false (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) hp0 hpodd
+    change ri = SkywalkRails.encode G S (z.u : Int) (z.v : Int) at henc
+    have hpos : 0 < L.aMid.length := by simp [L, envTickLayout, wireBlock_length]; omega
+    have hposB : 0 < L.bMid.length := by rw [← hv.mids]; exact hpos
+    have hlenB_mid : (L.b0 :: L.bMid).length = E.postW i := by simp [L, envTickLayout, wireBlock_length]; omega
+    have sa : s.basis L.aSign = SkywalkRails.neg ri.a := by
+      have v := signedRegValue_sign (L.a0 :: L.aMid) L.aSign s.basis
+      change s.basis L.aSign = SkywalkRails.neg (signedRegValue L.a s.basis) at v; rw [hin.1] at v; exact v
+    have sb : s.basis L.bSign = SkywalkRails.neg ri.b := by
+      have v := signedRegValue_sign (L.b0 :: L.bMid) L.bSign s.basis
+      change s.basis L.bSign = SkywalkRails.neg (signedRegValue L.b s.basis) at v; rw [hin.2.1] at v; exact v
+    have hprev : s.basis L.previous = G := by
+      have h1 : s.basis L.previous = ri.g := hin.2.2.1; rw [h1, henc]; cases G <;> rfl
+    have henc_signs : SkywalkRails.neg ri.a = (G && SkywalkRails.neg (SkywalkRails.signed S (z.u : Int))) ∧
+        SkywalkRails.neg ri.b = (!G && SkywalkRails.neg (SkywalkRails.signed S (z.u : Int))) := by
+      have hval := ECDSAAdd.SkywalkNat.iter_valid i (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p) hp0 hpodd
+      have hvp : 0 < (z.v : Int) := by exact_mod_cast hval.1
+      have huv_nn : ¬ ((z.u : Int) + (z.v : Int) < 0) := by omega
+      rw [henc]; cases G <;> cases S <;> simp [SkywalkRails.encode, SkywalkRails.signed, SkywalkRails.neg, huv_nn]
+    set neg := SkywalkRails.neg (SkywalkRails.signed S (z.u : Int))
+    have ha_s : s.basis L.aSign = (G && neg) := sa.trans henc_signs.1
+    have hb_s : s.basis L.bSign = (!G && neg) := sb.trans henc_signs.2
+    -- Non-ramp GoodStackW512 gives strict `z.u + z.v < 2^(E.postW i - 1)` -> `ri.b` strictly fits `E.postW i`!
+    have hsum_strict : z.u + z.v < 2 ^ (E.postW i - 1) := hgood.2 i hi1 hi hdrop.1 hdrop.2
+    have hsum_int : (z.u : Int) + (z.v : Int) < ((2 ^ (E.postW i - 1) : Nat) : Int) := by exact_mod_cast hsum_strict
+    have hri_b_fit : -((2 ^ (E.postW i - 1) : Nat) : Int) ≤ ri.b ∧ ri.b < ((2 ^ (E.postW i - 1) : Nat) : Int) := by
+      rw [henc]; cases G <;> cases S <;> simp only [SkywalkRails.encode, SkywalkRails.signed, if_true, if_false, Bool.false_eq_true] <;> omega
+    have hb_last_s : s.basis (L.bMid.getD (L.bMid.length - 1) 0) = s.basis L.bSign := by
+      have h := W.fitted_sign L.b0 L.bSign L.bMid s.basis ri.b hposB
+        (by simpa only [SkywalkIntegerLayout.b, SkywalkIntegerLayout.bh, List.cons_append] using hin.2.1)
+        (by rw [hlenB_mid]; exact hri_b_fit.1) (by rw [hlenB_mid]; exact hri_b_fit.2)
+      exact h.symm
+    -- Wire distinctness from `hv.nodup`:
+    have hprev_out : L.previous ≠ L.a0 ∧ L.previous ∉ L.ah ∧ L.previous ∉ L.bh := by
+      have hp : L.previous ∉ (L.history :: L.ext :: L.a0 :: L.b0 :: (L.ah ++ L.bh ++ L.carry)) :=
+        (List.nodup_cons.mp hv.nodup).1
+      refine ⟨fun h => hp (by simp [h]), fun h => hp (by simp [h]), fun h => hp (by simp [h])⟩
+    -- Compute basis of `u = run (swapRegisters L.a0 L.ah L.bh) List.nil s` on `a0, previous, aSign, bSign, aMid.last, bMid.last`:
+    have hsw_c := swapRegisters_correct L.a0 L.ah L.bh (L.high_lengths hv) hsw_nd s List.nil
+    have inj_bool (a b : Bool) : a.toNat = b.toNat → a = b := by cases a <;> cases b <;> simp [Bool.toNat]
+    have hbit_ah (j : Nat) (hj : j < L.ah.length) :
+        u.basis (L.ah.getD j 0) = if s.basis L.a0 then s.basis (L.bh.getD j 0) else s.basis (L.ah.getD j 0) := by
+      have hj' : j < L.bh.length := by rw [← L.high_lengths hv]; exact hj
+      have h1 := ECDSAAdd.Arithmetic.regValue_bit L.ah j 0 (ECDSAAdd.run (swapRegisters L.a0 L.ah L.bh) List.nil s).basis hj
+      have h2 := ECDSAAdd.Arithmetic.regValue_bit L.bh j 0 s.basis hj'
+      have h3 := ECDSAAdd.Arithmetic.regValue_bit L.ah j 0 s.basis hj
+      rw [hsw_c.2.2.1] at h1
+      rw [hu_eq]
+      cases hc : s.basis L.a0 <;> simp only [hc, if_true, if_false, Bool.false_eq_true] at h1 ⊢
+      · exact inj_bool _ _ (h1.trans h3.symm)
+      · exact inj_bool _ _ (h1.trans h2.symm)
+    have hbit_bh (j : Nat) (hj : j < L.bh.length) :
+        u.basis (L.bh.getD j 0) = if s.basis L.a0 then s.basis (L.ah.getD j 0) else s.basis (L.bh.getD j 0) := by
+      have hj' : j < L.ah.length := by rw [L.high_lengths hv]; exact hj
+      have h1 := ECDSAAdd.Arithmetic.regValue_bit L.bh j 0 (ECDSAAdd.run (swapRegisters L.a0 L.ah L.bh) List.nil s).basis hj
+      have h2 := ECDSAAdd.Arithmetic.regValue_bit L.ah j 0 s.basis hj'
+      have h3 := ECDSAAdd.Arithmetic.regValue_bit L.bh j 0 s.basis hj
+      rw [hsw_c.2.2.2] at h1
+      rw [hu_eq]
+      cases hc : s.basis L.a0 <;> simp only [hc, if_true, if_false, Bool.false_eq_true] at h1 ⊢
+      · exact inj_bool _ _ (h1.trans h3.symm)
+      · exact inj_bool _ _ (h1.trans h2.symm)
+    have hm : L.aMid.length = L.bMid.length := hv.mids
+    have getD_ah_sign : L.ah.getD L.aMid.length 0 = L.aSign := by
+      rw [List.getD_eq_getElem _ _ (by simp [SkywalkIntegerLayout.ah])]
+      simp [SkywalkIntegerLayout.ah]
+    have getD_bh_sign : L.bh.getD L.aMid.length 0 = L.bSign := by
+      rw [hm, List.getD_eq_getElem _ _ (by simp [SkywalkIntegerLayout.bh])]
+      simp [SkywalkIntegerLayout.bh]
+    have getD_ah_mid : L.ah.getD (L.aMid.length - 1) 0 = L.aMid.getD (L.aMid.length - 1) 0 := by
+      rw [List.getD_eq_getElem _ _ (by simp [SkywalkIntegerLayout.ah]),
+          List.getD_eq_getElem _ _ (by omega)]
+      simp [SkywalkIntegerLayout.ah, List.getElem_append_left (by omega : L.aMid.length - 1 < L.aMid.length)]
+    have getD_bh_mid : L.bh.getD (L.aMid.length - 1) 0 = L.bMid.getD (L.bMid.length - 1) 0 := by
+      rw [hm, List.getD_eq_getElem _ _ (by simp [SkywalkIntegerLayout.bh]),
+          List.getD_eq_getElem _ _ (by omega)]
+      simp [SkywalkIntegerLayout.bh, List.getElem_append_left (by omega : L.bMid.length - 1 < L.bMid.length)]
+    have hu_aSign : u.basis L.aSign = if s.basis L.a0 then s.basis L.bSign else s.basis L.aSign := by
+      have h := hbit_ah L.aMid.length (by simp [SkywalkIntegerLayout.ah]); rwa [getD_ah_sign, getD_bh_sign] at h
+    have hu_bSign : u.basis L.bSign = if s.basis L.a0 then s.basis L.aSign else s.basis L.bSign := by
+      have h := hbit_bh L.aMid.length (by rw [hm]; simp [SkywalkIntegerLayout.bh]); rwa [getD_ah_sign, getD_bh_sign] at h
+    have hu_aMid : u.basis (L.aMid.getD (L.aMid.length - 1) 0) =
+        if s.basis L.a0 then s.basis (L.bMid.getD (L.bMid.length - 1) 0) else s.basis (L.aMid.getD (L.aMid.length - 1) 0) := by
+      have h := hbit_ah (L.aMid.length - 1) (by simp [SkywalkIntegerLayout.ah]); rwa [getD_ah_mid, getD_bh_mid] at h
+    have hu_bMid : u.basis (L.bMid.getD (L.bMid.length - 1) 0) =
+        if s.basis L.a0 then s.basis (L.aMid.getD (L.aMid.length - 1) 0) else s.basis (L.bMid.getD (L.bMid.length - 1) 0) := by
+      have h := hbit_bh (L.aMid.length - 1) (by rw [hm]; simp [SkywalkIntegerLayout.bh]); rwa [getD_ah_mid, getD_bh_mid] at h
+    have hu_a0 : u.basis L.a0 = s.basis L.a0 := by
+      rw [hu_eq]; exact hsw_c.2.1 L.a0
+        (fun h => (List.nodup_cons.mp hsw_nd).1 (List.mem_append_left _ h))
+        (fun h => (List.nodup_cons.mp hsw_nd).1 (List.mem_append_right _ h))
+    have hu_prev : u.basis L.previous = G := by
+      rw [hu_eq, hsw_c.2.1 L.previous hprev_out.2.1 hprev_out.2.2, hprev]
+    set u' := ECDSAAdd.run [.CX L.a0 L.previous] List.nil u
+    have hu'_cx : u'.basis L.previous = (G ^^ s.basis L.a0) ∧ ∀ q, q ≠ L.previous → u'.basis q = u.basis q := by
+      dsimp only [u']; rw [run_cx_single]
+      exact ⟨by simp [ECDSAAdd.writeBit, hu_prev, hu_a0], fun q hq => by simp [ECDSAAdd.writeBit, hq]⟩
+    have hne_aSign : L.aSign ≠ L.previous := fun e => hprev_out.2.1 (e ▸ by simp [SkywalkIntegerLayout.ah])
+    have hne_bSign : L.bSign ≠ L.previous := fun e => hprev_out.2.2 (e ▸ by simp [SkywalkIntegerLayout.bh])
+    have hne_aMid : L.aMid.getD (L.aMid.length - 1) 0 ≠ L.previous := fun e =>
+      hprev_out.2.1 (e ▸ List.mem_append_left [L.aSign] (W.repair_member_getD L.aMid (L.aMid.length - 1) (by omega)))
+    have hne_bMid : L.bMid.getD (L.bMid.length - 1) 0 ≠ L.previous := fun e =>
+      hprev_out.2.2 (e ▸ List.mem_append_left [L.bSign] (W.repair_member_getD L.bMid (L.bMid.length - 1) (by omega)))
+    have ha_u' : u'.basis L.aSign = (u'.basis L.previous && neg) := by
+      rw [hu'_cx.2 L.aSign hne_aSign, hu'_cx.1, hu_aSign, ha_s, hb_s]
+      cases s.basis L.a0 <;> cases G <;> cases neg <;> rfl
+    have hb_u' : u'.basis L.bSign = (!u'.basis L.previous && neg) := by
+      rw [hu'_cx.2 L.bSign hne_bSign, hu'_cx.1, hu_bSign, ha_s, hb_s]
+      cases s.basis L.a0 <;> cases G <;> cases neg <;> rfl
+    have hf_u' : (if u'.basis L.a0 then u'.basis (L.aMid.getD (L.aMid.length - 1) 0)
+        else u'.basis (L.bMid.getD (L.bMid.length - 1) 0)) =
+        (if u'.basis L.a0 then u'.basis L.aSign else u'.basis L.bSign) := by
+      rw [hu'_cx.2 L.a0 hprev_out.1.symm, hu'_cx.2 _ hne_aMid, hu'_cx.2 _ hne_bMid,
+          hu'_cx.2 L.aSign hne_aSign, hu'_cx.2 L.bSign hne_bSign, hu_a0, hu_aMid, hu_bMid, hu_aSign, hu_bSign]
+      cases s.basis L.a0 <;> simpa using hb_last_s
+    have hrep_eq := W.repairedSwap_eq L hv hpos u' ((m2.drop (E.postW i - 1)).take 1) neg ha_u' hb_u' hf_u'
+    rw [hrep_eq]
+    exact (cx_swapRegisters_conj L.a0 L.previous L.ah L.bh (L.high_lengths hv) hsw_nd
+      hprev_out.1.symm hprev_out.2.1 hprev_out.2.2 u).trans hsw_u
+  · rw [heqF, envTickR, if_neg hdrop, ECDSAAdd.run_append, hmc_ex, List.take_zero, List.drop_zero, hclean_cancel]
+    exact hrt_orig
 
 
 /-! ### 4. Pure `par = false` Compressed Stage (`CompressedEnvStage5`), Segment OB5 Simulation & Roundtrip -/
@@ -2350,10 +2677,10 @@ theorem env460_S : env460.S = 440 ∧ env460.lastGroup = 87 ∧ env460.Spack = 4
   exact ⟨rfl, rfl, rfl⟩
 
 theorem env460_counts_exact :
-    envSumRange (envTickFTofW env460.toWidths) 1 439 = 127906 ∧
-    envSumRange (envTickFMeasW env460.toWidths) 1 439 = 64209 ∧
-    envSumRange (envTickRTofW env460.toWidths) 1 439 = 127723 ∧
-    envSumRange (envTickRMeasW env460.toWidths) 1 439 = 63953 ∧
+    envSumRange (envTickFTofW env460.toWidths) 1 439 = 127808 ∧
+    envSumRange (envTickFMeasW env460.toWidths) 1 439 = 64160 ∧
+    envSumRange (envTickRTofW env460.toWidths) 1 439 = 127436 ∧
+    envSumRange (envTickRMeasW env460.toWidths) 1 439 = 64093 ∧
     envPackCount 1 439 = 87 := by
   decide +kernel
 
@@ -12571,10 +12898,10 @@ private theorem pmHSegs_counts_gen (segs : List (Nat × Nat × Nat)) :
     exact ⟨by omega, by omega, by omega, by omega⟩
 
 theorem pmForwardReverse460_counts :
-    ECDSAAdd.toffoliCount pmForward460 = 129211 ∧
-    ECDSAAdd.measurementCount pmForward460 = 65065 ∧
-    ECDSAAdd.toffoliCount pmReverse460 = 128950 ∧
-    ECDSAAdd.measurementCount pmReverse460 = 64635 := by
+    ECDSAAdd.toffoliCount pmForward460 = 129113 ∧
+    ECDSAAdd.measurementCount pmForward460 = 65016 ∧
+    ECDSAAdd.toffoliCount pmReverse460 = 128663 ∧
+    ECDSAAdd.measurementCount pmReverse460 = 64775 := by
   have hS := env460_toWidths_S
   have hnf := NativeFirstDirect.forward_counts base
   have hni := NativeFirstKnown.inverse_counts base
@@ -12588,16 +12915,16 @@ theorem pmForwardReverse460_counts :
   have hpd := envPackDecodeLast_props env460
   have hex := env460_counts_exact
   have hft : envSumRange (envTickFTofW env460.toWidths) 1 1 + envSumRange (envTickFTofW env460.toWidths) 2 175 +
-      envSumRange (envTickFTofW env460.toWidths) 177 263 = 127906 := by
+      envSumRange (envTickFTofW env460.toWidths) 177 263 = 127808 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.1
   have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 1 + envSumRange (envTickFMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickFMeasW env460.toWidths) 177 263 = 64209 := by
+      envSumRange (envTickFMeasW env460.toWidths) 177 263 = 64160 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.1
   have hrt : envSumRange (envTickRTofW env460.toWidths) 1 1 + envSumRange (envTickRTofW env460.toWidths) 2 175 +
-      envSumRange (envTickRTofW env460.toWidths) 177 263 = 127723 := by
+      envSumRange (envTickRTofW env460.toWidths) 177 263 = 127436 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.2.1
   have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 1 + envSumRange (envTickRMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickRMeasW env460.toWidths) 177 263 = 63953 := by
+      envSumRange (envTickRMeasW env460.toWidths) 177 263 = 64093 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 263]; exact hex.2.2.2.1
   have hpk : envPackCount 1 1 + envPackCount 2 175 + envPackCount 177 263 = 87 := by
     rw [← envPackCount_split 1 1 175, ← envPackCount_split 1 176 263]; exact hex.2.2.2.2
@@ -13684,28 +14011,19 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
 /-! ## Section 3. 87-Group + Codec4 `pmReplayDiv460` & `pmReplayMul460` -/
 
 def lateDivCK (t : Nat) : Nat :=
-  if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23 else 22
+  if t ≤ 416 then 26 else if t = 417 then 25 else if t ≤ 419 then 24 else if t ≤ 421 then 23 else 22
 
 def lateDivFK (t : Nat) : Nat :=
-  if t = 417 then 26 else if t ≤ 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23 else 22
+  if t ≤ 416 then 26 else if t = 417 then 25 else if t ≤ 419 then 24 else if t ≤ 421 then 23 else 22
 
 def lateDivFW (t : Nat) : Nat :=
-  if t = 417 then 59 else if t ≤ 419 then 58 else if t = 420 then 57 else if t ≤ 422 then 56
-  else if t = 423 then 55 else if t ≤ 425 then 54 else if t = 426 then 53 else if t ≤ 428 then 52
-  else if t = 429 then 51 else if t ≤ 431 then 50 else if t = 432 then 49 else if t ≤ 434 then 48
-  else if t = 435 then 47 else if t ≤ 437 then 46 else if t = 438 then 45 else 44
+  if t = 415 then 59 else if t ≤ 417 then 58 else if t = 418 then 57 else if t ≤ 420 then 56 else if t = 421 then 55 else if t ≤ 423 then 54 else if t ≤ 425 then 53 else if t = 426 then 52 else if t ≤ 428 then 51 else if t = 429 then 50 else if t ≤ 431 then 49 else if t ≤ 433 then 48 else if t = 434 then 47 else if t ≤ 436 then 46 else if t = 437 then 45 else 44
 
 def lateMulCK (t : Nat) : Nat :=
-  if t ≤ 418 then 26 else if t = 419 then 25 else if t ≤ 421 then 24 else if t = 422 then 23
-  else if t ≤ 424 then 22 else if t = 425 then 21 else if t ≤ 427 then 20 else if t = 428 then 19
-  else if t ≤ 430 then 18 else if t = 431 then 17 else if t ≤ 433 then 16 else if t = 434 then 15
-  else if t ≤ 436 then 14 else if t = 437 then 13 else 12
+  if t ≤ 416 then 26 else if t = 417 then 25 else if t ≤ 419 then 24 else if t ≤ 421 then 23 else if t = 422 then 22 else if t ≤ 424 then 21 else if t = 425 then 20 else if t ≤ 427 then 19 else if t = 428 then 18 else if t ≤ 430 then 17 else if t ≤ 432 then 16 else if t = 433 then 15 else if t ≤ 435 then 14 else if t = 436 then 13 else if t ≤ 438 then 12 else 11
 
 def lateMulFW (t : Nat) : Nat :=
-  if t ≤ 418 then 59 else if t = 419 then 58 else if t ≤ 421 then 57 else if t = 422 then 56
-  else if t ≤ 424 then 55 else if t = 425 then 54 else if t ≤ 427 then 53 else if t = 428 then 52
-  else if t ≤ 430 then 51 else if t = 431 then 50 else if t ≤ 433 then 49 else if t = 434 then 48
-  else if t ≤ 436 then 47 else if t = 437 then 46 else 45
+  if t ≤ 416 then 59 else if t = 417 then 58 else if t ≤ 419 then 57 else if t ≤ 421 then 56 else if t = 422 then 55 else if t ≤ 424 then 54 else if t = 425 then 53 else if t ≤ 427 then 52 else if t = 428 then 51 else if t ≤ 430 then 50 else if t ≤ 432 then 49 else if t = 433 then 48 else if t ≤ 435 then 47 else if t = 436 then 46 else if t ≤ 438 then 45 else 44
 
 private theorem ite_mem_Icc {P : Prop} [Decidable P] {lo hi a b : Nat}
     (ha : lo ≤ a ∧ a ≤ hi) (hb : lo ≤ b ∧ b ≤ hi) : lo ≤ (if P then a else b) ∧ (if P then a else b) ≤ hi := by
@@ -13720,38 +14038,38 @@ private theorem lateDivFK_bounds (t : Nat) : 22 ≤ lateDivFK t ∧ lateDivFK t 
 private theorem lateDivFW_bounds (t : Nat) : 44 ≤ lateDivFW t ∧ lateDivFW t ≤ 59 := by
   unfold lateDivFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateMulCK_bounds (t : Nat) : 12 ≤ lateMulCK t ∧ lateMulCK t ≤ 26 := by
+private theorem lateMulCK_bounds (t : Nat) : 11 ≤ lateMulCK t ∧ lateMulCK t ≤ 26 := by
   unfold lateMulCK; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateMulFW_bounds (t : Nat) : 45 ≤ lateMulFW t ∧ lateMulFW t ≤ 59 := by
+private theorem lateMulFW_bounds (t : Nat) : 44 ≤ lateMulFW t ∧ lateMulFW t ≤ 59 := by
   unfold lateMulFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
 /-- Independent per-tick graduated widths for `pmDiv` (`pmAddHalve`):
-    - `t ≤ 280` (`279` ticks, exact 5-tick group boundary `g = 0..55`): `(ck, fk, fw - 1)`,
-    - `281 ≤ t ≤ 416` (`136` ticks): `(ck, fk, fw)`,
-    - `t ∈ [417..439]` (`23` late ticks): per-tick optimum with `ck, fk ≥ 22` (half-width terminal theorem). -/
-def pmDivTickCK (ck t : Nat) : Nat := if t ≤ 416 then ck else lateDivCK t
-def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 416 then fk else lateDivFK t
-def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 280 then fw - 1 else if t ≤ 416 then fw else lateDivFW t
+    - `t ≤ 414` (`413` early ticks): `(ck, fk, fw - 1)`,
+    - `t ∈ [415..439]` (`25` late ticks): per-tick optimum with `ck, fk ≥ 22`. -/
+def pmDivTickCK (ck t : Nat) : Nat := if t ≤ 414 then ck else lateDivCK t
+def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 414 then fk else lateDivFK t
+def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 414 then fw - 1 else lateDivFW t
 
 /-- Independent per-tick graduated widths for `pmMul` (`pmDoubleAdd`):
-    - `t ≤ 416` (`415` ticks): `(ck, fk, fw)`,
-    - `t ∈ [417..439]` (`23` late ticks): unconstrained down to `(12, 12, 45)` via `pmDoubleAdd_mod_exact_term` (ZERO terminal error!). -/
-def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 416 then ck else lateMulCK t
-def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 416 then fk else lateMulCK t
-def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 416 then fw else lateMulFW t
+    - `t ≤ 40` (`39` early ticks, exact 5-tick group boundary `g < 8`): `(ck, fk, fw - 1)`,
+    - `41 ≤ t ≤ 414` (`374` ticks): `(ck, fk, fw)`,
+    - `t ∈ [415..439]` (`25` late ticks): unconstrained down to `(11, 11, 44)`. -/
+def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 414 then ck else lateMulCK t
+def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 414 then fk else lateMulCK t
+def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 40 then fw - 1 else if t ≤ 414 then fw else lateMulFW t
 
 theorem pmDivTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
     pmDivTickCK ck t ≤ 80 ∧ pmDivTickFK fk t ≤ 79 ∧ 35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 81 := by
   have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t; have hw := lateDivFW_bounds t
   unfold pmDivTickCK pmDivTickFK pmDivTickFW
-  refine ⟨by split <;> omega, by split <;> omega, by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega⟩
 
 theorem pmMulTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
     pmMulTickCK ck t ≤ 80 ∧ pmMulTickFK fk t ≤ 79 ∧ 35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 81 := by
   have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
   unfold pmMulTickCK pmMulTickFK pmMulTickFW
-  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega⟩
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
 
 theorem pmDivTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 256)
     (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
@@ -13760,7 +14078,7 @@ theorem pmDivTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (
   have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t; have hw := lateDivFW_bounds t
   unfold pmDivTickCK pmDivTickFK pmDivTickFW
   refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
-    by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
+    by split <;> omega, by split <;> omega⟩
 
 theorem pmDivTick_ge22 {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk) (t : Nat) :
     22 ≤ pmDivTickCK ck t ∧ 22 ≤ pmDivTickFK fk t := by
@@ -13769,13 +14087,13 @@ theorem pmDivTick_ge22 {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk) (t : Na
   exact ⟨by split <;> omega, by split <;> omega⟩
 
 theorem pmMulTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255)
-    (hfw_lo : 35 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
+    (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
     1 ≤ pmMulTickCK ck t ∧ pmMulTickCK ck t ≤ 85 ∧ 1 ≤ pmMulTickFK fk t ∧ pmMulTickFK fk t ≤ 255 ∧
     35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 256 := by
   have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
   unfold pmMulTickCK pmMulTickFK pmMulTickFW
   refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
-    by split <;> omega, by split <;> omega⟩
+    by split <;> (try split) <;> omega, by split <;> (try split) <;> omega⟩
 
 def pmDivTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
   if t = 0 then []
@@ -13961,41 +14279,41 @@ private theorem sum_range_78 (f : Nat → Nat) (a b : Nat)
   rw [hrep, List.sum_replicate, smul_eq_mul]
 
 private theorem sum_range_78_split (f : Nat → Nat) (a b1 b2 : Nat)
-    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 56 → f g = b1) (hhi : ∀ g, 56 ≤ g → g < 78 → f g = b2) :
-    ((List.range 78).map f).sum = a + 55 * b1 + 22 * b2 := by
-  have hsp : List.range 78 = 0 :: (List.range' 1 55 ++ List.range' 56 22) := by decide
+    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 8 → f g = b1) (hhi : ∀ g, 8 ≤ g → g < 78 → f g = b2) :
+    ((List.range 78).map f).sum = a + 7 * b1 + 70 * b2 := by
+  have hsp : List.range 78 = 0 :: (List.range' 1 7 ++ List.range' 8 70) := by decide
   rw [hsp, List.map_cons, List.sum_cons, List.map_append, List.sum_append, h0]
-  have hr1 : (List.range' 1 55).map f = List.replicate 55 b1 := by
+  have hr1 : (List.range' 1 7).map f = List.replicate 7 b1 := by
     apply List.ext_getElem; · simp
     · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
       simpa using hlo (1 + i) (by omega) (by simp at hi; omega)
-  have hr2 : (List.range' 56 22).map f = List.replicate 22 b2 := by
+  have hr2 : (List.range' 8 70).map f = List.replicate 70 b2 := by
     apply List.ext_getElem; · simp
     · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
-      simpa using hhi (56 + i) (by omega) (by simp at hi; omega)
+      simpa using hhi (8 + i) (by omega) (by simp at hi; omega)
   rw [hr1, hr2, List.sum_replicate, List.sum_replicate, smul_eq_mul, smul_eq_mul]; omega
 
-private theorem sum_range_78_9 (f : Nat → Nat) (b c83 c84 c85 c86 : Nat)
-    (hmid : ∀ g, 78 ≤ g → g < 83 → f g = b)
-    (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
-    ((List.range' 78 9).map f).sum = 5 * b + c83 + c84 + c85 + c86 := by
+private theorem sum_range_78_9 (f : Nat → Nat) (b c82 c83 c84 c85 c86 : Nat)
+    (hmid : ∀ g, 78 ≤ g → g < 82 → f g = b)
+    (h82 : f 82 = c82) (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
+    ((List.range' 78 9).map f).sum = 4 * b + c82 + c83 + c84 + c85 + c86 := by
   have hsp : List.range' 78 9 = [78, 79, 80, 81, 82, 83, 84, 85, 86] := by decide
   rw [hsp]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     hmid 78 (by omega) (by omega), hmid 79 (by omega) (by omega), hmid 80 (by omega) (by omega),
-    hmid 81 (by omega) (by omega), hmid 82 (by omega) (by omega), h83, h84, h85, h86]
+    hmid 81 (by omega) (by omega), h82, h83, h84, h85, h86]
   omega
 
 theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmReplayDiv460 ck fk fw yReg) =
-      16451 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17574 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
-      9036 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      9641 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      16484 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17661 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      9069 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      9728 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   let cellDT (t : Nat) : Nat := 256 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellDM (t : Nat) : Nat := 253 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellMT (t : Nat) : Nat := 256 + 2 * pmMulTickCK ck t + 3 + (pmMulTickFW fw t - 2) + pmMulTickFK fk t
@@ -14054,23 +14372,23 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
   set cM0 := 253 + 2 * ck + 3 + (fw - 2) + fk
   set cT1 := cT0 - 1
   set cM1 := cM0 - 1
-  have hcellD_lo (t : Nat) (ht : t ≤ 280) : cellDT t + 256 = cT1 ∧ cellDM t = cM1 := by
-    have ht16 : t ≤ 416 := by omega
-    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ht16, ↓reduceIte, cT1, cM1, cT0, cM0]
+  have hcellD_lo (t : Nat) (ht : t ≤ 414) : cellDT t + 256 = cT1 ∧ cellDM t = cM1 := by
+    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ↓reduceIte, cT1, cM1, cT0, cM0]
     exact ⟨by omega, by omega⟩
-  have hcellD_hi (t : Nat) (ht1 : ¬ t ≤ 280) (ht2 : t ≤ 416) : cellDT t + 256 = cT0 ∧ cellDM t = cM0 := by
-    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht1, ht2, ↓reduceIte, cT0, cM0]
-    exact ⟨by omega, trivial⟩
-  have hcellM_lo (t : Nat) (ht : t ≤ 416) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
-    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ↓reduceIte, cT0, cM0]
+  have hcellM_lo (t : Nat) (ht : t ≤ 40) : cellMT t + 256 = cT1 ∧ cellMM t = cM1 := by
+    have ht14 : t ≤ 414 := by omega
+    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ht14, ↓reduceIte, cT1, cM1, cT0, cM0]
+    exact ⟨by omega, by omega⟩
+  have hcellM_hi (t : Nat) (ht1 : ¬ t ≤ 40) (ht2 : t ≤ 414) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
+    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht1, ht2, ↓reduceIte, cT0, cM0]
     exact ⟨by omega, trivial⟩
   have hgrp_d (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 56 then 20 + 5 * cT1 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then cT0 + 2606 else if g = 84 then 3199 else if g = 85 then 3173 else 3157) ∧
+        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 82 then 20 + 5 * cT1
+         else if g = 82 then 4 * cT1 + 670 else if g = 83 then 3236 else if g = 84 then 3187 else if g = 85 then 3168 else 3153) ∧
       ECDSAAdd.measurementCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 56 then 6 + 5 * cM1 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then cM0 + 1556 else if g = 84 then 1890 else if g = 85 then 1864 else 1848) := by
+        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 82 then 6 + 5 * cM1
+         else if g = 82 then 4 * cM1 + 397 else if g = 83 then 1927 else if g = 84 then 1878 else if g = 85 then 1859 else 1844) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_d (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_d (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -14085,49 +14403,36 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       have h1 := hcellD_lo 2 (by decide); have h2 := hcellD_lo 3 (by decide)
       have h3 := hcellD_lo 4 (by decide); have h4 := hcellD_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
-    · by_cases hg56 : g < 56
+    · by_cases hg82 : g < 82
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
         have c0 := hcellD_lo (5 * g + 1) (by omega); have c1 := hcellD_lo (5 * g + 2) (by omega)
         have c2 := hcellD_lo (5 * g + 3) (by omega); have c3 := hcellD_lo (5 * g + 4) (by omega); have c4 := hcellD_lo (5 * g + 5) (by omega)
-        simp only [hg0, hg56, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+        simp only [hg0, hg82, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
-      · by_cases hg83 : g < 83
-        · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
-              5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
-              5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
-          have c0 := hcellD_hi (5 * g + 1) (by omega) (by omega); have c1 := hcellD_hi (5 * g + 2) (by omega) (by omega)
-          have c2 := hcellD_hi (5 * g + 3) (by omega) (by omega); have c3 := hcellD_hi (5 * g + 4) (by omega) (by omega)
-          have c4 := hcellD_hi (5 * g + 5) (by omega) (by omega)
-          simp only [hg0, hg56, hg83, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
+      · have h5 : g = 82 ∨ g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
+        rcases h5 with rfl | rfl | rfl | rfl | rfl
+        · simp only [show ¬(82 = 0) by decide, show ¬(82 < 82) by decide,
+            Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+          have h0 := hcellD_lo 411 (by decide); have h1 := hcellD_lo 412 (by decide)
+          have h2 := hcellD_lo 413 (by decide); have h3 := hcellD_lo 414 (by decide)
+          have h4 : cellDT 415 + 256 = 650 ∧ cellDM 415 = 391 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
           exact ⟨by omega, by omega⟩
-        · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
-          rcases h4 with rfl | rfl | rfl | rfl
-          · simp only [show ¬(83 = 0) by decide, show ¬(83 < 56) by decide, show ¬(83 < 83) by decide,
-              Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-            have h0 := hcellD_hi 416 (by decide) (by decide)
-            have h1 : cellDT 417 + 256 = 650 ∧ cellDM 417 = 391 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
-            have h2 : cellDT 418 + 256 = 648 ∧ cellDM 418 = 389 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
-            have h3 : cellDT 419 + 256 = 646 ∧ cellDM 419 = 387 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
-            have h4 : cellDT 420 + 256 = 642 ∧ cellDM 420 = 383 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
-            exact ⟨by omega, by omega⟩
-          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
-          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
-          · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+        · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+        · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+        · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
+        · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
   have hgrp_m (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 83 then 20 + 5 * cT0
-         else if g = 83 then cT0 + 2608 else if g = 84 then 3198 else if g = 85 then 3130 else 3062) ∧
+        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 8 then 20 + 5 * cT1 else if g < 82 then 20 + 5 * cT0
+         else if g = 82 then 4 * cT0 + 670 else if g = 83 then 3238 else if g = 84 then 3178 else if g = 85 then 3110 else 3050) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 83 then 6 + 5 * cM0
-         else if g = 83 then cM0 + 1558 else if g = 84 then 1889 else if g = 85 then 1821 else 1753) := by
+        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 8 then 6 + 5 * cM1 else if g < 82 then 6 + 5 * cM0
+         else if g = 82 then 4 * cM0 + 397 else if g = 83 then 1929 else if g = 84 then 1869 else if g = 85 then 1801 else 1741) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_m (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -14142,32 +14447,43 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       have h1 := hcellM_lo 2 (by decide); have h2 := hcellM_lo 3 (by decide)
       have h3 := hcellM_lo 4 (by decide); have h4 := hcellM_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
-    · by_cases hg83 : g < 83
+    · by_cases hglo : g < 8
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
         have c0 := hcellM_lo (5 * g + 1) (by omega); have c1 := hcellM_lo (5 * g + 2) (by omega)
         have c2 := hcellM_lo (5 * g + 3) (by omega); have c3 := hcellM_lo (5 * g + 4) (by omega); have c4 := hcellM_lo (5 * g + 5) (by omega)
-        simp only [hg0, hg83, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+        simp only [hg0, hglo, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
-      · have h4 : g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
-        rcases h4 with rfl | rfl | rfl | rfl
-        · simp only [show ¬(83 = 0) by decide, show ¬(83 < 83) by decide,
-            Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-          have h0 := hcellM_lo 416 (by decide)
-          have h1 : cellMT 417 + 256 = 650 ∧ cellMM 417 = 391 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
-          have h2 : cellMT 418 + 256 = 650 ∧ cellMM 418 = 391 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
-          have h3 : cellMT 419 + 256 = 646 ∧ cellMM 419 = 387 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
-          have h4 : cellMT 420 + 256 = 642 ∧ cellMM 420 = 383 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+      · by_cases hg82 : g < 82
+        · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 439 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 439 ∧
+              5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 439 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 439 ∧
+              5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 439 := by omega
+          have c0 := hcellM_hi (5 * g + 1) (by omega) (by omega); have c1 := hcellM_hi (5 * g + 2) (by omega) (by omega)
+          have c2 := hcellM_hi (5 * g + 3) (by omega) (by omega); have c3 := hcellM_hi (5 * g + 4) (by omega) (by omega)
+          have c4 := hcellM_hi (5 * g + 5) (by omega) (by omega)
+          simp only [hg0, hglo, hg82, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
+            hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
           exact ⟨by omega, by omega⟩
-        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2269 ∧
-      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1461 := by
+        · have h5 : g = 82 ∨ g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
+          rcases h5 with rfl | rfl | rfl | rfl | rfl
+          · simp only [show ¬(82 = 0) by decide, show ¬(82 < 8) by decide, show ¬(82 < 82) by decide,
+              Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+            have h0 := hcellM_hi 411 (by decide) (by decide); have h1 := hcellM_hi 412 (by decide) (by decide)
+            have h2 := hcellM_hi 413 (by decide) (by decide); have h3 := hcellM_hi 414 (by decide) (by decide)
+            have h4 : cellMT 415 + 256 = 650 ∧ cellMM 415 = 391 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+            exact ⟨by omega, by omega⟩
+          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 2267 ∧
+      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1459 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_d 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_d 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -14177,8 +14493,8 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2,
       cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
     norm_num
-  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2160 ∧
-      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1352 := by
+  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 2148 ∧
+      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1340 := by
     have hc := Codec4.countsAt codec4Map
     have t0 := htick_m 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
     have t1 := htick_m 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
@@ -14195,63 +14511,67 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
   have hsc78 := SuperCodec.countsAt (bankMap 78)
   have hsc0 := SuperCodec.countsAt (bankMap 0)
   have hd_flat1T : ECDSAAdd.toffoliCount ((List.range 78).flatMap (pmDivGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT1) + 55 * (20 + 5 * cT1) + 22 * (20 + 5 * cT0) := by
+      (20 + 312 + 4 * cT1) + 77 * (20 + 5 * cT1) := by
     rw [toffoliCount_flatMap]
-    exact sum_range_78_split _ _ _ _
+    exact sum_range_78 _ _ _
       (by simpa using (hgrp_d 0 (by decide)).1)
-      (fun g h1 h56 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h56] at this; exact this)
-      (fun g h56 h78 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 h78 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hd_flat1M : ECDSAAdd.measurementCount ((List.range 78).flatMap (pmDivGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM1) + 55 * (6 + 5 * cM1) + 22 * (6 + 5 * cM0) := by
+      (6 + 56 + 4 * cM1) + 77 * (6 + 5 * cM1) := by
     rw [measurementCount_flatMap]
-    exact sum_range_78_split _ _ _ _
+    exact sum_range_78 _ _ _
       (by simpa using (hgrp_d 0 (by decide)).2)
-      (fun g h1 h56 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h56] at this; exact this)
-      (fun g h56 h78 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 h78 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hd_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (cT0 + 2606) + 3199 + 3173 + 3157 := by
+      4 * (20 + 5 * cT1) + (4 * cT1 + 670) + 3236 + 3187 + 3168 + 3153 := by
     rw [toffoliCount_flatMap]
-    exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos h83] at this; exact this)
+    exact sum_range_78_9 _ _ _ _ _ _ _
+      (fun g h1 h82 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h82] at this; exact this)
+      (by simpa using (hgrp_d 82 (by decide)).1)
       (by simpa using (hgrp_d 83 (by decide)).1)
       (by simpa using (hgrp_d 84 (by decide)).1)
       (by simpa using (hgrp_d 85 (by decide)).1)
       (by simpa using (hgrp_d 86 (by decide)).1)
   have hd_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).flatMap (pmDivGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (cM0 + 1556) + 1890 + 1864 + 1848 := by
+      4 * (6 + 5 * cM1) + (4 * cM1 + 397) + 1927 + 1878 + 1859 + 1844 := by
     rw [measurementCount_flatMap]
-    exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos h83] at this; exact this)
+    exact sum_range_78_9 _ _ _ _ _ _ _
+      (fun g h1 h82 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h82] at this; exact this)
+      (by simpa using (hgrp_d 82 (by decide)).2)
       (by simpa using (hgrp_d 83 (by decide)).2)
       (by simpa using (hgrp_d 84 (by decide)).2)
       (by simpa using (hgrp_d 85 (by decide)).2)
       (by simpa using (hgrp_d 86 (by decide)).2)
   have hm_flat1T : ECDSAAdd.toffoliCount ((List.range 78).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT0) + 77 * (20 + 5 * cT0) := by
+      (20 + 312 + 4 * cT1) + 7 * (20 + 5 * cT1) + 70 * (20 + 5 * cT0) := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_78 _ _ _
+    exact sum_range_78_split _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).1)
-      (fun g h1 h78 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 hlo => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos hlo] at this; exact this)
+      (fun g hlo h78 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hm_flat1M : ECDSAAdd.measurementCount ((List.range 78).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM0) + 77 * (6 + 5 * cM0) := by
+      (6 + 56 + 4 * cM1) + 7 * (6 + 5 * cM1) + 70 * (6 + 5 * cM0) := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_78 _ _ _
+    exact sum_range_78_split _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).2)
-      (fun g h1 h78 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos (by omega)] at this; exact this)
+      (fun g h1 hlo => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos hlo] at this; exact this)
+      (fun g hlo h78 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)] at this; exact this)
   have hm_flat2T : ECDSAAdd.toffoliCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (20 + 5 * cT0) + (cT0 + 2608) + 3198 + 3130 + 3062 := by
+      4 * (20 + 5 * cT0) + (4 * cT0 + 670) + 3238 + 3178 + 3110 + 3050 := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos h83] at this; exact this)
+    exact sum_range_78_9 _ _ _ _ _ _ _
+      (fun g h1 h82 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos h82] at this; exact this)
+      (by simpa using (hgrp_m 82 (by decide)).1)
       (by simpa using (hgrp_m 83 (by decide)).1)
       (by simpa using (hgrp_m 84 (by decide)).1)
       (by simpa using (hgrp_m 85 (by decide)).1)
       (by simpa using (hgrp_m 86 (by decide)).1)
   have hm_flat2M : ECDSAAdd.measurementCount ((List.range' 78 9).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      5 * (6 + 5 * cM0) + (cM0 + 1558) + 1889 + 1821 + 1753 := by
+      4 * (6 + 5 * cM0) + (4 * cM0 + 397) + 1929 + 1869 + 1801 + 1741 := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_78_9 _ _ _ _ _ _
-      (fun g h1 h83 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos h83] at this; exact this)
+    exact sum_range_78_9 _ _ _ _ _ _ _
+      (fun g h1 h82 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos h82] at this; exact this)
+      (by simpa using (hgrp_m 82 (by decide)).2)
       (by simpa using (hgrp_m 83 (by decide)).2)
       (by simpa using (hgrp_m 84 (by decide)).2)
       (by simpa using (hgrp_m 85 (by decide)).2)
@@ -14262,9 +14582,9 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) 
   · simp only [pmReplayDiv460, ECDSAAdd.measurementCount_append, hsc78.2.1, hsc78.2.2.2, hsc0.2.1, hsc0.2.2.2,
       hd_flat1M, hd_flat2M, hc4_d.2, hcpM, cM1, cM0]; omega
   · simp only [pmReplayMul460, ECDSAAdd.toffoliCount_append, hsc78.1, hsc78.2.2.1, hsc0.1, hsc0.2.2.1,
-      hm_flat1T, hm_flat2T, hc4_m.1, hcpT, cT0]; omega
+      hm_flat1T, hm_flat2T, hc4_m.1, hcpT, cT1, cT0]; omega
   · simp only [pmReplayMul460, ECDSAAdd.measurementCount_append, hsc78.2.1, hsc78.2.2.2, hsc0.2.1, hsc0.2.2.2,
-      hm_flat1M, hm_flat2M, hc4_m.2, hcpM, cM0]; omega
+      hm_flat1M, hm_flat2M, hc4_m.2, hcpM, cM1, cM0]; omega
 
 theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) :
@@ -14645,12 +14965,12 @@ def pmTermBadBoundDiv : Nat :=
   2 * 2 ^ (255 - 22) + 2 ^ (255 - 22)
 
 def pmDivWalkLateBound (x : Nat) : Nat :=
-  ((List.range' 417 23).map (fun t =>
+  ((List.range' 415 25).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
     else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t))).sum
 
 def pmMulWalkLateBound (x : Nat) : Nat :=
-  ((List.range' 417 23).map (fun t =>
+  ((List.range' 415 25).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
     else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t))).sum
 
@@ -14658,14 +14978,14 @@ def pmMulWalkLateBound (x : Nat) : Nat :=
 def pmDivWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
   pmTermBadBoundDiv +
-  279 * pmDivTickBadBound ck fk (fw - 1) +
-  136 * pmDivTickBadBound ck fk fw +
+  413 * pmDivTickBadBound ck fk (fw - 1) +
   pmDivWalkLateBound x
 
 /-- Input-dependent zero-terminal-error `pmMul` walk failure bound for odd `0 < x < p`. -/
 def pmMulWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
-  415 * pmMulTickBadBound ck fk fw +
+  39 * pmMulTickBadBound ck fk (fw - 1) +
+  374 * pmMulTickBadBound ck fk fw +
   pmMulWalkLateBound x
 
 private theorem goodPMAddHalveTerm_mono {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk)
@@ -14716,9 +15036,9 @@ private theorem sum_toFinset_nodup (l : List Nat) (hnd : l.Nodup) (f : Nat → N
     obtain ⟨ha, hnd'⟩ := List.nodup_cons.mp hnd
     rw [List.toFinset_cons, Finset.sum_insert (by simpa using ha), ih hnd', List.map_cons, List.sum_cons]
 
-private theorem sum_ico_417_440 (f : Nat → Nat) :
-    ∑ t ∈ Finset.Ico 417 440, f t = ((List.range' 417 23).map f).sum := by
-  have h : (Finset.Ico 417 440 : Finset Nat) = (List.range' 417 23).toFinset := by decide
+private theorem sum_ico_415_440 (f : Nat → Nat) :
+    ∑ t ∈ Finset.Ico 415 440, f t = ((List.range' 415 25).map f).sum := by
+  have h : (Finset.Ico 415 440 : Finset Nat) = (List.range' 415 25).toFinset := by decide
   rw [h, sum_toFinset_nodup _ List.nodup_range']
 
 /-- Single-scalar terminal-deduplicated failure cardinality bound for `GoodPMDivWalk`. -/
@@ -14737,12 +15057,11 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck �
     z.u ≠ 0 ∧
     ¬ GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (!(decide (z.u % 2 = 0)))
         (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val)
-  let B_lo := (Finset.Ico 2 281).biUnion St
-  let B_hi := (Finset.Ico 281 417).biUnion St
-  let B_late := (Finset.Ico 417 440).biUnion (fun t =>
+  let B0 := (Finset.Ico 2 415).biUnion St
+  let B_late := (Finset.Ico 415 440).biUnion (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ) ⊆
-      (((S0 ∪ Sterm) ∪ B_lo) ∪ B_hi) ∪ B_late := by
+      ((S0 ∪ Sterm) ∪ B0) ∪ B_late := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMDivWalk, not_and, not_forall, not_or] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
@@ -14752,19 +15071,16 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck �
       · have hge22 := pmDivTick_ge22 hck_lo hfk_lo t
         have hnt : ¬ GoodPMAddHalveTerm 22 22 κ.val := fun hg =>
           hbad2 hzu (goodPMAddHalveTerm_mono hge22.1 hge22.2 _ hg)
-        exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-          (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnt⟩))))
+        exact Finset.mem_union_left _ (Finset.mem_union_left _
+          (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnt⟩)))
       · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad1⟩
-        by_cases hlt1 : t < 281
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _
-            (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
-        · by_cases hlt2 : t < 417
-          · exact Finset.mem_union_left _
-              (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, hlt2⟩, hmem⟩))
-          · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
-              by rw [if_neg hzu]; exact hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))))
+        by_cases hlt1 : t < 415
+        · exact Finset.mem_union_left _
+            (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
+        · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
+            by rw [if_neg hzu]; exact hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
   have hS0 := goodStep1_bad_card hx_ne
   have hSterm : Sterm.card ≤ pmTermBadBoundDiv :=
     pmAddHalve_term_bad_card (ck := 22) (fk := 22) (by decide) (by decide) (by decide) (by decide)
@@ -14782,26 +15098,18 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck �
       hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.1 hnd.2.1
     exact (Finset.card_le_card hsub_t).trans hcard
-  have hB_lo : B_lo.card ≤ 279 * pmDivTickBadBound ck fk (fw - 1) :=
+  have hB0 : B0.card ≤ 413 * pmDivTickBadBound ck fk (fw - 1) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
       have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw - 1 := by
         unfold pmDivTickCK pmDivTickFK pmDivTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
-  have hB_hi : B_hi.card ≤ 136 * pmDivTickBadBound ck fk fw :=
-    (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
-      have h1 := Finset.mem_Ico.mp ht
-      have hle := hSt t (by omega)
-      have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw := by
-        unfold pmDivTickCK pmDivTickFK pmDivTickFW
-        exact ⟨if_pos (by omega), if_pos (by omega), by rw [if_neg (by omega), if_pos (by omega)]⟩
-      rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
   have hB_late : B_late.card ≤ pmDivWalkLateBound x := by
     refine (Finset.card_biUnion_le).trans ?_
-    have hsum_le : ∑ t ∈ Finset.Ico 417 440,
+    have hsum_le : ∑ t ∈ Finset.Ico 415 440,
         (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
-        ∑ t ∈ Finset.Ico 417 440,
+        ∑ t ∈ Finset.Ico 415 440,
           (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
            else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t)) := by
       refine Finset.sum_le_sum (fun t ht => ?_)
@@ -14812,22 +15120,20 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck �
         have heq : pmDivTickCK ck t = pmDivTickCK 27 t ∧ pmDivTickFK fk t = pmDivTickFK 27 t ∧
             pmDivTickFW fw t = pmDivTickFW 60 t := by
           unfold pmDivTickCK pmDivTickFK pmDivTickFW
-          have hnt1 : ¬ t ≤ 416 := by omega
-          have hnt2 : ¬ t ≤ 280 := by omega
-          simp only [hnt1, hnt2, ↓reduceIte, and_self]
+          have hnt1 : ¬ t ≤ 414 := by omega
+          simp only [hnt1, ↓reduceIte, and_self]
         rwa [heq.1, heq.2.1, heq.2.2] at hle
-    exact hsum_le.trans (le_of_eq (sum_ico_417_440 _))
+    exact hsum_le.trans (le_of_eq (sum_ico_415_440 _))
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le (((S0 ∪ Sterm) ∪ B_lo) ∪ B_hi) B_late
-  have hu3 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B_lo) B_hi
-  have hu4 := Finset.card_union_le (S0 ∪ Sterm) B_lo
-  have hu5 := Finset.card_union_le S0 Sterm
+  have hu2 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B_late
+  have hu3 := Finset.card_union_le (S0 ∪ Sterm) B0
+  have hu4 := Finset.card_union_le S0 Sterm
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
   unfold pmDivWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
 /-- Single-scalar zero-terminal-error failure cardinality bound for `GoodPMMulWalk`. -/
 theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85)
-    (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255) (hfw : 35 ≤ fw) (hfw_hi : fw ≤ 256)
+    (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ)).card ≤
       pmMulWalkBadBound ck fk fw x := by
@@ -14842,22 +15148,26 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     z.u ≠ 0 ∧
     ¬ GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
-  let B0 := (Finset.Ico 2 417).biUnion St
-  let B_late := (Finset.Ico 417 440).biUnion (fun t =>
+  let B_lo := (Finset.Ico 2 41).biUnion St
+  let B_hi := (Finset.Ico 41 415).biUnion St
+  let B_late := (Finset.Ico 415 440).biUnion (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
-      (S0 ∪ B0) ∪ B_late := by
+      ((S0 ∪ B_lo) ∪ B_hi) ∪ B_late := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMMulWalk, not_and, not_forall] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
     · obtain ⟨t, ht1, ht2, hzu, hng⟩ := hκ h0
       have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hng⟩
-      by_cases hlt1 : t < 417
-      · exact Finset.mem_union_left _
-          (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
-      · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
-          by rw [if_neg hzu]; exact hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))
+      by_cases hlt1 : t < 41
+      · exact Finset.mem_union_left _ (Finset.mem_union_left _
+          (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
+      · by_cases hlt2 : t < 415
+        · exact Finset.mem_union_left _
+            (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, hlt2⟩, hmem⟩))
+        · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
+            by rw [if_neg hzu]; exact hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
   have hS0 := goodStep1_bad_card hx_ne
   have hSt (t : Nat) (ht2 : 2 ≤ t) :
       (St t).card ≤ pmMulTickBadBound (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) := by
@@ -14875,18 +15185,26 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
       hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.2.2.1 hnd.2.2.2
     exact (Finset.card_le_card hsub_t).trans hcard
-  have hB0 : B0.card ≤ 415 * pmMulTickBadBound ck fk fw :=
+  have hB_lo : B_lo.card ≤ 39 * pmMulTickBadBound ck fk (fw - 1) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
-      have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw := by
+      have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw - 1 := by
         unfold pmMulTickCK pmMulTickFK pmMulTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
+      rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
+  have hB_hi : B_hi.card ≤ 374 * pmMulTickBadBound ck fk fw :=
+    (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
+      have h1 := Finset.mem_Ico.mp ht
+      have hle := hSt t (by omega)
+      have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw := by
+        unfold pmMulTickCK pmMulTickFK pmMulTickFW
+        exact ⟨if_pos (by omega), if_pos (by omega), by rw [if_neg (by omega), if_pos (by omega)]⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
   have hB_late : B_late.card ≤ pmMulWalkLateBound x := by
     refine (Finset.card_biUnion_le).trans ?_
-    have hsum_le : ∑ t ∈ Finset.Ico 417 440,
+    have hsum_le : ∑ t ∈ Finset.Ico 415 440,
         (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
-        ∑ t ∈ Finset.Ico 417 440,
+        ∑ t ∈ Finset.Ico 415 440,
           (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
            else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t)) := by
       refine Finset.sum_le_sum (fun t ht => ?_)
@@ -14897,13 +15215,15 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
         have heq : pmMulTickCK ck t = pmMulTickCK 27 t ∧ pmMulTickFK fk t = pmMulTickFK 27 t ∧
             pmMulTickFW fw t = pmMulTickFW 60 t := by
           unfold pmMulTickCK pmMulTickFK pmMulTickFW
-          have hnt1 : ¬ t ≤ 416 := by omega
-          simp only [hnt1, ↓reduceIte, and_self]
+          have hnt1 : ¬ t ≤ 414 := by omega
+          have hnt2 : ¬ t ≤ 40 := by omega
+          simp only [hnt1, hnt2, ↓reduceIte, and_self]
         rwa [heq.1, heq.2.1, heq.2.2] at hle
-    exact hsum_le.trans (le_of_eq (sum_ico_417_440 _))
+    exact hsum_le.trans (le_of_eq (sum_ico_415_440 _))
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le (S0 ∪ B0) B_late
-  have hu3 := Finset.card_union_le S0 B0
+  have hu2 := Finset.card_union_le ((S0 ∪ B_lo) ∪ B_hi) B_late
+  have hu3 := Finset.card_union_le (S0 ∪ B_lo) B_hi
+  have hu4 := Finset.card_union_le S0 B_lo
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
   unfold pmMulWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
@@ -16823,13 +17143,13 @@ def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
 theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      275377 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      276115 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      139501 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      140197 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      275410 + 415 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      276202 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      139534 + 415 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      140284 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
