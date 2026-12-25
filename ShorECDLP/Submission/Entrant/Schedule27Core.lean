@@ -5140,14 +5140,14 @@ theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [List.count_append, pointX, pointY] at this ⊢; omega
 
-/-- `SQC_STRK` optimized squaring core: computes `pointX ← (pointX - pointY^2) mod p` (`33,656` Tof, `33,656` Meas). -/
+/-- `SQC_STRK` optimized squaring core: computes `pointX ← (pointX - pointY^2) mod p` (`32,937` Tof, `32,937` Meas). -/
 def sqcStrkPhys : ECDSAAdd.Program :=
   sqcStrkCoreSubOpt sqcG pointY pointX cleanPool810
 
 theorem sqcStrkPhys_counts :
-    ECDSAAdd.toffoliCount sqcStrkPhys = 33656 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 33656 := by
+    ECDSAAdd.toffoliCount sqcStrkPhys = 32937 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 32937 := by
   have h := sqcStrkCoreSubOpt_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
   simpa [sqcStrkPhys, sqcG] using h
 
 theorem sqcStrkPhys_props :
@@ -5155,7 +5155,7 @@ theorem sqcStrkPhys_props :
     GatePhysical sqcStrkPhys ∧
     ECDSAAdd.Challenge.gateSlots sqcStrkPhys ≤ 2600000 := by
   have h := sqcStrkCoreSubOpt_props sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
   refine ⟨fun w hw => ?_, h.2.1, h.2.2⟩
   have hm := h.1 hw
   simp only [List.mem_toFinset, List.mem_append] at hm ⊢
@@ -5171,7 +5171,7 @@ theorem sqcStrkPhys_correct (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List 
     ∀ q, q ∉ pointX → (ECDSAAdd.run sqcStrkPhys ms s).basis q = s.basis q := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hres := sqcStrkCoreSubOpt_correct sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup s ms hcl
+    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup s ms hcl
     (hx ▸ ZMod.val_lt X) (by rw [hy, hx, ZMod.natCast_zmod_val]; exact hgood)
   refine ⟨hres.1, ?_, hres.2.1⟩
   have h2 := hres.2.2
@@ -5266,7 +5266,7 @@ def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5090264 else 5528232 := by
+      if k = 16 then 5087388 else 5525356 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5318,7 +5318,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h6 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h5 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 33656) h6 (fun h' =>
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 32937) h6 (fun h' =>
     (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
   have h8 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h7 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
@@ -5565,7 +5565,7 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5090264 else 5528232) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5087388 else 5525356) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
     ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk (start + 513)
@@ -14646,7 +14646,7 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5090264 else 5528232) ∧
+      if k = 16 then 5087388 else 5525356) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
     ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
@@ -14683,7 +14683,7 @@ theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Na
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5090264 else 5528232) ∧
+      if k = 16 then 5087388 else 5525356) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
     ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := signedBodyDet1355_static k hk (start + 513)
