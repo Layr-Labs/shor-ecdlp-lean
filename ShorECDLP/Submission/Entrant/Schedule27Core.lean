@@ -1544,10 +1544,10 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmFK pmFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 546217 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 303332 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 546304 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 303419 := by
+    ECDSAAdd.toffoliCount pmDivPhys = 538851 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 299694 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 538938 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 299781 := by
   have h := pmDivMul460_counts pmCK pmFK pmFW (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmFK pmFW pmYReg pmIsEven)
@@ -5140,14 +5140,14 @@ theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [List.count_append, pointX, pointY] at this ⊢; omega
 
-/-- `SQC_STRK` optimized squaring core: computes `pointX ← (pointX - pointY^2) mod p` (`32,937` Tof, `32,937` Meas). -/
+/-- `SQC_STRK` optimized squaring core: computes `pointX ← (pointX - pointY^2) mod p` (`33,656` Tof, `33,656` Meas). -/
 def sqcStrkPhys : ECDSAAdd.Program :=
   sqcStrkCoreSubOpt sqcG pointY pointX cleanPool810
 
 theorem sqcStrkPhys_counts :
-    ECDSAAdd.toffoliCount sqcStrkPhys = 32937 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 32937 := by
+    ECDSAAdd.toffoliCount sqcStrkPhys = 33656 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 33656 := by
   have h := sqcStrkCoreSubOpt_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
+    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup
   simpa [sqcStrkPhys, sqcG] using h
 
 theorem sqcStrkPhys_props :
@@ -5155,7 +5155,7 @@ theorem sqcStrkPhys_props :
     GatePhysical sqcStrkPhys ∧
     ECDSAAdd.Challenge.gateSlots sqcStrkPhys ≤ 2600000 := by
   have h := sqcStrkCoreSubOpt_props sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup
+    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup
   refine ⟨fun w hw => ?_, h.2.1, h.2.2⟩
   have hm := h.1 hw
   simp only [List.mem_toFinset, List.mem_append] at hm ⊢
@@ -5171,7 +5171,7 @@ theorem sqcStrkPhys_correct (X Y : ECDSAAdd.Fp) (s : ECDSAAdd.State) (ms : List 
     ∀ q, q ∉ pointX → (ECDSAAdd.run sqcStrkPhys ms s).basis q = s.basis q := by
   haveI : NeZero ECDSAAdd.p := ⟨Nat.ne_of_gt p_pos⟩
   have hres := sqcStrkCoreSubOpt_correct sqcG (by decide) (by decide) pointY pointX cleanPool810
-    pointY_len pointX_len (by rw [cleanPool810_len]) yxPool_nodup s ms hcl
+    pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup s ms hcl
     (hx ▸ ZMod.val_lt X) (by rw [hy, hx, ZMod.natCast_zmod_val]; exact hgood)
   refine ⟨hres.1, ?_, hres.2.1⟩
   have h2 := hres.2.2
@@ -5266,7 +5266,7 @@ def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5087388 else 5525356 := by
+      if k = 16 then 5031336 else 5469304 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5310,7 +5310,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (yBlindDivPreV4_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
       hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub (castVec (by omega) k1)).2.2.1 read h')
-  have h4 := straight_append_tCount_le _ _ read h _ (4 * 546217) h3 (fun h' =>
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 538851) h3 (fun h' =>
     (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
   have h5 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h4 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
@@ -5318,7 +5318,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h6 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h5 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 32937) h6 (fun h' =>
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 33656) h6 (fun h' =>
     (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
   have h8 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h7 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
@@ -5327,7 +5327,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h10 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h9 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h11 := straight_append_tCount_le _ _ read h _ (4 * 546304) h10 (fun h' =>
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 538938) h10 (fun h' =>
     (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
   have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
     (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
@@ -5565,7 +5565,7 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5087388 else 5525356) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5031336 else 5469304) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
     ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk (start + 513)
@@ -10235,137 +10235,75 @@ def badStackOdd460 : Finset Nat :=
 def BadDenom460 : Finset Nat :=
   (Finset.Ioo 0 ECDSAAdd.p).filter (fun x => ¬ Env460Walk.GoodStack Env460Walk.env460 (oddLiftNat x))
 
-private theorem badStackOdd_of_dyadic (S : Nat) (pw : Nat → Nat)
-    (hS1 : S ≤ 512) (hS2 : 1 + 216 ≤ S)
+private theorem badStackOdd_hcov (S : Nat) (pw : Nat → Nat)
     (hS_eq : Env460Walk.env460.S = S) (hpw_eq : Env460Walk.env460.postW = pw)
     (hdrops_ok : ∀ i, 1 ≤ i → i < S → pw i < (if i = 0 then 258 else pw (i - 1)) → pw i < S - i + 1 →
-      2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257)
-    (num den : Nat) (hden : 0 < den)
-    (hle : ((evalK0ZeroQ1_440_R9 S 216 49 1809 1000).add (evalBadDropRangeK0ZeroR9 S 216 pw S)).leRat num den = true) :
-    ((badStackOdd460).card : ℝ) ≤ (num : ℝ) / (den : ℝ) * (2 : ℝ) ^ 256 := by
-  let dropIdx := (Finset.range S).filter (fun i =>
-    1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)
-  let Senv := dropIdx.biUnion (fun i => BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0)
-  have hcov : badStackOdd460 ⊆ BadS_k0 S 0 ∪ Senv := by
-    intro x hx
-    obtain ⟨hxI, hxOdd, hng⟩ := Finset.mem_filter.mp hx
-    by_cases hterm : (SkywalkNat.step^[S] (SkywalkNat.init x ECDSAAdd.p)).u = 0
-    · apply Finset.mem_union_right
-      have hne : ¬ ∀ i, 1 ≤ i → i < Env460Walk.env460.S →
-          Env460Walk.env460.postW i < Env460Walk.env460.preW i →
-          Env460Walk.env460.postW i < Env460Walk.env460.S - i + 1 →
-          (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
-          (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (Env460Walk.env460.postW i - 1) :=
-        fun hall => hng ⟨hS_eq.symm ▸ hterm, hall⟩
-      push_neg at hne
-      have hpre_eq : ∀ j, Env460Walk.env460.preW j = if j = 0 then 258 else pw (j - 1) := fun j => by
-        simp [Env460Walk.EnvSchedule.preW, Env460Walk.EnvSchedule.stageW, hpw_eq]
-      let viol : Nat → Prop := fun i => 1 ≤ i ∧ i < S ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧
-        pw i < S - i + 1 ∧
-        2 ^ (pw i - 1) ≤ (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
-          (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v
-      have hex : ∃ i, viol i := by
-        obtain ⟨i, hi1, hi2, hdrop, hramp, hge⟩ := hne
-        rw [hS_eq] at hi2 hramp; rw [hpw_eq, hpre_eq] at hdrop; rw [hpw_eq] at hramp hge
-        exact ⟨i, hi1, hi2, hdrop, hramp, hge⟩
-      obtain ⟨hi1, hi2, hdrop, hramp, hge⟩ := Nat.find_spec hex
-      have hmin := fun j (hj : j < Nat.find hex) => Nat.find_min hex hj
-      set i := Nat.find hex
-      have hok := hdrops_ok i hi1 hi2 hdrop hramp
-      refine Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi2, hi1, hdrop, hramp⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hxI, ?_⟩, by simp, by rwa [pow_zero, Nat.div_one], ?_⟩⟩
-      · rwa [show 256 - (257 - pw i) = pw i - 1 by omega]
-      · rcases dropGap_spec S pw i (257 - pw i) with h0 | hspec
-        · rw [h0]; rfl
-        · set g := dropGap S pw i (257 - pw i)
-          obtain ⟨hg1, hg2, _, _, hpwg, hchk⟩ := hspec
-          have hnv := hmin (i - g) (by omega)
-          have hlt : (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).u +
-              (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (pw i) := by
-            by_contra hcon; push_neg at hcon
-            exact hnv ⟨hchk.1, hchk.2.1, hchk.2.2.1, hchk.2.2.2, by rw [hpwg]; simpa using hcon⟩
-          rcases allE_or_halves x (i - g) g with hE | hH
-          · exact hE
-          · exfalso
-            rw [show i - g + g = i by omega] at hH
-            have h2p : 2 * 2 ^ (pw i - 1) = 2 ^ (pw i) := by rw [← pow_succ']; congr 1; omega
-            omega
-    · apply Finset.mem_union_left
-      have hbad : x ∈ BadS S := Finset.mem_filter.mpr ⟨hxI, hterm⟩
-      exact Finset.mem_filter.mpr ⟨hbad, by simp, by rwa [pow_zero, Nat.div_one]⟩
-  let dropSet : Nat → Finset Nat := fun i =>
-    if 1 + 216 < i then BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0 \ S1_k0_zero 216
-    else BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0
-  have hcov2 : badStackOdd460 ⊆ (S1_k0_zero 216 ∪ (BadS_k0 S 0 \ S1_k0_zero 216)) ∪ dropIdx.biUnion dropSet := by
-    intro x hx
-    rcases Finset.mem_union.mp (hcov hx) with hB | hE
-    · by_cases h1 : x ∈ S1_k0_zero 216
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _ h1)
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hB, h1⟩))
-    · obtain ⟨i, hi, hxi⟩ := Finset.mem_biUnion.mp hE
-      by_cases hgt : 1 + 216 < i
-      · by_cases h1 : x ∈ S1_k0_zero 216
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ h1)
-        · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i, hi, by dsimp only [dropSet]; rw [if_pos hgt]; exact Finset.mem_sdiff.mpr ⟨hxi, h1⟩⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i, hi, by dsimp only [dropSet]; rw [if_neg hgt]; exact hxi⟩)
-  have hcard_split : ((badStackOdd460).card : ℝ) ≤
-      (((S1_k0_zero 216).card : ℝ) + ((BadS_k0 S 0 \ S1_k0_zero 216).card : ℝ)) +
-      (∑ i ∈ dropIdx, ((dropSet i).card : ℝ)) := by
-    have h1 := (Finset.card_le_card hcov2).trans (Finset.card_union_le _ _)
-    have h1a := Finset.card_union_le (S1_k0_zero 216) (BadS_k0 S 0 \ S1_k0_zero 216)
-    have h2 := Finset.card_biUnion_le (s := dropIdx) (t := dropSet)
-    have hnat : badStackOdd460.card ≤ ((S1_k0_zero 216).card + (BadS_k0 S 0 \ S1_k0_zero 216).card) +
-        ∑ i ∈ dropIdx, (dropSet i).card := by omega
-    exact_mod_cast hnat
-  have hk0_le : ((S1_k0_zero 216).card : ℝ) + ((BadS_k0 S 0 \ S1_k0_zero 216).card : ℝ) ≤
-      (evalK0ZeroQ1_440_R9 S 216 49 1809 1000).toReal * (2 : ℝ) ^ 256 :=
-    evalK0ZeroQ1_440_R9_sound S 216 49 1809 1000 hS1 hS2 (by decide) (by decide)
-  have hdrop_bound : ∀ n ≤ S,
-      (∑ i ∈ (Finset.range n).filter (fun i =>
-        1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1),
-        ((dropSet i).card : ℝ)) ≤
-      (evalBadDropRangeK0ZeroR9 S 216 pw n).toReal * (2 : ℝ) ^ 256 := by
-    intro n hn; induction n with
-    | zero => simp [evalBadDropRangeK0ZeroR9, DyadicHi.toReal_zero]
-    | succ n ih =>
-      rw [Finset.range_add_one, Finset.filter_insert, evalBadDropRangeK0ZeroR9]
-      have hih := ih (by omega)
-      by_cases h1 : 1 ≤ n ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1
-      · have h2 : 1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1 :=
-          ⟨h1.1, by omega, h1.2.1, h1.2.2⟩
-        rw [if_pos h1, if_pos h2, Finset.sum_insert (by simp)]
-        have hok := hdrops_ok n h1.1 (by omega) h1.2.1 h1.2.2
-        have hstep0 := evalBadDropStepK0ZeroR9_sound S 216 pw n (257 - pw n) hok.1 (by omega) (by omega)
-        have hstep : ((dropSet n).card : ℝ) ≤ (evalBadDropStepK0ZeroR9 S 216 pw n (257 - pw n)).toReal * (2 : ℝ) ^ 256 := by
-          dsimp only [dropSet]; split_ifs at hstep0 ⊢ <;> exact hstep0
-        have hadd := add_le_add hih hstep
-        rw [← add_mul] at hadd
-        have hdy := mul_le_mul_of_nonneg_right
-          (DyadicHi.add_sound (evalBadDropRangeK0ZeroR9 S 216 pw n) (evalBadDropStepK0ZeroR9 S 216 pw n (257 - pw n)))
-          (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
-        linarith
-      · have h2 : ¬ (1 ≤ n ∧ n < S ∧ pw n < (if n = 0 then 258 else pw (n - 1)) ∧ pw n < S - n + 1) :=
-          fun h => h1 ⟨h.1, h.2.2.1, h.2.2.2⟩
-        rw [if_neg h1, if_neg h2]; exact hih
-  have hSenv_le := hdrop_bound S (le_refl S)
-  have htot := hcard_split.trans (add_le_add hk0_le hSenv_le)
-  rw [← add_mul] at htot
-  have hdy := mul_le_mul_of_nonneg_right
-    (DyadicHi.add_sound (evalK0ZeroQ1_440_R9 S 216 49 1809 1000) (evalBadDropRangeK0ZeroR9 S 216 pw S))
-    (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
-  have hrat := mul_le_mul_of_nonneg_right
-    (DyadicHi.leRat_sound _ num den hden hle)
-    (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
-  exact htot.trans (hdy.trans hrat)
+      2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257) :
+    badStackOdd460 ⊆ BadS_k0 S 0 ∪
+      ((Finset.range S).filter (fun i =>
+        1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)).biUnion
+        (fun i => BadDrop_k0 i (257 - pw i) (dropGap S pw i (257 - pw i)) 0) := by
+  intro x hx
+  obtain ⟨hxI, hxOdd, hng⟩ := Finset.mem_filter.mp hx
+  by_cases hterm : (SkywalkNat.step^[S] (SkywalkNat.init x ECDSAAdd.p)).u = 0
+  · apply Finset.mem_union_right
+    have hne : ¬ ∀ i, 1 ≤ i → i < Env460Walk.env460.S →
+        Env460Walk.env460.postW i < Env460Walk.env460.preW i →
+        Env460Walk.env460.postW i < Env460Walk.env460.S - i + 1 →
+        (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
+        (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (Env460Walk.env460.postW i - 1) :=
+      fun hall => hng ⟨hS_eq.symm ▸ hterm, hall⟩
+    push_neg at hne
+    have hpre_eq : ∀ j, Env460Walk.env460.preW j = if j = 0 then 258 else pw (j - 1) := fun j => by
+      simp [Env460Walk.EnvSchedule.preW, Env460Walk.EnvSchedule.stageW, hpw_eq]
+    let viol : Nat → Prop := fun i => 1 ≤ i ∧ i < S ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧
+      pw i < S - i + 1 ∧
+      2 ^ (pw i - 1) ≤ (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u +
+        (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v
+    have hex : ∃ i, viol i := by
+      obtain ⟨i, hi1, hi2, hdrop, hramp, hge⟩ := hne
+      rw [hS_eq] at hi2 hramp; rw [hpw_eq, hpre_eq] at hdrop; rw [hpw_eq] at hramp hge
+      exact ⟨i, hi1, hi2, hdrop, hramp, hge⟩
+    obtain ⟨hi1, hi2, hdrop, hramp, hge⟩ := Nat.find_spec hex
+    have hmin := fun j (hj : j < Nat.find hex) => Nat.find_min hex hj
+    set i := Nat.find hex
+    have hok := hdrops_ok i hi1 hi2 hdrop hramp
+    refine Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi2, hi1, hdrop, hramp⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hxI, ?_⟩, by simp, by rwa [pow_zero, Nat.div_one], ?_⟩⟩
+    · rwa [show 256 - (257 - pw i) = pw i - 1 by omega]
+    · rcases dropGap_spec S pw i (257 - pw i) with h0 | hspec
+      · rw [h0]; rfl
+      · set g := dropGap S pw i (257 - pw i)
+        obtain ⟨hg1, hg2, _, _, hpwg, hchk⟩ := hspec
+        have hnv := hmin (i - g) (by omega)
+        have hlt : (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).u +
+            (SkywalkNat.step^[i - g] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (pw i) := by
+          by_contra hcon; push_neg at hcon
+          exact hnv ⟨hchk.1, hchk.2.1, hchk.2.2.1, hchk.2.2.2, by rw [hpwg]; simpa using hcon⟩
+        rcases allE_or_halves x (i - g) g with hE | hH
+        · exact hE
+        · exfalso
+          rw [show i - g + g = i by omega] at hH
+          have h2p : 2 * 2 ^ (pw i - 1) = 2 ^ (pw i) := by rw [← pow_succ']; congr 1; omega
+          omega
+  · apply Finset.mem_union_left
+    have hbad : x ∈ BadS S := Finset.mem_filter.mpr ⟨hxI, hterm⟩
+    exact Finset.mem_filter.mpr ⟨hbad, by simp, by rwa [pow_zero, Nat.div_one]⟩
 
 theorem badStackOdd460_card :
     ((badStackOdd460).card : ℝ) ≤ (6681120409 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
-  have h := badStackOdd_of_dyadic 440 Env460Walk.env460PostW (by decide) (by decide) rfl rfl
-    (fun i hi1 hi2 hdrop hramp =>
-      (by decide +kernel : ∀ i < 440, 1 ≤ i →
-        Env460Walk.env460PostW i < (if i = 0 then 258 else Env460Walk.env460PostW (i - 1)) →
-        Env460Walk.env460PostW i < 440 - i + 1 →
-        2 ≤ i ∧ 2 ≤ Env460Walk.env460PostW i ∧ Env460Walk.env460PostW i ≤ 257) i hi2 hi1 hdrop hramp)
+  have hdrops_ok : ∀ i, 1 ≤ i → i < 440 →
+      pw440R10 i < (if i = 0 then 258 else pw440R10 (i - 1)) →
+      pw440R10 i < 440 - i + 1 →
+      2 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257 := fun i hi1 hi2 hdrop hramp =>
+    (by decide +kernel : ∀ i < 440, 1 ≤ i →
+      pw440R10 i < (if i = 0 then 258 else pw440R10 (i - 1)) →
+      pw440R10 i < 440 - i + 1 →
+      2 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257) i hi2 hi1 hdrop hramp
+  have h := card_le_of_evalGlobalSlicesR10 440 216 49 1845 1000 pw440R10 badStackOdd460
+    (by decide) (by decide) (by decide) (by decide)
+    hdrops_ok (badStackOdd_hcov 440 pw440R10 rfl rfl hdrops_ok)
+    slices102R10 (by decide +kernel) slices102R10_all
     6681120409 (10 ^ 15) (by decide) (by decide +kernel)
   simpa only [Nat.cast_ofNat, Nat.cast_pow] using h
 
@@ -14646,7 +14584,7 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5087388 else 5525356) ∧
+      if k = 16 then 5031336 else 5469304) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
     ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
@@ -14683,7 +14621,7 @@ theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Na
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5087388 else 5525356) ∧
+      if k = 16 then 5031336 else 5469304) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
     ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := signedBodyDet1355_static k hk (start + 513)
