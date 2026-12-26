@@ -1,6 +1,5 @@
 import ShorECDLP.Submission.Entrant.WideBank8
 import ShorECDLP.Submission.Entrant.YBlinding
-import ShorECDLP.Submission.Entrant.SuperCodec
 
 set_option Elab.async false
 
@@ -10,10 +9,10 @@ set_option maxRecDepth 100000
 
 namespace ShorECDLP.Entrant.Env460Walk
 
-/-- Free-form DP envelope (balanced `if` tree, `O(log S)` lookups). -/
+/-- Free-form DP envelope (`S = 439`, balanced `if` tree, `O(log S)` lookups). -/
 def env460PostW (i : Nat) : Nat :=
   if 439 ≤ i then 2 else
-  (if i < 268 then (if i < 126 then (if i < 76 then (if i < 50 then (if i < 38 then (if i < 30 then (if i < 28 then (if i < 25 then 258 else 257) else (if i < 29 then 256 else 255)) else (if i < 34 then (if i < 33 then 254 else 253) else (if i < 35 then 252 else 251))) else (if i < 44 then (if i < 40 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 48 then (if i < 45 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 64 then (if i < 57 then (if i < 54 then (if i < 53 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 59 then 238 else 237) else (if i < 62 then 236 else 235))) else (if i < 70 then (if i < 67 then (if i < 65 then 234 else 233) else (if i < 68 then 232 else 231)) else (if i < 73 then (if i < 71 then 230 else 229) else (if i < 75 then 228 else 227))))) else (if i < 101 then (if i < 88 then (if i < 82 then (if i < 79 then (if i < 78 then 226 else 225) else (if i < 81 then 224 else 223)) else (if i < 85 then (if i < 84 then 222 else 221) else (if i < 87 then 220 else 219))) else (if i < 95 then (if i < 92 then (if i < 90 then 218 else 217) else (if i < 93 then 216 else 215)) else (if i < 98 then (if i < 96 then 214 else 213) else (if i < 99 then 212 else 211)))) else (if i < 113 then (if i < 107 then (if i < 104 then (if i < 102 then 210 else 209) else (if i < 106 then 208 else 207)) else (if i < 110 then (if i < 109 then 206 else 205) else (if i < 112 then 204 else 203))) else (if i < 120 then (if i < 116 then (if i < 115 then 202 else 201) else (if i < 118 then 200 else 199)) else (if i < 123 then (if i < 121 then 198 else 197) else (if i < 124 then 196 else 195)))))) else (if i < 175 then (if i < 150 then (if i < 138 then (if i < 132 then (if i < 129 then (if i < 127 then 194 else 193) else (if i < 130 then 192 else 191)) else (if i < 135 then (if i < 133 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 144 then (if i < 141 then (if i < 140 then 186 else 185) else (if i < 143 then 184 else 183)) else (if i < 147 then (if i < 146 then 182 else 181) else (if i < 149 then 180 else 179)))) else (if i < 163 then (if i < 156 then (if i < 153 then (if i < 152 then 178 else 177) else (if i < 155 then 176 else 175)) else (if i < 160 then (if i < 158 then 174 else 173) else (if i < 161 then 172 else 171))) else (if i < 169 then (if i < 166 then (if i < 164 then 170 else 169) else (if i < 167 then 168 else 167)) else (if i < 172 then (if i < 170 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 200 then (if i < 187 then (if i < 181 then (if i < 178 then (if i < 176 then 162 else 161) else (if i < 180 then 160 else 159)) else (if i < 184 then (if i < 183 then 158 else 157) else (if i < 186 then 156 else 155))) else (if i < 193 then (if i < 190 then (if i < 189 then 154 else 153) else (if i < 192 then 152 else 151)) else (if i < 197 then (if i < 195 then 150 else 149) else (if i < 198 then 148 else 147)))) else (if i < 260 then (if i < 205 then (if i < 203 then (if i < 201 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 209 then (if i < 208 then 142 else 141) else (if i < 259 then 140 else 139))) else (if i < 264 then (if i < 262 then (if i < 261 then 138 else 137) else (if i < 263 then 136 else 135)) else (if i < 266 then (if i < 265 then 134 else 133) else (if i < 267 then 132 else 131))))))) else (if i < 355 then (if i < 303 then (if i < 284 then (if i < 276 then (if i < 272 then (if i < 270 then (if i < 269 then 130 else 129) else (if i < 271 then 128 else 127)) else (if i < 274 then (if i < 273 then 126 else 125) else (if i < 275 then 124 else 123))) else (if i < 280 then (if i < 278 then (if i < 277 then 122 else 121) else (if i < 279 then 120 else 119)) else (if i < 282 then (if i < 281 then 118 else 117) else (if i < 283 then 116 else 115)))) else (if i < 292 then (if i < 288 then (if i < 286 then (if i < 285 then 114 else 113) else (if i < 287 then 112 else 111)) else (if i < 290 then (if i < 289 then 110 else 109) else (if i < 291 then 108 else 107))) else (if i < 297 then (if i < 295 then (if i < 293 then 106 else 105) else (if i < 296 then 104 else 103)) else (if i < 300 then (if i < 298 then 102 else 101) else (if i < 301 then 100 else 99))))) else (if i < 329 then (if i < 316 then (if i < 309 then (if i < 306 then (if i < 304 then 98 else 97) else (if i < 308 then 96 else 95)) else (if i < 312 then (if i < 311 then 94 else 93) else (if i < 314 then 92 else 91))) else (if i < 322 then (if i < 319 then (if i < 317 then 90 else 89) else (if i < 321 then 88 else 87)) else (if i < 326 then (if i < 324 then 86 else 85) else (if i < 327 then 84 else 83)))) else (if i < 342 then (if i < 335 then (if i < 332 then (if i < 331 then 82 else 81) else (if i < 334 then 80 else 79)) else (if i < 339 then (if i < 337 then 78 else 77) else (if i < 340 then 76 else 75))) else (if i < 349 then (if i < 345 then (if i < 344 then 74 else 73) else (if i < 347 then 72 else 71)) else (if i < 352 then (if i < 350 then 70 else 69) else (if i < 354 then 68 else 67)))))) else (if i < 406 then (if i < 381 then (if i < 368 then (if i < 362 then (if i < 358 then (if i < 357 then 66 else 65) else (if i < 360 then 64 else 63)) else (if i < 365 then (if i < 363 then 62 else 61) else (if i < 367 then 60 else 59))) else (if i < 375 then (if i < 372 then (if i < 370 then 58 else 57) else (if i < 373 then 56 else 55)) else (if i < 378 then (if i < 376 then 54 else 53) else (if i < 380 then 52 else 51)))) else (if i < 395 then (if i < 388 then (if i < 385 then (if i < 383 then 50 else 49) else (if i < 386 then 48 else 47)) else (if i < 391 then (if i < 390 then 46 else 45) else (if i < 393 then 44 else 43))) else (if i < 402 then (if i < 400 then (if i < 397 then 42 else 41) else (if i < 401 then 40 else 39)) else (if i < 404 then (if i < 403 then 38 else 37) else (if i < 405 then 36 else 35))))) else (if i < 422 then (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 34 else 33) else (if i < 409 then 32 else 31)) else (if i < 412 then (if i < 411 then 30 else 29) else (if i < 413 then 28 else 27))) else (if i < 418 then (if i < 416 then (if i < 415 then 26 else 25) else (if i < 417 then 24 else 23)) else (if i < 420 then (if i < 419 then 22 else 21) else (if i < 421 then 20 else 19)))) else (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 18 else 17) else (if i < 425 then 16 else 15)) else (if i < 428 then (if i < 427 then 14 else 13) else (if i < 429 then 12 else 11))) else (if i < 434 then (if i < 432 then (if i < 431 then 10 else 9) else (if i < 433 then 8 else 7)) else (if i < 436 then (if i < 435 then 6 else 5) else (if i < 437 then 4 else (if i < 438 then 3 else 2)))))))))
+  (if i < 266 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 30 then (if i < 28 then (if i < 1 then 258 else 257) else (if i < 29 then 256 else 255)) else (if i < 34 then (if i < 33 then 254 else 253) else (if i < 35 then 252 else 251))) else (if i < 44 then (if i < 40 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 45 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 57 then (if i < 54 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 68 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 82 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 85 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 96 then 214 else 213) else (if i < 99 then 212 else 211)))) else (if i < 113 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 150 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 130 then 192 else 191)) else (if i < 134 then (if i < 133 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 167 then 168 else 167)) else (if i < 171 then (if i < 170 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 199 then (if i < 187 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 190 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 258 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 257 then 140 else 139))) else (if i < 262 then (if i < 260 then (if i < 259 then 138 else 137) else (if i < 261 then 136 else 135)) else (if i < 264 then (if i < 263 then 134 else 133) else (if i < 265 then 132 else 131))))))) else (if i < 354 then (if i < 302 then (if i < 282 then (if i < 274 then (if i < 270 then (if i < 268 then (if i < 267 then 130 else 129) else (if i < 269 then 128 else 127)) else (if i < 272 then (if i < 271 then 126 else 125) else (if i < 273 then 124 else 123))) else (if i < 278 then (if i < 276 then (if i < 275 then 122 else 121) else (if i < 277 then 120 else 119)) else (if i < 280 then (if i < 279 then 118 else 117) else (if i < 281 then 116 else 115)))) else (if i < 291 then (if i < 286 then (if i < 284 then (if i < 283 then 114 else 113) else (if i < 285 then 112 else 111)) else (if i < 289 then (if i < 287 then 110 else 109) else (if i < 290 then 108 else 107))) else (if i < 296 then (if i < 293 then (if i < 292 then 106 else 105) else (if i < 294 then 104 else 103)) else (if i < 299 then (if i < 297 then 102 else 101) else (if i < 300 then 100 else 99))))) else (if i < 328 then (if i < 315 then (if i < 308 then (if i < 305 then (if i < 303 then 98 else 97) else (if i < 306 then 96 else 95)) else (if i < 311 then (if i < 310 then 94 else 93) else (if i < 313 then 92 else 91))) else (if i < 321 then (if i < 318 then (if i < 316 then 90 else 89) else (if i < 320 then 88 else 87)) else (if i < 324 then (if i < 323 then 86 else 85) else (if i < 326 then 84 else 83)))) else (if i < 341 then (if i < 334 then (if i < 331 then (if i < 329 then 82 else 81) else (if i < 333 then 80 else 79)) else (if i < 338 then (if i < 336 then 78 else 77) else (if i < 339 then 76 else 75))) else (if i < 347 then (if i < 344 then (if i < 343 then 74 else 73) else (if i < 346 then 72 else 71)) else (if i < 351 then (if i < 349 then 70 else 69) else (if i < 352 then 68 else 67)))))) else (if i < 406 then (if i < 380 then (if i < 367 then (if i < 361 then (if i < 357 then (if i < 356 then 66 else 65) else (if i < 359 then 64 else 63)) else (if i < 364 then (if i < 362 then 62 else 61) else (if i < 365 then 60 else 59))) else (if i < 374 then (if i < 370 then (if i < 369 then 58 else 57) else (if i < 372 then 56 else 55)) else (if i < 377 then (if i < 375 then 54 else 53) else (if i < 379 then 52 else 51)))) else (if i < 394 then (if i < 387 then (if i < 383 then (if i < 382 then 50 else 49) else (if i < 385 then 48 else 47)) else (if i < 390 then (if i < 388 then 46 else 45) else (if i < 392 then 44 else 43))) else (if i < 402 then (if i < 397 then (if i < 395 then 42 else 41) else (if i < 401 then 40 else 39)) else (if i < 404 then (if i < 403 then 38 else 37) else (if i < 405 then 36 else 35))))) else (if i < 422 then (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 34 else 33) else (if i < 409 then 32 else 31)) else (if i < 412 then (if i < 411 then 30 else 29) else (if i < 413 then 28 else 27))) else (if i < 418 then (if i < 416 then (if i < 415 then 26 else 25) else (if i < 417 then 24 else 23)) else (if i < 420 then (if i < 419 then 22 else 21) else (if i < 421 then 20 else 19)))) else (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 18 else 17) else (if i < 425 then 16 else 15)) else (if i < 428 then (if i < 427 then 14 else 13) else (if i < 429 then 12 else 11))) else (if i < 434 then (if i < 432 then (if i < 431 then 10 else 9) else (if i < 433 then 8 else 7)) else (if i < 436 then (if i < 435 then 6 else 5) else (if i < 437 then 4 else (if i < 438 then 3 else 2)))))))))
 
 theorem env460PostW_inner : ∀ i < 438, 3 ≤ env460PostW i := by decide +kernel
 theorem env460PostW_bounds : ∀ i < 439, 2 ≤ env460PostW i ∧ env460PostW i ≤ 258 ∧ env460PostW i ≤ 439 - i + 1 := by decide +kernel
@@ -618,45 +617,59 @@ def envTickR (E : EnvWidths) (w : Nat → Wire) (i : Nat) : ECDSAAdd.Program :=
     envTickExpand E w i ++ W.ReverseCarry.receiverUntick L (E.postW i)
 
 
-/-! ### 2b. 3-Tick Reversible Compression Codec (`Codec4`: 7 Tof encode, 7 Tof decode, 6 -> 5 bits + wire 3 unconditionally clean) -/
+/-! ### 2b. 3-Tick Measured Compression Codec (`Codec3`: 3 Tof + 1 Meas encode, 4 Tof + 0 Meas decode, 6 -> 5 bits + 1 clean anc) -/
 
-namespace Codec4
+namespace Codec3
 
-/-- Pure reversible 3-trit `6 -> 5` wire encoder (`7` Tof, `0` Meas, `0` ancillas).
-    Maps all `27` legal 3-trit inputs on wires `0..5` bijectively into `0..5` with wire `3 = false` ALWAYS! -/
+/-- Pair-swapping involution sending `(2,3) ↔ (4,5)` so `TranscriptCodec3`'s cleared wire `3` lands on wire `5`
+    while preserving the three legal 2-wire pairs `{0,1}, {2,3}, {4,5}`. -/
+def perm35 (q : Wire) : Wire :=
+  if q = 2 then 4 else if q = 3 then 5 else if q = 4 then 2 else if q = 5 then 3 else q
+
+theorem perm35_invol (q : Wire) : perm35 (perm35 q) = q := by
+  unfold perm35
+  by_cases h2 : q = 2
+  · simp [h2]
+  · by_cases h3 : q = 3
+    · simp [h3]
+    · by_cases h4 : q = 4
+      · simp [h4]
+      · by_cases h5 : q = 5
+        · simp [h5]
+        · simp [h2, h3, h4, h5]
+
+theorem perm35_inj : Function.Injective perm35 := fun a b h => by
+  have := congrArg perm35 h; rwa [perm35_invol, perm35_invol] at this
+
+/-- Measured 3-trit `6 -> 5` wire encoder (`3` Tof, `1` Meas, `0` ancillas).
+    Maps all `27` legal 3-trit states onto `5` live wires (`0..4`) with wire `5` cleared to `false`. -/
 def encode : ECDSAAdd.Program :=
-  [ .CX 3 1, .CCX 3 0 2, .CCX 3 2 0, .CCX 3 1 0, .CCX 0 1 3,
-    .CX 0 4, .CCX 3 4 0, .CX 0 4, .CX 3 4,
-    .CX 1 5, .CCX 3 5 1, .CX 1 5, .CX 3 5,
-    .CCX 4 5 3 ]
+  ECDSAAdd.renameProgram perm35 ECDSAAdd.Arithmetic.TranscriptCodec3.pack
 
+/-- Unmeasured 3-trit `5 -> 6` wire decoder (`4` Tof, `0` Meas, `0` ancillas). -/
 def decode : ECDSAAdd.Program :=
-  [ .CCX 4 5 3,
-    .CX 3 5, .CX 1 5, .CCX 3 5 1, .CX 1 5,
-    .CX 3 4, .CX 0 4, .CCX 3 4 0, .CX 0 4,
-    .CCX 0 1 3, .CCX 3 1 0, .CCX 3 2 0, .CCX 3 0 2, .CX 3 1 ]
-
-def legalNat (x : Nat) : Bool :=
-  !(x.testBit 0 && x.testBit 1) && !(x.testBit 2 && x.testBit 3) && !(x.testBit 4 && x.testBit 5)
+  ECDSAAdd.renameProgram perm35 ECDSAAdd.Arithmetic.TranscriptCodec3.unpack
 
 def legal (s : BasisState) : Prop :=
   ∀ i : Nat, i < 3 → (s (2 * i) && s (2 * i + 1)) = false
 
-theorem counts : ECDSAAdd.toffoliCount encode = 7 ∧ ECDSAAdd.measurementCount encode = 0 ∧
-    ECDSAAdd.toffoliCount decode = 7 ∧ ECDSAAdd.measurementCount decode = 0 := by
-  simp [encode, decode, ECDSAAdd.toffoliCount, ECDSAAdd.measurementCount]
+theorem counts : ECDSAAdd.toffoliCount encode = 3 ∧ ECDSAAdd.measurementCount encode = 1 ∧
+    ECDSAAdd.toffoliCount decode = 4 ∧ ECDSAAdd.measurementCount decode = 0 := by
+  have hc := ECDSAAdd.Arithmetic.TranscriptCodec3.counts
+  have he := ECDSAAdd.renameProgram_counts perm35 ECDSAAdd.Arithmetic.TranscriptCodec3.pack
+  have hd := ECDSAAdd.renameProgram_counts perm35 ECDSAAdd.Arithmetic.TranscriptCodec3.unpack
+  exact ⟨by rw [encode, he.1, hc.1], by rw [encode, he.2, hc.2.1],
+    by rw [decode, hd.1, hc.2.2.1], by rw [decode, hd.2, hc.2.2.2]⟩
 
-theorem slots : ECDSAAdd.Challenge.gateSlots encode = 14 ∧ ECDSAAdd.Challenge.gateSlots decode = 14 := by
-  decide
+theorem slots : ECDSAAdd.Challenge.gateSlots encode ≤ 150 ∧ ECDSAAdd.Challenge.gateSlots decode ≤ 150 := by
+  rw [encode, decode, ECDSAAdd.Baselines.rename_gateSlots, ECDSAAdd.Baselines.rename_gateSlots]
+  exact ⟨by decide, by decide⟩
 
 theorem support_exact6 : ECDSAAdd.wires encode = Finset.range 6 ∧ ECDSAAdd.wires decode = Finset.range 6 := by
-  constructor <;> (
-    ext (w : Nat)
-    simp [encode, decode, ECDSAAdd.wires, ECDSAAdd.Instr.wires, ECDSAAdd.correctionWires]
-    by_cases h6 : w < 6
-    · interval_cases w <;> simp
-    · simp only [h6, iff_false]
-      rintro (rfl | rfl | rfl | rfl | rfl | rfl) <;> exact h6 (by decide))
+  have himg : (Finset.range 6).image perm35 = Finset.range 6 := by decide
+  have hs := ECDSAAdd.Arithmetic.TranscriptCodec3.support
+  exact ⟨by rw [encode, ECDSAAdd.renameProgram_support, hs.1, himg],
+    by rw [decode, ECDSAAdd.renameProgram_support, hs.2, himg]⟩
 
 theorem support : ECDSAAdd.wires encode ⊆ Finset.range 6 ∧ ECDSAAdd.wires decode ⊆ Finset.range 6 := by
   rw [support_exact6.1, support_exact6.2]
@@ -678,89 +691,36 @@ private theorem physical_of_all (p : ECDSAAdd.Program) (h : p.all physicalBool =
   exact physicalBool_spec i ((List.all_eq_true.mp h) i hi)
 
 theorem physical : ECDSAAdd.Arithmetic.GatePhysical encode ∧ ECDSAAdd.Arithmetic.GatePhysical decode :=
-  ⟨physical_of_all encode (by decide), physical_of_all decode (by decide)⟩
+  ⟨ECDSAAdd.Arithmetic.gatePhysical_rename_support perm35 _ (fun a _ b _ e => perm35_inj e)
+      (physical_of_all _ (by decide)),
+   ECDSAAdd.Arithmetic.gatePhysical_rename_support perm35 _ (fun a _ b _ e => perm35_inj e)
+      (physical_of_all _ (by decide))⟩
 
-theorem finite_encode : ∀ x < 64, legalNat x = true →
-    MeasuredCodec5.safe encode x = true ∧
-    (MeasuredCodec5.bitRun encode x).testBit 3 = false := by
-  decide +kernel
-
-theorem finite_decode : ∀ x < 64, legalNat x = true →
-    MeasuredCodec5.safe decode (MeasuredCodec5.bitRun encode x) = true ∧
-    MeasuredCodec5.bitRun decode (MeasuredCodec5.bitRun encode x) = x := by
-  decide +kernel
-
-private theorem testBit_cons (a : Bool) (n : Nat) :
-    (a.toNat + 2 * n).testBit 0 = a ∧ ∀ k, (a.toNat + 2 * n).testBit (k + 1) = n.testBit k := by
-  constructor
-  · cases a <;> simp [Nat.testBit, Nat.and_one_is_mod]
-  · intro k
-    cases a
-    · simp only [Bool.toNat_false, Nat.zero_add, Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.pow_succ']
-      rw [Nat.mul_div_mul_left _ _ (by decide : 0 < 2)]
-    · simp only [Bool.toNat_true, Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.pow_succ']
-      rw [show (1 + 2 * n) / (2 * 2 ^ k) = (1 + 2 * n) / 2 / 2 ^ k from (Nat.div_div_eq_div_mul _ _ _).symm,
-          show (1 + 2 * n) / 2 = n by omega]
-
-theorem local_word (s : ECDSAAdd.State) (h : legal s.basis) :
-    ∃ x, x < 64 ∧ legalNat x = true ∧ ∀ q ∈ Finset.range 6, s.basis q = MeasuredCodec5.bitsOf x q := by
-  let x := (s.basis 0).toNat + 2 * ((s.basis 1).toNat + 2 * ((s.basis 2).toNat +
-    2 * ((s.basis 3).toNat + 2 * ((s.basis 4).toNat + 2 * (s.basis 5).toNat))))
-  have hb (b : Bool) : b.toNat ≤ 1 := by cases b <;> decide
-  have hx64 : x < 64 := by
-    have := hb (s.basis 0); have := hb (s.basis 1); have := hb (s.basis 2)
-    have := hb (s.basis 3); have := hb (s.basis 4); have := hb (s.basis 5)
-    dsimp only [x]; omega
-  have tb (q : Nat) (hq : q < 6) : x.testBit q = s.basis q := by
-    dsimp only [x]
-    interval_cases q
-    · exact (testBit_cons _ _).1
-    · rw [(testBit_cons _ _).2 0, (testBit_cons _ _).1]
-    · rw [(testBit_cons _ _).2 1, (testBit_cons _ _).2 0, (testBit_cons _ _).1]
-    · rw [(testBit_cons _ _).2 2, (testBit_cons _ _).2 1, (testBit_cons _ _).2 0, (testBit_cons _ _).1]
-    · rw [(testBit_cons _ _).2 3, (testBit_cons _ _).2 2, (testBit_cons _ _).2 1, (testBit_cons _ _).2 0, (testBit_cons _ _).1]
-    · rw [(testBit_cons _ _).2 4, (testBit_cons _ _).2 3, (testBit_cons _ _).2 2, (testBit_cons _ _).2 1, (testBit_cons _ _).2 0]
-      cases s.basis 5 <;> decide
-  refine ⟨x, hx64, ?_, fun q hq => (tb q (Finset.mem_range.mp hq)).symm⟩
-  have l0 := h 0 (by decide)
-  have l1 := h 1 (by decide)
-  have l2 := h 2 (by decide)
-  simp only [legalNat, tb 0 (by decide), tb 1 (by decide), tb 2 (by decide), tb 3 (by decide),
-    tb 4 (by decide), tb 5 (by decide), l0, l1, l2, Bool.not_false, Bool.and_true]
+private theorem legal_pull_perm35 (s : BasisState) (h : legal s) :
+    ECDSAAdd.Arithmetic.TranscriptCodec3.legal (fun q => s (perm35 q)) := by
+  have h0 := h 0 (by decide)
+  have h1 := h 1 (by decide)
+  have h2 := h 2 (by decide)
+  simpa only [ECDSAAdd.Arithmetic.TranscriptCodec3.legal, perm35] using ⟨h0, h2, h1⟩
 
 theorem encode_correct (s : ECDSAAdd.State) (m : List Bool) (h : legal s.basis) :
     (ECDSAAdd.run encode m s).phase = s.phase ∧
-    (ECDSAAdd.run encode m s).basis 3 = false := by
-  obtain ⟨x, hx, lx, hb⟩ := local_word s h
-  have agree := ECDSAAdd.Arithmetic.pool_run_agrees encode (Finset.range 6) support.1 m s ⟨s.phase, MeasuredCodec5.bitsOf x⟩ rfl hb
-  have finite := finite_encode x hx lx
-  have modeled := MeasuredCodec5.run_sim encode m s.phase x
-  rw [MeasuredCodec5.sim_safe encode x finite.1 m s.phase] at modeled
-  refine ⟨agree.1.trans ?_, (agree.2 3 (by decide)).trans ?_⟩
-  · rw [modeled]
-  · rw [modeled]; exact finite.2
+    (ECDSAAdd.run encode m s).basis 5 = false := by
+  have hc := ECDSAAdd.Arithmetic.TranscriptCodec3.placed_roundtrip perm35 perm35_inj s m (legal_pull_perm35 s.basis h)
+  exact ⟨hc.1, by simpa only [perm35] using hc.2.1⟩
 
 theorem roundtrip (s : ECDSAAdd.State) (mE mD : List Bool) (h : legal s.basis) :
     ECDSAAdd.run decode mD (ECDSAAdd.run encode mE s) = s := by
-  obtain ⟨x, hx, lx, hb⟩ := local_word s h
-  let t : ECDSAAdd.State := ⟨s.phase, MeasuredCodec5.bitsOf x⟩
-  have pp := ECDSAAdd.Arithmetic.pool_run_agrees encode (Finset.range 6) support.1 mE s t rfl hb
-  have dd := ECDSAAdd.Arithmetic.pool_run_agrees decode (Finset.range 6) support.2 mD
-    (ECDSAAdd.run encode mE s) (ECDSAAdd.run encode mE t) pp.1 pp.2
-  have localInv : ECDSAAdd.run decode mD (ECDSAAdd.run encode mE t) = t := by
-    have fe := finite_encode x hx lx
-    have fd := finite_decode x hx lx
-    dsimp only [t]
-    rw [MeasuredCodec5.run_sim, MeasuredCodec5.sim_safe encode x fe.1,
-        MeasuredCodec5.run_sim, MeasuredCodec5.sim_safe decode _ fd.1, fd.2]
-  apply ECDSAAdd.State.extensionality
-  · have hp := congrArg ECDSAAdd.State.phase localInv
-    exact dd.1.trans hp
-  · funext q
-    by_cases hq : q ∈ Finset.range 6
-    · exact (dd.2 q hq).trans ((congrArg (fun st : ECDSAAdd.State => st.basis q) localInv).trans (hb q hq).symm)
-    · exact (ECDSAAdd.run_preserves_outside decode mD (ECDSAAdd.run encode mE s) q (fun h => hq (support.2 h))).trans
-        (ECDSAAdd.run_preserves_outside encode mE s q (fun h => hq (support.1 h)))
+  have hk : encode ++ decode = ECDSAAdd.renameProgram perm35 ECDSAAdd.Arithmetic.TranscriptCodec3.kernel := by
+    simp only [encode, decode, ECDSAAdd.Arithmetic.TranscriptCodec3.kernel, ECDSAAdd.renameProgram, List.map_append]
+  have hst := ECDSAAdd.Arithmetic.TranscriptCodec3.placed_state perm35 perm35_inj s mE (legal_pull_perm35 s.basis h)
+  rw [← hk, ECDSAAdd.run_append, ECDSAAdd.run_take] at hst
+  have hd0 : ECDSAAdd.measurementCount decode = 0 := counts.2.2.2
+  have hrec : ECDSAAdd.run decode mD (ECDSAAdd.run encode mE s) =
+      ECDSAAdd.run decode (mE.drop (ECDSAAdd.measurementCount encode)) (ECDSAAdd.run encode mE s) := by
+    rw [← ECDSAAdd.run_take decode mD, ← ECDSAAdd.run_take decode (mE.drop _), hd0]
+    simp only [List.take_zero]
+  exact hrec.trans hst
 
 def label (f : Fin 6 → Wire) (q : Wire) : Wire := if h : q < 6 then f ⟨q, h⟩ else q
 def encodeAt (f : Fin 6 → Wire) : ECDSAAdd.Program := ECDSAAdd.renameProgram (label f) encode
@@ -780,30 +740,32 @@ private theorem label_image (f : Fin 6 → Wire) :
   · rintro ⟨i, hi, e⟩; exact ⟨⟨i, hi⟩, by simpa only [label, dif_pos hi] using e⟩
   · rintro ⟨i, e⟩; exact ⟨i.val, i.isLt, by simpa only [label, dif_pos i.isLt] using e⟩
 
+theorem supportAt_exact (f : Fin 6 → Wire) :
+    ECDSAAdd.wires (encodeAt f) = Finset.univ.image f ∧ ECDSAAdd.wires (decodeAt f) = Finset.univ.image f := by
+  constructor
+  · rw [encodeAt, ECDSAAdd.renameProgram_support, support_exact6.1, label_image]
+  · rw [decodeAt, ECDSAAdd.renameProgram_support, support_exact6.2, label_image]
+
 theorem supportAt (f : Fin 6 → Wire) :
     ECDSAAdd.wires (encodeAt f) ⊆ Finset.univ.image f ∧ ECDSAAdd.wires (decodeAt f) ⊆ Finset.univ.image f := by
-  refine ⟨?_, ?_⟩
-  · rw [encodeAt, ECDSAAdd.renameProgram_support, ← label_image]
-    exact Finset.image_subset_image support.1
-  · rw [decodeAt, ECDSAAdd.renameProgram_support, ← label_image]
-    exact Finset.image_subset_image support.2
+  rw [(supportAt_exact f).1, (supportAt_exact f).2]
+  exact ⟨Finset.Subset.refl _, Finset.Subset.refl _⟩
 
-theorem supportAt6 (f : Fin 6 → Wire) :
-    ECDSAAdd.wires (encodeAt f) = Finset.univ.image f ∧
-    ECDSAAdd.wires (decodeAt f) = Finset.univ.image f :=
-  ⟨by rw [encodeAt, ECDSAAdd.renameProgram_support, support_exact6.1, label_image],
-   by rw [decodeAt, ECDSAAdd.renameProgram_support, support_exact6.2, label_image]⟩
+theorem site_mem (f : Fin 6 → Wire) (r : Fin 6) : f r ∈ ECDSAAdd.wires (encodeAt f) := by
+  rw [(supportAt_exact f).1]; exact Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩
 
 theorem countsAt (f : Fin 6 → Wire) :
-    ECDSAAdd.toffoliCount (encodeAt f) = 7 ∧ ECDSAAdd.measurementCount (encodeAt f) = 0 ∧
-    ECDSAAdd.toffoliCount (decodeAt f) = 7 ∧ ECDSAAdd.measurementCount (decodeAt f) = 0 := by
-  simpa only [encodeAt, decodeAt, (ECDSAAdd.renameProgram_counts (label f) encode).1,
-    (ECDSAAdd.renameProgram_counts (label f) encode).2, (ECDSAAdd.renameProgram_counts (label f) decode).1,
-    (ECDSAAdd.renameProgram_counts (label f) decode).2] using counts
+    ECDSAAdd.toffoliCount (encodeAt f) = 3 ∧ ECDSAAdd.measurementCount (encodeAt f) = 1 ∧
+    ECDSAAdd.toffoliCount (decodeAt f) = 4 ∧ ECDSAAdd.measurementCount (decodeAt f) = 0 := by
+  have he := ECDSAAdd.renameProgram_counts (label f) encode
+  have hd := ECDSAAdd.renameProgram_counts (label f) decode
+  exact ⟨by rw [encodeAt, he.1, counts.1], by rw [encodeAt, he.2, counts.2.1],
+    by rw [decodeAt, hd.1, counts.2.2.1], by rw [decodeAt, hd.2, counts.2.2.2]⟩
 
 theorem slotsAt (f : Fin 6 → Wire) :
-    ECDSAAdd.Challenge.gateSlots (encodeAt f) = 14 ∧ ECDSAAdd.Challenge.gateSlots (decodeAt f) = 14 := by
-  simpa only [encodeAt, decodeAt, ECDSAAdd.Baselines.rename_gateSlots] using slots
+    ECDSAAdd.Challenge.gateSlots (encodeAt f) ≤ 150 ∧ ECDSAAdd.Challenge.gateSlots (decodeAt f) ≤ 150 := by
+  exact ⟨by rw [encodeAt, ECDSAAdd.Baselines.rename_gateSlots]; exact slots.1,
+    by rw [decodeAt, ECDSAAdd.Baselines.rename_gateSlots]; exact slots.2⟩
 
 theorem physicalAt (f : Fin 6 → Wire) (hf : Function.Injective f) :
     ECDSAAdd.Arithmetic.GatePhysical (encodeAt f) ∧ ECDSAAdd.Arithmetic.GatePhysical (decodeAt f) := by
@@ -815,24 +777,24 @@ theorem physicalAt (f : Fin 6 → Wire) (hf : Function.Injective f) :
 theorem legalAt_iff (f : Fin 6 → Wire) (s : BasisState) : legalAt f s ↔
     ∀ i : Fin 3, (s (f ⟨2 * i.val, by omega⟩) && s (f ⟨2 * i.val + 1, by omega⟩)) = false := by
   constructor
-  · intro h1 i
-    simpa only [label, dif_pos (show 2 * i.val < 6 by omega), dif_pos (show 2 * i.val + 1 < 6 by omega)] using h1 i.val i.isLt
-  · intro h1 i hi
+  · intro h i
+    simpa only [label, dif_pos (show 2 * i.val < 6 by omega), dif_pos (show 2 * i.val + 1 < 6 by omega)] using h i.val i.isLt
+  · intro h i hi
     have hb0 : 2 * i < 6 := by omega
     have hb1 : 2 * i + 1 < 6 := by omega
-    simpa only [label, dif_pos hb0, dif_pos hb1] using h1 ⟨i, hi⟩
+    simpa only [label, dif_pos hb0, dif_pos hb1] using h ⟨i, hi⟩
 
 theorem encodeAt_correct (f : Fin 6 → Wire) (hf : Function.Injective f)
     (s : ECDSAAdd.State) (m : List Bool) (h : legalAt f s.basis) :
     (ECDSAAdd.run (encodeAt f) m s).phase = s.phase ∧
-    (ECDSAAdd.run (encodeAt f) m s).basis (f 3) = false := by
+    (ECDSAAdd.run (encodeAt f) m s).basis (f 5) = false := by
   let t : ECDSAAdd.State := ⟨s.phase, fun q => s.basis (label f q)⟩
   have localResult := encode_correct t m h
   have placed := ECDSAAdd.run_rename_pool (label f) (Finset.range 6) (label_inj f hf) encode
     support.1 m t s rfl (fun _ _ => rfl)
   refine ⟨placed.1.trans localResult.1, ?_⟩
-  have e := (placed.2 3 (by decide)).trans localResult.2
-  simpa only [label, dif_pos (show 3 < 6 by decide)] using e
+  have e := (placed.2 5 (by decide)).trans localResult.2
+  simpa only [label, dif_pos (show 5 < 6 by decide)] using e
 
 theorem encodeAt_phase (f : Fin 6 → Wire) (hf : Function.Injective f)
     (s : ECDSAAdd.State) (m : List Bool) (h : legalAt f s.basis) :
@@ -869,9 +831,9 @@ theorem roundtripAt (f : Fin 6 → Wire) (hf : Function.Injective f)
         (fun used => hq ((supportAt f).2 used))).trans
         (ECDSAAdd.run_preserves_outside (encodeAt f) mE s q (fun used => hq ((supportAt f).1 used)))
 
-end Codec4
+end Codec3
 
-/-! ### 2c. `+1`-Shifted `History5` (`1..435`, 87 groups) + Terminal `Codec4` (`436..439`) -/
+/-! ### 2c. `+1`-Shifted `History5` (`1..435`, 87 groups) + Terminal `Codec3` (`436..438`) -/
 
 def packDue1 (i : Nat) : Bool := decide (6 ≤ i ∧ i % 5 = 1)
 
@@ -914,16 +876,16 @@ theorem allEncode1_disjoint (g n : Nat) (hgn : n ≤ g) (hg : g ≤ 100) :
   have hr1 := r1.isLt; have hr2 := r2.isLt
   unfold History5.historyId at this; split_ifs at this <;> omega
 
-def codec4Id (r : Fin 6) : Nat :=
+def codec3Id (r : Fin 6) : Nat :=
   if r.val % 2 = 0 then 436 + r.val / 2 else 1028 + 436 + r.val / 2
 
-def codec4Base (w : Nat → Wire) (r : Fin 6) : Wire := w (codec4Id r)
+def codec3Base (w : Nat → Wire) (r : Fin 6) : Wire := w (codec3Id r)
 
-theorem codec4Base_injective : Function.Injective (codec4Base base) := by
+theorem codec3Base_injective : Function.Injective (codec3Base base) := by
   intro a b h
   have h1 := MappedCompressed.base_injective h
   have ha := a.isLt; have hb := b.isLt
-  apply Fin.ext; unfold codec4Id at h1; split_ifs at h1 <;> omega
+  apply Fin.ext; unfold codec3Id at h1; split_ifs at h1 <;> omega
 
 /-! ### Pure `par = false` Forward/Reverse OB5 Walk Definitions & Count Sums -/
 
@@ -949,10 +911,10 @@ def envClear (E : EnvSchedule) : ECDSAAdd.Program :=
   skywalkTerminalClear (base (E.S - 1)) (base E.S) (base 770)
 
 def envPackLast (_ : EnvSchedule) : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram (OB5.sig 438) (Codec4.encodeAt (codec4Base base))
+  ECDSAAdd.renameProgram (OB5.sig 438) (Codec3.encodeAt (codec3Base base))
 
 def envDecodeLast (_ : EnvSchedule) : ECDSAAdd.Program :=
-  ECDSAAdd.renameProgram (OB5.sig 438) (Codec4.decodeAt (codec4Base base))
+  ECDSAAdd.renameProgram (OB5.sig 438) (Codec3.decodeAt (codec3Base base))
 
 def envTickFTofW (E : EnvWidths) (i : Nat) : Nat :=
   (E.preW i - 1) + (E.postW i - 1) - (if E.postW i < E.preW i then 1 else 0)
@@ -2551,19 +2513,19 @@ theorem envClear_counts (E : EnvSchedule) :
   envClear_counts_aux (base (E.S - 1)) (base E.S) (base 770)
 
 theorem envPackDecodeLast_props (E : EnvSchedule) :
-    ECDSAAdd.toffoliCount (envPackLast E) = 7 ∧ ECDSAAdd.measurementCount (envPackLast E) = 0 ∧
-    ECDSAAdd.toffoliCount (envDecodeLast E) = 7 ∧ ECDSAAdd.measurementCount (envDecodeLast E) = 0 ∧
-    ECDSAAdd.Challenge.gateSlots (envPackLast E) ≤ 30 ∧ ECDSAAdd.Challenge.gateSlots (envDecodeLast E) ≤ 30 ∧
+    ECDSAAdd.toffoliCount (envPackLast E) = 3 ∧ ECDSAAdd.measurementCount (envPackLast E) = 1 ∧
+    ECDSAAdd.toffoliCount (envDecodeLast E) = 4 ∧ ECDSAAdd.measurementCount (envDecodeLast E) = 0 ∧
+    ECDSAAdd.Challenge.gateSlots (envPackLast E) ≤ 150 ∧ ECDSAAdd.Challenge.gateSlots (envDecodeLast E) ≤ 150 ∧
     ECDSAAdd.Arithmetic.GatePhysical (envPackLast E) ∧ ECDSAAdd.Arithmetic.GatePhysical (envDecodeLast E) := by
-  have hc := Codec4.countsAt (codec4Base base)
-  have hsl := Codec4.slotsAt (codec4Base base)
-  have hp := Codec4.physicalAt (codec4Base base) codec4Base_injective
-  have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 438) (Codec4.encodeAt (codec4Base base))
-  have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 438) (Codec4.decodeAt (codec4Base base))
+  have hc := Codec3.countsAt (codec3Base base)
+  have hsl := Codec3.slotsAt (codec3Base base)
+  have hp := Codec3.physicalAt (codec3Base base) codec3Base_injective
+  have hr1 := ECDSAAdd.renameProgram_counts (OB5.sig 438) (Codec3.encodeAt (codec3Base base))
+  have hr2 := ECDSAAdd.renameProgram_counts (OB5.sig 438) (Codec3.decodeAt (codec3Base base))
   refine ⟨by rw [envPackLast, hr1.1, hc.1], by rw [envPackLast, hr1.2, hc.2.1],
     by rw [envDecodeLast, hr2.1, hc.2.2.1], by rw [envDecodeLast, hr2.2, hc.2.2.2],
-    by rw [envPackLast, ECDSAAdd.Baselines.rename_gateSlots, hsl.1]; decide,
-    by rw [envDecodeLast, ECDSAAdd.Baselines.rename_gateSlots, hsl.2]; decide,
+    by rw [envPackLast, ECDSAAdd.Baselines.rename_gateSlots]; exact hsl.1,
+    by rw [envDecodeLast, ECDSAAdd.Baselines.rename_gateSlots]; exact hsl.2,
     by rw [envPackLast]; exact gatePhysical_rename _ (OB5.sig_injective _ (by omega)) _ hp.1,
     by rw [envDecodeLast]; exact gatePhysical_rename _ (OB5.sig_injective _ (by omega)) _ hp.2⟩
 
@@ -2572,27 +2534,27 @@ theorem env460_S : env460.S = 439 ∧ env460.lastGroup = 87 ∧ env460.Spack = 4
   exact ⟨rfl, rfl, rfl⟩
 
 theorem env460_counts_exact :
-    envSumRange (envTickFTofW env460.toWidths) 1 438 = 124406 ∧
-    envSumRange (envTickFMeasW env460.toWidths) 1 438 = 62459 ∧
-    envSumRange (envTickRTofW env460.toWidths) 1 438 = 124007 ∧
-    envSumRange (envTickRMeasW env460.toWidths) 1 438 = 62420 ∧
+    envSumRange (envTickFTofW env460.toWidths) 1 438 = 123916 ∧
+    envSumRange (envTickFMeasW env460.toWidths) 1 438 = 62214 ∧
+    envSumRange (envTickRTofW env460.toWidths) 1 438 = 123516 ∧
+    envSumRange (envTickRMeasW env460.toWidths) 1 438 = 62176 ∧
     envPackCount 1 438 = 87 := by
   decide +kernel
 
 theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack env460 x)
     (t2 : ECDSAAdd.State) (m3 m5 : List Bool) (ht2 : CompressedEnvStage5 env460.toWidths base x 439 t2.basis) :
     let t3_cl := ECDSAAdd.run (envClear env460) m3 t2
-    let t3 := ECDSAAdd.run (Codec4.encodeAt (codec4Base base)) m5 t3_cl
+    let t3 := ECDSAAdd.run (Codec3.encodeAt (codec3Base base)) m5 t3_cl
     ∃ rawCl : ECDSAAdd.State,
       t3.phase = t2.phase ∧
-      t3.basis = (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis ∧
+      t3.basis = (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis ∧
       (∀ k < 439,
         rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
         rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2) ∧
       (∀ k, (439 ≤ k ∧ k < 1028) ∨ (1467 ≤ k ∧ k < 1798) → rawCl.basis (base k) = false) ∧
       (∀ g < 87, MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis) ∧
-      Codec4.legalAt (codec4Base base) rawCl.basis ∧
-      (∀ m5' m3', ECDSAAdd.run (envClear env460) m3' (ECDSAAdd.run (Codec4.decodeAt (codec4Base base)) m5' t3) = t2) := by
+      Codec3.legalAt (codec3Base base) rawCl.basis ∧
+      (∀ m5' m3', ECDSAAdd.run (envClear env460) m3' (ECDSAAdd.run (Codec3.decodeAt (codec3Base base)) m5' t3) = t2) := by
   have hp0 : 0 < ECDSAAdd.p := by norm_num [ECDSAAdd.p]
   have hpodd : ECDSAAdd.p % 2 = 1 := by norm_num [ECDSAAdd.p]
   obtain ⟨rawS, hrawS, ht2_bits⟩ := ht2
@@ -2608,7 +2570,7 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
     have hS : env460.S = 439 := rfl
     rcases hqc with he | he | he <;> have := MappedCompressed.base_injective he <;> split_ifs at this <;> omega
   set t3_cl := ECDSAAdd.run (envClear env460) m3 t2
-  set t3 := ECDSAAdd.run (Codec4.encodeAt (codec4Base base)) m5 t3_cl
+  set t3 := ECDSAAdd.run (Codec3.encodeAt (codec3Base base)) m5 t3_cl
   have hcl_ph : t3_cl.phase = t2.phase := (skywalkTerminalClear_correct _ _ _ (envClear_nodup env460) t2 m3).1
   obtain ⟨rawCl, hrawCl⟩ : ∃ st, ECDSAAdd.run (envClear env460) List.nil rawS = st := ⟨_, rfl⟩
   have ht3cl_bits : t3_cl.basis = (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis := by
@@ -2686,46 +2648,46 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
     have hg' := hrawCl_g (5 * g + 1 + j.val) (by omega)
     rw [hg'.1, hg'.2]
     exact skywalkRecordedSymbol_legal x ECDSAAdd.p (5 * g + 1 + j.val) hp0 hpodd
-  have hc4_leg : Codec4.legalAt (codec4Base base) rawCl.basis := by
-    apply (Codec4.legalAt_iff _ _).mpr
+  have hc3_leg : Codec3.legalAt (codec3Base base) rawCl.basis := by
+    apply (Codec3.legalAt_iff _ _).mpr
     intro j
-    have hev : codec4Id ⟨2 * j.val, by omega⟩ = 436 + j.val := by
-      unfold codec4Id; dsimp only; split_ifs <;> omega
-    have hod : codec4Id ⟨2 * j.val + 1, by omega⟩ = 1028 + (436 + j.val) := by
-      unfold codec4Id; dsimp only; split_ifs <;> omega
-    simp only [codec4Base, hev, hod]
+    have hev : codec3Id ⟨2 * j.val, by omega⟩ = 436 + j.val := by
+      unfold codec3Id; dsimp only; split_ifs <;> omega
+    have hod : codec3Id ⟨2 * j.val + 1, by omega⟩ = 1028 + (436 + j.val) := by
+      unfold codec3Id; dsimp only; split_ifs <;> omega
+    simp only [codec3Base, hev, hod]
     have hg' := hrawCl_g (436 + j.val) (by omega)
     rw [hg'.1, hg'.2]
     exact skywalkRecordedSymbol_legal x ECDSAAdd.p (436 + j.val) hp0 hpodd
-  have hlast_disj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec4.encodeAt (codec4Base base))) := by
+  have hlast_disj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec3.encodeAt (codec3Base base))) := by
     apply Finset.disjoint_left.mpr
     intro q h1 h2
     obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 q h1
     obtain ⟨r1, he1⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) q hmj
-    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 h2)
+    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 h2)
     have := MappedCompressed.base_injective (he1.symm.trans he2.symm)
     have hr1 := r1.isLt; have hr2 := r2.isLt
-    unfold History5.historyId codec4Id at this; split_ifs at this <;> omega
-  have hlast_leg : Codec4.legalAt (codec4Base base) t3_cl.basis := by
+    unfold History5.historyId codec3Id at this; split_ifs at this <;> omega
+  have hlast_leg : Codec3.legalAt (codec3Base base) t3_cl.basis := by
     rw [ht3cl_bits]
-    have hsame (r : Fin 6) : (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis (codec4Base base r) =
-        rawCl.basis (codec4Base base r) :=
+    have hsame (r : Fin 6) : (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis (codec3Base base r) =
+        rawCl.basis (codec3Base base r) :=
       ECDSAAdd.run_preserves_outside _ List.nil rawCl _ (fun hm => by
         obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 _ hm
         obtain ⟨r1, he1⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) _ hmj
         have := MappedCompressed.base_injective he1
-        have hr1 := r1.isLt; have hr := r.isLt; unfold History5.historyId codec4Id at this; split_ifs at this <;> omega)
-    apply (Codec4.legalAt_iff _ _).mpr
-    exact fun j => by rw [hsame, hsame]; exact (Codec4.legalAt_iff _ _).mp hc4_leg j
+        have hr1 := r1.isLt; have hr := r.isLt; unfold History5.historyId codec3Id at this; split_ifs at this <;> omega)
+    apply (Codec3.legalAt_iff _ _).mpr
+    intro j; rw [hsame, hsame]; exact (Codec3.legalAt_iff _ _).mp hc3_leg j
   have ht3_ph : t3.phase = t3_cl.phase :=
-    Codec4.encodeAt_phase (codec4Base base) codec4Base_injective t3_cl m5 hlast_leg
-  have ht3_bits : t3.basis = (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis := by
-    have hrec := ECDSAAdd.Arithmetic.run_basis_records (Codec4.encodeAt (codec4Base base)) t3_cl
+    (Codec3.encodeAt_correct (codec3Base base) codec3Base_injective t3_cl m5 hlast_leg).1
+  have ht3_bits : t3.basis = (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis := by
+    have hrec := ECDSAAdd.Arithmetic.run_basis_records (Codec3.encodeAt (codec3Base base)) t3_cl
       (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl) m5 List.nil ht3cl_bits
     rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]; exact hrec
-  refine ⟨rawCl, ht3_ph.trans hcl_ph, ht3_bits, hrawCl_g, hrawCl_zero, hall_leg, hc4_leg, fun m5' m3' => ?_⟩
-  have hdec : ECDSAAdd.run (Codec4.decodeAt (codec4Base base)) m5' t3 = t3_cl :=
-    Codec4.roundtripAt (codec4Base base) codec4Base_injective t3_cl m5 m5' hlast_leg
+  refine ⟨rawCl, ht3_ph.trans hcl_ph, ht3_bits, hrawCl_g, hrawCl_zero, hall_leg, hc3_leg, fun m5' m3' => ?_⟩
+  have hdec : ECDSAAdd.run (Codec3.decodeAt (codec3Base base)) m5' t3 = t3_cl :=
+    Codec3.roundtripAt (codec3Base base) codec3Base_injective t3_cl m5 m5' hlast_leg
   rw [hdec]
   have hcl_inv := skywalkTerminalClear_correct _ _ _ (hS439 ▸ envClear_nodup env460) t2 m3
   have hcl_inv2 := skywalkTerminalClear_correct _ _ _ (hS439 ▸ envClear_nodup env460) t3_cl m3'
@@ -2746,25 +2708,25 @@ theorem env460_clear_pack_logical (x : Nat) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) 
     · exact (hcl_inv2.2.1 q h1 h2).trans (by rw [ht3cl_eq]; exact hcl_inv.2.1 q h1 h2)
 
 /-- For any state `rawCl` with all `87` `History5` groups + `Codec3` legal,
-    `allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)` clears `f 5` and `f 9` of every `g < 87`,
-    clears `codec4Base 3` (`base 1465`), and preserves outside wires! -/
+    `allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)` clears `f 5` and `f 9` of every `g < 87`,
+    clears `codec3Base 5` (`base 1466`), and preserves outside wires! -/
 theorem allEncode90_clean_slots (rawCl : ECDSAAdd.State)
     (hleg : ∀ g < 87, MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis)
-    (hc4 : Codec4.legalAt (codec4Base base) rawCl.basis) :
-    let enc := ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl
+    (hc3 : Codec3.legalAt (codec3Base base) rawCl.basis) :
+    let enc := ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl
     (∀ g < 87, enc.basis (History5.historyMap base (5 * g + 1) 5) = false ∧
                enc.basis (History5.historyMap base (5 * g + 1) 9) = false) ∧
-    enc.basis (codec4Base base 3) = false ∧
-    (∀ q, q ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) → enc.basis q = rawCl.basis q) := by
-  have hc4_disj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec4.encodeAt (codec4Base base))) := by
+    enc.basis (base 1466) = false ∧
+    (∀ q, q ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) → enc.basis q = rawCl.basis q) := by
+  have hc3_disj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec3.encodeAt (codec3Base base))) := by
     apply Finset.disjoint_left.mpr
     intro q h1 h2
     obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 q h1
     obtain ⟨r1, he1⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) q hmj
-    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 h2)
+    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 h2)
     have := MappedCompressed.base_injective (he1.symm.trans he2.symm)
     have hr1 := r1.isLt; have hr2 := r2.isLt
-    unfold History5.historyId codec4Id at this; split_ifs at this <;> omega
+    unfold History5.historyId codec3Id at this; split_ifs at this <;> omega
   have hloop : ∀ n, n ≤ 87 → ∀ g < n,
       (ECDSAAdd.run (allEncode1 base n) List.nil rawCl).basis (History5.historyMap base (5 * g + 1) 5) = false ∧
       (ECDSAAdd.run (allEncode1 base n) List.nil rawCl).basis (History5.historyMap base (5 * g + 1) 9) = false := by
@@ -2794,38 +2756,40 @@ theorem allEncode90_clean_slots (rawCl : ECDSAAdd.State)
           intro hm
           obtain ⟨r', he⟩ := History5.history_gate_mem base (5 * n + 1) _ (Or.inl rfl) _ hm
           have := MappedCompressed.base_injective he
-          have hr := r.isLt; have hr' := r'.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
+          have hr := r.isLt; have hr' := r'.isLt
+          unfold History5.historyId at this; split_ifs at this <;> omega
         rw [ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 5),
             ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 9)]
         exact hprev
-  have hc4_leg' : Codec4.legalAt (codec4Base base) (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis := by
-    have hsame (r : Fin 6) : (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis (codec4Base base r) =
-        rawCl.basis (codec4Base base r) :=
+  have hpre_c3_leg : Codec3.legalAt (codec3Base base) (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis := by
+    have hsame (r : Fin 6) : (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis (codec3Base base r) =
+        rawCl.basis (codec3Base base r) :=
       ECDSAAdd.run_preserves_outside _ List.nil rawCl _ (fun hm => by
         obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 _ hm
         obtain ⟨r1, he1⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) _ hmj
         have := MappedCompressed.base_injective he1
-        have hr1 := r1.isLt; have hr := r.isLt; unfold History5.historyId codec4Id at this; split_ifs at this <;> omega)
-    apply (Codec4.legalAt_iff _ _).mpr
-    exact fun j => by rw [hsame, hsame]; exact (Codec4.legalAt_iff _ _).mp hc4 j
-  have hc4_cor := Codec4.encodeAt_correct (codec4Base base) codec4Base_injective
-    (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl) List.nil hc4_leg'
+        have hr1 := r1.isLt; have hr := r.isLt; unfold History5.historyId codec3Id at this; split_ifs at this <;> omega)
+    apply (Codec3.legalAt_iff _ _).mpr; intro j
+    rw [hsame, hsame]; exact (Codec3.legalAt_iff _ _).mp hc3 j
+  have hc3_cor := Codec3.encodeAt_correct (codec3Base base) codec3Base_injective
+    (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl) List.nil hpre_c3_leg
+  have h1466 : codec3Base base 5 = base 1466 := rfl
   refine ⟨fun g hg => ?_, ?_, fun q hq => ECDSAAdd.run_preserves_outside _ List.nil rawCl q hq⟩
   · rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]
-    have hnot (r : Fin 10) : History5.historyMap base (5 * g + 1) r ∉ ECDSAAdd.wires (Codec4.encodeAt (codec4Base base)) := by
+    have hnot (r : Fin 10) : History5.historyMap base (5 * g + 1) r ∉ ECDSAAdd.wires (Codec3.encodeAt (codec3Base base)) := by
       intro hm
-      obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 hm)
-      have := MappedCompressed.base_injective he2
-      have hr := r.isLt; have hr2 := r2.isLt; unfold History5.historyId codec4Id at this; split_ifs at this <;> omega
+      obtain ⟨r2, _, he⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 hm)
+      have := MappedCompressed.base_injective he
+      have hr := r.isLt; have hr2 := r2.isLt; unfold History5.historyId codec3Id at this; split_ifs at this <;> omega
     rw [ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 5),
         ECDSAAdd.run_preserves_outside _ List.nil _ _ (hnot 9)]
     exact hloop 87 (le_refl 87) g hg
-  · rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]
-    exact hc4_cor.2
+  · rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil, ← h1466]; exact hc3_cor.2
 
 end
 end ShorECDLP.Entrant.Env460Walk
 end
+
 end MergePart_Env460Walk
 
 section MergePart_PMFused
@@ -11339,58 +11303,358 @@ theorem skywalk_pm_nondeg (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p
           rw [h2d]; push_cast; ring
         rw [hcast]; exact hα
 
-/-! ## Section 3. Fast Non-Zero Controlled Negation & `oddLift` (`765` Tof Total, `0%` Failure) -/
+/-! ## Section 3. Fast Windowed Non-Zero Controlled Negation & `oddLift` (`3 * (negFW - 5)` Tof Total) -/
 
-/-- Exact controlled negation `word ← if ctrl then p - word else word` for `0 < word < p`
-    (`255` Toffolis, `255` measurements — zero checkZero needed since `0 < word < p`!). -/
-def pmNegNz (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) : Program :=
-  ctrlNotReg ctrl word ++ mappedConstAdd (some ctrl) word carry255 cin (ECDSAAdd.p + 1)
+private theorem regValue_split_win (r : List Wire) (fw : Nat) (hr : r.length = 256)
+    (hlo : 4 ≤ fw) (hhi : fw ≤ 256) (b : BasisState) :
+    ECDSAAdd.regValue r b =
+      ECDSAAdd.regValue (r.take 4) b +
+      16 * ECDSAAdd.regValue ((r.drop 4).take (fw - 4)) b +
+      2 ^ fw * ECDSAAdd.regValue (r.drop fw) b := by
+  have h1 := regValue_take_drop r 4 b (by omega)
+  have h2 := regValue_take_drop (r.drop 4) (fw - 4) b (by simp [hr]; omega)
+  have hdrop : (r.drop 4).drop (fw - 4) = r.drop fw := by
+    rw [List.drop_drop, show 4 + (fw - 4) = fw by omega]
+  rw [hdrop] at h2
+  have hd1 := Nat.div_add_mod (ECDSAAdd.regValue r b) (2 ^ 4)
+  have hd2 := Nat.div_add_mod (ECDSAAdd.regValue r b / 2 ^ 4) (2 ^ (fw - 4))
+  have hpow : 2 ^ 4 * 2 ^ (fw - 4) = 2 ^ fw := by
+    rw [← pow_add, show 4 + (fw - 4) = fw by omega]
+  rw [h1.1, h2.1, h2.2, h1.2]
+  have h16 : (2 ^ 4 : Nat) = 16 := by decide
+  calc ECDSAAdd.regValue r b
+      = 2 ^ 4 * (ECDSAAdd.regValue r b / 2 ^ 4) + ECDSAAdd.regValue r b % 2 ^ 4 := by omega
+    _ = 2 ^ 4 * (2 ^ (fw - 4) * (ECDSAAdd.regValue r b / 2 ^ 4 / 2 ^ (fw - 4)) +
+          ECDSAAdd.regValue r b / 2 ^ 4 % 2 ^ (fw - 4)) + ECDSAAdd.regValue r b % 2 ^ 4 := by rw [hd2]
+    _ = ECDSAAdd.regValue r b % 2 ^ 4 + 16 * (ECDSAAdd.regValue r b / 2 ^ 4 % 2 ^ (fw - 4)) +
+          2 ^ fw * (ECDSAAdd.regValue r b / 2 ^ 4 / 2 ^ (fw - 4)) := by
+        rw [← hpow, ← h16]; ring
 
-theorem pmNegNz_counts (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+private theorem nodup_disj_take_drop_mid {α : Type*} {l : List α} (hnd : l.Nodup) (fw : Nat) :
+    (∀ w ∈ l.take 4, w ∉ (l.drop 4).take (fw - 4)) ∧
+    (∀ w ∈ l.drop fw, w ∉ (l.drop 4).take (fw - 4)) := by
+  constructor
+  · intro w hw1 hw2
+    have hnd1 : (l.take 4 ++ l.drop 4).Nodup := by rwa [List.take_append_drop]
+    exact (List.nodup_append.mp hnd1).2.2 w hw1 w (List.mem_of_mem_take hw2) rfl
+  · intro w hw1 hw2
+    by_cases h4 : 4 ≤ fw
+    · have hnd2 : ((l.drop 4).take (fw - 4) ++ (l.drop 4).drop (fw - 4)).Nodup := by
+        rw [List.take_append_drop]; exact hnd.sublist (List.drop_sublist 4 l)
+      have hdrop : (l.drop 4).drop (fw - 4) = l.drop fw := by
+        rw [List.drop_drop, show 4 + (fw - 4) = fw by omega]
+      rw [hdrop] at hnd2
+      exact (List.nodup_append.mp hnd2).2.2 w hw2 w hw1 rfl
+    · have hzero : fw - 4 = 0 := by omega
+      simp [hzero] at hw2
+
+/-- Windowed controlled negation `word ← if ctrl then p - word else word` (`negFW - 5` Toffolis/Meas).
+    Exploits `p + 1 = 2^256 - 16 * (2^28 + 61)`: exact whenever `word % 2^negFW + cNat ≤ 2^negFW`. -/
+def pmWinNegSub (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) : Program :=
+  ctrlNotReg ctrl word ++
+  mappedConstAdd (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ (negFW - 4) - (2 ^ 28 + 61))
+
+/-- Exact inverse of `pmWinNegSub` (`negFW - 5` Toffolis/Meas): restores `word` from `p - word`
+    whenever `word % 2^negFW + cNat ≤ 2^negFW` (zero additional error on `p - word`). -/
+def pmWinNegAdd (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) : Program :=
+  mappedConstAdd (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ 28 + 61) ++
+  ctrlNotReg ctrl word
+
+theorem pmWinNegSub_counts (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
     (hw : word.length = 256) (hc : carry255.length = 255) :
-    toffoliCount (pmNegNz ctrl word carry255 cin) = 255 ∧
-    measurementCount (pmNegNz ctrl word carry255 cin) = 255 := by
+    toffoliCount (pmWinNegSub negFW ctrl word carry255 cin) = negFW - 5 ∧
+    measurementCount (pmWinNegSub negFW ctrl word carry255 cin) = negFW - 5 := by
   have h1 := ctrlNotReg_counts ctrl word
-  have h2 := mappedConstAdd_counts (some ctrl) word carry255 cin (ECDSAAdd.p + 1) (by omega)
-  simp [pmNegNz, toffoliCount_append, measurementCount_append, h1.1, h1.2, h2.1, h2.2, hw]
+  have hacc : ((word.drop 4).take (negFW - 4)).length = negFW - 4 := by simp [hw]; omega
+  have hcar : (carry255.take (negFW - 5)).length = negFW - 5 := by simp [hc]; omega
+  have h2 := mappedConstAdd_counts (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ (negFW - 4) - (2 ^ 28 + 61)) (by omega)
+  simp only [pmWinNegSub, toffoliCount_append, measurementCount_append, h1.1, h1.2, h2.1, h2.2, hacc]; exact ⟨by omega, by omega⟩
 
-theorem pmNegNz_slots (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+theorem pmWinNegAdd_counts (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+    (hw : word.length = 256) (hc : carry255.length = 255) :
+    toffoliCount (pmWinNegAdd negFW ctrl word carry255 cin) = negFW - 5 ∧
+    measurementCount (pmWinNegAdd negFW ctrl word carry255 cin) = negFW - 5 := by
+  have h1 := ctrlNotReg_counts ctrl word
+  have hacc : ((word.drop 4).take (negFW - 4)).length = negFW - 4 := by simp [hw]; omega
+  have hcar : (carry255.take (negFW - 5)).length = negFW - 5 := by simp [hc]; omega
+  have h2 := mappedConstAdd_counts (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ 28 + 61) (by omega)
+  simp only [pmWinNegAdd, toffoliCount_append, measurementCount_append, h1.1, h1.2, h2.1, h2.2, hacc]; exact ⟨by omega, by omega⟩
+
+theorem pmWinNegSub_slots (negFW : Nat) (hhi : negFW ≤ 256) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
     (hw : word.length = 256) :
-    ECDSAAdd.Challenge.gateSlots (pmNegNz ctrl word carry255 cin) ≤ 4608 := by
+    ECDSAAdd.Challenge.gateSlots (pmWinNegSub negFW ctrl word carry255 cin) ≤ 4608 := by
   have h1 := ctrlNotReg_slots ctrl word
-  have h2 := ECDSAAdd.Baselines.mappedConst_gateSlots_le (some ctrl) word carry255 cin (ECDSAAdd.p + 1)
-  simp only [pmNegNz, ECDSAAdd.Challenge.gateSlots_append, hw] at h1 h2 ⊢; omega
+  have h2 := ECDSAAdd.Baselines.mappedConst_gateSlots_le (some ctrl) ((word.drop 4).take (negFW - 4))
+    (carry255.take (negFW - 5)) cin (2 ^ (negFW - 4) - (2 ^ 28 + 61))
+  have hacc : ((word.drop 4).take (negFW - 4)).length ≤ 256 := by simp [hw]
+  simp only [pmWinNegSub, ECDSAAdd.Challenge.gateSlots_append, hw] at h1 h2 ⊢; omega
 
-theorem pmNegNz_wires (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) :
-    ECDSAAdd.wires (pmNegNz ctrl word carry255 cin) ⊆ (ctrl :: cin :: (word ++ carry255)).toFinset := by
+theorem pmWinNegAdd_slots (negFW : Nat) (hhi : negFW ≤ 256) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+    (hw : word.length = 256) :
+    ECDSAAdd.Challenge.gateSlots (pmWinNegAdd negFW ctrl word carry255 cin) ≤ 4608 := by
+  have h1 := ctrlNotReg_slots ctrl word
+  have h2 := ECDSAAdd.Baselines.mappedConst_gateSlots_le (some ctrl) ((word.drop 4).take (negFW - 4))
+    (carry255.take (negFW - 5)) cin (2 ^ 28 + 61)
+  have hacc : ((word.drop 4).take (negFW - 4)).length ≤ 256 := by simp [hw]
+  simp only [pmWinNegAdd, ECDSAAdd.Challenge.gateSlots_append, hw] at h1 h2 ⊢; omega
+
+theorem pmWinNegSub_wires (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) :
+    ECDSAAdd.wires (pmWinNegSub negFW ctrl word carry255 cin) ⊆ (ctrl :: cin :: (word ++ carry255)).toFinset := by
   have h1 := ctrlNotReg_wires ctrl word
-  have h2 := mappedConstAdd_wires_subset (some ctrl) word carry255 cin (ECDSAAdd.p + 1)
-  intro u hu; simp only [pmNegNz, ECDSAAdd.wires_append, Finset.mem_union] at hu
+  have h2 := mappedConstAdd_wires_subset (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ (negFW - 4) - (2 ^ 28 + 61))
+  intro u hu; simp only [pmWinNegSub, ECDSAAdd.wires_append, Finset.mem_union] at hu
   rcases hu with h | h
   · have := h1 h; simp at this ⊢; tauto
-  · have := h2 h; simp at this ⊢; tauto
+  · have := h2 h
+    simp only [Option.toList_some, List.cons_append, List.nil_append, List.mem_toFinset, List.mem_cons,
+      List.mem_append, List.not_mem_nil, or_false] at this ⊢
+    rcases this with rfl | (hm | hm) | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr (Or.inl (List.mem_of_mem_drop (List.mem_of_mem_take hm))))
+    · exact Or.inr (Or.inr (Or.inr (List.mem_of_mem_take hm)))
+    · exact Or.inr (Or.inl rfl)
 
-theorem pmNegNz_physical (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+theorem pmWinNegAdd_wires (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire) :
+    ECDSAAdd.wires (pmWinNegAdd negFW ctrl word carry255 cin) ⊆ (ctrl :: cin :: (word ++ carry255)).toFinset := by
+  have h1 := ctrlNotReg_wires ctrl word
+  have h2 := mappedConstAdd_wires_subset (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+    (2 ^ 28 + 61)
+  intro u hu; simp only [pmWinNegAdd, ECDSAAdd.wires_append, Finset.mem_union] at hu
+  rcases hu with h | h
+  · have := h2 h
+    simp only [Option.toList_some, List.cons_append, List.nil_append, List.mem_toFinset, List.mem_cons,
+      List.mem_append, List.not_mem_nil, or_false] at this ⊢
+    rcases this with rfl | (hm | hm) | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr (Or.inl (List.mem_of_mem_drop (List.mem_of_mem_take hm))))
+    · exact Or.inr (Or.inr (Or.inr (List.mem_of_mem_take hm)))
+    · exact Or.inr (Or.inl rfl)
+  · have := h1 h; simp at this ⊢; tauto
+
+private theorem winNeg_nodup_sub (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
     (hnd : (ctrl :: cin :: (word ++ carry255)).Nodup) :
-    GatePhysical (pmNegNz ctrl word carry255 cin) := by
+    (cin :: (((word.drop 4).take (negFW - 4)) ++ (carry255.take (negFW - 5)))).Nodup ∧
+    (∀ q ∈ some ctrl, q ∉ cin :: (((word.drop 4).take (negFW - 4)) ++ (carry255.take (negFW - 5)))) := by
+  have hsub : List.Sublist (cin :: (((word.drop 4).take (negFW - 4)) ++ (carry255.take (negFW - 5))))
+      (cin :: (word ++ carry255)) :=
+    List.Sublist.cons₂ cin (List.Sublist.append
+      ((List.take_sublist _ _).trans (List.drop_sublist _ _)) (List.take_sublist _ _))
+  refine ⟨(List.nodup_cons.mp hnd).2.sublist hsub, fun q hq hm => ?_⟩
+  simp only [Option.mem_def, Option.some.injEq] at hq; subst hq
+  exact (List.nodup_cons.mp hnd).1 (hsub.subset hm)
+
+theorem pmWinNegSub_physical (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+    (hnd : (ctrl :: cin :: (word ++ carry255)).Nodup) :
+    GatePhysical (pmWinNegSub negFW ctrl word carry255 cin) := by
   have hcnt := List.nodup_iff_count.mp hnd
   have hc_w : ctrl ∉ word := fun hm => by
     have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt ctrl
     simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
-  have hnd2 : (cin :: (word ++ carry255)).Nodup := (List.nodup_cons.mp hnd).2
-  have hc_aw : ∀ q ∈ some ctrl, q ∉ cin :: (word ++ carry255) := fun q hq hm => by
-    simp only [Option.mem_def, Option.some.injEq] at hq; subst hq
-    exact (List.nodup_cons.mp hnd).1 hm
-  simp only [pmNegNz, gatePhysical_append]
-  exact ⟨ctrlNotReg_physical ctrl word hc_w, mappedConstAdd_physical (some ctrl) word carry255 cin (ECDSAAdd.p + 1) hnd2 hc_aw⟩
+  have hsub := winNeg_nodup_sub negFW ctrl word carry255 cin hnd
+  simp only [pmWinNegSub, gatePhysical_append]
+  exact ⟨ctrlNotReg_physical ctrl word hc_w,
+    mappedConstAdd_physical (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+      (2 ^ (negFW - 4) - (2 ^ 28 + 61)) hsub.1 hsub.2⟩
 
-theorem pmNegNz_correct (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+theorem pmWinNegAdd_physical (negFW : Nat) (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+    (hnd : (ctrl :: cin :: (word ++ carry255)).Nodup) :
+    GatePhysical (pmWinNegAdd negFW ctrl word carry255 cin) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hc_w : ctrl ∉ word := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt ctrl
+    simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+  have hsub := winNeg_nodup_sub negFW ctrl word carry255 cin hnd
+  simp only [pmWinNegAdd, gatePhysical_append]
+  exact ⟨mappedConstAdd_physical (some ctrl) ((word.drop 4).take (negFW - 4)) (carry255.take (negFW - 5)) cin
+      (2 ^ 28 + 61) hsub.1 hsub.2,
+    ctrlNotReg_physical ctrl word hc_w⟩
+
+private theorem pow_28_61_lt (negFW : Nat) (hlo : 36 ≤ negFW) : 2 ^ 28 + 61 < 2 ^ (negFW - 4) := by
+  have h1 : 2 ^ 28 + 61 < 2 ^ 32 := by norm_num
+  have h2 : 2 ^ 32 ≤ 2 ^ (negFW - 4) := Nat.pow_le_pow_right (by decide) (by omega)
+  omega
+
+private theorem winNeg_decomp_not (negFW X : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256) (hX : X < 2 ^ 256) :
+    let A := 2 ^ 256 - 1 - X
+    A % 16 = 15 - X % 16 ∧
+    A / 16 % 2 ^ (negFW - 4) = 2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4) ∧
+    A / 2 ^ negFW = 2 ^ (256 - negFW) - 1 - X / 2 ^ negFW := by
+  have hpow16 : 16 * 2 ^ 252 = 2 ^ 256 := by norm_num
+  have hpowF : 2 ^ negFW * 2 ^ (256 - negFW) = 2 ^ 256 := by rw [← pow_add, Nat.add_sub_of_le hhi]
+  have hpowM : 2 ^ (negFW - 4) * 2 ^ (256 - negFW) = 2 ^ 252 := by
+    rw [← pow_add, show negFW - 4 + (256 - negFW) = 252 by omega]
+  have hX16_lt : X / 16 < 2 ^ 252 := Nat.div_lt_of_lt_mul (hpow16.symm ▸ hX)
+  have hXF_lt : X / 2 ^ negFW < 2 ^ (256 - negFW) := Nat.div_lt_of_lt_mul (hpowF.symm ▸ hX)
+  have hM_pos : 0 < 2 ^ (negFW - 4) := Nat.two_pow_pos _
+  have hF_pos : 0 < 2 ^ negFW := Nat.two_pow_pos _
+  have hA16 : 2 ^ 256 - 1 - X = 16 * (2 ^ 252 - 1 - X / 16) + (15 - X % 16) := by
+    have := Nat.div_add_mod X 16; have := Nat.mod_lt X (by decide : 0 < 16); omega
+  have hAF : 2 ^ 256 - 1 - X = 2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) + (2 ^ negFW - 1 - X % 2 ^ negFW) := by
+    have := Nat.div_add_mod X (2 ^ negFW); have := Nat.mod_lt X hF_pos
+    have hmul : 2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) + 2 ^ negFW * (X / 2 ^ negFW) + 2 ^ negFW = 2 ^ 256 := by
+      have : (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) + X / 2 ^ negFW + 1 = 2 ^ (256 - negFW) := by omega
+      calc 2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) + 2 ^ negFW * (X / 2 ^ negFW) + 2 ^ negFW
+          = 2 ^ negFW * ((2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) + X / 2 ^ negFW + 1) := by ring
+        _ = 2 ^ negFW * 2 ^ (256 - negFW) := by rw [this]
+        _ = 2 ^ 256 := hpowF
+    omega
+  have hA_div16 : (2 ^ 256 - 1 - X) / 16 = 2 ^ 252 - 1 - X / 16 := by
+    have hd0 : (15 - X % 16) / 16 = 0 := Nat.div_eq_of_lt (by omega)
+    conv_lhs => rw [hA16]
+    rw [Nat.mul_add_div (by decide : 0 < 16), hd0, Nat.add_zero]
+  have hA_mod16 : (2 ^ 256 - 1 - X) % 16 = 15 - X % 16 := by
+    have hm0 : (15 - X % 16) % 16 = 15 - X % 16 := Nat.mod_eq_of_lt (by omega)
+    conv_lhs => rw [hA16]
+    rw [Nat.mul_add_mod, hm0]
+  have hA_divF : (2 ^ 256 - 1 - X) / 2 ^ negFW = 2 ^ (256 - negFW) - 1 - X / 2 ^ negFW := by
+    have hd0 : (2 ^ negFW - 1 - X % 2 ^ negFW) / 2 ^ negFW = 0 := Nat.div_eq_of_lt (by omega)
+    conv_lhs => rw [hAF]
+    rw [Nat.mul_add_div hF_pos, hd0, Nat.add_zero]
+  have hmid : (2 ^ 252 - 1 - X / 16) % 2 ^ (negFW - 4) = 2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4) := by
+    have hq_lt : X / 16 / 2 ^ (negFW - 4) < 2 ^ (256 - negFW) := Nat.div_lt_of_lt_mul (hpowM.symm ▸ hX16_lt)
+    have hmod_lt : X / 16 % 2 ^ (negFW - 4) < 2 ^ (negFW - 4) := Nat.mod_lt _ hM_pos
+    have hd := Nat.div_add_mod (X / 16) (2 ^ (negFW - 4))
+    have hmul : 2 ^ (negFW - 4) * (2 ^ (256 - negFW) - 1 - X / 16 / 2 ^ (negFW - 4)) +
+        2 ^ (negFW - 4) * (X / 16 / 2 ^ (negFW - 4)) + 2 ^ (negFW - 4) = 2 ^ 252 := by
+      have : (2 ^ (256 - negFW) - 1 - X / 16 / 2 ^ (negFW - 4)) + X / 16 / 2 ^ (negFW - 4) + 1 = 2 ^ (256 - negFW) := by omega
+      calc 2 ^ (negFW - 4) * (2 ^ (256 - negFW) - 1 - X / 16 / 2 ^ (negFW - 4)) +
+            2 ^ (negFW - 4) * (X / 16 / 2 ^ (negFW - 4)) + 2 ^ (negFW - 4)
+          = 2 ^ (negFW - 4) * ((2 ^ (256 - negFW) - 1 - X / 16 / 2 ^ (negFW - 4)) + X / 16 / 2 ^ (negFW - 4) + 1) := by ring
+        _ = 2 ^ (negFW - 4) * 2 ^ (256 - negFW) := by rw [this]
+        _ = 2 ^ 252 := hpowM
+    have heq : 2 ^ 252 - 1 - X / 16 =
+        2 ^ (negFW - 4) * (2 ^ (256 - negFW) - 1 - X / 16 / 2 ^ (negFW - 4)) + (2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4)) := by
+      omega
+    rw [heq, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+  exact ⟨hA_mod16, by rw [hA_div16, hmid], hA_divF⟩
+
+private theorem winNeg_mid_bound (negFW X : Nat) (hlo : 36 ≤ negFW)
+    (hwin : X % 2 ^ negFW + cNat ≤ 2 ^ negFW) :
+    X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62) ≤ 2 ^ (negFW - 4) := by
+  have hpow4M : 16 * 2 ^ (negFW - 4) = 2 ^ negFW := by
+    rw [show (16 : Nat) = 2 ^ 4 by decide, ← pow_add, show 4 + (negFW - 4) = negFW by omega]
+  have hc : cNat = 16 * (2 ^ 28 + 61) + 1 := by norm_num [cNat]
+  have hdecomp : X % 2 ^ negFW = 16 * (X / 16 % 2 ^ (negFW - 4)) + X % 16 := by
+    have h1 := Nat.div_add_mod X 16
+    have h2 := Nat.div_add_mod (X / 16) (2 ^ (negFW - 4))
+    have h3 : X = 2 ^ negFW * (X / 16 / 2 ^ (negFW - 4)) + (16 * (X / 16 % 2 ^ (negFW - 4)) + X % 16) := by
+      calc X = 16 * (X / 16) + X % 16 := by omega
+        _ = 16 * (2 ^ (negFW - 4) * (X / 16 / 2 ^ (negFW - 4)) + X / 16 % 2 ^ (negFW - 4)) + X % 16 := by rw [h2]
+        _ = 2 ^ negFW * (X / 16 / 2 ^ (negFW - 4)) + (16 * (X / 16 % 2 ^ (negFW - 4)) + X % 16) := by rw [← hpow4M]; ring
+    have hlt : 16 * (X / 16 % 2 ^ (negFW - 4)) + X % 16 < 2 ^ negFW := by
+      have hm1 := Nat.mod_lt (X / 16) (Nat.two_pow_pos (negFW - 4))
+      have hm2 := Nat.mod_lt X (by decide : 0 < 16)
+      omega
+    conv_lhs => rw [h3]
+    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hlt]
+  omega
+
+private theorem split16M_parts (a b c M : Nat) (ha : a < 16) (hb : b < M) :
+    (a + 16 * b + (16 * M) * c) % 16 = a ∧
+    (a + 16 * b + (16 * M) * c) / 16 % M = b ∧
+    (a + 16 * b + (16 * M) * c) / (16 * M) = c := by
+  have h16M : 0 < 16 * M := Nat.mul_pos (by decide) (Nat.zero_lt_of_lt hb)
+  have h1 : a + 16 * b + (16 * M) * c = 16 * (b + M * c) + a := by ring
+  have h2 : a + 16 * b + (16 * M) * c = (16 * M) * c + (a + 16 * b) := by ring
+  have hlt : a + 16 * b < 16 * M := by nlinarith
+  refine ⟨?_, ?_, ?_⟩
+  · rw [h1, Nat.mul_add_mod, Nat.mod_eq_of_lt ha]
+  · rw [h1, Nat.mul_add_div (by decide : 0 < 16), Nat.div_eq_of_lt ha, Nat.add_zero,
+        Nat.add_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
+  · rw [h2, Nat.mul_add_div h16M, Nat.div_eq_of_lt hlt, Nat.add_zero]
+
+private theorem winNeg_p_sub_eq (negFW X : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (hX : X < ECDSAAdd.p) (hwin : X % 2 ^ negFW + cNat ≤ 2 ^ negFW) :
+    (15 - X % 16) + 16 * (2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62))) +
+      2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) = ECDSAAdd.p - X := by
+  have hX_lt256 : X < 2 ^ 256 := hX.trans p_lt_two256
+  have hmid_le := winNeg_mid_bound negFW X hlo hwin
+  have hpow4M : 16 * 2 ^ (negFW - 4) = 2 ^ negFW := by
+    rw [show (16 : Nat) = 2 ^ 4 by decide, ← pow_add, show 4 + (negFW - 4) = negFW by omega]
+  have hpowF : 2 ^ negFW * 2 ^ (256 - negFW) = 2 ^ 256 := by rw [← pow_add, Nat.add_sub_of_le hhi]
+  have hp_eq := p_add_cNat
+  have hc_val : 15 + cNat = 16 * (2 ^ 28 + 62) := by norm_num [cNat]
+  have hX_split : X = X % 16 + 16 * (X / 16 % 2 ^ (negFW - 4)) + 2 ^ negFW * (X / 2 ^ negFW) := by
+    have hd1 := Nat.div_add_mod X 16
+    have hd2 := Nat.div_add_mod (X / 16) (2 ^ (negFW - 4))
+    have hdivF : X / 16 / 2 ^ (negFW - 4) = X / 2 ^ negFW := by rw [Nat.div_div_eq_div_mul, hpow4M]
+    calc X = 16 * (X / 16) + X % 16 := by omega
+      _ = 16 * (2 ^ (negFW - 4) * (X / 16 / 2 ^ (negFW - 4)) + X / 16 % 2 ^ (negFW - 4)) + X % 16 := by rw [hd2]
+      _ = X % 16 + 16 * (X / 16 % 2 ^ (negFW - 4)) + 2 ^ negFW * (X / 2 ^ negFW) := by rw [← hdivF, ← hpow4M]; ring
+  have hXF_lt : X / 2 ^ negFW < 2 ^ (256 - negFW) := Nat.div_lt_of_lt_mul (hpowF.symm ▸ hX_lt256)
+  have hX0_lt : X % 16 < 16 := Nat.mod_lt _ (by decide)
+  set r := X % 16
+  set m := X / 16 % 2 ^ (negFW - 4)
+  set q := X / 2 ^ negFW
+  set M := 2 ^ (negFW - 4)
+  set F := 2 ^ negFW
+  set H := 2 ^ (256 - negFW)
+  set K := 2 ^ 28 + 62
+  have h1 : (15 - r) + r = 15 := by omega
+  have h2 : (M - (m + K)) + (m + K) = M := by omega
+  have h3 : (H - 1 - q) + q + 1 = H := by omega
+  have hsum : (15 - r) + 16 * (M - (m + K)) + F * (H - 1 - q) + X + cNat = 2 ^ 256 := by
+    calc (15 - r) + 16 * (M - (m + K)) + F * (H - 1 - q) + X + cNat
+        = ((15 - r) + r) + cNat + 16 * ((M - (m + K)) + m) + F * ((H - 1 - q) + q) := by
+          rw [hX_split]; ring
+      _ = 16 * ((M - (m + K)) + (m + K)) + F * ((H - 1 - q) + q) := by
+          rw [h1, hc_val]; ring
+      _ = F * ((H - 1 - q) + q + 1) := by rw [h2, hpow4M]; ring
+      _ = F * H := by rw [h3]
+      _ = 2 ^ 256 := hpowF
+  omega
+
+private theorem winNeg_not_eq (negFW X : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256) (hX_lt256 : X < 2 ^ 256) :
+    (15 - X % 16) + 16 * (2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4)) +
+      2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) = 2 ^ 256 - 1 - X := by
+  have hpow4M : 16 * 2 ^ (negFW - 4) = 2 ^ negFW := by
+    rw [show (16 : Nat) = 2 ^ 4 by decide, ← pow_add, show 4 + (negFW - 4) = negFW by omega]
+  have hpowF : 2 ^ negFW * 2 ^ (256 - negFW) = 2 ^ 256 := by rw [← pow_add, Nat.add_sub_of_le hhi]
+  have hM_pos : 0 < 2 ^ (negFW - 4) := Nat.two_pow_pos _
+  have hX_split : X = X % 16 + 16 * (X / 16 % 2 ^ (negFW - 4)) + 2 ^ negFW * (X / 2 ^ negFW) := by
+    have hd1 := Nat.div_add_mod X 16
+    have hd2 := Nat.div_add_mod (X / 16) (2 ^ (negFW - 4))
+    have hdivF : X / 16 / 2 ^ (negFW - 4) = X / 2 ^ negFW := by rw [Nat.div_div_eq_div_mul, hpow4M]
+    calc X = 16 * (X / 16) + X % 16 := by omega
+      _ = 16 * (2 ^ (negFW - 4) * (X / 16 / 2 ^ (negFW - 4)) + X / 16 % 2 ^ (negFW - 4)) + X % 16 := by rw [hd2]
+      _ = X % 16 + 16 * (X / 16 % 2 ^ (negFW - 4)) + 2 ^ negFW * (X / 2 ^ negFW) := by rw [← hdivF, ← hpow4M]; ring
+  have hXF_lt : X / 2 ^ negFW < 2 ^ (256 - negFW) := Nat.div_lt_of_lt_mul (hpowF.symm ▸ hX_lt256)
+  have hXm_lt : X / 16 % 2 ^ (negFW - 4) < 2 ^ (negFW - 4) := Nat.mod_lt _ hM_pos
+  have hX0_lt : X % 16 < 16 := Nat.mod_lt _ (by decide)
+  set r := X % 16
+  set m := X / 16 % 2 ^ (negFW - 4)
+  set q := X / 2 ^ negFW
+  set M := 2 ^ (negFW - 4)
+  set F := 2 ^ negFW
+  set H := 2 ^ (256 - negFW)
+  have h1 : (15 - r) + r + 1 = 16 := by omega
+  have h2 : (M - 1 - m) + m + 1 = M := by omega
+  have h3 : (H - 1 - q) + q + 1 = H := by omega
+  have hsum : (15 - r) + 16 * (M - 1 - m) + F * (H - 1 - q) + X + 1 = 2 ^ 256 := by
+    calc (15 - r) + 16 * (M - 1 - m) + F * (H - 1 - q) + X + 1
+        = ((15 - r) + r + 1) + 16 * ((M - 1 - m) + m) + F * ((H - 1 - q) + q) := by rw [hX_split]; ring
+      _ = 16 * ((M - 1 - m) + m + 1) + F * ((H - 1 - q) + q) := by rw [h1]; ring
+      _ = F * ((H - 1 - q) + q + 1) := by rw [h2, hpow4M]; ring
+      _ = F * H := by rw [h3]
+      _ = 2 ^ 256 := hpowF
+  omega
+
+theorem pmWinNegSub_correct (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
     (hw : word.length = 256) (hc : carry255.length = 255)
     (hnd : (ctrl :: cin :: (word ++ carry255)).Nodup)
     (s : State) (m : List Bool) (X : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p)
+    (hwin : s.basis ctrl = true → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
     (hrw : ECDSAAdd.regValue word s.basis = X) (hcin0 : s.basis cin = false)
     (hcar0 : ∀ w ∈ carry255, s.basis w = false) :
-    let res := run (pmNegNz ctrl word carry255 cin) m s
+    let res := run (pmWinNegSub negFW ctrl word carry255 cin) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ word → res.basis q = s.basis q) ∧
     ECDSAAdd.regValue word res.basis = (if s.basis ctrl then ECDSAAdd.p - X else X) := by
@@ -11403,35 +11667,184 @@ theorem pmNegNz_correct (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
     · have := List.count_pos_iff.mpr hu; simp only [List.count_cons, List.count_append] at h2; omega
   have hnd1 : (ctrl :: word).Nodup := by
     apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hnd2 : (cin :: (word ++ carry255)).Nodup := (List.nodup_cons.mp hnd).2
-  have hc_aw : ∀ q ∈ some ctrl, q ∉ cin :: (word ++ carry255) := fun q hq hm => by
-    simp only [Option.mem_def, Option.some.injEq] at hq; subst hq; exact (List.nodup_cons.mp hnd).1 hm
-  dsimp only [pmNegNz]
+  have hnd_word : word.Nodup := (List.nodup_cons.mp hnd1).2
+  have hsub := winNeg_nodup_sub negFW ctrl word carry255 cin hnd
+  let acc := (word.drop 4).take (negFW - 4)
+  let car := carry255.take (negFW - 5)
+  have hacc_len : acc.length = negFW - 4 := by simp [acc, hw]; omega
+  have hcar_len : car.length = negFW - 5 := by simp [car, hc]; omega
+  have hK_lt : 2 ^ (negFW - 4) - (2 ^ 28 + 61) < 2 ^ acc.length := by
+    rw [hacc_len]; have := pow_28_61_lt negFW hlo; omega
+  dsimp only [pmWinNegSub]
   rw [run_append]
   set m1 := m.take (measurementCount (ctrlNotReg ctrl word))
   set m2 := m.drop (measurementCount (ctrlNotReg ctrl word))
   obtain ⟨s1, hs1⟩ : ∃ st, run (ctrlNotReg ctrl word) m1 s = st := ⟨_, rfl⟩; rw [hs1]
-  obtain ⟨s2, hs2⟩ : ∃ st, run (mappedConstAdd (some ctrl) word carry255 cin (ECDSAAdd.p + 1)) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
+  obtain ⟨s2, hs2⟩ : ∃ st, run (mappedConstAdd (some ctrl) acc car cin (2 ^ (negFW - 4) - (2 ^ 28 + 61))) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
   obtain ⟨hp1, hfr1, hrv1⟩ := ctrlNotReg_correct ctrl word hnd1 s m1
   rw [hs1] at hp1 hfr1 hrv1
-  have hp_lt : ECDSAAdd.p + 1 < 2 ^ 256 := by
-    have := p_add_cNat
-    have : 1 < cNat := by unfold cNat; decide
-    omega
-  obtain ⟨hp2, hfr2, hrv2⟩ := mappedConstAdd_correct (some ctrl) word carry255 cin (ECDSAAdd.p + 1)
-    hnd2 hc_aw (by omega) (by rw [hw]; exact hp_lt) s1 m2 (fun w hw' => (hfr1 w (hnot_w w (Or.inr (Or.inr hw')))).trans (hcar0 w hw'))
+  obtain ⟨hp2, hfr2, hrv2⟩ := mappedConstAdd_correct (some ctrl) acc car cin (2 ^ (negFW - 4) - (2 ^ 28 + 61))
+    hsub.1 hsub.2 (by omega) hK_lt s1 m2
+    (fun w hw' => (hfr1 w (hnot_w w (Or.inr (Or.inr (List.mem_of_mem_take hw'))))).trans (hcar0 w (List.mem_of_mem_take hw')))
   rw [hs2] at hp2 hfr2 hrv2
-  refine ⟨hp2.trans hp1, fun q hq => (hfr2 q hq).trans (hfr1 q hq), ?_⟩
-  rw [hrv2, hrv1, hw, hrw]
-  simp only [mappedEnabled, Option.map_some, Option.getD_some,
-    (hfr1 ctrl (hnot_w ctrl (Or.inl rfl))), (hfr1 cin (hnot_w cin (Or.inr (Or.inl rfl)))).trans hcin0,
-    Bool.toNat_false, Nat.add_zero]
-  cases s.basis ctrl
-  · simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add]; exact Nat.mod_eq_of_lt (hX.trans p_lt_two256)
+  have hfr2_w : ∀ q, q ∉ word → s2.basis q = s1.basis q := fun q hq =>
+    hfr2 q (fun hm => hq (List.mem_of_mem_drop (List.mem_of_mem_take hm)))
+  refine ⟨hp2.trans hp1, fun q hq => (hfr2_w q hq).trans (hfr1 q hq), ?_⟩
+  have hdisj := nodup_disj_take_drop_mid hnd_word negFW
+  have htake4_eq : ECDSAAdd.regValue (word.take 4) s2.basis = ECDSAAdd.regValue (word.take 4) s1.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hfr2 q (hdisj.1 q hq))
+  have hdropF_eq : ECDSAAdd.regValue (word.drop negFW) s2.basis = ECDSAAdd.regValue (word.drop negFW) s1.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hfr2 q (hdisj.2 q hq))
+  have hs1_ctrl : s1.basis ctrl = s.basis ctrl := hfr1 ctrl (hnot_w ctrl (Or.inl rfl))
+  have hs1_cin : s1.basis cin = false := (hfr1 cin (hnot_w cin (Or.inr (Or.inl rfl)))).trans hcin0
+  cases hctrl : s.basis ctrl
+  · have hrv1' : ECDSAAdd.regValue word s1.basis = X := by
+      simpa only [hctrl, Bool.false_eq_true, ↓reduceIte, hrw] using hrv1
+    have hrv2' : ECDSAAdd.regValue acc s2.basis = ECDSAAdd.regValue acc s1.basis := by
+      rw [hrv2]; simp only [mappedEnabled, Option.map_some, Option.getD_some, hs1_ctrl, hctrl, hs1_cin,
+        Bool.false_eq_true, ↓reduceIte, Bool.toNat_false, Nat.zero_add, Nat.add_zero]
+      exact Nat.mod_eq_of_lt (ECDSAAdd.Arithmetic.regValue_lt acc s1.basis)
+    rw [regValue_split_win word negFW hw (by omega) hhi s2.basis, htake4_eq, hrv2', hdropF_eq,
+      ← regValue_split_win word negFW hw (by omega) hhi s1.basis, hrv1']
+    simp
   · simp only [↓reduceIte]
-    have hsum : ECDSAAdd.p + 1 + (2 ^ 256 - 1 - X) = 2 ^ 256 + (ECDSAAdd.p - X) := by
-      have := hX.trans p_lt_two256; omega
-    rw [hsum, Nat.add_mod_left, Nat.mod_eq_of_lt (by have := p_lt_two256; omega)]
+    have hX_lt256 : X < 2 ^ 256 := hX.trans p_lt_two256
+    have hrv1' : ECDSAAdd.regValue word s1.basis = 2 ^ 256 - 1 - X := by
+      simpa only [hctrl, ↓reduceIte, hw, hrw] using hrv1
+    have h1 := regValue_take_drop word 4 s1.basis (by omega)
+    have h2 := regValue_take_drop (word.drop 4) (negFW - 4) s1.basis (by simp [hw]; omega)
+    have hdrop : (word.drop 4).drop (negFW - 4) = word.drop negFW := by
+      rw [List.drop_drop, show 4 + (negFW - 4) = negFW by omega]
+    rw [hdrop] at h2
+    have hdec := winNeg_decomp_not negFW X hlo hhi hX_lt256
+    have hmid_le := winNeg_mid_bound negFW X hlo (hwin hctrl)
+    have hlo_val : ECDSAAdd.regValue (word.take 4) s1.basis = 15 - X % 16 := by
+      rw [h1.1, hrv1']; exact hdec.1
+    have hacc_s1 : ECDSAAdd.regValue acc s1.basis = 2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4) := by
+      change ECDSAAdd.regValue ((word.drop 4).take (negFW - 4)) s1.basis = _
+      rw [h2.1, h1.2, hrv1']; exact hdec.2.1
+    have hhi_val : ECDSAAdd.regValue (word.drop negFW) s1.basis = 2 ^ (256 - negFW) - 1 - X / 2 ^ negFW := by
+      have hdivF := regValue_take_drop word negFW s1.basis (by omega)
+      rw [hdivF.2, hrv1']; exact hdec.2.2
+    have hacc_s2 : ECDSAAdd.regValue acc s2.basis = 2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62)) := by
+      rw [hrv2, hacc_s1, hacc_len]
+      simp only [mappedEnabled, Option.map_some, Option.getD_some, hs1_ctrl, hctrl, hs1_cin,
+        ↓reduceIte, Bool.toNat_false, Nat.add_zero]
+      have h62 : (2 ^ 28 + 62 : Nat) = (2 ^ 28 + 61) + 1 := by rw [Nat.add_assoc]
+      have hmid' : X / 16 % 2 ^ (negFW - 4) + ((2 ^ 28 + 61) + 1) ≤ 2 ^ (negFW - 4) := h62 ▸ hmid_le
+      rw [h62]
+      have hgen : ∀ (K M m : Nat), m + (K + 1) ≤ M → (M - K + (M - 1 - m)) % M = M - (m + (K + 1)) := by
+        intro K M m hle
+        rw [show M - K + (M - 1 - m) = M + (M - (m + (K + 1))) by omega,
+            Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
+      exact hgen (2 ^ 28 + 61) (2 ^ (negFW - 4)) (X / 16 % 2 ^ (negFW - 4)) hmid'
+    rw [regValue_split_win word negFW hw (by omega) hhi s2.basis, htake4_eq, hdropF_eq, hlo_val, hacc_s2, hhi_val]
+    exact winNeg_p_sub_eq negFW X hlo hhi hX (hwin hctrl)
+
+theorem pmWinNegAdd_correct (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (ctrl : Wire) (word carry255 : List Wire) (cin : Wire)
+    (hw : word.length = 256) (hc : carry255.length = 255)
+    (hnd : (ctrl :: cin :: (word ++ carry255)).Nodup)
+    (s : State) (m : List Bool) (X : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p)
+    (hwin : s.basis ctrl = true → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
+    (hrw : ECDSAAdd.regValue word s.basis = (if s.basis ctrl then ECDSAAdd.p - X else X))
+    (hcin0 : s.basis cin = false) (hcar0 : ∀ w ∈ carry255, s.basis w = false) :
+    let res := run (pmWinNegAdd negFW ctrl word carry255 cin) m s
+    res.phase = s.phase ∧
+    (∀ q, q ∉ word → res.basis q = s.basis q) ∧
+    ECDSAAdd.regValue word res.basis = X := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hnot_w (u : Wire) (hu : u = ctrl ∨ u = cin ∨ u ∈ carry255) : u ∉ word := fun hm => by
+    have h1 := List.count_pos_iff.mpr hm; have h2 := hcnt u
+    rcases hu with rfl | rfl | hu
+    · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
+    · have := List.count_pos_iff.mpr hu; simp only [List.count_cons, List.count_append] at h2; omega
+  have hnd1 : (ctrl :: word).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_cons, List.count_append] at this ⊢; omega
+  have hnd_word : word.Nodup := (List.nodup_cons.mp hnd1).2
+  have hsub := winNeg_nodup_sub negFW ctrl word carry255 cin hnd
+  let acc := (word.drop 4).take (negFW - 4)
+  let car := carry255.take (negFW - 5)
+  have hacc_len : acc.length = negFW - 4 := by simp [acc, hw]; omega
+  have hcar_len : car.length = negFW - 5 := by simp [car, hc]; omega
+  have hK_lt : 2 ^ 28 + 61 < 2 ^ acc.length := by rw [hacc_len]; exact pow_28_61_lt negFW hlo
+  dsimp only [pmWinNegAdd]
+  rw [run_append]
+  set m1 := m.take (measurementCount (mappedConstAdd (some ctrl) acc car cin (2 ^ 28 + 61)))
+  set m2 := m.drop (measurementCount (mappedConstAdd (some ctrl) acc car cin (2 ^ 28 + 61)))
+  obtain ⟨s1, hs1⟩ : ∃ st, run (mappedConstAdd (some ctrl) acc car cin (2 ^ 28 + 61)) m1 s = st := ⟨_, rfl⟩; rw [hs1]
+  obtain ⟨s2, hs2⟩ : ∃ st, run (ctrlNotReg ctrl word) m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
+  obtain ⟨hp1, hfr1, hrv1⟩ := mappedConstAdd_correct (some ctrl) acc car cin (2 ^ 28 + 61)
+    hsub.1 hsub.2 (by omega) hK_lt s m1 (fun w hw' => hcar0 w (List.mem_of_mem_take hw'))
+  rw [hs1] at hp1 hfr1 hrv1
+  obtain ⟨hp2, hfr2, hrv2⟩ := ctrlNotReg_correct ctrl word hnd1 s1 m2
+  rw [hs2] at hp2 hfr2 hrv2
+  have hfr1_w : ∀ q, q ∉ word → s1.basis q = s.basis q := fun q hq =>
+    hfr1 q (fun hm => hq (List.mem_of_mem_drop (List.mem_of_mem_take hm)))
+  refine ⟨hp2.trans hp1, fun q hq => (hfr2 q hq).trans (hfr1_w q hq), ?_⟩
+  have hdisj := nodup_disj_take_drop_mid hnd_word negFW
+  have htake4_eq : ECDSAAdd.regValue (word.take 4) s1.basis = ECDSAAdd.regValue (word.take 4) s.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hfr1 q (hdisj.1 q hq))
+  have hdropF_eq : ECDSAAdd.regValue (word.drop negFW) s1.basis = ECDSAAdd.regValue (word.drop negFW) s.basis :=
+    ECDSAAdd.Arithmetic.regValue_congr _ _ _ (fun q hq => hfr1 q (hdisj.2 q hq))
+  have hs1_ctrl : s1.basis ctrl = s.basis ctrl := hfr1_w ctrl (hnot_w ctrl (Or.inl rfl))
+  cases hctrl : s.basis ctrl
+  · have hrw' : ECDSAAdd.regValue word s.basis = X := by simpa [hctrl] using hrw
+    have hrv1' : ECDSAAdd.regValue acc s1.basis = ECDSAAdd.regValue acc s.basis := by
+      rw [hrv1]; simp only [mappedEnabled, Option.map_some, Option.getD_some, hctrl, hcin0,
+        Bool.false_eq_true, ↓reduceIte, Bool.toNat_false, Nat.zero_add, Nat.add_zero]
+      exact Nat.mod_eq_of_lt (ECDSAAdd.Arithmetic.regValue_lt acc s.basis)
+    have hs1_val : ECDSAAdd.regValue word s1.basis = X := by
+      rw [regValue_split_win word negFW hw (by omega) hhi s1.basis, htake4_eq, hrv1', hdropF_eq,
+        ← regValue_split_win word negFW hw (by omega) hhi s.basis, hrw']
+    simpa only [hs1_ctrl, hctrl, Bool.false_eq_true, ↓reduceIte, hs1_val] using hrv2
+  · have hX_lt256 : X < 2 ^ 256 := hX.trans p_lt_two256
+    have hrw' : ECDSAAdd.regValue word s.basis = ECDSAAdd.p - X := by simpa [hctrl] using hrw
+    have hmid_le := winNeg_mid_bound negFW X hlo (hwin hctrl)
+    have hpow4M : 16 * 2 ^ (negFW - 4) = 2 ^ negFW := by
+      rw [show (16 : Nat) = 2 ^ 4 by decide, ← pow_add, show 4 + (negFW - 4) = negFW by omega]
+    have hX0_lt : X % 16 < 16 := Nat.mod_lt _ (by decide)
+    have hW_eq : ECDSAAdd.p - X =
+        (15 - X % 16) + 16 * (2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62))) +
+        2 ^ negFW * (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) :=
+      (winNeg_p_sub_eq negFW X hlo hhi hX (hwin hctrl)).symm
+    have hsub_lt : 2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62)) < 2 ^ (negFW - 4) := by
+      have hK := pow_28_61_lt negFW hlo
+      have hgen_lt : ∀ (K M m : Nat), K < M → M - (m + (K + 1)) < M := fun _ _ _ _ => by omega
+      exact hgen_lt (2 ^ 28 + 61) (2 ^ (negFW - 4)) (X / 16 % 2 ^ (negFW - 4)) hK
+    have hparts := split16M_parts (15 - X % 16) (2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62)))
+      (2 ^ (256 - negFW) - 1 - X / 2 ^ negFW) (2 ^ (negFW - 4)) (by omega) hsub_lt
+    rw [hpow4M, ← hW_eq] at hparts
+    have hW_lo := hparts.1
+    have hW_mid := hparts.2.1
+    have hW_hi := hparts.2.2
+    have h1 := regValue_take_drop word 4 s.basis (by omega)
+    have h2 := regValue_take_drop (word.drop 4) (negFW - 4) s.basis (by simp [hw]; omega)
+    have hdivF := regValue_take_drop word negFW s.basis (by omega)
+    have hacc_s : ECDSAAdd.regValue acc s.basis = 2 ^ (negFW - 4) - (X / 16 % 2 ^ (negFW - 4) + (2 ^ 28 + 62)) := by
+      change ECDSAAdd.regValue ((word.drop 4).take (negFW - 4)) s.basis = _
+      rw [h2.1, h1.2, hrw']; exact hW_mid
+    have hacc_s1 : ECDSAAdd.regValue acc s1.basis = 2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4) := by
+      have hen : mappedEnabled (some ctrl) s.basis = true := by simp [mappedEnabled, hctrl]
+      rw [hrv1, hen, if_pos rfl, hacc_s, hcin0, Bool.toNat_false, Nat.add_zero, hacc_len]
+      have h62 : (2 ^ 28 + 62 : Nat) = (2 ^ 28 + 61) + 1 := by rw [Nat.add_assoc]
+      have hmid' : X / 16 % 2 ^ (negFW - 4) + ((2 ^ 28 + 61) + 1) ≤ 2 ^ (negFW - 4) := h62 ▸ hmid_le
+      rw [h62]
+      have hgen : ∀ (K M m : Nat), m + (K + 1) ≤ M → (K + (M - (m + (K + 1)))) % M = M - 1 - m := by
+        intro K M m hle
+        rw [show K + (M - (m + (K + 1))) = M - 1 - m by omega, Nat.mod_eq_of_lt (by omega)]
+      exact hgen (2 ^ 28 + 61) (2 ^ (negFW - 4)) (X / 16 % 2 ^ (negFW - 4)) hmid'
+    have h1_lo : ECDSAAdd.regValue (word.take 4) s.basis = 15 - X % 16 := by
+      rw [h1.1, hrw']; simpa only [show (2 : Nat) ^ 4 = 16 by decide] using hW_lo
+    have hacc_s1' : ECDSAAdd.regValue ((word.drop 4).take (negFW - 4)) s1.basis =
+        2 ^ (negFW - 4) - 1 - X / 16 % 2 ^ (negFW - 4) := hacc_s1
+    have hs1_val : ECDSAAdd.regValue word s1.basis = 2 ^ 256 - 1 - X := by
+      rw [regValue_split_win word negFW hw (by omega) hhi s1.basis, htake4_eq, hdropF_eq,
+        h1_lo, hdivF.2, hrw', hacc_s1', hW_hi]
+      exact winNeg_not_eq negFW X hlo hhi hX_lt256
+    rw [hrv2, hs1_ctrl, hctrl, hs1_val, hw]; simp only [↓reduceIte]
+    exact Nat.sub_sub_self (show X ≤ 2 ^ 256 - 1 by omega)
 
 def oddLiftNat (x : Nat) : Nat := if x % 2 = 0 then ECDSAAdd.p - x else x
 
@@ -11461,43 +11874,48 @@ theorem oddLiftNat_two_to_one (S : Finset Nat) :
       simp only [oddLiftNat, ha.2.2.1, hb.2.2.1, ↓reduceIte] at heq; omega)
   exact (Finset.card_le_card hcov).trans ((Finset.card_union_le A B).trans (by omega))
 
-def pmOddLiftPre (xReg yReg carry255 : List Wire) (isEven cin : Wire) : Program :=
+def pmOddLiftPre (negFW : Nat) (xReg yReg carry255 : List Wire) (isEven cin : Wire) : Program :=
   [Instr.X isEven, Instr.CX (xReg.headD 0) isEven] ++
-  pmNegNz isEven xReg carry255 cin ++
-  pmNegNz isEven yReg carry255 cin
+  pmWinNegSub negFW isEven xReg carry255 cin ++
+  pmWinNegSub negFW isEven yReg carry255 cin
 
-def pmOddLiftPost (xReg carry255 : List Wire) (isEven cin : Wire) : Program :=
-  pmNegNz isEven xReg carry255 cin ++
+def pmOddLiftPost (negFW : Nat) (xReg carry255 : List Wire) (isEven cin : Wire) : Program :=
+  pmWinNegAdd negFW isEven xReg carry255 cin ++
   [Instr.CX (xReg.headD 0) isEven, Instr.X isEven]
 
-theorem pmOddLift_counts (xReg yReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLift_counts (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) (hy : yReg.length = 256) (hc : carry255.length = 255) :
-    toffoliCount (pmOddLiftPre xReg yReg carry255 isEven cin) = 510 ∧
-    measurementCount (pmOddLiftPre xReg yReg carry255 isEven cin) = 510 ∧
-    toffoliCount (pmOddLiftPost xReg carry255 isEven cin) = 255 ∧
-    measurementCount (pmOddLiftPost xReg carry255 isEven cin) = 255 := by
-  have h1 := pmNegNz_counts isEven xReg carry255 cin hx hc
-  have h2 := pmNegNz_counts isEven yReg carry255 cin hy hc
-  simp [pmOddLiftPre, pmOddLiftPost, toffoliCount_append, measurementCount_append,
-    h1.1, h1.2, h2.1, h2.2, toffoliCount, measurementCount]
+    toffoliCount (pmOddLiftPre negFW xReg yReg carry255 isEven cin) = 2 * (negFW - 5) ∧
+    measurementCount (pmOddLiftPre negFW xReg yReg carry255 isEven cin) = 2 * (negFW - 5) ∧
+    toffoliCount (pmOddLiftPost negFW xReg carry255 isEven cin) = negFW - 5 ∧
+    measurementCount (pmOddLiftPost negFW xReg carry255 isEven cin) = negFW - 5 := by
+  have h1 := pmWinNegSub_counts negFW hlo hhi isEven xReg carry255 cin hx hc
+  have h2 := pmWinNegSub_counts negFW hlo hhi isEven yReg carry255 cin hy hc
+  have h3 := pmWinNegAdd_counts negFW hlo hhi isEven xReg carry255 cin hx hc
+  simp only [pmOddLiftPre, pmOddLiftPost, toffoliCount_append, measurementCount_append,
+    h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, toffoliCount, measurementCount, List.foldr]
+  exact ⟨by omega, by omega, by omega, by omega⟩
 
-theorem pmOddLift_slots (xReg yReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLift_slots (negFW : Nat) (hhi : negFW ≤ 256) (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) (hy : yReg.length = 256) :
-    ECDSAAdd.Challenge.gateSlots (pmOddLiftPre xReg yReg carry255 isEven cin) ≤ 9300 ∧
-    ECDSAAdd.Challenge.gateSlots (pmOddLiftPost xReg carry255 isEven cin) ≤ 4700 := by
-  have h1 := pmNegNz_slots isEven xReg carry255 cin hx
-  have h2 := pmNegNz_slots isEven yReg carry255 cin hy
+    ECDSAAdd.Challenge.gateSlots (pmOddLiftPre negFW xReg yReg carry255 isEven cin) ≤ 9300 ∧
+    ECDSAAdd.Challenge.gateSlots (pmOddLiftPost negFW xReg carry255 isEven cin) ≤ 4700 := by
+  have h1 := pmWinNegSub_slots negFW hhi isEven xReg carry255 cin hx
+  have h2 := pmWinNegSub_slots negFW hhi isEven yReg carry255 cin hy
+  have h3 := pmWinNegAdd_slots negFW hhi isEven xReg carry255 cin hx
   have hx1 : ECDSAAdd.Challenge.gateSlots [Instr.X isEven, Instr.CX (xReg.headD 0) isEven] = 2 := rfl
   have hx2 : ECDSAAdd.Challenge.gateSlots [Instr.CX (xReg.headD 0) isEven, Instr.X isEven] = 2 := rfl
   simp only [pmOddLiftPre, pmOddLiftPost, ECDSAAdd.Challenge.gateSlots_append, hx1, hx2]; omega
 
-theorem pmOddLift_wires (xReg yReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLift_wires (negFW : Nat) (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) :
-    ECDSAAdd.wires (pmOddLiftPre xReg yReg carry255 isEven cin) ⊆ (isEven :: cin :: (xReg ++ yReg ++ carry255)).toFinset ∧
-    ECDSAAdd.wires (pmOddLiftPost xReg carry255 isEven cin) ⊆ (isEven :: cin :: (xReg ++ carry255)).toFinset := by
+    ECDSAAdd.wires (pmOddLiftPre negFW xReg yReg carry255 isEven cin) ⊆ (isEven :: cin :: (xReg ++ yReg ++ carry255)).toFinset ∧
+    ECDSAAdd.wires (pmOddLiftPost negFW xReg carry255 isEven cin) ⊆ (isEven :: cin :: (xReg ++ carry255)).toFinset := by
   have hx0_mem : xReg.headD 0 ∈ xReg := headD_mem_of_pos xReg (by omega)
-  have h1 := pmNegNz_wires isEven xReg carry255 cin
-  have h2 := pmNegNz_wires isEven yReg carry255 cin
+  have h1 := pmWinNegSub_wires negFW isEven xReg carry255 cin
+  have h2 := pmWinNegSub_wires negFW isEven yReg carry255 cin
+  have h3 := pmWinNegAdd_wires negFW isEven xReg carry255 cin
   constructor
   · intro u hu; simp only [pmOddLiftPre, ECDSAAdd.wires_append, Finset.mem_union] at hu
     rcases hu with (h | h) | h
@@ -11509,16 +11927,16 @@ theorem pmOddLift_wires (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     · have := h2 h; simp at this ⊢; tauto
   · intro u hu; simp only [pmOddLiftPost, ECDSAAdd.wires_append, Finset.mem_union] at hu
     rcases hu with h | h
-    · exact h1 h
+    · exact h3 h
     · simp only [ECDSAAdd.wires, Instr.wires, List.foldr, Finset.mem_union, Finset.mem_insert,
         Finset.mem_singleton, Finset.notMem_empty, or_false] at h
       rcases h with (rfl | rfl) | rfl <;>
         simp only [List.mem_toFinset, List.mem_cons, List.mem_append, hx0_mem, true_or, or_true]
 
-theorem pmOddLift_physical (xReg yReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLift_physical (negFW : Nat) (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) (hnd : (isEven :: cin :: (xReg ++ yReg ++ carry255)).Nodup) :
-    GatePhysical (pmOddLiftPre xReg yReg carry255 isEven cin) ∧
-    GatePhysical (pmOddLiftPost xReg carry255 isEven cin) := by
+    GatePhysical (pmOddLiftPre negFW xReg yReg carry255 isEven cin) ∧
+    GatePhysical (pmOddLiftPost negFW xReg carry255 isEven cin) := by
   have hcnt := List.nodup_iff_count.mp hnd
   have hx0_mem : xReg.headD 0 ∈ xReg := headD_mem_of_pos xReg (by omega)
   have hx0_ne : xReg.headD 0 ≠ isEven := fun e => by
@@ -11531,19 +11949,22 @@ theorem pmOddLift_physical (xReg yReg carry255 : List Wire) (isEven cin : Wire)
   constructor
   · simp only [pmOddLiftPre, gatePhysical_append]
     exact ⟨⟨fun i hi => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; rcases hi with rfl | rfl; trivial; exact hx0_ne,
-      pmNegNz_physical isEven xReg carry255 cin hnd_x⟩, pmNegNz_physical isEven yReg carry255 cin hnd_y⟩
+      pmWinNegSub_physical negFW isEven xReg carry255 cin hnd_x⟩, pmWinNegSub_physical negFW isEven yReg carry255 cin hnd_y⟩
   · simp only [pmOddLiftPost, gatePhysical_append]
-    exact ⟨pmNegNz_physical isEven xReg carry255 cin hnd_x,
+    exact ⟨pmWinNegAdd_physical negFW isEven xReg carry255 cin hnd_x,
       fun i hi => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hi; rcases hi with rfl | rfl; exact hx0_ne; trivial⟩
 
-theorem pmOddLiftPre_correct (xReg yReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLiftPre_correct (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (xReg yReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) (hy : yReg.length = 256) (hc : carry255.length = 255)
     (hnd : (isEven :: cin :: (xReg ++ yReg ++ carry255)).Nodup)
     (s : State) (m : List Bool) (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 : 0 < Y) (hY : Y < ECDSAAdd.p)
+    (hXwin : X % 2 = 0 → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
+    (hYwin : X % 2 = 0 → Y % 2 ^ negFW + cNat ≤ 2 ^ negFW)
     (hrx : ECDSAAdd.regValue xReg s.basis = X) (hry : ECDSAAdd.regValue yReg s.basis = Y)
     (hie0 : s.basis isEven = false) (hcin0 : s.basis cin = false)
     (hcar0 : ∀ w ∈ carry255, s.basis w = false) :
-    let res := run (pmOddLiftPre xReg yReg carry255 isEven cin) m s
+    let res := run (pmOddLiftPre negFW xReg yReg carry255 isEven cin) m s
     res.phase = s.phase ∧
     res.basis isEven = decide (X % 2 = 0) ∧
     ECDSAAdd.regValue xReg res.basis = oddLiftNat X ∧
@@ -11574,9 +11995,9 @@ theorem pmOddLiftPre_correct (xReg yReg carry255 : List Wire) (isEven cin : Wire
     · have := List.count_pos_iff.mpr hu; simp only [List.count_cons, List.count_append] at h2; omega
     · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
   let P1 := [Instr.X isEven, Instr.CX (xReg.headD 0) isEven]
-  let P2 := pmNegNz isEven xReg carry255 cin
-  let P3 := pmNegNz isEven yReg carry255 cin
-  have heq : pmOddLiftPre xReg yReg carry255 isEven cin = (P1 ++ P2) ++ P3 := rfl
+  let P2 := pmWinNegSub negFW isEven xReg carry255 cin
+  let P3 := pmWinNegSub negFW isEven yReg carry255 cin
+  have heq : pmOddLiftPre negFW xReg yReg carry255 isEven cin = (P1 ++ P2) ++ P3 := rfl
   have hsplit (p q : Program) (r : List Bool) (st : State) :
       ∃ r1 r2, run (p ++ q) r st = run q r2 (run p r1 st) := ⟨_, _, run_append p q r st⟩
   dsimp only; rw [heq]
@@ -11596,14 +12017,16 @@ theorem pmOddLiftPre_correct (xReg yReg carry255 : List Wire) (isEven cin : Wire
     by_cases he : X % 2 = 0 <;> simp [he, show X % 2 = 1 ↔ X % 2 ≠ 0 by omega]
   have hs1_x : ECDSAAdd.regValue xReg s1.basis = X :=
     (ECDSAAdd.Arithmetic.regValue_congr xReg _ _ (fun q hq => hs1_eq.2.2 q (hnot_ie q (Or.inl hq)))).trans hrx
-  obtain ⟨hp2, hfr2, hrv2⟩ := pmNegNz_correct isEven xReg carry255 cin hx hc hnd_x s1 m2 X hX0 hX
+  obtain ⟨hp2, hfr2, hrv2⟩ := pmWinNegSub_correct negFW hlo hhi isEven xReg carry255 cin hx hc hnd_x s1 m2 X hX0 hX
+    (fun h => hXwin (of_decide_eq_true (hs1_eq.2.1.symm.trans h)))
     hs1_x ((hs1_eq.2.2 cin (hnot_ie cin (by simp))).trans hcin0)
     (fun w hw => (hs1_eq.2.2 w (hnot_ie w (Or.inr (Or.inr (Or.inl hw))))).trans (hcar0 w hw))
   rw [hs2] at hp2 hfr2 hrv2
   have hs2_ie : s2.basis isEven = decide (X % 2 = 0) := (hfr2 isEven (hnot_x isEven (by simp))).trans hs1_eq.2.1
   have hs2_y : ECDSAAdd.regValue yReg s2.basis = Y :=
     (ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => (hfr2 q (hnot_x q (Or.inl hq))).trans (hs1_eq.2.2 q (hnot_ie q (Or.inr (Or.inl hq)))))).trans hry
-  obtain ⟨hp3, hfr3, hrv3⟩ := pmNegNz_correct isEven yReg carry255 cin hy hc hnd_y s2 m3 Y hY0 hY
+  obtain ⟨hp3, hfr3, hrv3⟩ := pmWinNegSub_correct negFW hlo hhi isEven yReg carry255 cin hy hc hnd_y s2 m3 Y hY0 hY
+    (fun h => hYwin (of_decide_eq_true (hs2_ie.symm.trans h)))
     hs2_y ((hfr2 cin (hnot_x cin (by simp))).trans ((hs1_eq.2.2 cin (hnot_ie cin (by simp))).trans hcin0))
     (fun w hw => (hfr2 w (hnot_x w (Or.inr (Or.inl hw)))).trans ((hs1_eq.2.2 w (hnot_ie w (Or.inr (Or.inr (Or.inl hw))))).trans (hcar0 w hw)))
   rw [hs3] at hp3 hfr3 hrv3
@@ -11614,14 +12037,16 @@ theorem pmOddLiftPre_correct (xReg yReg carry255 : List Wire) (isEven cin : Wire
   · rw [hrv3, hs2_ie]; by_cases he : X % 2 = 0 <;> simp [he]
   · intro q hqx hqy hqi; exact (hfr3 q hqy).trans ((hfr2 q hqx).trans (hs1_eq.2.2 q hqi))
 
-theorem pmOddLiftPost_correct (xReg carry255 : List Wire) (isEven cin : Wire)
+theorem pmOddLiftPost_correct (negFW : Nat) (hlo : 36 ≤ negFW) (hhi : negFW ≤ 256)
+    (xReg carry255 : List Wire) (isEven cin : Wire)
     (hx : xReg.length = 256) (hc : carry255.length = 255)
     (hnd : (isEven :: cin :: (xReg ++ carry255)).Nodup)
     (s : State) (m : List Bool) (X : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p)
+    (hXwin : X % 2 = 0 → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
     (hrx : ECDSAAdd.regValue xReg s.basis = oddLiftNat X)
     (hie : s.basis isEven = decide (X % 2 = 0))
     (hcin0 : s.basis cin = false) (hcar0 : ∀ w ∈ carry255, s.basis w = false) :
-    let res := run (pmOddLiftPost xReg carry255 isEven cin) m s
+    let res := run (pmOddLiftPost negFW xReg carry255 isEven cin) m s
     res.phase = s.phase ∧
     res.basis isEven = false ∧
     ECDSAAdd.regValue xReg res.basis = X ∧
@@ -11631,26 +12056,24 @@ theorem pmOddLiftPost_correct (xReg carry255 : List Wire) (isEven cin : Wire)
     subst e; have := List.count_pos_iff.mpr hu; have h2 := hcnt u
     simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at h2; omega
   have hie_not_x : isEven ∉ xReg := fun hm => hnot_ie isEven hm rfl
-  let P1 := pmNegNz isEven xReg carry255 cin
+  let P1 := pmWinNegAdd negFW isEven xReg carry255 cin
   let P2 := [Instr.CX (xReg.headD 0) isEven, Instr.X isEven]
-  have heq : pmOddLiftPost xReg carry255 isEven cin = P1 ++ P2 := rfl
+  have heq : pmOddLiftPost negFW xReg carry255 isEven cin = P1 ++ P2 := rfl
   have hsplit (p q : Program) (r : List Bool) (st : State) :
       ∃ r1 r2, run (p ++ q) r st = run q r2 (run p r1 st) := ⟨_, _, run_append p q r st⟩
   dsimp only; rw [heq]
   obtain ⟨m1, m2, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
   obtain ⟨s1, hs1⟩ : ∃ st, run P1 m1 s = st := ⟨_, rfl⟩; rw [hs1]
   obtain ⟨s2, hs2⟩ : ∃ st, run P2 m2 s1 = st := ⟨_, rfl⟩; rw [hs2]
-  have ho := oddLiftNat_odd hX0 hX
-  obtain ⟨hp1, hfr1, hrv1⟩ := pmNegNz_correct isEven xReg carry255 cin hx hc hnd s m1 (oddLiftNat X) ho.2.1 ho.2.2 hrx hcin0 hcar0
+  have hrx' : ECDSAAdd.regValue xReg s.basis = (if s.basis isEven then ECDSAAdd.p - X else X) := by
+    rw [hrx, hie]; unfold oddLiftNat; by_cases he : X % 2 = 0 <;> simp [he]
+  obtain ⟨hp1, hfr1, hrv1⟩ := pmWinNegAdd_correct negFW hlo hhi isEven xReg carry255 cin hx hc hnd s m1 X hX0 hX
+    (fun h => hXwin (of_decide_eq_true (hie.symm.trans h))) hrx' hcin0 hcar0
   rw [hs1] at hp1 hfr1 hrv1
-  have hs1_x : ECDSAAdd.regValue xReg s1.basis = X := by
-    rw [hrv1, hie]; unfold oddLiftNat; by_cases he : X % 2 = 0
-    · simp only [he, decide_true, ↓reduceIte]; omega
-    · simp [he]
   have hs1_ie : s1.basis isEven = decide (X % 2 = 0) := (hfr1 isEven hie_not_x).trans hie
   have hx0_mem : xReg.headD 0 ∈ xReg := headD_mem_of_pos xReg (by omega)
   have hx0_par : s1.basis (xReg.headD 0) = decide (X % 2 = 1) := by
-    rw [regValue_headD_parity xReg s1.basis (by omega), hs1_x]
+    rw [regValue_headD_parity xReg s1.basis (by omega), hrv1]
   have hs2_eq : s2.phase = s1.phase ∧ s2.basis isEven = false ∧ ∀ q, q ≠ isEven → s2.basis q = s1.basis q := by
     have h := run_CX_X_same (xReg.headD 0) isEven m2 s1
     rw [show run [Instr.CX (xReg.headD 0) isEven, Instr.X isEven] m2 s1 = s2 from hs2] at h
@@ -11658,14 +12081,14 @@ theorem pmOddLiftPost_correct (xReg carry255 : List Wire) (isEven cin : Wire)
     rw [h.2.1, hs1_ie, hx0_par]
     by_cases he : X % 2 = 0 <;> simp [he, show X % 2 = 1 ↔ X % 2 ≠ 0 by omega]
   refine ⟨hs2_eq.1.trans hp1, hs2_eq.2.1, ?_, fun q hqx hqi => (hs2_eq.2.2 q hqi).trans (hfr1 q hqx)⟩
-  rw [ECDSAAdd.Arithmetic.regValue_congr xReg _ _ (fun q hq => hs2_eq.2.2 q (hnot_ie q hq)), hs1_x]
+  exact (ECDSAAdd.Arithmetic.regValue_congr xReg _ _ (fun q hq => hs2_eq.2.2 q (hnot_ie q hq))).trans hrv1
 
 end
 end ShorECDLP.Entrant.PMFusedStep1
 end MergePart_PMFusedStep1
 
 section MergePart_PMFusedWalk
-/-! ## Section 0. Pure Decidable Geometry for `pool1065`, `sig2A..F`, `clean345`, `groupMap`, and `codec4Map` -/
+/-! ## Section 0. Pure Decidable Geometry for `pool1065`, `sig2A..F`, `clean345`, `groupMap`, and `codec3Map` -/
 
 section
 namespace ShorECDLP.Entrant.PMFusedWalk
@@ -11714,15 +12137,16 @@ def clean345K : List Nat :=
 def historyIdK (t : Nat) (r : Fin 10) : Nat :=
   if r.val % 2 = 0 then t + r.val / 2 else 1028 + t + r.val / 2
 
-def codec4IdK (r : Fin 6) : Nat :=
+def codec3IdK (r : Fin 6) : Nat :=
   if r.val % 2 = 0 then 436 + r.val / 2 else 1028 + 436 + r.val / 2
 
 def groupMapK (g : Nat) (r : Fin 10) : Nat :=
   if r.val = 5 then clean345K.getD 342 0
-  else if r.val = 9 then phi449K (codec4IdK 3)
+  else if r.val = 9 then phi449K (codec3IdK 5)
   else phi449K (historyIdK (5 * g + 1) r)
 
-def codec4MapK (r : Fin 6) : Nat := phi449K (codec4IdK r)
+def codec3MapK (r : Fin 6) : Nat :=
+  phi449K (codec3IdK r)
 
 def env460StageWK (t : Nat) : Nat :=
   if t = 0 then 258 else Env460Walk.env460PostW (t - 1)
@@ -11758,7 +12182,7 @@ def checkFinalSegBounds : Bool :=
 
 theorem checkFinalSegBounds_true : checkFinalSegBounds = true := by decide +kernel
 
-theorem checkCheckpoint177 : env460StageWK 177 = 161 := by decide +kernel
+theorem checkCheckpoint177 : env460StageWK 177 ≤ 161 := by decide +kernel
 
 theorem pool1065K_len : pool1065K.length = 1045 := by
   simp [pool1065K]
@@ -11783,7 +12207,7 @@ theorem mem_pool1065K_iff (k : Nat) : k ∈ pool1065K ↔ inPool1065K k = true :
 /-- Decidable check that `envClear` + `envPackLast` wires map into `pool1065K`. -/
 theorem checkTerminalPool_true :
     inPool1065K (phi449K 438) = true ∧ inPool1065K (phi449K 439) = true ∧ inPool1065K (phi449K 770) = true ∧
-    (∀ r : Fin 6, inPool1065K (phi449K (codec4IdK r)) = true) := by decide +kernel
+    (∀ r : Fin 6, inPool1065K (phi449K (codec3IdK r)) = true) := by decide +kernel
 
 /-- Decidable O(870) check that every `groupMapK g` (`g < 87`) has 10 distinct entries inside `pool1065K`
     and its 8 live entries (`r ≠ 5, 9`) have `inClean345K = false`. -/
@@ -11798,17 +12222,17 @@ def checkGroupMaps : Bool :=
 
 theorem checkGroupMaps_true : checkGroupMaps = true := by decide +kernel
 
-def checkCodec4Map : Bool :=
-  let cm := (List.finRange 6).map codec4MapK
+def checkCodec3Map : Bool :=
+  let cm := (List.finRange 6).map codec3MapK
   let cPool := cm.all inPool1065K
   let cNodup := cm.Nodup
-  let cLive := (List.finRange 6).all fun r => !(inClean345K (codec4MapK r))
+  let cLive := (List.finRange 6).all fun r => !(inClean345K (codec3MapK r))
   cPool && cNodup && cLive
 
-theorem checkCodec4Map_true : checkCodec4Map = true := by decide +kernel
+theorem checkCodec3Map_true : checkCodec3Map = true := by decide +kernel
 
 theorem checkDec1_not_clean345K :
-    inClean345K (phi449K (codec4IdK 3)) = false := by decide +kernel
+    inClean345K (phi449K (codec3IdK 5)) = false := by decide +kernel
 
 theorem clean345K_take342_eq :
     clean345K.take 342 = clean345K.take 256 ++ (clean345K.drop 256).take 84 ++
@@ -11864,9 +12288,9 @@ attribute [local irreducible] NativeFirstDirect.forward NativeFirstKnown.inverse
   envForwardOB5 envReverseOB5 envForwardLogical envReverseLogical
   pmAddHalve pmDoubleAdd pmStep1Div pmStep1Mul pmOddLiftPre pmOddLiftPost
   MeasuredCodec5.encodeAt MeasuredCodec5.decodeAt History5.encode History5.decode History5.allEncode
-  Codec4.encodeAt Codec4.decodeAt allEncode1
+  Codec3.encodeAt Codec3.decodeAt allEncode1
 
-/-! ## Section 1. Wire Maps, Involutions, `pool1065`, `clean345`, `groupMap`, and `codec4Map` -/
+/-! ## Section 1. Wire Maps, Involutions, `pool1065`, `clean345`, `groupMap`, and `codec3Map` -/
 
 private theorem aSwapK_fix {k : Nat} (h1 : k ≠ 274) (h2 : k ≠ 0) (h3 : k ≠ 275) (h4 : k ≠ 1028) :
     aSwapK k = k := by
@@ -12145,29 +12569,28 @@ theorem clean345K_dec_not_take342 :
 theorem clean345K_inv_prop (k : Nat) (hk : k ∈ clean345K) :
     let l := phi449InvK k
     (439 ≤ l ∧ l < 1028) ∨ (1467 ≤ l ∧ l < 1798) ∨
-    (1029 ≤ l ∧ l < 1464 ∧ ((l - 1029) % 5 = 2 ∨ (l - 1029) % 5 = 4)) := by
-  simp only [clean345K, List.mem_append, List.mem_range'_1, List.mem_flatMap, List.mem_cons,
-    List.not_mem_nil, or_false] at hk
-  rcases hk with ((h | h) | h) | ⟨g, hg, rfl | rfl⟩
-  · dsimp only [phi449InvK]
-    rw [sig2FK_fix_clean (by omega)]
+    (1204 ≤ l ∧ l < 1464 ∧ ((l - 1029) % 5 = 2 ∨ (l - 1029) % 5 = 4)) := by
+  simp only [clean345K, List.mem_append, List.mem_range'_1, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hk
+  rcases hk with ((⟨h1, h2⟩ | ⟨h1, h2⟩) | ⟨h1, h2⟩) | ⟨g, ⟨hg1, hg2⟩, rfl | rfl⟩
+  · have hs : sig2FK k = k := by
+      unfold sig2FK; rw [hSwapK_fix (by omega) (by omega)]
+      unfold bSwapK aSwapK cSwapK; split_ifs <;> omega
     have ho : ob5SigK 438 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
-    rw [ho]; left; omega
-  · dsimp only [phi449InvK]
-    have hh : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
+    left; simp only [phi449InvK, hs, ho]; omega
+  · have hh : hSwapK 35 k = k := hSwapK_fix (by omega) (by omega)
     have hb : bSwapK k = 1373 - k := by unfold bSwapK; rw [if_pos (by omega)]
     have ha : aSwapK (1373 - k) = 1373 - k := by unfold aSwapK; split_ifs <;> omega
     have hc : cSwapK (1373 - k) = 1373 - k := by unfold cSwapK; split_ifs <;> omega
     have hs : sig2FK k = 1373 - k := by unfold sig2FK; rw [hh, hb, ha, hc]
-    rw [hs]
     have ho : ob5SigK 438 (1373 - k) = 1373 - k := by unfold ob5SigK; rw [if_neg (by omega)]
-    rw [ho]; left; omega
-  · dsimp only [phi449InvK]
-    rw [sig2FK_fix_clean (by omega)]
+    left; simp only [phi449InvK, hs, ho]; omega
+  · have hs : sig2FK k = k := by
+      unfold sig2FK; rw [hSwapK_fix (by omega) (by omega)]
+      unfold bSwapK aSwapK cSwapK; split_ifs <;> omega
     have ho : ob5SigK 438 k = k := by unfold ob5SigK; rw [if_neg (by omega)]
-    rw [ho]; right; left; omega
-  · dsimp only; rw [phi449K_left_inv]; right; right; exact ⟨by omega, by omega, Or.inl (by omega)⟩
-  · dsimp only; rw [phi449K_left_inv]; right; right; exact ⟨by omega, by omega, Or.inr (by omega)⟩
+    right; left; simp only [phi449InvK, hs, ho]; omega
+  · right; right; rw [phi449K_left_inv]; omega
+  · right; right; rw [phi449K_left_inv]; omega
 
 theorem ob5_sig_base_eq (j l : Nat) (hj : j ≤ 511) : OB5.sig j (base l) = base (ob5SigK j l) := by
   rw [OB5.sig_base j l hj]; rfl
@@ -12219,7 +12642,7 @@ def pmScD : Wire := clean345.getD 339 0
 def pmScE : Wire := clean345.getD 340 0
 def pmSc0 : Wire := clean345.getD 341 0
 def pmDec0 : Wire := clean345.getD 342 0
-def pmDec1 : Wire := phi449 (codec4Base base 3)
+def pmDec1 : Wire := phi449 (codec3Base base 5)
 
 def pmXReg : List Wire := wireBlock base 770 256
 def pmCarry255 : List Wire := (List.range' 0 255).map base
@@ -12282,32 +12705,29 @@ def groupMap (g : Nat) (r : Fin 10) : Wire :=
   else if r.val = 9 then pmDec1
   else phi449 (History5.historyMap base (5 * g + 1) r)
 
-def codec4Map (r : Fin 6) : Wire := phi449 (codec4Base base r)
+def codec3Map (r : Fin 6) : Wire :=
+  phi449 (codec3Base base r)
 
 theorem historyId_eq_K (t : Nat) (r : Fin 10) : History5.historyId t r = historyIdK t r := by
   unfold History5.historyId historyIdK
-  have hr := r.isLt
-  split_ifs <;> omega
+  by_cases h : r.val % 2 = 0 <;> simp [h]
 
-theorem codec4Id_eq_K (r : Fin 6) : codec4Id r = codec4IdK r := by
-  unfold codec4Id codec4IdK
-  have hr := r.isLt
-  split_ifs <;> omega
+theorem codec3Id_eq_K (r : Fin 6) : codec3Id r = codec3IdK r := by
+  unfold codec3Id codec3IdK
+  by_cases h : r.val % 2 = 0 <;> simp [h]
 
 theorem groupMap_eq_base (g : Nat) (r : Fin 10) : groupMap g r = base (groupMapK g r) := by
   unfold groupMap groupMapK
   by_cases h5 : r.val = 5
-  · rw [if_pos h5, if_pos h5, pmDec0, clean345_getD_eq_base 342 (by omega)]
+  · rw [if_pos h5, if_pos h5, pmDec0, clean345_getD_eq_base 342 (by decide)]
   · rw [if_neg h5, if_neg h5]
     by_cases h9 : r.val = 9
-    · rw [if_pos h9, if_pos h9, pmDec1, codec4Base, codec4Id_eq_K, phi449_base]
+    · rw [if_pos h9, if_pos h9, pmDec1, codec3Base, codec3Id_eq_K, phi449_base]
     · rw [if_neg h9, if_neg h9, History5.historyMap, historyId_eq_K, phi449_base]
 
-theorem codec4Map_eq_base (r : Fin 6) : codec4Map r = base (codec4MapK r) := by
-  unfold codec4Map codec4MapK
-  rw [codec4Base, codec4Id_eq_K, phi449_base]
-
-theorem codec4Map_3_eq_pmDec1 : codec4Map 3 = pmDec1 := rfl
+theorem codec3Map_eq_base (r : Fin 6) : codec3Map r = base (codec3MapK r) := by
+  unfold codec3Map codec3MapK
+  rw [codec3Base, codec3Id_eq_K, phi449_base]
 
 theorem groupMap_props (g : Nat) (hg : g < 87) :
     (∀ r : Fin 10, groupMap g r ∈ pool1065) ∧
@@ -12335,7 +12755,7 @@ theorem groupMap_props (g : Nat) (hg : g < 87) :
     · have hg5 : groupMapK g r = clean345K.getD 342 0 := by unfold groupMapK; rw [if_pos h5]
       rw [hg5] at hb; exact clean345K_dec_not_take342 hb
     · by_cases h9 : r.val = 9
-      · have hg9 : groupMapK g r = phi449K (codec4IdK 3) := by unfold groupMapK; rw [if_neg h5, if_pos h9]
+      · have hg9 : groupMapK g r = phi449K (codec3IdK 5) := by unfold groupMapK; rw [if_neg h5, if_pos h9]
         rw [hg9] at hb
         have hin := mem_clean345K_imp_inClean345K (List.mem_of_mem_take hb)
         rw [checkDec1_not_clean345K] at hin; cases hin
@@ -12371,57 +12791,57 @@ theorem groupMap_props (g : Nat) (hg : g < 87) :
     have hek : k = groupMapK g r := MappedCompressed.base_injective he
     subst hek; exact hliveK r h5 h9 hk
 
-theorem codec4Map_props :
-    (∀ r : Fin 6, codec4Map r ∈ pool1065) ∧
-    (List.ofFn codec4Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup ∧
-    Function.Injective codec4Map ∧
-    (∀ r : Fin 6, codec4Map r ∉ clean345) := by
-  have hall := checkCodec4Map_true
-  unfold checkCodec4Map at hall
+theorem codec3Map_props :
+    (∀ r : Fin 6, codec3Map r ∈ pool1065) ∧
+    (List.ofFn codec3Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup ∧
+    Function.Injective codec3Map ∧
+    (∀ r : Fin 6, codec3Map r ∉ clean345) := by
+  have hall := checkCodec3Map_true
+  unfold checkCodec3Map at hall
   simp only [Bool.and_eq_true] at hall
   rcases hall with ⟨⟨hcPool, hcNodup⟩, hcLive⟩
-  have hnd_cm : ((List.finRange 6).map codec4MapK).Nodup := by
+  have hnd_cm : ((List.finRange 6).map codec3MapK).Nodup := by
     simpa only [decide_eq_true_eq] using hcNodup
-  have hliveK (r : Fin 6) : codec4MapK r ∉ clean345K := by
+  have hliveK (r : Fin 6) : codec3MapK r ∉ clean345K := by
     intro hk
     have hr := (List.all_eq_true.mp hcLive) r (List.mem_finRange r)
     simp only [Bool.not_eq_true'] at hr
     have hin := mem_clean345K_imp_inClean345K hk
     rw [hr] at hin; cases hin
-  have hnd_cm_work : ((List.finRange 6).map codec4MapK ++ clean345K.take 342).Nodup := by
+  have hnd_cm_work : ((List.finRange 6).map codec3MapK ++ clean345K.take 342).Nodup := by
     refine List.nodup_append.mpr ⟨hnd_cm, clean345K_nodup.sublist (List.take_sublist _ _), fun a ha b hb he => ?_⟩
     subst he
     obtain ⟨r, _, rfl⟩ := List.mem_map.mp ha
     exact hliveK r (List.mem_of_mem_take hb)
-  have hofFn_map : List.ofFn codec4Map = ((List.finRange 6).map codec4MapK).map base := by
+  have hofFn_map : List.ofFn codec3Map = ((List.finRange 6).map codec3MapK).map base := by
     rw [List.ofFn_eq_map, List.map_map]
-    apply List.map_congr_left; intro r _; exact codec4Map_eq_base r
+    apply List.map_congr_left; intro r _; exact codec3Map_eq_base r
   have hwork_map : pmRReg ++ pmCarry ++ [pmScE, pmSc0] =
       (clean345K.take 342).map base := by
     rw [← clean345_take342_eq, clean345, List.map_take]
-  have hnd_full : (List.ofFn codec4Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup := by
-    have ha : List.ofFn codec4Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0] =
-        List.ofFn codec4Map ++ (pmRReg ++ pmCarry ++ [pmScE, pmSc0]) := by
+  have hnd_full : (List.ofFn codec3Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup := by
+    have ha : List.ofFn codec3Map ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0] =
+        List.ofFn codec3Map ++ (pmRReg ++ pmCarry ++ [pmScE, pmSc0]) := by
       simp [List.append_assoc]
     rw [ha, hofFn_map, hwork_map, ← List.map_append]
     exact hnd_cm_work.map MappedCompressed.base_injective
-  have hinj : Function.Injective codec4Map := by
-    have hnd_ofFn : (List.ofFn codec4Map).Nodup := by
+  have hinj : Function.Injective codec3Map := by
+    have hnd_ofFn : (List.ofFn codec3Map).Nodup := by
       rw [hofFn_map]; exact hnd_cm.map MappedCompressed.base_injective
     intro a b heq
-    have ha : a.val < (List.ofFn codec4Map).length := by simp
-    have hb : b.val < (List.ofFn codec4Map).length := by simp
-    have heq' : (List.ofFn codec4Map)[a.val]'ha = (List.ofFn codec4Map)[b.val]'hb := by
+    have ha : a.val < (List.ofFn codec3Map).length := by simp
+    have hb : b.val < (List.ofFn codec3Map).length := by simp
+    have heq' : (List.ofFn codec3Map)[a.val]'ha = (List.ofFn codec3Map)[b.val]'hb := by
       rw [List.getElem_ofFn, List.getElem_ofFn]; exact heq
     have hinj_get := List.nodup_iff_injective_getElem.mp hnd_ofFn
-    have hidx : (⟨a.val, ha⟩ : Fin (List.ofFn codec4Map).length) = ⟨b.val, hb⟩ := hinj_get heq'
+    have hidx : (⟨a.val, ha⟩ : Fin (List.ofFn codec3Map).length) = ⟨b.val, hb⟩ := hinj_get heq'
     exact Fin.ext (congrArg Fin.val hidx)
   refine ⟨fun r => ?_, hnd_full, hinj, fun r hm => ?_⟩
-  · rw [codec4Map_eq_base]
+  · rw [codec3Map_eq_base]
     exact base_mem_pool1065 ((List.all_eq_true.mp hcPool) _ (List.mem_map.mpr ⟨r, List.mem_finRange r, rfl⟩))
-  · rw [codec4Map_eq_base] at hm
+  · rw [codec3Map_eq_base] at hm
     obtain ⟨k, hk, he⟩ := List.mem_map.mp hm
-    have hek : k = codec4MapK r := MappedCompressed.base_injective he
+    have hek : k = codec3MapK r := MappedCompressed.base_injective he
     subst hek; exact hliveK r hk
 
 theorem env460StageWK_eq (t : Nat) : env460.toWidths.stageW t = env460StageWK t := rfl
@@ -12646,10 +13066,10 @@ private theorem pmHSegs_counts_gen (segs : List (Nat × Nat × Nat)) :
     exact ⟨by omega, by omega, by omega, by omega⟩
 
 theorem pmForwardReverse460_counts :
-    ECDSAAdd.toffoliCount pmForward460 = 125704 ∧
-    ECDSAAdd.measurementCount pmForward460 = 63315 ∧
-    ECDSAAdd.toffoliCount pmReverse460 = 125227 ∧
-    ECDSAAdd.measurementCount pmReverse460 = 63102 := by
+    ECDSAAdd.toffoliCount pmForward460 = 125210 ∧
+    ECDSAAdd.measurementCount pmForward460 = 63071 ∧
+    ECDSAAdd.toffoliCount pmReverse460 = 124733 ∧
+    ECDSAAdd.measurementCount pmReverse460 = 62858 := by
   have hS := env460_toWidths_S
   have hnf := NativeFirstDirect.forward_counts base
   have hni := NativeFirstKnown.inverse_counts base
@@ -12663,16 +13083,16 @@ theorem pmForwardReverse460_counts :
   have hpd := envPackDecodeLast_props env460
   have hex := env460_counts_exact
   have hft : envSumRange (envTickFTofW env460.toWidths) 1 1 + envSumRange (envTickFTofW env460.toWidths) 2 175 +
-      envSumRange (envTickFTofW env460.toWidths) 177 262 = 124406 := by
+      envSumRange (envTickFTofW env460.toWidths) 177 262 = 123916 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 262]; exact hex.1
   have hfm : envSumRange (envTickFMeasW env460.toWidths) 1 1 + envSumRange (envTickFMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickFMeasW env460.toWidths) 177 262 = 62459 := by
+      envSumRange (envTickFMeasW env460.toWidths) 177 262 = 62214 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 262]; exact hex.2.1
   have hrt : envSumRange (envTickRTofW env460.toWidths) 1 1 + envSumRange (envTickRTofW env460.toWidths) 2 175 +
-      envSumRange (envTickRTofW env460.toWidths) 177 262 = 124007 := by
+      envSumRange (envTickRTofW env460.toWidths) 177 262 = 123516 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 262]; exact hex.2.2.1
   have hrm : envSumRange (envTickRMeasW env460.toWidths) 1 1 + envSumRange (envTickRMeasW env460.toWidths) 2 175 +
-      envSumRange (envTickRMeasW env460.toWidths) 177 262 = 62420 := by
+      envSumRange (envTickRMeasW env460.toWidths) 177 262 = 62176 := by
     rw [← envSumRange_split _ 1 1 175, ← envSumRange_split _ 1 176 262]; exact hex.2.2.2.1
   have hpk : envPackCount 1 1 + envPackCount 2 175 + envPackCount 177 262 = 87 := by
     rw [← envPackCount_split 1 1 175, ← envPackCount_split 1 176 262]; exact hex.2.2.2.2
@@ -13001,20 +13421,20 @@ theorem pmForwardReverse460_wires :
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
       rw [envPackLast, ECDSAAdd.renameProgram_support] at hu
       obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hu
-      obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 hv)
+      obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 hv)
       rw [List.mem_toFinset]
-      change phi449 (codec4Base base r) ∈ pool1065
-      rw [codec4Base, codec4Id_eq_K, phi449_base]
+      change phi449 (codec3Base base r) ∈ pool1065
+      rw [codec3Base, codec3Id_eq_K, phi449_base]
       exact base_mem_pool1065 (hterm.2.2.2 r)
     · intro q hq
       rw [ECDSAAdd.renameProgram_support] at hq
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
       rw [envDecodeLast, ECDSAAdd.renameProgram_support] at hu
       obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hu
-      obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).2 hv)
+      obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).2 hv)
       rw [List.mem_toFinset]
-      change phi449 (codec4Base base r) ∈ pool1065
-      rw [codec4Base, codec4Id_eq_K, phi449_base]
+      change phi449 (codec3Base base r) ∈ pool1065
+      rw [codec3Base, codec3Id_eq_K, phi449_base]
       exact base_mem_pool1065 (hterm.2.2.2 r)
   have hren_app (f : Wire → Wire) (p q : Program) :
       ECDSAAdd.renameProgram f (p ++ q) = ECDSAAdd.renameProgram f p ++ ECDSAAdd.renameProgram f q :=
@@ -13178,7 +13598,7 @@ private theorem checkpoint_177 (x : Nat) (st : State)
     ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 176) (toggle1028 st)) =
       ECDSAAdd.pullState (liftK (ahSwapK 34)) (ECDSAAdd.pullState (OB5.sig 176) (toggle1028 st)) := by
   have hcl := envStage5_clean env460.toWidths x 177 (by omega) (by rw [env460_toWidths_S]; omega) st.basis hst
-  have hsw : env460.toWidths.stageW 177 = 161 := (env460StageWK_eq 177).trans checkCheckpoint177
+  have hsw : env460.toWidths.stageW 177 ≤ 161 := (env460StageWK_eq 177).symm ▸ checkCheckpoint177
   have h1 := checkpoint_hSwap x 177 34 35 (by omega) (by omega) (by omega) (by omega) (Or.inr (by omega)) (by omega) st hst
   rw [← h1]
   have htog (m : Nat) (hm : m ≠ 1028) : (toggle1028 st).basis (base m) = st.basis (base m) := by
@@ -13321,10 +13741,10 @@ private theorem pullState_phi449Inv (st : State) :
     ECDSAAdd.pullState phi449Inv st = ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) st) := rfl
 
 private theorem envPackLast_env460 :
-    envPackLast env460 = ECDSAAdd.renameProgram (OB5.sig 438) (Codec4.encodeAt (codec4Base base)) := rfl
+    envPackLast env460 = ECDSAAdd.renameProgram (OB5.sig 438) (Codec3.encodeAt (codec3Base base)) := rfl
 
 private theorem envDecodeLast_env460 :
-    envDecodeLast env460 = ECDSAAdd.renameProgram (OB5.sig 438) (Codec4.decodeAt (codec4Base base)) := rfl
+    envDecodeLast env460 = ECDSAAdd.renameProgram (OB5.sig 438) (Codec3.decodeAt (codec3Base base)) := rfl
 
 /-- Forward and reverse semantic theorem for `pmForward460` / `pmReverse460` on clean `pool1065` states! -/
 theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : x < ECDSAAdd.p) (hgood : GoodStack env460 x)
@@ -13337,16 +13757,16 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
       (∀ q, q ∉ pool1065 → t.basis q = s.basis q) ∧
       (∀ g < 87, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
         t.basis (groupMap g r) =
-          (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (History5.historyMap base (5 * g + 1) r)) ∧
+          (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (History5.historyMap base (5 * g + 1) r)) ∧
       (∀ r : Fin 6,
-        t.basis (codec4Map r) =
-          (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (codec4Base base r)) ∧
+        t.basis (codec3Map r) =
+          (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (codec3Base base r)) ∧
       (∀ w ∈ clean345, t.basis w = false) ∧
       (∀ k < 439,
         rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
         rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2) ∧
       (∀ g < 87, MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis) ∧
-      Codec4.legalAt (codec4Base base) rawCl.basis ∧
+      Codec3.legalAt (codec3Base base) rawCl.basis ∧
       (∀ (t' : State) (mR : List Bool),
         (∀ w ∈ pool1065, t'.basis w = t.basis w) →
         (ECDSAAdd.run pmReverse460 mR t').phase = t'.phase ∧
@@ -13491,7 +13911,7 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
   have hpX : ECDSAAdd.run [Instr.X (base 1028)] mX (ECDSAAdd.pullState (OB5.sig 1) L1) =
       ECDSAAdd.pullState (OB5.sig 1) (toggle1028 L1) := by
     rw [run_X_toggle1028, ← toggle1028_pullState _ (OB5.sig_invol 1 (by omega)) hfix_ob1]
-  -- At `t = 2`, `toggle1028 L1` has `0, 275, 1028, 276` ALL false, so `ahSwapK 0 = aSwapK` is a zero-gate checkpoint!
+  -- At `t = 2`, `toggle1028 L1` has `0, 274, 1028, 275` ALL false, so `ahSwapK 0 = aSwapK` is a zero-gate checkpoint!
   have hcp_aSwap : ECDSAAdd.pullState (liftK (ahSwapK 0)) (ECDSAAdd.pullState (OB5.sig 1) (toggle1028 L1)) =
       ECDSAAdd.pullState (OB5.sig 1) (toggle1028 L1) := by
     obtain ⟨raw1, hraw1, hL1_bits⟩ := hst1.2
@@ -13513,7 +13933,7 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
         omega
       · rfl
     have hcl1 := envStage5_clean env460.toWidths x 2 (by omega) (by rw [hS]; omega) L1.basis hst1.2
-    have hsw2 : env460.toWidths.stageW 2 = 258 := by decide
+    have hsw2 : env460.toWidths.stageW 2 = 257 := by decide
     have h274_f : L1.basis (base 274) = false := hcl1.1 274 (by omega) (by omega)
     have h275_f : L1.basis (base 275) = false := hcl1.1 275 (by omega) (by omega)
     have htog_z (k : Nat) (hk : k = 0 ∨ k = 274 ∨ k = 1028 ∨ k = 275) : (toggle1028 L1).basis (base k) = false := by
@@ -13577,16 +13997,16 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
     (ECDSAAdd.renameProgram sig2F (envPackLast env460)) mTerm
     (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 L7)))
   obtain ⟨Lcl, hLcl⟩ : ∃ st, ECDSAAdd.run (envClear env460) mCl L7 = st := ⟨_, rfl⟩
-  obtain ⟨L8, hL8⟩ : ∃ st, ECDSAAdd.run (Codec4.encodeAt (codec4Base base)) mPk Lcl = st := ⟨_, rfl⟩
+  obtain ⟨L8, hL8⟩ : ∃ st, ECDSAAdd.run (Codec3.encodeAt (codec3Base base)) mPk Lcl = st := ⟨_, rfl⟩
   have hnot1028_cl : base 1028 ∉ ECDSAAdd.wires (envClear env460) := by
     rw [envClear, env460_S.1, skywalkTerminalClear_wires]
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
     rintro (h | h | h) <;> (have := MappedCompressed.base_injective h; omega)
-  have hnot1028_c4 : base 1028 ∉ ECDSAAdd.wires (Codec4.encodeAt (codec4Base base)) ∧
-      base 1028 ∉ ECDSAAdd.wires (Codec4.decodeAt (codec4Base base)) := by
-    constructor <;> (intro hm; obtain ⟨r, _, he⟩ := Finset.mem_image.mp (by first | exact (Codec4.supportAt _).1 hm | exact (Codec4.supportAt _).2 hm))
-    · have := MappedCompressed.base_injective he; have hr := r.isLt; unfold codec4Id at this; split_ifs at this <;> omega
-    · have := MappedCompressed.base_injective he; have hr := r.isLt; unfold codec4Id at this; split_ifs at this <;> omega
+  have hnot1028_c3 : base 1028 ∉ ECDSAAdd.wires (Codec3.encodeAt (codec3Base base)) ∧
+      base 1028 ∉ ECDSAAdd.wires (Codec3.decodeAt (codec3Base base)) := by
+    constructor <;> (intro hm; obtain ⟨r, _, he⟩ := Finset.mem_image.mp (by first | exact (Codec3.supportAt _).1 hm | exact (Codec3.supportAt _).2 hm))
+    · have := MappedCompressed.base_injective he; have hr := r.isLt; unfold codec3Id at this; split_ifs at this <;> omega
+    · have := MappedCompressed.base_injective he; have hr := r.isLt; unfold codec3Id at this; split_ifs at this <;> omega
   have hpCl : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envClear env460)) mCl (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 L7))) =
       ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 Lcl)) := by
     rw [run_rename_invol sig2F sig2F_invol]
@@ -13597,10 +14017,10 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
   have hpPk : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envPackLast env460)) mPk (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 Lcl))) =
       ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 L8)) := by
     rw [run_rename_invol sig2F sig2F_invol, envPackLast_env460, OB5.run_rename 438 (by omega),
-        run_toggle1028_outside _ hnot1028_c4.1, hL8]
+        run_toggle1028_outside _ hnot1028_c3.1, hL8]
   have hrun_s0 : ECDSAAdd.run pmForward460 mF s0 = ECDSAAdd.pullState phi449Inv (toggle1028 L8) := by
     rw [hpmF, hmF0, hrun_A, hmTerm, hpCl, hpPk, pullState_phi449Inv]
-  obtain ⟨rawCl, hL8_ph, hL8_bits, hraw_g, hraw_z, hraw_leg, hraw_c4_leg, hL8_rev⟩ :=
+  obtain ⟨rawCl, hL8_ph, hL8_bits, hraw_g, hraw_z, hraw_leg, hraw_c3_leg, hL8_rev⟩ :=
     env460_clear_pack_logical x hx0 hx hgood L7 mCl mPk hst7.2
   rw [hLcl, hL8] at hL8_ph hL8_bits hL8_rev
   have hagF := run_agrees_on_pool pmForward460 pool1065.toFinset pmForwardReverse460_wires.1 mF s s0 hs0_agree
@@ -13608,7 +14028,7 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
   have hph_t : (ECDSAAdd.run pmForward460 mF s).phase = s.phase := by
     rw [hagF.1, hs0_ph, Bool.xor_self, Bool.xor_false, hrun_s0]
     exact hL8_ph.trans (hst7.1.trans (hL6_ph.trans (hst1.1.trans hL0_ph)))
-  refine ⟨rawCl, hph_t, fun q hq => hagF.2.2 q (fun hm => hq (List.mem_toFinset.mp hm)), ?_, ?_, ?_, hraw_g, hraw_leg, hraw_c4_leg, ?_⟩
+  refine ⟨rawCl, hph_t, fun q hq => hagF.2.2 q (fun hm => hq (List.mem_toFinset.mp hm)), ?_, ?_, ?_, hraw_g, hraw_leg, hraw_c3_leg, ?_⟩
   · intro g hg r h5 h9
     have hmem : groupMap g r ∈ pool1065.toFinset := List.mem_toFinset.mpr ((groupMap_props g hg).1 r)
     rw [hagF.2.1 _ hmem, hrun_s0]
@@ -13620,13 +14040,14 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
       have hr := r.isLt; unfold History5.historyId at h; split_ifs at h <;> omega
     rw [hgm, phi449_left_inv]; simp only [toggle1028, ECDSAAdd.writeBit, Function.update_of_ne hne]; rw [hL8_bits]
   · intro r
-    have hmem : codec4Map r ∈ pool1065.toFinset := List.mem_toFinset.mpr (codec4Map_props.1 r)
+    have hmem : codec3Map r ∈ pool1065.toFinset := List.mem_toFinset.mpr (codec3Map_props.1 r)
     rw [hagF.2.1 _ hmem, hrun_s0]
-    show (toggle1028 L8).basis (phi449Inv (codec4Map r)) = _
-    have hcm : codec4Map r = phi449 (codec4Base base r) := rfl
-    have hne : codec4Base base r ≠ base 1028 := fun e => by
+    show (toggle1028 L8).basis (phi449Inv (codec3Map r)) = _
+    have hcm : codec3Map r = phi449 (codec3Base base r) := by
+      rfl
+    have hne : codec3Base base r ≠ base 1028 := fun e => by
       have h := MappedCompressed.base_injective e
-      have hr := r.isLt; unfold codec4Id at h; split_ifs at h <;> omega
+      have hr := r.isLt; unfold codec3Id at h; split_ifs at h <;> omega
     rw [hcm, phi449_left_inv]; simp only [toggle1028, ECDSAAdd.writeBit, Function.update_of_ne hne]; rw [hL8_bits]
   · intro w hw
     have hmem : w ∈ pool1065.toFinset := List.mem_toFinset.mpr (clean345_sub_pool1065 w hw)
@@ -13638,27 +14059,27 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
     have hne1028 : base (phi449InvK k) ≠ base 1028 := base_ne _ 1028 (by
       rcases hchk with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;> omega)
     simp only [toggle1028, ECDSAAdd.writeBit, Function.update_of_ne hne1028]; rw [hL8_bits]
-    have hall88 := allEncode90_clean_slots rawCl hraw_leg hraw_c4_leg
+    have hall88 := allEncode90_clean_slots rawCl hraw_leg hraw_c3_leg
     rcases hchk with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2, hmod⟩
-    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) := by
+    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) := by
         rw [ECDSAAdd.wires_append, Finset.mem_union]; rintro (hm | hm)
         · obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 _ hm
           obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) _ hmj
           have := MappedCompressed.base_injective he
           have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-        · obtain ⟨r, _, he⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 hm)
+        · obtain ⟨r, _, he⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 hm)
           have := MappedCompressed.base_injective he
-          have hr := r.isLt; unfold codec4Id at this; split_ifs at this <;> omega
+          have hr := r.isLt; unfold codec3Id at this; split_ifs at this <;> omega
       rw [hall88.2.2 _ hnot]; exact hraw_z _ (Or.inl ⟨h1, h2⟩)
-    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) := by
+    · have hnot : base (phi449InvK k) ∉ ECDSAAdd.wires (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) := by
         rw [ECDSAAdd.wires_append, Finset.mem_union]; rintro (hm | hm)
         · obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 _ hm
           obtain ⟨r, he⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) _ hmj
           have := MappedCompressed.base_injective he
           have hr := r.isLt; unfold History5.historyId at this; split_ifs at this <;> omega
-        · obtain ⟨r, _, he⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 hm)
+        · obtain ⟨r, _, he⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 hm)
           have := MappedCompressed.base_injective he
-          have hr := r.isLt; unfold codec4Id at this; split_ifs at this <;> omega
+          have hr := r.isLt; unfold codec3Id at this; split_ifs at this <;> omega
       rw [hall88.2.2 _ hnot]; exact hraw_z _ (Or.inr ⟨h1, h2⟩)
     · set g := (phi449InvK k - 1029) / 5
       have hg87 : g < 87 := by omega
@@ -13701,12 +14122,12 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
         (ECDSAAdd.renameProgram sig2F (envClear env460)) mRdcl st8
       rw [h3]
       have hstep_dec : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envDecodeLast env460)) mRdec st8 =
-          ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 (ECDSAAdd.run (Codec4.decodeAt (codec4Base base)) mRdec L8))) := by
+          ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 (ECDSAAdd.run (Codec3.decodeAt (codec3Base base)) mRdec L8))) := by
         dsimp only [st8]
         rw [run_rename_invol sig2F sig2F_invol, envDecodeLast_env460, OB5.run_rename 438 (by omega),
-            run_toggle1028_outside _ hnot1028_c4.2]
+            run_toggle1028_outside _ hnot1028_c3.2]
       have hstep_cl : ECDSAAdd.run (ECDSAAdd.renameProgram sig2F (envClear env460)) mRcl
-          (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 (ECDSAAdd.run (Codec4.decodeAt (codec4Base base)) mRdec L8)))) = st7 := by
+          (ECDSAAdd.pullState sig2F (ECDSAAdd.pullState (OB5.sig 438) (toggle1028 (ECDSAAdd.run (Codec3.decodeAt (codec3Base base)) mRdec L8)))) = st7 := by
         dsimp only [st7]
         rw [run_rename_invol sig2F sig2F_invol]
         have hcl_ren : envClear env460 = ECDSAAdd.renameProgram (OB5.sig 438) (envClear env460) :=
@@ -13752,56 +14173,55 @@ theorem pmForward460_correct (x : Nat) (hx_odd : x % 2 = 1) (hx0 : 0 < x) (hx : 
       cases s0.phase <;> cases t'.phase <;> rfl
     · rw [hagR.2.1 w (List.mem_toFinset.mpr hw), hrev_s0]; simp [s0, hw]
 
-/-! ## Section 3. 87-Group + Codec3 `pmReplayDiv460` & `pmReplayMul460` (`S = 439`, direct 87-group replay) -/
+/-! ## Section 3. 87-Group + Codec3 `pmReplayDiv460` & `pmReplayMul460` (Direct 87-Group Reverse Replay) -/
 
 def lateDivCK (t : Nat) : Nat :=
-  if t ≤ 416 then 27 else if t = 417 then 26 else if t ≤ 419 then 25 else if t ≤ 421 then 24 else 23
+  if t = 414 then 27 else if t = 415 then 26 else if t ≤ 417 then 25 else if t ≤ 419 then 24 else if t = 420 then 23 else 22
 
 def lateDivFK (t : Nat) : Nat :=
-  if t ≤ 416 then 27 else if t = 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else 23
+  if t = 414 then 27 else if t = 415 then 26 else if t ≤ 417 then 25 else if t = 418 then 24 else if t ≤ 420 then 23 else 22
 
 def lateDivFW (t : Nat) : Nat :=
-  if t ≤ 415 then 60 else if t ≤ 417 then 59 else if t = 418 then 58 else if t ≤ 420 then 57 else if t = 421 then 56 else if t ≤ 423 then 55 else if t ≤ 425 then 54 else if t = 426 then 53 else if t ≤ 428 then 52 else if t = 429 then 51 else if t ≤ 431 then 50 else if t = 432 then 49 else if t ≤ 434 then 48 else if t ≤ 436 then 47 else if t = 437 then 46 else 45
+  if t ≤ 415 then 59 else if t = 416 then 58 else if t ≤ 418 then 57 else if t = 419 then 56 else if t ≤ 421 then 55 else if t ≤ 423 then 54 else if t = 424 then 53 else if t ≤ 426 then 52 else if t = 427 then 51 else if t ≤ 429 then 50 else if t ≤ 431 then 49 else if t = 432 then 48 else if t ≤ 434 then 47 else if t = 435 then 46 else if t ≤ 437 then 45 else 44
 
 def lateMulCK (t : Nat) : Nat :=
-  if t ≤ 416 then 27 else if t = 417 then 26 else if t ≤ 419 then 25 else if t = 420 then 24 else if t ≤ 422 then 23 else if t ≤ 424 then 22 else if t = 425 then 21 else if t ≤ 427 then 20 else if t = 428 then 19 else if t ≤ 430 then 18 else if t ≤ 432 then 17 else if t = 433 then 16 else if t ≤ 435 then 15 else if t = 436 then 14 else 13
+  if t = 414 then 27 else if t = 415 then 26 else if t ≤ 417 then 25 else if t ≤ 419 then 24 else if t = 420 then 23 else if t ≤ 422 then 22 else if t = 423 then 21 else if t ≤ 425 then 20 else if t = 426 then 19 else if t ≤ 428 then 18 else if t ≤ 430 then 17 else if t = 431 then 16 else if t ≤ 433 then 15 else if t = 434 then 14 else if t ≤ 436 then 13 else if t = 437 then 12 else 11
 
 def lateMulFW (t : Nat) : Nat :=
-  if t ≤ 416 then 60 else if t = 417 then 59 else if t ≤ 419 then 58 else if t = 420 then 57 else if t ≤ 422 then 56 else if t ≤ 424 then 55 else if t = 425 then 54 else if t ≤ 427 then 53 else if t = 428 then 52 else if t ≤ 430 then 51 else if t ≤ 432 then 50 else if t = 433 then 49 else if t ≤ 435 then 48 else if t = 436 then 47 else 46
+  if t = 414 then 60 else if t = 415 then 59 else if t ≤ 417 then 58 else if t ≤ 419 then 57 else if t = 420 then 56 else if t ≤ 422 then 55 else if t = 423 then 54 else if t ≤ 425 then 53 else if t = 426 then 52 else if t ≤ 428 then 51 else if t ≤ 430 then 50 else if t = 431 then 49 else if t ≤ 433 then 48 else if t = 434 then 47 else if t ≤ 436 then 46 else if t = 437 then 45 else 44
 
 private theorem ite_mem_Icc {P : Prop} [Decidable P] {lo hi a b : Nat}
     (ha : lo ≤ a ∧ a ≤ hi) (hb : lo ≤ b ∧ b ≤ hi) : lo ≤ (if P then a else b) ∧ (if P then a else b) ≤ hi := by
   split <;> assumption
 
-private theorem lateDivCK_bounds (t : Nat) : 23 ≤ lateDivCK t ∧ lateDivCK t ≤ 27 := by
+private theorem lateDivCK_bounds (t : Nat) : 22 ≤ lateDivCK t ∧ lateDivCK t ≤ 27 := by
   unfold lateDivCK; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateDivFK_bounds (t : Nat) : 23 ≤ lateDivFK t ∧ lateDivFK t ≤ 27 := by
+private theorem lateDivFK_bounds (t : Nat) : 22 ≤ lateDivFK t ∧ lateDivFK t ≤ 27 := by
   unfold lateDivFK; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateDivFW_bounds (t : Nat) : 45 ≤ lateDivFW t ∧ lateDivFW t ≤ 60 := by
+private theorem lateDivFW_bounds (t : Nat) : 44 ≤ lateDivFW t ∧ lateDivFW t ≤ 60 := by
   unfold lateDivFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateMulCK_bounds (t : Nat) : 13 ≤ lateMulCK t ∧ lateMulCK t ≤ 27 := by
+private theorem lateMulCK_bounds (t : Nat) : 11 ≤ lateMulCK t ∧ lateMulCK t ≤ 27 := by
   unfold lateMulCK; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
-private theorem lateMulFW_bounds (t : Nat) : 46 ≤ lateMulFW t ∧ lateMulFW t ≤ 60 := by
+private theorem lateMulFW_bounds (t : Nat) : 44 ≤ lateMulFW t ∧ lateMulFW t ≤ 60 := by
   unfold lateMulFW; repeat (first | apply ite_mem_Icc (by decide) | decide)
 
 /-- Independent per-tick graduated widths for `pmDiv` (`pmAddHalve`):
-    - `t ≤ 414` (`413` early ticks): `(ck, fk, fw)`,
-    - `t ∈ [415..438]` (`24` late ticks): per-tick optimum with `ck, fk ≥ 23`. -/
-def pmDivTickCK (ck t : Nat) : Nat := if t ≤ 414 then ck else lateDivCK t
-def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 414 then fk else lateDivFK t
-def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 414 then fw else lateDivFW t
+    - `t ≤ 413` (`412` early ticks): `(ck, fk, fw - 1)`,
+    - `t ∈ [414..438]` (`25` late ticks): per-tick optimum with `ck, fk ≥ 22`. -/
+def pmDivTickCK (ck t : Nat) : Nat := if t ≤ 413 then ck else lateDivCK t
+def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 413 then fk else lateDivFK t
+def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 413 then fw - 1 else lateDivFW t
 
 /-- Independent per-tick graduated widths for `pmMul` (`pmDoubleAdd`):
-    - `t ≤ 110` (`109` early ticks, exact 5-tick group boundary `g < 22`): `(ck, fk - 1, fw)`,
-    - `111 ≤ t ≤ 414` (`304` ticks): `(ck, fk, fw)`,
-    - `t ∈ [415..438]` (`24` late ticks): unconstrained down to `(13, 13, 46)`. -/
-def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 414 then ck else lateMulCK t
-def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 110 then fk - 1 else if t ≤ 414 then fk else lateMulCK t
-def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 414 then fw else lateMulFW t
+    - `t ≤ 413` (`412` early ticks): `(ck, fk, fw)`,
+    - `t ∈ [414..438]` (`25` late ticks): unconstrained down to `(11, 11, 44)`. -/
+def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 413 then ck else lateMulCK t
+def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 413 then fk else lateMulCK t
+def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 413 then fw else lateMulFW t
 
 theorem pmDivTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81) (t : Nat) :
     pmDivTickCK ck t ≤ 80 ∧ pmDivTickFK fk t ≤ 79 ∧ 35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 81 := by
@@ -13813,7 +14233,7 @@ theorem pmMulTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (h
     pmMulTickCK ck t ≤ 80 ∧ pmMulTickFK fk t ≤ 79 ∧ 35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 81 := by
   have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
   unfold pmMulTickCK pmMulTickFK pmMulTickFW
-  refine ⟨by split <;> omega, by split <;> (try split) <;> omega, by split <;> omega, by split <;> omega⟩
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega⟩
 
 theorem pmDivTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 256)
     (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
@@ -13821,22 +14241,21 @@ theorem pmDivTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (
     35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 256 := by
   have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t; have hw := lateDivFW_bounds t
   unfold pmDivTickCK pmDivTickFK pmDivTickFW
-  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
-    by split <;> omega, by split <;> omega⟩
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega⟩
 
-theorem pmDivTick_ge23 {ck fk : Nat} (hck : 23 ≤ ck) (hfk : 23 ≤ fk) (t : Nat) :
-    23 ≤ pmDivTickCK ck t ∧ 23 ≤ pmDivTickFK fk t := by
+theorem pmDivTick_ge22 {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk) (t : Nat) :
+    22 ≤ pmDivTickCK ck t ∧ 22 ≤ pmDivTickFK fk t := by
   have hc := lateDivCK_bounds t; have hf := lateDivFK_bounds t
   unfold pmDivTickCK pmDivTickFK
   exact ⟨by split <;> omega, by split <;> omega⟩
 
-theorem pmMulTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 2 ≤ fk) (hfk : fk ≤ 255)
+theorem pmMulTick_range {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255)
     (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 256) (t : Nat) :
     1 ≤ pmMulTickCK ck t ∧ pmMulTickCK ck t ≤ 85 ∧ 1 ≤ pmMulTickFK fk t ∧ pmMulTickFK fk t ≤ 255 ∧
     35 ≤ pmMulTickFW fw t ∧ pmMulTickFW fw t ≤ 256 := by
   have hc := lateMulCK_bounds t; have hw := lateMulFW_bounds t
   unfold pmMulTickCK pmMulTickFK pmMulTickFW
-  refine ⟨by split <;> omega, by split <;> omega, by split <;> (try split) <;> omega, by split <;> (try split) <;> omega,
+  refine ⟨by split <;> omega, by split <;> omega, by split <;> omega, by split <;> omega,
     by split <;> omega, by split <;> omega⟩
 
 def pmDivTick (ck fk fw : Nat) (yReg : List Wire) (t : Nat) (gW sW : Wire) : Program :=
@@ -13869,32 +14288,32 @@ def pmMulGroup (ck fk fw : Nat) (yReg : List Wire) (g : Nat) : Program :=
   pmMulTick ck fk fw yReg (5 * g + 1) (groupMap g 0) (groupMap g 1) ++
   MeasuredCodec5.encodeAt (groupMap g)
 
-def pmDivCodec4Group (ck fk fw : Nat) (yReg : List Wire) : Program :=
-  Codec4.decodeAt codec4Map ++
-  pmDivTick ck fk fw yReg 436 (codec4Map 0) (codec4Map 1) ++
-  pmDivTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3) ++
-  pmDivTick ck fk fw yReg 438 (codec4Map 4) (codec4Map 5) ++
-  Codec4.encodeAt codec4Map
+def pmDivCodec3Group (ck fk fw : Nat) (yReg : List Wire) : Program :=
+  Codec3.decodeAt codec3Map ++
+  pmDivTick ck fk fw yReg 436 (codec3Map 0) (codec3Map 1) ++
+  pmDivTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3) ++
+  pmDivTick ck fk fw yReg 438 (codec3Map 4) (codec3Map 5) ++
+  Codec3.encodeAt codec3Map
 
-def pmMulCodec4Group (ck fk fw : Nat) (yReg : List Wire) : Program :=
-  Codec4.decodeAt codec4Map ++
-  pmMulTick ck fk fw yReg 438 (codec4Map 4) (codec4Map 5) ++
-  pmMulTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3) ++
-  pmMulTick ck fk fw yReg 436 (codec4Map 0) (codec4Map 1) ++
-  Codec4.encodeAt codec4Map
+def pmMulCodec3Group (ck fk fw : Nat) (yReg : List Wire) : Program :=
+  Codec3.decodeAt codec3Map ++
+  pmMulTick ck fk fw yReg 438 (codec3Map 4) (codec3Map 5) ++
+  pmMulTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3) ++
+  pmMulTick ck fk fw yReg 436 (codec3Map 0) (codec3Map 1) ++
+  Codec3.encodeAt codec3Map
 
 def pmReplayDiv460 (ck fk fw : Nat) (yReg : List Wire) : Program :=
   (List.range 87).flatMap (pmDivGroup ck fk fw yReg) ++
-  pmDivCodec4Group ck fk fw yReg ++
+  pmDivCodec3Group ck fk fw yReg ++
   copyRegister none yReg pmRReg
 
 def pmReplayMul460 (ck fk fw : Nat) (yReg : List Wire) : Program :=
   copyRegister none yReg pmRReg ++
-  pmMulCodec4Group ck fk fw yReg ++
+  pmMulCodec3Group ck fk fw yReg ++
   (List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)
 
 attribute [local irreducible] pmDivTick pmMulTick pmDivGroup pmMulGroup
-  pmDivCodec4Group pmMulCodec4Group pmReplayDiv460 pmReplayMul460
+  pmDivCodec3Group pmMulCodec3Group pmReplayDiv460 pmReplayMul460
 
 private theorem toffoliCount_flatMap {α : Type*} (l : List α) (f : α → Program) :
     ECDSAAdd.toffoliCount (l.flatMap f) = (l.map (fun x => ECDSAAdd.toffoliCount (f x))).sum := by
@@ -13925,39 +14344,32 @@ private theorem gatePhysical_flatMap {α : Type*} (l : List α) (f : α → Prog
 private theorem wires_flatMap {α : Type*} (l : List α) (f : α → Program) (S : Finset Wire)
     (h : ∀ x ∈ l, ECDSAAdd.wires (f x) ⊆ S) : ECDSAAdd.wires (l.flatMap f) ⊆ S := by
   induction l with
-  | nil => intro q hq; simp [ECDSAAdd.wires] at hq
+  | nil => simp [ECDSAAdd.wires]
   | cons a as ih =>
     rw [List.flatMap_cons, ECDSAAdd.wires_append]
     exact Finset.union_subset (h a List.mem_cons_self) (ih (fun x hx => h x (List.mem_cons_of_mem _ hx)))
 
 private theorem map_nodup_pair {n : Nat} (f : Fin n → Wire)
-    (hf_pool : ∀ r : Fin n, f r ∈ pool1065)
-    (hf_nd : (List.ofFn f ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup)
-    (hf_inj : Function.Injective f)
+    (hpool : ∀ r : Fin n, f r ∈ pool1065)
+    (hnd_full : (List.ofFn f ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0]).Nodup)
+    (hinj : Function.Injective f)
     (yReg : List Wire) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (r0 r1 : Fin n) (hne : r0 ≠ r1) :
     (f r0 :: f r1 :: pmScE :: pmSc0 :: (yReg ++ pmRReg ++ pmCarry)).Nodup := by
-  have hcnt := List.nodup_iff_count.mp hf_nd
+  have hcnt := List.nodup_iff_count.mp hnd_full
   have hcnt_y := List.nodup_iff_count.mp hy_nd
-  have hdisj_y (w : Wire) (hw : w ∈ yReg) :
-      w ∉ List.ofFn f ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0] := by
-    intro hm
-    have hpool : w ∈ pool1065 := by
-      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hm
-      rcases hm with ((h | h) | h) | (rfl | rfl)
-      · rw [List.mem_ofFn] at h; obtain ⟨r, rfl⟩ := h; exact hf_pool r
-      · exact clean345_sub_pool1065 _ (pmWork_mem_clean345.1 _ h)
-      · exact clean345_sub_pool1065 _ (pmWork_mem_clean345.2.1 _ h)
-      · exact clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.1
-      · exact clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.1
-    exact hy_disj w hw hpool
-  have hne_gs : f r0 ≠ f r1 := fun e => hne (hf_inj e)
-  have hsub_ofFn (w : Wire) :
-      (if f r0 == w then 1 else 0) + (if f r1 == w then 1 else 0) ≤
-      (List.ofFn f).count w := by
+  have hdisj_y : ∀ w ∈ yReg, w ∉ List.ofFn f ++ pmRReg ++ pmCarry ++ [pmScE, pmSc0] := fun w hw hm => by
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with ((h | h) | h) | (rfl | rfl)
+    · obtain ⟨r, rfl⟩ := List.mem_ofFn.mp h; exact hy_disj _ hw (hpool r)
+    · exact hy_disj _ hw (clean345_sub_pool1065 _ (pmWork_mem_clean345.1 _ h))
+    · exact hy_disj _ hw (clean345_sub_pool1065 _ (pmWork_mem_clean345.2.1 _ h))
+    · exact hy_disj _ hw (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.1)
+    · exact hy_disj _ hw (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.1)
+  have hsub_ofFn (w : Wire) : (if f r0 == w then 1 else 0) + (if f r1 == w then 1 else 0) ≤ (List.ofFn f).count w := by
     by_cases h1 : f r0 = w
     · subst h1
-      have h2 : ¬(f r1 = f r0) := hne_gs.symm
+      have h2 : f r1 ≠ f r0 := fun e => hne (hinj e).symm
       have hm : f r0 ∈ List.ofFn f := List.mem_ofFn.mpr ⟨_, rfl⟩
       have hc := List.count_pos_iff.mpr hm
       simp only [beq_self_eq_true, beq_iff_eq, h2, ↓reduceIte]; omega
@@ -13968,16 +14380,12 @@ private theorem map_nodup_pair {n : Nat} (f : Fin n → Wire)
         simp only [beq_self_eq_true, beq_iff_eq, h1, ↓reduceIte]; omega
       · simp only [beq_iff_eq, h1, h2, ↓reduceIte]; omega
   apply List.nodup_iff_count.mpr; intro w
-  have h1 := hcnt w
-  have h2 := hcnt_y w
-  have h3 := hsub_ofFn w
+  have h1 := hcnt w; have h2 := hcnt_y w; have h3 := hsub_ofFn w
   by_cases hwy : w ∈ yReg
   · have hz := List.count_eq_zero.mpr (hdisj_y w hwy)
-    simp only [List.count_cons, List.count_append, List.count_nil] at hz h1 ⊢
-    omega
+    simp only [List.count_cons, List.count_append, List.count_nil] at hz h1 ⊢; omega
   · have hzy : yReg.count w = 0 := List.count_eq_zero.mpr hwy
-    simp only [List.count_cons, List.count_append, List.count_nil, hzy] at h1 ⊢
-    omega
+    simp only [List.count_cons, List.count_append, List.count_nil, hzy] at h1 ⊢; omega
 
 private theorem group_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 87) (r0 r1 : Fin 10) (hne : r0 ≠ r1) :
@@ -13985,10 +14393,10 @@ private theorem group_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
   let hgp := groupMap_props g hg
   map_nodup_pair (groupMap g) hgp.1 hgp.2.1 hgp.2.2.1 yReg hy_nd hy_disj r0 r1 hne
 
-private theorem codec4_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
+private theorem codec3_nodup_pair (yReg : List Wire) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (r0 r1 : Fin 6) (hne : r0 ≠ r1) :
-    (codec4Map r0 :: codec4Map r1 :: pmScE :: pmSc0 :: (yReg ++ pmRReg ++ pmCarry)).Nodup :=
-  map_nodup_pair codec4Map codec4Map_props.1 codec4Map_props.2.1 codec4Map_props.2.2.1 yReg hy_nd hy_disj r0 r1 hne
+    (codec3Map r0 :: codec3Map r1 :: pmScE :: pmSc0 :: (yReg ++ pmRReg ++ pmCarry)).Nodup :=
+  map_nodup_pair codec3Map codec3Map_props.1 codec3Map_props.2.1 codec3Map_props.2.2.1 yReg hy_nd hy_disj r0 r1 hne
 
 private theorem group_nodup_sub (yReg : List Wire) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (g : Nat) (hg : g < 87) (j : Fin 5) :
@@ -13998,7 +14406,7 @@ private theorem group_nodup_sub (yReg : List Wire) (hy_nd : yReg.Nodup)
   group_nodup_pair yReg hy_nd hy_disj g hg ⟨2 * j.val, by omega⟩ ⟨2 * j.val + 1, by omega⟩
     (fun h => by have := congrArg Fin.val h; dsimp only at this; omega)
 
-private theorem sum_range_87 (f : Nat → Nat) (a b c82 c83 c84 c85 c86 : Nat)
+private theorem sum_range_87_div (f : Nat → Nat) (a b c82 c83 c84 c85 c86 : Nat)
     (h0 : f 0 = a) (hmid : ∀ g, 1 ≤ g → g < 82 → f g = b)
     (h82 : f 82 = c82) (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
     ((List.range 87).map f).sum = a + 81 * b + c82 + c83 + c84 + c85 + c86 := by
@@ -14009,37 +14417,18 @@ private theorem sum_range_87 (f : Nat → Nat) (a b c82 c83 c84 c85 c86 : Nat)
     · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
       simpa using hmid (1 + i) (by omega) (by simp at hi; omega)
   rw [hrep, List.sum_replicate, smul_eq_mul]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h82, h83, h84, h85, h86]
-  omega
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h82, h83, h84, h85, h86]; omega
 
-private theorem sum_range_87_split (f : Nat → Nat) (a b1 b2 c82 c83 c84 c85 c86 : Nat)
-    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 22 → f g = b1) (hhi : ∀ g, 22 ≤ g → g < 82 → f g = b2)
-    (h82 : f 82 = c82) (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
-    ((List.range 87).map f).sum = a + 21 * b1 + 60 * b2 + c82 + c83 + c84 + c85 + c86 := by
-  have hsp : List.range 87 = 0 :: (List.range' 1 21 ++ List.range' 22 60 ++ [82, 83, 84, 85, 86]) := by decide
-  rw [hsp, List.map_cons, List.sum_cons, List.map_append, List.sum_append, List.map_append, List.sum_append, h0]
-  have hr1 : (List.range' 1 21).map f = List.replicate 21 b1 := by
-    apply List.ext_getElem; · simp
-    · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
-      simpa using hlo (1 + i) (by omega) (by simp at hi; omega)
-  have hr2 : (List.range' 22 60).map f = List.replicate 60 b2 := by
-    apply List.ext_getElem; · simp
-    · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
-      simpa using hhi (22 + i) (by omega) (by simp at hi; omega)
-  rw [hr1, hr2, List.sum_replicate, List.sum_replicate, smul_eq_mul, smul_eq_mul]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h82, h83, h84, h85, h86]
-  omega
-
-theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
     ECDSAAdd.toffoliCount (pmReplayDiv460 ck fk fw yReg) =
-      17090 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17217 + 412 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
-      9642 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      9518 + 412 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      16725 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17361 + 412 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      9277 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      9662 + 412 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   let cellDT (t : Nat) : Nat := 256 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellDM (t : Nat) : Nat := 253 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellMT (t : Nat) : Nat := 256 + 2 * pmMulTickCK ck t + 3 + (pmMulTickFW fw t - 2) + pmMulTickFK fk t
@@ -14098,23 +14487,19 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
   set cM0 := 253 + 2 * ck + 3 + (fw - 2) + fk
   set cT1 := cT0 - 1
   set cM1 := cM0 - 1
-  have hcellD_lo (t : Nat) (ht : t ≤ 414) : cellDT t + 256 = cT0 ∧ cellDM t = cM0 := by
-    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ↓reduceIte, cT0, cM0]
-    exact ⟨by omega, trivial⟩
-  have hcellM_lo (t : Nat) (ht : t ≤ 110) : cellMT t + 256 = cT1 ∧ cellMM t = cM1 := by
-    have ht14 : t ≤ 414 := by omega
-    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ht14, ↓reduceIte, cT1, cM1, cT0, cM0]
+  have hcellD_lo (t : Nat) (ht : t ≤ 413) : cellDT t + 256 = cT1 ∧ cellDM t = cM1 := by
+    simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ↓reduceIte, cT1, cM1, cT0, cM0]
     exact ⟨by omega, by omega⟩
-  have hcellM_hi (t : Nat) (ht1 : ¬ t ≤ 110) (ht2 : t ≤ 414) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
-    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht1, ht2, ↓reduceIte, cT0, cM0]
+  have hcellM_lo (t : Nat) (ht : t ≤ 413) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
+    simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ↓reduceIte, cT0, cM0]
     exact ⟨by omega, trivial⟩
   have hgrp_d (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 82 then 20 + 5 * cT0
-         else if g = 82 then 4 * cT0 + 674 else if g = 83 then 3256 else if g = 84 then 3206 else if g = 85 then 3188 else 3172) ∧
+        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 82 then 20 + 5 * cT1
+         else if g = 82 then 3 * cT1 + 1323 else if g = 83 then 3230 else if g = 84 then 3183 else if g = 85 then 3167 else 3152) ∧
       ECDSAAdd.measurementCount (pmDivGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 82 then 6 + 5 * cM0
-         else if g = 82 then 4 * cM0 + 401 else if g = 83 then 1947 else if g = 84 then 1897 else if g = 85 then 1879 else 1863) := by
+        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 82 then 6 + 5 * cM1
+         else if g = 82 then 3 * cM1 + 791 else if g = 83 then 1921 else if g = 84 then 1874 else if g = 85 then 1858 else 1843) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_d (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     have t1 := htick_d (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
@@ -14123,7 +14508,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
     have t4 := htick_d (5 * g + 5) (groupMap g 8) (groupMap g 9) (group_nodup_pair yReg hy_nd hy_disj g hg 8 9 (by decide))
     simp only [pmDivGroup, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2, t4.1, t4.2]
-    clear hc t0 t1 t2 t3 t4 htick_d htick_m hck hfk_lo hfk hfw_lo hfw_hi hy hy_nd hy_disj
+    clear hc t0 t1 t2 t3 t4 htick_d htick_m hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num
       have h1 := hcellD_lo 2 (by decide); have h2 := hcellD_lo 3 (by decide)
@@ -14145,8 +14530,11 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
         · simp only [show ¬(82 = 0) by decide, show ¬(82 < 82) by decide,
             Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
           have h0 := hcellD_lo 411 (by decide); have h1 := hcellD_lo 412 (by decide)
-          have h2 := hcellD_lo 413 (by decide); have h3 := hcellD_lo 414 (by decide)
-          have h4 : cellDT 415 + 256 = 654 ∧ cellDM 415 = 395 := by simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+          have h2 := hcellD_lo 413 (by decide)
+          have h3 : cellDT 414 + 256 = 653 ∧ cellDM 414 = 394 := by
+            simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
+          have h4 : cellDT 415 + 256 = 650 ∧ cellDM 415 = 391 := by
+            simp [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
           exact ⟨by omega, by omega⟩
         · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
         · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
@@ -14154,77 +14542,68 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
         · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
   have hgrp_m (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT1 else if g < 22 then 20 + 5 * cT1 else if g < 82 then 20 + 5 * cT0
-         else if g = 82 then 4 * cT0 + 674 else if g = 83 then 3258 else if g = 84 then 3194 else if g = 85 then 3130 else 3070) ∧
+        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 82 then 20 + 5 * cT0
+         else if g = 82 then 3 * cT0 + 1324 else if g = 83 then 3234 else if g = 84 then 3170 else if g = 85 then 3106 else 3042) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM1 else if g < 22 then 6 + 5 * cM1 else if g < 82 then 6 + 5 * cM0
-         else if g = 82 then 4 * cM0 + 401 else if g = 83 then 1949 else if g = 84 then 1885 else if g = 85 then 1821 else 1761) := by
+        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 82 then 6 + 5 * cM0
+         else if g = 82 then 3 * cM0 + 792 else if g = 83 then 1925 else if g = 84 then 1861 else if g = 85 then 1797 else 1733) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
-    have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
-    have t1 := htick_m (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
-    have t2 := htick_m (5 * g + 3) (groupMap g 4) (groupMap g 5) (group_nodup_pair yReg hy_nd hy_disj g hg 4 5 (by decide))
-    have t3 := htick_m (5 * g + 4) (groupMap g 6) (groupMap g 7) (group_nodup_pair yReg hy_nd hy_disj g hg 6 7 (by decide))
     have t4 := htick_m (5 * g + 5) (groupMap g 8) (groupMap g 9) (group_nodup_pair yReg hy_nd hy_disj g hg 8 9 (by decide))
+    have t3 := htick_m (5 * g + 4) (groupMap g 6) (groupMap g 7) (group_nodup_pair yReg hy_nd hy_disj g hg 6 7 (by decide))
+    have t2 := htick_m (5 * g + 3) (groupMap g 4) (groupMap g 5) (group_nodup_pair yReg hy_nd hy_disj g hg 4 5 (by decide))
+    have t1 := htick_m (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
+    have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     simp only [pmMulGroup, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2, t3.1, t3.2, t4.1, t4.2]
-    clear hc t0 t1 t2 t3 t4 htick_d htick_m hgrp_d hck hfk_lo hfk hfw_lo hfw_hi hy hy_nd hy_disj
+    clear hc t0 t1 t2 t3 t4 htick_d htick_m hck hfk hfw_lo hfw_hi hy hy_nd hy_disj
     by_cases hg0 : g = 0
     · subst hg0; norm_num
       have h1 := hcellM_lo 2 (by decide); have h2 := hcellM_lo 3 (by decide)
       have h3 := hcellM_lo 4 (by decide); have h4 := hcellM_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
-    · by_cases hglo : g < 22
+    · by_cases hg82 : g < 82
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 438 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 438 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 438 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 438 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 438 := by omega
         have c0 := hcellM_lo (5 * g + 1) (by omega); have c1 := hcellM_lo (5 * g + 2) (by omega)
         have c2 := hcellM_lo (5 * g + 3) (by omega); have c3 := hcellM_lo (5 * g + 4) (by omega); have c4 := hcellM_lo (5 * g + 5) (by omega)
-        simp only [hg0, hglo, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
+        simp only [hg0, hg82, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
           hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
         exact ⟨by omega, by omega⟩
-      · by_cases hg82 : g < 82
-        · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 438 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 438 ∧
-              5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 438 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 438 ∧
-              5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 438 := by omega
-          have c0 := hcellM_hi (5 * g + 1) (by omega) (by omega); have c1 := hcellM_hi (5 * g + 2) (by omega) (by omega)
-          have c2 := hcellM_hi (5 * g + 3) (by omega) (by omega); have c3 := hcellM_hi (5 * g + 4) (by omega) (by omega)
-          have c4 := hcellM_hi (5 * g + 5) (by omega) (by omega)
-          simp only [hg0, hglo, hg82, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.1,
-            hne.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hne.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ↓reduceIte]
+      · have h5 : g = 82 ∨ g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
+        rcases h5 with rfl | rfl | rfl | rfl | rfl
+        · simp only [show ¬(82 = 0) by decide, show ¬(82 < 82) by decide,
+            Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+          have h0 := hcellM_lo 411 (by decide); have h1 := hcellM_lo 412 (by decide)
+          have h2 := hcellM_lo 413 (by decide)
+          have h3 : cellMT 414 + 256 = 654 ∧ cellMM 414 = 395 := by
+            simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
+          have h4 : cellMT 415 + 256 = 650 ∧ cellMM 415 = 391 := by
+            simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
           exact ⟨by omega, by omega⟩
-        · have h5 : g = 82 ∨ g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
-          rcases h5 with rfl | rfl | rfl | rfl | rfl
-          · simp only [show ¬(82 = 0) by decide, show ¬(82 < 22) by decide, show ¬(82 < 82) by decide,
-              Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
-            have h0 := hcellM_hi 411 (by decide) (by decide); have h1 := hcellM_hi 412 (by decide) (by decide)
-            have h2 := hcellM_hi 413 (by decide) (by decide); have h3 := hcellM_hi 414 (by decide) (by decide)
-            have h4 : cellMT 415 + 256 = 654 ∧ cellMM 415 = 395 := by simp [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
-            exact ⟨by omega, by omega⟩
-          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-          · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
-  have hc4_d : ECDSAAdd.toffoliCount (pmDivCodec4Group ck fk fw yReg) = 1642 ∧
-      ECDSAAdd.measurementCount (pmDivCodec4Group ck fk fw yReg) = 1107 := by
-    have hc := Codec4.countsAt codec4Map
-    have t0 := htick_d 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
-    have t1 := htick_d 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
-    have t2 := htick_d 438 (codec4Map 4) (codec4Map 5) (codec4_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
-    simp only [pmDivCodec4Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+        · simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]; norm_num
+  have hc3_d : ECDSAAdd.toffoliCount (pmDivCodec3Group ck fk fw yReg) = 1622 ∧
+      ECDSAAdd.measurementCount (pmDivCodec3Group ck fk fw yReg) = 1095 := by
+    have hc := Codec3.countsAt codec3Map
+    have t0 := htick_d 436 (codec3Map 0) (codec3Map 1) (codec3_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
+    have t1 := htick_d 437 (codec3Map 2) (codec3Map 3) (codec3_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
+    have t2 := htick_d 438 (codec3Map 4) (codec3Map 5) (codec3_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
+    simp only [pmDivCodec3Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2,
       cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]
     norm_num
-  have hc4_m : ECDSAAdd.toffoliCount (pmMulCodec4Group ck fk fw yReg) = 1556 ∧
-      ECDSAAdd.measurementCount (pmMulCodec4Group ck fk fw yReg) = 1021 := by
-    have hc := Codec4.countsAt codec4Map
-    have t0 := htick_m 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
-    have t1 := htick_m 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
-    have t2 := htick_m 438 (codec4Map 4) (codec4Map 5) (codec4_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
-    simp only [pmMulCodec4Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
+  have hc3_m : ECDSAAdd.toffoliCount (pmMulCodec3Group ck fk fw yReg) = 1533 ∧
+      ECDSAAdd.measurementCount (pmMulCodec3Group ck fk fw yReg) = 1006 := by
+    have hc := Codec3.countsAt codec3Map
+    have t0 := htick_m 436 (codec3Map 0) (codec3Map 1) (codec3_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
+    have t1 := htick_m 437 (codec3Map 2) (codec3Map 3) (codec3_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
+    have t2 := htick_m 438 (codec3Map 4) (codec3Map 5) (codec3_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
+    simp only [pmMulCodec3Group, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
       hc.1, hc.2.1, hc.2.2.1, hc.2.2.2, t0.1, t0.2, t1.1, t1.2, t2.1, t2.2,
       cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, lateMulCK, lateMulFW]
     norm_num
@@ -14233,9 +14612,9 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
     simpa only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte] using hcp.1
   have hcpM : ECDSAAdd.measurementCount (copyRegister none yReg pmRReg) = 0 := hcp.2
   have hd_flatT : ECDSAAdd.toffoliCount ((List.range 87).flatMap (pmDivGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT0) + 81 * (20 + 5 * cT0) + (4 * cT0 + 674) + 3256 + 3206 + 3188 + 3172 := by
+      (20 + 312 + 4 * cT1) + 81 * (20 + 5 * cT1) + (3 * cT1 + 1323) + 3230 + 3183 + 3167 + 3152 := by
     rw [toffoliCount_flatMap]
-    exact sum_range_87 _ _ _ _ _ _ _ _
+    exact sum_range_87_div _ _ _ _ _ _ _ _
       (by simpa using (hgrp_d 0 (by decide)).1)
       (fun g h1 h82 => by have := (hgrp_d g (by omega)).1; rw [if_neg (by omega), if_pos h82] at this; exact this)
       (by simpa using (hgrp_d 82 (by decide)).1)
@@ -14244,9 +14623,9 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
       (by simpa using (hgrp_d 85 (by decide)).1)
       (by simpa using (hgrp_d 86 (by decide)).1)
   have hd_flatM : ECDSAAdd.measurementCount ((List.range 87).flatMap (pmDivGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM0) + 81 * (6 + 5 * cM0) + (4 * cM0 + 401) + 1947 + 1897 + 1879 + 1863 := by
+      (6 + 56 + 4 * cM1) + 81 * (6 + 5 * cM1) + (3 * cM1 + 791) + 1921 + 1874 + 1858 + 1843 := by
     rw [measurementCount_flatMap]
-    exact sum_range_87 _ _ _ _ _ _ _ _
+    exact sum_range_87_div _ _ _ _ _ _ _ _
       (by simpa using (hgrp_d 0 (by decide)).2)
       (fun g h1 h82 => by have := (hgrp_d g (by omega)).2; rw [if_neg (by omega), if_pos h82] at this; exact this)
       (by simpa using (hgrp_d 82 (by decide)).2)
@@ -14255,34 +14634,32 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
       (by simpa using (hgrp_d 85 (by decide)).2)
       (by simpa using (hgrp_d 86 (by decide)).2)
   have hm_flatT : ECDSAAdd.toffoliCount ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT1) + 21 * (20 + 5 * cT1) + 60 * (20 + 5 * cT0) + (4 * cT0 + 674) + 3258 + 3194 + 3130 + 3070 := by
+      (20 + 312 + 4 * cT0) + 81 * (20 + 5 * cT0) + (3 * cT0 + 1324) + 3234 + 3170 + 3106 + 3042 := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_87_split _ _ _ _ _ _ _ _ _
+    exact sum_range_87_div _ _ _ _ _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).1)
-      (fun g h1 hlo => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos hlo] at this; exact this)
-      (fun g hlo h82 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_neg (by omega), if_pos h82] at this; exact this)
+      (fun g h1 h82 => by have := (hgrp_m g (by omega)).1; rw [if_neg (by omega), if_pos h82] at this; exact this)
       (by simpa using (hgrp_m 82 (by decide)).1)
       (by simpa using (hgrp_m 83 (by decide)).1)
       (by simpa using (hgrp_m 84 (by decide)).1)
       (by simpa using (hgrp_m 85 (by decide)).1)
       (by simpa using (hgrp_m 86 (by decide)).1)
   have hm_flatM : ECDSAAdd.measurementCount ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM1) + 21 * (6 + 5 * cM1) + 60 * (6 + 5 * cM0) + (4 * cM0 + 401) + 1949 + 1885 + 1821 + 1761 := by
+      (6 + 56 + 4 * cM0) + 81 * (6 + 5 * cM0) + (3 * cM0 + 792) + 1925 + 1861 + 1797 + 1733 := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
-    exact sum_range_87_split _ _ _ _ _ _ _ _ _
+    exact sum_range_87_div _ _ _ _ _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).2)
-      (fun g h1 hlo => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos hlo] at this; exact this)
-      (fun g hlo h82 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_neg (by omega), if_pos h82] at this; exact this)
+      (fun g h1 h82 => by have := (hgrp_m g (by omega)).2; rw [if_neg (by omega), if_pos h82] at this; exact this)
       (by simpa using (hgrp_m 82 (by decide)).2)
       (by simpa using (hgrp_m 83 (by decide)).2)
       (by simpa using (hgrp_m 84 (by decide)).2)
       (by simpa using (hgrp_m 85 (by decide)).2)
       (by simpa using (hgrp_m 86 (by decide)).2)
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp only [pmReplayDiv460, ECDSAAdd.toffoliCount_append, hd_flatT, hc4_d.1, hcpT, cT0]; omega
-  · simp only [pmReplayDiv460, ECDSAAdd.measurementCount_append, hd_flatM, hc4_d.2, hcpM, cM0]; omega
-  · simp only [pmReplayMul460, ECDSAAdd.toffoliCount_append, hm_flatT, hc4_m.1, hcpT, cT1, cT0]; omega
-  · simp only [pmReplayMul460, ECDSAAdd.measurementCount_append, hm_flatM, hc4_m.2, hcpM, cM1, cM0]; omega
+  · simp only [pmReplayDiv460, ECDSAAdd.toffoliCount_append, hd_flatT, hc3_d.1, hcpT, cT1, cT0]; omega
+  · simp only [pmReplayDiv460, ECDSAAdd.measurementCount_append, hd_flatM, hc3_d.2, hcpM, cM1, cM0]; omega
+  · simp only [pmReplayMul460, ECDSAAdd.toffoliCount_append, hm_flatT, hc3_m.1, hcpT, cT1, cT0]; omega
+  · simp only [pmReplayMul460, ECDSAAdd.measurementCount_append, hm_flatM, hc3_m.2, hcpM, cM1, cM0]; omega
 
 theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) :
@@ -14326,37 +14703,26 @@ theorem pmReplay460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
   have hgrp_d (g : Nat) : ECDSAAdd.Challenge.gateSlots (pmDivGroup ck fk fw yReg g) ≤ 58000 := by
     have hc := MeasuredCodec5.slotsAt (groupMap g)
     simp only [pmDivGroup, ECDSAAdd.Challenge.gateSlots_append, hc.1, hc.2]
-    have := hd_t (5 * g + 1) (groupMap g 0) (groupMap g 1)
-    have := hd_t (5 * g + 2) (groupMap g 2) (groupMap g 3)
-    have := hd_t (5 * g + 3) (groupMap g 4) (groupMap g 5)
-    have := hd_t (5 * g + 4) (groupMap g 6) (groupMap g 7)
-    have := hd_t (5 * g + 5) (groupMap g 8) (groupMap g 9)
+    have t0 := hd_t (5 * g + 1) (groupMap g 0) (groupMap g 1)
+    have t1 := hd_t (5 * g + 2) (groupMap g 2) (groupMap g 3); have t2 := hd_t (5 * g + 3) (groupMap g 4) (groupMap g 5)
+    have t3 := hd_t (5 * g + 4) (groupMap g 6) (groupMap g 7); have t4 := hd_t (5 * g + 5) (groupMap g 8) (groupMap g 9)
     omega
   have hgrp_m (g : Nat) : ECDSAAdd.Challenge.gateSlots (pmMulGroup ck fk fw yReg g) ≤ 58000 := by
     have hc := MeasuredCodec5.slotsAt (groupMap g)
     simp only [pmMulGroup, ECDSAAdd.Challenge.gateSlots_append, hc.1, hc.2]
-    have := hm_t (5 * g + 1) (groupMap g 0) (groupMap g 1)
-    have := hm_t (5 * g + 2) (groupMap g 2) (groupMap g 3)
-    have := hm_t (5 * g + 3) (groupMap g 4) (groupMap g 5)
-    have := hm_t (5 * g + 4) (groupMap g 6) (groupMap g 7)
-    have := hm_t (5 * g + 5) (groupMap g 8) (groupMap g 9)
+    have t0 := hm_t (5 * g + 1) (groupMap g 0) (groupMap g 1)
+    have t1 := hm_t (5 * g + 2) (groupMap g 2) (groupMap g 3); have t2 := hm_t (5 * g + 3) (groupMap g 4) (groupMap g 5)
+    have t3 := hm_t (5 * g + 4) (groupMap g 6) (groupMap g 7); have t4 := hm_t (5 * g + 5) (groupMap g 8) (groupMap g 9)
     omega
-  have hc4_ds : ECDSAAdd.Challenge.gateSlots (pmDivCodec4Group ck fk fw yReg) ≤ 50000 := by
-    have hc := Codec4.slotsAt codec4Map
-    simp only [pmDivCodec4Group, ECDSAAdd.Challenge.gateSlots_append, hc.1, hc.2]
-    have := hd_t 436 (codec4Map 0) (codec4Map 1)
-    have := hd_t 437 (codec4Map 2) (codec4Map 3)
-    have := hd_t 438 (codec4Map 4) (codec4Map 5)
-    omega
-  have hc4_ms : ECDSAAdd.Challenge.gateSlots (pmMulCodec4Group ck fk fw yReg) ≤ 50000 := by
-    have hc := Codec4.slotsAt codec4Map
-    simp only [pmMulCodec4Group, ECDSAAdd.Challenge.gateSlots_append, hc.1, hc.2]
-    have := hm_t 436 (codec4Map 0) (codec4Map 1)
-    have := hm_t 437 (codec4Map 2) (codec4Map 3)
-    have := hm_t 438 (codec4Map 4) (codec4Map 5)
-    omega
-  have hsum_le (l : List Nat) (f : Nat → Nat) (B : Nat) (hf : ∀ x ∈ l, f x ≤ B) :
-      (l.map f).sum ≤ l.length * B := by
+  have hc3_s : ECDSAAdd.Challenge.gateSlots (pmDivCodec3Group ck fk fw yReg) ≤ 50000 ∧
+      ECDSAAdd.Challenge.gateSlots (pmMulCodec3Group ck fk fw yReg) ≤ 50000 := by
+    have hc := Codec3.slotsAt codec3Map
+    have d0 := hd_t 436 (codec3Map 0) (codec3Map 1); have d1 := hd_t 437 (codec3Map 2) (codec3Map 3)
+    have d2 := hd_t 438 (codec3Map 4) (codec3Map 5)
+    have m0 := hm_t 436 (codec3Map 0) (codec3Map 1); have m1 := hm_t 437 (codec3Map 2) (codec3Map 3)
+    have m2 := hm_t 438 (codec3Map 4) (codec3Map 5)
+    simp only [pmDivCodec3Group, pmMulCodec3Group, ECDSAAdd.Challenge.gateSlots_append]; exact ⟨by omega, by omega⟩
+  have hsum_le (l : List Nat) (f : Nat → Nat) (B : Nat) (hf : ∀ x ∈ l, f x ≤ B) : (l.map f).sum ≤ l.length * B := by
     induction l with
     | nil => simp
     | cons a as ih =>
@@ -14412,38 +14778,38 @@ theorem pmReplay460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
           exact pmStep1Mul_physical gW sW yReg pmRReg pmCarry pmScE pmSc0 hy pmRReg_len pmCarry_len hnd
         · simp only [h0, h1, ↓reduceIte, gatePhysical_append]
           exact ⟨hsw_p, pmDoubleAdd_physical (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.2.1 (pmMulTick_bounds hck hfk hfw_lo hfw_hi t).2.2.2 gW yReg pmRReg pmCarry80 pmSc0 pmScA pmScB pmScC pmScD pmScE hy pmRReg_len pmCarry80_len hnd_pm⟩
-  have hc4_p : GatePhysical (pmDivCodec4Group ck fk fw yReg) ∧ GatePhysical (pmMulCodec4Group ck fk fw yReg) := by
-    have hc := Codec4.physicalAt codec4Map codec4Map_props.2.2.1
-    have t0 := htick_p 436 (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
-    have t1 := htick_p 437 (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
-    have t2 := htick_p 438 (codec4Map 4) (codec4Map 5) (codec4_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
+  have hc3_p : GatePhysical (pmDivCodec3Group ck fk fw yReg) ∧ GatePhysical (pmMulCodec3Group ck fk fw yReg) := by
+    have hc := Codec3.physicalAt codec3Map codec3Map_props.2.2.1
+    have t0 := htick_p 436 (codec3Map 0) (codec3Map 1) (codec3_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
+    have t1 := htick_p 437 (codec3Map 2) (codec3Map 3) (codec3_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
+    have t2 := htick_p 438 (codec3Map 4) (codec3Map 5) (codec3_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
     constructor
-    · simp only [pmDivCodec4Group, gatePhysical_append]; exact ⟨⟨⟨⟨hc.2, t0.1⟩, t1.1⟩, t2.1⟩, hc.1⟩
-    · simp only [pmMulCodec4Group, gatePhysical_append]; exact ⟨⟨⟨⟨hc.2, t2.2⟩, t1.2⟩, t0.2⟩, hc.1⟩
-  have hgrp_dp (g : Nat) (hg' : g < 87) : GatePhysical (pmDivGroup ck fk fw yReg g) := by
-    have hc := MeasuredCodec5.physicalAt (groupMap g) (groupMap_props g hg').2.2.1
+    · simp only [pmDivCodec3Group, gatePhysical_append]; exact ⟨⟨⟨⟨hc.2, t0.1⟩, t1.1⟩, t2.1⟩, hc.1⟩
+    · simp only [pmMulCodec3Group, gatePhysical_append]; exact ⟨⟨⟨⟨hc.2, t2.2⟩, t1.2⟩, t0.2⟩, hc.1⟩
+  have hgrp_dp (g : Nat) (hg : g < 87) : GatePhysical (pmDivGroup ck fk fw yReg g) := by
+    have hc := MeasuredCodec5.physicalAt (groupMap g) (groupMap_props g hg).2.2.1
+    have t0 := htick_p (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
+    have t1 := htick_p (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
+    have t2 := htick_p (5 * g + 3) (groupMap g 4) (groupMap g 5) (group_nodup_pair yReg hy_nd hy_disj g hg 4 5 (by decide))
+    have t3 := htick_p (5 * g + 4) (groupMap g 6) (groupMap g 7) (group_nodup_pair yReg hy_nd hy_disj g hg 6 7 (by decide))
+    have t4 := htick_p (5 * g + 5) (groupMap g 8) (groupMap g 9) (group_nodup_pair yReg hy_nd hy_disj g hg 8 9 (by decide))
     simp only [pmDivGroup, gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨hc.2, (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 0)).1⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 1)).1⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 2)).1⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 3)).1⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 4)).1⟩, hc.1⟩
-  have hgrp_mp (g : Nat) (hg' : g < 87) : GatePhysical (pmMulGroup ck fk fw yReg g) := by
-    have hc := MeasuredCodec5.physicalAt (groupMap g) (groupMap_props g hg').2.2.1
+    exact ⟨⟨⟨⟨⟨⟨hc.2, t0.1⟩, t1.1⟩, t2.1⟩, t3.1⟩, t4.1⟩, hc.1⟩
+  have hgrp_mp (g : Nat) (hg : g < 87) : GatePhysical (pmMulGroup ck fk fw yReg g) := by
+    have hc := MeasuredCodec5.physicalAt (groupMap g) (groupMap_props g hg).2.2.1
+    have t4 := htick_p (5 * g + 5) (groupMap g 8) (groupMap g 9) (group_nodup_pair yReg hy_nd hy_disj g hg 8 9 (by decide))
+    have t3 := htick_p (5 * g + 4) (groupMap g 6) (groupMap g 7) (group_nodup_pair yReg hy_nd hy_disj g hg 6 7 (by decide))
+    have t2 := htick_p (5 * g + 3) (groupMap g 4) (groupMap g 5) (group_nodup_pair yReg hy_nd hy_disj g hg 4 5 (by decide))
+    have t1 := htick_p (5 * g + 2) (groupMap g 2) (groupMap g 3) (group_nodup_pair yReg hy_nd hy_disj g hg 2 3 (by decide))
+    have t0 := htick_p (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
     simp only [pmMulGroup, gatePhysical_append]
-    exact ⟨⟨⟨⟨⟨⟨hc.2, (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 4)).2⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 3)).2⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 2)).2⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 1)).2⟩,
-      (htick_p _ _ _ (group_nodup_sub yReg hy_nd hy_disj g hg' 0)).2⟩, hc.1⟩
+    exact ⟨⟨⟨⟨⟨⟨hc.2, t4.2⟩, t3.2⟩, t2.2⟩, t1.2⟩, t0.2⟩, hc.1⟩
   constructor
   · simp only [pmReplayDiv460, gatePhysical_append]
-    exact ⟨⟨gatePhysical_flatMap _ _ (fun g hg => hgrp_dp g (by have := List.mem_range.mp hg; omega)), hc4_p.1⟩, hcp_p⟩
+    exact ⟨⟨gatePhysical_flatMap _ _ (fun g hg => hgrp_dp g (List.mem_range.mp hg)), hc3_p.1⟩, hcp_p⟩
   · simp only [pmReplayMul460, gatePhysical_append]
-    exact ⟨⟨hcp_p, hc4_p.2⟩,
-      gatePhysical_flatMap _ _ (fun g hg => hgrp_mp g (by have := List.mem_range.mp (List.mem_reverse.mp hg); omega))⟩
+    exact ⟨⟨hcp_p, hc3_p.2⟩, gatePhysical_flatMap _ _ (fun g hg => hgrp_mp g (List.mem_range.mp (List.mem_reverse.mp hg)))⟩
 
-set_option maxHeartbeats 2400000 in
 theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) :
     ECDSAAdd.wires (pmReplayDiv460 ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset ∧
@@ -14551,51 +14917,56 @@ theorem pmReplay460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
     constructor
     · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.1 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ ((groupMap_props g hg).1 r))
     · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.2 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ ((groupMap_props g hg).1 r))
-  have hc4_cod_w :
-      ECDSAAdd.wires (Codec4.encodeAt codec4Map) ⊆ (pool1065 ++ yReg).toFinset ∧
-      ECDSAAdd.wires (Codec4.decodeAt codec4Map) ⊆ (pool1065 ++ yReg).toFinset := by
-    have hs := Codec4.supportAt codec4Map
+  have hc3_cod_w :
+      ECDSAAdd.wires (Codec3.encodeAt codec3Map) ⊆ (pool1065 ++ yReg).toFinset ∧
+      ECDSAAdd.wires (Codec3.decodeAt codec3Map) ⊆ (pool1065 ++ yReg).toFinset := by
+    have hs := Codec3.supportAt codec3Map
     constructor
-    · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.1 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ (codec4Map_props.1 r))
-    · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.2 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ (codec4Map_props.1 r))
-  have hc4_w :
-      ECDSAAdd.wires (pmDivCodec4Group ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset ∧
-      ECDSAAdd.wires (pmMulCodec4Group ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset := by
-    have t0 := htick_w 436 (codec4Map 0) (codec4Map 1) (codec4Map_props.1 0) (codec4Map_props.1 1)
-    have t1 := htick_w 437 (codec4Map 2) (codec4Map 3) (codec4Map_props.1 2) (codec4Map_props.1 3)
-    have t2 := htick_w 438 (codec4Map 4) (codec4Map 5) (codec4Map_props.1 4) (codec4Map_props.1 5)
+    · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.1 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ (codec3Map_props.1 r))
+    · intro w hw; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp (hs.2 hw); exact List.mem_toFinset.mpr (List.mem_append_left _ (codec3Map_props.1 r))
+  have hc3_w :
+      ECDSAAdd.wires (pmDivCodec3Group ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset ∧
+      ECDSAAdd.wires (pmMulCodec3Group ck fk fw yReg) ⊆ (pool1065 ++ yReg).toFinset := by
+    have t0 := htick_w 436 (codec3Map 0) (codec3Map 1) (codec3Map_props.1 0) (codec3Map_props.1 1)
+    have t1 := htick_w 437 (codec3Map 2) (codec3Map 3) (codec3Map_props.1 2) (codec3Map_props.1 3)
+    have t2 := htick_w 438 (codec3Map 4) (codec3Map 5) (codec3Map_props.1 4) (codec3Map_props.1 5)
     constructor
-    · simp only [pmDivCodec4Group, ECDSAAdd.wires_append]
+    · simp only [pmDivCodec3Group, ECDSAAdd.wires_append]
       exact Finset.union_subset (Finset.union_subset (Finset.union_subset
-        (Finset.union_subset hc4_cod_w.2 t0.1) t1.1) t2.1) hc4_cod_w.1
-    · simp only [pmMulCodec4Group, ECDSAAdd.wires_append]
+        (Finset.union_subset hc3_cod_w.2 t0.1) t1.1) t2.1) hc3_cod_w.1
+    · simp only [pmMulCodec3Group, ECDSAAdd.wires_append]
       exact Finset.union_subset (Finset.union_subset (Finset.union_subset
-        (Finset.union_subset hc4_cod_w.2 t2.2) t1.2) t0.2) hc4_cod_w.1
-  have hgrp_dw (g : Nat) (hg' : g < 87) : ECDSAAdd.wires (pmDivGroup ck fk fw yReg g) ⊆ (pool1065 ++ yReg).toFinset := by
-    simp only [pmDivGroup, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-      (Finset.union_subset (Finset.union_subset (hcod_w g hg').2
-        (htick_w _ _ _ ((groupMap_props g hg').1 0) ((groupMap_props g hg').1 1)).1)
-        (htick_w _ _ _ ((groupMap_props g hg').1 2) ((groupMap_props g hg').1 3)).1)
-        (htick_w _ _ _ ((groupMap_props g hg').1 4) ((groupMap_props g hg').1 5)).1)
-        (htick_w _ _ _ ((groupMap_props g hg').1 6) ((groupMap_props g hg').1 7)).1)
-        (htick_w _ _ _ ((groupMap_props g hg').1 8) ((groupMap_props g hg').1 9)).1) (hcod_w g hg').1
-  have hgrp_mw (g : Nat) (hg' : g < 87) : ECDSAAdd.wires (pmMulGroup ck fk fw yReg g) ⊆ (pool1065 ++ yReg).toFinset := by
-    simp only [pmMulGroup, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
-      (Finset.union_subset (Finset.union_subset (hcod_w g hg').2
-        (htick_w _ _ _ ((groupMap_props g hg').1 8) ((groupMap_props g hg').1 9)).2)
-        (htick_w _ _ _ ((groupMap_props g hg').1 6) ((groupMap_props g hg').1 7)).2)
-        (htick_w _ _ _ ((groupMap_props g hg').1 4) ((groupMap_props g hg').1 5)).2)
-        (htick_w _ _ _ ((groupMap_props g hg').1 2) ((groupMap_props g hg').1 3)).2)
-        (htick_w _ _ _ ((groupMap_props g hg').1 0) ((groupMap_props g hg').1 1)).2) (hcod_w g hg').1
+        (Finset.union_subset hc3_cod_w.2 t2.2) t1.2) t0.2) hc3_cod_w.1
+  have hgrp_w (g : Nat) (hg : g < 87) :
+      ECDSAAdd.wires (pmDivGroup ck fk fw yReg g) ⊆ (pool1065 ++ yReg).toFinset ∧
+      ECDSAAdd.wires (pmMulGroup ck fk fw yReg g) ⊆ (pool1065 ++ yReg).toFinset := by
+    have hp := (groupMap_props g hg).1
+    have t0 := htick_w (5 * g + 1) (groupMap g 0) (groupMap g 1) (hp 0) (hp 1)
+    have t1 := htick_w (5 * g + 2) (groupMap g 2) (groupMap g 3) (hp 2) (hp 3)
+    have t2 := htick_w (5 * g + 3) (groupMap g 4) (groupMap g 5) (hp 4) (hp 5)
+    have t3 := htick_w (5 * g + 4) (groupMap g 6) (groupMap g 7) (hp 6) (hp 7)
+    have t4 := htick_w (5 * g + 5) (groupMap g 8) (groupMap g 9) (hp 8) (hp 9)
+    have hc := hcod_w g hg
+    constructor
+    · simp only [pmDivGroup, ECDSAAdd.wires_append]
+      exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
+        (Finset.union_subset hc.2 t0.1) t1.1) t2.1) t3.1) t4.1) hc.1
+    · simp only [pmMulGroup, ECDSAAdd.wires_append]
+      exact Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset (Finset.union_subset
+        (Finset.union_subset hc.2 t4.2) t3.2) t2.2) t1.2) t0.2) hc.1
+  have hflat (gs : List Nat) (f : Nat → Program) (hf : ∀ g ∈ gs, ECDSAAdd.wires (f g) ⊆ (pool1065 ++ yReg).toFinset) :
+      ECDSAAdd.wires (gs.flatMap f) ⊆ (pool1065 ++ yReg).toFinset := by
+    induction gs with
+    | nil => intro w hw; simp [ECDSAAdd.wires] at hw
+    | cons g rest ih =>
+      simp only [List.flatMap_cons, ECDSAAdd.wires_append]
+      exact Finset.union_subset (hf g List.mem_cons_self) (ih (fun x hx => hf x (List.mem_cons_of_mem _ hx)))
   constructor
   · simp only [pmReplayDiv460, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset
-      (wires_flatMap _ _ _ (fun g hg => hgrp_dw g (by have := List.mem_range.mp hg; omega))) hc4_w.1) hcp_w
+    exact Finset.union_subset (Finset.union_subset (hflat _ _ (fun g hg => (hgrp_w g (List.mem_range.mp hg)).1)) hc3_w.1) hcp_w
   · simp only [pmReplayMul460, ECDSAAdd.wires_append]
-    exact Finset.union_subset (Finset.union_subset hcp_w hc4_w.2)
-      (wires_flatMap _ _ _ (fun g hg => hgrp_mw g (by have := List.mem_range.mp (List.mem_reverse.mp hg); omega)))
+    exact Finset.union_subset (Finset.union_subset hcp_w hc3_w.2)
+      (hflat _ _ (fun g hg => (hgrp_w g (List.mem_range.mp (List.mem_reverse.mp hg))).2))
 
 /-! ## Section 4. Replay Semantics, Goodness Predicates, and Failure Cardinalities -/
 
@@ -14624,39 +14995,38 @@ def pmMulTickBadBound (ck fk fw : Nat) : Nat :=
   2 * 2 ^ (256 - ck) + 2 ^ (256 - fk) + 2 * cNat * 2 ^ (256 - fw) + 10 * cNat
 
 def pmTermBadBoundDiv : Nat :=
-  2 * 2 ^ (255 - 23) + 2 ^ (255 - 23)
+  2 * 2 ^ (255 - 22) + 2 ^ (255 - 22)
 
 def pmDivWalkLateBound (x : Nat) : Nat :=
-  ((List.range' 415 24).map (fun t =>
+  ((List.range' 414 25).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-    else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 28 t) (pmDivTickFW 60 t))).sum
+    else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t))).sum
 
 def pmMulWalkLateBound (x : Nat) : Nat :=
-  ((List.range' 415 24).map (fun t =>
+  ((List.range' 414 25).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-    else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 28 t) (pmMulTickFW 60 t))).sum
+    else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t))).sum
 
 /-- Input-dependent terminal-deduplicated `pmDiv` walk failure bound for odd `0 < x < p`. -/
 def pmDivWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
   pmTermBadBoundDiv +
-  413 * pmDivTickBadBound ck fk fw +
+  412 * pmDivTickBadBound ck fk (fw - 1) +
   pmDivWalkLateBound x
 
 /-- Input-dependent zero-terminal-error `pmMul` walk failure bound for odd `0 < x < p`. -/
 def pmMulWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
-  109 * pmMulTickBadBound ck (fk - 1) fw +
-  304 * pmMulTickBadBound ck fk fw +
+  412 * pmMulTickBadBound ck fk fw +
   pmMulWalkLateBound x
 
-private theorem goodPMAddHalveTerm_mono {ck fk : Nat} (hck : 23 ≤ ck) (hfk : 23 ≤ fk)
-    (T : Nat) (h : GoodPMAddHalveTerm 23 23 T) :
+private theorem goodPMAddHalveTerm_mono {ck fk : Nat} (hck : 22 ≤ ck) (hfk : 22 ≤ fk)
+    (T : Nat) (h : GoodPMAddHalveTerm 22 22 T) :
     GoodPMAddHalveTerm ck fk T := by
   unfold GoodPMAddHalveTerm at h ⊢
-  have h1 : 2 ^ (85 - ck) ≤ 2 ^ (85 - 23) := Nat.pow_le_pow_right (by decide) (by omega)
-  have h2 : 2 ^ (84 - ck) ≤ 2 ^ (84 - 23) := Nat.pow_le_pow_right (by decide) (by omega)
-  have h3 : 2 ^ (255 - fk) ≤ 2 ^ (255 - 23) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h1 : 2 ^ (85 - ck) ≤ 2 ^ (85 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h2 : 2 ^ (84 - ck) ≤ 2 ^ (84 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h3 : 2 ^ (255 - fk) ≤ 2 ^ (255 - 22) := Nat.pow_le_pow_right (by decide) (by omega)
   exact ⟨by omega, by omega, by omega⟩
 
 private theorem skywalkNat_terminal_tail_local {S x k : Nat} (hx0 : 0 < x) (hx : x < ECDSAAdd.p)
@@ -14698,14 +15068,14 @@ private theorem sum_toFinset_nodup (l : List Nat) (hnd : l.Nodup) (f : Nat → N
     obtain ⟨ha, hnd'⟩ := List.nodup_cons.mp hnd
     rw [List.toFinset_cons, Finset.sum_insert (by simpa using ha), ih hnd', List.map_cons, List.sum_cons]
 
-private theorem sum_ico_415_439 (f : Nat → Nat) :
-    ∑ t ∈ Finset.Ico 415 439, f t = ((List.range' 415 24).map f).sum := by
-  have h : (Finset.Ico 415 439 : Finset Nat) = (List.range' 415 24).toFinset := by decide
+private theorem sum_ico_414_439 (f : Nat → Nat) :
+    ∑ t ∈ Finset.Ico 414 439, f t = ((List.range' 414 25).map f).sum := by
+  have h : (Finset.Ico 414 439 : Finset Nat) = (List.range' 414 25).toFinset := by decide
   rw [h, sum_toFinset_nodup _ List.nodup_range']
 
 /-- Single-scalar terminal-deduplicated failure cardinality bound for `GoodPMDivWalk`. -/
-theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck ≤ 84)
-    (hfk_lo : 23 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
+theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 22 ≤ ck) (hck : ck ≤ 84)
+    (hfk_lo : 22 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ)).card ≤
       pmDivWalkBadBound ck fk fw x := by
@@ -14713,14 +15083,14 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
   have hx_ne : (x : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hx_lt, ZMod.val_zero] at hv; omega
   let S0 := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodStep1 ((x : ECDSAAdd.Fp) * κ).val)
-  let Sterm := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalveTerm 23 23 κ.val)
+  let Sterm := Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMAddHalveTerm 22 22 κ.val)
   let St (t : Nat) := Finset.univ.filter (fun κ : ECDSAAdd.Fp =>
     let z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     z.u ≠ 0 ∧
     ¬ GoodPMAddHalve (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) (!(decide (z.u % 2 = 0)))
         (((2 * z.u + z.v : Nat) : ECDSAAdd.Fp) * κ).val ((z.v : ECDSAAdd.Fp) * κ).val)
-  let B0 := (Finset.Ico 2 415).biUnion St
-  let B_late := (Finset.Ico 415 439).biUnion (fun t =>
+  let B0 := (Finset.Ico 2 414).biUnion St
+  let B_late := (Finset.Ico 414 439).biUnion (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMDivWalk ck fk fw x κ) ⊆
       ((S0 ∪ Sterm) ∪ B0) ∪ B_late := by
@@ -14730,13 +15100,13 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
     · obtain ⟨t, ht1, ht2, hbad1, hbad2⟩ := hκ h0
       set z := ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       by_cases hzu : z.u = 0
-      · have hge23 := pmDivTick_ge23 hck_lo hfk_lo t
-        have hnt : ¬ GoodPMAddHalveTerm 23 23 κ.val := fun hg =>
-          hbad2 hzu (goodPMAddHalveTerm_mono hge23.1 hge23.2 _ hg)
+      · have hge22 := pmDivTick_ge22 hck_lo hfk_lo t
+        have hnt : ¬ GoodPMAddHalveTerm 22 22 κ.val := fun hg =>
+          hbad2 hzu (goodPMAddHalveTerm_mono hge22.1 hge22.2 _ hg)
         exact Finset.mem_union_left _ (Finset.mem_union_left _
           (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnt⟩)))
       · have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hbad1⟩
-        by_cases hlt1 : t < 415
+        by_cases hlt1 : t < 414
         · exact Finset.mem_union_left _
             (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
         · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
@@ -14745,7 +15115,7 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
         (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
   have hS0 := goodStep1_bad_card hx_ne
   have hSterm : Sterm.card ≤ pmTermBadBoundDiv :=
-    pmAddHalve_term_bad_card (ck := 23) (fk := 23) (by decide) (by decide) (by decide) (by decide)
+    pmAddHalve_term_bad_card (ck := 22) (fk := 22) (by decide) (by decide) (by decide) (by decide)
   have hSt (t : Nat) (ht2 : 2 ≤ t) :
       (St t).card ≤ pmDivTickBadBound (pmDivTickCK ck t) (pmDivTickFK fk t) (pmDivTickFW fw t) := by
     have hnd := skywalk_pm_nondeg x hx_odd hx_lt t ht2
@@ -14760,32 +15130,32 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
       hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.1 hnd.2.1
     exact (Finset.card_le_card hsub_t).trans hcard
-  have hB0 : B0.card ≤ 413 * pmDivTickBadBound ck fk fw :=
+  have hB0 : B0.card ≤ 412 * pmDivTickBadBound ck fk (fw - 1) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
-      have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw := by
+      have heq : pmDivTickCK ck t = ck ∧ pmDivTickFK fk t = fk ∧ pmDivTickFW fw t = fw - 1 := by
         unfold pmDivTickCK pmDivTickFK pmDivTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
   have hB_late : B_late.card ≤ pmDivWalkLateBound x := by
     refine (Finset.card_biUnion_le).trans ?_
-    have hsum_le : ∑ t ∈ Finset.Ico 415 439,
+    have hsum_le : ∑ t ∈ Finset.Ico 414 439,
         (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
-        ∑ t ∈ Finset.Ico 415 439,
+        ∑ t ∈ Finset.Ico 414 439,
           (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-           else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 28 t) (pmDivTickFW 60 t)) := by
+           else pmDivTickBadBound (pmDivTickCK 27 t) (pmDivTickFK 27 t) (pmDivTickFW 60 t)) := by
       refine Finset.sum_le_sum (fun t ht => ?_)
       have h1 := Finset.mem_Ico.mp ht
       split_ifs
       · simp
       · have hle := hSt t (by omega)
-        have heq : pmDivTickCK ck t = pmDivTickCK 27 t ∧ pmDivTickFK fk t = pmDivTickFK 28 t ∧
+        have heq : pmDivTickCK ck t = pmDivTickCK 27 t ∧ pmDivTickFK fk t = pmDivTickFK 27 t ∧
             pmDivTickFW fw t = pmDivTickFW 60 t := by
           unfold pmDivTickCK pmDivTickFK pmDivTickFW
-          have hnt1 : ¬ t ≤ 414 := by omega
+          have hnt1 : ¬ t ≤ 413 := by omega
           simp only [hnt1, ↓reduceIte, and_self]
         rwa [heq.1, heq.2.1, heq.2.2] at hle
-    exact hsum_le.trans (le_of_eq (sum_ico_415_439 _))
+    exact hsum_le.trans (le_of_eq (sum_ico_414_439 _))
   have hu1 := Finset.card_le_card hsub
   have hu2 := Finset.card_union_le ((S0 ∪ Sterm) ∪ B0) B_late
   have hu3 := Finset.card_union_le (S0 ∪ Sterm) B0
@@ -14795,7 +15165,7 @@ theorem goodPMDivWalk_bad_card {ck fk fw : Nat} (hck_lo : 23 ≤ ck) (hck : ck �
 
 /-- Single-scalar zero-terminal-error failure cardinality bound for `GoodPMMulWalk`. -/
 theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck ≤ 85)
-    (hfk_lo : 2 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
+    (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 255) (hfw : 36 ≤ fw) (hfw_hi : fw ≤ 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) :
     (Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ)).card ≤
       pmMulWalkBadBound ck fk fw x := by
@@ -14810,26 +15180,22 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     z.u ≠ 0 ∧
     ¬ GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
-  let B_lo := (Finset.Ico 2 111).biUnion St
-  let B_hi := (Finset.Ico 111 415).biUnion St
-  let B_late := (Finset.Ico 415 439).biUnion (fun t =>
+  let B0 := (Finset.Ico 2 414).biUnion St
+  let B_late := (Finset.Ico 414 439).biUnion (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
-      ((S0 ∪ B_lo) ∪ B_hi) ∪ B_late := by
+      (S0 ∪ B0) ∪ B_late := by
     intro κ hκ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, GoodPMMulWalk, not_and, not_forall] at hκ
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
     · obtain ⟨t, ht1, ht2, hzu, hng⟩ := hκ h0
       have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hng⟩
-      by_cases hlt1 : t < 111
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _
-          (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
-      · by_cases hlt2 : t < 415
-        · exact Finset.mem_union_left _
-            (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, hlt2⟩, hmem⟩))
-        · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
-            by rw [if_neg hzu]; exact hmem⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩)))
+      by_cases hlt1 : t < 414
+      · exact Finset.mem_union_left _
+          (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩))
+      · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨by omega, ht2⟩,
+          by rw [if_neg hzu]; exact hmem⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩))
   have hS0 := goodStep1_bad_card hx_ne
   have hSt (t : Nat) (ht2 : 2 ≤ t) :
       (St t).card ≤ pmMulTickBadBound (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) := by
@@ -14847,45 +15213,35 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
       hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.2.2.1 hnd.2.2.2
     exact (Finset.card_le_card hsub_t).trans hcard
-  have hB_lo : B_lo.card ≤ 109 * pmMulTickBadBound ck (fk - 1) fw :=
+  have hB0 : B0.card ≤ 412 * pmMulTickBadBound ck fk fw :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
-      have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk - 1 ∧ pmMulTickFW fw t = fw := by
-        unfold pmMulTickCK pmMulTickFK pmMulTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
-      rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
-  have hB_hi : B_hi.card ≤ 304 * pmMulTickBadBound ck fk fw :=
-    (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
-      have h1 := Finset.mem_Ico.mp ht
-      have hle := hSt t (by omega)
       have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw := by
-        unfold pmMulTickCK pmMulTickFK pmMulTickFW
-        exact ⟨if_pos (by omega), by rw [if_neg (by omega), if_pos (by omega)], if_pos (by omega)⟩
+        unfold pmMulTickCK pmMulTickFK pmMulTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
   have hB_late : B_late.card ≤ pmMulWalkLateBound x := by
     refine (Finset.card_biUnion_le).trans ?_
-    have hsum_le : ∑ t ∈ Finset.Ico 415 439,
+    have hsum_le : ∑ t ∈ Finset.Ico 414 439,
         (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then (∅ : Finset ECDSAAdd.Fp) else St t).card ≤
-        ∑ t ∈ Finset.Ico 415 439,
+        ∑ t ∈ Finset.Ico 414 439,
           (if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then 0
-           else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 28 t) (pmMulTickFW 60 t)) := by
+           else pmMulTickBadBound (pmMulTickCK 27 t) (pmMulTickFK 27 t) (pmMulTickFW 60 t)) := by
       refine Finset.sum_le_sum (fun t ht => ?_)
       have h1 := Finset.mem_Ico.mp ht
       split_ifs
       · simp
       · have hle := hSt t (by omega)
-        have heq : pmMulTickCK ck t = pmMulTickCK 27 t ∧ pmMulTickFK fk t = pmMulTickFK 28 t ∧
+        have heq : pmMulTickCK ck t = pmMulTickCK 27 t ∧ pmMulTickFK fk t = pmMulTickFK 27 t ∧
             pmMulTickFW fw t = pmMulTickFW 60 t := by
           unfold pmMulTickCK pmMulTickFK pmMulTickFW
-          have hnt1 : ¬ t ≤ 414 := by omega
-          have hnt2 : ¬ t ≤ 110 := by omega
-          simp only [hnt1, hnt2, ↓reduceIte, and_self]
+          have hnt1 : ¬ t ≤ 413 := by omega
+          simp only [hnt1, ↓reduceIte, and_self]
         rwa [heq.1, heq.2.1, heq.2.2] at hle
-    exact hsum_le.trans (le_of_eq (sum_ico_415_439 _))
+    exact hsum_le.trans (le_of_eq (sum_ico_414_439 _))
   have hu1 := Finset.card_le_card hsub
-  have hu2 := Finset.card_union_le ((S0 ∪ B_lo) ∪ B_hi) B_late
-  have hu3 := Finset.card_union_le (S0 ∪ B_lo) B_hi
-  have hu4 := Finset.card_union_le S0 B_lo
+  have hu2 := Finset.card_union_le (S0 ∪ B0) B_late
+  have hu3 := Finset.card_union_le S0 B0
   change S0.card ≤ 3 * cNat * 2 ^ 196 at hS0
   unfold pmMulWalkBadBound; generalize 3 * cNat * 2 ^ 196 = C0 at hS0 ⊢; omega
 
@@ -14896,18 +15252,18 @@ private theorem run_X_single (a : Wire) (m : List Bool) (s : State) :
   simp only [ECDSAAdd.run, ECDSAAdd.writeBit]
   exact ⟨trivial, by simp, fun q hq => by simp [hq]⟩
 
-/-- Helper: in `allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)`, group `g < 87` encodes independently! -/
+/-- Helper: in `allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)`, group `g < 87` encodes independently! -/
 private theorem allEncode90_group_eq (rawCl : State) (g : Nat) (hg : g < 87) (r : Fin 10) :
-    (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+    (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
         (History5.historyMap base (5 * g + 1) r) =
       (ECDSAAdd.run (History5.encode base (5 * g + 1)) List.nil rawCl).basis
         (History5.historyMap base (5 * g + 1) r) := by
   rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]
-  have hnot_c4 : History5.historyMap base (5 * g + 1) r ∉ ECDSAAdd.wires (Codec4.encodeAt (codec4Base base)) := by
+  have hnot_c4 : History5.historyMap base (5 * g + 1) r ∉ ECDSAAdd.wires (Codec3.encodeAt (codec3Base base)) := by
     intro hm
-    obtain ⟨r2, _, he⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 hm)
+    obtain ⟨r2, _, he⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 hm)
     have := MappedCompressed.base_injective he
-    have hr := r.isLt; have hr2 := r2.isLt; unfold History5.historyId codec4Id at this; split_ifs at this <;> omega
+    have hr := r.isLt; have hr2 := r2.isLt; unfold History5.historyId codec3Id at this; split_ifs at this <;> omega
   rw [ECDSAAdd.run_preserves_outside _ List.nil _ _ hnot_c4]
   have hloop : ∀ n, g < n → n ≤ 87 →
       (ECDSAAdd.run (allEncode1 base n) List.nil rawCl).basis (History5.historyMap base (5 * g + 1) r) =
@@ -14934,26 +15290,23 @@ private theorem allEncode90_group_eq (rawCl : State) (g : Nat) (hg : g < 87) (r 
         exact ih (by omega) (by omega)
   exact hloop 87 hg (le_refl 87)
 
-/-- Helper: in `allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)`, the `Codec3` block encodes independently! -/
-private theorem allEncode90_c4_eq (rawCl : State) (r : Fin 6) :
-    (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (codec4Base base r) =
-      (ECDSAAdd.run (Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (codec4Base base r) := by
+/-- Helper: in `allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)`, the `Codec3` block encodes independently! -/
+private theorem allEncode90_c3_eq (rawCl : State) (r : Fin 6) :
+    (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (codec3Base base r) =
+      (ECDSAAdd.run (Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (codec3Base base r) := by
   rw [ECDSAAdd.run_append]; simp only [List.take_nil, List.drop_nil]
-  have hdisj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec4.encodeAt (codec4Base base))) := by
+  have hdisj : Disjoint (ECDSAAdd.wires (allEncode1 base 87)) (ECDSAAdd.wires (Codec3.encodeAt (codec3Base base))) := by
     apply Finset.disjoint_left.mpr
     intro q h1 h2
     obtain ⟨j, hj, hmj⟩ := allEncode1_member base 87 q h1
     obtain ⟨r1, he1⟩ := History5.history_gate_mem base (5 * j + 1) _ (Or.inl rfl) q hmj
-    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec4.supportAt (codec4Base base)).1 h2)
+    obtain ⟨r2, _, he2⟩ := Finset.mem_image.mp ((Codec3.supportAt (codec3Base base)).1 h2)
     have := MappedCompressed.base_injective (he1.symm.trans he2.symm)
-    have hr1 := r1.isLt; have hr2 := r2.isLt; unfold History5.historyId codec4Id at this; split_ifs at this <;> omega
-  have hsame : ∀ q ∈ ECDSAAdd.wires (Codec4.encodeAt (codec4Base base)),
+    have hr1 := r1.isLt; have hr2 := r2.isLt; unfold History5.historyId codec3Id at this; split_ifs at this <;> omega
+  have hsame : ∀ q ∈ ECDSAAdd.wires (Codec3.encodeAt (codec3Base base)),
       (ECDSAAdd.run (allEncode1 base 87) List.nil rawCl).basis q = rawCl.basis q := fun q hq =>
     ECDSAAdd.run_preserves_outside _ List.nil rawCl q (fun hm => Finset.disjoint_left.mp hdisj hm hq)
-  have hmem : codec4Base base r ∈ ECDSAAdd.wires (Codec4.encodeAt (codec4Base base)) := by
-    rw [(Codec4.supportAt6 (codec4Base base)).1]
-    exact Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩
-  exact (run_agrees_on_pool _ _ (Finset.Subset.refl _) List.nil _ rawCl hsame).2.1 _ hmem
+  exact (run_agrees_on_pool _ _ (Finset.Subset.refl _) List.nil _ rawCl hsame).2.1 _ (Codec3.site_mem (codec3Base base) r)
 
 /-- Generic decode-body-encode wrapper on group `g < 87`. -/
 private theorem group_decode_body_encode (g : Nat) (hg : g < 87)
@@ -14961,7 +15314,7 @@ private theorem group_decode_body_encode (g : Nat) (hg : g < 87)
     (hleg : MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis)
     (henc : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
       s.basis (groupMap g r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
           (History5.historyMap base (5 * g + 1) r))
     (hd0 : s.basis pmDec0 = false) (hd1 : s.basis pmDec1 = false)
     (hbody_pres : ∀ st : State,
@@ -15055,97 +15408,91 @@ private theorem group_decode_body_encode (g : Nat) (hg : g < 87)
       exact hq r hr.symm
     exact ECDSAAdd.run_preserves_outside _ mE sMid q hnot
 
-/-- Generic decode-body-encode wrapper on the final 3-tick `Codec3` block (`436..438`, `Fin 6`, zero ancillas!). -/
-private theorem codec4_decode_body_encode
+/-- Generic decode-body-encode wrapper on the final 3-tick `Codec3` block (`436..438`). -/
+private theorem codec3_decode_body_encode
     (rawCl s : State) (body : Program) (mD mB mE : List Bool)
-    (hleg : Codec4.legalAt (codec4Base base) rawCl.basis)
+    (hleg : Codec3.legalAt (codec3Base base) rawCl.basis)
     (henc : ∀ r : Fin 6,
-      s.basis (codec4Map r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
-          (codec4Base base r))
+      s.basis (codec3Map r) =
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
+          (codec3Base base r))
     (hbody_pres : ∀ st : State,
-      (∀ r : Fin 6, st.basis (codec4Map r) = rawCl.basis (codec4Base base r)) →
-      (∀ q, (∀ r : Fin 6, q ≠ codec4Map r) → st.basis q = s.basis q) →
+      (∀ r : Fin 6, st.basis (codec3Map r) = rawCl.basis (codec3Base base r)) →
+      (∀ q, (∀ r : Fin 6, q ≠ codec3Map r) → st.basis q = s.basis q) →
       (ECDSAAdd.run body mB st).phase = st.phase ∧
-      (∀ r : Fin 6, (ECDSAAdd.run body mB st).basis (codec4Map r) = st.basis (codec4Map r))) :
+      ∀ r : Fin 6, (ECDSAAdd.run body mB st).basis (codec3Map r) = st.basis (codec3Map r)) :
     let sRaw : State := ⟨s.phase, fun q =>
-      if h : ∃ r : Fin 6, codec4Map r = q then rawCl.basis (codec4Base base (Classical.choose h)) else s.basis q⟩
-    let sMid := ECDSAAdd.run body mB sRaw
-    let sFin := ECDSAAdd.run (Codec4.encodeAt codec4Map) mE
-      (ECDSAAdd.run body mB (ECDSAAdd.run (Codec4.decodeAt codec4Map) mD s))
-    sFin.phase = s.phase ∧
-    (∀ r : Fin 6, sFin.basis (codec4Map r) = s.basis (codec4Map r)) ∧
-    (∀ q, (∀ r : Fin 6, q ≠ codec4Map r) → sFin.basis q = sMid.basis q) := by
-  have hinj := codec4Map_props.2.2.1
+      if h : ∃ r : Fin 6, codec3Map r = q then rawCl.basis (codec3Base base (Classical.choose h)) else s.basis q⟩
+    let sOut := ECDSAAdd.run (Codec3.encodeAt codec3Map) mE (ECDSAAdd.run body mB (ECDSAAdd.run (Codec3.decodeAt codec3Map) mD s))
+    sOut.phase = s.phase ∧
+    (∀ r : Fin 6, sOut.basis (codec3Map r) = s.basis (codec3Map r)) ∧
+    (∀ q, (∀ r : Fin 6, q ≠ codec3Map r) → sOut.basis q = (ECDSAAdd.run body mB sRaw).basis q) := by
+  have hinj := codec3Map_props.2.2.1
   let sRaw : State := ⟨s.phase, fun q =>
-    if h : ∃ r : Fin 6, codec4Map r = q then rawCl.basis (codec4Base base (Classical.choose h)) else s.basis q⟩
-  have hsRaw_cm (r : Fin 6) : sRaw.basis (codec4Map r) = rawCl.basis (codec4Base base r) := by
-    have hex : ∃ r' : Fin 6, codec4Map r' = codec4Map r := ⟨r, rfl⟩
+    if h : ∃ r : Fin 6, codec3Map r = q then rawCl.basis (codec3Base base (Classical.choose h)) else s.basis q⟩
+  have hsRaw_cm (r : Fin 6) : sRaw.basis (codec3Map r) = rawCl.basis (codec3Base base r) := by
+    have hex : ∃ r' : Fin 6, codec3Map r' = codec3Map r := ⟨r, rfl⟩
     simp only [sRaw, dif_pos hex]
     rw [hinj (Classical.choose_spec hex)]
-  have hsRaw_out (q : Wire) (hq : ∀ r : Fin 6, q ≠ codec4Map r) : sRaw.basis q = s.basis q := by
-    have hn : ¬∃ r : Fin 6, codec4Map r = q := fun ⟨r, hr⟩ => hq r hr.symm
+  have hsRaw_out (q : Wire) (hq : ∀ r : Fin 6, q ≠ codec3Map r) : sRaw.basis q = s.basis q := by
+    have hn : ¬∃ r : Fin 6, codec3Map r = q := fun ⟨r, hr⟩ => hq r hr.symm
     simp only [sRaw, dif_neg hn]
-  have hleg_sRaw : Codec4.legalAt codec4Map sRaw.basis := by
-    apply (Codec4.legalAt_iff _ _).mpr; intro j
-    rw [hsRaw_cm, hsRaw_cm]; exact (Codec4.legalAt_iff _ _).mp hleg j
-  have hs_eq_enc : ECDSAAdd.run (Codec4.encodeAt codec4Map) List.nil sRaw = s := by
-    have h1 := Codec4.encodeAt_correct codec4Map hinj sRaw List.nil hleg_sRaw
-    let tLoc : State := ⟨rawCl.phase, fun q => rawCl.basis (Codec4.label (codec4Base base) q)⟩
+  have hleg_sRaw : Codec3.legalAt codec3Map sRaw.basis := by
+    apply (Codec3.legalAt_iff _ _).mpr; intro j
+    rw [hsRaw_cm, hsRaw_cm]; exact (Codec3.legalAt_iff _ _).mp hleg j
+  have hs_eq_enc : ECDSAAdd.run (Codec3.encodeAt codec3Map) List.nil sRaw = s := by
+    have h1 := Codec3.encodeAt_correct codec3Map hinj sRaw List.nil hleg_sRaw
+    let tLoc : State := ⟨rawCl.phase, fun q => rawCl.basis (Codec3.label (codec3Base base) q)⟩
     have hlab_inj (f : Fin 6 → Wire) (hf : Function.Injective f) :
-        ∀ a ∈ Finset.range 6, ∀ b ∈ Finset.range 6, Codec4.label f a = Codec4.label f b → a = b := by
+        ∀ a ∈ Finset.range 6, ∀ b ∈ Finset.range 6, Codec3.label f a = Codec3.label f b → a = b := by
       intro a ha b hb e
       have ha' := Finset.mem_range.mp ha; have hb' := Finset.mem_range.mp hb
-      exact congrArg Fin.val (hf (by simpa only [Codec4.label, dif_pos ha', dif_pos hb'] using e))
-    have hrel_cm := ECDSAAdd.run_rename_pool (Codec4.label codec4Map) (Finset.range 6)
-      (hlab_inj _ hinj) Codec4.encode Codec4.support.1 List.nil ⟨sRaw.phase, tLoc.basis⟩ sRaw rfl (fun q hq => by
+      exact congrArg Fin.val (hf (by simpa only [Codec3.label, dif_pos ha', dif_pos hb'] using e))
+    have hrel_cm := ECDSAAdd.run_rename_pool (Codec3.label codec3Map) (Finset.range 6)
+      (hlab_inj _ hinj) Codec3.encode Codec3.support.1 List.nil ⟨sRaw.phase, tLoc.basis⟩ sRaw rfl (fun q hq => by
         have hq' := Finset.mem_range.mp hq
-        simp only [tLoc, Codec4.label, dif_pos hq']; exact (hsRaw_cm ⟨q, hq'⟩).symm)
-    have hrel_cb := ECDSAAdd.run_rename_pool (Codec4.label (codec4Base base)) (Finset.range 6)
-      (hlab_inj _ codec4Base_injective) Codec4.encode Codec4.support.1 List.nil tLoc rawCl rfl (fun _ _ => rfl)
+        simp only [tLoc, Codec3.label, dif_pos hq']; exact (hsRaw_cm ⟨q, hq'⟩).symm)
+    have hrel_cb := ECDSAAdd.run_rename_pool (Codec3.label (codec3Base base)) (Finset.range 6)
+      (hlab_inj _ codec3Base_injective) Codec3.encode Codec3.support.1 List.nil tLoc rawCl rfl (fun _ _ => rfl)
     apply ECDSAAdd.State.extensionality
     · exact h1.1
     · funext q
-      by_cases hex : ∃ r : Fin 6, codec4Map r = q
+      by_cases hex : ∃ r : Fin 6, codec3Map r = q
       · obtain ⟨r, rfl⟩ := hex
-        rw [henc r, allEncode90_c4_eq rawCl r]
+        rw [henc r, allEncode90_c3_eq rawCl r]
         have hq6 : r.val ∈ Finset.range 6 := Finset.mem_range.mpr r.isLt
-        have hl1 : Codec4.label codec4Map r.val = codec4Map r := by simp [Codec4.label, r.isLt]
-        have hl2 : Codec4.label (codec4Base base) r.val = codec4Base base r := by simp [Codec4.label, r.isLt]
-        rw [← hl1, ← hl2, Codec4.encodeAt, Codec4.encodeAt, hrel_cm.2 r.val hq6, hrel_cb.2 r.val hq6]
+        have hl1 : Codec3.label codec3Map r.val = codec3Map r := by simp [Codec3.label, r.isLt]
+        have hl2 : Codec3.label (codec3Base base) r.val = codec3Base base r := by simp [Codec3.label, r.isLt]
+        rw [← hl1, ← hl2, Codec3.encodeAt, Codec3.encodeAt, hrel_cm.2 r.val hq6, hrel_cb.2 r.val hq6]
         exact ECDSAAdd.Arithmetic.run_basis_records _ ⟨sRaw.phase, tLoc.basis⟩ tLoc List.nil List.nil rfl |> (fun h => congrFun h r.val)
-      · have hnot : q ∉ ECDSAAdd.wires (Codec4.encodeAt codec4Map) := by
-          intro hm; obtain ⟨r, _, hr⟩ := Finset.mem_image.mp ((Codec4.supportAt codec4Map).1 hm); exact hex ⟨r, hr⟩
+      · have hnot : q ∉ ECDSAAdd.wires (Codec3.encodeAt codec3Map) := by
+          intro hm; obtain ⟨r, _, hr⟩ := Finset.mem_image.mp ((Codec3.supportAt codec3Map).1 hm); exact hex ⟨r, hr⟩
         rw [ECDSAAdd.run_preserves_outside _ List.nil sRaw q hnot]
         exact hsRaw_out q (fun r hr => hex ⟨r, hr.symm⟩)
-  have hdec : ECDSAAdd.run (Codec4.decodeAt codec4Map) mD s = sRaw := by
-    rw [← hs_eq_enc]; exact Codec4.roundtripAt codec4Map hinj sRaw List.nil mD hleg_sRaw
+  have hdec : ECDSAAdd.run (Codec3.decodeAt codec3Map) mD s = sRaw := by
+    rw [← hs_eq_enc]; exact Codec3.roundtripAt codec3Map hinj sRaw List.nil mD hleg_sRaw
   have hbp := hbody_pres sRaw hsRaw_cm hsRaw_out
   set sMid := ECDSAAdd.run body mB sRaw
-  have hleg_mid : Codec4.legalAt codec4Map sMid.basis := by
-    apply (Codec4.legalAt_iff _ _).mpr; intro j
-    rw [hbp.2, hbp.2]; exact (Codec4.legalAt_iff _ _).mp hleg_sRaw j
-  have hph_enc := Codec4.encodeAt_phase codec4Map hinj sMid mE hleg_mid
-  have hEnc_ag : ∀ q ∈ ECDSAAdd.wires (Codec4.encodeAt codec4Map),
-      (ECDSAAdd.run (Codec4.encodeAt codec4Map) mE sMid).basis q =
-      (ECDSAAdd.run (Codec4.encodeAt codec4Map) List.nil sRaw).basis q := by
-    have hag := run_agrees_on_pool (Codec4.encodeAt codec4Map) (Finset.univ.image codec4Map)
-      (Codec4.supportAt codec4Map).1 mE sMid sRaw (fun q hq => by
+  have hleg_mid : Codec3.legalAt codec3Map sMid.basis := by
+    apply (Codec3.legalAt_iff _ _).mpr; intro j
+    rw [hbp.2, hbp.2]; exact (Codec3.legalAt_iff _ _).mp hleg_sRaw j
+  have hph_enc := Codec3.encodeAt_phase codec3Map hinj sMid mE hleg_mid
+  have hEnc_ag : ∀ q ∈ ECDSAAdd.wires (Codec3.encodeAt codec3Map),
+      (ECDSAAdd.run (Codec3.encodeAt codec3Map) mE sMid).basis q =
+      (ECDSAAdd.run (Codec3.encodeAt codec3Map) List.nil sRaw).basis q := by
+    have hag := run_agrees_on_pool (Codec3.encodeAt codec3Map) (Finset.univ.image codec3Map)
+      (Codec3.supportAt codec3Map).1 mE sMid sRaw (fun q hq => by
         obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp hq; exact hbp.2 r)
-    have hind := Codec4.encodeAt_independent codec4Map hinj sRaw mE List.nil hleg_sRaw
-    intro q hq; rw [hag.2.1 q ((Codec4.supportAt codec4Map).1 hq), hind]
+    have hind := Codec3.encodeAt_independent codec3Map hinj sRaw mE List.nil hleg_sRaw
+    intro q hq; rw [hag.2.1 q ((Codec3.supportAt codec3Map).1 hq), hind]
   refine ⟨?_, fun r => ?_, fun q hq => ?_⟩
   · dsimp only; rw [hdec, hph_enc, hbp.1]
+  · rw [hdec, hEnc_ag _ (Codec3.site_mem codec3Map r), hs_eq_enc]
   · rw [hdec]
-    have hmem : codec4Map r ∈ ECDSAAdd.wires (Codec4.encodeAt codec4Map) := by
-      rw [(Codec4.supportAt6 codec4Map).1]; exact Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩
-    rw [hEnc_ag _ hmem, hs_eq_enc]
-  · rw [hdec]
-    have hnot : q ∉ ECDSAAdd.wires (Codec4.encodeAt codec4Map) := by
-      intro hm; obtain ⟨r, _, hr⟩ := Finset.mem_image.mp ((Codec4.supportAt codec4Map).1 hm); exact hq r hr.symm
+    have hnot : q ∉ ECDSAAdd.wires (Codec3.encodeAt codec3Map) := by
+      intro hm; obtain ⟨r, _, hr⟩ := Finset.mem_image.mp ((Codec3.supportAt codec3Map).1 hm); exact hq r hr.symm
     exact ECDSAAdd.run_preserves_outside _ mE sMid q hnot
 
-/-- Helper: `skywalkPayloadFor` at `t = 1` for odd `0 < x < p` equals `(0, x * κ)`. -/
 private theorem skywalkPayload_step1_start (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp) :
     let z1 := ECDSAAdd.SkywalkNat.step^[1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
     skywalkPayloadFor z1.u z1.v κ = (0, (x : ECDSAAdd.Fp) * κ) := by
@@ -15410,7 +15757,7 @@ private theorem pmDivTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80
         exact hv
 
 /-- Generic single-tick (`1 ≤ t < 439`) reverse multiplication invariant on `(pmRReg, yReg)`. -/
-private theorem pmMulTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 2 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+private theorem pmMulTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (κ : ECDSAAdd.Fp)
     (hgood : GoodPMMulWalk ck fk fw x κ)
@@ -15637,7 +15984,7 @@ private theorem pmMulTick_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80
     · rw [hy_eq, hcast_y]
 
 set_option maxHeartbeats 2400000 in
-/-- End-to-end correctness of `pmReplayDiv460` at `t = 439` (direct 87-group replay). -/
+/-- End-to-end correctness of `pmReplayDiv460` at `t = 439` (direct 87-group reverse replay)! -/
 theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
@@ -15645,18 +15992,18 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     (rawCl s : State) (m : List Bool)
     (henc : ∀ g < 87, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
       s.basis (groupMap g r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
           (History5.historyMap base (5 * g + 1) r))
-    (henc_c4 : ∀ r : Fin 6,
-      s.basis (codec4Map r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
-          (codec4Base base r))
+    (henc_c3 : ∀ r : Fin 6,
+      s.basis (codec3Map r) =
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
+          (codec3Base base r))
     (hclean : ∀ w ∈ clean345, s.basis w = false)
     (hraw_g : ∀ k < 439,
       rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
       rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2)
     (hraw_leg : ∀ g < 87, MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis)
-    (hraw_c4_leg : Codec4.legalAt (codec4Base base) rawCl.basis)
+    (hraw_c3_leg : Codec3.legalAt (codec3Base base) rawCl.basis)
     (hry : ECDSAAdd.regValue yReg s.basis = ((x : ECDSAAdd.Fp) * κ).val) :
     let res := ECDSAAdd.run (pmReplayDiv460 ck fk fw yReg) m s
     res.phase = s.phase ∧
@@ -15674,11 +16021,11 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     have hm1 : groupMap g r ∈ List.ofFn (groupMap g) := List.mem_ofFn.mpr ⟨r, rfl⟩
     have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (groupMap g r)
     simp only [List.count_append] at h3; omega
-  have hdisj_c4_ry (r : Fin 6) : codec4Map r ∉ pmRReg ∧ codec4Map r ∉ yReg := by
-    have hcnt := List.nodup_iff_count.mp codec4Map_props.2.1
-    refine ⟨fun hm => ?_, fun hm => hy_disj _ hm (codec4Map_props.1 r)⟩
-    have hm1 : codec4Map r ∈ List.ofFn codec4Map := List.mem_ofFn.mpr ⟨r, rfl⟩
-    have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (codec4Map r)
+  have hdisj_c3_ry (r : Fin 6) : codec3Map r ∉ pmRReg ∧ codec3Map r ∉ yReg := by
+    have hcnt := List.nodup_iff_count.mp codec3Map_props.2.1
+    refine ⟨fun hm => ?_, fun hm => hy_disj _ hm (codec3Map_props.1 r)⟩
+    have hm1 : codec3Map r ∈ List.ofFn codec3Map := List.mem_ofFn.mpr ⟨r, rfl⟩
+    have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (codec3Map r)
     simp only [List.count_append] at h3; omega
   have hclean_nry (w : Wire) (hw : w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) : w ∉ pmRReg ∧ w ∉ yReg := by
     have hcnt := List.nodup_iff_count.mp (group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0) w
@@ -15689,56 +16036,54 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
         simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt <;> omega)
   have hdec0_nry : pmDec0 ∉ pmRReg ∧ pmDec0 ∉ yReg :=
     ⟨fun hm => by
-      have h3 := (groupMap_props 0 (by omega)).2.1
-      have hc := List.nodup_iff_count.mp h3 pmDec0
+      have hc := List.nodup_iff_count.mp (groupMap_props 0 (by omega)).2.1 pmDec0
       have h1 := List.count_pos_iff.mpr hm
-      have hm5 : pmDec0 ∈ List.ofFn (groupMap 0) := List.mem_ofFn.mpr ⟨5, rfl⟩
-      have h5c := List.count_pos_iff.mpr hm5
+      have h5c := List.count_pos_iff.mpr (List.mem_ofFn.mpr ⟨5, rfl⟩ : pmDec0 ∈ List.ofFn (groupMap 0))
       simp only [List.count_append] at hc; omega,
      fun hm => hy_disj _ hm (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.2)⟩
-  have hdec1_s : s.basis pmDec1 = false := by
-    rw [← codec4Map_3_eq_pmDec1, henc_c4 3]
-    exact (allEncode90_clean_slots rawCl hraw_leg hraw_c4_leg).2.1
-  have hdec1_nry : pmDec1 ∉ pmRReg ∧ pmDec1 ∉ yReg := hdisj_c4_ry 3
+  have hdec1_eq : pmDec1 = codec3Map 5 := rfl
+  have hs_d1 : s.basis pmDec1 = false := by
+    rw [hdec1_eq, henc_c3 5]
+    exact (allEncode90_clean_slots rawCl hraw_leg hraw_c3_leg).2.1
   have hgrp_div (g : Nat) (hg : g < 87) (sIn : State) (mG : List Bool)
       (hclean_in : ∀ w ∈ clean345, w ∉ pmRReg → sIn.basis w = false)
       (hd1_in : sIn.basis pmDec1 = false)
       (henc_in : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
         sIn.basis (groupMap g r) =
-          (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+          (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
             (History5.historyMap base (5 * g + 1) r))
       (hpay : let z := ECDSAAdd.SkywalkNat.step^[5 * g + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
         ECDSAAdd.regValue pmRReg sIn.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
         ECDSAAdd.regValue yReg sIn.basis = (skywalkPayloadFor z.u z.v κ).2.val) :
-      let st := ECDSAAdd.run (pmDivGroup ck fk fw yReg g) mG sIn
-      st.phase = sIn.phase ∧
-      (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = sIn.basis q) ∧
+      let sOut := ECDSAAdd.run (pmDivGroup ck fk fw yReg g) mG sIn
+      sOut.phase = sIn.phase ∧
+      (∀ q, q ∉ pmRReg → q ∉ yReg → sOut.basis q = sIn.basis q) ∧
       let z := ECDSAAdd.SkywalkNat.step^[5 * (g + 1) + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      ECDSAAdd.regValue pmRReg st.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
-      ECDSAAdd.regValue yReg st.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
-    let body :=
+      ECDSAAdd.regValue pmRReg sOut.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+      ECDSAAdd.regValue yReg sOut.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+    let body : Program :=
       pmDivTick ck fk fw yReg (5 * g + 1) (groupMap g 0) (groupMap g 1) ++
       pmDivTick ck fk fw yReg (5 * g + 2) (groupMap g 2) (groupMap g 3) ++
       pmDivTick ck fk fw yReg (5 * g + 3) (groupMap g 4) (groupMap g 5) ++
       pmDivTick ck fk fw yReg (5 * g + 4) (groupMap g 6) (groupMap g 7) ++
       pmDivTick ck fk fw yReg (5 * g + 5) (groupMap g 8) (groupMap g 9)
     have hgrp_eq : pmDivGroup ck fk fw yReg g =
-        (MeasuredCodec5.decodeAt (groupMap g) ++ body) ++ MeasuredCodec5.encodeAt (groupMap g) := by
-      simp only [pmDivGroup, body, List.append_assoc]
+        MeasuredCodec5.decodeAt (groupMap g) ++ body ++ MeasuredCodec5.encodeAt (groupMap g) := by
+      unfold pmDivGroup; dsimp only [body]; simp only [List.append_assoc]
     dsimp only; rw [hgrp_eq]
     obtain ⟨mDB, mE, h'⟩ := hsplit _ _ mG sIn; rw [h']; clear h'
     obtain ⟨mD, mB, h'⟩ := hsplit _ _ mDB sIn; rw [h']; clear h'
-    have hbody_step : ∀ st : State,
-        (∀ r : Fin 10, st.basis (groupMap g r) = rawCl.basis (History5.historyMap base (5 * g + 1) r)) →
-        (∀ q, (∀ r : Fin 10, q ≠ groupMap g r) → st.basis q = sIn.basis q) →
-        (ECDSAAdd.run body mB st).phase = st.phase ∧
-        (∀ q, q ∉ pmRReg → q ∉ yReg → (ECDSAAdd.run body mB st).basis q = st.basis q) ∧
-        let z' := ECDSAAdd.SkywalkNat.step^[5 * (g + 1) + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-        ECDSAAdd.regValue pmRReg (ECDSAAdd.run body mB st).basis = (skywalkPayloadFor z'.u z'.v κ).1.val ∧
-        ECDSAAdd.regValue yReg (ECDSAAdd.run body mB st).basis = (skywalkPayloadFor z'.u z'.v κ).2.val := by
-      intro st hst_gm hst_out
-      have hst_not_gm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0)
-          (r : Fin 10) : w ≠ groupMap g r := fun e => by
+    have hbody_step (st : State)
+        (hst_gm : ∀ r : Fin 10, st.basis (groupMap g r) = rawCl.basis (History5.historyMap base (5 * g + 1) r))
+        (hst_out : ∀ q, (∀ r : Fin 10, q ≠ groupMap g r) → st.basis q = sIn.basis q) :
+        let sMid := ECDSAAdd.run body mB st
+        sMid.phase = st.phase ∧
+        (∀ q, q ∉ pmRReg → q ∉ yReg → sMid.basis q = st.basis q) ∧
+        let z := ECDSAAdd.SkywalkNat.step^[5 * (g + 1) + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+        ECDSAAdd.regValue pmRReg sMid.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+        ECDSAAdd.regValue yReg sMid.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+      have hst_not_gm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) :
+          ∀ r : Fin 10, w ≠ groupMap g r := fun r e => by
         have hm1 : w ∈ List.ofFn (groupMap g) := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
         have h1 := List.count_pos_iff.mpr hm1
         have hcnt := List.nodup_iff_count.mp (groupMap_props g hg).2.1 w
@@ -15824,6 +16169,8 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
         ((hfr3 _ (hdisj_g_ry g hg 8).1 (hdisj_g_ry g hg 8).2).trans (hgm_raw 4 8 9 rfl rfl).1)
         ((hfr3 _ (hdisj_g_ry g hg 9).1 (hdisj_g_ry g hg 9).2).trans (hgm_raw 4 8 9 rfl rfl).2)
         hcl4.1 hcl4.2.1 hcl4.2.2 ⟨ht3.2.2.1, ht3.2.2.2⟩
+      have heq5 : 5 * g + 5 + 1 = 5 * (g + 1) + 1 := by omega
+      rw [heq5] at ht4
       refine ⟨ht4.1.trans (ht3.1.trans (ht2.1.trans (ht1.1.trans ht0.1))),
         fun q hqr hqy => (ht4.2.1 q hqr hqy).trans (hfr3 q hqr hqy), ht4.2.2.1, ht4.2.2.2⟩
     have hd0_in : sIn.basis pmDec0 = false := hclean_in pmDec0 pmWork_mem_clean345.2.2.2.2 hdec0_nry.1
@@ -15849,15 +16196,15 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     · rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde.2.2 q (fun r hr => (hdisj_g_ry g hg r).2 (hr ▸ hq)))]
       exact hb_raw.2.2.2
   rw [pmReplayDiv460]
-  obtain ⟨mLC, mC, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
-  obtain ⟨mL, mC4, h'⟩ := hsplit _ _ mLC s; rw [h']; clear h'
+  obtain ⟨mLoopC3, mC, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
+  obtain ⟨mLoop, mC3, h'⟩ := hsplit _ _ mLoopC3 s; rw [h']; clear h'
   have hs_pay0 : let z := ECDSAAdd.SkywalkNat.step^[5 * 0 + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       ECDSAAdd.regValue pmRReg s.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
       ECDSAAdd.regValue yReg s.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
     have hs1 := skywalkPayload_step1_start x hx_odd hx_lt κ
     dsimp only at hs1 ⊢; rw [Nat.mul_zero, Nat.zero_add, hs1, ZMod.val_zero]
     exact ⟨(ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => hclean w (pmWork_mem_clean345.1 w hw)), hry⟩
-  have hrange : ∀ len ≤ 87, ∀ (mR : List Bool),
+  have hrange : ∀ len, len ≤ 87 → ∀ mR,
       let st := ECDSAAdd.run ((List.range len).flatMap (pmDivGroup ck fk fw yReg)) mR s
       st.phase = s.phase ∧
       (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = s.basis q) ∧
@@ -15870,53 +16217,54 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       intro mR; dsimp only; rw [List.range_zero, List.flatMap_nil, ECDSAAdd.run]
       exact ⟨rfl, fun _ _ _ => rfl, hs_pay0.1, hs_pay0.2⟩
     | succ l ih =>
-      intro mR; dsimp only; rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
+      intro mR; dsimp only
+      rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
       obtain ⟨mPrev, mG, h'⟩ := hsplit _ _ mR s; rw [h']; clear h'
       have hP := ih (by omega) mPrev
       obtain ⟨sP, hsP⟩ : ∃ u, ECDSAAdd.run ((List.range l).flatMap (pmDivGroup ck fk fw yReg)) mPrev s = u := ⟨_, rfl⟩
       dsimp only at hP ⊢; rw [hsP] at hP ⊢
       have hg := hgrp_div l (by omega) sP mG
         (fun w hw hnr => (hP.2.1 w hnr (fun hm => hy_disj w hm (clean345_sub_pool1065 w hw))).trans (hclean w hw))
-        ((hP.2.1 pmDec1 hdec1_nry.1 hdec1_nry.2).trans hdec1_s)
+        ((hP.2.1 pmDec1 (by rw [hdec1_eq]; exact (hdisj_c3_ry 5).1) (by rw [hdec1_eq]; exact (hdisj_c3_ry 5).2)).trans hs_d1)
         (fun r h5 h9 => (hP.2.1 _ (hdisj_g_ry l (by omega) r).1 (hdisj_g_ry l (by omega) r).2).trans (henc l (by omega) r h5 h9))
         ⟨hP.2.2.1, hP.2.2.2⟩
       exact ⟨hg.1.trans hP.1, fun q hqr hqy => (hg.2.1 q hqr hqy).trans (hP.2.1 q hqr hqy), hg.2.2.1, hg.2.2.2⟩
-  have hL := hrange 87 (le_refl 87) mL
-  obtain ⟨sL, hsL⟩ : ∃ u, ECDSAAdd.run ((List.range 87).flatMap (pmDivGroup ck fk fw yReg)) mL s = u := ⟨_, rfl⟩
-  dsimp only at hL ⊢; rw [hsL] at hL ⊢
-  have hphL : sL.phase = s.phase := hL.1
-  have hfrL : ∀ q, q ∉ pmRReg → q ∉ yReg → sL.basis q = s.basis q := hL.2.1
+  have hB := hrange 87 (le_refl 87) mLoop
+  have h436 : 5 * 87 + 1 = 436 := rfl
+  rw [h436] at hB
+  obtain ⟨sL, hsL⟩ : ∃ u, ECDSAAdd.run ((List.range 87).flatMap (pmDivGroup ck fk fw yReg)) mLoop s = u := ⟨_, rfl⟩
+  dsimp only at hB ⊢; rw [hsL] at hB ⊢
+  have hphL : sL.phase = s.phase := hB.1
+  have hfrL : ∀ q, q ∉ pmRReg → q ∉ yReg → sL.basis q = s.basis q := hB.2.1
   have hpayL : let z := ECDSAAdd.SkywalkNat.step^[436] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       ECDSAAdd.regValue pmRReg sL.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
-      ECDSAAdd.regValue yReg sL.basis = (skywalkPayloadFor z.u z.v κ).2.val := ⟨hL.2.2.1, hL.2.2.2⟩
-  -- Now run `pmDivCodec4Group` from `t = 436` to `t = 439`!
-  let bodyC4 :=
-    pmDivTick ck fk fw yReg 436 (codec4Map 0) (codec4Map 1) ++
-    pmDivTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3) ++
-    pmDivTick ck fk fw yReg 438 (codec4Map 4) (codec4Map 5)
-  have hc4_eq : pmDivCodec4Group ck fk fw yReg =
-      (Codec4.decodeAt codec4Map ++ bodyC4) ++ Codec4.encodeAt codec4Map := by
-    simp only [pmDivCodec4Group, bodyC4, List.append_assoc]
-  rw [hc4_eq]
-  obtain ⟨mDB4, mE4, h'⟩ := hsplit _ _ mC4 sL; rw [h']; clear h'
-  obtain ⟨mD4, mB4, h'⟩ := hsplit _ _ mDB4 sL; rw [h']; clear h'
-  have hbodyC4_step : ∀ st : State,
-      (∀ r : Fin 6, st.basis (codec4Map r) = rawCl.basis (codec4Base base r)) →
-      (∀ q, (∀ r : Fin 6, q ≠ codec4Map r) → st.basis q = sL.basis q) →
-      (ECDSAAdd.run bodyC4 mB4 st).phase = st.phase ∧
-      (∀ q, q ∉ pmRReg → q ∉ yReg → (ECDSAAdd.run bodyC4 mB4 st).basis q = st.basis q) ∧
-      let z' := ECDSAAdd.SkywalkNat.step^[439] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      ECDSAAdd.regValue pmRReg (ECDSAAdd.run bodyC4 mB4 st).basis = (skywalkPayloadFor z'.u z'.v κ).1.val ∧
-      ECDSAAdd.regValue yReg (ECDSAAdd.run bodyC4 mB4 st).basis = (skywalkPayloadFor z'.u z'.v κ).2.val := by
-    intro st hst_cm hst_out
-    have hst_not_cm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0)
-        (r : Fin 6) : w ≠ codec4Map r := fun e => by
-      have hm1 : w ∈ List.ofFn codec4Map := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
+      ECDSAAdd.regValue yReg sL.basis = (skywalkPayloadFor z.u z.v κ).2.val := ⟨hB.2.2.1, hB.2.2.2⟩
+  let bodyC3 : Program :=
+    pmDivTick ck fk fw yReg 436 (codec3Map 0) (codec3Map 1) ++
+    pmDivTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3) ++
+    pmDivTick ck fk fw yReg 438 (codec3Map 4) (codec3Map 5)
+  have hc3_eq : pmDivCodec3Group ck fk fw yReg = Codec3.decodeAt codec3Map ++ bodyC3 ++ Codec3.encodeAt codec3Map := by
+    unfold pmDivCodec3Group; dsimp only [bodyC3]; simp only [List.append_assoc]
+  rw [hc3_eq]
+  obtain ⟨mDB3, mE3, h'⟩ := hsplit _ _ mC3 sL; rw [h']; clear h'
+  obtain ⟨mD3, mB3, h'⟩ := hsplit _ _ mDB3 sL; rw [h']; clear h'
+  have hbodyC3_step (st : State)
+      (hst_cm : ∀ r : Fin 6, st.basis (codec3Map r) = rawCl.basis (codec3Base base r))
+      (hst_out : ∀ q, (∀ r : Fin 6, q ≠ codec3Map r) → st.basis q = sL.basis q) :
+      let sMid := ECDSAAdd.run bodyC3 mB3 st
+      sMid.phase = st.phase ∧
+      (∀ q, q ∉ pmRReg → q ∉ yReg → sMid.basis q = st.basis q) ∧
+      let z := ECDSAAdd.SkywalkNat.step^[439] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+      ECDSAAdd.regValue pmRReg sMid.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+      ECDSAAdd.regValue yReg sMid.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+    have hst_not_cm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) :
+        ∀ r : Fin 6, w ≠ codec3Map r := fun r e => by
+      have hm1 : w ∈ List.ofFn codec3Map := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
       have h1 := List.count_pos_iff.mpr hm1
-      have hcnt := List.nodup_iff_count.mp codec4Map_props.2.1 w
+      have hcnt := List.nodup_iff_count.mp codec3Map_props.2.1 w
       rcases hw with h | h | h | rfl | rfl
-      · exact (hdisj_c4_ry r).1 (e ▸ h)
-      · exact (hdisj_c4_ry r).2 (e ▸ h)
+      · exact (hdisj_c3_ry r).1 (e ▸ h)
+      · exact (hdisj_c3_ry r).2 (e ▸ h)
       · have h2 := List.count_pos_iff.mpr h; simp only [List.count_cons, List.count_append] at hcnt; omega
       · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt; omega
       · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt; omega
@@ -15930,19 +16278,19 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       · exact hclean _ pmWork_mem_clean345.2.2.1
       · exact hclean _ pmWork_mem_clean345.2.2.2.1
     have hcm_raw (j : Fin 3) (r0 r1 : Fin 6) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1) :
-        st.basis (codec4Map r0) =
+        st.basis (codec3Map r0) =
           (SkywalkTrace.code (SkywalkTrace.next^[436 + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
-        st.basis (codec4Map r1) =
+        st.basis (codec3Map r1) =
           (SkywalkTrace.code (SkywalkTrace.next^[436 + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2 := by
-      rw [hst_cm r0, hst_cm r1, codec4Base, codec4Base]
-      have he1 : codec4Id r0 = 436 + j.val := by unfold codec4Id; split_ifs <;> omega
-      have he2 : codec4Id r1 = 1028 + (436 + j.val) := by unfold codec4Id; split_ifs <;> omega
+      rw [hst_cm r0, hst_cm r1, codec3Base, codec3Base]
+      have he1 : codec3Id r0 = 436 + j.val := by unfold codec3Id; split_ifs <;> omega
+      have he2 : codec3Id r1 = 1028 + (436 + j.val) := by unfold codec3Id; split_ifs <;> omega
       rw [he1, he2]; exact hraw_g (436 + j.val) (by omega)
     have hst_r_eq : ECDSAAdd.regValue pmRReg st.basis = ECDSAAdd.regValue pmRReg sL.basis :=
       ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hst_sL q (Or.inl hq))
     have hst_y_eq : ECDSAAdd.regValue yReg st.basis = ECDSAAdd.regValue yReg sL.basis :=
       ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hst_sL q (Or.inr (Or.inl hq)))
-    obtain ⟨mb01, mb2, h'⟩ := hsplit _ _ mB4 st; rw [h']; clear h'
+    obtain ⟨mb01, mb2, h'⟩ := hsplit _ _ mB3 st; rw [h']; clear h'
     obtain ⟨mb0, mb1, h'⟩ := hsplit _ _ mb01 st; rw [h']; clear h'
     have hcl_of {st' : State} (hfr' : ∀ q, q ∉ pmRReg → q ∉ yReg → st'.basis q = st.basis q) :
         (∀ w ∈ pmCarry, st'.basis w = false) ∧ st'.basis pmScE = false ∧ st'.basis pmSc0 = false :=
@@ -15950,100 +16298,99 @@ theorem pmReplayDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
        (hfr' _ (hclean_nry _ (by simp)).1 (hclean_nry _ (by simp)).2).trans (hst_s _ (by simp)),
        (hfr' _ (hclean_nry _ (by simp)).1 (hclean_nry _ (by simp)).2).trans (hst_s _ (by simp))⟩
     have hcl0 := hcl_of (st' := st) (fun _ _ _ => rfl)
-    obtain ⟨s0', hs0'⟩ : ∃ u, ECDSAAdd.run (pmDivTick ck fk fw yReg 436 (codec4Map 0) (codec4Map 1)) mb0 st = u := ⟨_, rfl⟩
-    obtain ⟨s1', hs1'⟩ : ∃ u, ECDSAAdd.run (pmDivTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3)) mb1 s0' = u := ⟨_, rfl⟩
+    obtain ⟨s0', hs0'⟩ : ∃ u, ECDSAAdd.run (pmDivTick ck fk fw yReg 436 (codec3Map 0) (codec3Map 1)) mb0 st = u := ⟨_, rfl⟩
+    obtain ⟨s1', hs1'⟩ : ∃ u, ECDSAAdd.run (pmDivTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3)) mb1 s0' = u := ⟨_, rfl⟩
     rw [hs0', hs1']
     have ht0 := pmDivTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      436 (by omega) (by omega) (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
+      436 (by omega) (by omega) (codec3Map 0) (codec3Map 1) (codec3_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
       (fun _ => hterm450) st mb0 (hcm_raw 0 0 1 rfl rfl).1 (hcm_raw 0 0 1 rfl rfl).2 hcl0.1 hcl0.2.1 hcl0.2.2
       (by rw [hst_r_eq, hst_y_eq]; exact hpayL)
     rw [hs0'] at ht0
     have hcl1 := hcl_of ht0.2.1
     have ht1 := pmDivTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      437 (by omega) (by omega) (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
+      437 (by omega) (by omega) (codec3Map 2) (codec3Map 3) (codec3_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
       (fun _ => hterm450) s0' mb1
-      ((ht0.2.1 _ (hdisj_c4_ry 2).1 (hdisj_c4_ry 2).2).trans (hcm_raw 1 2 3 rfl rfl).1)
-      ((ht0.2.1 _ (hdisj_c4_ry 3).1 (hdisj_c4_ry 3).2).trans (hcm_raw 1 2 3 rfl rfl).2)
+      ((ht0.2.1 _ (hdisj_c3_ry 2).1 (hdisj_c3_ry 2).2).trans (hcm_raw 1 2 3 rfl rfl).1)
+      ((ht0.2.1 _ (hdisj_c3_ry 3).1 (hdisj_c3_ry 3).2).trans (hcm_raw 1 2 3 rfl rfl).2)
       hcl1.1 hcl1.2.1 hcl1.2.2 ⟨ht0.2.2.1, ht0.2.2.2⟩
     rw [hs1'] at ht1
     have hfr1 (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : s1'.basis q = st.basis q := (ht1.2.1 q hqr hqy).trans (ht0.2.1 q hqr hqy)
     have hcl2 := hcl_of hfr1
     have ht2 := pmDivTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      438 (by omega) (by omega) (codec4Map 4) (codec4Map 5) (codec4_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
+      438 (by omega) (by omega) (codec3Map 4) (codec3Map 5) (codec3_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
       (fun _ => hterm450) s1' mb2
-      ((hfr1 _ (hdisj_c4_ry 4).1 (hdisj_c4_ry 4).2).trans (hcm_raw 2 4 5 rfl rfl).1)
-      ((hfr1 _ (hdisj_c4_ry 5).1 (hdisj_c4_ry 5).2).trans (hcm_raw 2 4 5 rfl rfl).2)
+      ((hfr1 _ (hdisj_c3_ry 4).1 (hdisj_c3_ry 4).2).trans (hcm_raw 2 4 5 rfl rfl).1)
+      ((hfr1 _ (hdisj_c3_ry 5).1 (hdisj_c3_ry 5).2).trans (hcm_raw 2 4 5 rfl rfl).2)
       hcl2.1 hcl2.2.1 hcl2.2.2 ⟨ht1.2.2.1, ht1.2.2.2⟩
     refine ⟨ht2.1.trans (ht1.1.trans ht0.1),
       fun q hqr hqy => (ht2.2.1 q hqr hqy).trans (hfr1 q hqr hqy), ht2.2.2.1, ht2.2.2.2⟩
   have henc_L : ∀ r : Fin 6,
-      sL.basis (codec4Map r) = (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (codec4Base base r) :=
-    fun r => (hfrL _ (hdisj_c4_ry r).1 (hdisj_c4_ry r).2).trans (henc_c4 r)
-  have hde4 := codec4_decode_body_encode rawCl sL bodyC4 mD4 mB4 mE4 hraw_c4_leg henc_L
+      sL.basis (codec3Map r) = (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (codec3Base base r) :=
+    fun r => (hfrL _ (hdisj_c3_ry r).1 (hdisj_c3_ry r).2).trans (henc_c3 r)
+  have hde3 := codec3_decode_body_encode rawCl sL bodyC3 mD3 mB3 mE3 hraw_c3_leg henc_L
     (fun st hcm hout => by
-      have hb := hbodyC4_step st hcm hout
-      exact ⟨hb.1, fun r => hb.2.1 _ (hdisj_c4_ry r).1 (hdisj_c4_ry r).2⟩)
-  set sRaw4 : State := ⟨sL.phase, fun q =>
-    if h : ∃ r : Fin 6, codec4Map r = q then rawCl.basis (codec4Base base (Classical.choose h)) else sL.basis q⟩
-  have hb_raw4 := hbodyC4_step sRaw4 (fun r => by
-    have hex : ∃ r' : Fin 6, codec4Map r' = codec4Map r := ⟨r, rfl⟩
-    simp only [sRaw4, dif_pos hex]; rw [codec4Map_props.2.2.1 (Classical.choose_spec hex)])
-    (fun q hq => by have hn : ¬∃ r : Fin 6, codec4Map r = q := fun ⟨r, hr⟩ => hq r hr.symm; simp only [sRaw4, dif_neg hn])
-  obtain ⟨sL4, hsL4⟩ : ∃ u, ECDSAAdd.run (Codec4.encodeAt codec4Map) mE4
-    (ECDSAAdd.run bodyC4 mB4 (ECDSAAdd.run (Codec4.decodeAt codec4Map) mD4 sL)) = u := ⟨_, rfl⟩
-  dsimp only at hde4 ⊢; rw [hsL4] at hde4 ⊢
-  have hsL4_fr (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : sL4.basis q = s.basis q := by
-    by_cases hex : ∃ r : Fin 6, codec4Map r = q
-    · obtain ⟨r, rfl⟩ := hex; exact (hde4.2.1 r).trans (hfrL _ hqr hqy)
-    · have hne : ∀ r : Fin 6, q ≠ codec4Map r := fun r hr => hex ⟨r, hr.symm⟩
-      rw [hde4.2.2 q hne, hb_raw4.2.1 q hqr hqy]
-      have hn : ¬∃ r : Fin 6, codec4Map r = q := fun ⟨r, hr⟩ => hne r hr.symm
-      exact (by simp only [sRaw4, dif_neg hn] : sRaw4.basis q = sL.basis q).trans (hfrL q hqr hqy)
-  have hpay450_r : ECDSAAdd.regValue pmRReg sL4.basis = κ.val := by
-    rw [ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hde4.2.2 q (fun r hr => (hdisj_c4_ry r).1 (hr ▸ hq))),
-        hb_raw4.2.2.1, hterm450.1, hterm450.2]
+      have hb := hbodyC3_step st hcm hout
+      exact ⟨hb.1, fun r => hb.2.1 _ (hdisj_c3_ry r).1 (hdisj_c3_ry r).2⟩)
+  set sRaw3 : State := ⟨sL.phase, fun q =>
+    if h : ∃ r : Fin 6, codec3Map r = q then rawCl.basis (codec3Base base (Classical.choose h)) else sL.basis q⟩
+  have hb_raw3 := hbodyC3_step sRaw3 (fun r => by
+    have hex : ∃ r' : Fin 6, codec3Map r' = codec3Map r := ⟨r, rfl⟩
+    simp only [sRaw3, dif_pos hex]; rw [codec3Map_props.2.2.1 (Classical.choose_spec hex)])
+    (fun q hq => by have hn : ¬∃ r : Fin 6, codec3Map r = q := fun ⟨r, hr⟩ => hq r hr.symm; simp only [sRaw3, dif_neg hn])
+  obtain ⟨sL3, hsL3⟩ : ∃ u, ECDSAAdd.run (Codec3.encodeAt codec3Map) mE3
+    (ECDSAAdd.run bodyC3 mB3 (ECDSAAdd.run (Codec3.decodeAt codec3Map) mD3 sL)) = u := ⟨_, rfl⟩
+  dsimp only at hde3 ⊢; rw [hsL3] at hde3 ⊢
+  have hsL3_fr (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : sL3.basis q = s.basis q := by
+    by_cases hex : ∃ r : Fin 6, codec3Map r = q
+    · obtain ⟨r, rfl⟩ := hex; exact (hde3.2.1 r).trans (hfrL _ hqr hqy)
+    · have hne : ∀ r : Fin 6, q ≠ codec3Map r := fun r hr => hex ⟨r, hr.symm⟩
+      rw [hde3.2.2 q hne, hb_raw3.2.1 q hqr hqy]
+      have hn : ¬∃ r : Fin 6, codec3Map r = q := fun ⟨r, hr⟩ => hne r hr.symm
+      exact (by simp only [sRaw3, dif_neg hn] : sRaw3.basis q = sL.basis q).trans (hfrL q hqr hqy)
+  have hpay450_r : ECDSAAdd.regValue pmRReg sL3.basis = κ.val := by
+    rw [ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hde3.2.2 q (fun r hr => (hdisj_c3_ry r).1 (hr ▸ hq))),
+        hb_raw3.2.2.1, hterm450.1, hterm450.2]
     simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul]
-  have hpay450_y : ECDSAAdd.regValue yReg sL4.basis = κ.val := by
-    rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde4.2.2 q (fun r hr => (hdisj_c4_ry r).2 (hr ▸ hq))),
-        hb_raw4.2.2.2, hterm450.1, hterm450.2]
+  have hpay450_y : ECDSAAdd.regValue yReg sL3.basis = κ.val := by
+    rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde3.2.2 q (fun r hr => (hdisj_c3_ry r).2 (hr ▸ hq))),
+        hb_raw3.2.2.2, hterm450.1, hterm450.2]
     simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul]
   have hnd_cp : (yReg ++ pmRReg).Nodup := by
-    have h0 := group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0
-    have hcnt := List.nodup_iff_count.mp h0
+    have hcnt := List.nodup_iff_count.mp (group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0)
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
-  have hcp := copyRegister_correct none yReg pmRReg (by rw [hy, pmRReg_len]) hnd_cp (by simp) sL4 mC
-  have hR_zero : ECDSAAdd.regValue pmRReg (ECDSAAdd.run (copyRegister none yReg pmRReg) mC sL4).basis = 0 := by
+  have hcp := copyRegister_correct none yReg pmRReg (by rw [hy, pmRReg_len]) hnd_cp (by simp) sL3 mC
+  have hR_zero : ECDSAAdd.regValue pmRReg (ECDSAAdd.run (copyRegister none yReg pmRReg) mC sL3).basis = 0 := by
     rw [hcp.2.2, hpay450_r, hpay450_y, copyValue, Nat.xor_self]
-  refine ⟨hcp.1.trans (hde4.1.trans hphL), fun q hqy => ?_, ?_⟩
+  refine ⟨hcp.1.trans (hde3.1.trans hphL), fun q hqy => ?_, ?_⟩
   · by_cases hqr : q ∈ pmRReg
     · rw [(ECDSAAdd.Arithmetic.regValue_zero _ _).mp hR_zero q hqr, hclean q (pmWork_mem_clean345.1 q hqr)]
-    · exact (hcp.2.1 q hqr).trans (hsL4_fr q hqr hqy)
-  · rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hcp.2.1 q (fun hm => by
+    · exact (hcp.2.1 q hqr).trans (hsL3_fr q hqr hqy)
+  · rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hcp.2.1 q (fun hr => by
       have hcnt := List.nodup_iff_count.mp hnd_cp q
-      have := List.count_pos_iff.mpr hq; have := List.count_pos_iff.mpr hm
+      have h1 := List.count_pos_iff.mpr hq; have h2 := List.count_pos_iff.mpr hr
       simp only [List.count_append] at hcnt; omega)), hpay450_y]
 
 set_option maxHeartbeats 2400000 in
-/-- End-to-end correctness of `pmReplayMul460` at `t = 439` (direct 87-group replay). -/
-theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 2 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+/-- End-to-end correctness of `pmReplayMul460` at `t = 439` (direct 87-group reverse replay)! -/
+theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065)
     (x : Nat) (hx_odd : x % 2 = 1) (hx_lt : x < ECDSAAdd.p) (hgood_env : GoodStack env460 x)
     (κ : ECDSAAdd.Fp) (hgood_pm : GoodPMMulWalk ck fk fw x κ)
     (rawCl s : State) (m : List Bool)
     (henc : ∀ g < 87, ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
       s.basis (groupMap g r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
           (History5.historyMap base (5 * g + 1) r))
-    (henc_c4 : ∀ r : Fin 6,
-      s.basis (codec4Map r) =
-        (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
-          (codec4Base base r))
+    (henc_c3 : ∀ r : Fin 6,
+      s.basis (codec3Map r) =
+        (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
+          (codec3Base base r))
     (hclean : ∀ w ∈ clean345, s.basis w = false)
     (hraw_g : ∀ k < 439,
       rawCl.basis (base k) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
       rawCl.basis (base (1028 + k)) = (SkywalkTrace.code (SkywalkTrace.next^[k] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2)
     (hraw_leg : ∀ g < 87, MeasuredCodec5.legalAt (History5.historyMap base (5 * g + 1)) rawCl.basis)
-    (hraw_c4_leg : Codec4.legalAt (codec4Base base) rawCl.basis)
+    (hraw_c3_leg : Codec3.legalAt (codec3Base base) rawCl.basis)
     (hry : ECDSAAdd.regValue yReg s.basis = κ.val) :
     let res := ECDSAAdd.run (pmReplayMul460 ck fk fw yReg) m s
     res.phase = s.phase ∧
@@ -16061,11 +16408,11 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     have hm1 : groupMap g r ∈ List.ofFn (groupMap g) := List.mem_ofFn.mpr ⟨r, rfl⟩
     have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (groupMap g r)
     simp only [List.count_append] at h3; omega
-  have hdisj_c4_ry (r : Fin 6) : codec4Map r ∉ pmRReg ∧ codec4Map r ∉ yReg := by
-    have hcnt := List.nodup_iff_count.mp codec4Map_props.2.1
-    refine ⟨fun hm => ?_, fun hm => hy_disj _ hm (codec4Map_props.1 r)⟩
-    have hm1 : codec4Map r ∈ List.ofFn codec4Map := List.mem_ofFn.mpr ⟨r, rfl⟩
-    have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (codec4Map r)
+  have hdisj_c3_ry (r : Fin 6) : codec3Map r ∉ pmRReg ∧ codec3Map r ∉ yReg := by
+    have hcnt := List.nodup_iff_count.mp codec3Map_props.2.1
+    refine ⟨fun hm => ?_, fun hm => hy_disj _ hm (codec3Map_props.1 r)⟩
+    have hm1 : codec3Map r ∈ List.ofFn codec3Map := List.mem_ofFn.mpr ⟨r, rfl⟩
+    have h1 := List.count_pos_iff.mpr hm1; have h2 := List.count_pos_iff.mpr hm; have h3 := hcnt (codec3Map r)
     simp only [List.count_append] at h3; omega
   have hclean_nry (w : Wire) (hw : w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) : w ∉ pmRReg ∧ w ∉ yReg := by
     have hcnt := List.nodup_iff_count.mp (group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0) w
@@ -16076,23 +16423,20 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
         simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt <;> omega)
   have hdec0_nry : pmDec0 ∉ pmRReg ∧ pmDec0 ∉ yReg :=
     ⟨fun hm => by
-      have h3 := (groupMap_props 0 (by omega)).2.1
-      have hc := List.nodup_iff_count.mp h3 pmDec0
+      have hc := List.nodup_iff_count.mp (groupMap_props 0 (by omega)).2.1 pmDec0
       have h1 := List.count_pos_iff.mpr hm
-      have hm5 : pmDec0 ∈ List.ofFn (groupMap 0) := List.mem_ofFn.mpr ⟨5, rfl⟩
-      have h5c := List.count_pos_iff.mpr hm5
+      have h5c := List.count_pos_iff.mpr (List.mem_ofFn.mpr ⟨5, rfl⟩ : pmDec0 ∈ List.ofFn (groupMap 0))
       simp only [List.count_append] at hc; omega,
      fun hm => hy_disj _ hm (clean345_sub_pool1065 _ pmWork_mem_clean345.2.2.2.2)⟩
-  have hdec1_s : s.basis pmDec1 = false := by
-    rw [← codec4Map_3_eq_pmDec1, henc_c4 3]
-    exact (allEncode90_clean_slots rawCl hraw_leg hraw_c4_leg).2.1
-  have hdec1_nry : pmDec1 ∉ pmRReg ∧ pmDec1 ∉ yReg := hdisj_c4_ry 3
+  have hdec1_eq : pmDec1 = codec3Map 5 := rfl
+  have hs_d1 : s.basis pmDec1 = false := by
+    rw [hdec1_eq, henc_c3 5]
+    exact (allEncode90_clean_slots rawCl hraw_leg hraw_c3_leg).2.1
   rw [pmReplayMul460]
-  obtain ⟨mCC4, mL, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
-  obtain ⟨mC, mC4, h'⟩ := hsplit _ _ mCC4 s; rw [h']; clear h'
+  obtain ⟨mCC3, mLoop, h'⟩ := hsplit _ _ m s; rw [h']; clear h'
+  obtain ⟨mC, mC3, h'⟩ := hsplit _ _ mCC3 s; rw [h']; clear h'
   have hnd_cp : (yReg ++ pmRReg).Nodup := by
-    have h0 := group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0
-    have hcnt := List.nodup_iff_count.mp h0
+    have hcnt := List.nodup_iff_count.mp (group_nodup_sub yReg hy_nd hy_disj 0 (by omega) 0)
     apply List.nodup_iff_count.mpr; intro w; have := hcnt w; simp only [List.count_cons, List.count_append] at this ⊢; omega
   have hcp := copyRegister_correct none yReg pmRReg (by rw [hy, pmRReg_len]) hnd_cp (by simp) s mC
   obtain ⟨s0, hs0⟩ : ∃ u, ECDSAAdd.run (copyRegister none yReg pmRReg) mC s = u := ⟨_, rfl⟩
@@ -16101,9 +16445,9 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     rw [hcp.2.2, hry, (ECDSAAdd.Arithmetic.regValue_zero _ _).mpr (fun w hw => hclean w (pmWork_mem_clean345.1 w hw)),
         copyValue, Nat.zero_xor]
   have hs0_y : ECDSAAdd.regValue yReg s0.basis = κ.val :=
-    (ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hcp.2.1 q (fun hm => by
+    (ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hcp.2.1 q (fun hr => by
       have hcnt := List.nodup_iff_count.mp hnd_cp q
-      have := List.count_pos_iff.mpr hq; have := List.count_pos_iff.mpr hm
+      have h1 := List.count_pos_iff.mpr hq; have h2 := List.count_pos_iff.mpr hr
       simp only [List.count_append] at hcnt; omega))).trans hry
   have hs0_pay : let z := ECDSAAdd.SkywalkNat.step^[439] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       ECDSAAdd.regValue pmRReg s0.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
@@ -16111,34 +16455,32 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
     dsimp only; rw [hterm450.1, hterm450.2]
     simp only [skywalkPayloadFor, Nat.cast_zero, mul_zero, Nat.cast_one, zero_add, one_mul]
     exact ⟨hs0_r, hs0_y⟩
-  -- Step 1: Run `pmMulCodec4Group` from `t = 439` down to `t = 436`!
-  let bodyC4 :=
-    pmMulTick ck fk fw yReg 438 (codec4Map 4) (codec4Map 5) ++
-    pmMulTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3) ++
-    pmMulTick ck fk fw yReg 436 (codec4Map 0) (codec4Map 1)
-  have hc4_eq : pmMulCodec4Group ck fk fw yReg =
-      (Codec4.decodeAt codec4Map ++ bodyC4) ++ Codec4.encodeAt codec4Map := by
-    simp only [pmMulCodec4Group, bodyC4, List.append_assoc]
-  rw [hc4_eq]
-  obtain ⟨mDB4, mE4, h'⟩ := hsplit _ _ mC4 s0; rw [h']; clear h'
-  obtain ⟨mD4, mB4, h'⟩ := hsplit _ _ mDB4 s0; rw [h']; clear h'
-  have hbodyC4_step : ∀ st : State,
-      (∀ r : Fin 6, st.basis (codec4Map r) = rawCl.basis (codec4Base base r)) →
-      (∀ q, (∀ r : Fin 6, q ≠ codec4Map r) → st.basis q = s0.basis q) →
-      (ECDSAAdd.run bodyC4 mB4 st).phase = st.phase ∧
-      (∀ q, q ∉ pmRReg → q ∉ yReg → (ECDSAAdd.run bodyC4 mB4 st).basis q = st.basis q) ∧
-      let z' := ECDSAAdd.SkywalkNat.step^[436] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      ECDSAAdd.regValue pmRReg (ECDSAAdd.run bodyC4 mB4 st).basis = (skywalkPayloadFor z'.u z'.v κ).1.val ∧
-      ECDSAAdd.regValue yReg (ECDSAAdd.run bodyC4 mB4 st).basis = (skywalkPayloadFor z'.u z'.v κ).2.val := by
-    intro st hst_cm hst_out
-    have hst_not_cm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0)
-        (r : Fin 6) : w ≠ codec4Map r := fun e => by
-      have hm1 : w ∈ List.ofFn codec4Map := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
+  let bodyC3 : Program :=
+    pmMulTick ck fk fw yReg 438 (codec3Map 4) (codec3Map 5) ++
+    pmMulTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3) ++
+    pmMulTick ck fk fw yReg 436 (codec3Map 0) (codec3Map 1)
+  have hc3_eq : pmMulCodec3Group ck fk fw yReg = Codec3.decodeAt codec3Map ++ bodyC3 ++ Codec3.encodeAt codec3Map := by
+    unfold pmMulCodec3Group; dsimp only [bodyC3]; simp only [List.append_assoc]
+  rw [hc3_eq]
+  obtain ⟨mDB3, mE3, h'⟩ := hsplit _ _ mC3 s0; rw [h']; clear h'
+  obtain ⟨mD3, mB3, h'⟩ := hsplit _ _ mDB3 s0; rw [h']; clear h'
+  have hbodyC3_step (st : State)
+      (hst_cm : ∀ r : Fin 6, st.basis (codec3Map r) = rawCl.basis (codec3Base base r))
+      (hst_out : ∀ q, (∀ r : Fin 6, q ≠ codec3Map r) → st.basis q = s0.basis q) :
+      let sMid := ECDSAAdd.run bodyC3 mB3 st
+      sMid.phase = st.phase ∧
+      (∀ q, q ∉ pmRReg → q ∉ yReg → sMid.basis q = st.basis q) ∧
+      let z := ECDSAAdd.SkywalkNat.step^[436] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+      ECDSAAdd.regValue pmRReg sMid.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+      ECDSAAdd.regValue yReg sMid.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+    have hst_not_cm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) :
+        ∀ r : Fin 6, w ≠ codec3Map r := fun r e => by
+      have hm1 : w ∈ List.ofFn codec3Map := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
       have h1 := List.count_pos_iff.mpr hm1
-      have hcnt := List.nodup_iff_count.mp codec4Map_props.2.1 w
+      have hcnt := List.nodup_iff_count.mp codec3Map_props.2.1 w
       rcases hw with h | h | h | rfl | rfl
-      · exact (hdisj_c4_ry r).1 (e ▸ h)
-      · exact (hdisj_c4_ry r).2 (e ▸ h)
+      · exact (hdisj_c3_ry r).1 (e ▸ h)
+      · exact (hdisj_c3_ry r).2 (e ▸ h)
       · have h2 := List.count_pos_iff.mpr h; simp only [List.count_cons, List.count_append] at hcnt; omega
       · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt; omega
       · simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true] at hcnt; omega
@@ -16152,19 +16494,19 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       · exact hclean _ pmWork_mem_clean345.2.2.1
       · exact hclean _ pmWork_mem_clean345.2.2.2.1
     have hcm_raw (j : Fin 3) (r0 r1 : Fin 6) (hr0 : r0.val = 2 * j.val) (hr1 : r1.val = 2 * j.val + 1) :
-        st.basis (codec4Map r0) =
+        st.basis (codec3Map r0) =
           (SkywalkTrace.code (SkywalkTrace.next^[436 + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).1 ∧
-        st.basis (codec4Map r1) =
+        st.basis (codec3Map r1) =
           (SkywalkTrace.code (SkywalkTrace.next^[436 + j.val] (SkywalkRails.encode false false (x : Int) (ECDSAAdd.p : Int)))).2 := by
-      rw [hst_cm r0, hst_cm r1, codec4Base, codec4Base]
-      have he1 : codec4Id r0 = 436 + j.val := by unfold codec4Id; split_ifs <;> omega
-      have he2 : codec4Id r1 = 1028 + (436 + j.val) := by unfold codec4Id; split_ifs <;> omega
+      rw [hst_cm r0, hst_cm r1, codec3Base, codec3Base]
+      have he1 : codec3Id r0 = 436 + j.val := by unfold codec3Id; split_ifs <;> omega
+      have he2 : codec3Id r1 = 1028 + (436 + j.val) := by unfold codec3Id; split_ifs <;> omega
       rw [he1, he2]; exact hraw_g (436 + j.val) (by omega)
     have hst_r_eq : ECDSAAdd.regValue pmRReg st.basis = ECDSAAdd.regValue pmRReg s0.basis :=
       ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hst_s0 q (Or.inl hq))
     have hst_y_eq : ECDSAAdd.regValue yReg st.basis = ECDSAAdd.regValue yReg s0.basis :=
       ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hst_s0 q (Or.inr (Or.inl hq)))
-    obtain ⟨mb21, mb0, h'⟩ := hsplit _ _ mB4 st; rw [h']; clear h'
+    obtain ⟨mb21, mb0, h'⟩ := hsplit _ _ mB3 st; rw [h']; clear h'
     obtain ⟨mb2, mb1, h'⟩ := hsplit _ _ mb21 st; rw [h']; clear h'
     have hcl_of {st' : State} (hfr' : ∀ q, q ∉ pmRReg → q ∉ yReg → st'.basis q = st.basis q) :
         (∀ w ∈ pmCarry, st'.basis w = false) ∧ st'.basis pmScE = false ∧ st'.basis pmSc0 = false :=
@@ -16172,103 +16514,99 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
        (hfr' _ (hclean_nry _ (by simp)).1 (hclean_nry _ (by simp)).2).trans (hst_s _ (by simp)),
        (hfr' _ (hclean_nry _ (by simp)).1 (hclean_nry _ (by simp)).2).trans (hst_s _ (by simp))⟩
     have hcl2 := hcl_of (st' := st) (fun _ _ _ => rfl)
-    obtain ⟨s2', hs2'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg 438 (codec4Map 4) (codec4Map 5)) mb2 st = u := ⟨_, rfl⟩
-    obtain ⟨s1', hs1'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg 437 (codec4Map 2) (codec4Map 3)) mb1 s2' = u := ⟨_, rfl⟩
+    obtain ⟨s2', hs2'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg 438 (codec3Map 4) (codec3Map 5)) mb2 st = u := ⟨_, rfl⟩
+    obtain ⟨s1', hs1'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg 437 (codec3Map 2) (codec3Map 3)) mb1 s2' = u := ⟨_, rfl⟩
     rw [hs2', hs1']
     have ht2 := pmMulTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      438 (by omega) (by omega) (codec4Map 4) (codec4Map 5) (codec4_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
+      438 (by omega) (by omega) (codec3Map 4) (codec3Map 5) (codec3_nodup_pair yReg hy_nd hy_disj 4 5 (by decide))
       (fun _ => hterm450) st mb2 (hcm_raw 2 4 5 rfl rfl).1 (hcm_raw 2 4 5 rfl rfl).2 hcl2.1 hcl2.2.1 hcl2.2.2
       (by rw [hst_r_eq, hst_y_eq]; exact hs0_pay)
     rw [hs2'] at ht2
     have hcl1 := hcl_of ht2.2.1
     have ht1 := pmMulTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      437 (by omega) (by omega) (codec4Map 2) (codec4Map 3) (codec4_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
+      437 (by omega) (by omega) (codec3Map 2) (codec3Map 3) (codec3_nodup_pair yReg hy_nd hy_disj 2 3 (by decide))
       (fun _ => hterm450) s2' mb1
-      ((ht2.2.1 _ (hdisj_c4_ry 2).1 (hdisj_c4_ry 2).2).trans (hcm_raw 1 2 3 rfl rfl).1)
-      ((ht2.2.1 _ (hdisj_c4_ry 3).1 (hdisj_c4_ry 3).2).trans (hcm_raw 1 2 3 rfl rfl).2)
+      ((ht2.2.1 _ (hdisj_c3_ry 2).1 (hdisj_c3_ry 2).2).trans (hcm_raw 1 2 3 rfl rfl).1)
+      ((ht2.2.1 _ (hdisj_c3_ry 3).1 (hdisj_c3_ry 3).2).trans (hcm_raw 1 2 3 rfl rfl).2)
       hcl1.1 hcl1.2.1 hcl1.2.2 ⟨ht2.2.2.1, ht2.2.2.2⟩
     rw [hs1'] at ht1
     have hfr1 (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : s1'.basis q = st.basis q := (ht1.2.1 q hqr hqy).trans (ht2.2.1 q hqr hqy)
     have hcl0 := hcl_of hfr1
     have ht0 := pmMulTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
-      436 (by omega) (by omega) (codec4Map 0) (codec4Map 1) (codec4_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
+      436 (by omega) (by omega) (codec3Map 0) (codec3Map 1) (codec3_nodup_pair yReg hy_nd hy_disj 0 1 (by decide))
       (fun _ => hterm450) s1' mb0
-      ((hfr1 _ (hdisj_c4_ry 0).1 (hdisj_c4_ry 0).2).trans (hcm_raw 0 0 1 rfl rfl).1)
-      ((hfr1 _ (hdisj_c4_ry 1).1 (hdisj_c4_ry 1).2).trans (hcm_raw 0 0 1 rfl rfl).2)
+      ((hfr1 _ (hdisj_c3_ry 0).1 (hdisj_c3_ry 0).2).trans (hcm_raw 0 0 1 rfl rfl).1)
+      ((hfr1 _ (hdisj_c3_ry 1).1 (hdisj_c3_ry 1).2).trans (hcm_raw 0 0 1 rfl rfl).2)
       hcl0.1 hcl0.2.1 hcl0.2.2 ⟨ht1.2.2.1, ht1.2.2.2⟩
     refine ⟨ht0.1.trans (ht1.1.trans ht2.1),
       fun q hqr hqy => (ht0.2.1 q hqr hqy).trans (hfr1 q hqr hqy), ht0.2.2.1, ht0.2.2.2⟩
   have henc_0 : ∀ r : Fin 6,
-      s0.basis (codec4Map r) = (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis (codec4Base base r) :=
-    fun r => (hcp.2.1 _ (hdisj_c4_ry r).1).trans (henc_c4 r)
-  have hde4 := codec4_decode_body_encode rawCl s0 bodyC4 mD4 mB4 mE4 hraw_c4_leg henc_0
+      s0.basis (codec3Map r) = (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis (codec3Base base r) :=
+    fun r => (hcp.2.1 _ (hdisj_c3_ry r).1).trans (henc_c3 r)
+  have hde3 := codec3_decode_body_encode rawCl s0 bodyC3 mD3 mB3 mE3 hraw_c3_leg henc_0
     (fun st hcm hout => by
-      have hb := hbodyC4_step st hcm hout
-      exact ⟨hb.1, fun r => hb.2.1 _ (hdisj_c4_ry r).1 (hdisj_c4_ry r).2⟩)
-  set sRaw4 : State := ⟨s0.phase, fun q =>
-    if h : ∃ r : Fin 6, codec4Map r = q then rawCl.basis (codec4Base base (Classical.choose h)) else s0.basis q⟩
-  have hb_raw4 := hbodyC4_step sRaw4 (fun r => by
-    have hex : ∃ r' : Fin 6, codec4Map r' = codec4Map r := ⟨r, rfl⟩
-    simp only [sRaw4, dif_pos hex]; rw [codec4Map_props.2.2.1 (Classical.choose_spec hex)])
-    (fun q hq => by have hn : ¬∃ r : Fin 6, codec4Map r = q := fun ⟨r, hr⟩ => hq r hr.symm; simp only [sRaw4, dif_neg hn])
-  obtain ⟨s04, hs04⟩ : ∃ u, ECDSAAdd.run (Codec4.encodeAt codec4Map) mE4
-    (ECDSAAdd.run bodyC4 mB4 (ECDSAAdd.run (Codec4.decodeAt codec4Map) mD4 s0)) = u := ⟨_, rfl⟩
-  dsimp only at hde4 ⊢; rw [hs04] at hde4 ⊢
-  have hs04_fr (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : s04.basis q = s.basis q := by
-    by_cases hex : ∃ r : Fin 6, codec4Map r = q
-    · obtain ⟨r, rfl⟩ := hex; exact (hde4.2.1 r).trans (hcp.2.1 _ hqr)
-    · have hne : ∀ r : Fin 6, q ≠ codec4Map r := fun r hr => hex ⟨r, hr.symm⟩
-      rw [hde4.2.2 q hne, hb_raw4.2.1 q hqr hqy]
-      have hn : ¬∃ r : Fin 6, codec4Map r = q := fun ⟨r, hr⟩ => hne r hr.symm
-      exact (by simp only [sRaw4, dif_neg hn] : sRaw4.basis q = s0.basis q).trans (hcp.2.1 q hqr)
-  have hs04_pay : let z := ECDSAAdd.SkywalkNat.step^[5 * 87 + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      ECDSAAdd.regValue pmRReg s04.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
-      ECDSAAdd.regValue yReg s04.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
-    dsimp only
-    have h436 : 5 * 87 + 1 = 436 := rfl
-    rw [h436]
-    exact ⟨by rw [ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hde4.2.2 q (fun r hr => (hdisj_c4_ry r).1 (hr ▸ hq)))]; exact hb_raw4.2.2.1,
-           by rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde4.2.2 q (fun r hr => (hdisj_c4_ry r).2 (hr ▸ hq)))]; exact hb_raw4.2.2.2⟩
-  -- Step 2: Run the 87 `History5` groups in reverse (`86..0`) directly (no bank packing).
+      have hb := hbodyC3_step st hcm hout
+      exact ⟨hb.1, fun r => hb.2.1 _ (hdisj_c3_ry r).1 (hdisj_c3_ry r).2⟩)
+  set sRaw3 : State := ⟨s0.phase, fun q =>
+    if h : ∃ r : Fin 6, codec3Map r = q then rawCl.basis (codec3Base base (Classical.choose h)) else s0.basis q⟩
+  have hb_raw3 := hbodyC3_step sRaw3 (fun r => by
+    have hex : ∃ r' : Fin 6, codec3Map r' = codec3Map r := ⟨r, rfl⟩
+    simp only [sRaw3, dif_pos hex]; rw [codec3Map_props.2.2.1 (Classical.choose_spec hex)])
+    (fun q hq => by have hn : ¬∃ r : Fin 6, codec3Map r = q := fun ⟨r, hr⟩ => hq r hr.symm; simp only [sRaw3, dif_neg hn])
+  obtain ⟨s03, hs03⟩ : ∃ u, ECDSAAdd.run (Codec3.encodeAt codec3Map) mE3
+    (ECDSAAdd.run bodyC3 mB3 (ECDSAAdd.run (Codec3.decodeAt codec3Map) mD3 s0)) = u := ⟨_, rfl⟩
+  dsimp only at hde3 ⊢; rw [hs03] at hde3 ⊢
+  have hs03_fr (q : Wire) (hqr : q ∉ pmRReg) (hqy : q ∉ yReg) : s03.basis q = s.basis q := by
+    by_cases hex : ∃ r : Fin 6, codec3Map r = q
+    · obtain ⟨r, rfl⟩ := hex; exact (hde3.2.1 r).trans (hcp.2.1 _ hqr)
+    · have hne : ∀ r : Fin 6, q ≠ codec3Map r := fun r hr => hex ⟨r, hr.symm⟩
+      rw [hde3.2.2 q hne, hb_raw3.2.1 q hqr hqy]
+      have hn : ¬∃ r : Fin 6, codec3Map r = q := fun ⟨r, hr⟩ => hne r hr.symm
+      exact (by simp only [sRaw3, dif_neg hn] : sRaw3.basis q = s0.basis q).trans (hcp.2.1 q hqr)
+  have hs03_pay : let z := ECDSAAdd.SkywalkNat.step^[5 * 87 + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+      ECDSAAdd.regValue pmRReg s03.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+      ECDSAAdd.regValue yReg s03.basis = (skywalkPayloadFor z.u z.v κ).2.val :=
+    ⟨(ECDSAAdd.Arithmetic.regValue_congr pmRReg _ _ (fun q hq => hde3.2.2 q (fun r hr => (hdisj_c3_ry r).1 (hr ▸ hq)))).trans hb_raw3.2.2.1,
+     (ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde3.2.2 q (fun r hr => (hdisj_c3_ry r).2 (hr ▸ hq)))).trans hb_raw3.2.2.2⟩
   have hgrp_mul (g : Nat) (hg : g < 87) (sIn : State) (mG : List Bool)
       (hclean_in : ∀ w ∈ clean345, w ∉ pmRReg → sIn.basis w = false)
       (hd1_in : sIn.basis pmDec1 = false)
       (henc_in : ∀ r : Fin 10, r.val ≠ 5 → r.val ≠ 9 →
         sIn.basis (groupMap g r) =
-          (ECDSAAdd.run (allEncode1 base 87 ++ Codec4.encodeAt (codec4Base base)) List.nil rawCl).basis
+          (ECDSAAdd.run (allEncode1 base 87 ++ Codec3.encodeAt (codec3Base base)) List.nil rawCl).basis
             (History5.historyMap base (5 * g + 1) r))
       (hpay : let z := ECDSAAdd.SkywalkNat.step^[5 * (g + 1) + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
         ECDSAAdd.regValue pmRReg sIn.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
         ECDSAAdd.regValue yReg sIn.basis = (skywalkPayloadFor z.u z.v κ).2.val) :
-      let st := ECDSAAdd.run (pmMulGroup ck fk fw yReg g) mG sIn
-      st.phase = sIn.phase ∧
-      (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = sIn.basis q) ∧
+      let sOut := ECDSAAdd.run (pmMulGroup ck fk fw yReg g) mG sIn
+      sOut.phase = sIn.phase ∧
+      (∀ q, q ∉ pmRReg → q ∉ yReg → sOut.basis q = sIn.basis q) ∧
       let z := ECDSAAdd.SkywalkNat.step^[5 * g + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-      ECDSAAdd.regValue pmRReg st.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
-      ECDSAAdd.regValue yReg st.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
-    let body :=
+      ECDSAAdd.regValue pmRReg sOut.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+      ECDSAAdd.regValue yReg sOut.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+    let body : Program :=
       pmMulTick ck fk fw yReg (5 * g + 5) (groupMap g 8) (groupMap g 9) ++
       pmMulTick ck fk fw yReg (5 * g + 4) (groupMap g 6) (groupMap g 7) ++
       pmMulTick ck fk fw yReg (5 * g + 3) (groupMap g 4) (groupMap g 5) ++
       pmMulTick ck fk fw yReg (5 * g + 2) (groupMap g 2) (groupMap g 3) ++
       pmMulTick ck fk fw yReg (5 * g + 1) (groupMap g 0) (groupMap g 1)
     have hgrp_eq : pmMulGroup ck fk fw yReg g =
-        (MeasuredCodec5.decodeAt (groupMap g) ++ body) ++ MeasuredCodec5.encodeAt (groupMap g) := by
-      simp only [pmMulGroup, body, List.append_assoc]
+        MeasuredCodec5.decodeAt (groupMap g) ++ body ++ MeasuredCodec5.encodeAt (groupMap g) := by
+      unfold pmMulGroup; dsimp only [body]; simp only [List.append_assoc]
     dsimp only; rw [hgrp_eq]
     obtain ⟨mDB, mE, h'⟩ := hsplit _ _ mG sIn; rw [h']; clear h'
     obtain ⟨mD, mB, h'⟩ := hsplit _ _ mDB sIn; rw [h']; clear h'
-    have hbody_step : ∀ st : State,
-        (∀ r : Fin 10, st.basis (groupMap g r) = rawCl.basis (History5.historyMap base (5 * g + 1) r)) →
-        (∀ q, (∀ r : Fin 10, q ≠ groupMap g r) → st.basis q = sIn.basis q) →
-        (ECDSAAdd.run body mB st).phase = st.phase ∧
-        (∀ q, q ∉ pmRReg → q ∉ yReg → (ECDSAAdd.run body mB st).basis q = st.basis q) ∧
+    have hbody_step (st : State)
+        (hst_gm : ∀ r : Fin 10, st.basis (groupMap g r) = rawCl.basis (History5.historyMap base (5 * g + 1) r))
+        (hst_out : ∀ q, (∀ r : Fin 10, q ≠ groupMap g r) → st.basis q = sIn.basis q) :
+        let sMid := ECDSAAdd.run body mB st
+        sMid.phase = st.phase ∧
+        (∀ q, q ∉ pmRReg → q ∉ yReg → sMid.basis q = st.basis q) ∧
         let z := ECDSAAdd.SkywalkNat.step^[5 * g + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
-        ECDSAAdd.regValue pmRReg (ECDSAAdd.run body mB st).basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
-        ECDSAAdd.regValue yReg (ECDSAAdd.run body mB st).basis = (skywalkPayloadFor z.u z.v κ).2.val := by
-      intro st hst_gm hst_out
-      have hst_not_gm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0)
-          (r : Fin 10) : w ≠ groupMap g r := fun e => by
+        ECDSAAdd.regValue pmRReg sMid.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
+        ECDSAAdd.regValue yReg sMid.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
+      have hst_not_gm (w : Wire) (hw : w ∈ pmRReg ∨ w ∈ yReg ∨ w ∈ pmCarry ∨ w = pmScE ∨ w = pmSc0) :
+          ∀ r : Fin 10, w ≠ groupMap g r := fun r e => by
         have hm1 : w ∈ List.ofFn (groupMap g) := e ▸ List.mem_ofFn.mpr ⟨r, rfl⟩
         have h1 := List.count_pos_iff.mpr hm1
         have hcnt := List.nodup_iff_count.mp (groupMap_props g hg).2.1 w
@@ -16315,10 +16653,11 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       obtain ⟨s2', hs2'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg (5 * g + 3) (groupMap g 4) (groupMap g 5)) mb2 s3' = u := ⟨_, rfl⟩
       obtain ⟨s1', hs1'⟩ : ∃ u, ECDSAAdd.run (pmMulTick ck fk fw yReg (5 * g + 2) (groupMap g 2) (groupMap g 3)) mb1 s2' = u := ⟨_, rfl⟩
       rw [hs4', hs3', hs2', hs1']
+      have heq5 : 5 * (g + 1) + 1 = 5 * g + 5 + 1 := by omega
       have ht4 := pmMulTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
         (5 * g + 5) (by omega) (by omega) (groupMap g 8) (groupMap g 9) (group_nodup_pair yReg hy_nd hy_disj g hg 8 9 (by decide))
         (fun _ => hterm450) st mb4 (hgm_raw 4 8 9 rfl rfl).1 (hgm_raw 4 8 9 rfl rfl).2 hcl4.1 hcl4.2.1 hcl4.2.2
-        (by rw [hst_r_eq, hst_y_eq]; exact hpay)
+        (by rw [hst_r_eq, hst_y_eq, ← heq5]; exact hpay)
       rw [hs4'] at ht4
       have hcl3 := hcl_of ht4.2.1
       have ht3 := pmMulTick_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy x hx_odd hx_lt κ hgood_pm
@@ -16378,7 +16717,7 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       exact hb_raw.2.2.1
     · rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => hde.2.2 q (fun r hr => (hdisj_g_ry g hg r).2 (hr ▸ hq)))]
       exact hb_raw.2.2.2
-  have hrange : ∀ len ≤ 87, ∀ (sCur : State) (mR : List Bool),
+  have hrange : ∀ len, len ≤ 87 → ∀ sCur mR,
       (∀ q, q ∉ pmRReg → q ∉ yReg → sCur.basis q = s.basis q) →
       (let z := ECDSAAdd.SkywalkNat.step^[5 * len + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
        ECDSAAdd.regValue pmRReg sCur.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
@@ -16386,7 +16725,7 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       let st := ECDSAAdd.run ((List.range len).reverse.flatMap (pmMulGroup ck fk fw yReg)) mR sCur
       st.phase = sCur.phase ∧
       (∀ q, q ∉ pmRReg → q ∉ yReg → st.basis q = s.basis q) ∧
-      let z := ECDSAAdd.SkywalkNat.step^[1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
+      let z := ECDSAAdd.SkywalkNat.step^[5 * 0 + 1] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)
       ECDSAAdd.regValue pmRReg st.basis = (skywalkPayloadFor z.u z.v κ).1.val ∧
       ECDSAAdd.regValue yReg st.basis = (skywalkPayloadFor z.u z.v κ).2.val := by
     intro len hlen
@@ -16401,73 +16740,75 @@ theorem pmReplayMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (
       obtain ⟨mG, mRest, h'⟩ := hsplit _ _ mR sCur; rw [h']; clear h'
       have h1 := hgrp_mul l (by omega) sCur mG
         (fun w hw hnr => (hfr w hnr (fun hm => hy_disj w hm (clean345_sub_pool1065 w hw))).trans (hclean w hw))
-        ((hfr pmDec1 hdec1_nry.1 hdec1_nry.2).trans hdec1_s)
+        ((hfr pmDec1 (by rw [hdec1_eq]; exact (hdisj_c3_ry 5).1) (by rw [hdec1_eq]; exact (hdisj_c3_ry 5).2)).trans hs_d1)
         (fun r h5 h9 => (hfr _ (hdisj_g_ry l (by omega) r).1 (hdisj_g_ry l (by omega) r).2).trans (henc l (by omega) r h5 h9))
         hpay
       have h2 := ih (by omega) (ECDSAAdd.run (pmMulGroup ck fk fw yReg l) mG sCur) mRest
         (fun q hqr hqy => (h1.2.1 q hqr hqy).trans (hfr q hqr hqy)) ⟨h1.2.2.1, h1.2.2.2⟩
       exact ⟨h2.1.trans h1.1, h2.2.1, h2.2.2.1, h2.2.2.2⟩
-  have hB := hrange 87 (le_refl 87) s04 mL hs04_fr hs04_pay
-  obtain ⟨sB, hsB⟩ : ∃ u, ECDSAAdd.run ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) mL s04 = u := ⟨_, rfl⟩
+  have hB := hrange 87 (le_refl 87) s03 mLoop hs03_fr hs03_pay
+  obtain ⟨sB, hsB⟩ : ∃ u, ECDSAAdd.run ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) mLoop s03 = u := ⟨_, rfl⟩
   dsimp only at hB ⊢; rw [hsB] at hB ⊢
   have hs1 := skywalkPayload_step1_start x hx_odd hx_lt κ
   have hB_r : ECDSAAdd.regValue pmRReg sB.basis = 0 := by
-    have := hB.2.2.1; dsimp only at this hs1; rw [hs1, ZMod.val_zero] at this; exact this
+    have := hB.2.2.1; dsimp only at this hs1; rw [Nat.mul_zero, Nat.zero_add, hs1, ZMod.val_zero] at this; exact this
   have hB_y : ECDSAAdd.regValue yReg sB.basis = ((x : ECDSAAdd.Fp) * κ).val := by
-    have := hB.2.2.2; dsimp only at this hs1; rw [hs1] at this; exact this
-  refine ⟨hB.1.trans (hde4.1.trans hcp.1), fun q hqy => ?_, hB_y⟩
+    have := hB.2.2.2; dsimp only at this hs1; rw [Nat.mul_zero, Nat.zero_add, hs1] at this; exact this
+  refine ⟨hB.1.trans (hde3.1.trans hcp.1), fun q hqy => ?_, hB_y⟩
   by_cases hqr : q ∈ pmRReg
   · rw [(ECDSAAdd.Arithmetic.regValue_zero _ _).mp hB_r q hqr, hclean q (pmWork_mem_clean345.1 q hqr)]
   · exact hB.2.1 q hqr hqy
 
 /-! ## Section 5. Full `pmDiv460` & `pmMul460` (Odd-Lift + 7-Segment Walk + Replay + Reverse) -/
 
-def pmDiv460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
-  pmOddLiftPre pmXReg yReg pmCarry255 isEven pmCin ++
+def pmDiv460 (ck fk fw negFW : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
+  pmOddLiftPre negFW pmXReg yReg pmCarry255 isEven pmCin ++
   pmForward460 ++
   pmReplayDiv460 ck fk fw yReg ++
   pmReverse460 ++
-  pmOddLiftPost pmXReg pmCarry255 isEven pmCin
+  pmOddLiftPost negFW pmXReg pmCarry255 isEven pmCin
 
-def pmMul460 (ck fk fw : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
-  pmOddLiftPre pmXReg yReg pmCarry255 isEven pmCin ++
+def pmMul460 (ck fk fw negFW : Nat) (yReg : List Wire) (isEven : Wire) : Program :=
+  pmOddLiftPre negFW pmXReg yReg pmCarry255 isEven pmCin ++
   pmForward460 ++
   pmReplayMul460 ck fk fw yReg ++
   pmReverse460 ++
-  pmOddLiftPost pmXReg pmCarry255 isEven pmCin
+  pmOddLiftPost negFW pmXReg pmCarry255 isEven pmCin
 
-theorem pmDivMul460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_counts (ck fk fw negFW : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+    (hneg_lo : 36 ≤ negFW) (hneg_hi : negFW ≤ 256)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup) (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) :
-    ECDSAAdd.toffoliCount (pmDiv460 ck fk fw yReg isEven) =
-      268786 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
-    ECDSAAdd.measurementCount (pmDiv460 ck fk fw yReg isEven) =
-      136824 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
-    ECDSAAdd.toffoliCount (pmMul460 ck fk fw yReg isEven) =
-      268421 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
-    ECDSAAdd.measurementCount (pmMul460 ck fk fw yReg isEven) =
-      136459 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
-  have hol := pmOddLift_counts pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
+    ECDSAAdd.toffoliCount (pmDiv460 ck fk fw negFW yReg isEven) =
+      267160 + 3 * (negFW - 5) + 412 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+    ECDSAAdd.measurementCount (pmDiv460 ck fk fw negFW yReg isEven) =
+      135447 + 3 * (negFW - 5) + 412 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
+    ECDSAAdd.toffoliCount (pmMul460 ck fk fw negFW yReg isEven) =
+      267304 + 3 * (negFW - 5) + 412 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+    ECDSAAdd.measurementCount (pmMul460 ck fk fw negFW yReg isEven) =
+      135591 + 3 * (negFW - 5) + 412 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+  have hol := pmOddLift_counts negFW hneg_lo hneg_hi pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
-  have hrp := pmReplay460_counts ck fk fw hck hfk_lo hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
+  have hrp := pmReplay460_counts ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
   simp only [pmDiv460, pmMul460, ECDSAAdd.toffoliCount_append, ECDSAAdd.measurementCount_append,
     hol.1, hol.2.1, hol.2.2.1, hol.2.2.2, hfr.1, hfr.2.1, hfr.2.2.1, hfr.2.2.2,
     hrp.1, hrp.2.1, hrp.2.2.1, hrp.2.2.2]
   exact ⟨by omega, by omega, by omega, by omega⟩
 
-theorem pmDivMul460_slots (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_slots (ck fk fw negFW : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+    (hneg_hi : negFW ≤ 256)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) :
-    ECDSAAdd.Challenge.gateSlots (pmDiv460 ck fk fw yReg isEven) ≤ 15000000 ∧
-    ECDSAAdd.Challenge.gateSlots (pmMul460 ck fk fw yReg isEven) ≤ 15000000 := by
-  have hol := pmOddLift_slots pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy
+    ECDSAAdd.Challenge.gateSlots (pmDiv460 ck fk fw negFW yReg isEven) ≤ 15000000 ∧
+    ECDSAAdd.Challenge.gateSlots (pmMul460 ck fk fw negFW yReg isEven) ≤ 15000000 := by
+  have hol := pmOddLift_slots negFW hneg_hi pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy
   have hfr := pmForwardReverse460_slots
   have hrp := pmReplay460_slots ck fk fw hck hfk hfw_lo hfw_hi yReg hy
   simp only [pmDiv460, pmMul460, ECDSAAdd.Challenge.gateSlots_append]
   exact ⟨by omega, by omega⟩
 
-theorem pmDivMul460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_physical (ck fk fw negFW : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg) :
-    GatePhysical (pmDiv460 ck fk fw yReg isEven) ∧ GatePhysical (pmMul460 ck fk fw yReg isEven) := by
+    GatePhysical (pmDiv460 ck fk fw negFW yReg isEven) ∧ GatePhysical (pmMul460 ck fk fw negFW yReg isEven) := by
   have hnd_ol : (isEven :: pmCin :: (pmXReg ++ yReg ++ pmCarry255)).Nodup := by
     have hpool := pmOddLift_pool_sub
     have hcnt_p := List.nodup_iff_count.mp hpool.2.2.2
@@ -16496,18 +16837,18 @@ theorem pmDivMul460_physical (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79
         have hz := List.count_eq_zero.mpr hnp
         simp only [List.count_cons, List.count_append, beq_self_eq_true, if_true, hzy] at hz ⊢; omega
       · simp only [List.count_cons, List.count_append, hzy, beq_iff_eq, if_neg (Ne.symm hwi)] at h1 ⊢; omega
-  have hol := pmOddLift_physical pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hnd_ol
+  have hol := pmOddLift_physical negFW pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hnd_ol
   have hfr := pmForwardReverse460_physical
   have hrp := pmReplay460_physical ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
   simp only [pmDiv460, pmMul460, gatePhysical_append]
   exact ⟨⟨⟨⟨⟨hol.1, hfr.1⟩, hrp.1⟩, hfr.2⟩, hol.2⟩, ⟨⟨⟨⟨hol.1, hfr.1⟩, hrp.2⟩, hfr.2⟩, hol.2⟩⟩
 
-theorem pmDivMul460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDivMul460_wires (ck fk fw negFW : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) :
-    ECDSAAdd.wires (pmDiv460 ck fk fw yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset ∧
-    ECDSAAdd.wires (pmMul460 ck fk fw yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset := by
+    ECDSAAdd.wires (pmDiv460 ck fk fw negFW yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset ∧
+    ECDSAAdd.wires (pmMul460 ck fk fw negFW yReg isEven) ⊆ (isEven :: (pool1065 ++ yReg)).toFinset := by
   have hpool := pmOddLift_pool_sub
-  have hol := pmOddLift_wires pmXReg yReg pmCarry255 isEven pmCin pmXReg_len
+  have hol := pmOddLift_wires negFW pmXReg yReg pmCarry255 isEven pmCin pmXReg_len
   have hfr := pmForwardReverse460_wires
   have hrp := pmReplay460_wires ck fk fw hck hfk hfw_lo hfw_hi yReg hy
   have hsub_ol1 : (isEven :: pmCin :: (pmXReg ++ yReg ++ pmCarry255)).toFinset ⊆ (isEven :: (pool1065 ++ yReg)).toFinset := by
@@ -16536,17 +16877,20 @@ theorem pmDivMul460_wires (ck fk fw : Nat) (hck : ck ≤ 80) (hfk : fk ≤ 79) (
       (hol.1.trans hsub_ol1) (hfr.1.trans hsub_p)) (hrp.2.trans hsub_py)) (hfr.2.trans hsub_p)) (hol.2.trans hsub_ol2)⟩
 
 /-- End-to-end correctness of `pmDiv460`: maps `(X, Y) ↦ (X, Y / X)` with zero side effects outside `yReg`! -/
-theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmDiv460_correct (ck fk fw negFW : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+    (hneg_lo : 36 ≤ negFW) (hneg_hi : negFW ≤ 256)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg)
     (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 : 0 < Y) (hY : Y < ECDSAAdd.p)
+    (hXwin : X % 2 = 0 → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
+    (hYwin : X % 2 = 0 → Y % 2 ^ negFW + cNat ≤ 2 ^ negFW)
     (hgood_env : GoodStack env460 (oddLiftNat X))
     (hgood_pm : GoodPMDivWalk ck fk fw (oddLiftNat X) ((Y : ECDSAAdd.Fp) / (X : ECDSAAdd.Fp)))
     (s : State) (m : List Bool)
     (hrx : ECDSAAdd.regValue pmXReg s.basis = X) (hry : ECDSAAdd.regValue yReg s.basis = Y)
     (hie0 : s.basis isEven = false)
     (hcl : ∀ w ∈ pool1065, w ∉ pmXReg → s.basis w = false) :
-    let res := ECDSAAdd.run (pmDiv460 ck fk fw yReg isEven) m s
+    let res := ECDSAAdd.run (pmDiv460 ck fk fw negFW yReg isEven) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ yReg → res.basis q = s.basis q) ∧
     ECDSAAdd.regValue yReg res.basis = ((Y : ECDSAAdd.Fp) / (X : ECDSAAdd.Fp)).val := by
@@ -16597,21 +16941,21 @@ theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
   obtain ⟨m123, m4, h'⟩ := hsplit _ _ m1234 s; rw [h']; clear h'
   obtain ⟨m12, m3, h'⟩ := hsplit _ _ m123 s; rw [h']; clear h'
   obtain ⟨m1, m2, h'⟩ := hsplit _ _ m12 s; rw [h']; clear h'
-  obtain ⟨s1, hs1⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPre pmXReg yReg pmCarry255 isEven pmCin) m1 s = u := ⟨_, rfl⟩
+  obtain ⟨s1, hs1⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPre negFW pmXReg yReg pmCarry255 isEven pmCin) m1 s = u := ⟨_, rfl⟩
   obtain ⟨s2, hs2⟩ : ∃ u, ECDSAAdd.run pmForward460 m2 s1 = u := ⟨_, rfl⟩
   obtain ⟨s3, hs3⟩ : ∃ u, ECDSAAdd.run (pmReplayDiv460 ck fk fw yReg) m3 s2 = u := ⟨_, rfl⟩
   obtain ⟨s4, hs4⟩ : ∃ u, ECDSAAdd.run pmReverse460 m4 s3 = u := ⟨_, rfl⟩
-  obtain ⟨s5, hs5⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPost pmXReg pmCarry255 isEven pmCin) m5 s4 = u := ⟨_, rfl⟩
+  obtain ⟨s5, hs5⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPost negFW pmXReg pmCarry255 isEven pmCin) m5 s4 = u := ⟨_, rfl⟩
   rw [hs1, hs2, hs3, hs4, hs5]
-  have h1 := pmOddLiftPre_correct pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len hnd_ol s m1 X Y hX0 hX hY0 hY
+  have h1 := pmOddLiftPre_correct negFW hneg_lo hneg_hi pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len hnd_ol s m1 X Y hX0 hX hY0 hY hXwin hYwin
     hrx hry hie0 (hcl pmCin hpool.2.1 hcin_nx) (fun w hw => hcl w (hpool.1 w hw) (hcar_nx w hw))
   rw [hs1] at h1
   have hodd := oddLiftNat_odd hX0 hX
   have hs1_cl : ∀ w ∈ pool1065, w ∉ pmXReg → s1.basis w = false := fun w hw hnx =>
     (h1.2.2.2.2 w hnx (fun hyw => hy_disj w hyw hw) (fun e => hie_pool (e ▸ hw))).trans (hcl w hw hnx)
-  obtain ⟨rawCl, h2_ph, h2_out, h2_live, h2_c4, h2_clean, h2_raw, h2_leg, h2_c4_leg, h2_rev⟩ :=
+  obtain ⟨rawCl, h2_ph, h2_out, h2_live, h2_c3, h2_clean, h2_raw, h2_leg, h2_c3_leg, h2_rev⟩ :=
     pmForward460_correct (oddLiftNat X) hodd.1 hodd.2.1 hodd.2.2 hgood_env s1 m2 h1.2.2.1 hs1_cl
-  rw [hs2] at h2_ph h2_out h2_live h2_c4 h2_clean h2_rev
+  rw [hs2] at h2_ph h2_out h2_live h2_c3 h2_clean h2_rev
   set κ : ECDSAAdd.Fp := (Y : ECDSAAdd.Fp) / (X : ECDSAAdd.Fp)
   have hx_ne : (X : ECDSAAdd.Fp) ≠ 0 := fun h => by
     have hv := congrArg ZMod.val h; rw [ZMod.val_natCast_of_lt hX, ZMod.val_zero] at hv; omega
@@ -16625,7 +16969,7 @@ theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
       · simp only [he, ↓reduceIte]; field_simp [hx_ne]
     rw [hprod, ZMod.val_natCast_of_lt (by split_ifs <;> omega)]
   have h3 := pmReplayDiv460_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
-    (oddLiftNat X) hodd.1 hodd.2.2 hgood_env κ hgood_pm rawCl s2 m3 h2_live h2_c4 h2_clean h2_raw h2_leg h2_c4_leg hs2_y
+    (oddLiftNat X) hodd.1 hodd.2.2 hgood_env κ hgood_pm rawCl s2 m3 h2_live h2_c3 h2_clean h2_raw h2_leg h2_c3_leg hs2_y
   rw [hs3] at h3
   have h4 := h2_rev s3 m4 (fun w hw => h3.2.1 w (fun hyw => hy_disj w hyw hw))
   rw [hs4] at h4
@@ -16636,7 +16980,7 @@ theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
   have hs4_cin : s4.basis pmCin = false := (h4.2.1 pmCin hpool.2.1).trans (hs1_cl pmCin hpool.2.1 hcin_nx)
   have hs4_car : ∀ w ∈ pmCarry255, s4.basis w = false := fun w hw =>
     (h4.2.1 w (hpool.1 w hw)).trans (hs1_cl w (hpool.1 w hw) (hcar_nx w hw))
-  have h5 := pmOddLiftPost_correct pmXReg pmCarry255 isEven pmCin pmXReg_len pmCarry255_len hnd_ol2 s4 m5 X hX0 hX
+  have h5 := pmOddLiftPost_correct negFW hneg_lo hneg_hi pmXReg pmCarry255 isEven pmCin pmXReg_len pmCarry255_len hnd_ol2 s4 m5 X hX0 hX hXwin
     hs4_x hs4_ie hs4_cin hs4_car
   rw [hs5] at h5
   have h5_x_eq : ∀ q ∈ pmXReg, s5.basis q = s.basis q := by
@@ -16660,17 +17004,20 @@ theorem pmDiv460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
         (h4.2.2 q (hy_disj q hq))), h3.2.2]
 
 /-- End-to-end correctness of `pmMul460`: maps `(X, Y) ↦ (X, Y * X)` with zero side effects outside `yReg`! -/
-theorem pmMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 2 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+theorem pmMul460_correct (ck fk fw negFW : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 1 ≤ fk ∧ fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 81)
+    (hneg_lo : 36 ≤ negFW) (hneg_hi : negFW ≤ 256)
     (yReg : List Wire) (isEven : Wire) (hy : yReg.length = 256) (hy_nd : yReg.Nodup)
     (hy_disj : ∀ w ∈ yReg, w ∉ pool1065) (hie_pool : isEven ∉ pool1065) (hie_y : isEven ∉ yReg)
     (X Y : Nat) (hX0 : 0 < X) (hX : X < ECDSAAdd.p) (hY0 : 0 < Y) (hY : Y < ECDSAAdd.p)
+    (hXwin : X % 2 = 0 → X % 2 ^ negFW + cNat ≤ 2 ^ negFW)
+    (hYwin : X % 2 = 0 → Y % 2 ^ negFW + cNat ≤ 2 ^ negFW)
     (hgood_env : GoodStack env460 (oddLiftNat X))
     (hgood_pm : GoodPMMulWalk ck fk fw (oddLiftNat X) (if X % 2 = 0 then -(Y : ECDSAAdd.Fp) else (Y : ECDSAAdd.Fp)))
     (s : State) (m : List Bool)
     (hrx : ECDSAAdd.regValue pmXReg s.basis = X) (hry : ECDSAAdd.regValue yReg s.basis = Y)
     (hie0 : s.basis isEven = false)
     (hcl : ∀ w ∈ pool1065, w ∉ pmXReg → s.basis w = false) :
-    let res := ECDSAAdd.run (pmMul460 ck fk fw yReg isEven) m s
+    let res := ECDSAAdd.run (pmMul460 ck fk fw negFW yReg isEven) m s
     res.phase = s.phase ∧
     (∀ q, q ∉ yReg → res.basis q = s.basis q) ∧
     ECDSAAdd.regValue yReg res.basis = ((Y : ECDSAAdd.Fp) * (X : ECDSAAdd.Fp)).val := by
@@ -16720,21 +17067,21 @@ theorem pmMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
   obtain ⟨m123, m4, h'⟩ := hsplit _ _ m1234 s; rw [h']; clear h'
   obtain ⟨m12, m3, h'⟩ := hsplit _ _ m123 s; rw [h']; clear h'
   obtain ⟨m1, m2, h'⟩ := hsplit _ _ m12 s; rw [h']; clear h'
-  obtain ⟨s1, hs1⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPre pmXReg yReg pmCarry255 isEven pmCin) m1 s = u := ⟨_, rfl⟩
+  obtain ⟨s1, hs1⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPre negFW pmXReg yReg pmCarry255 isEven pmCin) m1 s = u := ⟨_, rfl⟩
   obtain ⟨s2, hs2⟩ : ∃ u, ECDSAAdd.run pmForward460 m2 s1 = u := ⟨_, rfl⟩
   obtain ⟨s3, hs3⟩ : ∃ u, ECDSAAdd.run (pmReplayMul460 ck fk fw yReg) m3 s2 = u := ⟨_, rfl⟩
   obtain ⟨s4, hs4⟩ : ∃ u, ECDSAAdd.run pmReverse460 m4 s3 = u := ⟨_, rfl⟩
-  obtain ⟨s5, hs5⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPost pmXReg pmCarry255 isEven pmCin) m5 s4 = u := ⟨_, rfl⟩
+  obtain ⟨s5, hs5⟩ : ∃ u, ECDSAAdd.run (pmOddLiftPost negFW pmXReg pmCarry255 isEven pmCin) m5 s4 = u := ⟨_, rfl⟩
   rw [hs1, hs2, hs3, hs4, hs5]
-  have h1 := pmOddLiftPre_correct pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len hnd_ol s m1 X Y hX0 hX hY0 hY
+  have h1 := pmOddLiftPre_correct negFW hneg_lo hneg_hi pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len hnd_ol s m1 X Y hX0 hX hY0 hY hXwin hYwin
     hrx hry hie0 (hcl pmCin hpool.2.1 hcin_nx) (fun w hw => hcl w (hpool.1 w hw) (hcar_nx w hw))
   rw [hs1] at h1
   have hodd := oddLiftNat_odd hX0 hX
   have hs1_cl : ∀ w ∈ pool1065, w ∉ pmXReg → s1.basis w = false := fun w hw hnx =>
     (h1.2.2.2.2 w hnx (fun hyw => hy_disj w hyw hw) (fun e => hie_pool (e ▸ hw))).trans (hcl w hw hnx)
-  obtain ⟨rawCl, h2_ph, h2_out, h2_live, h2_c4, h2_clean, h2_raw, h2_leg, h2_c4_leg, h2_rev⟩ :=
+  obtain ⟨rawCl, h2_ph, h2_out, h2_live, h2_c3, h2_clean, h2_raw, h2_leg, h2_c3_leg, h2_rev⟩ :=
     pmForward460_correct (oddLiftNat X) hodd.1 hodd.2.1 hodd.2.2 hgood_env s1 m2 h1.2.2.1 hs1_cl
-  rw [hs2] at h2_ph h2_out h2_live h2_c4 h2_clean h2_rev
+  rw [hs2] at h2_ph h2_out h2_live h2_c3 h2_clean h2_rev
   set κ : ECDSAAdd.Fp := if X % 2 = 0 then -(Y : ECDSAAdd.Fp) else (Y : ECDSAAdd.Fp)
   have hs2_y : ECDSAAdd.regValue yReg s2.basis = κ.val := by
     rw [ECDSAAdd.Arithmetic.regValue_congr yReg _ _ (fun q hq => h2_out q (hy_disj q hq)), h1.2.2.2.1]
@@ -16746,7 +17093,7 @@ theorem pmMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
       rw [hneg, ZMod.val_natCast_of_lt (by omega)]
     · simp only [he, ↓reduceIte, ZMod.val_natCast_of_lt hY]
   have h3 := pmReplayMul460_correct ck fk fw hck hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj
-    (oddLiftNat X) hodd.1 hodd.2.2 hgood_env κ hgood_pm rawCl s2 m3 h2_live h2_c4 h2_clean h2_raw h2_leg h2_c4_leg hs2_y
+    (oddLiftNat X) hodd.1 hodd.2.2 hgood_env κ hgood_pm rawCl s2 m3 h2_live h2_c3 h2_clean h2_raw h2_leg h2_c3_leg hs2_y
   rw [hs3] at h3
   have h4 := h2_rev s3 m4 (fun w hw => h3.2.1 w (fun hyw => hy_disj w hyw hw))
   rw [hs4] at h4
@@ -16757,7 +17104,7 @@ theorem pmMul460_correct (ck fk fw : Nat) (hck : 1 ≤ ck ∧ ck ≤ 80) (hfk : 
   have hs4_cin : s4.basis pmCin = false := (h4.2.1 pmCin hpool.2.1).trans (hs1_cl pmCin hpool.2.1 hcin_nx)
   have hs4_car : ∀ w ∈ pmCarry255, s4.basis w = false := fun w hw =>
     (h4.2.1 w (hpool.1 w hw)).trans (hs1_cl w (hpool.1 w hw) (hcar_nx w hw))
-  have h5 := pmOddLiftPost_correct pmXReg pmCarry255 isEven pmCin pmXReg_len pmCarry255_len hnd_ol2 s4 m5 X hX0 hX
+  have h5 := pmOddLiftPost_correct negFW hneg_lo hneg_hi pmXReg pmCarry255 isEven pmCin pmXReg_len pmCarry255_len hnd_ol2 s4 m5 X hX0 hX hXwin
     hs4_x hs4_ie hs4_cin hs4_car
   rw [hs5] at h5
   have h5_x_eq : ∀ q ∈ pmXReg, s5.basis q = s.basis q := by
