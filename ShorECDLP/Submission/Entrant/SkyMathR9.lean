@@ -12821,526 +12821,521 @@ namespace ShorECDLP.Entrant.SkywalkTail485
 
 /-- Exact balanced-tree post-width schedule matching `Env460Walk.env460PostW` definitionally. -/
 def pw440R10 (i : Nat) : Nat :=
-  if 440 ≤ i then 2 else
-  (if i < 266 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 57 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 85 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 258 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 257 then 140 else 139))) else (if i < 262 then (if i < 260 then (if i < 259 then 138 else 137) else (if i < 261 then 136 else 135)) else (if i < 264 then (if i < 263 then 134 else 133) else (if i < 265 then 132 else 131))))))) else (if i < 355 then (if i < 302 then (if i < 282 then (if i < 274 then (if i < 270 then (if i < 268 then (if i < 267 then 130 else 129) else (if i < 269 then 128 else 127)) else (if i < 272 then (if i < 271 then 126 else 125) else (if i < 273 then 124 else 123))) else (if i < 278 then (if i < 276 then (if i < 275 then 122 else 121) else (if i < 277 then 120 else 119)) else (if i < 280 then (if i < 279 then 118 else 117) else (if i < 281 then 116 else 115)))) else (if i < 291 then (if i < 287 then (if i < 284 then (if i < 283 then 114 else 113) else (if i < 286 then 112 else 111)) else (if i < 289 then (if i < 288 then 110 else 109) else (if i < 290 then 108 else 107))) else (if i < 296 then (if i < 293 then (if i < 292 then 106 else 105) else (if i < 295 then 104 else 103)) else (if i < 299 then (if i < 298 then 102 else 101) else (if i < 301 then 100 else 99))))) else (if i < 328 then (if i < 315 then (if i < 309 then (if i < 305 then (if i < 304 then 98 else 97) else (if i < 307 then 96 else 95)) else (if i < 312 then (if i < 310 then 94 else 93) else (if i < 314 then 92 else 91))) else (if i < 322 then (if i < 318 then (if i < 317 then 90 else 89) else (if i < 320 then 88 else 87)) else (if i < 325 then (if i < 323 then 86 else 85) else (if i < 327 then 84 else 83)))) else (if i < 341 then (if i < 335 then (if i < 332 then (if i < 330 then 82 else 81) else (if i < 333 then 80 else 79)) else (if i < 338 then (if i < 337 then 78 else 77) else (if i < 340 then 76 else 75))) else (if i < 348 then (if i < 345 then (if i < 343 then 74 else 73) else (if i < 346 then 72 else 71)) else (if i < 351 then (if i < 350 then 70 else 69) else (if i < 353 then 68 else 67)))))) else (if i < 407 then (if i < 381 then (if i < 368 then (if i < 361 then (if i < 358 then (if i < 356 then 66 else 65) else (if i < 360 then 64 else 63)) else (if i < 364 then (if i < 363 then 62 else 61) else (if i < 366 then 60 else 59))) else (if i < 374 then (if i < 371 then (if i < 369 then 58 else 57) else (if i < 373 then 56 else 55)) else (if i < 378 then (if i < 376 then 54 else 53) else (if i < 379 then 52 else 51)))) else (if i < 394 then (if i < 387 then (if i < 384 then (if i < 382 then 50 else 49) else (if i < 386 then 48 else 47)) else (if i < 391 then (if i < 389 then 46 else 45) else (if i < 392 then 44 else 43))) else (if i < 403 then (if i < 398 then (if i < 396 then 42 else 41) else (if i < 400 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
+  if 439 ≤ i then 2 else
+  (if i < 268 then (if i < 126 then (if i < 76 then (if i < 50 then (if i < 38 then (if i < 30 then (if i < 28 then (if i < 25 then 258 else 257) else (if i < 29 then 256 else 255)) else (if i < 34 then (if i < 33 then 254 else 253) else (if i < 35 then 252 else 251))) else (if i < 44 then (if i < 40 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 48 then (if i < 45 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 64 then (if i < 57 then (if i < 54 then (if i < 53 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 59 then 238 else 237) else (if i < 62 then 236 else 235))) else (if i < 70 then (if i < 67 then (if i < 65 then 234 else 233) else (if i < 68 then 232 else 231)) else (if i < 73 then (if i < 71 then 230 else 229) else (if i < 75 then 228 else 227))))) else (if i < 101 then (if i < 88 then (if i < 82 then (if i < 79 then (if i < 78 then 226 else 225) else (if i < 81 then 224 else 223)) else (if i < 85 then (if i < 84 then 222 else 221) else (if i < 87 then 220 else 219))) else (if i < 95 then (if i < 92 then (if i < 90 then 218 else 217) else (if i < 93 then 216 else 215)) else (if i < 98 then (if i < 96 then 214 else 213) else (if i < 99 then 212 else 211)))) else (if i < 113 then (if i < 107 then (if i < 104 then (if i < 102 then 210 else 209) else (if i < 106 then 208 else 207)) else (if i < 110 then (if i < 109 then 206 else 205) else (if i < 112 then 204 else 203))) else (if i < 120 then (if i < 116 then (if i < 115 then 202 else 201) else (if i < 118 then 200 else 199)) else (if i < 123 then (if i < 121 then 198 else 197) else (if i < 124 then 196 else 195)))))) else (if i < 175 then (if i < 150 then (if i < 138 then (if i < 132 then (if i < 129 then (if i < 127 then 194 else 193) else (if i < 130 then 192 else 191)) else (if i < 135 then (if i < 133 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 144 then (if i < 141 then (if i < 140 then 186 else 185) else (if i < 143 then 184 else 183)) else (if i < 147 then (if i < 146 then 182 else 181) else (if i < 149 then 180 else 179)))) else (if i < 163 then (if i < 156 then (if i < 153 then (if i < 152 then 178 else 177) else (if i < 155 then 176 else 175)) else (if i < 160 then (if i < 158 then 174 else 173) else (if i < 161 then 172 else 171))) else (if i < 169 then (if i < 166 then (if i < 164 then 170 else 169) else (if i < 167 then 168 else 167)) else (if i < 172 then (if i < 170 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 200 then (if i < 187 then (if i < 181 then (if i < 178 then (if i < 176 then 162 else 161) else (if i < 180 then 160 else 159)) else (if i < 184 then (if i < 183 then 158 else 157) else (if i < 186 then 156 else 155))) else (if i < 193 then (if i < 190 then (if i < 189 then 154 else 153) else (if i < 192 then 152 else 151)) else (if i < 197 then (if i < 195 then 150 else 149) else (if i < 198 then 148 else 147)))) else (if i < 260 then (if i < 205 then (if i < 203 then (if i < 201 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 209 then (if i < 208 then 142 else 141) else (if i < 259 then 140 else 139))) else (if i < 264 then (if i < 262 then (if i < 261 then 138 else 137) else (if i < 263 then 136 else 135)) else (if i < 266 then (if i < 265 then 134 else 133) else (if i < 267 then 132 else 131))))))) else (if i < 355 then (if i < 303 then (if i < 284 then (if i < 276 then (if i < 272 then (if i < 270 then (if i < 269 then 130 else 129) else (if i < 271 then 128 else 127)) else (if i < 274 then (if i < 273 then 126 else 125) else (if i < 275 then 124 else 123))) else (if i < 280 then (if i < 278 then (if i < 277 then 122 else 121) else (if i < 279 then 120 else 119)) else (if i < 282 then (if i < 281 then 118 else 117) else (if i < 283 then 116 else 115)))) else (if i < 292 then (if i < 288 then (if i < 286 then (if i < 285 then 114 else 113) else (if i < 287 then 112 else 111)) else (if i < 290 then (if i < 289 then 110 else 109) else (if i < 291 then 108 else 107))) else (if i < 297 then (if i < 295 then (if i < 293 then 106 else 105) else (if i < 296 then 104 else 103)) else (if i < 300 then (if i < 298 then 102 else 101) else (if i < 301 then 100 else 99))))) else (if i < 329 then (if i < 316 then (if i < 309 then (if i < 306 then (if i < 304 then 98 else 97) else (if i < 308 then 96 else 95)) else (if i < 312 then (if i < 311 then 94 else 93) else (if i < 314 then 92 else 91))) else (if i < 322 then (if i < 319 then (if i < 317 then 90 else 89) else (if i < 321 then 88 else 87)) else (if i < 326 then (if i < 324 then 86 else 85) else (if i < 327 then 84 else 83)))) else (if i < 342 then (if i < 335 then (if i < 332 then (if i < 331 then 82 else 81) else (if i < 334 then 80 else 79)) else (if i < 339 then (if i < 337 then 78 else 77) else (if i < 340 then 76 else 75))) else (if i < 349 then (if i < 345 then (if i < 344 then 74 else 73) else (if i < 347 then 72 else 71)) else (if i < 352 then (if i < 350 then 70 else 69) else (if i < 354 then 68 else 67)))))) else (if i < 406 then (if i < 381 then (if i < 368 then (if i < 362 then (if i < 358 then (if i < 357 then 66 else 65) else (if i < 360 then 64 else 63)) else (if i < 365 then (if i < 363 then 62 else 61) else (if i < 367 then 60 else 59))) else (if i < 375 then (if i < 372 then (if i < 370 then 58 else 57) else (if i < 373 then 56 else 55)) else (if i < 378 then (if i < 376 then 54 else 53) else (if i < 380 then 52 else 51)))) else (if i < 395 then (if i < 388 then (if i < 385 then (if i < 383 then 50 else 49) else (if i < 386 then 48 else 47)) else (if i < 391 then (if i < 390 then 46 else 45) else (if i < 393 then 44 else 43))) else (if i < 402 then (if i < 400 then (if i < 397 then 42 else 41) else (if i < 401 then 40 else 39)) else (if i < 404 then (if i < 403 then 38 else 37) else (if i < 405 then 36 else 35))))) else (if i < 422 then (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 34 else 33) else (if i < 409 then 32 else 31)) else (if i < 412 then (if i < 411 then 30 else 29) else (if i < 413 then 28 else 27))) else (if i < 418 then (if i < 416 then (if i < 415 then 26 else 25) else (if i < 417 then 24 else 23)) else (if i < 420 then (if i < 419 then 22 else 21) else (if i < 421 then 20 else 19)))) else (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 18 else 17) else (if i < 425 then 16 else 15)) else (if i < 428 then (if i < 427 then 14 else 13) else (if i < 429 then 12 else 11))) else (if i < 434 then (if i < 432 then (if i < 431 then 10 else 9) else (if i < 433 then 8 else 7)) else (if i < 436 then (if i < 435 then 6 else 5) else (if i < 437 then 4 else (if i < 438 then 3 else 2)))))))))
 
-def d_invT0_R10 : DyadicHi := ((DyadicHi.ofRat 1000 1845).pow 7).shift (7 * (49 : Int))
+def d_invT0_R10 : DyadicHi := ((DyadicHi.ofRat 1000 1950).pow 7).shift (7 * (49 : Int))
 
 section Cert102R10
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1500000
 
 private theorem sliceR10_0_218 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 0 218 = ⟨3065328984, -51⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 0 218 = ⟨2442739466, -51⟩ := by
   decide +kernel
 
-private theorem sliceR10_218_258 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 218 40 = ⟨2657775634, -57⟩ := by
-  decide +kernel
-
-private theorem sliceR10_258_259 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 258 1 = ⟨2702911894, -57⟩ := by
+private theorem sliceR10_218_259 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 218 41 = ⟨0, 0⟩ := by
   decide +kernel
 
 private theorem sliceR10_259_260 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 259 1 = ⟨2725480023, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 259 1 = ⟨2317624543, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_260_261 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 260 1 = ⟨2736764088, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 260 1 = ⟨2339075265, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_261_262 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 261 1 = ⟨2742406121, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 261 1 = ⟨2349800626, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_262_263 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 262 1 = ⟨2745227137, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 262 1 = ⟨2355163306, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_263_264 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 263 1 = ⟨2746637646, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 263 1 = ⟨2357844647, -58⟩ := by
   decide +kernel
 
-private theorem sliceR10_264_266 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 264 2 = ⟨2747519214, -56⟩ := by
+private theorem sliceR10_264_265 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 264 1 = ⟨2359185317, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_265_266 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 265 1 = ⟨2359855652, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_266_267 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 266 1 = ⟨2747901546, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 266 1 = ⟨2360250230, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_267_268 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 267 1 = ⟨2747989702, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 267 1 = ⟨2360417814, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_268_269 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 268 1 = ⟨2748063486, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 268 1 = ⟨2360501606, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_269_270 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 269 1 = ⟨2748171119, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 269 1 = ⟨2360543501, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_270_271 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 270 1 = ⟨2748266967, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 270 1 = ⟨2360623859, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_271_272 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 271 1 = ⟨2748315962, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 271 1 = ⟨2360805521, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_272_273 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 272 1 = ⟨2748335298, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 272 1 = ⟨2360979758, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_273_274 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 273 1 = ⟨2748345600, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 273 1 = ⟨2361066506, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_274_275 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 274 1 = ⟨2748424554, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 274 1 = ⟨2361095289, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_275_276 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 275 1 = ⟨2748537895, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 275 1 = ⟨2361103293, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_276_277 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 276 1 = ⟨2748780602, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 276 1 = ⟨2361239154, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_277_278 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 277 1 = ⟨2749184677, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 277 1 = ⟨2361223042, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_278_279 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 278 1 = ⟨2749846499, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 278 1 = ⟨2361370147, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_279_280 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 279 1 = ⟨2750889570, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 279 1 = ⟨2361486826, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_280_281 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 280 1 = ⟨2752669766, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 280 1 = ⟨2361823026, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_281_282 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 281 1 = ⟨2755480642, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 281 1 = ⟨2362402709, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_282_283 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 282 1 = ⟨2760196879, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 282 1 = ⟨2363194772, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_283_284 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 283 1 = ⟨2767568031, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 283 1 = ⟨2364173435, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_284_285 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 284 1 = ⟨2779850041, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 284 1 = ⟨2365996386, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_285_286 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 285 1 = ⟨0, 0⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 285 1 = ⟨2369038559, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_286_287 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 286 1 = ⟨3610992603, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 286 1 = ⟨2373730449, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_287_288 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 287 1 = ⟨3642814155, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 287 1 = ⟨2381602630, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_288_289 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 288 1 = ⟨3691059338, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 288 1 = ⟨2393634937, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_289_290 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 289 1 = ⟨3771260701, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 289 1 = ⟨2413503568, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_290_291 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 290 1 = ⟨3893993995, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 290 1 = ⟨2444208601, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_291_292 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 291 1 = ⟨4096335741, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 291 1 = ⟨2494453511, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_292_293 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 292 1 = ⟨2203769675, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 292 1 = ⟨2572730751, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_293_294 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 293 1 = ⟨2457709296, -57⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 293 1 = ⟨2699273075, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_294_296 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 294 2 = ⟨3431387773, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 294 2 = ⟨3523610033, -59⟩ := by
   decide +kernel
 
 private theorem sliceR10_296_297 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 296 1 = ⟨4066406786, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 296 1 = ⟨3833739916, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_297_299 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 297 2 = ⟨2844576777, -58⟩ := by
+private theorem sliceR10_297_298 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 297 1 = ⟨2169958081, -58⟩ := by
   decide +kernel
 
-private theorem sliceR10_299_300 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 299 1 = ⟨3614589139, -58⟩ := by
+private theorem sliceR10_298_299 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 298 1 = ⟨2550692234, -58⟩ := by
   decide +kernel
 
-private theorem sliceR10_300_302 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 300 2 = ⟨2683614560, -58⟩ := by
+private theorem sliceR10_299_301 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 299 2 = ⟨3673247018, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_302_303 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 302 1 = ⟨3630031043, -58⟩ := by
+private theorem sliceR10_301_302 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 301 1 = ⟨2313240523, -58⟩ := by
   decide +kernel
 
-private theorem sliceR10_303_305 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 303 2 = ⟨2736542559, -58⟩ := by
+private theorem sliceR10_302_304 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 302 2 = ⟨3384534767, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_305_306 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 305 1 = ⟨3925506112, -58⟩ := by
+private theorem sliceR10_304_305 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 304 1 = ⟨2292376291, -58⟩ := by
   decide +kernel
 
-private theorem sliceR10_306_308 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 306 2 = ⟨3023081925, -58⟩ := by
+private theorem sliceR10_305_307 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 305 2 = ⟨3455142531, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_308_310 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 308 2 = ⟨2317309102, -58⟩ := by
+private theorem sliceR10_307_309 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 307 2 = ⟨2611034027, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_310_311 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 310 1 = ⟨3477050964, -58⟩ := by
+private theorem sliceR10_309_310 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 309 1 = ⟨3755706774, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_311_313 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 311 2 = ⟨2715424680, -58⟩ := by
+private theorem sliceR10_310_312 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 310 2 = ⟨2903022643, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_312_313 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 312 1 = ⟨2161121093, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_313_315 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 313 2 = ⟨4178256308, -59⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 313 2 = ⟨3361960293, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_315_316 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 315 1 = ⟨3226727986, -58⟩ := by
+private theorem sliceR10_315_317 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 315 2 = ⟨2606045677, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_316_318 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 316 2 = ⟨2505925527, -58⟩ := by
+private theorem sliceR10_317_318 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 317 1 = ⟨4003918654, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_318_319 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 318 1 = ⟨3910289807, -58⟩ := by
+private theorem sliceR10_318_320 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 318 2 = ⟨3139827617, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_319_321 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 319 2 = ⟨3052021313, -58⟩ := by
+private theorem sliceR10_320_322 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 320 2 = ⟨2426642748, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_321_323 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 321 2 = ⟨2378435436, -58⟩ := by
+private theorem sliceR10_322_323 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 322 1 = ⟨3778383780, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_323_324 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 323 1 = ⟨3722272952, -58⟩ := by
+private theorem sliceR10_323_325 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 323 2 = ⟨2935101389, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_324_326 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 324 2 = ⟨2885874258, -58⟩ := by
+private theorem sliceR10_325_327 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 325 2 = ⟨2314514284, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_326_328 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 326 2 = ⟨2274576838, -58⟩ := by
+private theorem sliceR10_327_328 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 327 1 = ⟨3591907057, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_328_329 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 328 1 = ⟨3532840977, -58⟩ := by
+private theorem sliceR10_328_330 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 328 2 = ⟨2805295207, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_329_331 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 329 2 = ⟨2775611980, -58⟩ := by
+private theorem sliceR10_330_332 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 330 2 = ⟨2209389435, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_331_333 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 331 2 = ⟨2182766754, -58⟩ := by
+private theorem sliceR10_332_333 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 332 1 = ⟨3402736495, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_333_334 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 333 1 = ⟨3361646820, -58⟩ := by
+private theorem sliceR10_333_335 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 333 2 = ⟨2683584229, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_334_336 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 334 2 = ⟨2647667281, -58⟩ := by
+private theorem sliceR10_335_336 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 335 1 = ⟨4160495816, -59⟩ := by
   decide +kernel
 
 private theorem sliceR10_336_338 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 336 2 = ⟨4114859670, -59⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 336 2 = ⟨3265904930, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_338_339 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 338 1 = ⟨3237526049, -58⟩ := by
+private theorem sliceR10_338_340 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 338 2 = ⟨2570095294, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_339_341 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 339 2 = ⟨2528737201, -58⟩ := by
+private theorem sliceR10_340_341 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 340 1 = ⟨3948710495, -59⟩ := by
   decide +kernel
 
 private theorem sliceR10_341_343 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 341 2 = ⟨3905505830, -58⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 341 2 = ⟨3110145845, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_343_344 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 343 1 = ⟨3072056036, -58⟩ := by
+private theorem sliceR10_343_345 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 343 2 = ⟨2410913876, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_344_346 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 344 2 = ⟨2376120344, -58⟩ := by
+private theorem sliceR10_345_346 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 345 1 = ⟨3782057964, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_346_347 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 346 1 = ⟨3737173171, -58⟩ := by
+private theorem sliceR10_346_348 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 346 2 = ⟨2961604243, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_347_349 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 347 2 = ⟨2912400188, -58⟩ := by
+private theorem sliceR10_348_350 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 348 2 = ⟨2285446889, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_349_351 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 349 2 = ⟨2259508718, -58⟩ := by
+private theorem sliceR10_350_351 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 350 1 = ⟨3583206292, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_351_352 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 351 1 = ⟨3544351890, -58⟩ := by
+private theorem sliceR10_351_353 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 351 2 = ⟨2774857486, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_352_354 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 352 2 = ⟨2736628908, -58⟩ := by
+private theorem sliceR10_353_355 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 353 2 = ⟨2184892863, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_354_356 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 354 2 = ⟨2153142893, -58⟩ := by
+private theorem sliceR10_355_356 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 355 1 = ⟨3401843020, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_356_357 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 356 1 = ⟨3347642687, -58⟩ := by
+private theorem sliceR10_356_358 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 356 2 = ⟨2628644070, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_357_359 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 357 2 = ⟨2599974377, -58⟩ := by
+private theorem sliceR10_358_359 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 358 1 = ⟨4121384615, -59⟩ := by
   decide +kernel
 
 private theorem sliceR10_359_361 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 359 2 = ⟨4082369509, -59⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 359 2 = ⟨3184576360, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_361_362 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 361 1 = ⟨3140820847, -58⟩ := by
+private theorem sliceR10_361_363 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 361 2 = ⟨2503618917, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_362_364 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 362 2 = ⟨2467610269, -58⟩ := by
+private theorem sliceR10_363_364 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 363 1 = ⟨3895026660, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_364_365 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 364 1 = ⟨3832805223, -58⟩ := by
+private theorem sliceR10_364_366 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 364 2 = ⟨3010967334, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_365_367 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 365 2 = ⟨2977881179, -58⟩ := by
+private theorem sliceR10_366_368 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 366 2 = ⟨2366346466, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_367_369 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 367 2 = ⟨2337361127, -58⟩ := by
+private theorem sliceR10_368_369 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 368 1 = ⟨3642853323, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_369_370 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 369 1 = ⟨3592326974, -58⟩ := by
+private theorem sliceR10_369_371 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 369 2 = ⟨2860027650, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_370_372 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 370 2 = ⟨2818793667, -58⟩ := by
+private theorem sliceR10_371_373 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 371 2 = ⟨2237218308, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_372_374 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 372 2 = ⟨2194718534, -58⟩ := by
+private theorem sliceR10_373_374 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 373 1 = ⟨3445274250, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_374_375 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 374 1 = ⟨3402656955, -58⟩ := by
+private theorem sliceR10_374_376 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 374 2 = ⟨2706626878, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_375_377 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 375 2 = ⟨2670745937, -58⟩ := by
+private theorem sliceR10_376_377 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 376 1 = ⟨4163579495, -59⟩ := by
   decide +kernel
 
 private theorem sliceR10_377_379 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 377 2 = ⟨4112177347, -59⟩ := by
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 377 2 = ⟨3269835125, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_379_380 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 379 1 = ⟨3218475471, -58⟩ := by
+private theorem sliceR10_379_381 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 379 2 = ⟨2555398094, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_380_382 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 380 2 = ⟨2507764044, -58⟩ := by
+private theorem sliceR10_381_382 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 381 1 = ⟨3932411807, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_382_383 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 382 1 = ⟨3883316458, -58⟩ := by
+private theorem sliceR10_382_384 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 382 2 = ⟨3103934689, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_383_385 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 383 2 = ⟨3062918478, -58⟩ := by
+private theorem sliceR10_384_386 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 384 2 = ⟨2445509789, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_385_387 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 385 2 = ⟨2405392442, -58⟩ := by
+private theorem sliceR10_386_387 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 386 1 = ⟨3826106099, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_387_388 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 387 1 = ⟨3787323756, -58⟩ := by
+private theorem sliceR10_387_389 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 387 2 = ⟨3134895484, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_388_390 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 388 2 = ⟨3098021963, -58⟩ := by
+private theorem sliceR10_389_391 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 389 2 = ⟨2683503939, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_390_392 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 390 2 = ⟨2661649103, -58⟩ := by
+private theorem sliceR10_391_392 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 391 1 = ⟨4278025078, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_392_393 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 392 1 = ⟨4218301315, -58⟩ := by
+private theorem sliceR10_392_394 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 392 2 = ⟨3926994861, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_393_395 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 393 2 = ⟨3893094723, -58⟩ := by
+private theorem sliceR10_394_396 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 394 2 = ⟨3860839912, -59⟩ := by
   decide +kernel
 
-private theorem sliceR10_395_397 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 395 2 = ⟨3831705818, -58⟩ := by
-  decide +kernel
-
-private theorem sliceR10_397_399 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 397 2 = ⟨3983867178, -58⟩ := by
-  decide +kernel
-
-private theorem sliceR10_399_440 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 399 41 = ⟨2167121155, -57⟩ := by
+private theorem sliceR10_396_439 :
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 396 43 = ⟨4015731048, -59⟩ := by
   decide +kernel
 
 def slices102R10 : List (Nat × Nat × DyadicHi) := [
-  (0, 218, ⟨3065328984, -51⟩),
-  (218, 258, ⟨2657775634, -57⟩),
-  (258, 259, ⟨2702911894, -57⟩),
-  (259, 260, ⟨2725480023, -57⟩),
-  (260, 261, ⟨2736764088, -57⟩),
-  (261, 262, ⟨2742406121, -57⟩),
-  (262, 263, ⟨2745227137, -57⟩),
-  (263, 264, ⟨2746637646, -57⟩),
-  (264, 266, ⟨2747519214, -56⟩),
-  (266, 267, ⟨2747901546, -57⟩),
-  (267, 268, ⟨2747989702, -57⟩),
-  (268, 269, ⟨2748063486, -57⟩),
-  (269, 270, ⟨2748171119, -57⟩),
-  (270, 271, ⟨2748266967, -57⟩),
-  (271, 272, ⟨2748315962, -57⟩),
-  (272, 273, ⟨2748335298, -57⟩),
-  (273, 274, ⟨2748345600, -57⟩),
-  (274, 275, ⟨2748424554, -57⟩),
-  (275, 276, ⟨2748537895, -57⟩),
-  (276, 277, ⟨2748780602, -57⟩),
-  (277, 278, ⟨2749184677, -57⟩),
-  (278, 279, ⟨2749846499, -57⟩),
-  (279, 280, ⟨2750889570, -57⟩),
-  (280, 281, ⟨2752669766, -57⟩),
-  (281, 282, ⟨2755480642, -57⟩),
-  (282, 283, ⟨2760196879, -57⟩),
-  (283, 284, ⟨2767568031, -57⟩),
-  (284, 285, ⟨2779850041, -57⟩),
-  (285, 286, ⟨0, 0⟩),
-  (286, 287, ⟨3610992603, -58⟩),
-  (287, 288, ⟨3642814155, -58⟩),
-  (288, 289, ⟨3691059338, -58⟩),
-  (289, 290, ⟨3771260701, -58⟩),
-  (290, 291, ⟨3893993995, -58⟩),
-  (291, 292, ⟨4096335741, -58⟩),
-  (292, 293, ⟨2203769675, -57⟩),
-  (293, 294, ⟨2457709296, -57⟩),
-  (294, 296, ⟨3431387773, -58⟩),
-  (296, 297, ⟨4066406786, -58⟩),
-  (297, 299, ⟨2844576777, -58⟩),
-  (299, 300, ⟨3614589139, -58⟩),
-  (300, 302, ⟨2683614560, -58⟩),
-  (302, 303, ⟨3630031043, -58⟩),
-  (303, 305, ⟨2736542559, -58⟩),
-  (305, 306, ⟨3925506112, -58⟩),
-  (306, 308, ⟨3023081925, -58⟩),
-  (308, 310, ⟨2317309102, -58⟩),
-  (310, 311, ⟨3477050964, -58⟩),
-  (311, 313, ⟨2715424680, -58⟩),
-  (313, 315, ⟨4178256308, -59⟩),
-  (315, 316, ⟨3226727986, -58⟩),
-  (316, 318, ⟨2505925527, -58⟩),
-  (318, 319, ⟨3910289807, -58⟩),
-  (319, 321, ⟨3052021313, -58⟩),
-  (321, 323, ⟨2378435436, -58⟩),
-  (323, 324, ⟨3722272952, -58⟩),
-  (324, 326, ⟨2885874258, -58⟩),
-  (326, 328, ⟨2274576838, -58⟩),
-  (328, 329, ⟨3532840977, -58⟩),
-  (329, 331, ⟨2775611980, -58⟩),
-  (331, 333, ⟨2182766754, -58⟩),
-  (333, 334, ⟨3361646820, -58⟩),
-  (334, 336, ⟨2647667281, -58⟩),
-  (336, 338, ⟨4114859670, -59⟩),
-  (338, 339, ⟨3237526049, -58⟩),
-  (339, 341, ⟨2528737201, -58⟩),
-  (341, 343, ⟨3905505830, -58⟩),
-  (343, 344, ⟨3072056036, -58⟩),
-  (344, 346, ⟨2376120344, -58⟩),
-  (346, 347, ⟨3737173171, -58⟩),
-  (347, 349, ⟨2912400188, -58⟩),
-  (349, 351, ⟨2259508718, -58⟩),
-  (351, 352, ⟨3544351890, -58⟩),
-  (352, 354, ⟨2736628908, -58⟩),
-  (354, 356, ⟨2153142893, -58⟩),
-  (356, 357, ⟨3347642687, -58⟩),
-  (357, 359, ⟨2599974377, -58⟩),
-  (359, 361, ⟨4082369509, -59⟩),
-  (361, 362, ⟨3140820847, -58⟩),
-  (362, 364, ⟨2467610269, -58⟩),
-  (364, 365, ⟨3832805223, -58⟩),
-  (365, 367, ⟨2977881179, -58⟩),
-  (367, 369, ⟨2337361127, -58⟩),
-  (369, 370, ⟨3592326974, -58⟩),
-  (370, 372, ⟨2818793667, -58⟩),
-  (372, 374, ⟨2194718534, -58⟩),
-  (374, 375, ⟨3402656955, -58⟩),
-  (375, 377, ⟨2670745937, -58⟩),
-  (377, 379, ⟨4112177347, -59⟩),
-  (379, 380, ⟨3218475471, -58⟩),
-  (380, 382, ⟨2507764044, -58⟩),
-  (382, 383, ⟨3883316458, -58⟩),
-  (383, 385, ⟨3062918478, -58⟩),
-  (385, 387, ⟨2405392442, -58⟩),
-  (387, 388, ⟨3787323756, -58⟩),
-  (388, 390, ⟨3098021963, -58⟩),
-  (390, 392, ⟨2661649103, -58⟩),
-  (392, 393, ⟨4218301315, -58⟩),
-  (393, 395, ⟨3893094723, -58⟩),
-  (395, 397, ⟨3831705818, -58⟩),
-  (397, 399, ⟨3983867178, -58⟩),
-  (399, 440, ⟨2167121155, -57⟩)
+  (0, 218, ⟨2442739466, -51⟩),
+  (218, 259, ⟨0, 0⟩),
+  (259, 260, ⟨2317624543, -58⟩),
+  (260, 261, ⟨2339075265, -58⟩),
+  (261, 262, ⟨2349800626, -58⟩),
+  (262, 263, ⟨2355163306, -58⟩),
+  (263, 264, ⟨2357844647, -58⟩),
+  (264, 265, ⟨2359185317, -58⟩),
+  (265, 266, ⟨2359855652, -58⟩),
+  (266, 267, ⟨2360250230, -58⟩),
+  (267, 268, ⟨2360417814, -58⟩),
+  (268, 269, ⟨2360501606, -58⟩),
+  (269, 270, ⟨2360543501, -58⟩),
+  (270, 271, ⟨2360623859, -58⟩),
+  (271, 272, ⟨2360805521, -58⟩),
+  (272, 273, ⟨2360979758, -58⟩),
+  (273, 274, ⟨2361066506, -58⟩),
+  (274, 275, ⟨2361095289, -58⟩),
+  (275, 276, ⟨2361103293, -58⟩),
+  (276, 277, ⟨2361239154, -58⟩),
+  (277, 278, ⟨2361223042, -58⟩),
+  (278, 279, ⟨2361370147, -58⟩),
+  (279, 280, ⟨2361486826, -58⟩),
+  (280, 281, ⟨2361823026, -58⟩),
+  (281, 282, ⟨2362402709, -58⟩),
+  (282, 283, ⟨2363194772, -58⟩),
+  (283, 284, ⟨2364173435, -58⟩),
+  (284, 285, ⟨2365996386, -58⟩),
+  (285, 286, ⟨2369038559, -58⟩),
+  (286, 287, ⟨2373730449, -58⟩),
+  (287, 288, ⟨2381602630, -58⟩),
+  (288, 289, ⟨2393634937, -58⟩),
+  (289, 290, ⟨2413503568, -58⟩),
+  (290, 291, ⟨2444208601, -58⟩),
+  (291, 292, ⟨2494453511, -58⟩),
+  (292, 293, ⟨2572730751, -58⟩),
+  (293, 294, ⟨2699273075, -58⟩),
+  (294, 296, ⟨3523610033, -59⟩),
+  (296, 297, ⟨3833739916, -59⟩),
+  (297, 298, ⟨2169958081, -58⟩),
+  (298, 299, ⟨2550692234, -58⟩),
+  (299, 301, ⟨3673247018, -59⟩),
+  (301, 302, ⟨2313240523, -58⟩),
+  (302, 304, ⟨3384534767, -59⟩),
+  (304, 305, ⟨2292376291, -58⟩),
+  (305, 307, ⟨3455142531, -59⟩),
+  (307, 309, ⟨2611034027, -59⟩),
+  (309, 310, ⟨3755706774, -59⟩),
+  (310, 312, ⟨2903022643, -59⟩),
+  (312, 313, ⟨2161121093, -58⟩),
+  (313, 315, ⟨3361960293, -59⟩),
+  (315, 317, ⟨2606045677, -59⟩),
+  (317, 318, ⟨4003918654, -59⟩),
+  (318, 320, ⟨3139827617, -59⟩),
+  (320, 322, ⟨2426642748, -59⟩),
+  (322, 323, ⟨3778383780, -59⟩),
+  (323, 325, ⟨2935101389, -59⟩),
+  (325, 327, ⟨2314514284, -59⟩),
+  (327, 328, ⟨3591907057, -59⟩),
+  (328, 330, ⟨2805295207, -59⟩),
+  (330, 332, ⟨2209389435, -59⟩),
+  (332, 333, ⟨3402736495, -59⟩),
+  (333, 335, ⟨2683584229, -59⟩),
+  (335, 336, ⟨4160495816, -59⟩),
+  (336, 338, ⟨3265904930, -59⟩),
+  (338, 340, ⟨2570095294, -59⟩),
+  (340, 341, ⟨3948710495, -59⟩),
+  (341, 343, ⟨3110145845, -59⟩),
+  (343, 345, ⟨2410913876, -59⟩),
+  (345, 346, ⟨3782057964, -59⟩),
+  (346, 348, ⟨2961604243, -59⟩),
+  (348, 350, ⟨2285446889, -59⟩),
+  (350, 351, ⟨3583206292, -59⟩),
+  (351, 353, ⟨2774857486, -59⟩),
+  (353, 355, ⟨2184892863, -59⟩),
+  (355, 356, ⟨3401843020, -59⟩),
+  (356, 358, ⟨2628644070, -59⟩),
+  (358, 359, ⟨4121384615, -59⟩),
+  (359, 361, ⟨3184576360, -59⟩),
+  (361, 363, ⟨2503618917, -59⟩),
+  (363, 364, ⟨3895026660, -59⟩),
+  (364, 366, ⟨3010967334, -59⟩),
+  (366, 368, ⟨2366346466, -59⟩),
+  (368, 369, ⟨3642853323, -59⟩),
+  (369, 371, ⟨2860027650, -59⟩),
+  (371, 373, ⟨2237218308, -59⟩),
+  (373, 374, ⟨3445274250, -59⟩),
+  (374, 376, ⟨2706626878, -59⟩),
+  (376, 377, ⟨4163579495, -59⟩),
+  (377, 379, ⟨3269835125, -59⟩),
+  (379, 381, ⟨2555398094, -59⟩),
+  (381, 382, ⟨3932411807, -59⟩),
+  (382, 384, ⟨3103934689, -59⟩),
+  (384, 386, ⟨2445509789, -59⟩),
+  (386, 387, ⟨3826106099, -59⟩),
+  (387, 389, ⟨3134895484, -59⟩),
+  (389, 391, ⟨2683503939, -59⟩),
+  (391, 392, ⟨4278025078, -59⟩),
+  (392, 394, ⟨3926994861, -59⟩),
+  (394, 396, ⟨3860839912, -59⟩),
+  (396, 439, ⟨4015731048, -59⟩)
 ]
 
 private theorem slices_cons {P : Nat × Nat × DyadicHi → Prop}
@@ -13349,16 +13344,16 @@ private theorem slices_cons {P : Nat × Nat × DyadicHi → Prop}
   intro s hs; rcases List.mem_cons.mp hs with rfl | h; exact hx; exact hxs s h
 
 theorem slices102R10_all : ∀ s ∈ slices102R10,
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 s.1 (s.2.1 - s.1) = s.2.2 :=
+    evalDropSliceR10 439 216 pw440R10 d_invT0_R10 s.1 (s.2.1 - s.1) = s.2.2 :=
   slices_cons sliceR10_0_218 <|
-  slices_cons sliceR10_218_258 <|
-  slices_cons sliceR10_258_259 <|
+  slices_cons sliceR10_218_259 <|
   slices_cons sliceR10_259_260 <|
   slices_cons sliceR10_260_261 <|
   slices_cons sliceR10_261_262 <|
   slices_cons sliceR10_262_263 <|
   slices_cons sliceR10_263_264 <|
-  slices_cons sliceR10_264_266 <|
+  slices_cons sliceR10_264_265 <|
+  slices_cons sliceR10_265_266 <|
   slices_cons sliceR10_266_267 <|
   slices_cons sliceR10_267_268 <|
   slices_cons sliceR10_268_269 <|
@@ -13389,69 +13384,68 @@ theorem slices102R10_all : ∀ s ∈ slices102R10,
   slices_cons sliceR10_293_294 <|
   slices_cons sliceR10_294_296 <|
   slices_cons sliceR10_296_297 <|
-  slices_cons sliceR10_297_299 <|
-  slices_cons sliceR10_299_300 <|
-  slices_cons sliceR10_300_302 <|
-  slices_cons sliceR10_302_303 <|
-  slices_cons sliceR10_303_305 <|
-  slices_cons sliceR10_305_306 <|
-  slices_cons sliceR10_306_308 <|
-  slices_cons sliceR10_308_310 <|
-  slices_cons sliceR10_310_311 <|
-  slices_cons sliceR10_311_313 <|
+  slices_cons sliceR10_297_298 <|
+  slices_cons sliceR10_298_299 <|
+  slices_cons sliceR10_299_301 <|
+  slices_cons sliceR10_301_302 <|
+  slices_cons sliceR10_302_304 <|
+  slices_cons sliceR10_304_305 <|
+  slices_cons sliceR10_305_307 <|
+  slices_cons sliceR10_307_309 <|
+  slices_cons sliceR10_309_310 <|
+  slices_cons sliceR10_310_312 <|
+  slices_cons sliceR10_312_313 <|
   slices_cons sliceR10_313_315 <|
-  slices_cons sliceR10_315_316 <|
-  slices_cons sliceR10_316_318 <|
-  slices_cons sliceR10_318_319 <|
-  slices_cons sliceR10_319_321 <|
-  slices_cons sliceR10_321_323 <|
-  slices_cons sliceR10_323_324 <|
-  slices_cons sliceR10_324_326 <|
-  slices_cons sliceR10_326_328 <|
-  slices_cons sliceR10_328_329 <|
-  slices_cons sliceR10_329_331 <|
-  slices_cons sliceR10_331_333 <|
-  slices_cons sliceR10_333_334 <|
-  slices_cons sliceR10_334_336 <|
+  slices_cons sliceR10_315_317 <|
+  slices_cons sliceR10_317_318 <|
+  slices_cons sliceR10_318_320 <|
+  slices_cons sliceR10_320_322 <|
+  slices_cons sliceR10_322_323 <|
+  slices_cons sliceR10_323_325 <|
+  slices_cons sliceR10_325_327 <|
+  slices_cons sliceR10_327_328 <|
+  slices_cons sliceR10_328_330 <|
+  slices_cons sliceR10_330_332 <|
+  slices_cons sliceR10_332_333 <|
+  slices_cons sliceR10_333_335 <|
+  slices_cons sliceR10_335_336 <|
   slices_cons sliceR10_336_338 <|
-  slices_cons sliceR10_338_339 <|
-  slices_cons sliceR10_339_341 <|
+  slices_cons sliceR10_338_340 <|
+  slices_cons sliceR10_340_341 <|
   slices_cons sliceR10_341_343 <|
-  slices_cons sliceR10_343_344 <|
-  slices_cons sliceR10_344_346 <|
-  slices_cons sliceR10_346_347 <|
-  slices_cons sliceR10_347_349 <|
-  slices_cons sliceR10_349_351 <|
-  slices_cons sliceR10_351_352 <|
-  slices_cons sliceR10_352_354 <|
-  slices_cons sliceR10_354_356 <|
-  slices_cons sliceR10_356_357 <|
-  slices_cons sliceR10_357_359 <|
+  slices_cons sliceR10_343_345 <|
+  slices_cons sliceR10_345_346 <|
+  slices_cons sliceR10_346_348 <|
+  slices_cons sliceR10_348_350 <|
+  slices_cons sliceR10_350_351 <|
+  slices_cons sliceR10_351_353 <|
+  slices_cons sliceR10_353_355 <|
+  slices_cons sliceR10_355_356 <|
+  slices_cons sliceR10_356_358 <|
+  slices_cons sliceR10_358_359 <|
   slices_cons sliceR10_359_361 <|
-  slices_cons sliceR10_361_362 <|
-  slices_cons sliceR10_362_364 <|
-  slices_cons sliceR10_364_365 <|
-  slices_cons sliceR10_365_367 <|
-  slices_cons sliceR10_367_369 <|
-  slices_cons sliceR10_369_370 <|
-  slices_cons sliceR10_370_372 <|
-  slices_cons sliceR10_372_374 <|
-  slices_cons sliceR10_374_375 <|
-  slices_cons sliceR10_375_377 <|
+  slices_cons sliceR10_361_363 <|
+  slices_cons sliceR10_363_364 <|
+  slices_cons sliceR10_364_366 <|
+  slices_cons sliceR10_366_368 <|
+  slices_cons sliceR10_368_369 <|
+  slices_cons sliceR10_369_371 <|
+  slices_cons sliceR10_371_373 <|
+  slices_cons sliceR10_373_374 <|
+  slices_cons sliceR10_374_376 <|
+  slices_cons sliceR10_376_377 <|
   slices_cons sliceR10_377_379 <|
-  slices_cons sliceR10_379_380 <|
-  slices_cons sliceR10_380_382 <|
-  slices_cons sliceR10_382_383 <|
-  slices_cons sliceR10_383_385 <|
-  slices_cons sliceR10_385_387 <|
-  slices_cons sliceR10_387_388 <|
-  slices_cons sliceR10_388_390 <|
-  slices_cons sliceR10_390_392 <|
-  slices_cons sliceR10_392_393 <|
-  slices_cons sliceR10_393_395 <|
-  slices_cons sliceR10_395_397 <|
-  slices_cons sliceR10_397_399 <|
-  slices_cons sliceR10_399_440 <|
+  slices_cons sliceR10_379_381 <|
+  slices_cons sliceR10_381_382 <|
+  slices_cons sliceR10_382_384 <|
+  slices_cons sliceR10_384_386 <|
+  slices_cons sliceR10_386_387 <|
+  slices_cons sliceR10_387_389 <|
+  slices_cons sliceR10_389_391 <|
+  slices_cons sliceR10_391_392 <|
+  slices_cons sliceR10_392_394 <|
+  slices_cons sliceR10_394_396 <|
+  slices_cons sliceR10_396_439 <|
   fun _ h => nomatch h
 
 end Cert102R10

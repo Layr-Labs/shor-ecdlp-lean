@@ -53,7 +53,7 @@ def Digit27.width (d : Digit27) : Nat := d.k + 1
 def Digit27.bank (d : Digit27) : List Wire := bankW d.k
 
 def Digit27.tBound (d : Digit27) : Nat :=
-  if d.k = 16 then 5028156 else 5466124
+  if d.k = 16 then 5030840 else 5468808
 
 def Digit27.exponent : Digit27 → Nat
   | .left17 j => 239 - 17 * j.val
@@ -226,13 +226,13 @@ def top14Bank : List Wire := (bankW 16).drop 3
 theorem top14Bank_length : top14Bank.length = 14 := by decide
 theorem top14Bank_nodup : top14Bank.Nodup := by decide
 theorem top14Bank_sub_bank : top14Bank ⊆ bankW 16 := List.drop_subset 3 (bankW 16)
-theorem top14Bank_sub_range : top14Bank ⊆ List.range 1323 :=
+theorem top14Bank_sub_range : top14Bank ⊆ List.range 1322 :=
   top14Bank_sub_bank.trans (bankW_sub_support1342 (.inl rfl))
 
 def resetWires1355 : List Wire := [0, 1]
 
 private theorem resetWires1355_nodup : resetWires1355.Nodup := by decide
-private theorem resetWires1355_sub_range : resetWires1355 ⊆ List.range 1323 := by decide
+private theorem resetWires1355_sub_range : resetWires1355 ⊆ List.range 1322 := by decide
 
 theorem bankW_not_point {k : Nat} (hk : k = 16 ∨ k = 17) : ∀ v ∈ bankW k, v ∉ pointLogicalWires := by
   intro v hv hp
@@ -1271,7 +1271,7 @@ def badBoundWList (L : Point → Bool → List Point) (w : Nat) (wpre : Nat → 
       Complex.normSq (wpre v) * ∑ P ∈ (L (Cfn v) (negFn v)).toFinset, D P)).sum
 
 def lateBoundW (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (negFn : Nat → Bool) (D : Point → ℝ) : ℝ :=
-  ((List.range' 415 25).map (fun t =>
+  ((List.range' 415 24).map (fun t =>
     ((lateDivWeightPPB t : ℝ) / 1000000000) * badBoundWList (signedLateBadList1 t) w wpre Cfn negFn D +
     ((lateMulWeightPPB t : ℝ) / 1000000000) * badBoundWList (signedLateBadList2 t) w wpre Cfn negFn D)).sum
 
@@ -1535,7 +1535,7 @@ theorem weightedCoinStep_le (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d
   have hpoint_eq (s : BasisState) :
       coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s) =
         coinBaseFrac +
-        ((List.range' 415 25).map (fun t =>
+        ((List.range' 415 24).map (fun t =>
           ((lateDivWeightPPB t : ℝ) / 1000000000) * (if Pred1 t s then (1 : ℝ) else 0) +
           ((lateMulWeightPPB t : ℝ) / 1000000000) * (if Pred2 t s then (1 : ℝ) else 0))).sum := by
     have hsum_zero : ∀ (ts : List Nat), (ts.map (fun _ => (0 : ℝ))).sum = 0 := fun ts => by
@@ -1560,7 +1560,7 @@ theorem weightedCoinStep_le (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d
             · simp [hx, hsum_zero]
             · simp only [hx, ↓reduceIte, ne_eq, not_false_eq_true, true_and]
               unfold lateDenomWeightDiv lateDenomWeightMul
-              generalize List.range' 415 25 = ts
+              generalize List.range' 415 24 = ts
               by_cases hxR : Secp256k1.genericX xP (if signFlipState d.k s (signW d.k) = true then -yP else yP) xC yC = xC
               · simp only [hxR, ↓reduceIte, not_true_eq_false, false_and, mul_zero, add_zero]
                 apply congrArg (coinBaseFrac + ·); apply congrArg List.sum; apply List.map_congr_left; intro t _
@@ -1642,7 +1642,7 @@ theorem weightedCoinStep_le (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d
     ApproximatePhase34.mass_on χ χ.support (Finset.Subset.refl _)
   have hwm_eq : weightedMass (fun s => coinBadFrac1355 d.k (wideCoeffs27 d) Q (signFlipState d.k s)) χ =
       coinBaseFrac * normSq χ +
-      ((List.range' 415 25).map (fun t =>
+      ((List.range' 415 24).map (fun t =>
         ((lateDivWeightPPB t : ℝ) / 1000000000) *
           (∑ s ∈ χ.support, (if Pred1 t s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
         ((lateMulWeightPPB t : ℝ) / 1000000000) *
@@ -1659,12 +1659,12 @@ theorem weightedCoinStep_le (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (d
       | nil => simp
       | cons t rest ih => simp only [List.map_cons, List.sum_cons, add_mul, ih]
     unfold weightedMass; rw [hnorm_full, Finset.mul_sum]
-    have hrhs : ((List.range' 415 25).map (fun t =>
+    have hrhs : ((List.range' 415 24).map (fun t =>
         ((lateDivWeightPPB t : ℝ) / 1000000000) *
           (∑ s ∈ χ.support, (if Pred1 t s then (1 : ℝ) else 0) * Complex.normSq (χ s)) +
         ((lateMulWeightPPB t : ℝ) / 1000000000) *
           (∑ s ∈ χ.support, (if Pred2 t s then (1 : ℝ) else 0) * Complex.normSq (χ s)))).sum =
-        ∑ s ∈ χ.support, ((List.range' 415 25).map (fun t =>
+        ∑ s ∈ χ.support, ((List.range' 415 24).map (fun t =>
           (((lateDivWeightPPB t : ℝ) / 1000000000) * (if Pred1 t s then (1 : ℝ) else 0) +
            ((lateMulWeightPPB t : ℝ) / 1000000000) * (if Pred2 t s then (1 : ℝ) else 0)) *
             Complex.normSq (χ s))).sum := by
@@ -2068,9 +2068,9 @@ theorem lateBoundW_decomp (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (
     (hw : ((fourierOutcomes w).map (fun inp => Complex.normSq (wpre (boolWordToNat inp)))).sum = (2 : ℝ) ^ w)
     (D₁ D₂ : Point → ℝ) (hD₁ : MaxBound M D₁) (hD₂ : L1Bound E D₂) :
     lateBoundW w wpre Cfn negFn (fun P => D₁ P + D₂ P) ≤
-      ((List.range' 415 25).map (fun t =>
+      ((List.range' 415 24).map (fun t =>
         (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum * M +
-      ((((List.range' 415 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000 * E := by
+      ((((List.range' 415 24).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000 * E := by
   have hb1 (T : Nat) := badBoundWList_decomp (signedLateBadList1 T) (4 * ((badStackOddT T).card : ℝ))
     (fun C neg => by exact_mod_cast signedLateBadList1_length_le T C neg) w wpre Cfn negFn M E hM hE hw D₁ D₂ hD₁ hD₂
   have hb2 (T : Nat) := badBoundWList_decomp (signedLateBadList2 T) (4 * ((badStackOddT T).card : ℝ))
@@ -2099,24 +2099,24 @@ theorem lateBoundW_decomp (w : Nat) (wpre : Nat → ℂ) (Cfn : Nat → Point) (
           ((lateDivWeightPPB t : ℝ) + (lateMulWeightPPB t : ℝ) +
           (((rest.map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ)) / 1000000000 * E := by ring
       linarith
-  exact haux (List.range' 415 25)
+  exact haux (List.range' 415 24)
 
 private theorem badMass_perWindow_le :
     (4 + 8 * (badStackOdd460.card : ℝ) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
-      ((List.range' 415 25).map (fun t =>
+      ((List.range' 415 24).map (fun t =>
         (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum) * ((1 : ℝ) / (2 : ℝ) ^ 256) +
-      (1 + ((((List.range' 415 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
+      (1 + ((((List.range' 415 24).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
       coinBaseFrac ≤
       85534 / 1000000000 := by
   have hcard := badStackOdd460_card
-  have hppb_sum : ((List.range' 415 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum = 6455937 := by decide
-  have hprod_sum : ((List.range' 415 25).map (fun t => (lateDivWeightPPB t + lateMulWeightPPB t) * 4 * lateSkyNum12 t)).sum = 1576548073359664 := by decide
-  have hlate_card : ((List.range' 415 25).map (fun t =>
+  have hppb_sum : ((List.range' 415 24).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum = 2087458 := by decide
+  have hprod_sum : ((List.range' 415 24).map (fun t => (lateDivWeightPPB t + lateMulWeightPPB t) * 4 * lateSkyNum12 t)).sum = 812907566024640 := by decide
+  have hlate_card : ((List.range' 415 24).map (fun t =>
       (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum ≤
-      (1576548073359664 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256 := by
+      (812907566024640 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256 := by
     have haux : ∀ (ts : List Nat),
         (∀ t ∈ ts, ((badStackOddT t).card : ℝ) ≤ (lateSkyNum12 t : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256) →
         (ts.map (fun t => (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum ≤
@@ -2137,39 +2137,39 @@ private theorem badMass_perWindow_le :
             ((lateDivWeightPPB t : ℝ) + (lateMulWeightPPB t : ℝ)) * 4 * (lateSkyNum12 t : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256 +
             (((rest.map (fun t => (lateDivWeightPPB t + lateMulWeightPPB t) * 4 * lateSkyNum12 t)).sum : Nat) : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256 := by ring
         linarith
-    have h := haux (List.range' 415 25) (fun t ht => badStackOddT_late_card t ht)
+    have h := haux (List.range' 415 24) (fun t ht => badStackOddT_late_card t ht)
     rw [hprod_sum] at h; simpa only [Nat.cast_ofNat] using h
   rw [hppb_sum]
   have h1 : (4 + 8 * (badStackOdd460.card : ℝ) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
-      ((List.range' 415 25).map (fun t =>
+      ((List.range' 415 24).map (fun t =>
         (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum) * ((1 : ℝ) / (2 : ℝ) ^ 256) ≤
-      (4 + 8 * ((6755069772 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
+      (4 + 8 * ((7562638257 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
-      (1576548073359664 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256) * ((1 : ℝ) / (2 : ℝ) ^ 256) :=
+      (812907566024640 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256) * ((1 : ℝ) / (2 : ℝ) ^ 256) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h2 : (4 + 8 * ((6755069772 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
+  have h2 : (4 + 8 * ((7562638257 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) +
-      (1576548073359664 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256) * ((1 : ℝ) / (2 : ℝ) ^ 256) =
-      4 / (2 : ℝ) ^ 256 + 8 * ((6755069772 : ℝ) / 10 ^ 15) +
+      (812907566024640 : ℝ) / 10 ^ 21 * (2 : ℝ) ^ 256) * ((1 : ℝ) / (2 : ℝ) ^ 256) =
+      4 / (2 : ℝ) ^ 256 + 8 * ((7562638257 : ℝ) / 10 ^ 15) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) / (2 : ℝ) ^ 256 + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) / (2 : ℝ) ^ 256 +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) / (2 : ℝ) ^ 256 +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
-      (1576548073359664 : ℝ) / 10 ^ 21 := by
+      (812907566024640 : ℝ) / 10 ^ 21 := by
     have hp : (2 : ℝ) ^ 256 ≠ 0 := by positivity
     field_simp [hp]
-  have h3 : (4 : ℝ) / (2 : ℝ) ^ 256 + 8 * ((6755069772 : ℝ) / 10 ^ 15) +
+  have h3 : (4 : ℝ) / (2 : ℝ) ^ 256 + 8 * ((7562638257 : ℝ) / 10 ^ 15) +
       16 * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFK) / (2 : ℝ) ^ 256 + 3 * (2 : ℝ) ^ (256 - BodyWindow.ybFK) / (2 : ℝ) ^ 256 +
       16 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - LowQPeripherals.rsubFW) / (2 : ℝ) ^ 256 +
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
-      (1576548073359664 : ℝ) / 10 ^ 21 +
-      (1 + ((6455937 : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
+      (812907566024640 : ℝ) / 10 ^ 21 +
+      (1 + ((2087458 : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
       coinBaseFrac ≤ 85534 / 1000000000 := by
     norm_num [LowQPeripherals.rsubFK, BodyWindow.ybFK, LowQPeripherals.rsubFW, BodyWindow.ybFW, YBlinding.cNat, coinBaseFrac]
   linarith
@@ -3379,7 +3379,7 @@ theorem bodyCatWin27_wellFormed (d : Digit27) (start : Nat) : ((bodyCatWin27 d).
   exact (reindexStraight_wellFormed (row27 d) _).mpr (signedBodyCore1355_static d.k d.hk start).1
 
 theorem bodyCatWin27_support (d : Digit27) (start : Nat) :
-    straightWires ((bodyCatWin27 d).program start) ⊆ List.range 1323 := by
+    straightWires ((bodyCatWin27 d).program start) ⊆ List.range 1322 := by
   dsimp only [bodyCatWin27]
   have hcf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight 2031616 start e1),
       straightWires (castFinish heq p) = straightWires p := by intro _ _ heq _; subst heq; rfl
@@ -3463,8 +3463,8 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
       ((bodyCatWin27 d).program start)
     prog.WellFormed ∧
     prog.gateSlots ≤ 30000021000 ∧
-    (∀ read h, (prog.instantiate read h).tCount ≤ 5028156 + 82) ∧
-    (∀ read h, (prog.instantiate read h).wires ⊆ List.range 1323) ∧
+    (∀ read h, (prog.instantiate read h).tCount ≤ 5030840 + 82) ∧
+    (∀ read h, (prog.instantiate read h).wires ⊆ List.range 1322) ∧
     cost26 prog = 0 := by
   intro prog
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -3487,7 +3487,7 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
   · intro read h
     have h1 := CatAxis.append_tCount_le
       (ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)))
-      ((bodyCatWin27 d).program start) read h 5028156
+      ((bodyCatWin27 d).program start) read h 5030840
       (fun h' => by have ht := bodyCatWin27_tCount d start read h'; unfold Digit27.tBound at ht; rwa [if_pos hdk] at ht)
     have hsine_t : ((ConditionalCatalyst.compile 1 (literalProgram (n := 2031616) (s := start)
         (sineFromPlus3Pi32 top14Bank))).instantiate read h).tCount ≤ 82 := by
@@ -3495,8 +3495,8 @@ private theorem sineHeadCatWin_static (d : Digit27) (hdk : d.k = 16) (start : Na
       rw [sineFromPlus3Pi32_weight7_eq_weight4, sineFromPlus3Pi32_weight4 top14Bank top14Bank_length] at ht; exact ht
     dsimp only [prog]; omega
   · intro read h
-    apply outer_append_support _ _ read h (List.range 1323)
-    · have hw1 : Within (List.range 1323) (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)) :=
+    apply outer_append_support _ _ read h (List.range 1322)
+    · have hw1 : Within (List.range 1322) (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 top14Bank)) :=
         LocalFour.within_of_straightWires _ _
           ((Schedule26Bridge.literalProgram_straightWires _).trans
             ((sineFromPlus3Pi32H_wires 14 (by decide) top14Bank top14Bank_length).trans top14Bank_sub_range))
@@ -3517,7 +3517,7 @@ theorem win27Cat_wellFormed (w : Window 2031616) (hw : IsWin27Cat w) (start : Na
   · exact (sineHeadCatWin_static rightHeadDigit27 rfl start).1
   · exact bodyCatWin27_wellFormed d start
 
-theorem win27Cat_bank_support (w : Window 2031616) (hw : IsWin27Cat w) : w.wires ⊆ List.range 1323 := by
+theorem win27Cat_bank_support (w : Window 2031616) (hw : IsWin27Cat w) : w.wires ⊆ List.range 1322 := by
   rcases hw with rfl | rfl | ⟨d, rfl⟩
   · intro v hv; exact bankW_sub_support1342 (.inl rfl) (List.mem_reverse.mp hv)
   · intro v hv; exact bankW_sub_support1342 (.inl rfl) (List.mem_reverse.mp hv)
@@ -3531,7 +3531,7 @@ theorem win27Cat_noY (w : Window 2031616) (hw : IsWin27Cat w) : (1 : Wire) ∉ w
 
 theorem win27Cat_support (w : Window 2031616) (hw : IsWin27Cat w) (start : Nat)
     (read : ConstantBit 2031616 → Bool) (history : Fin start → Bool) :
-    ((w.program start).instantiate read history).wires ⊆ List.range 1323 := by
+    ((w.program start).instantiate read history).wires ⊆ List.range 1322 := by
   rcases hw with rfl | rfl | ⟨d, rfl⟩
   · exact (sineHeadCatWin_static leftHeadDigit27 rfl start).2.2.2.1 read history
   · exact (sineHeadCatWin_static rightHeadDigit27 rfl start).2.2.2.1 read history
@@ -3772,10 +3772,10 @@ theorem full27Cat_slots : fullProgram27Cat.gateSlots ≤ 1000000000000 := by
   omega
 
 theorem full27Cat_support (read : ConstantBit 2031616 → Bool) (history : Fin 0 → Bool) :
-    (fullProgram27Cat.instantiate read history).wires ⊆ List.range 1323 := by
-  apply outer_append_support _ _ read history (List.range 1323)
+    (fullProgram27Cat.instantiate read history).wires ⊆ List.range 1322 := by
+  apply outer_append_support _ _ read history (List.range 1322)
   · unfold program27Cat
-    have hlit : Within (List.range 1323)
+    have hlit : Within (List.range 1322)
         (AndGadget.literals (Catalyst.prepare 1)
           (castFinish cursor27Cat_eq
             ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
@@ -3789,17 +3789,17 @@ theorem full27Cat_support (read : ConstantBit 2031616 → Bool) (history : Fin 0
         rcases hu with rfl | rfl <;> exact List.mem_range.mpr (by decide)
       · apply within_of_instantiate; intro r h0
         rw [castFinish_instantiate]
-        apply outer_append_support _ _ r h0 (List.range 1323) _
+        apply outer_append_support _ _ r h0 (List.range 1322) _
           (fun h3 => resetProgram_support _ _ _ _ r h3 resetWires1355_sub_range)
-        apply outer_append_support _ _ r h0 (List.range 1323)
-        · apply outer_append_support _ _ r h0 (List.range 1323)
+        apply outer_append_support _ _ r h0 (List.range 1322)
+        · apply outer_append_support _ _ r h0 (List.range 1322)
           · refine (straight_instantiate_support _ r h0).trans ?_
-            exact r0Prepare_wires 2 3 (by decide) pointX pointY (List.range 1323) pointX_len pointY_len 0
+            exact r0Prepare_wires 2 3 (by decide) pointX pointY (List.range 1322) pointX_len pointY_len 0
               (List.mem_range.mpr (by decide)) (List.mem_range.mpr (by decide))
               (fun w hw => by rw [pointX, List.mem_range'_1] at hw; exact List.mem_range.mpr (by omega))
               (fun w hw => by rw [pointY, List.mem_range'_1] at hw; exact List.mem_range.mpr (by omega))
           · intro h1
-            exact CatAxis.axisCat_support 1 leftWins27Cat (List.range 1323) (List.mem_range.mpr (by decide))
+            exact CatAxis.axisCat_support 1 leftWins27Cat (List.range 1322) (List.mem_range.mpr (by decide))
               (fun w hw => by
                 rcases List.mem_cons.mp hw with rfl | hw
                 · exact win27Cat_bank_support _ (Or.inl rfl)
@@ -3810,7 +3810,7 @@ theorem full27Cat_support (read : ConstantBit 2031616 → Bool) (history : Fin 0
                 · obtain ⟨d, _, rfl⟩ := List.mem_map.mp hw; exact win27Cat_support _ (Or.inr (Or.inr ⟨d, rfl⟩)) start r' h')
               (0 + r0TotalLen) List.nil r h1
         · intro h2
-          exact CatAxis.axisCat_support 1 rightWins27Cat (List.range 1323) (List.mem_range.mpr (by decide))
+          exact CatAxis.axisCat_support 1 rightWins27Cat (List.range 1322) (List.mem_range.mpr (by decide))
             (fun w hw => by
               rcases List.mem_cons.mp hw with rfl | hw
               · exact win27Cat_bank_support _ (Or.inr (Or.inl rfl))
@@ -3824,27 +3824,27 @@ theorem full27Cat_support (read : ConstantBit 2031616 → Bool) (history : Fin 0
   · intro h
     unfold readout27Cat readoutL27 readoutR27
     rw [castFinish_instantiate]
-    have h01 : ([0, 1] : List Wire) ⊆ List.range 1323 := fun w hw => by
+    have h01 : ([0, 1] : List Wire) ⊆ List.range 1322 := fun w hw => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl <;> exact List.mem_range.mpr (by decide)
-    apply outer_append_support _ _ read h (List.range 1323)
+    apply outer_append_support _ _ read h (List.range 1322)
     · rw [castFinish_instantiate]; exact (Readout7.suffix7_support _ _ _ _ read h).trans h01
     · intro h1; rw [castFinish_instantiate]; exact (Readout7.suffix7_support _ _ _ _ read h1).trans h01
 
-theorem source27Cat_within : Within (List.range 1323) rawEntry27Cat.program := by
+theorem source27Cat_within : Within (List.range 1322) rawEntry27Cat.program := by
   unfold rawEntry27Cat Single.fixedEntry; dsimp only
-  exact Width16Actual.within_reindex fullProgram27Cat _ (List.range 1323)
-    (within_of_instantiate fullProgram27Cat (List.range 1323) full27Cat_support)
+  exact Width16Actual.within_reindex fullProgram27Cat _ (List.range 1322)
+    (within_of_instantiate fullProgram27Cat (List.range 1322) full27Cat_support)
 
 def leftTCountMeta27Cat : List (Nat × Nat) :=
-  (5028156 + 82, 17) :: List.replicate 13 (5028156, 17) ++ [(5466124, 18)]
+  (5030840 + 82, 17) :: List.replicate 13 (5030840, 17) ++ [(5468808, 18)]
 
 def rightTCountMeta27Cat : List (Nat × Nat) :=
-  (5028156 + 82, 17) :: List.replicate 8 (5028156, 17) ++ List.replicate 3 (5466124, 18)
+  (5030840 + 82, 17) :: List.replicate 8 (5030840, 17) ++ List.replicate 3 (5468808, 18)
 
 theorem exact_trimmed_tCount27Cat :
     CatAxis.metadataTrimmedWeight26 leftTCountMeta27Cat 0 +
-      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 137522712 := by
+      CatAxis.metadataTrimmedWeight26 rightTCountMeta27Cat 0 = 137595180 := by
   decide +kernel
 
 theorem left27Cat_tCount_relation :
@@ -3853,10 +3853,10 @@ theorem left27Cat_tCount_relation :
       leftWins27Cat leftTCountMeta27Cat := by
   refine .cons ⟨by simp [leftHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static leftHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 13 (5028156, 17) ++ [(5466124, 18)] =
+  have hmap : List.replicate 13 (5030840, 17) ++ [(5468808, 18)] =
       leftTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [leftTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5028156, 17) ++ [(5466124, 18)])
+  change List.Forall₂ _ (leftTailDigits27.map bodyCatWin27) (List.replicate 13 (5030840, 17) ++ [(5468808, 18)])
   rw [hmap]
   induction leftTailDigits27 with
   | nil => exact .nil
@@ -3869,10 +3869,10 @@ theorem right27Cat_tCount_relation :
       rightWins27Cat rightTCountMeta27Cat := by
   refine .cons ⟨by simp [rightHeadCatWin27, bankW_len],
     fun start read h => (sineHeadCatWin_static rightHeadDigit27 rfl start).2.2.1 read h⟩ ?_
-  have hmap : List.replicate 8 (5028156, 17) ++ List.replicate 3 (5466124, 18) =
+  have hmap : List.replicate 8 (5030840, 17) ++ List.replicate 3 (5468808, 18) =
       rightTailDigits27.map (fun d => (d.tBound, d.width)) := by
     simp [rightTailDigits27, List.ofFn_succ, List.replicate, Digit27.tBound, Digit27.width, Digit27.k]
-  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5028156, 17) ++ List.replicate 3 (5466124, 18))
+  change List.Forall₂ _ (rightTailDigits27.map bodyCatWin27) (List.replicate 8 (5030840, 17) ++ List.replicate 3 (5468808, 18))
   rw [hmap]
   induction rightTailDigits27 with
   | nil => exact .nil
@@ -3880,7 +3880,7 @@ theorem right27Cat_tCount_relation :
     exact .cons ⟨by simp [bodyCatWin27, Digit27.width, bankW_len], bodyCatWin27_tCount d⟩ ih
 
 theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 → Bool) :
-    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 137522713 := by
+    ((trim 26 fullProgram27Cat).instantiate read h).tCount ≤ 137595181 := by
   unfold fullProgram27Cat program27Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, largePhase 26 g = false := by decide
   rw [CatAxis.trim26_append, CatAxis.trim26_literals_false _ _ hprep_nf]
@@ -3909,7 +3909,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
       ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
           (CatAxis.axisCat 1 leftWins27Cat (0 + r0TotalLen) List.nil)).append
           (CatAxis.axisCat 1 rightWins27Cat (0 + r0TotalLen + axisCount leftWins27Cat) List.nil)).append
-          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 137522712 := by
+          (resetProgram 2031616 (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) resetWires1355)))).instantiate read h).tCount ≤ 137595180 := by
     rw [CatAxis.trim26_castFinish, castFinish_instantiate, CatAxis.trim26_append, CatAxis.trim26_append, CatAxis.trim26_append]
     have hres_t : ∀ h' : Fin (0 + r0TotalLen + axisCount leftWins27Cat + axisCount rightWins27Cat) → Bool,
         ((trim 26 (resetProgram 2031616 _ resetWires1355)).instantiate read h').tCount ≤ 0 := by
@@ -3948,7 +3948,7 @@ theorem full27Cat_trim18_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0
     have h2 := CatAxis.append_tCount_le (pR0.append pL) pR read h _ hR_t
     have h3 := CatAxis.append_tCount_le pR0 pL read h _ hL_t
     have hex := exact_trimmed_tCount27Cat
-    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 137522712
+    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 137595180
     omega
   omega
 
@@ -4040,7 +4040,7 @@ theorem source27Cat_cursor_le : rawEntry27Cat.finalCursor ≤ 7900000000 := by
 section Cert27
 attribute [local irreducible] List.ofFn rawEntry27Cat fullProgram27Cat program27Cat readout27Cat
 
-def rawBounds27Cat : Bounds := ⟨1323, 7000000000000, 7900000000⟩
+def rawBounds27Cat : Bounds := ⟨1322, 7000000000000, 7900000000⟩
 
 theorem raw_certificate27Cat : Certificate rawLimits27 rawLayout27Cat rawEntry27Cat rawBounds27Cat where
   gateBudget := by
@@ -4056,8 +4056,8 @@ theorem raw_certificate27Cat : Certificate rawLimits27 rawLayout27Cat rawEntry27
   resources := by
     intro Q
     have hs := source27Cat_within.instantiate (readConstant rawEntry27Cat.coefficients.get Q) Fin.elim0
-    have hq : (rawEntry27Cat.instantiate Q).qubitCount ≤ 1323 := by
-      have ht : (rawEntry27Cat.instantiate Q).wires.dedup.toFinset ⊆ (List.range 1323).toFinset := by
+    have hq : (rawEntry27Cat.instantiate Q).qubitCount ≤ 1322 := by
+      have ht : (rawEntry27Cat.instantiate Q).wires.dedup.toFinset ⊆ (List.range 1322).toFinset := by
         intro v hv; exact List.mem_toFinset.mpr (hs (by simpa only [List.mem_toFinset, List.mem_dedup] using hv))
       have hc := (Finset.card_le_card ht).trans (List.toFinset_card_le _)
       rw [List.toFinset_card_of_nodup (List.nodup_dedup _)] at hc
@@ -4167,19 +4167,19 @@ private theorem trim18_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCo
   exact hp _
 
 theorem trimmed27Cat_tCount (Q : Point) :
-    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 137522713 := by
+    ((entryTrim18 rawEntry27Cat).instantiate Q).tCount ≤ 137595181 := by
   rw [rawEntry27Cat]
-  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 137522713
+  exact trim18_fixedEntry_tCount coefficientAt27 fullProgram27Cat Q 137595181
     (fun r => full27Cat_trim18_tCount r Fin.elim0)
 
 theorem trim18_certificate27Cat :
-    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1323, 137522713, 7900000000⟩ := by
+    Certificate rawLimits27 rawLayout27Cat (entryTrim18 rawEntry27Cat) ⟨1322, 137595181, 7900000000⟩ := by
   have hbase := trim18_certificate_generic rawLimits27 rawLayout27Cat rawEntry27Cat rawBounds27Cat
-    (List.range 1323) raw_certificate27Cat source27Cat_within source27Cat_cost18 strong_success27Cat
+    (List.range 1322) raw_certificate27Cat source27Cat_within source27Cat_cost18 strong_success27Cat
   refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
     hbase.wellFormed, ?_, hbase.success⟩
   intro Q
-  have hq : ((entryTrim18 rawEntry27Cat).instantiate Q).qubitCount ≤ 1323 := by
+  have hq : ((entryTrim18 rawEntry27Cat).instantiate Q).qubitCount ≤ 1322 := by
     simpa only [List.length_range] using (hbase.resources Q).1
   have hm : ((entryTrim18 rawEntry27Cat).instantiate Q).measurementCount ≤ 7900000000 :=
     (hbase.resources Q).2.2.trans source27Cat_cursor_le
@@ -4208,7 +4208,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout27Cat
 
-def bounds : Bounds := ⟨1323, 137522713, 7900000000⟩
+def bounds : Bounds := ⟨1322, 137595181, 7900000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry27_certificate (entryTrim18 rawEntry27Cat) trimmed27Cat_coefficients
@@ -4220,7 +4220,7 @@ end ShorECDLP.Entrant.Schedule27Actual
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1323, 137522713, 7900000000⟩
+def bounds : Bounds := ⟨1322, 137595181, 7900000000⟩
 def entry : StraightEntry := Schedule27Actual.entry
 def layout : DecodeLayout := Schedule27Actual.layout
 set_option maxRecDepth 30000 in
