@@ -12822,7 +12822,7 @@ namespace ShorECDLP.Entrant.SkywalkTail485
 /-- Exact balanced-tree post-width schedule matching `Env460Walk.env460PostW` definitionally. -/
 def pw440R10 (i : Nat) : Nat :=
   if 440 ≤ i then 2 else
-  (if i < 267 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 56 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 70 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 84 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 101 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 115 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 135 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 155 then (if i < 152 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 172 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 192 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 258 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 257 then 140 else 139))) else (if i < 262 then (if i < 260 then (if i < 259 then 138 else 137) else (if i < 261 then 136 else 135)) else (if i < 265 then (if i < 263 then 134 else 133) else (if i < 266 then 132 else 131))))))) else (if i < 355 then (if i < 302 then (if i < 283 then (if i < 275 then (if i < 271 then (if i < 269 then (if i < 268 then 130 else 129) else (if i < 270 then 128 else 127)) else (if i < 273 then (if i < 272 then 126 else 125) else (if i < 274 then 124 else 123))) else (if i < 279 then (if i < 277 then (if i < 276 then 122 else 121) else (if i < 278 then 120 else 119)) else (if i < 281 then (if i < 280 then 118 else 117) else (if i < 282 then 116 else 115)))) else (if i < 291 then (if i < 287 then (if i < 285 then (if i < 284 then 114 else 113) else (if i < 286 then 112 else 111)) else (if i < 289 then (if i < 288 then 110 else 109) else (if i < 290 then 108 else 107))) else (if i < 296 then (if i < 293 then (if i < 292 then 106 else 105) else (if i < 295 then 104 else 103)) else (if i < 299 then (if i < 298 then 102 else 101) else (if i < 301 then 100 else 99))))) else (if i < 328 then (if i < 315 then (if i < 309 then (if i < 305 then (if i < 304 then 98 else 97) else (if i < 307 then 96 else 95)) else (if i < 312 then (if i < 310 then 94 else 93) else (if i < 314 then 92 else 91))) else (if i < 322 then (if i < 318 then (if i < 317 then 90 else 89) else (if i < 320 then 88 else 87)) else (if i < 325 then (if i < 323 then 86 else 85) else (if i < 327 then 84 else 83)))) else (if i < 342 then (if i < 335 then (if i < 332 then (if i < 330 then 82 else 81) else (if i < 333 then 80 else 79)) else (if i < 338 then (if i < 337 then 78 else 77) else (if i < 340 then 76 else 75))) else (if i < 348 then (if i < 345 then (if i < 343 then 74 else 73) else (if i < 346 then 72 else 71)) else (if i < 351 then (if i < 350 then 70 else 69) else (if i < 353 then 68 else 67)))))) else (if i < 407 then (if i < 381 then (if i < 368 then (if i < 361 then (if i < 358 then (if i < 356 then 66 else 65) else (if i < 360 then 64 else 63)) else (if i < 364 then (if i < 363 then 62 else 61) else (if i < 366 then 60 else 59))) else (if i < 374 then (if i < 371 then (if i < 369 then 58 else 57) else (if i < 373 then 56 else 55)) else (if i < 378 then (if i < 376 then 54 else 53) else (if i < 379 then 52 else 51)))) else (if i < 394 then (if i < 387 then (if i < 384 then (if i < 382 then 50 else 49) else (if i < 386 then 48 else 47)) else (if i < 391 then (if i < 389 then 46 else 45) else (if i < 392 then 44 else 43))) else (if i < 403 then (if i < 398 then (if i < 396 then 42 else 41) else (if i < 400 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
+  (if i < 266 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 32 then (if i < 29 then (if i < 28 then 258 else 257) else (if i < 30 then 256 else 255)) else (if i < 35 then (if i < 33 then 254 else 253) else (if i < 36 then 252 else 251))) else (if i < 44 then (if i < 41 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 46 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 57 then (if i < 53 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 67 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 81 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 85 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 95 then 214 else 213) else (if i < 98 then 212 else 211)))) else (if i < 112 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 149 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 129 then 192 else 191)) else (if i < 134 then (if i < 132 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 166 then 168 else 167)) else (if i < 171 then (if i < 169 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 199 then (if i < 186 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 189 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 258 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 257 then 140 else 139))) else (if i < 262 then (if i < 260 then (if i < 259 then 138 else 137) else (if i < 261 then 136 else 135)) else (if i < 264 then (if i < 263 then 134 else 133) else (if i < 265 then 132 else 131))))))) else (if i < 355 then (if i < 302 then (if i < 282 then (if i < 274 then (if i < 270 then (if i < 268 then (if i < 267 then 130 else 129) else (if i < 269 then 128 else 127)) else (if i < 272 then (if i < 271 then 126 else 125) else (if i < 273 then 124 else 123))) else (if i < 278 then (if i < 276 then (if i < 275 then 122 else 121) else (if i < 277 then 120 else 119)) else (if i < 280 then (if i < 279 then 118 else 117) else (if i < 281 then 116 else 115)))) else (if i < 291 then (if i < 287 then (if i < 284 then (if i < 283 then 114 else 113) else (if i < 286 then 112 else 111)) else (if i < 289 then (if i < 288 then 110 else 109) else (if i < 290 then 108 else 107))) else (if i < 296 then (if i < 293 then (if i < 292 then 106 else 105) else (if i < 295 then 104 else 103)) else (if i < 299 then (if i < 298 then 102 else 101) else (if i < 301 then 100 else 99))))) else (if i < 328 then (if i < 315 then (if i < 309 then (if i < 305 then (if i < 304 then 98 else 97) else (if i < 307 then 96 else 95)) else (if i < 312 then (if i < 310 then 94 else 93) else (if i < 314 then 92 else 91))) else (if i < 322 then (if i < 318 then (if i < 317 then 90 else 89) else (if i < 320 then 88 else 87)) else (if i < 325 then (if i < 323 then 86 else 85) else (if i < 327 then 84 else 83)))) else (if i < 341 then (if i < 335 then (if i < 332 then (if i < 330 then 82 else 81) else (if i < 333 then 80 else 79)) else (if i < 338 then (if i < 337 then 78 else 77) else (if i < 340 then 76 else 75))) else (if i < 348 then (if i < 345 then (if i < 343 then 74 else 73) else (if i < 346 then 72 else 71)) else (if i < 351 then (if i < 350 then 70 else 69) else (if i < 353 then 68 else 67)))))) else (if i < 407 then (if i < 381 then (if i < 368 then (if i < 361 then (if i < 358 then (if i < 356 then 66 else 65) else (if i < 360 then 64 else 63)) else (if i < 364 then (if i < 363 then 62 else 61) else (if i < 366 then 60 else 59))) else (if i < 374 then (if i < 371 then (if i < 369 then 58 else 57) else (if i < 373 then 56 else 55)) else (if i < 378 then (if i < 376 then 54 else 53) else (if i < 379 then 52 else 51)))) else (if i < 394 then (if i < 387 then (if i < 384 then (if i < 382 then 50 else 49) else (if i < 386 then 48 else 47)) else (if i < 391 then (if i < 389 then 46 else 45) else (if i < 392 then 44 else 43))) else (if i < 403 then (if i < 398 then (if i < 396 then 42 else 41) else (if i < 400 then 40 else 39)) else (if i < 405 then (if i < 404 then 38 else 37) else (if i < 406 then 36 else 35))))) else (if i < 423 then (if i < 415 then (if i < 411 then (if i < 409 then (if i < 408 then 34 else 33) else (if i < 410 then 32 else 31)) else (if i < 413 then (if i < 412 then 30 else 29) else (if i < 414 then 28 else 27))) else (if i < 419 then (if i < 417 then (if i < 416 then 26 else 25) else (if i < 418 then 24 else 23)) else (if i < 421 then (if i < 420 then 22 else 21) else (if i < 422 then 20 else 19)))) else (if i < 431 then (if i < 427 then (if i < 425 then (if i < 424 then 18 else 17) else (if i < 426 then 16 else 15)) else (if i < 429 then (if i < 428 then 14 else 13) else (if i < 430 then 12 else 11))) else (if i < 435 then (if i < 433 then (if i < 432 then 10 else 9) else (if i < 434 then 8 else 7)) else (if i < 437 then (if i < 436 then 6 else 5) else (if i < 438 then 4 else (if i < 439 then 3 else 2)))))))))
 
 def d_invT0_R10 : DyadicHi := ((DyadicHi.ofRat 1000 1845).pow 7).shift (7 * (49 : Int))
 
@@ -12831,7 +12831,7 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1500000
 
 private theorem sliceR10_0_218 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 0 218 = ⟨3226202850, -51⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 0 218 = ⟨3065328984, -51⟩ := by
   decide +kernel
 
 private theorem sliceR10_218_258 :
@@ -12863,87 +12863,87 @@ private theorem sliceR10_263_264 :
   decide +kernel
 
 private theorem sliceR10_264_266 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 264 2 = ⟨3559219264, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 264 2 = ⟨2747519214, -56⟩ := by
   decide +kernel
 
 private theorem sliceR10_266_267 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 266 1 = ⟨3559622517, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 266 1 = ⟨2747901546, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_267_268 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 267 1 = ⟨3559794438, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 267 1 = ⟨2747989702, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_268_269 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 268 1 = ⟨3559880399, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 268 1 = ⟨2748063486, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_269_270 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 269 1 = ⟨3559982789, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 269 1 = ⟨2748171119, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_270_271 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 270 1 = ⟨3560175468, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 270 1 = ⟨2748266967, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_271_272 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 271 1 = ⟨3560355213, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 271 1 = ⟨2748315962, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_272_273 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 272 1 = ⟨3560445370, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 272 1 = ⟨2748335298, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_273_274 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 273 1 = ⟨3560477717, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 273 1 = ⟨2748345600, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_274_275 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 274 1 = ⟨3560489910, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 274 1 = ⟨2748424554, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_275_276 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 275 1 = ⟨3560633114, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 275 1 = ⟨2748537895, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_276_277 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 276 1 = ⟨3560670709, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 276 1 = ⟨2748780602, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_277_278 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 277 1 = ⟨3560920206, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 277 1 = ⟨2749184677, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_278_279 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 278 1 = ⟨3561340590, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 278 1 = ⟨2749846499, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_279_280 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 279 1 = ⟨3562084614, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 279 1 = ⟨2750889570, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_280_281 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 280 1 = ⟨3563176454, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 280 1 = ⟨2752669766, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_281_282 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 281 1 = ⟨3564893138, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 281 1 = ⟨2755480642, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_282_283 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 282 1 = ⟨3567725188, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 282 1 = ⟨2760196879, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_283_284 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 283 1 = ⟨3572461944, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 283 1 = ⟨2767568031, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_284_285 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 284 1 = ⟨3579852956, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 284 1 = ⟨2779850041, -57⟩ := by
   decide +kernel
 
 private theorem sliceR10_285_286 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 285 1 = ⟨3592154171, -58⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 285 1 = ⟨0, 0⟩ := by
   decide +kernel
 
 private theorem sliceR10_286_287 :
@@ -13095,7 +13095,7 @@ private theorem sliceR10_339_341 :
   decide +kernel
 
 private theorem sliceR10_341_343 :
-    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 341 2 = ⟨3917147380, -59⟩ := by
+    evalDropSliceR10 440 216 pw440R10 d_invT0_R10 341 2 = ⟨3905505830, -58⟩ := by
   decide +kernel
 
 private theorem sliceR10_343_344 :
@@ -13239,7 +13239,7 @@ private theorem sliceR10_399_440 :
   decide +kernel
 
 def slices102R10 : List (Nat × Nat × DyadicHi) := [
-  (0, 218, ⟨3226202850, -51⟩),
+  (0, 218, ⟨3065328984, -51⟩),
   (218, 258, ⟨2657775634, -57⟩),
   (258, 259, ⟨2702911894, -57⟩),
   (259, 260, ⟨2725480023, -57⟩),
@@ -13247,27 +13247,27 @@ def slices102R10 : List (Nat × Nat × DyadicHi) := [
   (261, 262, ⟨2742406121, -57⟩),
   (262, 263, ⟨2745227137, -57⟩),
   (263, 264, ⟨2746637646, -57⟩),
-  (264, 266, ⟨3559219264, -58⟩),
-  (266, 267, ⟨3559622517, -58⟩),
-  (267, 268, ⟨3559794438, -58⟩),
-  (268, 269, ⟨3559880399, -58⟩),
-  (269, 270, ⟨3559982789, -58⟩),
-  (270, 271, ⟨3560175468, -58⟩),
-  (271, 272, ⟨3560355213, -58⟩),
-  (272, 273, ⟨3560445370, -58⟩),
-  (273, 274, ⟨3560477717, -58⟩),
-  (274, 275, ⟨3560489910, -58⟩),
-  (275, 276, ⟨3560633114, -58⟩),
-  (276, 277, ⟨3560670709, -58⟩),
-  (277, 278, ⟨3560920206, -58⟩),
-  (278, 279, ⟨3561340590, -58⟩),
-  (279, 280, ⟨3562084614, -58⟩),
-  (280, 281, ⟨3563176454, -58⟩),
-  (281, 282, ⟨3564893138, -58⟩),
-  (282, 283, ⟨3567725188, -58⟩),
-  (283, 284, ⟨3572461944, -58⟩),
-  (284, 285, ⟨3579852956, -58⟩),
-  (285, 286, ⟨3592154171, -58⟩),
+  (264, 266, ⟨2747519214, -56⟩),
+  (266, 267, ⟨2747901546, -57⟩),
+  (267, 268, ⟨2747989702, -57⟩),
+  (268, 269, ⟨2748063486, -57⟩),
+  (269, 270, ⟨2748171119, -57⟩),
+  (270, 271, ⟨2748266967, -57⟩),
+  (271, 272, ⟨2748315962, -57⟩),
+  (272, 273, ⟨2748335298, -57⟩),
+  (273, 274, ⟨2748345600, -57⟩),
+  (274, 275, ⟨2748424554, -57⟩),
+  (275, 276, ⟨2748537895, -57⟩),
+  (276, 277, ⟨2748780602, -57⟩),
+  (277, 278, ⟨2749184677, -57⟩),
+  (278, 279, ⟨2749846499, -57⟩),
+  (279, 280, ⟨2750889570, -57⟩),
+  (280, 281, ⟨2752669766, -57⟩),
+  (281, 282, ⟨2755480642, -57⟩),
+  (282, 283, ⟨2760196879, -57⟩),
+  (283, 284, ⟨2767568031, -57⟩),
+  (284, 285, ⟨2779850041, -57⟩),
+  (285, 286, ⟨0, 0⟩),
   (286, 287, ⟨3610992603, -58⟩),
   (287, 288, ⟨3642814155, -58⟩),
   (288, 289, ⟨3691059338, -58⟩),
@@ -13305,7 +13305,7 @@ def slices102R10 : List (Nat × Nat × DyadicHi) := [
   (336, 338, ⟨4114859670, -59⟩),
   (338, 339, ⟨3237526049, -58⟩),
   (339, 341, ⟨2528737201, -58⟩),
-  (341, 343, ⟨3917147380, -59⟩),
+  (341, 343, ⟨3905505830, -58⟩),
   (343, 344, ⟨3072056036, -58⟩),
   (344, 346, ⟨2376120344, -58⟩),
   (346, 347, ⟨3737173171, -58⟩),
@@ -13452,7 +13452,7 @@ theorem slices102R10_all : ∀ s ∈ slices102R10,
   slices_cons sliceR10_395_397 <|
   slices_cons sliceR10_397_399 <|
   slices_cons sliceR10_399_440 <|
-  (fun _ h => nomatch h)
+  fun _ h => nomatch h
 
 end Cert102R10
 end ShorECDLP.Entrant.SkywalkTail485
