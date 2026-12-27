@@ -11077,6 +11077,3281 @@ attribute [local irreducible] ySumLoHiSubProg frame0Y0ConstProg frame7YLin1Prog 
 
 
 -- ============================================================================
+
+-- ============================================================================
+-- SECTION 4g: WAVE 2 COMPOSITIONAL COMBINATORS, LEAF BODIES, AND FUSIONS
+-- ============================================================================
+
+private theorem seq_props (p1 p2 : Program) (sup : Finset Wire) (s1 s2 : Nat)
+    (h1 : ECDSAAdd.wires p1 ⊆ sup ∧ GatePhysical p1 ∧ gateSlots p1 ≤ s1)
+    (h2 : ECDSAAdd.wires p2 ⊆ sup ∧ GatePhysical p2 ∧ gateSlots p2 ≤ s2) :
+    ECDSAAdd.wires (p1 ++ p2) ⊆ sup ∧ GatePhysical (p1 ++ p2) ∧ gateSlots (p1 ++ p2) ≤ s1 + s2 := by
+  simp only [wires_append, gatePhysical_append, gateSlots_append]
+  exact ⟨Finset.union_subset h1.1 h2.1, ⟨h1.2.1, h2.2.1⟩, Nat.add_le_add h1.2.2 h2.2.2⟩
+
+private theorem seq_run (A B : Program) (s : State) (m : List Bool)
+    {P Q : State → Prop}
+    (hA : ∀ m1, P (run A m1 s))
+    (hB : ∀ s1 m2, P s1 → Q (run B m2 s1)) :
+    Q (run (A ++ B) m s) := by
+  rw [run_append]
+  exact hB _ _ (hA _)
+
+private theorem run_append5 (p1 p2 p3 p4 p5 : Program) (m : List Bool) (s : State) :
+    ∃ m1 m2 m3 m4 m5, run (p1 ++ p2 ++ p3 ++ p4 ++ p5) m s =
+      run p5 m5 (run p4 m4 (run p3 m3 (run p2 m2 (run p1 m1 s)))) := by
+  simp only [run_append]; exact ⟨_, _, _, _, _, rfl⟩
+
+private theorem run_append7 (p1 p2 p3 p4 p5 p6 p7 : Program) (m : List Bool) (s : State) :
+    ∃ m1 m2 m3 m4 m5 m6 m7, run (p1 ++ p2 ++ p3 ++ p4 ++ p5 ++ p6 ++ p7) m s =
+      run p7 m7 (run p6 m6 (run p5 m5 (run p4 m4 (run p3 m3 (run p2 m2 (run p1 m1 s)))))) := by
+  simp only [run_append]; exact ⟨_, _, _, _, _, _, _, rfl⟩
+
+private theorem yLimb_count_le_w2 (yReg : List Wire) (k : Nat) (u : Wire) :
+    (yLimb yReg k).count u ≤ yReg.count u := by
+  have a1 := (List.take_append_drop (32 * k) yReg).symm
+  have a2 := (List.take_append_drop 32 (yReg.drop (32 * k))).symm
+  (conv_rhs => rw [a1, List.count_append, a2, List.count_append])
+  simp only [yLimb]; omega
+
+private theorem nodup_yLimb4_w2 (yReg view pool : List Wire) (hy : yReg.length = 256)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (i0 i1 i2 i3 : Nat) (h0 : i0 < 8) (h1 : i1 < 8) (h2 : i2 < 8) (h3 : i3 < 8)
+    (h01 : i0 ≠ i1) (h02 : i0 ≠ i2) (h03 : i0 ≠ i3) (h12 : i1 ≠ i2) (h13 : i1 ≠ i3) (h23 : i2 ≠ i3) :
+    (yLimb yReg i0 ++ yLimb yReg i1 ++ yLimb yReg i2 ++ yLimb yReg i3 ++ view ++ pool).Nodup := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+  have hsum : (yLimb yReg i0).count u + (yLimb yReg i1).count u + (yLimb yReg i2).count u + (yLimb yReg i3).count u ≤ yReg.count u := by
+    by_cases m0 : u ∈ yLimb yReg i0
+    · rw [List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i0 i1 h0 h1 h01 u m0),
+          List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i0 i2 h0 h2 h02 u m0),
+          List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i0 i3 h0 h3 h03 u m0)]
+      have := yLimb_count_le_w2 yReg i0 u; omega
+    · rw [List.count_eq_zero.mpr m0]
+      by_cases m1 : u ∈ yLimb yReg i1
+      · rw [List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i1 i2 h1 h2 h12 u m1),
+            List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i1 i3 h1 h3 h13 u m1)]
+        have := yLimb_count_le_w2 yReg i1 u; omega
+      · rw [List.count_eq_zero.mpr m1]
+        by_cases m2 : u ∈ yLimb yReg i2
+        · rw [List.count_eq_zero.mpr (yLimb_disj yReg hy hy_nd i2 i3 h2 h3 h23 u m2)]
+          have := yLimb_count_le_w2 yReg i2 u; omega
+        · rw [List.count_eq_zero.mpr m2]; have := yLimb_count_le_w2 yReg i3 u; omega
+  simp only [List.count_append] at hu ⊢; omega
+
+private theorem lifoFwd_preserves (yReg : List Wire) (vp : List Wire × List Wire)
+    (hv : vp.1.length = 256) (hp : 16 ≤ vp.2.length)
+    (hnd : (yReg ++ vp.1 ++ vp.2).Nodup) :
+    let vp1 := lifoFwdState vp
+    vp1.1.length = 256 ∧
+    vp1.2.length = vp.2.length ∧
+    (yReg ++ vp1.1 ++ vp1.2).Nodup ∧
+    (∀ u, u ∈ vp1.1 ++ vp1.2 ↔ u ∈ vp.1 ++ vp.2) := by
+  rcases vp with ⟨view, pool⟩
+  dsimp only at hv hp hnd ⊢
+  have hl := lifoFwd_lengths view pool hv hp
+  have hv_sp := (List.take_append_drop 16 view).symm
+  have hp_sp := (List.take_append_drop 16 pool).symm
+  have hv1_eq : (lifoFwdState (view, pool)).1 = view.drop 16 ++ pool.take 16 := rfl
+  have hp1_eq : (lifoFwdState (view, pool)).2 = pool.drop 16 ++ view.take 16 := rfl
+  refine ⟨hl.1, hl.2, ?_, ?_⟩
+  · have hcnt := List.nodup_iff_count.mp (hv_sp ▸ hp_sp ▸ hnd)
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+    rw [hv1_eq, hp1_eq]
+    simp only [List.count_append] at hu ⊢; omega
+  · intro u
+    rw [hv1_eq, hp1_eq]
+    conv_rhs => rw [hv_sp, hp_sp]
+    simp only [List.mem_append]; tauto
+
+private theorem take_take_ge {α : Type*} (n K : Nat) (h : n ≤ K) (l : List α) :
+    (l.take K).take n = l.take n := by
+  rw [List.take_take, Nat.min_eq_left h]
+
+private theorem drop_take_take_ge {α : Type*} (d n K : Nat) (h : d + n ≤ K) (l : List α) :
+    ((l.take K).drop d).take n = (l.drop d).take n := by
+  induction d generalizing K l with
+  | zero => simpa using take_take_ge n K (by omega) l
+  | succ d ih =>
+    cases K with
+    | zero => omega
+    | succ K =>
+      cases l with
+      | nil => simp
+      | cons x xs =>
+        simp only [List.take_succ_cons, List.drop_succ_cons]
+        exact ih K (by omega) xs
+
+private theorem getD_take_ge {α : Type*} (i K : Nat) (h : i < K) (l : List α) (d : α) :
+    (l.take K).getD i d = l.getD i d := by
+  by_cases hi : i < l.length
+  · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ hi, List.getElem_take]
+  · have h1 : (l.take K).length ≤ i := by simp; omega
+    have h2 : l.length ≤ i := by omega
+    rw [List.getD_eq_default _ _ h1, List.getD_eq_default _ _ h2]
+
+theorem redc16FwdOpt_take_eq (g K : Nat) (hK : 153 + g ≤ K) (view pool : List Wire) :
+    redc16FwdOpt g view (pool.take K) = redc16FwdOpt g view pool := by
+  unfold redc16FwdOpt
+  rw [take_take_ge 16 K (by omega) pool,
+      drop_take_take_ge 16 46 K (by omega) pool,
+      drop_take_take_ge 62 53 K (by omega) pool,
+      drop_take_take_ge 115 6 K (by omega) pool,
+      drop_take_take_ge 121 (31 + g) K (by omega) pool,
+      getD_take_ge (152 + g) K (by omega) pool 0]
+
+def redc2FwdProg (g : Nat) (view pool : List Wire) : Program :=
+  let vp1 := lifoFwdState (view, pool)
+  redc16FwdOpt g view pool ++ redc16FwdOpt g vp1.1 vp1.2
+
+def GoodRedc2Fwd (g : Nat) (Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
+  GoodRedc16Fwd g v.val ∧ GoodRedc16Fwd g (inv2Pow16Fp * v).val
+
+theorem redc2Fwd_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (view pool : List Wire) (hv : view.length = 256) (hp : 212 ≤ pool.length) :
+    toffoliCount (redc2FwdProg g view pool) = 2 * (112 + g) ∧
+    measurementCount (redc2FwdProg g view pool) = 2 * (101 + g) := by
+  have hl1 := lifoFwd_lengths view pool hv (by omega)
+  have h1 := redc16FwdOpt_counts g hg view pool hv (by omega) (by omega)
+  have h2 := redc16FwdOpt_counts g hg (lifoFwdState (view, pool)).1 (lifoFwdState (view, pool)).2 hl1.1 (by rw [hl1.2]; omega) (by omega)
+  unfold redc2FwdProg
+  simp only [toffoliCount_append, measurementCount_append, h1.1, h1.2.1, h2.1, h2.2.1]
+  exact ⟨by omega, by omega⟩
+
+theorem redc2Fwd_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (view pool : List Wire) (hv : view.length = 256) (hp : 212 ≤ pool.length)
+    (hnd : (view ++ pool).Nodup) :
+    ECDSAAdd.wires (redc2FwdProg g view pool) ⊆ (view ++ pool).toFinset ∧
+    GatePhysical (redc2FwdProg g view pool) ∧
+    gateSlots (redc2FwdProg g view pool) ≤ 6800 + 56 * g := by
+  have h1 := redc16FwdOpt_props g hg view pool hv (by omega) (by omega) hnd
+  have hpr := lifoFwd_preserves [] (view, pool) hv (by dsimp only; omega) (by simpa using hnd)
+  have hnd1 : ((lifoFwdState (view, pool)).1 ++ (lifoFwdState (view, pool)).2).Nodup := by simpa using hpr.2.2.1
+  have h2 := redc16FwdOpt_props g hg (lifoFwdState (view, pool)).1 (lifoFwdState (view, pool)).2 hpr.1 (by rw [hpr.2.1]; omega) (by omega) hnd1
+  have hsub2 : ECDSAAdd.wires (redc16FwdOpt g (lifoFwdState (view, pool)).1 (lifoFwdState (view, pool)).2) ⊆ (view ++ pool).toFinset := by
+    intro u hu
+    have hm := List.mem_toFinset.mp (h2.1 hu)
+    exact List.mem_toFinset.mpr ((hpr.2.2.2 u).mp hm)
+  unfold redc2FwdProg
+  simp only [wires_append, gatePhysical_append, gateSlots_append]
+  exact ⟨Finset.union_subset h1.1 hsub2, ⟨h1.2.1, h2.2.1⟩, by have := h1.2.2; have := h2.2.2; omega⟩
+
+theorem lifoFwd2_pool_split (view pool : List Wire) (hv : view.length = 256)
+    (K : Nat) (hKlo : 32 ≤ K) (hKhi : K ≤ pool.length) :
+    let p2 := (lifoFwdState (lifoFwdState (view, pool))).2
+    p2.length = pool.length ∧
+    p2.take (K - 32) = (pool.take K).drop 32 ∧
+    (p2.drop (K - 32)).take (pool.length - K) = pool.drop K ∧
+    p2.drop (pool.length - 32) = view.take 16 ++ (view.drop 16).take 16 := by
+  have hp32 : 32 ≤ pool.length := le_trans hKlo hKhi
+  have hv1_eq : (lifoFwdState (view, pool)).1 = view.drop 16 ++ pool.take 16 := rfl
+  have hp1_eq : (lifoFwdState (view, pool)).2 = pool.drop 16 ++ view.take 16 := rfl
+  have hv16 : ((lifoFwdState (view, pool)).1).take 16 = (view.drop 16).take 16 := by
+    rw [hv1_eq, List.take_append_of_le_length (by simp [hv])]
+  have hp2_eq : (lifoFwdState (lifoFwdState (view, pool))).2 =
+      pool.drop 32 ++ (view.take 16 ++ (view.drop 16).take 16) := by
+    show ((lifoFwdState (view, pool)).2).drop 16 ++ ((lifoFwdState (view, pool)).1).take 16 = _
+    rw [hp1_eq, hv16, List.drop_append_of_le_length (by simp; omega), List.drop_drop, List.append_assoc]
+  have hlen : (lifoFwdState (lifoFwdState (view, pool))).2.length = pool.length := by
+    rw [hp2_eq]; simp [hv]; omega
+  refine ⟨hlen, ?_, ?_, ?_⟩
+  · rw [hp2_eq, List.take_append_of_le_length (by simp; omega)]
+    have hsp : pool = pool.take K ++ pool.drop K := (List.take_append_drop K pool).symm
+    conv_lhs => rw [hsp, List.drop_append_of_le_length (by simp; omega),
+      List.take_append_of_le_length (by simp; omega)]
+    have htk : ((pool.take K).drop 32).length = K - 32 := by simp; omega
+    rw [List.take_of_length_le (by omega)]
+  · rw [hp2_eq, List.drop_append_of_le_length (by simp; omega), List.drop_drop,
+        show 32 + (K - 32) = K by omega,
+        List.take_append_of_le_length (by simp)]
+    exact List.take_of_length_le (by simp)
+  · rw [hp2_eq, List.drop_append_of_le_length (by simp)]
+    have hd : (pool.drop 32).drop (pool.length - 32) = [] := List.drop_eq_nil_of_le (by simp)
+    rw [hd, List.nil_append]
+
+theorem redc2FwdHold_correct (g K : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (view pool : List Wire) (hv : view.length = 256) (hKlo : 212 ≤ K) (hKhi : K ≤ pool.length)
+    (hnd : (view ++ pool).Nodup)
+    (s : State) (m : List Bool)
+    (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodRedc2Fwd g 0 ((regValue view s.basis : Nat) : ECDSAAdd.Fp))
+    (hp0 : ∀ w ∈ pool.take K, s.basis w = false) :
+    let vp2 := lifoFwdState (lifoFwdState (view, pool))
+    let out := run (redc2FwdProg g view pool) m s
+    out.phase = s.phase ∧
+    (∀ w, w ∉ view ++ pool.take K → out.basis w = s.basis w) ∧
+    (∀ w ∈ vp2.2.take (K - 32), out.basis w = false) ∧
+    (∀ w ∈ vp2.2.drop (pool.length - 32), out.basis w = false) ∧
+    regValue vp2.1 out.basis < ECDSAAdd.p ∧
+    ((regValue vp2.1 out.basis : Nat) : ECDSAAdd.Fp) =
+      inv2Pow16Fp * (inv2Pow16Fp * ((regValue view s.basis : Nat) : ECDSAAdd.Fp)) := by
+  have hcnt := List.nodup_iff_count.mp hnd
+  have hp_spK : pool = pool.take K ++ pool.drop K := (List.take_append_drop K pool).symm
+  have hcntK := List.nodup_iff_count.mp (hp_spK ▸ hnd)
+  set pK := pool.take K
+  have hpK_len : pK.length = K := by simp [pK]; omega
+  have hnd1 : (view ++ pK).Nodup := by
+    apply List.nodup_iff_count.mpr; intro w; have := hcntK w; simp only [pK, List.count_append] at this ⊢; omega
+  set vp1 := lifoFwdState (view, pool)
+  set vp1K := lifoFwdState (view, pK)
+  have hvp1_v : vp1K.1 = vp1.1 := by
+    show view.drop 16 ++ pK.take 16 = view.drop 16 ++ pool.take 16
+    rw [take_take_ge 16 K (by omega) pool]
+  have hp1_take : vp1.2.take (K - 16) = (pK.drop 16) := by
+    show (pool.drop 16 ++ view.take 16).take (K - 16) = pK.drop 16
+    conv_lhs => rw [hp_spK, List.drop_append_of_le_length (by simp [hpK_len]; omega), List.append_assoc,
+      List.take_append_of_le_length (by simp [hpK_len])]
+    exact List.take_of_length_le (by simp [hpK_len])
+  have hp1K_take : vp1K.2.take (K - 16) = pK.drop 16 := by
+    show (pK.drop 16 ++ view.take 16).take (K - 16) = pK.drop 16
+    rw [List.take_append_of_le_length (by simp [hpK_len])]
+    exact List.take_of_length_le (by simp [hpK_len])
+  have heq_p1 : vp1.2.take (K - 16) = vp1K.2.take (K - 16) := hp1_take.trans hp1K_take.symm
+  have hrw1 : redc16FwdOpt g view pool = redc16FwdOpt g view pK :=
+    (redc16FwdOpt_take_eq g K (by omega) view pool).symm
+  have hrw2 : redc16FwdOpt g vp1.1 vp1.2 = redc16FwdOpt g vp1.1 (vp1.2.take (K - 16)) :=
+    (redc16FwdOpt_take_eq g (K - 16) (by omega) vp1.1 vp1.2).symm
+  have hdef : redc2FwdProg g view pool = redc16FwdOpt g view pK ++ redc16FwdOpt g vp1.1 (vp1.2.take (K - 16)) := by
+    unfold redc2FwdProg; dsimp only [vp1]; rw [hrw1, hrw2]
+  rw [hdef, run_append]
+  generalize m.take _ = m1; generalize m.drop _ = m2
+  set s1 := run (redc16FwdOpt g view pK) m1 s
+  have hc1 := redc16FwdOpt_correct g hg view pK hv (by omega) (by omega) hnd1 s m1 hv_lt
+    (by simpa only [ZMod.val_natCast_of_lt hv_lt] using hgood.1) hp0
+  have hfp1 : ((regValue vp1.1 s1.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * ((regValue view s.basis : Nat) : ECDSAAdd.Fp) := by
+    rw [← hvp1_v]
+    have hd := Nat.div_add_mod (2 ^ 16 * regValue vp1K.1 s1.basis) ECDSAAdd.p
+    have h1 := congrArg (fun n : Nat => (n : ECDSAAdd.Fp)) hd
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ZMod.natCast_self, zero_mul, zero_add] at h1
+    rw [hc1.2.2.2.2] at h1
+    have h2 := congrArg (fun z => inv2Pow16Fp * z) h1.symm
+    dsimp only at h2; rw [← mul_assoc, inv2Pow16Fp_mul, one_mul] at h2; exact h2
+  have hpr1 := lifoFwd_preserves [] (view, pK) hv (by dsimp only; omega) (by simpa using hnd1)
+  have hnd_vp1K : (vp1K.1 ++ vp1K.2).Nodup := by simpa using hpr1.2.2.1
+  have hnd2 : (vp1.1 ++ vp1.2.take (K - 16)).Nodup := by
+    rw [← hvp1_v, heq_p1]
+    have hsp := (List.take_append_drop (K - 16) vp1K.2).symm
+    have hc := List.nodup_iff_count.mp (hsp ▸ hnd_vp1K)
+    apply List.nodup_iff_count.mpr; intro w; have := hc w; simp only [List.count_append] at this ⊢; omega
+  have hs1_p0 : ∀ w ∈ vp1.2.take (K - 16), s1.basis w = false := fun w hw => by
+    rw [heq_p1] at hw
+    exact hc1.2.2.1 w (List.mem_of_mem_take hw)
+  have hv1_lt : regValue vp1.1 s1.basis < ECDSAAdd.p := hvp1_v ▸ hc1.2.2.2.1
+  set p1T := vp1.2.take (K - 16)
+  have hp1T_len : p1T.length = K - 16 := by
+    have hl := lifoFwd_lengths view pool hv (by omega)
+    simp [p1T, vp1, hl.2]; omega
+  set s2 := run (redc16FwdOpt g vp1.1 p1T) m2 s1
+  have hc2 := redc16FwdOpt_correct g hg vp1.1 p1T (hvp1_v ▸ hpr1.1) (by omega) (by omega) hnd2 s1 m2 hv1_lt
+    (by have hg2 := hgood.2; rwa [← hfp1, ZMod.val_natCast_of_lt hv1_lt] at hg2) hs1_p0
+  set vp2 := lifoFwdState (lifoFwdState (view, pool))
+  set vp2T := lifoFwdState (vp1.1, p1T)
+  have hvp2_v : vp2T.1 = vp2.1 := by
+    show vp1.1.drop 16 ++ p1T.take 16 = vp1.1.drop 16 ++ vp1.2.take 16
+    dsimp only [p1T]; rw [take_take_ge 16 (K - 16) (by omega) vp1.2]
+  have hfp2 : ((regValue vp2.1 s2.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * ((regValue vp1.1 s1.basis : Nat) : ECDSAAdd.Fp) := by
+    rw [← hvp2_v]
+    have hd := Nat.div_add_mod (2 ^ 16 * regValue vp2T.1 s2.basis) ECDSAAdd.p
+    have h1 := congrArg (fun n : Nat => (n : ECDSAAdd.Fp)) hd
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ZMod.natCast_self, zero_mul, zero_add] at h1
+    rw [hc2.2.2.2.2] at h1
+    have h2 := congrArg (fun z => inv2Pow16Fp * z) h1.symm
+    dsimp only at h2; rw [← mul_assoc, inv2Pow16Fp_mul, one_mul] at h2; exact h2
+  have hsp2 := lifoFwd2_pool_split view pool hv K (by omega) hKhi
+  have hvp2T_p : vp2T.2 = pK.drop 32 ++ (view.drop 16).take 16 := by
+    show p1T.drop 16 ++ vp1.1.take 16 = _
+    dsimp only [p1T] at hp1_take ⊢; rw [hp1_take, List.drop_drop]
+    have hv16 : vp1.1.take 16 = (view.drop 16).take 16 := by
+      show (view.drop 16 ++ pool.take 16).take 16 = _
+      rw [List.take_append_of_le_length (by simp [hv])]
+    rw [hv16]
+  refine ⟨hc2.1.trans hc1.1, fun w hw => ?_, fun w hw => ?_, fun w hw => ?_, hvp2_v ▸ hc2.2.2.2.1, hfp2.trans (congrArg _ hfp1)⟩
+  · have hw2 : w ∉ vp1.1 ++ p1T := fun hm => by
+      rcases List.mem_append.mp hm with h1' | h2'
+      · rw [← hvp1_v] at h1'
+        have := (hpr1.2.2.2 w).mp (List.mem_append_left _ h1')
+        exact hw this
+      · rw [heq_p1] at h2'
+        have := (hpr1.2.2.2 w).mp (List.mem_append_right _ (List.mem_of_mem_take h2'))
+        exact hw this
+    exact (hc2.2.1 w hw2).trans (hc1.2.1 w hw)
+  · rw [hsp2.2.1] at hw
+    exact hc2.2.2.1 w (by rw [hvp2T_p]; exact List.mem_append_left _ hw)
+  · rw [hsp2.2.2.2] at hw
+    rcases List.mem_append.mp hw with h16 | h32
+    · -- `w ∈ view.take 16` was cleaned by step 1 (`w ∈ vp1K.2`) and untouched by step 2 (`w ∉ vp1.1 ++ p1T`)!
+      have hw_vp1K : w ∈ vp1K.2 := List.mem_append_right _ h16
+      have hw_not2 : w ∉ vp1.1 ++ p1T := fun hm => by
+        have hc_vp1K := List.nodup_iff_count.mp hnd_vp1K w
+        have p_r : 1 ≤ (view.take 16).count w := List.count_pos_iff.mpr h16
+        have hvp1K_sp : vp1K.2 = pK.drop 16 ++ view.take 16 := rfl
+        rcases List.mem_append.mp hm with hm1 | hm2
+        · rw [← hvp1_v] at hm1
+          have p_l := List.count_pos_iff.mpr hm1
+          rw [hvp1K_sp] at hc_vp1K; simp only [List.count_append] at hc_vp1K; omega
+        · rw [hp1_take] at hm2
+          have p_l := List.count_pos_iff.mpr hm2
+          rw [hvp1K_sp] at hc_vp1K; simp only [List.count_append] at hc_vp1K; omega
+      exact (hc2.2.1 w hw_not2).trans (hc1.2.2.1 w hw_vp1K)
+    · exact hc2.2.2.1 w (by rw [hvp2T_p]; exact List.mem_append_right _ h32)
+
+theorem goodRedc2Fwd_bad_card (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc2Fwd g 0 v)).card ≤ 2 * 2 ^ (256 - g) := by
+  let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g v.val)
+  let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc16Fwd g (inv2Pow16Fp * v).val)
+  have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc2Fwd g 0 v) ⊆ B1 ∪ B2 := by
+    intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, GoodRedc2Fwd, not_and_or] at hv ⊢; exact hv
+  have h1 := action_bad_card g 0 hg (by omega) .redcFwd (by show 48 + g ≤ 256; omega)
+  dsimp only [actionGood, actionBadMult, actionB2Units] at h1
+  have h2 : B2.card ≤ 1 * 2 ^ (256 - g) + 0 * 2 ^ 221 := by
+    have hinj : Set.InjOn (fun v : ECDSAAdd.Fp => inv2Pow16Fp * v) (B2 : Set ECDSAAdd.Fp) :=
+      fun a _ b _ heq => actionFp_inj 0 .redcFwd heq
+    have hmaps : Set.MapsTo (fun v : ECDSAAdd.Fp => inv2Pow16Fp * v) (B2 : Set ECDSAAdd.Fp) (B1 : Set ECDSAAdd.Fp) :=
+      fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B1, B2] using hx
+    exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans h1
+  have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le B1 B2).trans (Nat.add_le_add h1 h2))
+  omega
+
+
+-- ============================================================================
+-- SECTION 4g-2: `frame1YLinProg` (480 + g Tof, badMult = 1; -60 Tof/win, -5 badMult)
+-- ============================================================================
+
+def frame1YLinVal (Yval : Nat) : Nat :=
+  let y (k : Nat) := (Yval / 2 ^ (32 * k)) % 2 ^ 32
+  y 0 + 2 ^ 32 * y 0 +
+  2 ^ 64 * ((y 0 + 2 ^ 32 * (y 0 + 2 ^ 32 * y 1)) +
+            (y 1 + 2 ^ 32 * (y 1 + 2 ^ 32 * y 2)) +
+            (y 2 + 2 ^ 32 * (y 3 + 2 ^ 32 * (y 3 + 2 ^ 32 * (y 2 + 2 ^ 32 * y 3)))))
+
+theorem frame1YLinVal_lt (Yval : Nat) : frame1YLinVal Yval < 2 ^ 225 := by
+  unfold frame1YLinVal
+  dsimp only
+  have h0 : (Yval / 2 ^ (32 * 0)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have h1 : (Yval / 2 ^ (32 * 1)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have h2 : (Yval / 2 ^ (32 * 2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have h3 : (Yval / 2 ^ (32 * 3)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  omega
+
+def frame1YLinProg (g : Nat) (yReg view pool : List Wire) : Program :=
+  let y (k : Nat) := yLimb yReg k
+  let vecA1 := y 0 ++ (y 0 ++ y 1)
+  let vecB1 := y 1 ++ (y 1 ++ y 2)
+  let vecC1 := y 2 ++ (y 3 ++ (y 3 ++ (y 2 ++ y 3)))
+  let u97 := pool.take 97
+  let v161 := (pool.drop 97).take 161
+  let y0Copy := (pool.drop 258).take 32
+  let car225 := (pool.drop 290).take (224 + g)
+  let cin225 := pool.getD (514 + g) 0
+  addOopPad true vecA1 vecB1 u97 ++
+  (addOopPad true u97 vecC1 v161 ++
+   (copyRegister none (y 0) y0Copy ++
+    foldWindowedPad false 0 225 g (y 0 ++ (y0Copy ++ v161)) view car225 cin225 ++
+    copyRegister none (y 0) y0Copy) ++
+   eraseOopPad true u97 vecC1 v161) ++
+  eraseOopPad true vecA1 vecB1 u97
+
+theorem frame1YLinProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 515 + g ≤ pool.length) :
+    toffoliCount (frame1YLinProg g yReg view pool) = 480 + g ∧
+    measurementCount (frame1YLinProg g yReg view pool) = 480 + g ∧
+    gateSlots (frame1YLinProg g yReg view pool) ≤ 9500 + 14 * g := by
+  have hyL : ∀ k < 8, (yLimb yReg k).length = 32 := fun k hk => yLimb_len yReg hy k hk
+  set vecA1 := yLimb yReg 0 ++ (yLimb yReg 0 ++ yLimb yReg 1)
+  set vecB1 := yLimb yReg 1 ++ (yLimb yReg 1 ++ yLimb yReg 2)
+  set vecC1 := yLimb yReg 2 ++ (yLimb yReg 3 ++ (yLimb yReg 3 ++ (yLimb yReg 2 ++ yLimb yReg 3)))
+  set u97 := pool.take 97
+  set v161 := (pool.drop 97).take 161
+  set y0Copy := (pool.drop 258).take 32
+  set car225 := (pool.drop 290).take (224 + g)
+  set cin225 := pool.getD (514 + g) 0
+  have hvA : vecA1.length = 96 := by simp [vecA1, hyL]
+  have hvB : vecB1.length = 96 := by simp [vecB1, hyL]
+  have hvC : vecC1.length = 160 := by simp [vecC1, hyL]
+  have hu97 : u97.length = 97 := by simp [u97]; omega
+  have hv161 : v161.length = 161 := by simp [v161]; omega
+  have hy0c : y0Copy.length = 32 := by simp [y0Copy]; omega
+  have ha1 := addOopPad_counts true vecA1 vecB1 u97 (by omega) (by simp [hu97, hvB]) (Or.inr rfl)
+  have he1 := eraseOopPad_counts true vecA1 vecB1 u97 (by omega) (by simp [hu97, hvB]) (Or.inr rfl)
+  have ha2 := addOopPad_counts true u97 vecC1 v161 (by omega) (by simp [hv161, hvC]) (Or.inr rfl)
+  have he2 := eraseOopPad_counts true u97 vecC1 v161 (by omega) (by simp [hv161, hvC]) (Or.inr rfl)
+  have hcp := copyRegister_counts none (yLimb yReg 0) y0Copy (by simp [hyL, hy0c])
+  have hcps : gateSlots (copyRegister none (yLimb yReg 0) y0Copy) ≤ 32 := by
+    simp [copyRegister_gateSlots, hyL, hy0c]
+  have hf := foldWindowedPad_counts false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225
+    (by simp [hyL, hy0c, hv161]) (by omega) hv (by omega) (by simp [car225]; omega)
+  have ha1t := ha1.1; have ha1m := ha1.2.1; have ha1s := ha1.2.2
+  have he1t := he1.1; have he1m := he1.2.1; have he1s := he1.2.2
+  have ha2t := ha2.1; have ha2m := ha2.2.1; have ha2s := ha2.2.2
+  have he2t := he2.1; have he2m := he2.2.1; have he2s := he2.2.2
+  simp only [hvB, hvC, ↓reduceIte] at ha1t ha1m ha1s he1t he1m he1s ha2t ha2m ha2s he2t he2m he2s
+  rw [show frame1YLinProg g yReg view pool =
+      addOopPad true vecA1 vecB1 u97 ++
+      (addOopPad true u97 vecC1 v161 ++
+       (copyRegister none (yLimb yReg 0) y0Copy ++
+        foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225 ++
+        copyRegister none (yLimb yReg 0) y0Copy) ++
+       eraseOopPad true u97 vecC1 v161) ++
+      eraseOopPad true vecA1 vecB1 u97 from rfl]
+  simp only [toffoliCount_append, measurementCount_append, gateSlots_append,
+    ha1t, ha1m, he1t, he1m, ha2t, ha2m, he2t, he2m, hcp.1, hcp.2, hf.1, hf.2.1, Option.isSome, Bool.false_eq_true, ↓reduceIte]
+  have := hf.2.2
+  exact ⟨by omega, by omega, by omega⟩
+
+theorem frame1YLinProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 515 + g ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup) :
+    ECDSAAdd.wires (frame1YLinProg g yReg view pool) ⊆ (yReg ++ view ++ pool).toFinset ∧
+    GatePhysical (frame1YLinProg g yReg view pool) ∧
+    gateSlots (frame1YLinProg g yReg view pool) ≤ 9500 + 14 * g := by
+  have hyL : ∀ k < 8, (yLimb yReg k).length = 32 := fun k hk => yLimb_len yReg hy k hk
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt_all u; simp only [List.count_append] at this; omega
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  set vecA1 := yLimb yReg 0 ++ (yLimb yReg 0 ++ yLimb yReg 1)
+  set vecB1 := yLimb yReg 1 ++ (yLimb yReg 1 ++ yLimb yReg 2)
+  set vecC1 := yLimb yReg 2 ++ (yLimb yReg 3 ++ (yLimb yReg 3 ++ (yLimb yReg 2 ++ yLimb yReg 3)))
+  set u97 := pool.take 97
+  set v161 := (pool.drop 97).take 161
+  set y0Copy := (pool.drop 258).take 32
+  set car225 := (pool.drop 290).take (224 + g)
+  set cin225 := pool.getD (514 + g) 0
+  have hvA : vecA1.length = 96 := by simp [vecA1, hyL]
+  have hvB : vecB1.length = 96 := by simp [vecB1, hyL]
+  have hvC : vecC1.length = 160 := by simp [vecC1, hyL]
+  have hu97 : u97.length = 97 := by simp [u97]; omega
+  have hv161 : v161.length = 161 := by simp [v161]; omega
+  have hy0c : y0Copy.length = 32 := by simp [y0Copy]; omega
+  have hcin_eq : cin225 = pool[514 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin_m : cin225 ∈ pool := hcin_eq ▸ List.getElem_mem _
+  have hp_sp : pool = u97 ++ v161 ++ y0Copy ++ car225 ++ [cin225] ++ pool.drop (515 + g) := by
+    have a1 := (List.take_append_drop 97 pool).symm
+    have a2 : pool.drop 97 = v161 ++ pool.drop 258 := by simpa [v161, List.drop_drop] using (List.take_append_drop 161 (pool.drop 97)).symm
+    have a3 : pool.drop 258 = y0Copy ++ pool.drop 290 := by simpa [y0Copy, List.drop_drop] using (List.take_append_drop 32 (pool.drop 258)).symm
+    have a4 : pool.drop 290 = car225 ++ pool.drop (514 + g) := by
+      simpa [car225, List.drop_drop, show 290 + (224 + g) = 514 + g by omega] using (List.take_append_drop (224 + g) (pool.drop 290)).symm
+    have a5 : pool.drop (514 + g) = [cin225] ++ pool.drop (515 + g) := by
+      simpa [← hcin_eq, show (514 + g) + 1 = 515 + g by omega] using List.drop_eq_getElem_cons (l := pool) (i := 514 + g) (by omega)
+    conv_lhs => rw [a1, a2, a3, a4, a5]
+    simp only [List.append_assoc, u97]
+  have hcnt := List.nodup_iff_count.mp (hp_sp ▸ hnd)
+  have hvA_sub : ∀ u ∈ vecA1, u ∈ yReg := fun u hu => by
+    simp only [vecA1, List.mem_append] at hu; rcases hu with h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hvB_sub : ∀ u ∈ vecB1, u ∈ yReg := fun u hu => by
+    simp only [vecB1, List.mem_append] at hu; rcases hu with h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hvC_sub : ∀ u ∈ vecC1, u ∈ yReg := fun u hu => by
+    simp only [vecC1, List.mem_append] at hu; rcases hu with h | h | h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hu97_nd : u97.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  have hv161_nd : v161.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  have hab_ne1 : ∀ i (hi : i < vecA1.length), vecA1[i] ≠ vecB1[i]'(by omega) := by
+    dsimp only [vecA1, vecB1]
+    exact pack_ne_at' (by simp [hyL]) (by simp [hyL]) (yLimb_ne_at yReg hy hy_nd 0 1 (by decide) (by decide) (by decide))
+      (pack_ne_at' (by simp [hyL]) (by simp [hyL]) (yLimb_ne_at yReg hy hy_nd 0 1 (by decide) (by decide) (by decide))
+        (yLimb_ne_at yReg hy hy_nd 1 2 (by decide) (by decide) (by decide)))
+  have ha1_d : ∀ u ∈ vecA1, u ∉ u97 := fun u hu hm => hdisj_yp u (hvA_sub u hu) (List.mem_of_mem_take hm)
+  have hb1_d : ∀ u ∈ vecB1, u ∉ u97 := fun u hu hm => hdisj_yp u (hvB_sub u hu) (List.mem_of_mem_take hm)
+  have ha2_d : ∀ u ∈ u97, u ∉ v161 := fun u hu hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hb2_d : ∀ u ∈ vecC1, u ∉ v161 := fun u hu hm => hdisj_yp u (hvC_sub u hu) (List.mem_of_mem_drop (List.mem_of_mem_take hm))
+  have hab_ne2 : ∀ i (hi : i < u97.length), u97[i] ≠ vecC1[i]'(by omega) := fun i hi heq =>
+    hdisj_yp _ (hvC_sub _ (heq ▸ List.getElem_mem (show i < vecC1.length by omega))) (List.mem_of_mem_take (List.getElem_mem hi))
+  have hy0_le : ∀ u, (yLimb yReg 0).count u ≤ yReg.count u := yLimb_count_le_w2 yReg 0
+  have hnd_cp : (yLimb yReg 0 ++ y0Copy).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; have hl := hy0_le u
+    simp only [List.count_append] at hu ⊢; omega
+  have hnd_f : (cin225 :: ((yLimb yReg 0 ++ (y0Copy ++ v161)) ++ view ++ car225)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; have hl := hy0_le u
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have pa1 := addOopPad_props true vecA1 vecB1 u97 (by omega) (by simp [hu97, hvB]) (Or.inr rfl) ha1_d hb1_d hu97_nd hab_ne1
+  have pe1 := eraseOopPad_props true vecA1 vecB1 u97 (by omega) (by simp [hu97, hvB]) (Or.inr rfl) ha1_d hb1_d hu97_nd hab_ne1
+  have pa2 := addOopPad_props true u97 vecC1 v161 (by omega) (by simp [hv161, hvC]) (Or.inr rfl) ha2_d hb2_d hv161_nd hab_ne2
+  have pe2 := eraseOopPad_props true u97 vecC1 v161 (by omega) (by simp [hv161, hvC]) (Or.inr rfl) ha2_d hb2_d hv161_nd hab_ne2
+  have pcp := copyRegister_props_none (yLimb yReg 0) y0Copy (by simp [hyL, hy0c]) hnd_cp
+  have pf := foldWindowedPad_props false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225
+    (by simp [hyL, hy0c, hv161]) (by omega) hv (by omega) (by simp [car225]; omega) hnd_f
+  let sup := (yReg ++ view ++ pool).toFinset
+  have s1_sub : (vecA1 ++ vecB1 ++ u97).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with (h | h) | h
+    · exact Or.inl (Or.inl (hvA_sub u h))
+    · exact Or.inl (Or.inl (hvB_sub u h))
+    · exact Or.inr (List.mem_of_mem_take h))
+  have s2_sub : (u97 ++ vecC1 ++ v161).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with (h | h) | h
+    · exact Or.inr (List.mem_of_mem_take h)
+    · exact Or.inl (Or.inl (hvC_sub u h))
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have scp_sub : (yLimb yReg 0 ++ y0Copy).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with h | h
+    · exact Or.inl (Or.inl (yLimb_sub_mem yReg 0 u h))
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have sf_sub : (cin225 :: ((yLimb yReg 0 ++ (y0Copy ++ v161)) ++ view ++ car225)).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_cons, List.mem_append] at hu ⊢
+    rcases hu with rfl | (((h | (h | h)) | h) | h)
+    · exact Or.inr hcin_m
+    · exact Or.inl (Or.inl (yLimb_sub_mem yReg 0 u h))
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have pr := conj_props _ _ _ sup ⟨pa1.1.trans s1_sub, pa1.2⟩
+    (conj_props _ _ _ sup ⟨pa2.1.trans s2_sub, pa2.2⟩
+      (conj_props _ _ _ sup ⟨pcp.1.trans scp_sub, pcp.2⟩ ⟨pf.1.trans sf_sub, pf.2⟩ ⟨pcp.1.trans scp_sub, pcp.2⟩)
+      ⟨pe2.1.trans s2_sub, pe2.2⟩)
+    ⟨pe1.1.trans s1_sub, pe1.2⟩
+  exact ⟨pr.1, pr.2, (frame1YLinProg_counts g hg hg26 yReg view pool hy hv hp).2.2⟩
+
+theorem frame1YLinProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 515 + g ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (s : State) (m : List Bool) (hp0 : ∀ u ∈ pool, s.basis u = false)
+    (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodFold false 0 225 g (frame1YLinVal (regValue yReg s.basis)) (regValue view s.basis)) :
+    let out := run (frame1YLinProg g yReg view pool) m s
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      ((regValue view s.basis : Nat) : ECDSAAdd.Fp) - ((frame1YLinVal (regValue yReg s.basis) : Nat) : ECDSAAdd.Fp) := by
+  have hyL : ∀ k < 8, (yLimb yReg k).length = 32 := fun k hk => yLimb_len yReg hy k hk
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hy_nd : yReg.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt_all u; simp only [List.count_append] at this; omega
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hdisj_vy : ∀ u ∈ view, u ∉ yReg := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hdisj_vp : ∀ u ∈ view, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  set vecA1 := yLimb yReg 0 ++ (yLimb yReg 0 ++ yLimb yReg 1)
+  set vecB1 := yLimb yReg 1 ++ (yLimb yReg 1 ++ yLimb yReg 2)
+  set vecC1 := yLimb yReg 2 ++ (yLimb yReg 3 ++ (yLimb yReg 3 ++ (yLimb yReg 2 ++ yLimb yReg 3)))
+  set u97 := pool.take 97
+  set v161 := (pool.drop 97).take 161
+  set y0Copy := (pool.drop 258).take 32
+  set car225 := (pool.drop 290).take (224 + g)
+  set cin225 := pool.getD (514 + g) 0
+  have hvA : vecA1.length = 96 := by simp [vecA1, hyL]
+  have hvB : vecB1.length = 96 := by simp [vecB1, hyL]
+  have hvC : vecC1.length = 160 := by simp [vecC1, hyL]
+  have hu97 : u97.length = 97 := by simp [u97]; omega
+  have hv161 : v161.length = 161 := by simp [v161]; omega
+  have hy0c : y0Copy.length = 32 := by simp [y0Copy]; omega
+  have hcin_eq : cin225 = pool[514 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hp_sp : pool = u97 ++ v161 ++ y0Copy ++ car225 ++ [cin225] ++ pool.drop (515 + g) := by
+    have a1 := (List.take_append_drop 97 pool).symm
+    have a2 : pool.drop 97 = v161 ++ pool.drop 258 := by simpa [v161, List.drop_drop] using (List.take_append_drop 161 (pool.drop 97)).symm
+    have a3 : pool.drop 258 = y0Copy ++ pool.drop 290 := by simpa [y0Copy, List.drop_drop] using (List.take_append_drop 32 (pool.drop 258)).symm
+    have a4 : pool.drop 290 = car225 ++ pool.drop (514 + g) := by
+      simpa [car225, List.drop_drop, show 290 + (224 + g) = 514 + g by omega] using (List.take_append_drop (224 + g) (pool.drop 290)).symm
+    have a5 : pool.drop (514 + g) = [cin225] ++ pool.drop (515 + g) := by
+      simpa [← hcin_eq, show (514 + g) + 1 = 515 + g by omega] using List.drop_eq_getElem_cons (l := pool) (i := 514 + g) (by omega)
+    conv_lhs => rw [a1, a2, a3, a4, a5]
+    simp only [List.append_assoc, u97]
+  have hcnt := List.nodup_iff_count.mp (hp_sp ▸ hnd)
+  have hvA_sub : ∀ u ∈ vecA1, u ∈ yReg := fun u hu => by
+    simp only [vecA1, List.mem_append] at hu; rcases hu with h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hvB_sub : ∀ u ∈ vecB1, u ∈ yReg := fun u hu => by
+    simp only [vecB1, List.mem_append] at hu; rcases hu with h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hvC_sub : ∀ u ∈ vecC1, u ∈ yReg := fun u hu => by
+    simp only [vecC1, List.mem_append] at hu; rcases hu with h | h | h | h | h <;> exact yLimb_sub_mem yReg _ u h
+  have hu97_nd : u97.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  have hv161_nd : v161.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  have hy0c_nd : y0Copy.Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this; omega
+  have hab_ne1 : ∀ i (hi : i < vecA1.length), vecA1[i] ≠ vecB1[i]'(by omega) := by
+    dsimp only [vecA1, vecB1]
+    exact pack_ne_at' (by simp [hyL]) (by simp [hyL]) (yLimb_ne_at yReg hy hy_nd 0 1 (by decide) (by decide) (by decide))
+      (pack_ne_at' (by simp [hyL]) (by simp [hyL]) (yLimb_ne_at yReg hy hy_nd 0 1 (by decide) (by decide) (by decide))
+        (yLimb_ne_at yReg hy hy_nd 1 2 (by decide) (by decide) (by decide)))
+  have ha1_d : ∀ u ∈ vecA1, u ∉ u97 := fun u hu hm => hdisj_yp u (hvA_sub u hu) (List.mem_of_mem_take hm)
+  have hb1_d : ∀ u ∈ vecB1, u ∉ u97 := fun u hu hm => hdisj_yp u (hvB_sub u hu) (List.mem_of_mem_take hm)
+  have ha2_d : ∀ u ∈ u97, u ∉ v161 := fun u hu hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hb2_d : ∀ u ∈ vecC1, u ∉ v161 := fun u hu hm => hdisj_yp u (hvC_sub u hu) (List.mem_of_mem_drop (List.mem_of_mem_take hm))
+  have hab_ne2 : ∀ i (hi : i < u97.length), u97[i] ≠ vecC1[i]'(by omega) := fun i hi heq =>
+    hdisj_yp _ (hvC_sub _ (heq ▸ List.getElem_mem (show i < vecC1.length by omega))) (List.mem_of_mem_take (List.getElem_mem hi))
+  have hy0_le : ∀ u, (yLimb yReg 0).count u ≤ yReg.count u := yLimb_count_le_w2 yReg 0
+  have hnd_cp : (yLimb yReg 0 ++ y0Copy).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; have hl := hy0_le u
+    simp only [List.count_append] at hu ⊢; omega
+  have hnd_f : (cin225 :: ((yLimb yReg 0 ++ (y0Copy ++ v161)) ++ view ++ car225)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; have hl := hy0_le u
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have hdisj_v1 : ∀ u ∈ view, u ∉ vecA1 ++ vecB1 ++ u97 := fun u hu hm => by
+    rcases List.mem_append.mp hm with h | h
+    · rcases List.mem_append.mp h with h' | h'
+      · exact hdisj_vy u hu (hvA_sub u h')
+      · exact hdisj_vy u hu (hvB_sub u h')
+    · exact hdisj_vp u hu (List.mem_of_mem_take h)
+  have hdisj_v2 : ∀ u ∈ view, u ∉ u97 ++ vecC1 ++ v161 := fun u hu hm => by
+    rcases List.mem_append.mp hm with h | h
+    · rcases List.mem_append.mp h with h' | h'
+      · exact hdisj_vp u hu (List.mem_of_mem_take h')
+      · exact hdisj_vy u hu (hvC_sub u h')
+    · exact hdisj_vp u hu (List.mem_of_mem_drop (List.mem_of_mem_take h))
+  have hdisj_vcp : ∀ u ∈ view, u ∉ y0Copy := fun u hu hm =>
+    hdisj_vp u hu (List.mem_of_mem_drop (List.mem_of_mem_take hm))
+  have hdisj_vcp_both : ∀ u ∈ view, u ∉ yLimb yReg 0 ++ y0Copy := fun u hu hm => by
+    rcases List.mem_append.mp hm with h0 | hc
+    · exact hdisj_vy u hu (yLimb_sub_mem yReg 0 u h0)
+    · exact hdisj_vcp u hu hc
+  set s1 := run (addOopPad true vecA1 vecB1 u97) [] s
+  have ca1 := addOopPad_correct true vecA1 vecB1 u97 (by omega) (by simp [hu97, hvB]) (Or.inr rfl)
+    ha1_d hb1_d hu97_nd hab_ne1 s [] (fun u hu => hp0 u (List.mem_of_mem_take (List.mem_of_mem_drop hu)))
+  set s2 := run (addOopPad true u97 vecC1 v161) [] s1
+  have hs1_v161 : ∀ u ∈ v161, s1.basis u = false := fun u hu =>
+    (ca1.2.1 u (fun hm => ha2_d u hm hu)).trans (hp0 u (List.mem_of_mem_drop (List.mem_of_mem_take hu)))
+  have ca2 := addOopPad_correct true u97 vecC1 v161 (by omega) (by simp [hv161, hvC]) (Or.inr rfl)
+    ha2_d hb2_d hv161_nd hab_ne2 s1 [] (fun u hu => hs1_v161 u (List.mem_of_mem_drop hu))
+  set s3 := run (copyRegister none (yLimb yReg 0) y0Copy) [] s2
+  have hs2_y0c : ∀ u ∈ y0Copy, s2.basis u = false := fun u hu =>
+    (ca2.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hu; simp only [List.count_append] at this; omega)).trans
+    ((ca1.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hu; simp only [List.count_append] at this; omega)).trans
+     (hp0 u (List.mem_of_mem_drop (List.mem_of_mem_take hu))))
+  have ccp := copyRegister_correct none (yLimb yReg 0) y0Copy (by simp [hyL, hy0c]) hnd_cp (by simp) s2 []
+  have hs3_y0c_val : regValue y0Copy s3.basis = regValue (yLimb yReg 0) s.basis := by
+    have hs2_y0 : regValue (yLimb yReg 0) s2.basis = regValue (yLimb yReg 0) s.basis :=
+      regValue_congr _ _ _ (fun u hu =>
+        (ca2.2.1 u (fun hm => hdisj_yp u (yLimb_sub_mem yReg 0 u hu) (List.mem_of_mem_drop (List.mem_of_mem_take hm)))).trans
+        (ca1.2.1 u (fun hm => hdisj_yp u (yLimb_sub_mem yReg 0 u hu) (List.mem_of_mem_take hm))))
+    have hrv : regValue y0Copy s3.basis = regValue (yLimb yReg 0) s2.basis := by
+      dsimp only [s3]
+      rw [ccp.2.2, (regValue_zero y0Copy s2.basis).mpr hs2_y0c, copyValue, Nat.zero_xor]
+    exact hrv.trans hs2_y0
+  have hs3_reg : regValue (yLimb yReg 0 ++ (y0Copy ++ v161)) s3.basis = frame1YLinVal (regValue yReg s.basis) := by
+    have hu97_hd : s.basis (u97.headD 0) = false := by
+      cases h : u97 with | nil => simp [h] at hu97 | cons y _ => exact hp0 y (List.mem_of_mem_take (h ▸ List.mem_cons_self))
+    have hv161_hd : s1.basis (v161.headD 0) = false := by
+      cases h : v161 with | nil => simp [h] at hv161 | cons y _ => exact hs1_v161 y (h ▸ List.mem_cons_self)
+    have hA_lt : regValue vecA1 s.basis < 2 ^ 96 := hvA ▸ regValue_lt vecA1 s.basis
+    have hB_lt : regValue vecB1 s.basis < 2 ^ 96 := hvB ▸ regValue_lt vecB1 s.basis
+    have hs1_u97 : regValue u97 s1.basis = regValue vecA1 s.basis + regValue vecB1 s.basis := by
+      have hr := ca1.2.2; rw [hu97_hd, Bool.toNat_false, Nat.add_zero, hu97, Nat.mod_eq_of_lt (by omega)] at hr; exact hr
+    have hs1_vC : regValue vecC1 s1.basis = regValue vecC1 s.basis :=
+      regValue_congr _ _ _ (fun u hu => ca1.2.1 u (fun hm => hdisj_yp u (hvC_sub u hu) (List.mem_of_mem_take hm)))
+    have hC_lt : regValue vecC1 s.basis < 2 ^ 160 := hvC ▸ regValue_lt vecC1 s.basis
+    have hs2_v161 : regValue v161 s2.basis = regValue u97 s1.basis + regValue vecC1 s.basis := by
+      have hr := ca2.2.2; rw [hs1_vC, hv161_hd, Bool.toNat_false, Nat.add_zero, hv161, Nat.mod_eq_of_lt (by omega)] at hr; exact hr
+    have hs3_v161 : regValue v161 s3.basis = regValue v161 s2.basis :=
+      regValue_congr _ _ _ (fun u hu => ccp.2.1 u (fun hm => by
+        have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+        simp only [List.count_append] at this; omega))
+    have hs3_y0 : regValue (yLimb yReg 0) s3.basis = regValue (yLimb yReg 0) s.basis :=
+      regValue_congr _ _ _ (fun u hu =>
+        (ccp.2.1 u (fun hm => hdisj_yp u (yLimb_sub_mem yReg 0 u hu) (List.mem_of_mem_drop (List.mem_of_mem_take hm)))).trans
+        ((ca2.2.1 u (fun hm => hdisj_yp u (yLimb_sub_mem yReg 0 u hu) (List.mem_of_mem_drop (List.mem_of_mem_take hm)))).trans
+         (ca1.2.1 u (fun hm => hdisj_yp u (yLimb_sub_mem yReg 0 u hu) (List.mem_of_mem_take hm)))))
+    let y (k : Nat) := (regValue yReg s.basis / 2 ^ (32 * k)) % 2 ^ 32
+    have hvA_val : regValue vecA1 s.basis = y 0 + 2 ^ 32 * (y 0 + 2 ^ 32 * y 1) := by
+      dsimp only [vecA1, y]
+      simp only [regValue_append, hyL 0 (by decide), hyL 1 (by decide),
+        yLimb_val yReg hy 0 (by decide) s.basis, yLimb_val yReg hy 1 (by decide) s.basis]
+    have hvB_val : regValue vecB1 s.basis = y 1 + 2 ^ 32 * (y 1 + 2 ^ 32 * y 2) := by
+      dsimp only [vecB1, y]
+      simp only [regValue_append, hyL 1 (by decide), hyL 2 (by decide),
+        yLimb_val yReg hy 1 (by decide) s.basis, yLimb_val yReg hy 2 (by decide) s.basis]
+    have hvC_val : regValue vecC1 s.basis = y 2 + 2 ^ 32 * (y 3 + 2 ^ 32 * (y 3 + 2 ^ 32 * (y 2 + 2 ^ 32 * y 3))) := by
+      dsimp only [vecC1, y]
+      simp only [regValue_append, hyL 2 (by decide), hyL 3 (by decide),
+        yLimb_val yReg hy 2 (by decide) s.basis, yLimb_val yReg hy 3 (by decide) s.basis]
+    rw [regValue_append, regValue_append, hyL 0 (by decide), hy0c,
+        hs3_y0, hs3_y0c_val, hs3_v161, hs2_v161, hs1_u97,
+        yLimb_val yReg hy 0 (by decide) s.basis, hvA_val, hvB_val, hvC_val]
+    unfold frame1YLinVal; dsimp only; ring
+  have hs3_v : regValue view s3.basis = regValue view s.basis :=
+    regValue_congr _ _ _ (fun u hu =>
+      (ccp.2.1 u (hdisj_vcp u hu)).trans
+      ((ca2.2.1 u (fun hm => hdisj_vp u hu (List.mem_of_mem_drop (List.mem_of_mem_take hm)))).trans
+       (ca1.2.1 u (fun hm => hdisj_vp u hu (List.mem_of_mem_take hm)))))
+  have hs3_cin : s3.basis cin225 = false :=
+    (ccp.2.1 cin225 (fun hm => by have := hcnt cin225; have p1 := List.count_pos_iff.mpr hm; simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, ↓reduceIte] at this; omega)).trans
+    ((ca2.2.1 cin225 (fun hm => by have := hcnt cin225; have p1 := List.count_pos_iff.mpr hm; simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, ↓reduceIte] at this; omega)).trans
+     ((ca1.2.1 cin225 (fun hm => by have := hcnt cin225; have p1 := List.count_pos_iff.mpr hm; simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, ↓reduceIte] at this; omega)).trans
+      (hp0 cin225 (hcin_eq ▸ List.getElem_mem _))))
+  have hs3_car : ∀ u ∈ car225, s3.basis u = false := fun u hu =>
+    (ccp.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hu; simp only [List.count_append] at this; omega)).trans
+    ((ca2.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hu; simp only [List.count_append] at this; omega)).trans
+     ((ca1.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hm; have p2 := List.count_pos_iff.mpr hu; simp only [List.count_append] at this; omega)).trans
+      (hp0 u (List.mem_of_mem_drop (List.mem_of_mem_take hu)))))
+  have kf_all : ∀ mF,
+      let outF := run (foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225) mF s3
+      outF.phase = s3.phase ∧
+      (∀ u, u ∉ view → outF.basis u = s3.basis u) ∧
+      regValue view outF.basis < ECDSAAdd.p ∧
+      ((regValue view outF.basis : Nat) : ECDSAAdd.Fp) =
+        ((regValue view s3.basis : Nat) : ECDSAAdd.Fp) + (-1 : ECDSAAdd.Fp) * ((2 ^ 0 : Nat) : ECDSAAdd.Fp) *
+          ((regValue (yLimb yReg 0 ++ (y0Copy ++ v161)) s3.basis : Nat) : ECDSAAdd.Fp) := fun mF =>
+    foldWindowedPad_correct false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225
+      (by simp [hyL, hy0c, hv161]) (by omega) hv (by omega) (by simp [car225]; omega) hnd_f
+      s3 mF hs3_cin hs3_car (hs3_v ▸ hv_lt) (by rw [hs3_reg, hs3_v]; exact hgood)
+  have lcp := fun m2 => conj_copy_bMod (yLimb yReg 0) y0Copy
+    (foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225) view
+    (by simp [hyL, hy0c]) hnd_cp hdisj_vcp_both s2 m2 hs2_y0c
+    (fun mF => ⟨(kf_all mF).1, (kf_all mF).2.1⟩)
+  have l2 := fun m1 => conj_addOop_bMod true u97 vecC1 v161
+    (copyRegister none (yLimb yReg 0) y0Copy ++
+     foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225 ++
+     copyRegister none (yLimb yReg 0) y0Copy) view
+    (by omega) (by simp [hv161, hvC]) (Or.inr rfl) ha2_d hb2_d hv161_nd hab_ne2 hdisj_v2 s1 m1
+    (fun u hu => hs1_v161 u (List.mem_of_mem_drop hu))
+    (fun m2 => ⟨(lcp m2).choose_spec.1, (lcp m2).choose_spec.2.1⟩)
+  have l1 := conj_addOop_bMod true vecA1 vecB1 u97
+    (addOopPad true u97 vecC1 v161 ++
+     (copyRegister none (yLimb yReg 0) y0Copy ++
+      foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225 ++
+      copyRegister none (yLimb yReg 0) y0Copy) ++
+     eraseOopPad true u97 vecC1 v161) view
+    (by omega) (by simp [hu97, hvB]) (Or.inr rfl) ha1_d hb1_d hu97_nd hab_ne1 hdisj_v1 s m
+    (fun u hu => hp0 u (List.mem_of_mem_take (List.mem_of_mem_drop hu)))
+    (fun m1 => ⟨(l2 m1).choose_spec.1, (l2 m1).choose_spec.2.1⟩)
+  rcases l1 with ⟨m1, hp_out, hfr_out, hv1⟩
+  rcases l2 m1 with ⟨m2, _, _, hv2⟩
+  rcases lcp m2 with ⟨mF, _, _, hv3⟩
+  have kf := kf_all mF
+  have hrv : regValue view (run (frame1YLinProg g yReg view pool) m s).basis =
+      regValue view (run (foldWindowedPad false 0 225 g (yLimb yReg 0 ++ (y0Copy ++ v161)) view car225 cin225) mF s3).basis :=
+    regValue_congr _ _ _ (fun u hu => ((hv1 u hu).trans (hv2 u hu)).trans (hv3 u hu))
+  refine ⟨hp_out, hfr_out, hrv ▸ kf.2.2.1, ?_⟩
+  rw [hrv, kf.2.2.2, hs3_v, hs3_reg]; simp; ring
+
+
+-- ============================================================================
+-- SECTION 4g-3: `ySumLoHiCross56Prog` (-128 Tof/win across frame5 -> frame6)
+-- ============================================================================
+
+def ySumLoHiCross56Prog (g : Nat) (yReg view pool : List Wire) : Program :=
+  let sY129 := (pool.drop 627).take 129
+  let car0 := pool.take (128 + g)
+  let cin0 := pool.getD (128 + g) 0
+  let vp2 := lifoFwdState (lifoFwdState (view, pool))
+  addOopPad true (yReg.take 128) (yReg.drop 128) sY129 ++
+  (foldWindowedPad false 0 129 g sY129 view car0 cin0 ++
+   redc2FwdProg g view pool ++
+   foldWindowedPad false 0 129 g sY129 vp2.1 (vp2.2.take (128 + g)) (vp2.2.getD (128 + g) 0)) ++
+  eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129
+
+def GoodYSumLoHiCross56 (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
+  let sVal : Nat := Yval % 2 ^ 128 + (Yval / 2 ^ 128) % 2 ^ 128
+  let v1 := v - (sVal : ECDSAAdd.Fp)
+  let v2 := inv2Pow16Fp * (inv2Pow16Fp * v1)
+  GoodFold false 0 129 g sVal v.val ∧
+  GoodRedc2Fwd g 0 v1 ∧
+  GoodFold false 0 129 g sVal v2.val
+
+theorem goodYSumLoHiCross56_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodYSumLoHiCross56 g Yval v)).card ≤
+      4 * 2 ^ (256 - g) := by
+  set sVal := Yval % 2 ^ 128 + (Yval / 2 ^ 128) % 2 ^ 128
+  have hlo : Yval % 2 ^ 128 < 2 ^ 128 := Nat.mod_lt _ (Nat.two_pow_pos 128)
+  have hhi : (Yval / 2 ^ 128) % 2 ^ 128 < 2 ^ 128 := Nat.mod_lt _ (Nat.two_pow_pos 128)
+  have hs_lt : sVal < 2 ^ 129 := by omega
+  let f1 : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => v - (sVal : ECDSAAdd.Fp)
+  let f2 : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => inv2Pow16Fp * (inv2Pow16Fp * f1 v)
+  have hf1_inj : Function.Injective f1 := fun a b h => sub_left_injective h
+  have hf2_inj : Function.Injective f2 := fun a b h =>
+    hf1_inj (actionFp_inj 0 .redcFwd (actionFp_inj 0 .redcFwd h))
+  let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodFold false 0 129 g sVal v.val)
+  let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc2Fwd g 0 (f1 v))
+  let B3 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodFold false 0 129 g sVal (f2 v).val)
+  have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodYSumLoHiCross56 g Yval v) ⊆ (B1 ∪ B2) ∪ B3 := by
+    intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, B3, GoodYSumLoHiCross56, f1, f2] at hv ⊢
+    by_contra hnot; push_neg at hnot; exact hv ⟨hnot.1.1, hnot.1.2, hnot.2⟩
+  have h1 := goodFold_bad_card false 0 129 g sVal hs_lt (by omega)
+  simp only [Bool.false_eq_true, ↓reduceIte] at h1
+  have h2 : B2.card ≤ 2 * 2 ^ (256 - g) := by
+    have hinj : Set.InjOn f1 (B2 : Set ECDSAAdd.Fp) := fun a _ b _ h => hf1_inj h
+    have hmaps : Set.MapsTo f1 (B2 : Set ECDSAAdd.Fp)
+        (Finset.univ.filter (fun x : ECDSAAdd.Fp => ¬ GoodRedc2Fwd g 0 x) : Set ECDSAAdd.Fp) :=
+      fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
+    exact (Finset.card_le_card_of_injOn f1 hmaps hinj).trans (goodRedc2Fwd_bad_card g hg hg26)
+  have h3 : B3.card ≤ 2 ^ (256 - g) := by
+    have hinj : Set.InjOn f2 (B3 : Set ECDSAAdd.Fp) := fun a _ b _ h => hf2_inj h
+    have hmaps : Set.MapsTo f2 (B3 : Set ECDSAAdd.Fp) (B1 : Set ECDSAAdd.Fp) :=
+      fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B1, B3] using hx
+    have h1' : B1.card ≤ 2 ^ (256 - g) := by simpa using h1
+    exact (Finset.card_le_card_of_injOn f2 hmaps hinj).trans h1'
+  have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add h1 h2)) h3))
+  omega
+
+theorem ySumLoHiCross56Prog_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 756 ≤ pool.length) :
+    toffoliCount (ySumLoHiCross56Prog g yReg view pool) = 608 + 4 * g ∧
+    measurementCount (ySumLoHiCross56Prog g yReg view pool) = 586 + 4 * g := by
+  set sY129 := (pool.drop 627).take 129
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  have hl1 := lifoFwd_lengths view pool hv (by omega)
+  have hl2 : vp2.1.length = 256 ∧ vp2.2.length = vp1.2.length :=
+    lifoFwd_lengths vp1.1 vp1.2 hl1.1 (by rw [hl1.2]; omega)
+  have hsY : sY129.length = 129 := by simp [sY129]; omega
+  have ha := addOopPad_counts true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+  have he := eraseOopPad_counts true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+  have hf1 := foldWindowedPad_counts false 0 129 g sY129 view (pool.take (128 + g)) (pool.getD (128 + g) 0)
+    hsY (by omega) hv (by omega) (by simp; omega)
+  have hr2 := redc2Fwd_counts g hg hg26 view pool hv (by omega)
+  have hp2_len : vp2.2.length = pool.length := hl2.2.trans hl1.2
+  have hf2 := foldWindowedPad_counts false 0 129 g sY129 vp2.1 (vp2.2.take (128 + g)) (vp2.2.getD (128 + g) 0)
+    hsY (by omega) hl2.1 (by omega) (by simp [hp2_len]; omega)
+  have hat := ha.1; have ham := ha.2.1; have het := he.1; have hem := he.2.1
+  simp only [List.length_drop, hy, ↓reduceIte] at hat ham het hem
+  rw [show ySumLoHiCross56Prog g yReg view pool =
+      addOopPad true (yReg.take 128) (yReg.drop 128) sY129 ++
+      (foldWindowedPad false 0 129 g sY129 view (pool.take (128 + g)) (pool.getD (128 + g) 0) ++
+       redc2FwdProg g view pool ++
+       foldWindowedPad false 0 129 g sY129 vp2.1 (vp2.2.take (128 + g)) (vp2.2.getD (128 + g) 0)) ++
+      eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129 from rfl]
+  simp only [toffoliCount_append, measurementCount_append, hat, ham, het, hem, hf1.1, hf1.2.1, hr2.1, hr2.2, hf2.1, hf2.2.1]
+  exact ⟨by omega, by omega⟩
+
+theorem ySumLoHiCross56Prog_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 756 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup) :
+    ECDSAAdd.wires (ySumLoHiCross56Prog g yReg view pool) ⊆ (yReg ++ view ++ pool).toFinset ∧
+    GatePhysical (ySumLoHiCross56Prog g yReg view pool) ∧
+    gateSlots (ySumLoHiCross56Prog g yReg view pool) ≤ 14800 + 84 * g := by
+  set sY129 := (pool.drop 627).take 129
+  set car0 := pool.take (128 + g)
+  set cin0 := pool.getD (128 + g) 0
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  have hsY : sY129.length = 129 := by simp [sY129]; omega
+  have hpr1 := lifoFwd_preserves yReg (view, pool) hv (by dsimp only; omega) hnd
+  have hpr2 := lifoFwd_preserves yReg vp1 hpr1.1 (by dsimp only; rw [hpr1.2.1]; dsimp only; omega) hpr1.2.2.1
+  have hp2_len : vp2.2.length = pool.length := hpr2.2.1.trans hpr1.2.1
+  have hsp2 := lifoFwd2_pool_split view pool hv 627 (by decide) (by omega)
+  have hsY_in_p2 : (vp2.2.drop 595).take 129 = sY129 := by
+    dsimp only [sY129]
+    rw [← hsp2.2.2.1, List.take_take, Nat.min_eq_left (by omega)]
+  have hy_sp : yReg = yReg.take 128 ++ yReg.drop 128 := (List.take_append_drop 128 yReg).symm
+  have hcin0_eq : cin0 = pool[128 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin0_m : cin0 ∈ pool := hcin0_eq ▸ List.getElem_mem _
+  have hp_sp : pool = car0 ++ [cin0] ++ (pool.drop (129 + g)).take (627 - (129 + g)) ++ sY129 ++ pool.drop 756 := by
+    have a1 := (List.take_append_drop (128 + g) pool).symm
+    have a2 : pool.drop (128 + g) = [cin0] ++ pool.drop (129 + g) := by
+      simpa [← hcin0_eq, show (128 + g) + 1 = 129 + g by omega] using List.drop_eq_getElem_cons (l := pool) (i := 128 + g) (by omega)
+    have a3 : pool.drop (129 + g) = (pool.drop (129 + g)).take (627 - (129 + g)) ++ pool.drop 627 := by
+      simpa [List.drop_drop, show (129 + g) + (627 - (129 + g)) = 627 by omega] using
+        (List.take_append_drop (627 - (129 + g)) (pool.drop (129 + g))).symm
+    have a4 : pool.drop 627 = sY129 ++ pool.drop 756 := by
+      simpa [sY129, List.drop_drop] using (List.take_append_drop 129 (pool.drop 627)).symm
+    conv_lhs => rw [a1, a2, a3, a4]
+    simp only [List.append_assoc, car0]
+  have hcnt := List.nodup_iff_count.mp (hy_sp ▸ hp_sp ▸ hnd)
+  have hnd_add : (yReg.take 128 ++ yReg.drop 128 ++ sY129).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho_add := oop_conds_of_nodup (by simp [hy]) hnd_add
+  have hnd_f1 : (cin0 :: (sY129 ++ view ++ car0)).Nodup := by
+    change ([cin0] ++ (sY129 ++ view ++ car0)).Nodup
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+    simp only [List.count_append] at this ⊢; omega
+  have hnd_vp : (view ++ pool).Nodup := by
+    have hc0 := List.nodup_iff_count.mp hnd
+    apply List.nodup_iff_count.mpr; intro u; have := hc0 u; simp only [List.count_append] at this ⊢; omega
+  set car2 := vp2.2.take (128 + g)
+  set cin2 := vp2.2.getD (128 + g) 0
+  have hcin2_eq : cin2 = vp2.2[128 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin2_m : cin2 ∈ vp2.2 := hcin2_eq ▸ List.getElem_mem _
+  have hp2_sp : vp2.2 = car2 ++ [cin2] ++ (vp2.2.drop (129 + g)).take (595 - (129 + g)) ++ sY129 ++ vp2.2.drop 724 := by
+    have a1 := (List.take_append_drop (128 + g) vp2.2).symm
+    have a2 : vp2.2.drop (128 + g) = [cin2] ++ vp2.2.drop (129 + g) := by
+      simpa [← hcin2_eq, show (128 + g) + 1 = 129 + g by omega] using List.drop_eq_getElem_cons (l := vp2.2) (i := 128 + g) (by omega)
+    have a3 : vp2.2.drop (129 + g) = (vp2.2.drop (129 + g)).take (595 - (129 + g)) ++ vp2.2.drop 595 := by
+      simpa [List.drop_drop, show (129 + g) + (595 - (129 + g)) = 595 by omega] using
+        (List.take_append_drop (595 - (129 + g)) (vp2.2.drop (129 + g))).symm
+    have a4 : vp2.2.drop 595 = sY129 ++ vp2.2.drop 724 := by
+      rw [← hsY_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 129 (vp2.2.drop 595)).symm
+    conv_lhs => rw [a1, a2, a3, a4]
+    simp only [List.append_assoc, car2]
+  have hcnt2 := List.nodup_iff_count.mp (hp2_sp ▸ hpr2.2.2.1)
+  have hnd_f2 : (cin2 :: (sY129 ++ vp2.1 ++ car2)).Nodup := by
+    change ([cin2] ++ (sY129 ++ vp2.1 ++ car2)).Nodup
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u
+    simp only [List.count_append] at this ⊢; omega
+  have pa := addOopPad_props true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl) ho_add.1 ho_add.2.1 ho_add.2.2.1 ho_add.2.2.2
+  have ca := addOopPad_counts true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+  have pe := eraseOopPad_props true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl) ho_add.1 ho_add.2.1 ho_add.2.2.1 ho_add.2.2.2
+  have ce := eraseOopPad_counts true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+  have pf1 := foldWindowedPad_props false 0 129 g sY129 view car0 cin0 hsY (by omega) hv (by omega) (by simp [car0]; omega) hnd_f1
+  have cf1 := foldWindowedPad_counts false 0 129 g sY129 view car0 cin0 hsY (by omega) hv (by omega) (by simp [car0]; omega)
+  have pr2 := redc2Fwd_props g hg hg26 view pool hv (by omega) hnd_vp
+  have pf2 := foldWindowedPad_props false 0 129 g sY129 vp2.1 car2 cin2 hsY (by omega) hpr2.1 (by omega) (by simp [car2, hp2_len]; omega) hnd_f2
+  have cf2 := foldWindowedPad_counts false 0 129 g sY129 vp2.1 car2 cin2 hsY (by omega) hpr2.1 (by omega) (by simp [car2, hp2_len]; omega)
+  let sup := (yReg ++ view ++ pool).toFinset
+  have hvp2_sub : ∀ u ∈ vp2.1 ++ vp2.2, u ∈ view ++ pool := fun u hu => (hpr1.2.2.2 u).mp ((hpr2.2.2.2 u).mp hu)
+  have sa_sub : (yReg.take 128 ++ yReg.drop 128 ++ sY129).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with (h | h) | h
+    · exact Or.inl (Or.inl (List.mem_of_mem_take h))
+    · exact Or.inl (Or.inl (List.mem_of_mem_drop h))
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have sf1_sub : (cin0 :: (sY129 ++ view ++ car0)).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_cons, List.mem_append] at hu ⊢
+    rcases hu with rfl | ((h | h) | h)
+    · exact Or.inr hcin0_m
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr (List.mem_of_mem_take h))
+  have sr2_sub : (view ++ pool).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with h | h
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr h)
+  have sf2_sub : (cin2 :: (sY129 ++ vp2.1 ++ car2)).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_cons, List.mem_append] at hu ⊢
+    rcases hu with rfl | ((h | h) | h)
+    · rcases List.mem_append.mp (hvp2_sub _ (List.mem_append_right _ hcin2_m)) with hv' | hp'
+      · exact Or.inl (Or.inr hv')
+      · exact Or.inr hp'
+    · exact Or.inr (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · rcases List.mem_append.mp (hvp2_sub _ (List.mem_append_left _ h)) with hv' | hp'
+      · exact Or.inl (Or.inr hv')
+      · exact Or.inr hp'
+    · rcases List.mem_append.mp (hvp2_sub _ (List.mem_append_right _ (List.mem_of_mem_take h))) with hv' | hp'
+      · exact Or.inl (Or.inr hv')
+      · exact Or.inr hp')
+  have hat := ca.2.2; have het := ce.2.2
+  simp only [List.length_drop, hy] at hat het
+  rw [show ySumLoHiCross56Prog g yReg view pool =
+      addOopPad true (yReg.take 128) (yReg.drop 128) sY129 ++
+      (foldWindowedPad false 0 129 g sY129 view car0 cin0 ++
+       redc2FwdProg g view pool ++
+       foldWindowedPad false 0 129 g sY129 vp2.1 car2 cin2) ++
+      eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129 from rfl]
+  have p_mid := seq_props _ _ sup (1820 + 14 * g + (6800 + 56 * g)) (1820 + 14 * g)
+    (seq_props _ _ sup (1820 + 14 * g) (6800 + 56 * g)
+      ⟨pf1.1.trans sf1_sub, pf1.2, by have := cf1.2.2; omega⟩
+      ⟨pr2.1.trans sr2_sub, pr2.2.1, pr2.2.2⟩)
+    ⟨pf2.1.trans sf2_sub, pf2.2, by have := cf2.2.2; omega⟩
+  have p_all := seq_props _ _ sup (1700 + (1820 + 14 * g + (6800 + 56 * g) + (1820 + 14 * g))) 1700
+    (seq_props _ _ sup 1700 _ ⟨pa.1.trans sa_sub, pa.2, by omega⟩ p_mid)
+    ⟨pe.1.trans sa_sub, pe.2, by omega⟩
+  exact ⟨p_all.1, p_all.2.1, by have := p_all.2.2; omega⟩
+
+
+theorem ySumLoHiCross56Prog_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 756 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (s : State) (m : List Bool)
+    (hp0 : ∀ u ∈ pool, s.basis u = false)
+    (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodYSumLoHiCross56 g (regValue yReg s.basis) ((regValue view s.basis : Nat) : ECDSAAdd.Fp)) :
+    let vp2 := lifoFwdState (lifoFwdState (view, pool))
+    let out := run (ySumLoHiCross56Prog g yReg view pool) m s
+    let sVal : Nat := regValue yReg s.basis % 2 ^ 128 + (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view ++ pool → out.basis u = s.basis u) ∧
+    (∀ u ∈ vp2.2, out.basis u = false) ∧
+    regValue vp2.1 out.basis < ECDSAAdd.p ∧
+    ((regValue vp2.1 out.basis : Nat) : ECDSAAdd.Fp) =
+      inv2Pow16Fp * (inv2Pow16Fp * (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - (sVal : ECDSAAdd.Fp))) -
+        (sVal : ECDSAAdd.Fp) := by
+  dsimp only
+  set sY129 := (pool.drop 627).take 129
+  set car0 := pool.take (128 + g)
+  set cin0 := pool.getD (128 + g) 0
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  have hsY : sY129.length = 129 := by simp [sY129]; omega
+  have hpr1 := lifoFwd_preserves yReg (view, pool) hv (by dsimp only; omega) hnd
+  have hpr2 := lifoFwd_preserves yReg vp1 hpr1.1 (by dsimp only; rw [hpr1.2.1]; dsimp only; omega) hpr1.2.2.1
+  have hp2_len : vp2.2.length = pool.length := hpr2.2.1.trans hpr1.2.1
+  have hsp2 := lifoFwd2_pool_split view pool hv 627 (by decide) (by omega)
+  have hsY_in_p2 : (vp2.2.drop 595).take 129 = sY129 := by
+    dsimp only [sY129]
+    rw [← hsp2.2.2.1, List.take_take, Nat.min_eq_left (by omega)]
+  have hy_sp : yReg = yReg.take 128 ++ yReg.drop 128 := (List.take_append_drop 128 yReg).symm
+  have hcin0_eq : cin0 = pool[128 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin0_m : cin0 ∈ pool := hcin0_eq ▸ List.getElem_mem _
+  have hp_sp : pool = car0 ++ [cin0] ++ (pool.drop (129 + g)).take (627 - (129 + g)) ++ sY129 ++ pool.drop 756 := by
+    have a1 := (List.take_append_drop (128 + g) pool).symm
+    have a2 : pool.drop (128 + g) = [cin0] ++ pool.drop (129 + g) := by
+      simpa [← hcin0_eq, show (128 + g) + 1 = 129 + g by omega] using List.drop_eq_getElem_cons (l := pool) (i := 128 + g) (by omega)
+    have a3 : pool.drop (129 + g) = (pool.drop (129 + g)).take (627 - (129 + g)) ++ pool.drop 627 := by
+      simpa [List.drop_drop, show (129 + g) + (627 - (129 + g)) = 627 by omega] using
+        (List.take_append_drop (627 - (129 + g)) (pool.drop (129 + g))).symm
+    have a4 : pool.drop 627 = sY129 ++ pool.drop 756 := by
+      simpa [sY129, List.drop_drop] using (List.take_append_drop 129 (pool.drop 627)).symm
+    conv_lhs => rw [a1, a2, a3, a4]
+    simp only [List.append_assoc, car0]
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hcnt := List.nodup_iff_count.mp (hy_sp ▸ hp_sp ▸ hnd)
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hdisj_yv : ∀ u ∈ yReg, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hdisj_vp : ∀ u ∈ pool, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at this; omega
+  have hnd_add : (yReg.take 128 ++ yReg.drop 128 ++ sY129).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho_add := oop_conds_of_nodup (by simp [hy]) hnd_add
+  have hnd_f1 : (cin0 :: (sY129 ++ view ++ car0)).Nodup := by
+    change ([cin0] ++ (sY129 ++ view ++ car0)).Nodup
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt u
+    simp only [List.count_append] at this ⊢; omega
+  have hnd_vp : (view ++ pool).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt_all u; simp only [List.count_append] at this ⊢; omega
+  set car2 := vp2.2.take (128 + g)
+  set cin2 := vp2.2.getD (128 + g) 0
+  have hcin2_eq : cin2 = vp2.2[128 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hp2_sp : vp2.2 = car2 ++ [cin2] ++ (vp2.2.drop (129 + g)).take (595 - (129 + g)) ++ sY129 ++ vp2.2.drop 724 := by
+    have a1 := (List.take_append_drop (128 + g) vp2.2).symm
+    have a2 : vp2.2.drop (128 + g) = [cin2] ++ vp2.2.drop (129 + g) := by
+      simpa [← hcin2_eq, show (128 + g) + 1 = 129 + g by omega] using List.drop_eq_getElem_cons (l := vp2.2) (i := 128 + g) (by omega)
+    have a3 : vp2.2.drop (129 + g) = (vp2.2.drop (129 + g)).take (595 - (129 + g)) ++ vp2.2.drop 595 := by
+      simpa [List.drop_drop, show (129 + g) + (595 - (129 + g)) = 595 by omega] using
+        (List.take_append_drop (595 - (129 + g)) (vp2.2.drop (129 + g))).symm
+    have a4 : vp2.2.drop 595 = sY129 ++ vp2.2.drop 724 := by
+      rw [← hsY_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 129 (vp2.2.drop 595)).symm
+    conv_lhs => rw [a1, a2, a3, a4]
+    simp only [List.append_assoc, car2]
+  have hcnt2 := List.nodup_iff_count.mp (hp2_sp ▸ hpr2.2.2.1)
+  have hnd_f2 : (cin2 :: (sY129 ++ vp2.1 ++ car2)).Nodup := by
+    change ([cin2] ++ (sY129 ++ vp2.1 ++ car2)).Nodup
+    apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u
+    simp only [List.count_append] at this ⊢; omega
+  have hY_lt : regValue yReg s.basis < 2 ^ 256 := hy ▸ regValue_lt yReg s.basis
+  have hdiv_lt : regValue yReg s.basis / 2 ^ 128 < 2 ^ 128 := Nat.div_lt_of_lt_mul (by omega)
+  have hdiv_mod : (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128 = regValue yReg s.basis / 2 ^ 128 := Nat.mod_eq_of_lt hdiv_lt
+  set sVal := regValue yReg s.basis % 2 ^ 128 + (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128
+  have hdef : ySumLoHiCross56Prog g yReg view pool =
+      addOopPad true (yReg.take 128) (yReg.drop 128) sY129 ++
+      (foldWindowedPad false 0 129 g sY129 view car0 cin0 ++
+       (redc2FwdProg g view pool ++
+        (foldWindowedPad false 0 129 g sY129 vp2.1 car2 cin2 ++
+         eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129))) := by
+    dsimp only [ySumLoHiCross56Prog, sY129, car0, cin0, vp1, vp2, car2, cin2]
+    simp only [List.append_assoc]
+  rw [hdef]
+  have hsY_sub : ∀ u ∈ sY129, u ∈ pool := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hsY_disj_p627 : ∀ u ∈ sY129, u ∉ pool.take 627 := fun u hu hm => by
+    have hp627 : pool = pool.take 627 ++ sY129 ++ pool.drop 756 := by
+      have a1 := (List.take_append_drop 627 pool).symm
+      have a2 : pool.drop 627 = sY129 ++ pool.drop 756 := by
+        simpa [sY129, List.drop_drop] using (List.take_append_drop 129 (pool.drop 627)).symm
+      (conv_lhs => rw [a1, a2])
+      simp only [List.append_assoc]
+    have hc := List.nodup_iff_count.mp (hp627 ▸ hnd_vp) u
+    have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at hc; omega
+  -- Chain the 5 steps via `seq_run`!
+  refine seq_run (addOopPad true (yReg.take 128) (yReg.drop 128) sY129) _ s m
+    (P := fun s1 =>
+      s1.phase = s.phase ∧
+      (∀ u, u ∉ sY129 → s1.basis u = s.basis u) ∧
+      regValue sY129 s1.basis = sVal)
+    (fun m1 => by
+      have c1 := addOopPad_correct true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+        ho_add.1 ho_add.2.1 ho_add.2.2.1 ho_add.2.2.2 s m1 (fun u hu => hp0 u (hsY_sub u (List.mem_of_mem_drop hu)))
+      have hhd : s.basis (sY129.headD 0) = false := by
+        cases h : sY129 with | nil => simp [h] at hsY | cons y _ => exact hp0 y (hsY_sub y (h ▸ List.mem_cons_self))
+      have hlo_v : regValue (yReg.take 128) s.basis = regValue yReg s.basis % 2 ^ 128 := regValue_take_eq yReg 128 (by omega) s.basis
+      have hhi_v : regValue (yReg.drop 128) s.basis = (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128 := by
+        rw [regValue_drop_eq yReg 128 (by omega) s.basis, hdiv_mod]
+      have hlt1 := (show (yReg.take 128).length = 128 by simp [hy]) ▸ regValue_lt (yReg.take 128) s.basis
+      have hlt2 := (show (yReg.drop 128).length = 128 by simp [hy]) ▸ regValue_lt (yReg.drop 128) s.basis
+      have hr := c1.2.2; rw [hlo_v, hhi_v, hhd, Bool.toNat_false, Nat.add_zero, hsY, Nat.mod_eq_of_lt (by omega)] at hr
+      exact ⟨c1.1, c1.2.1, hr⟩)
+    (fun s1 _ h1 => ?_)
+  refine seq_run (foldWindowedPad false 0 129 g sY129 view car0 cin0) _ s1 _
+    (P := fun s2 =>
+      s2.phase = s.phase ∧
+      (∀ u, u ∉ view ++ sY129 → s2.basis u = s.basis u) ∧
+      regValue sY129 s2.basis = sVal ∧
+      regValue view s2.basis < ECDSAAdd.p ∧
+      ((regValue view s2.basis : Nat) : ECDSAAdd.Fp) = ((regValue view s.basis : Nat) : ECDSAAdd.Fp) - (sVal : ECDSAAdd.Fp))
+    (fun m2 => by
+      have hs1_v : regValue view s1.basis = regValue view s.basis :=
+        regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => hdisj_vp u (hsY_sub u hm) hu))
+      have hlt627 : 128 + g < (pool.take 627).length := by simp; omega
+      have hcin_in627 : cin0 ∈ pool.take 627 := by
+        rw [hcin0_eq, ← List.getElem_take (h := hlt627)]
+        exact List.getElem_mem _
+      have hs1_cin : s1.basis cin0 = false :=
+        (h1.2.1 cin0 (fun hm => hsY_disj_p627 cin0 hm hcin_in627)).trans (hp0 cin0 hcin0_m)
+      have hs1_car : ∀ u ∈ car0, s1.basis u = false := fun u hu =>
+        (h1.2.1 u (fun hm => hsY_disj_p627 u hm (by
+          rw [← take_take_ge (128 + g) 627 (by omega) pool] at hu
+          exact List.mem_of_mem_take hu))).trans (hp0 u (List.mem_of_mem_take hu))
+      have cf := foldWindowedPad_correct false 0 129 g sY129 view car0 cin0 hsY (by omega) hv (by omega) (by simp [car0]; omega) hnd_f1
+        s1 m2 hs1_cin hs1_car (hs1_v ▸ hv_lt)
+        (by rw [h1.2.2, hs1_v]; have := hgood.1; rwa [ZMod.val_natCast_of_lt hv_lt] at this)
+      refine ⟨cf.1.trans h1.1, fun u hu => (cf.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans
+        (h1.2.1 u (fun hs' => hu (List.mem_append_right _ hs'))),
+        (regValue_congr _ _ _ (fun u hu => cf.2.1 u (hdisj_vp u (hsY_sub u hu)))).trans h1.2.2,
+        cf.2.2.1, by rw [cf.2.2.2, hs1_v, h1.2.2]; simp; ring⟩)
+    (fun s2 _ h2 => ?_)
+  refine seq_run (redc2FwdProg g view pool) _ s2 _
+    (P := fun s3 =>
+      s3.phase = s.phase ∧
+      (∀ u, u ∉ view ++ pool → s3.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ sY129 → s3.basis u = false) ∧
+      regValue sY129 s3.basis = sVal ∧
+      regValue vp2.1 s3.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s3.basis : Nat) : ECDSAAdd.Fp) =
+        inv2Pow16Fp * (inv2Pow16Fp * (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - (sVal : ECDSAAdd.Fp))))
+    (fun m3 => by
+      have hs2_p627 : ∀ u ∈ pool.take 627, s2.basis u = false := fun u hu =>
+        (h2.2.1 u (fun hm => by
+          rcases List.mem_append.mp hm with hv' | hs'
+          · exact hdisj_vp u (List.mem_of_mem_take hu) hv'
+          · exact hsY_disj_p627 u hs' hu)).trans (hp0 u (List.mem_of_mem_take hu))
+      have cr := redc2FwdHold_correct g 627 hg hg26 view pool hv (by decide) (by omega) hnd_vp s2 m3 h2.2.2.2.1
+        (by rw [h2.2.2.2.2]; exact hgood.2.1) hs2_p627
+      have hs3_sY : regValue sY129 (run (redc2FwdProg g view pool) m3 s2).basis = sVal :=
+        (regValue_congr _ _ _ (fun u hu => cr.2.1 u (fun hm => by
+          rcases List.mem_append.mp hm with hv' | hp'
+          · exact hdisj_vp u (hsY_sub u hu) hv'
+          · exact hsY_disj_p627 u hu hp'))).trans h2.2.2.1
+      refine ⟨cr.1.trans h2.1,
+        fun u hu => (cr.2.1 u (fun hm => hu (by
+          rcases List.mem_append.mp hm with hv' | hp'
+          · exact List.mem_append_left _ hv'
+          · exact List.mem_append_right _ (List.mem_of_mem_take hp')))).trans
+          (h2.2.1 u (fun hm => hu (by
+            rcases List.mem_append.mp hm with hv' | hs'
+            · exact List.mem_append_left _ hv'
+            · exact List.mem_append_right _ (hsY_sub u hs')))),
+        fun u hu hns => ?_, hs3_sY, cr.2.2.2.2.1, by rw [cr.2.2.2.2.2, h2.2.2.2.2]⟩
+      -- Any `u ∈ vp2.2` with `u ∉ sY129` is either in `vp2.2.take 595`, `vp2.2.drop (pool.length - 32)`, or `(pool.drop 756)`:
+      have hp2_full : vp2.2 = vp2.2.take 595 ++ (vp2.2.drop 595).take (pool.length - 627) ++ vp2.2.drop (pool.length - 32) := by
+        have b1 := (List.take_append_drop 595 vp2.2).symm
+        have b2 : vp2.2.drop 595 = (vp2.2.drop 595).take (pool.length - 627) ++ vp2.2.drop (pool.length - 32) := by
+          simpa [List.drop_drop, show 595 + (pool.length - 627) = pool.length - 32 by omega] using
+            (List.take_append_drop (pool.length - 627) (vp2.2.drop 595)).symm
+        (conv_lhs => rw [b1, b2])
+        simp only [List.append_assoc]
+      rw [hp2_full] at hu
+      rcases List.mem_append.mp hu with hlo_mid | hhi32
+      · rcases List.mem_append.mp hlo_mid with hlo595 | hmid
+        · exact cr.2.2.1 u hlo595
+        · rw [hsp2.2.2.1] at hmid
+          have hd627 : pool.drop 627 = sY129 ++ pool.drop 756 := by
+            simpa [sY129, List.drop_drop] using (List.take_append_drop 129 (pool.drop 627)).symm
+          rw [hd627] at hmid
+          rcases List.mem_append.mp hmid with hs' | hd756
+          · exact False.elim (hns hs')
+          · have hnot_r : u ∉ view ++ pool.take 627 := fun hm => by
+              rcases List.mem_append.mp hm with hv' | hp'
+              · exact hdisj_vp u (List.mem_of_mem_drop hd756) hv'
+              · have hp627 := (List.take_append_drop 627 pool).symm
+                have hc := List.nodup_iff_count.mp (hp627 ▸ hnd_vp) u
+                have p1 := List.count_pos_iff.mpr hp'
+                have p2 := List.count_pos_iff.mpr (show u ∈ pool.drop 627 by rw [hd627]; exact List.mem_append_right _ hd756)
+                simp only [List.count_append] at hc; omega
+            have hnot_2 : u ∉ view ++ sY129 := fun hm => by
+              rcases List.mem_append.mp hm with hv' | hs'
+              · exact hdisj_vp u (List.mem_of_mem_drop hd756) hv'
+              · exact hns hs'
+            exact ((cr.2.1 u hnot_r).trans (h2.2.1 u hnot_2)).trans (hp0 u (List.mem_of_mem_drop hd756))
+      · exact cr.2.2.2.1 u hhi32)
+    (fun s3 _ h3 => ?_)
+  refine seq_run (foldWindowedPad false 0 129 g sY129 vp2.1 car2 cin2) _ s3 _
+    (P := fun s4 =>
+      s4.phase = s.phase ∧
+      (∀ u, u ∉ view ++ pool → s4.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ sY129 → s4.basis u = false) ∧
+      regValue sY129 s4.basis = sVal ∧
+      regValue vp2.1 s4.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s4.basis : Nat) : ECDSAAdd.Fp) =
+        inv2Pow16Fp * (inv2Pow16Fp * (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - (sVal : ECDSAAdd.Fp))) - (sVal : ECDSAAdd.Fp))
+    (fun m4 => by
+      have hcin2_m : cin2 ∈ vp2.2 := hcin2_eq ▸ List.getElem_mem _
+      have hcin2_nsY : cin2 ∉ sY129 := fun hm => by
+        have := hcnt2 cin2; have p1 := List.count_pos_iff.mpr hm
+        simp only [List.count_cons, List.count_append, List.count_nil, beq_self_eq_true, ↓reduceIte] at this; omega
+      have hcar2_nsY : ∀ u ∈ car2, u ∉ sY129 := fun u hu hm => by
+        have := hcnt2 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+        simp only [List.count_append] at this; omega
+      have hvp2_disj : ∀ u ∈ vp2.2, u ∉ vp2.1 := fun u hu hm => by
+        have hc := List.nodup_iff_count.mp hpr2.2.2.1 u
+        have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+        simp only [List.count_append] at hc; omega
+      have hvp2_sub : ∀ u ∈ vp2.1 ++ vp2.2, u ∈ view ++ pool := fun u hu => (hpr1.2.2.2 u).mp ((hpr2.2.2.2 u).mp hu)
+      have cf2 := foldWindowedPad_correct false 0 129 g sY129 vp2.1 car2 cin2 hsY (by omega) hpr2.1 (by omega)
+        (by simp [car2, hp2_len]; omega) hnd_f2 s3 m4
+        (h3.2.2.1 cin2 hcin2_m hcin2_nsY)
+        (fun u hu => h3.2.2.1 u (List.mem_of_mem_take hu) (hcar2_nsY u hu))
+        h3.2.2.2.2.1
+        (by rw [h3.2.2.2.1]; have hg3 := hgood.2.2; rwa [← h3.2.2.2.2.2, ZMod.val_natCast_of_lt h3.2.2.2.2.1] at hg3)
+      have hsY_in_vp2 : ∀ u ∈ sY129, u ∈ vp2.2 := fun u hu => by
+        rw [← hsY_in_p2] at hu; exact List.mem_of_mem_drop (List.mem_of_mem_take hu)
+      refine ⟨cf2.1.trans h3.1,
+        fun u hu => (cf2.2.1 u (fun hm => hu (hvp2_sub u (List.mem_append_left _ hm)))).trans (h3.2.1 u hu),
+        fun u hu hns => (cf2.2.1 u (hvp2_disj u hu)).trans (h3.2.2.1 u hu hns),
+        (regValue_congr _ _ _ (fun u hu => cf2.2.1 u (hvp2_disj u (hsY_in_vp2 u hu)))).trans h3.2.2.2.1,
+        cf2.2.2.1, by rw [cf2.2.2.2, h3.2.2.2.2.2, h3.2.2.2.1]; simp; ring⟩)
+    (fun s4 m5 h4 => ?_)
+  -- Final step: `eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129` clears `sY129` to `false`!
+  let stCl : State := ⟨s4.phase, fun w => if w ∈ sY129 then false else s4.basis w⟩
+  have cCl := addOopPad_correct true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+    ho_add.1 ho_add.2.1 ho_add.2.2.1 ho_add.2.2.2 stCl [] (fun u hu => by dsimp only [stCl]; simp [List.mem_of_mem_drop hu])
+  have hs4_y : ∀ u ∈ yReg, s4.basis u = s.basis u := fun u hu =>
+    h4.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hp'; exact hdisj_yv u hu hv'; exact hdisj_yp u hu hp')
+  have hcl_lo : regValue (yReg.take 128) stCl.basis = regValue yReg s.basis % 2 ^ 128 := by
+    rw [regValue_congr _ _ _ (fun u hu => by
+      dsimp only [stCl]; rw [if_neg (ho_add.1 u hu)]; exact hs4_y u (List.mem_of_mem_take hu))]
+    exact regValue_take_eq yReg 128 (by omega) s.basis
+  have hcl_hi : regValue (yReg.drop 128) stCl.basis = (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128 := by
+    rw [regValue_congr _ _ _ (fun u hu => by
+      dsimp only [stCl]; rw [if_neg (ho_add.2.1 u hu)]; exact hs4_y u (List.mem_of_mem_drop hu))]
+    rw [regValue_drop_eq yReg 128 (by omega) s.basis, hdiv_mod]
+  have hhd_cl : stCl.basis (sY129.headD 0) = false := by
+    cases h : sY129 with | nil => simp [h] at hsY | cons y _ => dsimp only [stCl]; simp [h ▸ List.mem_cons_self]
+  have hsVal_lt : sVal < 2 ^ 129 := by
+    have b1 : regValue yReg s.basis % 2 ^ 128 < 2 ^ 128 := Nat.mod_lt _ (Nat.two_pow_pos 128)
+    have b2 : (regValue yReg s.basis / 2 ^ 128) % 2 ^ 128 < 2 ^ 128 := Nat.mod_lt _ (Nat.two_pow_pos 128)
+    omega
+  have hcl_eq : regValue sY129 (run (addOopPad true (yReg.take 128) (yReg.drop 128) sY129) [] stCl).basis = regValue sY129 s4.basis := by
+    have hr := cCl.2.2; rw [hcl_lo, hcl_hi, hhd_cl, Bool.toNat_false, Nat.add_zero, hsY, Nat.mod_eq_of_lt hsVal_lt] at hr
+    exact hr.trans h4.2.2.2.1.symm
+  have hbit_eq := basis_eq_of_regValue_eq sY129 s4.basis (run (addOopPad true (yReg.take 128) (yReg.drop 128) sY129) [] stCl).basis hcl_eq.symm
+  have er := eraseOopPad_roundtrip true (yReg.take 128) (yReg.drop 128) sY129 (by simp [hy]) (by simp [hsY, hy]) (Or.inr rfl)
+    ho_add.1 ho_add.2.1 ho_add.2.2.1 ho_add.2.2.2 stCl s4 m5
+    (fun u hu => by dsimp only [stCl]; simp [List.mem_of_mem_drop hu])
+    (fun w hw => by
+      rcases List.mem_append.mp hw with hy12 | hs'
+      · have hns : w ∉ sY129 := by rcases List.mem_append.mp hy12 with h | h; exact ho_add.1 w h; exact ho_add.2.1 w h
+        rw [cCl.2.1 w hns]; dsimp only [stCl]; simp [hns]
+      · exact hbit_eq w hs')
+  have hsY_in_vp2 : ∀ u ∈ sY129, u ∈ vp2.2 := fun u hu => by
+    rw [← hsY_in_p2] at hu; exact List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hvp2_disj : ∀ u ∈ vp2.2, u ∉ vp2.1 := fun u hu hm => by
+    have hc := List.nodup_iff_count.mp hpr2.2.2.1 u
+    have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+    simp only [List.count_append] at hc; omega
+  have hs5_vp1 : regValue vp2.1 (run (eraseOopPad true (yReg.take 128) (yReg.drop 128) sY129) m5 s4).basis = regValue vp2.1 s4.basis :=
+    regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hvp2_disj u (hsY_in_vp2 u hm) hu))
+  refine ⟨er.1.trans h4.1,
+    fun u hu => (er.2.2 u (fun hm => hu (List.mem_append_right _ (hsY_sub u hm)))).trans (h4.2.1 u hu),
+    fun u hu => by
+      by_cases hs' : u ∈ sY129
+      · rw [er.2.1 u hs']; dsimp only [stCl]; simp [hs']
+      · exact (er.2.2 u hs').trans (h4.2.2.1 u hu hs'),
+    hs5_vp1 ▸ h4.2.2.2.2.1,
+    hs5_vp1 ▸ h4.2.2.2.2.2⟩
+
+
+-- ============================================================================
+-- SECTION 4g-4: `leaf2DBody`, `leafSeq34S01S23`, `leafSeq34WithS23`
+-- ============================================================================
+
+def leaf2DBody (g : Nat) (xBuf view work : List Wire) (folds : List (Nat × Bool)) : Program :=
+  let prodAct := work.take 64
+  let leafHold := (work.drop 64).take 496
+  let dHi := (work.drop 560).take 64
+  let scratch := work.drop 624
+  let z0 := scratch.getD 0 0
+  let lo32 := prodAct.take 32
+  let dReg := lo32 ++ dHi
+  ptriLeafFwd z0 xBuf prodAct leafHold ++
+  dHiFwd prodAct dHi ++
+  notRegister lo32 ++
+  foldManyPad 96 g dReg view (scratch.take (95 + g)) (scratch.getD (95 + g) 0) (folds.map (fun p => (p.1 + 1, p.2))) ++
+  notRegister lo32 ++
+  dHiRev prodAct dHi ++
+  ptriLeafRev z0 xBuf prodAct leafHold
+
+theorem leaf2DBody_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (xBuf view work : List Wire) (folds : List (Nat × Bool))
+    (hx : xBuf.length = 33) (hv : view.length = 256) (hw : 720 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256) :
+    toffoliCount (leaf2DBody g xBuf view work folds) = 559 + folds.length * (95 + g) ∧
+    measurementCount (leaf2DBody g xBuf view work folds) = 559 + folds.length * (95 + g) := by
+  set prodAct := work.take 64
+  set leafHold := (work.drop 64).take 496
+  set dHi := (work.drop 560).take 64
+  set scratch := work.drop 624
+  set z0 := scratch.getD 0 0
+  set lo32 := prodAct.take 32
+  set dReg := lo32 ++ dHi
+  have hpa : prodAct.length = 64 := by simp [prodAct]; omega
+  have hho : leafHold.length = 496 := by simp [leafHold]; omega
+  have hdhi : dHi.length = 64 := by simp [dHi]; omega
+  have hsc : 96 + g ≤ scratch.length := by simp [scratch]; omega
+  have hd : dReg.length = 96 := by simp [dReg, lo32, hpa, hdhi]
+  have hp1 := ptriLeafFwd_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])
+  have hp2 := ptriLeafRev_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])
+  have hdh1 := dHiFwd_counts 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi
+  have hdh2 := dHiRev_counts 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi
+  have hn := notRegister_counts lo32
+  have hfm := foldManyPad_counts 96 g dReg view (scratch.take (95 + g)) (scratch.getD (95 + g) 0) hd hg hv (by simp; omega)
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hdef : leaf2DBody g xBuf view work folds =
+      ptriLeafFwd z0 xBuf prodAct leafHold ++ dHiFwd prodAct dHi ++ notRegister lo32 ++
+      foldManyPad 96 g dReg view (scratch.take (95 + g)) (scratch.getD (95 + g) 0) (folds.map (fun p => (p.1 + 1, p.2))) ++
+      notRegister lo32 ++ dHiRev prodAct dHi ++ ptriLeafRev z0 xBuf prodAct leafHold := rfl
+  rw [hdef]
+  simp only [toffoliCount_append, measurementCount_append,
+    hp1.1, hp1.2, hp2.1, hp2.2, hdh1.1, hdh1.2.1, hdh2.1, hdh2.2.1, hn.1, hn.2, hfm.1, hfm.2.1, hx, List.length_map]
+  have hsub : 96 + g - 1 = 95 + g := by omega
+  rw [hsub]; constructor <;> (norm_num; try ring)
+
+theorem leaf2DBody_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (xBuf view work : List Wire) (folds : List (Nat × Bool))
+    (hx : xBuf.length = 33) (hv : view.length = 256) (hw : 720 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256)
+    (hnd : (xBuf ++ view ++ work).Nodup) :
+    ECDSAAdd.wires (leaf2DBody g xBuf view work folds) ⊆ (xBuf ++ view ++ work).toFinset ∧
+    GatePhysical (leaf2DBody g xBuf view work folds) ∧
+    gateSlots (leaf2DBody g xBuf view work folds) ≤ 37000 + folds.length * (14 * (96 + g)) := by
+  set prodAct := work.take 64
+  set leafHold := (work.drop 64).take 496
+  set dHi := (work.drop 560).take 64
+  set scratch := work.drop 624
+  set z0 := scratch.getD 0 0
+  set lo32 := prodAct.take 32
+  set dReg := lo32 ++ dHi
+  set car96 := scratch.take (95 + g)
+  set cin96 := scratch.getD (95 + g) 0
+  have hpa : prodAct.length = 64 := by simp [prodAct]; omega
+  have hho : leafHold.length = 496 := by simp [leafHold]; omega
+  have hdhi : dHi.length = 64 := by simp [dHi]; omega
+  have hsc : 96 + g ≤ scratch.length := by simp [scratch]; omega
+  have hd : dReg.length = 96 := by simp [dReg, lo32, hpa, hdhi]
+  have hw_sp : work = prodAct ++ leafHold ++ dHi ++ scratch := by
+    have a1 := (List.take_append_drop 64 work).symm
+    have a2 : work.drop 64 = leafHold ++ work.drop 560 := by simpa [leafHold, List.drop_drop] using (List.take_append_drop 496 (work.drop 64)).symm
+    have a3 : work.drop 560 = dHi ++ scratch := by simpa [dHi, scratch, List.drop_drop] using (List.take_append_drop 64 (work.drop 560)).symm
+    simp only [List.append_assoc]; rw [← a3, ← a2, ← a1]
+  have hz0_eq : z0 = scratch[0]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hz0_m : z0 ∈ scratch := hz0_eq ▸ List.getElem_mem _
+  have hcin96_eq : cin96 = scratch[95 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin96_m : cin96 ∈ scratch := hcin96_eq ▸ List.getElem_mem _
+  have hsc_sp : scratch = car96 ++ [cin96] ++ scratch.drop (96 + g) := by
+    have a1 := (List.take_append_drop (95 + g) scratch).symm
+    have a2 : scratch.drop (95 + g) = [cin96] ++ scratch.drop (96 + g) := by
+      simpa [← hcin96_eq, show (95 + g) + 1 = 96 + g by omega] using List.drop_eq_getElem_cons (l := scratch) (i := 95 + g) (by omega)
+    simp only [List.append_assoc]; rw [← a2, ← a1]
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hcnt_sc := List.nodup_iff_count.mp (hsc_sp ▸ hw_sp ▸ hnd)
+  have hlo_le : ∀ u, lo32.count u ≤ prodAct.count u := fun u => by
+    dsimp only [lo32]
+    (conv_rhs => rw [← List.take_append_drop 32 prodAct, List.count_append])
+    omega
+  have hnd_ptri : (z0 :: (xBuf ++ prodAct ++ leafHold)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+    have hzc : [z0].count u ≤ scratch.count u := by
+      have hsp0 : scratch = z0 :: scratch.drop 1 := by simpa [← hz0_eq] using List.drop_eq_getElem_cons (l := scratch) (i := 0) (by omega)
+      rw [hsp0, List.count_cons, List.count_cons, List.count_nil]; omega
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu hzc ⊢; omega
+  have hnd_dhi : (prodAct ++ dHi).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; simp only [List.count_append] at hu ⊢; omega
+  have hnd_fm : (cin96 :: (dReg ++ view ++ car96)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt_sc u; have hl := hlo_le u
+    simp only [dReg, List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have hp1 := ptriLeafFwd_props z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri
+  have hp2 := ptriLeafRev_props z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri
+  have hdh1 := dHiFwd_props 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi hnd_dhi
+  have hdh1c := dHiFwd_counts 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi
+  have hdh2 := dHiRev_props 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi hnd_dhi
+  have hdh2c := dHiRev_counts 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi
+  have hnw := notRegister_wires_sub lo32
+  have hnp := notRegister_phys lo32
+  have hns : gateSlots (notRegister lo32) = 32 := by rw [notRegister_gateSlots]; simp [lo32, hpa]
+  have hfm := foldManyPad_props 96 g dReg view car96 cin96 hd hg hv (by simp [car96]; omega) hnd_fm
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hfmc := foldManyPad_counts 96 g dReg view car96 cin96 hd hg hv (by simp [car96]; omega)
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hpa_m : ∀ u ∈ prodAct, u ∈ work := fun u hu => List.mem_of_mem_take hu
+  have hho_m : ∀ u ∈ leafHold, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hdhi_m : ∀ u ∈ dHi, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hsc_m : ∀ u ∈ scratch, u ∈ work := fun u hu => List.mem_of_mem_drop hu
+  have hdef : leaf2DBody g xBuf view work folds =
+      ptriLeafFwd z0 xBuf prodAct leafHold ++ dHiFwd prodAct dHi ++ notRegister lo32 ++
+      foldManyPad 96 g dReg view car96 cin96 (folds.map (fun p => (p.1 + 1, p.2))) ++
+      notRegister lo32 ++ dHiRev prodAct dHi ++ ptriLeafRev z0 xBuf prodAct leafHold := rfl
+  rw [hdef]
+  simp only [wires_append, gatePhysical_append, gateSlots_append]
+  refine ⟨?_, ⟨⟨⟨⟨⟨⟨hp1.2.1, hdh1.2⟩, hnp⟩, hfm.2⟩, hnp⟩, hdh2.2⟩, hp2.2.1⟩, ?_⟩
+  · intro u hu; simp only [Finset.mem_union] at hu
+    rcases hu with (((((h | h) | h) | h) | h) | h) | h
+    · have hm := List.mem_toFinset.mp (hp1.1 h); simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | ((h' | h') | h')
+      · exact Or.inr (hsc_m _ hz0_m)
+      · exact Or.inl (Or.inl h')
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hho_m _ h')
+    · have hm := List.mem_toFinset.mp (hdh1.1 h); simp only [List.mem_toFinset, List.mem_append] at hm ⊢
+      rcases hm with h' | h'
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hdhi_m _ h')
+    · have hm := List.mem_toFinset.mp (hnw h); exact List.mem_toFinset.mpr (List.mem_append_right _ (hpa_m _ (List.mem_of_mem_take hm)))
+    · have hm := List.mem_toFinset.mp (hfm.1 h); simp only [dReg, List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | (((h' | h') | h') | h')
+      · exact Or.inr (hsc_m _ hcin96_m)
+      · exact Or.inr (hpa_m _ (List.mem_of_mem_take h'))
+      · exact Or.inr (hdhi_m _ h')
+      · exact Or.inl (Or.inr h')
+      · exact Or.inr (hsc_m _ (List.mem_of_mem_take h'))
+    · have hm := List.mem_toFinset.mp (hnw h); exact List.mem_toFinset.mpr (List.mem_append_right _ (hpa_m _ (List.mem_of_mem_take hm)))
+    · have hm := List.mem_toFinset.mp (hdh2.1 h); simp only [List.mem_toFinset, List.mem_append] at hm ⊢
+      rcases hm with h' | h'
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hdhi_m _ h')
+    · have hm := List.mem_toFinset.mp (hp2.1 h); simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | ((h' | h') | h')
+      · exact Or.inr (hsc_m _ hz0_m)
+      · exact Or.inl (Or.inl h')
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hho_m _ h')
+  · have h3s := hp1.2.2; have h4s := hp2.2.2; have h5s := hdh1c.2.2; have h6s := hdh2c.2.2; have h7s := hfmc.2.2
+    simp only [hx, List.length_map] at h3s h4s h7s
+    rw [hns]; omega
+
+theorem leaf2DBody_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (xBuf view work : List Wire) (folds : List (Nat × Bool))
+    (hx : xBuf.length = 33) (hv : view.length = 256) (hw : 720 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256)
+    (hnd : (xBuf ++ view ++ work).Nodup)
+    (s : State) (mBits : List Bool)
+    (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood :
+      let pv := ptriVal 33 (regValue xBuf s.basis : Int)
+      let dVal := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv.toNat / 2)
+      foldManyGood 96 g dVal ((regValue view s.basis : Nat) : ECDSAAdd.Fp) (folds.map (fun p => (p.1 + 1, p.2)))) :
+    let out := run (leaf2DBody g xBuf view work folds) mBits s
+    let pv := ptriVal 33 (regValue xBuf s.basis : Int)
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      ((regValue view s.basis : Nat) : ECDSAAdd.Fp) +
+        foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv) folds := by
+  set prodAct := work.take 64
+  set leafHold := (work.drop 64).take 496
+  set dHi := (work.drop 560).take 64
+  set scratch := work.drop 624
+  set z0 := scratch.getD 0 0
+  set lo32 := prodAct.take 32
+  set dReg := lo32 ++ dHi
+  set car96 := scratch.take (95 + g)
+  set cin96 := scratch.getD (95 + g) 0
+  have hpa : prodAct.length = 64 := by simp [prodAct]; omega
+  have hho : leafHold.length = 496 := by simp [leafHold]; omega
+  have hdhi : dHi.length = 64 := by simp [dHi]; omega
+  have hsc : 96 + g ≤ scratch.length := by simp [scratch]; omega
+  have hd : dReg.length = 96 := by simp [dReg, lo32, hpa, hdhi]
+  have hw_sp : work = prodAct ++ leafHold ++ dHi ++ scratch := by
+    have a1 := (List.take_append_drop 64 work).symm
+    have a2 : work.drop 64 = leafHold ++ work.drop 560 := by simpa [leafHold, List.drop_drop] using (List.take_append_drop 496 (work.drop 64)).symm
+    have a3 : work.drop 560 = dHi ++ scratch := by simpa [dHi, scratch, List.drop_drop] using (List.take_append_drop 64 (work.drop 560)).symm
+    simp only [List.append_assoc]; rw [← a3, ← a2, ← a1]
+  have hz0_eq : z0 = scratch[0]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hz0_m : z0 ∈ scratch := hz0_eq ▸ List.getElem_mem _
+  have hcin96_eq : cin96 = scratch[95 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin96_m : cin96 ∈ scratch := hcin96_eq ▸ List.getElem_mem _
+  have hsc_sp : scratch = car96 ++ [cin96] ++ scratch.drop (96 + g) := by
+    have a1 := (List.take_append_drop (95 + g) scratch).symm
+    have a2 : scratch.drop (95 + g) = [cin96] ++ scratch.drop (96 + g) := by
+      simpa [← hcin96_eq, show (95 + g) + 1 = 96 + g by omega] using List.drop_eq_getElem_cons (l := scratch) (i := 95 + g) (by omega)
+    simp only [List.append_assoc]; rw [← a2, ← a1]
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hcnt_sc := List.nodup_iff_count.mp (hsc_sp ▸ hw_sp ▸ hnd)
+  have hlo_le : ∀ u, lo32.count u ≤ prodAct.count u := fun u => by
+    dsimp only [lo32]
+    (conv_rhs => rw [← List.take_append_drop 32 prodAct, List.count_append])
+    omega
+  have hnd_ptri : (z0 :: (xBuf ++ prodAct ++ leafHold)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+    have hzc : [z0].count u ≤ scratch.count u := by
+      have hsp0 : scratch = z0 :: scratch.drop 1 := by simpa [← hz0_eq] using List.drop_eq_getElem_cons (l := scratch) (i := 0) (by omega)
+      rw [hsp0, List.count_cons, List.count_cons, List.count_nil]; omega
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu hzc ⊢; omega
+  have hnd_dhi : (prodAct ++ dHi).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; simp only [List.count_append] at hu ⊢; omega
+  have hnd_lo : lo32.Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u; have hl := hlo_le u; simp only [List.count_append] at hu; omega
+  have hnd_fm : (cin96 :: (dReg ++ view ++ car96)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt_sc u; have hl := hlo_le u
+    simp only [dReg, List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have hpa_m : ∀ u ∈ prodAct, u ∈ work := fun u hu => List.mem_of_mem_take hu
+  have hho_m : ∀ u ∈ leafHold, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hdhi_m : ∀ u ∈ dHi, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hsc_m : ∀ u ∈ scratch, u ∈ work := fun u hu => List.mem_of_mem_drop hu
+  have hdisj_vw : ∀ u ∈ view, u ∉ work := fun u hu hmw => by
+    have := List.nodup_iff_count.mp hnd u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hmw
+    simp only [List.count_append] at this; omega
+  have hdisj_vx : ∀ u ∈ view, u ∉ xBuf := fun u hu hmx => by
+    have := List.nodup_iff_count.mp hnd u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hmx
+    simp only [List.count_append] at this; omega
+  have hdisj_lo_dhi : ∀ u ∈ dHi, u ∉ lo32 := fun u hu hml => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr (List.mem_of_mem_take hml)
+    simp only [List.count_append] at this; omega
+  rw [show leaf2DBody g xBuf view work folds =
+      ptriLeafFwd z0 xBuf prodAct leafHold ++ dHiFwd prodAct dHi ++ notRegister lo32 ++
+      foldManyPad 96 g dReg view car96 cin96 (folds.map (fun p => (p.1 + 1, p.2))) ++
+      notRegister lo32 ++ dHiRev prodAct dHi ++ ptriLeafRev z0 xBuf prodAct leafHold from rfl]
+  obtain ⟨m2, m3, m4, m5, m6, m7, m8, hm_eq⟩ := run_append7
+    (ptriLeafFwd z0 xBuf prodAct leafHold) (dHiFwd prodAct dHi) (notRegister lo32)
+    (foldManyPad 96 g dReg view car96 cin96 (folds.map (fun p => (p.1 + 1, p.2))))
+    (notRegister lo32) (dHiRev prodAct dHi) (ptriLeafRev z0 xBuf prodAct leafHold) mBits s
+  rw [hm_eq]
+  set s2 := run (ptriLeafFwd z0 xBuf prodAct leafHold) m2 s
+  have h2 := ptriLeafFwd_correct z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri s m2
+    (hw0 _ (hsc_m _ hz0_m)) (fun u hu => hw0 u (hpa_m u hu)) (fun u hu => hw0 u (hho_m u hu))
+  have hs2_eq0 : s2 = run (ptriLeafFwd z0 xBuf prodAct leafHold) [] s :=
+    run_meas_zero_irrel _ s m2 [] (ptriLeafFwd_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])).2
+  have hs2_dhi : ∀ u ∈ dHi, s2.basis u = false := fun u hu => (h2.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this p2; omega)).trans (hw0 u (hdhi_m u hu))
+  have hs2_sc : ∀ u ∈ scratch, s2.basis u = false := fun u hu => (h2.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this p2; omega)).trans (hw0 u (hsc_m u hu))
+  have hs2_v : regValue view s2.basis = regValue view s.basis := regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by
+    rcases List.mem_append.mp hm with h' | h'
+    · exact hdisj_vw u hu (hpa_m u h')
+    · exact hdisj_vw u hu (hho_m u h')))
+  set s3 := run (dHiFwd prodAct dHi) m3 s2
+  have h3 := dHiFwd_correct 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi hnd_dhi s2 m3 hs2_dhi
+  have hs3_eq0 : s3 = run (dHiFwd prodAct dHi) [] s2 :=
+    run_meas_zero_irrel _ s2 m3 [] (dHiFwd_counts 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi).2.1
+  have hs3_sc : ∀ u ∈ scratch, s3.basis u = false := fun u hu => (h3.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega)).trans (hs2_sc u hu)
+  have hs3_v : regValue view s3.basis = regValue view s.basis := (regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => hdisj_vw u hu (hdhi_m u hm)))).trans hs2_v
+  set s4 := run (notRegister lo32) m4 s3
+  have h4 := notRegister_val lo32 hnd_lo s3 m4
+  have hs4_sc : ∀ u ∈ scratch, s4.basis u = false := fun u hu => (h4.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr (List.mem_of_mem_take hm)
+    simp only [List.count_append] at this; omega)).trans (hs3_sc u hu)
+  have hs4_v : regValue view s4.basis = regValue view s.basis := (regValue_congr _ _ _ (fun u hu => h4.2.1 u (fun hm => hdisj_vw u hu (hpa_m u (List.mem_of_mem_take hm))))).trans hs3_v
+  have hpa_val : regValue prodAct s2.basis = (ptriVal 33 (regValue xBuf s.basis : Int)).toNat / 2 := by
+    have hlt' : regValue xBuf s.basis < 2 ^ 33 := hx ▸ regValue_lt xBuf s.basis
+    have hpb := ptri_bounds (m := 33) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast hlt')
+    have h2e := h2.2.2; rw [hx] at h2e
+    have h2n : 2 * regValue prodAct s2.basis = (ptriVal 33 (regValue xBuf s.basis : Int)).toNat := by
+      have hcast : ((2 * regValue prodAct s2.basis : Nat) : Int) = ((ptriVal 33 (regValue xBuf s.basis : Int)).toNat : Int) := by
+        rw [Int.toNat_of_nonneg hpb.1]; exact_mod_cast h2e
+      exact Int.ofNat.inj hcast
+    omega
+  have hd_val : regValue dReg s4.basis = (2 ^ 64 - 1) + (2 ^ 32 - 1) * ((ptriVal 33 (regValue xBuf s.basis : Int)).toNat / 2) := by
+    rw [regValue_append, h4.2.2]
+    have hlo_len : lo32.length = 32 := by simp [lo32, hpa]
+    have hlo_s3 : regValue lo32 s3.basis = regValue lo32 s2.basis := regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => hdisj_lo_dhi u hm hu))
+    have hdhi_s4 : regValue dHi s4.basis = regValue dHi s3.basis := regValue_congr _ _ _ (fun u hu => h4.2.1 u (hdisj_lo_dhi u hu))
+    rw [hlo_len, hlo_s3, hdhi_s4, h3.2.2, hpa_val]
+  set s5 := run (foldManyPad 96 g dReg view car96 cin96 (folds.map (fun p => (p.1 + 1, p.2)))) m5 s4
+  have h5 := foldManyPad_correct 96 g dReg view car96 cin96 hd hg hv (by simp [car96]; omega) hnd_fm
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega) s4 m5
+    (hs4_sc _ hcin96_m) (fun u hu => hs4_sc u (List.mem_of_mem_take hu)) (by rw [hs4_v]; exact hv_lt)
+    (by rw [hd_val, hs4_v]; exact hgood)
+  set s6 := run (notRegister lo32) m6 s5
+  have h6 := notRegister_val lo32 hnd_lo s5 m6
+  have hs6_agree_dhi : ∀ u ∈ prodAct ++ dHi, s6.basis u = s3.basis u := fun u hu => by
+    have hnv : u ∉ view := fun hm => by
+      rcases List.mem_append.mp hu with h' | h'
+      · exact hdisj_vw u hm (hpa_m u h')
+      · exact hdisj_vw u hm (hdhi_m u h')
+    by_cases hml : u ∈ lo32
+    · rw [notRegister_basis_mem lo32 hnd_lo u hml s5 m6, h5.2.1 u hnv, notRegister_basis_mem lo32 hnd_lo u hml s3 m4, Bool.not_not]
+    · rw [h6.2.1 u hml, h5.2.1 u hnv, h4.2.1 u hml]
+  set s7 := run (dHiRev prodAct dHi) m7 s6
+  have h7 := dHiRev_roundtrip 64 ⟨by decide, by decide⟩ prodAct dHi hpa hdhi hnd_dhi s2 s6 m7 hs2_dhi (by rw [← hs3_eq0]; exact hs6_agree_dhi)
+  have hs7_agree_ptri : ∀ u ∈ z0 :: (xBuf ++ prodAct ++ leafHold), s7.basis u = s2.basis u := fun u hu => by
+    have hndhi' : u ∉ dHi := fun hm => by
+      have := hcnt u; have p1 := List.count_pos_iff.mpr hm; simp only [List.mem_cons, List.mem_append] at hu
+      rcases hu with rfl | ((h' | h') | h')
+      · have p2 := List.count_pos_iff.mpr hz0_m; simp only [List.count_append] at this; omega
+      · have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this; omega
+      · have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this; omega
+      · have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this; omega
+    have hnv : u ∉ view := fun hm => by
+      simp only [List.mem_cons, List.mem_append] at hu
+      rcases hu with rfl | ((h' | h') | h')
+      · exact hdisj_vw _ hm (hsc_m _ hz0_m)
+      · exact hdisj_vx _ hm h'
+      · exact hdisj_vw _ hm (hpa_m _ h')
+      · exact hdisj_vw _ hm (hho_m _ h')
+    rw [h7.2.2 u hndhi']
+    by_cases hml : u ∈ lo32
+    · rw [notRegister_basis_mem lo32 hnd_lo u hml s5 m6, h5.2.1 u hnv, notRegister_basis_mem lo32 hnd_lo u hml s3 m4, Bool.not_not, h3.2.1 u hndhi']
+    · rw [h6.2.1 u hml, h5.2.1 u hnv, h4.2.1 u hml, h3.2.1 u hndhi']
+  set s8 := run (ptriLeafRev z0 xBuf prodAct leafHold) m8 s7
+  have h8 := ptriLeafRev_roundtrip z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri s s7 m8
+    (fun u hu => hw0 u (hpa_m u hu)) (fun u hu => hw0 u (hho_m u hu)) (by rw [← hs2_eq0]; exact hs7_agree_ptri)
+  have hs8_v : regValue view s8.basis = regValue view s5.basis := regValue_congr _ _ _ (fun u hu => by
+    have h1' : u ∉ prodAct ++ leafHold := fun hm => by
+      rcases List.mem_append.mp hm with h' | h'
+      · exact hdisj_vw u hu (hpa_m u h')
+      · exact hdisj_vw u hu (hho_m u h')
+    have h2' : u ∉ dHi := fun hm => hdisj_vw u hu (hdhi_m u hm)
+    have h3' : u ∉ lo32 := fun hm => hdisj_vw u hu (hpa_m u (List.mem_of_mem_take hm))
+    rw [h8.2.2.2 u h1', h7.2.2 u h2', h6.2.1 u h3'])
+  refine ⟨h8.1.trans (h7.1.trans (h6.1.trans (h5.1.trans (h4.1.trans (h3.1.trans h2.1))))), fun u hu => ?_, by rw [hs8_v]; exact h5.2.2.1, ?_⟩
+  · by_cases hpa' : u ∈ prodAct
+    · rw [h8.2.1 u hpa', hw0 u (hpa_m u hpa')]
+    · by_cases hho' : u ∈ leafHold
+      · rw [h8.2.2.1 u hho', hw0 u (hho_m u hho')]
+      · have hnp' : u ∉ prodAct ++ leafHold := by simp [hpa', hho']
+        rw [h8.2.2.2 u hnp']
+        by_cases hdhi' : u ∈ dHi
+        · rw [h7.2.1 u hdhi', hw0 u (hdhi_m u hdhi')]
+        · have hnl : u ∉ lo32 := fun hm => hpa' (List.mem_of_mem_take hm)
+          rw [h7.2.2 u hdhi', h6.2.1 u hnl, h5.2.1 u hu, h4.2.1 u hnl, h3.2.1 u hdhi', h2.2.1 u hnp']
+  · rw [hs8_v, h5.2.2.2, hd_val, hs4_v]
+    have h2d_int : 2 * (((2 ^ 64 - 1) + (2 ^ 32 - 1) * ((ptriVal 33 (regValue xBuf s.basis : Int)).toNat / 2) : Nat) : Int) =
+        2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * ptriVal 33 (regValue xBuf s.basis : Int) := by
+      have h2e := h2.2.2; rw [hx, hpa_val] at h2e
+      push_cast at h2e ⊢; linear_combination 4294967295 * h2e
+    rw [foldManyDelta_shift1 _ _ h2d_int]
+
+def leafSeq34S01S23 (g : Nat) (s01 s23 view work : List Wire) (folds : List (Nat × Bool)) : Program :=
+  let xBuf := work.take 34
+  let prodAct := (work.drop 34).take 66
+  let leafHold := (work.drop 100).take 528
+  let scratch := work.drop 628
+  let z0 := scratch.getD 0 0
+  addOopPad true s01 s23 xBuf ++
+  ptriLeafFwd z0 xBuf prodAct leafHold ++
+  foldManyPad 66 g prodAct view (scratch.take (65 + g)) (scratch.getD (65 + g) 0) (folds.map (fun p => (p.1 + 1, p.2))) ++
+  ptriLeafRev z0 xBuf prodAct leafHold ++
+  eraseOopPad true s01 s23 xBuf
+
+theorem leafSeq34S01S23_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (s01 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hs01 : s01.length = 33) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 694 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256) :
+    toffoliCount (leafSeq34S01S23 g s01 s23 view work folds) = 561 + folds.length * (65 + g) ∧
+    measurementCount (leafSeq34S01S23 g s01 s23 view work folds) = 561 + folds.length * (65 + g) := by
+  set xBuf := work.take 34
+  set prodAct := (work.drop 34).take 66
+  set leafHold := (work.drop 100).take 528
+  set scratch := work.drop 628
+  set z0 := scratch.getD 0 0
+  have hx : xBuf.length = 34 := by simp [xBuf]; omega
+  have hpa : prodAct.length = 66 := by simp [prodAct]; omega
+  have hho : leafHold.length = 528 := by simp [leafHold]; omega
+  have ha3 := addOopPad_counts true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl)
+  have he3 := eraseOopPad_counts true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl)
+  have hp1 := ptriLeafFwd_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])
+  have hp2 := ptriLeafRev_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])
+  have hfm := foldManyPad_counts 66 g prodAct view (scratch.take (65 + g)) (scratch.getD (65 + g) 0) hpa hg hv (by simp [scratch]; omega)
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hdef : leafSeq34S01S23 g s01 s23 view work folds =
+      addOopPad true s01 s23 xBuf ++ ptriLeafFwd z0 xBuf prodAct leafHold ++
+      foldManyPad 66 g prodAct view (scratch.take (65 + g)) (scratch.getD (65 + g) 0) (folds.map (fun p => (p.1 + 1, p.2))) ++
+      ptriLeafRev z0 xBuf prodAct leafHold ++ eraseOopPad true s01 s23 xBuf := rfl
+  rw [hdef]
+  simp only [toffoliCount_append, measurementCount_append, ha3.1, ha3.2.1, he3.1, he3.2.1,
+    hp1.1, hp1.2, hp2.1, hp2.2, hfm.1, hfm.2.1, hs23, hx, List.length_map, ↓reduceIte]
+  have hsub : 66 + g - 1 = 65 + g := by omega
+  rw [hsub]; constructor <;> (norm_num; try ring)
+
+theorem leafSeq34S01S23_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (s01 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hs01 : s01.length = 33) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 694 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
+    (hnd : (s01 ++ s23 ++ view ++ work).Nodup) :
+    ECDSAAdd.wires (leafSeq34S01S23 g s01 s23 view work folds) ⊆ (s01 ++ s23 ++ view ++ work).toFinset ∧
+    GatePhysical (leafSeq34S01S23 g s01 s23 view work folds) ∧
+    gateSlots (leafSeq34S01S23 g s01 s23 view work folds) ≤ 38000 + folds.length * (14 * (66 + g)) := by
+  set xBuf := work.take 34
+  set prodAct := (work.drop 34).take 66
+  set leafHold := (work.drop 100).take 528
+  set scratch := work.drop 628
+  set z0 := scratch.getD 0 0
+  set car66 := scratch.take (65 + g)
+  set cin66 := scratch.getD (65 + g) 0
+  have hx : xBuf.length = 34 := by simp [xBuf]; omega
+  have hpa : prodAct.length = 66 := by simp [prodAct]; omega
+  have hho : leafHold.length = 528 := by simp [leafHold]; omega
+  have hsc : 66 + g ≤ scratch.length := by simp [scratch]; omega
+  have hw_sp : work = xBuf ++ prodAct ++ leafHold ++ scratch := by
+    have a1 := (List.take_append_drop 34 work).symm
+    have a2 : work.drop 34 = prodAct ++ work.drop 100 := by simpa [prodAct, List.drop_drop] using (List.take_append_drop 66 (work.drop 34)).symm
+    have a3 : work.drop 100 = leafHold ++ scratch := by simpa [leafHold, scratch, List.drop_drop] using (List.take_append_drop 528 (work.drop 100)).symm
+    simp only [List.append_assoc]; rw [← a3, ← a2, ← a1]
+  have hz0_eq : z0 = scratch[0]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hz0_m : z0 ∈ scratch := hz0_eq ▸ List.getElem_mem _
+  have hcin66_eq : cin66 = scratch[65 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin66_m : cin66 ∈ scratch := hcin66_eq ▸ List.getElem_mem _
+  have hsc_sp : scratch = car66 ++ [cin66] ++ scratch.drop (66 + g) := by
+    have a1 := (List.take_append_drop (65 + g) scratch).symm
+    have a2 : scratch.drop (65 + g) = [cin66] ++ scratch.drop (66 + g) := by
+      simpa [← hcin66_eq, show (65 + g) + 1 = 66 + g by omega] using List.drop_eq_getElem_cons (l := scratch) (i := 65 + g) (by omega)
+    simp only [List.append_assoc]; rw [← a2, ← a1]
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hcnt_sc := List.nodup_iff_count.mp (hsc_sp ▸ hw_sp ▸ hnd)
+  have hnd3 : (s01 ++ s23 ++ xBuf).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho3 := oop_conds_of_nodup (by omega) hnd3
+  have hnd_ptri : (z0 :: (xBuf ++ prodAct ++ leafHold)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+    have hzc : [z0].count u ≤ scratch.count u := by
+      have hsp0 : scratch = z0 :: scratch.drop 1 := by simpa [← hz0_eq] using List.drop_eq_getElem_cons (l := scratch) (i := 0) (by omega)
+      rw [hsp0, List.count_cons, List.count_cons, List.count_nil]; omega
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu hzc ⊢; omega
+  have hnd_fm : (cin66 :: (prodAct ++ view ++ car66)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt_sc u; simp only [List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have ha3 := addOopPad_props true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl) ho3.1 ho3.2.1 ho3.2.2.1 ho3.2.2.2
+  have ha3c := addOopPad_counts true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl)
+  have he3 := eraseOopPad_props true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl) ho3.1 ho3.2.1 ho3.2.2.1 ho3.2.2.2
+  have he3c := eraseOopPad_counts true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl)
+  have hp1 := ptriLeafFwd_props z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri
+  have hp2 := ptriLeafRev_props z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri
+  have hfm := foldManyPad_props 66 g prodAct view car66 cin66 hpa hg hv (by simp [car66]; omega) hnd_fm
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hfmc := foldManyPad_counts 66 g prodAct view car66 cin66 hpa hg hv (by simp [car66]; omega)
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega)
+  have hx_m : ∀ u ∈ xBuf, u ∈ work := fun u hu => List.mem_of_mem_take hu
+  have hpa_m : ∀ u ∈ prodAct, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hho_m : ∀ u ∈ leafHold, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hsc_m : ∀ u ∈ scratch, u ∈ work := fun u hu => List.mem_of_mem_drop hu
+  have hdef : leafSeq34S01S23 g s01 s23 view work folds =
+      addOopPad true s01 s23 xBuf ++ ptriLeafFwd z0 xBuf prodAct leafHold ++
+      foldManyPad 66 g prodAct view car66 cin66 (folds.map (fun p => (p.1 + 1, p.2))) ++
+      ptriLeafRev z0 xBuf prodAct leafHold ++ eraseOopPad true s01 s23 xBuf := rfl
+  rw [hdef]
+  simp only [wires_append, gatePhysical_append, gateSlots_append]
+  refine ⟨?_, ⟨⟨⟨⟨ha3.2, hp1.2.1⟩, hfm.2⟩, hp2.2.1⟩, he3.2⟩, ?_⟩
+  · intro u hu; simp only [Finset.mem_union] at hu
+    rcases hu with (((h | h) | h) | h) | h
+    · have hm := List.mem_toFinset.mp (ha3.1 h); simp only [List.mem_toFinset, List.mem_append] at hm ⊢
+      rcases hm with (h' | h') | h'
+      · exact Or.inl (Or.inl (Or.inl h'))
+      · exact Or.inl (Or.inl (Or.inr h'))
+      · exact Or.inr (hx_m _ h')
+    · have hm := List.mem_toFinset.mp (hp1.1 h); simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | ((h' | h') | h')
+      · exact Or.inr (hsc_m _ hz0_m)
+      · exact Or.inr (hx_m _ h')
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hho_m _ h')
+    · have hm := List.mem_toFinset.mp (hfm.1 h); simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | ((h' | h') | h')
+      · exact Or.inr (hsc_m _ hcin66_m)
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inl (Or.inr h')
+      · exact Or.inr (hsc_m _ (List.mem_of_mem_take h'))
+    · have hm := List.mem_toFinset.mp (hp2.1 h); simp only [List.mem_toFinset, List.mem_cons, List.mem_append] at hm ⊢
+      rcases hm with rfl | ((h' | h') | h')
+      · exact Or.inr (hsc_m _ hz0_m)
+      · exact Or.inr (hx_m _ h')
+      · exact Or.inr (hpa_m _ h')
+      · exact Or.inr (hho_m _ h')
+    · have hm := List.mem_toFinset.mp (he3.1 h); simp only [List.mem_toFinset, List.mem_append] at hm ⊢
+      rcases hm with (h' | h') | h'
+      · exact Or.inl (Or.inl (Or.inl h'))
+      · exact Or.inl (Or.inl (Or.inr h'))
+      · exact Or.inr (hx_m _ h')
+  · have q3 := ha3c.2.2; have q6 := he3c.2.2; have q7 := hp1.2.2; have q8 := hp2.2.2; have q9 := hfmc.2.2
+    simp only [hs23, hx, List.length_map] at q3 q6 q7 q8 q9
+    omega
+
+theorem leafSeq34S01S23_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (s01 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hs01 : s01.length = 33) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 694 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
+    (hnd : (s01 ++ s23 ++ view ++ work).Nodup)
+    (s : State) (mBits : List Bool)
+    (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hsum_lt : regValue s01 s.basis + regValue s23 s.basis < 2 ^ 34)
+    (hgood :
+      let s4 : Nat := regValue s01 s.basis + regValue s23 s.basis
+      foldManyGood 66 g ((ptriVal 34 (s4 : Int)).toNat / 2) ((regValue view s.basis : Nat) : ECDSAAdd.Fp) (folds.map (fun p => (p.1 + 1, p.2)))) :
+    let out := run (leafSeq34S01S23 g s01 s23 view work folds) mBits s
+    let s4 : Nat := regValue s01 s.basis + regValue s23 s.basis
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      ((regValue view s.basis : Nat) : ECDSAAdd.Fp) + foldManyDeltaInt (ptriVal 34 (s4 : Int)) folds := by
+  set xBuf := work.take 34
+  set prodAct := (work.drop 34).take 66
+  set leafHold := (work.drop 100).take 528
+  set scratch := work.drop 628
+  set z0 := scratch.getD 0 0
+  set car66 := scratch.take (65 + g)
+  set cin66 := scratch.getD (65 + g) 0
+  have hx : xBuf.length = 34 := by simp [xBuf]; omega
+  have hpa : prodAct.length = 66 := by simp [prodAct]; omega
+  have hho : leafHold.length = 528 := by simp [leafHold]; omega
+  have hsc : 66 + g ≤ scratch.length := by simp [scratch]; omega
+  have hw_sp : work = xBuf ++ prodAct ++ leafHold ++ scratch := by
+    have a1 := (List.take_append_drop 34 work).symm
+    have a2 : work.drop 34 = prodAct ++ work.drop 100 := by simpa [prodAct, List.drop_drop] using (List.take_append_drop 66 (work.drop 34)).symm
+    have a3 : work.drop 100 = leafHold ++ scratch := by simpa [leafHold, scratch, List.drop_drop] using (List.take_append_drop 528 (work.drop 100)).symm
+    simp only [List.append_assoc]; rw [← a3, ← a2, ← a1]
+  have hz0_eq : z0 = scratch[0]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hz0_m : z0 ∈ scratch := hz0_eq ▸ List.getElem_mem _
+  have hcin66_eq : cin66 = scratch[65 + g]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hcin66_m : cin66 ∈ scratch := hcin66_eq ▸ List.getElem_mem _
+  have hsc_sp : scratch = car66 ++ [cin66] ++ scratch.drop (66 + g) := by
+    have a1 := (List.take_append_drop (65 + g) scratch).symm
+    have a2 : scratch.drop (65 + g) = [cin66] ++ scratch.drop (66 + g) := by
+      simpa [← hcin66_eq, show (65 + g) + 1 = 66 + g by omega] using List.drop_eq_getElem_cons (l := scratch) (i := 65 + g) (by omega)
+    simp only [List.append_assoc]; rw [← a2, ← a1]
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hcnt_sc := List.nodup_iff_count.mp (hsc_sp ▸ hw_sp ▸ hnd)
+  have hnd3 : (s01 ++ s23 ++ xBuf).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho3 := oop_conds_of_nodup (by omega) hnd3
+  have hnd_ptri : (z0 :: (xBuf ++ prodAct ++ leafHold)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt u
+    have hzc : [z0].count u ≤ scratch.count u := by
+      have hsp0 : scratch = z0 :: scratch.drop 1 := by simpa [← hz0_eq] using List.drop_eq_getElem_cons (l := scratch) (i := 0) (by omega)
+      rw [hsp0, List.count_cons, List.count_cons, List.count_nil]; omega
+    simp only [List.count_cons, List.count_append, List.count_nil] at hu hzc ⊢; omega
+  have hnd_fm : (cin66 :: (prodAct ++ view ++ car66)).Nodup := by
+    apply List.nodup_iff_count.mpr; intro u; have hu := hcnt_sc u; simp only [List.count_cons, List.count_append, List.count_nil] at hu ⊢; omega
+  have hx_m : ∀ u ∈ xBuf, u ∈ work := fun u hu => List.mem_of_mem_take hu
+  have hpa_m : ∀ u ∈ prodAct, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hho_m : ∀ u ∈ leafHold, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hsc_m : ∀ u ∈ scratch, u ∈ work := fun u hu => List.mem_of_mem_drop hu
+  have hdisj_vw : ∀ u ∈ view, u ∉ work := fun u hu hmw => by
+    have := List.nodup_iff_count.mp hnd u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hmw
+    simp only [List.count_append] at this; omega
+  have hdisj_vs : ∀ u ∈ view, u ∉ s01 ++ s23 := fun u hu hms => by
+    have := List.nodup_iff_count.mp hnd u; have p1 := List.count_pos_iff.mpr hu
+    rcases List.mem_append.mp hms with h' | h' <;> (have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this; omega)
+  rw [show leafSeq34S01S23 g s01 s23 view work folds =
+      addOopPad true s01 s23 xBuf ++ ptriLeafFwd z0 xBuf prodAct leafHold ++
+      foldManyPad 66 g prodAct view car66 cin66 (folds.map (fun p => (p.1 + 1, p.2))) ++
+      ptriLeafRev z0 xBuf prodAct leafHold ++ eraseOopPad true s01 s23 xBuf from rfl]
+  obtain ⟨m1, m2, m3, m4, m5, hm_eq⟩ := run_append5
+    (addOopPad true s01 s23 xBuf) (ptriLeafFwd z0 xBuf prodAct leafHold)
+    (foldManyPad 66 g prodAct view car66 cin66 (folds.map (fun p => (p.1 + 1, p.2))))
+    (ptriLeafRev z0 xBuf prodAct leafHold) (eraseOopPad true s01 s23 xBuf) mBits s
+  rw [hm_eq]
+  set s1 := run (addOopPad true s01 s23 xBuf) m1 s
+  have h1 := addOopPad_correct true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl) ho3.1 ho3.2.1 ho3.2.2.1 ho3.2.2.2 s m1
+    (fun u hu => hw0 u (hx_m u (List.mem_of_mem_drop hu)))
+  have hs1_eq0 : s1 = run (addOopPad true s01 s23 xBuf) [] s :=
+    run_meas_zero_irrel _ s m1 [] (addOopPad_counts true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl)).2.1
+  have hx0_m : xBuf.headD 0 ∈ xBuf := by cases hxb : xBuf with | nil => simp [hxb] at hx | cons w _ => simp
+  have hx_val : regValue xBuf s1.basis = regValue s01 s.basis + regValue s23 s.basis := by
+    have h0 := hw0 _ (hx_m _ hx0_m)
+    rw [h1.2.2, h0, hx]; simpa using Nat.mod_eq_of_lt hsum_lt
+  have hs1_pa : ∀ u ∈ prodAct, s1.basis u = false := fun u hu => (h1.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega)).trans (hw0 u (hpa_m u hu))
+  have hs1_ho : ∀ u ∈ leafHold, s1.basis u = false := fun u hu => (h1.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega)).trans (hw0 u (hho_m u hu))
+  have hs1_sc : ∀ u ∈ scratch, s1.basis u = false := fun u hu => (h1.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega)).trans (hw0 u (hsc_m u hu))
+  have hs1_v : regValue view s1.basis = regValue view s.basis := regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => hdisj_vw u hu (hx_m u hm)))
+  set s2 := run (ptriLeafFwd z0 xBuf prodAct leafHold) m2 s1
+  have h2 := ptriLeafFwd_correct z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri s1 m2 (hs1_sc _ hz0_m) hs1_pa hs1_ho
+  have hs2_eq0 : s2 = run (ptriLeafFwd z0 xBuf prodAct leafHold) [] s1 :=
+    run_meas_zero_irrel _ s1 m2 [] (ptriLeafFwd_counts z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho])).2
+  have hs2_sc : ∀ u ∈ scratch, s2.basis u = false := fun u hu => (h2.2.1 u (fun hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this p2; omega)).trans (hs1_sc u hu)
+  have hs2_v : regValue view s2.basis = regValue view s.basis := (regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by
+    rcases List.mem_append.mp hm with h' | h'
+    · exact hdisj_vw u hu (hpa_m u h')
+    · exact hdisj_vw u hu (hho_m u h')))).trans hs1_v
+  have hpa_val : regValue prodAct s2.basis = (ptriVal 34 ((regValue s01 s.basis + regValue s23 s.basis : Nat) : Int)).toNat / 2 := by
+    have hpb := ptri_bounds (m := 34) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast hsum_lt)
+    have h2e := h2.2.2; rw [hx, hx_val] at h2e
+    have h2n : 2 * regValue prodAct s2.basis = (ptriVal 34 ((regValue s01 s.basis + regValue s23 s.basis : Nat) : Int)).toNat := by
+      have hcast : ((2 * regValue prodAct s2.basis : Nat) : Int) = ((ptriVal 34 ((regValue s01 s.basis + regValue s23 s.basis : Nat) : Int)).toNat : Int) := by
+        rw [Int.toNat_of_nonneg hpb.1]; exact_mod_cast h2e
+      exact Int.ofNat.inj hcast
+    omega
+  set s3 := run (foldManyPad 66 g prodAct view car66 cin66 (folds.map (fun p => (p.1 + 1, p.2)))) m3 s2
+  have h3 := foldManyPad_correct 66 g prodAct view car66 cin66 hpa hg hv (by simp [car66]; omega) hnd_fm
+    (folds.map (fun p => (p.1 + 1, p.2))) (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof p hp; omega) s2 m3
+    (hs2_sc _ hcin66_m) (fun u hu => hs2_sc u (List.mem_of_mem_take hu)) (by rw [hs2_v]; exact hv_lt)
+    (by rw [hpa_val, hs2_v]; exact hgood)
+  set s4 := run (ptriLeafRev z0 xBuf prodAct leafHold) m4 s3
+  have h4 := ptriLeafRev_roundtrip z0 xBuf prodAct leafHold (by omega) (by omega) (by rw [hx, hho]) hnd_ptri s1 s3 m4 hs1_pa hs1_ho (fun u hu => by
+    rw [← hs2_eq0]; apply h3.2.1 u; intro hm
+    simp only [List.mem_cons, List.mem_append] at hu
+    rcases hu with rfl | ((h' | h') | h')
+    · exact hdisj_vw _ hm (hsc_m _ hz0_m)
+    · exact hdisj_vw _ hm (hx_m _ h')
+    · exact hdisj_vw _ hm (hpa_m _ h')
+    · exact hdisj_vw _ hm (hho_m _ h'))
+  have hs4_agree : ∀ u ∈ s01 ++ s23 ++ xBuf, s4.basis u = s1.basis u := fun u hu => by
+    have h1' : u ∉ prodAct ++ leafHold := fun hm => by
+      have := hcnt u; have p1 := List.count_pos_iff.mpr hm
+      rcases List.mem_append.mp hu with (h' | h') | h' <;> (have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this p1; omega)
+    have h2' : u ∉ view := fun hm => by
+      rcases List.mem_append.mp hu with h' | h'
+      · exact hdisj_vs u hm h'
+      · exact hdisj_vw u hm (hx_m u h')
+    rw [h4.2.2.2 u h1', h3.2.1 u h2', h2.2.1 u h1']
+  set s5 := run (eraseOopPad true s01 s23 xBuf) m5 s4
+  have h5 := eraseOopPad_roundtrip true s01 s23 xBuf (by omega) (by simp [hx, hs23]) (Or.inr rfl) ho3.1 ho3.2.1 ho3.2.2.1 ho3.2.2.2 s s4 m5
+    (fun u hu => hw0 u (hx_m u (List.mem_of_mem_drop hu))) (by rw [← hs1_eq0]; exact hs4_agree)
+  have hs5_v : regValue view s5.basis = regValue view s3.basis := regValue_congr _ _ _ (fun u hu => by
+    have h0' : u ∉ xBuf := fun hm => hdisj_vw u hu (hx_m u hm)
+    have h1' : u ∉ prodAct ++ leafHold := fun hm => by
+      rcases List.mem_append.mp hm with h' | h'
+      · exact hdisj_vw u hu (hpa_m u h')
+      · exact hdisj_vw u hu (hho_m u h')
+    rw [h5.2.2 u h0', h4.2.2.2 u h1'])
+  refine ⟨h5.1.trans (h4.1.trans (h3.1.trans (h2.1.trans h1.1))), fun u hu => ?_, by rw [hs5_v]; exact h3.2.2.1, ?_⟩
+  · by_cases hxb : u ∈ xBuf
+    · exact h5.2.1 u hxb
+    · rw [h5.2.2 u hxb]
+      by_cases hpa' : u ∈ prodAct
+      · rw [h4.2.1 u hpa', hw0 u (hpa_m u hpa')]
+      · by_cases hho' : u ∈ leafHold
+        · rw [h4.2.2.1 u hho', hw0 u (hho_m u hho')]
+        · have hnp : u ∉ prodAct ++ leafHold := by simp [hpa', hho']
+          rw [h4.2.2.2 u hnp, h3.2.1 u hu, h2.2.1 u hnp, h1.2.1 u hxb]
+  · rw [hs5_v, h3.2.2.2, hpa_val, hs2_v]
+    have h2p : 2 * (((ptriVal 34 ((regValue s01 s.basis + regValue s23 s.basis : Nat) : Int)).toNat / 2 : Nat) : Int) =
+        ptriVal 34 ((regValue s01 s.basis + regValue s23 s.basis : Nat) : Int) := by
+      have h2e := h2.2.2; rw [hx, hx_val, hpa_val] at h2e; exact h2e
+    rw [foldManyDelta_shift1 _ _ h2p]
+
+def leafSeq34WithS23 (g : Nat) (y0 y1 s23 view work : List Wire) (folds : List (Nat × Bool)) : Program :=
+  let s01 := work.take 33
+  addOopPad true y0 y1 s01 ++
+  (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds ++
+   eraseOopPad true y0 y1 s01)
+
+theorem leafSeq34WithS23_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (y0 y1 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hy0 : y0.length = 32) (hy1 : y1.length = 32) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 727 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256) :
+    toffoliCount (leafSeq34WithS23 g y0 y1 s23 view work folds) = 593 + folds.length * (65 + g) ∧
+    measurementCount (leafSeq34WithS23 g y0 y1 s23 view work folds) = 593 + folds.length * (65 + g) := by
+  set s01 := work.take 33
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have ha := addOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have he := eraseOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have hm := leafSeq34S01S23_counts g hg hg26 s01 s23 view (work.drop 33) folds hs01 hs23 hv (by simp; omega) hof
+  have hat := ha.1; have ham := ha.2.1; have het := he.1; have hem := he.2.1
+  simp only [hy1, ↓reduceIte] at hat ham het hem
+  rw [show leafSeq34WithS23 g y0 y1 s23 view work folds =
+      addOopPad true y0 y1 s01 ++ (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds ++ eraseOopPad true y0 y1 s01) from rfl]
+  simp only [toffoliCount_append, measurementCount_append, hat, ham, het, hem, hm.1, hm.2]
+  exact ⟨by omega, by omega⟩
+
+theorem leafSeq34WithS23_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (y0 y1 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hy0 : y0.length = 32) (hy1 : y1.length = 32) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 727 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
+    (hnd : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup) :
+    ECDSAAdd.wires (leafSeq34WithS23 g y0 y1 s23 view work folds) ⊆ (y0 ++ y1 ++ s23 ++ view ++ work).toFinset ∧
+    GatePhysical (leafSeq34WithS23 g y0 y1 s23 view work folds) ∧
+    gateSlots (leafSeq34WithS23 g y0 y1 s23 view work folds) ≤ 40000 + folds.length * (14 * (66 + g)) := by
+  set s01 := work.take 33
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have hw_sp : work = s01 ++ work.drop 33 := (List.take_append_drop 33 work).symm
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hnd_a : (y0 ++ y1 ++ s01).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho_a := oop_conds_of_nodup (by omega) hnd_a
+  have hnd_m : (s01 ++ s23 ++ view ++ work.drop 33).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have pa := addOopPad_props true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ca := addOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have pe := eraseOopPad_props true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ce := eraseOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have pm := leafSeq34S01S23_props g hg hg26 s01 s23 view (work.drop 33) folds hs01 hs23 hv (by simp; omega) hof hnd_m
+  let sup := (y0 ++ y1 ++ s23 ++ view ++ work).toFinset
+  have sa_sub : (y0 ++ y1 ++ s01).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with (h | h) | h
+    · exact Or.inl (Or.inl (Or.inl (Or.inl h)))
+    · exact Or.inl (Or.inl (Or.inl (Or.inr h)))
+    · exact Or.inr (List.mem_of_mem_take h))
+  have sm_sub : (s01 ++ s23 ++ view ++ work.drop 33).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu ⊢
+    rcases hu with ((h | h) | h) | h
+    · exact Or.inr (List.mem_of_mem_take h)
+    · exact Or.inl (Or.inl (Or.inr h))
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr (List.mem_of_mem_drop h))
+  have hat := ca.2.2; have het := ce.2.2; simp only [hy1] at hat het
+  rw [show leafSeq34WithS23 g y0 y1 s23 view work folds =
+      addOopPad true y0 y1 s01 ++ (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds ++ eraseOopPad true y0 y1 s01) from rfl]
+  have p1 := seq_props _ _ sup 1000 (38000 + folds.length * (14 * (66 + g)) + 1000)
+    ⟨pa.1.trans sa_sub, pa.2, by omega⟩
+    (seq_props _ _ sup (38000 + folds.length * (14 * (66 + g))) 1000 ⟨pm.1.trans sm_sub, pm.2.1, pm.2.2⟩ ⟨pe.1.trans sa_sub, pe.2, by omega⟩)
+  exact ⟨p1.1, p1.2.1, by have := p1.2.2; omega⟩
+
+theorem leafSeq34WithS23_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+    (y0 y1 s23 view work : List Wire) (folds : List (Nat × Bool))
+    (hy0 : y0.length = 32) (hy1 : y1.length = 32) (hs23 : s23.length = 33)
+    (hv : view.length = 256) (hw : 727 + g ≤ work.length)
+    (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
+    (hnd : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup)
+    (s : State) (mBits : List Bool)
+    (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hs23_lt : regValue s23 s.basis < 2 ^ 33)
+    (hgood :
+      let s4 : Nat := (regValue y0 s.basis + regValue y1 s.basis) + regValue s23 s.basis
+      foldManyGood 66 g ((ptriVal 34 (s4 : Int)).toNat / 2) ((regValue view s.basis : Nat) : ECDSAAdd.Fp) (folds.map (fun p => (p.1 + 1, p.2)))) :
+    let out := run (leafSeq34WithS23 g y0 y1 s23 view work folds) mBits s
+    let s4 : Nat := (regValue y0 s.basis + regValue y1 s.basis) + regValue s23 s.basis
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      ((regValue view s.basis : Nat) : ECDSAAdd.Fp) + foldManyDeltaInt (ptriVal 34 (s4 : Int)) folds := by
+  set s01 := work.take 33
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have hw_sp : work = s01 ++ work.drop 33 := (List.take_append_drop 33 work).symm
+  have hcnt := List.nodup_iff_count.mp (hw_sp ▸ hnd)
+  have hnd_a : (y0 ++ y1 ++ s01).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have ho_a := oop_conds_of_nodup (by omega) hnd_a
+  have hnd_m : (s01 ++ s23 ++ view ++ work.drop 33).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have hdisj_vs01 : ∀ u ∈ view, u ∉ y0 ++ y1 ++ s01 := fun u hu hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu
+    simp only [List.mem_append] at hm
+    rcases hm with (h' | h') | h' <;> (have p2 := List.count_pos_iff.mpr h'; simp only [List.count_append] at this; omega)
+  have hy0_lt : regValue y0 s.basis < 2 ^ 32 := hy0 ▸ regValue_lt y0 s.basis
+  have hy1_lt : regValue y1 s.basis < 2 ^ 32 := hy1 ▸ regValue_lt y1 s.basis
+  set s1 := run (addOopPad true y0 y1 s01) [] s
+  have ca := addOopPad_correct true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2 s []
+    (fun u hu => hw0 u (List.mem_of_mem_take (List.mem_of_mem_drop hu)))
+  have hs1_s01 : regValue s01 s1.basis = regValue y0 s.basis + regValue y1 s.basis := by
+    have hhd : s.basis (s01.headD 0) = false := by
+      cases h : s01 with | nil => simp [h] at hs01 | cons w _ => exact hw0 w (List.mem_of_mem_take (h ▸ List.mem_cons_self))
+    have hr := ca.2.2; rw [hhd, Bool.toNat_false, Nat.add_zero, hs01, Nat.mod_eq_of_lt (by omega)] at hr; exact hr
+  have hs1_s23 : regValue s23 s1.basis = regValue s23 s.basis :=
+    regValue_congr _ _ _ (fun u hu => ca.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega))
+  have hs1_v : regValue view s1.basis = regValue view s.basis :=
+    regValue_congr _ _ _ (fun u hu => ca.2.1 u (fun hm => hdisj_vs01 u hu (List.mem_append_right _ hm)))
+  have hs1_w0 : ∀ u ∈ work.drop 33, s1.basis u = false := fun u hu =>
+    (ca.2.1 u (fun hm => by have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega)).trans
+    (hw0 u (List.mem_of_mem_drop hu))
+  have km : ∀ mM,
+      let outM := run (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds) mM s1
+      outM.phase = s1.phase ∧ (∀ u, u ∉ view → outM.basis u = s1.basis u) ∧
+      regValue view outM.basis < ECDSAAdd.p ∧
+      ((regValue view outM.basis : Nat) : ECDSAAdd.Fp) =
+        ((regValue view s.basis : Nat) : ECDSAAdd.Fp) +
+          foldManyDeltaInt (ptriVal 34 (((regValue y0 s.basis + regValue y1 s.basis) + regValue s23 s.basis : Nat) : Int)) folds := fun mM => by
+    have h := leafSeq34S01S23_correct g hg hg26 s01 s23 view (work.drop 33) folds hs01 hs23 hv (by simp; omega) hof hnd_m s1 mM
+      hs1_w0 (hs1_v ▸ hv_lt) (by rw [hs1_s01, hs1_s23]; omega) (by rw [hs1_s01, hs1_s23, hs1_v]; exact hgood)
+    exact ⟨h.1, h.2.1, h.2.2.1, by rw [h.2.2.2, hs1_v, hs1_s01, hs1_s23]⟩
+  have hdef : leafSeq34WithS23 g y0 y1 s23 view work folds =
+      addOopPad true y0 y1 s01 ++ leafSeq34S01S23 g s01 s23 view (work.drop 33) folds ++ eraseOopPad true y0 y1 s01 := by
+    dsimp only [leafSeq34WithS23, s01]; simp only [List.append_assoc]
+  rw [hdef]
+  obtain ⟨mM, hp_out, hfr_out, hv_out⟩ := conj_addOop_bMod true y0 y1 s01
+    (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds) view
+    (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2 hdisj_vs01 s mBits
+    (fun u hu => hw0 u (List.mem_of_mem_take (List.mem_of_mem_drop hu)))
+    (fun mM => ⟨(km mM).1, (km mM).2.1⟩)
+  have hrv : regValue view (run (addOopPad true y0 y1 s01 ++ leafSeq34S01S23 g s01 s23 view (work.drop 33) folds ++ eraseOopPad true y0 y1 s01) mBits s).basis =
+      regValue view (run (leafSeq34S01S23 g s01 s23 view (work.drop 33) folds) mM s1).basis :=
+    regValue_congr _ _ _ hv_out
+  exact ⟨hp_out, hfr_out, hrv ▸ (km mM).2.2.1, hrv ▸ (km mM).2.2.2⟩
+
+
+-- ============================================================================
+-- SECTION 4g-5: `eraseOopPad_clear_of_val`, `crossPairProg`, `samePair24Prog`, `sameTriple244Prog`
+-- ============================================================================
+
+private theorem addOopPad32_step (ya yb sBuf : List Wire)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hs : sBuf.length = 33)
+    (hnd : (ya ++ yb ++ sBuf).Nodup)
+    (st : State) (m : List Bool) (hs0 : ∀ u ∈ sBuf, st.basis u = false) :
+    let out := run (addOopPad true ya yb sBuf) m st
+    out.phase = st.phase ∧
+    (∀ u, u ∉ sBuf → out.basis u = st.basis u) ∧
+    regValue sBuf out.basis = regValue ya st.basis + regValue yb st.basis := by
+  have ho := oop_conds_of_nodup (by omega) hnd
+  have c := addOopPad_correct true ya yb sBuf (by omega) (by simp [hs, hb]) (Or.inr rfl)
+    ho.1 ho.2.1 ho.2.2.1 ho.2.2.2 st m (fun u hu => hs0 u (List.mem_of_mem_drop hu))
+  have hhd : st.basis (sBuf.headD 0) = false := by
+    cases h : sBuf with | nil => simp [h] at hs | cons w _ => exact hs0 w (h ▸ List.mem_cons_self)
+  have ha_lt : regValue ya st.basis < 2 ^ 32 := ha ▸ regValue_lt ya st.basis
+  have hb_lt : regValue yb st.basis < 2 ^ 32 := hb ▸ regValue_lt yb st.basis
+  have hr := c.2.2
+  rw [hhd, Bool.toNat_false, Nat.add_zero, hs, Nat.mod_eq_of_lt (by omega)] at hr
+  exact ⟨c.1, c.2.1, hr⟩
+
+private theorem eraseOopPad_clear_of_val (ya yb sBuf : List Wire)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hs : sBuf.length = 33)
+    (hnd : (ya ++ yb ++ sBuf).Nodup)
+    (st : State) (m : List Bool)
+    (hval : regValue sBuf st.basis = regValue ya st.basis + regValue yb st.basis) :
+    let out := run (eraseOopPad true ya yb sBuf) m st
+    out.phase = st.phase ∧
+    (∀ u ∈ sBuf, out.basis u = false) ∧
+    (∀ u, u ∉ sBuf → out.basis u = st.basis u) := by
+  have ho := oop_conds_of_nodup (by omega) hnd
+  let stCl : State := ⟨st.phase, fun w => if w ∈ sBuf then false else st.basis w⟩
+  have cCl := addOopPad32_step ya yb sBuf ha hb hs hnd stCl []
+    (fun u hu => by dsimp only [stCl]; simp [hu])
+  have hya_eq : regValue ya stCl.basis = regValue ya st.basis :=
+    regValue_congr _ _ _ (fun u hu => by dsimp only [stCl]; rw [if_neg (ho.1 u hu)])
+  have hyb_eq : regValue yb stCl.basis = regValue yb st.basis :=
+    regValue_congr _ _ _ (fun u hu => by dsimp only [stCl]; rw [if_neg (ho.2.1 u hu)])
+  have hcl_val : regValue sBuf (run (addOopPad true ya yb sBuf) [] stCl).basis = regValue sBuf st.basis := by
+    rw [cCl.2.2, hya_eq, hyb_eq, hval]
+  have hbit := basis_eq_of_regValue_eq sBuf st.basis (run (addOopPad true ya yb sBuf) [] stCl).basis hcl_val.symm
+  have er := eraseOopPad_roundtrip true ya yb sBuf (by omega) (by simp [hs, hb]) (Or.inr rfl)
+    ho.1 ho.2.1 ho.2.2.1 ho.2.2.2 stCl st m
+    (fun u hu => by dsimp only [stCl]; simp [List.mem_of_mem_drop hu])
+    (fun w hw => by
+      rcases List.mem_append.mp hw with hy12 | hs'
+      · have hns : w ∉ sBuf := by rcases List.mem_append.mp hy12 with h | h; exact ho.1 w h; exact ho.2.1 w h
+        rw [cCl.2.1 w hns]; dsimp only [stCl]; simp [hns]
+      · exact hbit w hs')
+  refine ⟨er.1, fun u hu => ?_, er.2.2⟩
+  rw [er.2.1 u hu]; dsimp only [stCl]; simp [hu]
+
+def ValidCrossPair (g i0 i1 i2 i3 : Nat) (folds01 folds23 folds4 : List (Nat × Bool)) : Prop :=
+  i0 < 8 ∧ i1 < 8 ∧ i2 < 8 ∧ i3 < 8 ∧
+  i0 ≠ i1 ∧ i0 ≠ i2 ∧ i0 ≠ i3 ∧ i1 ≠ i2 ∧ i1 ≠ i3 ∧ i2 ≠ i3 ∧
+  (∀ p ∈ folds01, p.1 + 97 + g ≤ 256) ∧
+  (∀ p ∈ folds23, p.1 + 97 + g ≤ 256) ∧
+  (∀ p ∈ folds4, p.1 + 67 + g ≤ 256)
+
+def crossPairProg (g i0 i1 i2 i3 : Nat) (yReg view pool : List Wire)
+    (folds01 folds23 folds4 : List (Nat × Bool)) : Program :=
+  let y0 := yLimb yReg i0
+  let y1 := yLimb yReg i1
+  let y2 := yLimb yReg i2
+  let y3 := yLimb yReg i3
+  let s01 := (pool.drop 756).take 33
+  let vp2 := lifoFwdState (lifoFwdState (view, pool))
+  let s23 := (vp2.2.drop 691).take 33
+  let wSeq := vp2.2.take 691 ++ vp2.2.drop 757
+  let wL2 := vp2.2.take 691 ++ vp2.2.drop 724
+  addOopPad true y0 y1 s01 ++
+  (leaf2DBody g s01 view (pool.take 756) folds01 ++
+   (redc2FwdProg g view pool ++
+    (addOopPad true y2 y3 s23 ++
+     (leafSeq34S01S23 g s01 s23 vp2.1 wSeq folds4 ++
+      (eraseOopPad true y0 y1 s01 ++
+       (leaf2DBody g s23 vp2.1 wL2 folds23 ++
+        eraseOopPad true y2 y3 s23))))))
+
+def crossPairFp (Yval i0 i1 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds01 folds23 folds4 : List (Nat × Bool)) : ECDSAAdd.Fp :=
+  let s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  let pv01 := ptriVal 33 (s01Val : Int)
+  let pv23 := ptriVal 33 (s23Val : Int)
+  let d01 := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv01) folds01
+  let d4 := foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+  let d23 := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv23) folds23
+  inv2Pow16Fp * (inv2Pow16Fp * (v + d01)) + d4 + d23
+
+def GoodCrossPair (g Yval i0 i1 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds01 folds23 folds4 : List (Nat × Bool)) : Prop :=
+  let s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  let pv01 := ptriVal 33 (s01Val : Int)
+  let pv23 := ptriVal 33 (s23Val : Int)
+  let dVal01 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv01.toNat / 2)
+  let dVal23 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv23.toNat / 2)
+  let pa4 := (ptriVal 34 ((s01Val + s23Val : Nat) : Int)).toNat / 2
+  let d01 := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv01) folds01
+  let d4 := foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+  let v1 := v + d01
+  let v2 := inv2Pow16Fp * (inv2Pow16Fp * v1)
+  let v3 := v2 + d4
+  foldManyGood 96 g dVal01 v (folds01.map (fun p => (p.1 + 1, p.2))) ∧
+  GoodRedc2Fwd g 0 v1 ∧
+  foldManyGood 66 g pa4 v2 (folds4.map (fun p => (p.1 + 1, p.2))) ∧
+  foldManyGood 96 g dVal23 v3 (folds23.map (fun p => (p.1 + 1, p.2)))
+
+theorem goodCrossPair_bad_card (g Yval i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (folds01 folds23 folds4 : List (Nat × Bool))
+    (hval : ValidCrossPair g i0 i1 i2 i3 folds01 folds23 folds4) :
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodCrossPair g Yval i0 i1 i2 i3 v folds01 folds23 folds4)).card ≤
+      (foldManyBadMult folds01 + 2 + foldManyBadMult folds4 + foldManyBadMult folds23) * 2 ^ (256 - g) +
+      (foldManyB2Units 96 (folds01.map (fun p => (p.1 + 1, p.2))) +
+       foldManyB2Units 66 (folds4.map (fun p => (p.1 + 1, p.2))) +
+       foldManyB2Units 96 (folds23.map (fun p => (p.1 + 1, p.2)))) * 2 ^ 221 := by
+  rcases hval with ⟨_, _, _, _, _, _, _, _, _, _, hof01, hof23, hof4⟩
+  have ha0 : (Yval / 2 ^ (32 * i0)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have ha1 : (Yval / 2 ^ (32 * i1)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have ha2 : (Yval / 2 ^ (32 * i2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  have ha3 : (Yval / 2 ^ (32 * i3)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
+  set s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  set s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  have hpb01 := ptri_bounds (m := 33) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s01Val < 2 ^ 33 by omega))
+  have hpb23 := ptri_bounds (m := 33) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s23Val < 2 ^ 33 by omega))
+  have hpb4 := ptri_bounds (m := 34) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s01Val + s23Val < 2 ^ 34 by omega))
+  set pv01 := ptriVal 33 (s01Val : Int)
+  set pv23 := ptriVal 33 (s23Val : Int)
+  set dVal01 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv01.toNat / 2)
+  set dVal23 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv23.toNat / 2)
+  set pa4 := (ptriVal 34 ((s01Val + s23Val : Nat) : Int)).toNat / 2
+  set d01 := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv01) folds01
+  set d4 := foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+  let f1 : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => v + d01
+  let f2 : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => inv2Pow16Fp * (inv2Pow16Fp * f1 v)
+  let f3 : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => f2 v + d4
+  have hf1_inj : Function.Injective f1 := fun _ _ h => add_right_cancel h
+  have hf2_inj : Function.Injective f2 := fun _ _ h => hf1_inj (actionFp_inj 0 .redcFwd (actionFp_inj 0 .redcFwd h))
+  have hf3_inj : Function.Injective f3 := fun _ _ h => hf2_inj (add_right_cancel h)
+  let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 96 g dVal01 v (folds01.map (fun p => (p.1 + 1, p.2))))
+  let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodRedc2Fwd g 0 (f1 v))
+  let B3 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 66 g pa4 (f2 v) (folds4.map (fun p => (p.1 + 1, p.2))))
+  let B4 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 96 g dVal23 (f3 v) (folds23.map (fun p => (p.1 + 1, p.2))))
+  have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodCrossPair g Yval i0 i1 i2 i3 v folds01 folds23 folds4) ⊆ ((B1 ∪ B2) ∪ B3) ∪ B4 := by
+    intro v hv
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, B3, B4, GoodCrossPair, f1, f2, f3] at hv ⊢
+    by_contra hnot; push_neg at hnot; exact hv ⟨hnot.1.1.1, hnot.1.1.2, hnot.1.2, hnot.2⟩
+  have h1 := foldMany_bad_card 96 g dVal01 (by omega) (folds01.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof01 p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h1
+  have h2 : B2.card ≤ 2 * 2 ^ (256 - g) :=
+    (Finset.card_le_card_of_injOn f1
+      (fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx)
+      (fun _ _ _ _ h => hf1_inj h)).trans (goodRedc2Fwd_bad_card g hg hg26)
+  have h3_raw := foldMany_bad_card 66 g pa4 (by omega) (folds4.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof4 p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h3_raw
+  have h3 : B3.card ≤ foldManyBadMult folds4 * 2 ^ (256 - g) + foldManyB2Units 66 (folds4.map (fun p => (p.1 + 1, p.2))) * 2 ^ 221 :=
+    (Finset.card_le_card_of_injOn f2
+      (fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B3] using hx)
+      (fun _ _ _ _ h => hf2_inj h)).trans h3_raw
+  have h4_raw := foldMany_bad_card 96 g dVal23 (by omega) (folds23.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof23 p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h4_raw
+  have h4 : B4.card ≤ foldManyBadMult folds23 * 2 ^ (256 - g) + foldManyB2Units 96 (folds23.map (fun p => (p.1 + 1, p.2))) * 2 ^ 221 :=
+    (Finset.card_le_card_of_injOn f3
+      (fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B4] using hx)
+      (fun _ _ _ _ h => hf3_inj h)).trans h4_raw
+  have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+    (Nat.add_le_add ((Finset.card_union_le _ _).trans
+      (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add h1 h2)) h3)) h4))
+  simp only [Nat.add_mul]; omega
+
+theorem crossPairProg_counts (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds01 folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hval : ValidCrossPair g i0 i1 i2 i3 folds01 folds23 folds4) :
+    toffoliCount (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) =
+      1967 + 2 * g + folds01.length * (95 + g) + folds4.length * (65 + g) + folds23.length * (95 + g) ∧
+    measurementCount (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) =
+      1945 + 2 * g + folds01.length * (95 + g) + folds4.length * (65 + g) + folds23.length * (95 + g) := by
+  rcases hval with ⟨hi0, hi1, hi2, hi3, _, _, _, _, _, _, hof01, hof23, hof4⟩
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  have hl1 := lifoFwd_lengths view pool hv (by omega)
+  have hl2 := lifoFwd_lengths vp1.1 vp1.2 hl1.1 (by rw [hl1.2]; omega)
+  have hp2_len : vp2.2.length = pool.length := hl2.2.trans hl1.2
+  set s01 := (pool.drop 756).take 33
+  set s23 := (vp2.2.drop 691).take 33
+  set wSeq := vp2.2.take 691 ++ vp2.2.drop 757
+  set wL2 := vp2.2.take 691 ++ vp2.2.drop 724
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have hs23 : s23.length = 33 := by simp [s23, hp2_len]; omega
+  have hy0 := yLimb_len yReg hy i0 hi0
+  have hy1 := yLimb_len yReg hy i1 hi1
+  have hy2 := yLimb_len yReg hy i2 hi2
+  have hy3 := yLimb_len yReg hy i3 hi3
+  have ha01 := addOopPad_counts true (yLimb yReg i0) (yLimb yReg i1) s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have he01 := eraseOopPad_counts true (yLimb yReg i0) (yLimb yReg i1) s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have ha23 := addOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have he23 := eraseOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have hl01 := leaf2DBody_counts g (by omega) hg26 s01 view (pool.take 756) folds01 hs01 hv (by simp; omega) hof01
+  have hr2 := redc2Fwd_counts g hg hg26 view pool hv (by omega)
+  have hsq := leafSeq34S01S23_counts g (by omega) hg26 s01 s23 vp2.1 wSeq folds4 hs01 hs23 hl2.1
+    (by simp [wSeq, hp2_len]; omega) hof4
+  have hl23 := leaf2DBody_counts g (by omega) hg26 s23 vp2.1 wL2 folds23 hs23 hl2.1
+    (by simp [wL2, hp2_len]; omega) hof23
+  have a01t := ha01.1; have a01m := ha01.2.1; have e01t := he01.1; have e01m := he01.2.1
+  have a23t := ha23.1; have a23m := ha23.2.1; have e23t := he23.1; have e23m := he23.2.1
+  simp only [hy1, hy3, ↓reduceIte] at a01t a01m e01t e01m a23t a23m e23t e23m
+  unfold crossPairProg
+  simp only [vp1, vp2, s01, s23, wSeq, wL2, toffoliCount_append, measurementCount_append,
+    a01t, a01m, e01t, e01m, a23t, a23m, e23t, e23m, hl01.1, hl01.2, hr2.1, hr2.2, hsq.1, hsq.2, hl23.1, hl23.2]
+  exact ⟨by omega, by omega⟩
+
+theorem crossPairProg_props (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds01 folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidCrossPair g i0 i1 i2 i3 folds01 folds23 folds4) :
+    ECDSAAdd.wires (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) ⊆ (yReg ++ view ++ pool).toFinset ∧
+    GatePhysical (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) ∧
+    gateSlots (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) ≤
+      124000 + 56 * g + folds01.length * (14 * (96 + g)) + folds4.length * (14 * (66 + g)) + folds23.length * (14 * (96 + g)) := by
+  rcases hval with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof01, hof23, hof4⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s01 := (pool.drop 756).take 33
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  set s23 := (vp2.2.drop 691).take 33
+  set wSeq := vp2.2.take 691 ++ vp2.2.drop 757
+  set wL2 := vp2.2.take 691 ++ vp2.2.drop 724
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have hpr1 := lifoFwd_preserves yReg (view, pool) hv (by dsimp only; omega) hnd
+  have hpr2 := lifoFwd_preserves yReg vp1 hpr1.1 (by dsimp only; rw [hpr1.2.1]; dsimp only; omega) hpr1.2.2.1
+  have hp2_len : vp2.2.length = pool.length := hpr2.2.1.trans hpr1.2.1
+  have hs23 : s23.length = 33 := by simp [s23, hp2_len]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hsp2 := lifoFwd2_pool_split view pool hv 756 (by decide) (by omega)
+  have hs01_in_p2 : (vp2.2.drop 724).take 33 = s01 := by
+    dsimp only [s01]
+    rw [← hsp2.2.2.1, List.take_take, Nat.min_eq_left (by omega)]
+  have hp_sp : pool = pool.take 756 ++ s01 ++ pool.drop 789 := by
+    have a1 := (List.take_append_drop 756 pool).symm
+    have a2 : pool.drop 756 = s01 ++ pool.drop 789 := by simpa [s01, List.drop_drop] using (List.take_append_drop 33 (pool.drop 756)).symm
+    (conv_lhs => rw [a1, a2])
+    simp only [List.append_assoc]
+  have hp2_sp : vp2.2 = vp2.2.take 691 ++ s23 ++ s01 ++ vp2.2.drop 757 := by
+    have a1 := (List.take_append_drop 691 vp2.2).symm
+    have a2 : vp2.2.drop 691 = s23 ++ vp2.2.drop 724 := by simpa [s23, List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 691)).symm
+    have a3 : vp2.2.drop 724 = s01 ++ vp2.2.drop 757 := by
+      rw [← hs01_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 724)).symm
+    (conv_lhs => rw [a1, a2, a3])
+    simp only [List.append_assoc]
+  have hnd_y4_1 := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hnd_y4_2 := nodup_yLimb4_w2 yReg vp2.1 vp2.2 hy hpr2.2.2.1 i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hcnt1 := List.nodup_iff_count.mp (hp_sp ▸ hnd_y4_1)
+  have hcnt2 := List.nodup_iff_count.mp (hp2_sp ▸ hnd_y4_2)
+  have hnd_a01 : (y0 ++ y1 ++ s01).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt1 u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have ho_01 := oop_conds_of_nodup (by omega) hnd_a01
+  have hnd_l01 : (s01 ++ view ++ pool.take 756).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt1 u; simp only [List.count_append] at this ⊢; omega
+  have hnd_vp : (view ++ pool).Nodup := by
+    have hc := List.nodup_iff_count.mp hnd; apply List.nodup_iff_count.mpr; intro u; have := hc u; simp only [List.count_append] at this ⊢; omega
+  have hnd_a23 : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have ho_23 := oop_conds_of_nodup (by omega) hnd_a23
+  have hnd_sq : (s01 ++ s23 ++ vp2.1 ++ wSeq).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; dsimp only [wSeq] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hwL2_eq : wL2 = vp2.2.take 691 ++ (s01 ++ vp2.2.drop 757) := by
+    dsimp only [wL2]; congr 1; rw [← hs01_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 724)).symm
+  have hnd_l23 : (s23 ++ vp2.1 ++ wL2).Nodup := by
+    rw [hwL2_eq]; apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; simp only [List.count_append] at this ⊢; omega
+  have pa01 := addOopPad_props true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_01.1 ho_01.2.1 ho_01.2.2.1 ho_01.2.2.2
+  have ca01 := addOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have pe01 := eraseOopPad_props true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl) ho_01.1 ho_01.2.1 ho_01.2.2.1 ho_01.2.2.2
+  have ce01 := eraseOopPad_counts true y0 y1 s01 (by omega) (by simp [hs01, hy1]) (Or.inr rfl)
+  have pa23 := addOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_23.1 ho_23.2.1 ho_23.2.2.1 ho_23.2.2.2
+  have ca23 := addOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pe23 := eraseOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_23.1 ho_23.2.1 ho_23.2.2.1 ho_23.2.2.2
+  have ce23 := eraseOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pl01 := leaf2DBody_props g (by omega) hg26 s01 view (pool.take 756) folds01 hs01 hv (by simp; omega) hof01 hnd_l01
+  have pr2 := redc2Fwd_props g hg hg26 view pool hv (by omega) hnd_vp
+  have psq := leafSeq34S01S23_props g (by omega) hg26 s01 s23 vp2.1 wSeq folds4 hs01 hs23 hpr2.1 (by simp [wSeq, hp2_len]; omega) hof4 hnd_sq
+  have pl23 := leaf2DBody_props g (by omega) hg26 s23 vp2.1 wL2 folds23 hs23 hpr2.1 (by simp [wL2, hp2_len]; omega) hof23 hnd_l23
+  let sup := (yReg ++ view ++ pool).toFinset
+  have hvp2_sub : ∀ u ∈ vp2.1 ++ vp2.2, u ∈ view ++ pool := fun u hu => (hpr1.2.2.2 u).mp ((hpr2.2.2.2 u).mp hu)
+  have hp2_in_sup : ∀ u ∈ vp2.2, u ∈ yReg ++ view ++ pool := fun u hu => by
+    rcases List.mem_append.mp (hvp2_sub u (List.mem_append_right _ hu)) with hv' | hp'
+    · exact List.mem_append_left _ (List.mem_append_right _ hv')
+    · exact List.mem_append_right _ hp'
+  have hv2_in_sup : ∀ u ∈ vp2.1, u ∈ yReg ++ view ++ pool := fun u hu => by
+    rcases List.mem_append.mp (hvp2_sub u (List.mem_append_left _ hu)) with hv' | hp'
+    · exact List.mem_append_left _ (List.mem_append_right _ hv')
+    · exact List.mem_append_right _ hp'
+  have s_a01 : (y0 ++ y1 ++ s01).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i0 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i1 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have s_l01 : (s01 ++ view ++ pool.take 756).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_right _ (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_take h))
+  have s_r2 : (view ++ pool).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    rcases List.mem_append.mp hu with h | h
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ h)
+  have s_a23 : (y2 ++ y3 ++ s23).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i2 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i3 u h))
+    · exact hp2_in_sup u (List.mem_of_mem_drop (List.mem_of_mem_take h)))
+  have s_sq : (s01 ++ s23 ++ vp2.1 ++ wSeq).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    dsimp only [wSeq] at hu
+    simp only [List.mem_append] at hu
+    rcases hu with (((h | h) | h) | (h1 | h2))
+    · exact List.mem_append_right _ (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact hp2_in_sup u (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact hv2_in_sup u h
+    · exact hp2_in_sup u (List.mem_of_mem_take h1)
+    · exact hp2_in_sup u (List.mem_of_mem_drop h2))
+  have s_l23 : (s23 ++ vp2.1 ++ wL2).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    dsimp only [wL2] at hu
+    simp only [List.mem_append] at hu
+    rcases hu with ((h | h) | (h1 | h2))
+    · exact hp2_in_sup u (List.mem_of_mem_drop (List.mem_of_mem_take h))
+    · exact hv2_in_sup u h
+    · exact hp2_in_sup u (List.mem_of_mem_take h1)
+    · exact hp2_in_sup u (List.mem_of_mem_drop h2))
+  have q01a := ca01.2.2; have q01e := ce01.2.2; have q23a := ca23.2.2; have q23e := ce23.2.2
+  simp only [hy1, hy3] at q01a q01e q23a q23e
+  unfold crossPairProg
+  have p78 := seq_props _ _ sup _ _ ⟨pl23.1.trans s_l23, pl23.2.1, pl23.2.2⟩ ⟨pe23.1.trans s_a23, pe23.2, q23e⟩
+  have p68 := seq_props _ _ sup _ _ ⟨pe01.1.trans s_a01, pe01.2, q01e⟩ p78
+  have p58 := seq_props _ _ sup _ _ ⟨psq.1.trans s_sq, psq.2.1, psq.2.2⟩ p68
+  have p48 := seq_props _ _ sup _ _ ⟨pa23.1.trans s_a23, pa23.2, q23a⟩ p58
+  have p38 := seq_props _ _ sup _ _ ⟨pr2.1.trans s_r2, pr2.2.1, pr2.2.2⟩ p48
+  have p28 := seq_props _ _ sup _ _ ⟨pl01.1.trans s_l01, pl01.2.1, pl01.2.2⟩ p38
+  have p18 := seq_props _ _ sup _ _ ⟨pa01.1.trans s_a01, pa01.2, q01a⟩ p28
+  exact ⟨p18.1, p18.2.1, by have := p18.2.2; omega⟩
+
+theorem crossPairProg_correct (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds01 folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidCrossPair g i0 i1 i2 i3 folds01 folds23 folds4)
+    (s : State) (m : List Bool)
+    (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodCrossPair g (regValue yReg s.basis) i0 i1 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds01 folds23 folds4) :
+    let vp2 := lifoFwdState (lifoFwdState (view, pool))
+    let out := run (crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4) m s
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view ++ pool → out.basis u = s.basis u) ∧
+    (∀ u ∈ vp2.2, out.basis u = false) ∧
+    regValue vp2.1 out.basis < ECDSAAdd.p ∧
+    ((regValue vp2.1 out.basis : Nat) : ECDSAAdd.Fp) =
+      crossPairFp (regValue yReg s.basis) i0 i1 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds01 folds23 folds4 := by
+  dsimp only
+  rcases hval with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof01, hof23, hof4⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s01 := (pool.drop 756).take 33
+  set vp1 := lifoFwdState (view, pool)
+  set vp2 := lifoFwdState vp1
+  set s23 := (vp2.2.drop 691).take 33
+  set wSeq := vp2.2.take 691 ++ vp2.2.drop 757
+  set wL2 := vp2.2.take 691 ++ vp2.2.drop 724
+  have hs01 : s01.length = 33 := by simp [s01]; omega
+  have hpr1 := lifoFwd_preserves yReg (view, pool) hv (by dsimp only; omega) hnd
+  have hpr2 := lifoFwd_preserves yReg vp1 hpr1.1 (by dsimp only; rw [hpr1.2.1]; dsimp only; omega) hpr1.2.2.1
+  have hp2_len : vp2.2.length = pool.length := hpr2.2.1.trans hpr1.2.1
+  have hs23 : s23.length = 33 := by simp [s23, hp2_len]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hy0_v : regValue y0 s.basis = (regValue yReg s.basis / 2 ^ (32 * i0)) % 2 ^ 32 := yLimb_val yReg hy i0 hi0 s.basis
+  have hy1_v : regValue y1 s.basis = (regValue yReg s.basis / 2 ^ (32 * i1)) % 2 ^ 32 := yLimb_val yReg hy i1 hi1 s.basis
+  have hy2_v : regValue y2 s.basis = (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 := yLimb_val yReg hy i2 hi2 s.basis
+  have hy3_v : regValue y3 s.basis = (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32 := yLimb_val yReg hy i3 hi3 s.basis
+  set s01Val : Nat := (regValue yReg s.basis / 2 ^ (32 * i0)) % 2 ^ 32 + (regValue yReg s.basis / 2 ^ (32 * i1)) % 2 ^ 32
+  set s23Val : Nat := (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 + (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32
+  have hs01Val_lt : s01Val < 2 ^ 33 := by
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i0)) (Nat.two_pow_pos 32)
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i1)) (Nat.two_pow_pos 32); omega
+  have hs23Val_lt : s23Val < 2 ^ 33 := by
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i2)) (Nat.two_pow_pos 32)
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i3)) (Nat.two_pow_pos 32); omega
+  have hsp2 := lifoFwd2_pool_split view pool hv 756 (by decide) (by omega)
+  have hs01_in_p2 : (vp2.2.drop 724).take 33 = s01 := by
+    dsimp only [s01]
+    rw [← hsp2.2.2.1, List.take_take, Nat.min_eq_left (by omega)]
+  have hp_sp : pool = pool.take 756 ++ s01 ++ pool.drop 789 := by
+    have a1 := (List.take_append_drop 756 pool).symm
+    have a2 : pool.drop 756 = s01 ++ pool.drop 789 := by simpa [s01, List.drop_drop] using (List.take_append_drop 33 (pool.drop 756)).symm
+    (conv_lhs => rw [a1, a2])
+    simp only [List.append_assoc]
+  have hp2_sp : vp2.2 = vp2.2.take 691 ++ s23 ++ s01 ++ vp2.2.drop 757 := by
+    have a1 := (List.take_append_drop 691 vp2.2).symm
+    have a2 : vp2.2.drop 691 = s23 ++ vp2.2.drop 724 := by simpa [s23, List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 691)).symm
+    have a3 : vp2.2.drop 724 = s01 ++ vp2.2.drop 757 := by
+      rw [← hs01_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 724)).symm
+    (conv_lhs => rw [a1, a2, a3])
+    simp only [List.append_assoc]
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_yv : ∀ u ∈ yReg, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_vp : ∀ u ∈ pool, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_vp2 : ∀ u ∈ vp2.2, u ∉ vp2.1 := fun u hu hm => by
+    have hc := List.nodup_iff_count.mp hpr2.2.2.1 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at hc; omega
+  have hvp2_sub : ∀ u ∈ vp2.1 ++ vp2.2, u ∈ view ++ pool := fun u hu => (hpr1.2.2.2 u).mp ((hpr2.2.2.2 u).mp hu)
+  have hnd_y4_1 := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hnd_y4_2 := nodup_yLimb4_w2 yReg vp2.1 vp2.2 hy hpr2.2.2.1 i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hcnt1 := List.nodup_iff_count.mp (hp_sp ▸ hnd_y4_1)
+  have hcnt2 := List.nodup_iff_count.mp (hp2_sp ▸ hnd_y4_2)
+  have hnd_a01 : (y0 ++ y1 ++ s01).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt1 u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_l01 : (s01 ++ view ++ pool.take 756).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt1 u; simp only [List.count_append] at this ⊢; omega
+  have hnd_vp : (view ++ pool).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt_all u; simp only [List.count_append] at this ⊢; omega
+  have hnd_a23 : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq : (s01 ++ s23 ++ vp2.1 ++ wSeq).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; dsimp only [wSeq] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hwL2_eq : wL2 = vp2.2.take 691 ++ (s01 ++ vp2.2.drop 757) := by
+    dsimp only [wL2]; congr 1; rw [← hs01_in_p2]; simpa [List.drop_drop] using (List.take_append_drop 33 (vp2.2.drop 724)).symm
+  have hnd_l23 : (s23 ++ vp2.1 ++ wL2).Nodup := by
+    rw [hwL2_eq]; apply List.nodup_iff_count.mpr; intro u; have := hcnt2 u; simp only [List.count_append] at this ⊢; omega
+  have hs01_sub : ∀ u ∈ s01, u ∈ pool := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hs01_in_vp2 : ∀ u ∈ s01, u ∈ vp2.2 := fun u hu => by rw [← hs01_in_p2] at hu; exact List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hs23_in_vp2 : ∀ u ∈ s23, u ∈ vp2.2 := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
+  have hs01_disj_p756 : ∀ u ∈ s01, u ∉ pool.take 756 := fun u hu hm => by
+    have := hcnt1 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hs01_disj_s23 : ∀ u ∈ s01, u ∉ s23 := fun u hu hm => by
+    have := hcnt2 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  set d01 : ECDSAAdd.Fp := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * ptriVal 33 (s01Val : Int)) folds01
+  set d4 : ECDSAAdd.Fp := foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+  set d23 : ECDSAAdd.Fp := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * ptriVal 33 (s23Val : Int)) folds23
+  set v0 : ECDSAAdd.Fp := ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
+  rw [show crossPairProg g i0 i1 i2 i3 yReg view pool folds01 folds23 folds4 =
+      addOopPad true y0 y1 s01 ++
+      (leaf2DBody g s01 view (pool.take 756) folds01 ++
+       (redc2FwdProg g view pool ++
+        (addOopPad true y2 y3 s23 ++
+         (leafSeq34S01S23 g s01 s23 vp2.1 wSeq folds4 ++
+          (eraseOopPad true y0 y1 s01 ++
+           (leaf2DBody g s23 vp2.1 wL2 folds23 ++
+            eraseOopPad true y2 y3 s23)))))) from rfl]
+  -- Step 1: addOopPad y0 y1 s01
+  refine seq_run (addOopPad true y0 y1 s01) _ s m
+    (P := fun s1 => s1.phase = s.phase ∧ (∀ u, u ∉ s01 → s1.basis u = s.basis u) ∧ regValue s01 s1.basis = s01Val)
+    (fun m1 => by
+      have c := addOopPad32_step y0 y1 s01 hy0 hy1 hs01 hnd_a01 s m1 (fun u hu => hp0 u (hs01_sub u hu))
+      exact ⟨c.1, c.2.1, by rw [c.2.2, hy0_v, hy1_v]⟩)
+    (fun s1 _ h1 => ?_)
+  -- Step 2: leaf2DBody s01 view (pool.take 756) folds01
+  refine seq_run (leaf2DBody g s01 view (pool.take 756) folds01) _ s1 _
+    (P := fun s2 => s2.phase = s.phase ∧ (∀ u, u ∉ view ++ s01 → s2.basis u = s.basis u) ∧
+      regValue s01 s2.basis = s01Val ∧ regValue view s2.basis < ECDSAAdd.p ∧
+      ((regValue view s2.basis : Nat) : ECDSAAdd.Fp) = v0 + d01)
+    (fun m2 => by
+      have hs1_v : regValue view s1.basis = regValue view s.basis :=
+        regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => hdisj_vp u (hs01_sub u hm) hu))
+      have hs1_p756 : ∀ u ∈ pool.take 756, s1.basis u = false := fun u hu =>
+        (h1.2.1 u (fun hm => hs01_disj_p756 u hm hu)).trans (hp0 u (List.mem_of_mem_take hu))
+      have c := leaf2DBody_correct g (by omega) hg26 s01 view (pool.take 756) folds01 hs01 hv (by simp; omega) hof01 hnd_l01
+        s1 m2 hs1_p756 (hs1_v ▸ hv_lt) (by rw [h1.2.2, hs1_v]; exact hgood.1)
+      refine ⟨c.1.trans h1.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h1.2.1 u (fun hs' => hu (List.mem_append_right _ hs'))),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (hs01_sub u hu)))).trans h1.2.2,
+        c.2.2.1, by rw [c.2.2.2, hs1_v, h1.2.2]⟩)
+    (fun s2 _ h2 => ?_)
+  -- Step 3: redc2FwdProg g view pool (with K = 756)
+  refine seq_run (redc2FwdProg g view pool) _ s2 _
+    (P := fun s3 => s3.phase = s.phase ∧ (∀ u, u ∉ view ++ pool → s3.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ s01 → s3.basis u = false) ∧ regValue s01 s3.basis = s01Val ∧
+      regValue vp2.1 s3.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s3.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * (inv2Pow16Fp * (v0 + d01)))
+    (fun m3 => by
+      have hs2_p756 : ∀ u ∈ pool.take 756, s2.basis u = false := fun u hu =>
+        (h2.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_vp u (List.mem_of_mem_take hu) hv'; exact hs01_disj_p756 u hs' hu)).trans
+        (hp0 u (List.mem_of_mem_take hu))
+      have cr := redc2FwdHold_correct g 756 hg hg26 view pool hv (by decide) (by omega) hnd_vp s2 m3 h2.2.2.2.1
+        (by rw [h2.2.2.2.2]; exact hgood.2.1) hs2_p756
+      have hs3_s01 : regValue s01 (run (redc2FwdProg g view pool) m3 s2).basis = s01Val :=
+        (regValue_congr _ _ _ (fun u hu => cr.2.1 u (fun hm => by
+          rcases List.mem_append.mp hm with hv' | hp'
+          · exact hdisj_vp u (hs01_sub u hu) hv'
+          · exact hs01_disj_p756 u hu hp'))).trans h2.2.2.1
+      refine ⟨cr.1.trans h2.1,
+        fun u hu => (cr.2.1 u (fun hm => hu (by rcases List.mem_append.mp hm with hv' | hp'; exact List.mem_append_left _ hv'; exact List.mem_append_right _ (List.mem_of_mem_take hp')))).trans
+          (h2.2.1 u (fun hm => hu (by rcases List.mem_append.mp hm with hv' | hs'; exact List.mem_append_left _ hv'; exact List.mem_append_right _ (hs01_sub u hs')))),
+        fun u hu hns => ?_, hs3_s01, cr.2.2.2.2.1, by rw [cr.2.2.2.2.2, h2.2.2.2.2]⟩
+      have hp2_full : vp2.2 = vp2.2.take 724 ++ (vp2.2.drop 724).take (pool.length - 756) ++ vp2.2.drop (pool.length - 32) := by
+        have b1 := (List.take_append_drop 724 vp2.2).symm
+        have b2 : vp2.2.drop 724 = (vp2.2.drop 724).take (pool.length - 756) ++ vp2.2.drop (pool.length - 32) := by
+          simpa [List.drop_drop, show 724 + (pool.length - 756) = pool.length - 32 by omega] using
+            (List.take_append_drop (pool.length - 756) (vp2.2.drop 724)).symm
+        (conv_lhs => rw [b1, b2])
+        simp only [List.append_assoc]
+      rw [hp2_full] at hu
+      rcases List.mem_append.mp hu with hlo_mid | hhi32
+      · rcases List.mem_append.mp hlo_mid with hlo724 | hmid
+        · exact cr.2.2.1 u hlo724
+        · rw [hsp2.2.2.1] at hmid
+          have hd756 : pool.drop 756 = s01 ++ pool.drop 789 := by simpa [s01, List.drop_drop] using (List.take_append_drop 33 (pool.drop 756)).symm
+          rw [hd756] at hmid
+          rcases List.mem_append.mp hmid with hs' | hd789
+          · exact False.elim (hns hs')
+          · have hnot_r : u ∉ view ++ pool.take 756 := fun hm => by
+              rcases List.mem_append.mp hm with hv' | hp'
+              · exact hdisj_vp u (List.mem_of_mem_drop hd789) hv'
+              · have hc := List.nodup_iff_count.mp (hp_sp ▸ hnd_vp) u
+                have p1 := List.count_pos_iff.mpr hp'; have p2 := List.count_pos_iff.mpr hd789
+                simp only [List.count_append] at hc; omega
+            have hnot_2 : u ∉ view ++ s01 := fun hm => by
+              rcases List.mem_append.mp hm with hv' | hs'
+              · exact hdisj_vp u (List.mem_of_mem_drop hd789) hv'
+              · exact hns hs'
+            exact ((cr.2.1 u hnot_r).trans (h2.2.1 u hnot_2)).trans (hp0 u (List.mem_of_mem_drop hd789))
+      · exact cr.2.2.2.1 u hhi32)
+    (fun s3 _ h3 => ?_)
+  -- Step 4: addOopPad y2 y3 s23
+  refine seq_run (addOopPad true y2 y3 s23) _ s3 _
+    (P := fun s4 => s4.phase = s.phase ∧ (∀ u, u ∉ view ++ pool → s4.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ s01 → u ∉ s23 → s4.basis u = false) ∧
+      regValue s01 s4.basis = s01Val ∧ regValue s23 s4.basis = s23Val ∧
+      regValue vp2.1 s4.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s4.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * (inv2Pow16Fp * (v0 + d01)))
+    (fun m4 => by
+      have hs3_s23_0 : ∀ u ∈ s23, s3.basis u = false := fun u hu =>
+        h3.2.2.1 u (hs23_in_vp2 u hu) (fun hm => hs01_disj_s23 u hm hu)
+      have hs3_y : ∀ u ∈ yReg, s3.basis u = s.basis u := fun u hu =>
+        h3.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hp'; exact hdisj_yv u hu hv'; exact hdisj_yp u hu hp')
+      have hs3_y2 : regValue y2 s3.basis = regValue y2 s.basis := regValue_congr _ _ _ (fun u hu => hs3_y u (yLimb_sub_mem yReg i2 u hu))
+      have hs3_y3 : regValue y3 s3.basis = regValue y3 s.basis := regValue_congr _ _ _ (fun u hu => hs3_y u (yLimb_sub_mem yReg i3 u hu))
+      have c := addOopPad32_step y2 y3 s23 hy2 hy3 hs23 hnd_a23 s3 m4 hs3_s23_0
+      have hs4_vp1 : regValue vp2.1 (run (addOopPad true y2 y3 s23) m4 s3).basis = regValue vp2.1 s3.basis :=
+        regValue_congr _ _ _ (fun u hu => c.2.1 u (fun hm => hdisj_vp2 u (hs23_in_vp2 u hm) hu))
+      refine ⟨c.1.trans h3.1,
+        fun u hu => (c.2.1 u (fun hm => hu (hvp2_sub u (List.mem_append_right _ (hs23_in_vp2 u hm))))).trans (h3.2.1 u hu),
+        fun u hu hn01 hn23 => (c.2.1 u hn23).trans (h3.2.2.1 u hu hn01),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hs01_disj_s23 u hu))).trans h3.2.2.2.1,
+        by rw [c.2.2, hs3_y2, hs3_y3, hy2_v, hy3_v],
+        hs4_vp1 ▸ h3.2.2.2.2.1, hs4_vp1 ▸ h3.2.2.2.2.2⟩)
+    (fun s4 _ h4 => ?_)
+  -- Step 5: leafSeq34S01S23 s01 s23 vp2.1 wSeq folds4
+  refine seq_run (leafSeq34S01S23 g s01 s23 vp2.1 wSeq folds4) _ s4 _
+    (P := fun s5 => s5.phase = s.phase ∧ (∀ u, u ∉ view ++ pool → s5.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ s01 → u ∉ s23 → s5.basis u = false) ∧
+      regValue s01 s5.basis = s01Val ∧ regValue s23 s5.basis = s23Val ∧
+      regValue vp2.1 s5.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s5.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * (inv2Pow16Fp * (v0 + d01)) + d4)
+    (fun m5 => by
+      have hwSeq0 : ∀ u ∈ wSeq, s4.basis u = false := fun u hu => by
+        have hvp : u ∈ vp2.2 := by rcases List.mem_append.mp hu with h | h; exact List.mem_of_mem_take h; exact List.mem_of_mem_drop h
+        have hn01 : u ∉ s01 := fun hm => by have := hcnt2 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [wSeq, List.count_append] at this p1; omega
+        have hn23 : u ∉ s23 := fun hm => by have := hcnt2 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [wSeq, List.count_append] at this p1; omega
+        exact h4.2.2.1 u hvp hn01 hn23
+      have c := leafSeq34S01S23_correct g (by omega) hg26 s01 s23 vp2.1 wSeq folds4 hs01 hs23 hpr2.1
+        (by simp [wSeq, hp2_len]; omega) hof4 hnd_sq s4 m5 hwSeq0 h4.2.2.2.2.2.1
+        (by rw [h4.2.2.2.1, h4.2.2.2.2.1]; omega)
+        (by rw [h4.2.2.2.1, h4.2.2.2.2.1, h4.2.2.2.2.2.2]; exact hgood.2.2.1)
+      refine ⟨c.1.trans h4.1,
+        fun u hu => (c.2.1 u (fun hm => hu (hvp2_sub u (List.mem_append_left _ hm)))).trans (h4.2.1 u hu),
+        fun u hu hn01 hn23 => (c.2.1 u (hdisj_vp2 u hu)).trans (h4.2.2.1 u hu hn01 hn23),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp2 u (hs01_in_vp2 u hu)))).trans h4.2.2.2.1,
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp2 u (hs23_in_vp2 u hu)))).trans h4.2.2.2.2.1,
+        c.2.2.1, by rw [c.2.2.2, h4.2.2.2.2.2.2, h4.2.2.2.1, h4.2.2.2.2.1]⟩)
+    (fun s5 _ h5 => ?_)
+  -- Step 6: eraseOopPad y0 y1 s01
+  refine seq_run (eraseOopPad true y0 y1 s01) _ s5 _
+    (P := fun s6 => s6.phase = s.phase ∧ (∀ u, u ∉ view ++ pool → s6.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ s23 → s6.basis u = false) ∧ regValue s23 s6.basis = s23Val ∧
+      regValue vp2.1 s6.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s6.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * (inv2Pow16Fp * (v0 + d01)) + d4)
+    (fun m6 => by
+      have hs5_y : ∀ u ∈ yReg, s5.basis u = s.basis u := fun u hu =>
+        h5.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hp'; exact hdisj_yv u hu hv'; exact hdisj_yp u hu hp')
+      have hs5_y0 : regValue y0 s5.basis = regValue y0 s.basis := regValue_congr _ _ _ (fun u hu => hs5_y u (yLimb_sub_mem yReg i0 u hu))
+      have hs5_y1 : regValue y1 s5.basis = regValue y1 s.basis := regValue_congr _ _ _ (fun u hu => hs5_y u (yLimb_sub_mem yReg i1 u hu))
+      have er := eraseOopPad_clear_of_val y0 y1 s01 hy0 hy1 hs01 hnd_a01 s5 m6
+        (by rw [h5.2.2.2.1, hs5_y0, hs5_y1, hy0_v, hy1_v])
+      have hs6_vp1 : regValue vp2.1 (run (eraseOopPad true y0 y1 s01) m6 s5).basis = regValue vp2.1 s5.basis :=
+        regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hdisj_vp2 u (hs01_in_vp2 u hm) hu))
+      refine ⟨er.1.trans h5.1,
+        fun u hu => (er.2.2 u (fun hm => hu (List.mem_append_right _ (hs01_sub u hm)))).trans (h5.2.1 u hu),
+        fun u hu hn23 => by
+          by_cases h01' : u ∈ s01
+          · exact er.2.1 u h01'
+          · exact (er.2.2 u h01').trans (h5.2.2.1 u hu h01' hn23),
+        (regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hs01_disj_s23 u hm hu))).trans h5.2.2.2.2.1,
+        hs6_vp1 ▸ h5.2.2.2.2.2.1, hs6_vp1 ▸ h5.2.2.2.2.2.2⟩)
+    (fun s6 _ h6 => ?_)
+  -- Step 7: leaf2DBody s23 vp2.1 wL2 folds23
+  refine seq_run (leaf2DBody g s23 vp2.1 wL2 folds23) _ s6 _
+    (P := fun s7 => s7.phase = s.phase ∧ (∀ u, u ∉ view ++ pool → s7.basis u = s.basis u) ∧
+      (∀ u ∈ vp2.2, u ∉ s23 → s7.basis u = false) ∧ regValue s23 s7.basis = s23Val ∧
+      regValue vp2.1 s7.basis < ECDSAAdd.p ∧
+      ((regValue vp2.1 s7.basis : Nat) : ECDSAAdd.Fp) = inv2Pow16Fp * (inv2Pow16Fp * (v0 + d01)) + d4 + d23)
+    (fun m7 => by
+      have hwL2_0 : ∀ u ∈ wL2, s6.basis u = false := fun u hu => by
+        have hvp : u ∈ vp2.2 := by rcases List.mem_append.mp hu with h | h; exact List.mem_of_mem_take h; exact List.mem_of_mem_drop h
+        have hn23 : u ∉ s23 := fun hm => by
+          rw [hwL2_eq] at hu
+          have := hcnt2 u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm
+          simp only [List.count_append] at this p1; omega
+        exact h6.2.2.1 u hvp hn23
+      have c := leaf2DBody_correct g (by omega) hg26 s23 vp2.1 wL2 folds23 hs23 hpr2.1
+        (by simp [wL2, hp2_len]; omega) hof23 hnd_l23 s6 m7 hwL2_0 h6.2.2.2.2.1
+        (by rw [h6.2.2.2.1, h6.2.2.2.2.2]; exact hgood.2.2.2)
+      refine ⟨c.1.trans h6.1,
+        fun u hu => (c.2.1 u (fun hm => hu (hvp2_sub u (List.mem_append_left _ hm)))).trans (h6.2.1 u hu),
+        fun u hu hn23 => (c.2.1 u (hdisj_vp2 u hu)).trans (h6.2.2.1 u hu hn23),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp2 u (hs23_in_vp2 u hu)))).trans h6.2.2.2.1,
+        c.2.2.1, by rw [c.2.2.2, h6.2.2.2.2.2, h6.2.2.2.1]⟩)
+    (fun s7 m8 h7 => ?_)
+  -- Step 8: eraseOopPad y2 y3 s23
+  have hs7_y : ∀ u ∈ yReg, s7.basis u = s.basis u := fun u hu =>
+    h7.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hp'; exact hdisj_yv u hu hv'; exact hdisj_yp u hu hp')
+  have hs7_y2 : regValue y2 s7.basis = regValue y2 s.basis := regValue_congr _ _ _ (fun u hu => hs7_y u (yLimb_sub_mem yReg i2 u hu))
+  have hs7_y3 : regValue y3 s7.basis = regValue y3 s.basis := regValue_congr _ _ _ (fun u hu => hs7_y u (yLimb_sub_mem yReg i3 u hu))
+  have er := eraseOopPad_clear_of_val y2 y3 s23 hy2 hy3 hs23 hnd_a23 s7 m8
+    (by rw [h7.2.2.2.1, hs7_y2, hs7_y3, hy2_v, hy3_v])
+  have hs8_vp1 : regValue vp2.1 (run (eraseOopPad true y2 y3 s23) m8 s7).basis = regValue vp2.1 s7.basis :=
+    regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hdisj_vp2 u (hs23_in_vp2 u hm) hu))
+  refine ⟨er.1.trans h7.1,
+    fun u hu => (er.2.2 u (fun hm => hu (hvp2_sub u (List.mem_append_right _ (hs23_in_vp2 u hm))))).trans (h7.2.1 u hu),
+    fun u hu => by
+      by_cases h23' : u ∈ s23
+      · exact er.2.1 u h23'
+      · exact (er.2.2 u h23').trans (h7.2.2.1 u hu h23'),
+    hs8_vp1 ▸ h7.2.2.2.2.1, hs8_vp1 ▸ h7.2.2.2.2.2⟩
+
+-- Same-frame `s23` sharing (`samePair24Prog` in frame6: -32 Tof/win; `sameTriple244Prog` in frame7: -64 Tof/win)
+
+def ValidSamePair24 (g i0 i1 i2 i3 : Nat) (folds23 folds4 : List (Nat × Bool)) : Prop :=
+  i0 < 8 ∧ i1 < 8 ∧ i2 < 8 ∧ i3 < 8 ∧
+  i0 ≠ i1 ∧ i0 ≠ i2 ∧ i0 ≠ i3 ∧ i1 ≠ i2 ∧ i1 ≠ i3 ∧ i2 ≠ i3 ∧
+  (∀ p ∈ folds23, p.1 + 97 + g ≤ 256) ∧
+  (∀ p ∈ folds4, p.1 + 67 + g ≤ 256)
+
+def samePair24Prog (g i0 i1 i2 i3 : Nat) (yReg view pool : List Wire)
+    (folds23 folds4 : List (Nat × Bool)) : Program :=
+  let s23 := pool.take 33
+  let work := pool.drop 33
+  addOopPad true (yLimb yReg i2) (yLimb yReg i3) s23 ++
+  (leaf2DBody g s23 view work folds23 ++
+   (leafSeq34WithS23 g (yLimb yReg i0) (yLimb yReg i1) s23 view work folds4 ++
+    eraseOopPad true (yLimb yReg i2) (yLimb yReg i3) s23))
+
+def samePair24Fp (Yval i0 i1 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds23 folds4 : List (Nat × Bool)) : ECDSAAdd.Fp :=
+  let s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  let pv23 := ptriVal 33 (s23Val : Int)
+  v + foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv23) folds23 +
+    foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+
+def GoodSamePair24 (g Yval i0 i1 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds23 folds4 : List (Nat × Bool)) : Prop :=
+  let s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  let pv23 := ptriVal 33 (s23Val : Int)
+  let dVal23 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv23.toNat / 2)
+  let pa4 := (ptriVal 34 ((s01Val + s23Val : Nat) : Int)).toNat / 2
+  let v1 := v + foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv23) folds23
+  foldManyGood 96 g dVal23 v (folds23.map (fun p => (p.1 + 1, p.2))) ∧
+  foldManyGood 66 g pa4 v1 (folds4.map (fun p => (p.1 + 1, p.2)))
+
+theorem goodSamePair24_bad_card (g Yval i0 i1 i2 i3 : Nat)
+    (folds23 folds4 : List (Nat × Bool))
+    (hval : ValidSamePair24 g i0 i1 i2 i3 folds23 folds4) :
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSamePair24 g Yval i0 i1 i2 i3 v folds23 folds4)).card ≤
+      (foldManyBadMult folds23 + foldManyBadMult folds4) * 2 ^ (256 - g) +
+      (foldManyB2Units 96 (folds23.map (fun p => (p.1 + 1, p.2))) +
+       foldManyB2Units 66 (folds4.map (fun p => (p.1 + 1, p.2)))) * 2 ^ 221 := by
+  rcases hval with ⟨_, _, _, _, _, _, _, _, _, _, hof23, hof4⟩
+  have ha0 := Nat.mod_lt (Yval / 2 ^ (32 * i0)) (Nat.two_pow_pos 32)
+  have ha1 := Nat.mod_lt (Yval / 2 ^ (32 * i1)) (Nat.two_pow_pos 32)
+  have ha2 := Nat.mod_lt (Yval / 2 ^ (32 * i2)) (Nat.two_pow_pos 32)
+  have ha3 := Nat.mod_lt (Yval / 2 ^ (32 * i3)) (Nat.two_pow_pos 32)
+  set s01Val : Nat := (Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32
+  set s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  have hpb23 := ptri_bounds (m := 33) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s23Val < 2 ^ 33 by omega))
+  have hpb4 := ptri_bounds (m := 34) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s01Val + s23Val < 2 ^ 34 by omega))
+  set pv23 := ptriVal 33 (s23Val : Int)
+  set dVal23 := (2 ^ 64 - 1) + (2 ^ 32 - 1) * (pv23.toNat / 2)
+  set pa4 := (ptriVal 34 ((s01Val + s23Val : Nat) : Int)).toNat / 2
+  set d23 := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * pv23) folds23
+  let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 96 g dVal23 v (folds23.map (fun p => (p.1 + 1, p.2))))
+  let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 66 g pa4 (v + d23) (folds4.map (fun p => (p.1 + 1, p.2))))
+  have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSamePair24 g Yval i0 i1 i2 i3 v folds23 folds4) ⊆ B1 ∪ B2 := by
+    intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, GoodSamePair24] at hv ⊢
+    by_contra hnot; push_neg at hnot; exact hv hnot
+  have h1 := foldMany_bad_card 96 g dVal23 (by omega) (folds23.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof23 p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h1
+  have h2_raw := foldMany_bad_card 66 g pa4 (by omega) (folds4.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof4 p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h2_raw
+  have hmaps2 : Set.MapsTo (fun v : ECDSAAdd.Fp => v + d23) (B2 : Set ECDSAAdd.Fp)
+      (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 66 g pa4 v (folds4.map (fun p => (p.1 + 1, p.2)))) : Set ECDSAAdd.Fp) :=
+    fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
+  have h2 := (Finset.card_le_card_of_injOn (fun v => v + d23) hmaps2 (fun _ _ _ _ h => add_right_cancel h)).trans h2_raw
+  have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le B1 B2).trans (Nat.add_le_add h1 h2))
+  simp only [Nat.add_mul]; omega
+
+theorem samePair24Prog_counts (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hval : ValidSamePair24 g i0 i1 i2 i3 folds23 folds4) :
+    toffoliCount (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) =
+      1184 + folds23.length * (95 + g) + folds4.length * (65 + g) ∧
+    measurementCount (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) =
+      1184 + folds23.length * (95 + g) + folds4.length * (65 + g) := by
+  rcases hval with ⟨hi0, hi1, hi2, hi3, _, _, _, _, _, _, hof23, hof4⟩
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 := yLimb_len yReg hy i0 hi0; have hy1 := yLimb_len yReg hy i1 hi1
+  have hy2 := yLimb_len yReg hy i2 hi2; have hy3 := yLimb_len yReg hy i3 hi3
+  have ha := addOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have he := eraseOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have hl := leaf2DBody_counts g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23
+  have hsq := leafSeq34WithS23_counts g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) s23 view work folds4 hy0 hy1 hs23 hv (by simp [work]; omega) hof4
+  have at1 := ha.1; have am1 := ha.2.1; have et1 := he.1; have em1 := he.2.1
+  simp only [hy3, ↓reduceIte] at at1 am1 et1 em1
+  unfold samePair24Prog
+  simp only [s23, work, toffoliCount_append, measurementCount_append, at1, am1, et1, em1, hl.1, hl.2, hsq.1, hsq.2]
+  exact ⟨by omega, by omega⟩
+
+theorem samePair24Prog_props (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidSamePair24 g i0 i1 i2 i3 folds23 folds4) :
+    ECDSAAdd.wires (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) ⊆ (yReg ++ view ++ pool).toFinset ∧
+    GatePhysical (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) ∧
+    gateSlots (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) ≤
+      79000 + folds23.length * (14 * (96 + g)) + folds4.length * (14 * (66 + g)) := by
+  rcases hval with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof23, hof4⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hp_sp : pool = s23 ++ work := (List.take_append_drop 33 pool).symm
+  have hnd4 := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hcnt := List.nodup_iff_count.mp (hp_sp ▸ hnd4)
+  have hnd_a : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have ho_a := oop_conds_of_nodup (by omega) hnd_a
+  have hnd_l : (s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have pa := addOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ca := addOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pe := eraseOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ce := eraseOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pl := leaf2DBody_props g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23 hnd_l
+  have psq := leafSeq34WithS23_props g (by omega) hg26 y0 y1 s23 view work folds4 hy0 hy1 hs23 hv (by simp [work]; omega) hof4 hnd_sq
+  let sup := (yReg ++ view ++ pool).toFinset
+  have sa : (y2 ++ y3 ++ s23).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i2 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i3 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_take h))
+  have sl : (s23 ++ view ++ work).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_right _ (List.mem_of_mem_take h)
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_drop h))
+  have ssq : (y0 ++ y1 ++ s23 ++ view ++ work).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (((h | h) | h) | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i0 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i1 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_take h)
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_drop h))
+  have qa := ca.2.2; have qe := ce.2.2; simp only [hy3] at qa qe
+  unfold samePair24Prog
+  have p34 := seq_props _ _ sup _ _ ⟨psq.1.trans ssq, psq.2.1, psq.2.2⟩ ⟨pe.1.trans sa, pe.2, qe⟩
+  have p24 := seq_props _ _ sup _ _ ⟨pl.1.trans sl, pl.2.1, pl.2.2⟩ p34
+  have p14 := seq_props _ _ sup _ _ ⟨pa.1.trans sa, pa.2, qa⟩ p24
+  exact ⟨p14.1, p14.2.1, by have := p14.2.2; omega⟩
+
+theorem samePair24Prog_correct (g i0 i1 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4 : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidSamePair24 g i0 i1 i2 i3 folds23 folds4)
+    (s : State) (m : List Bool)
+    (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodSamePair24 g (regValue yReg s.basis) i0 i1 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds23 folds4) :
+    let out := run (samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4) m s
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      samePair24Fp (regValue yReg s.basis) i0 i1 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds23 folds4 := by
+  dsimp only
+  rcases hval with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof23, hof4⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hy0_v : regValue y0 s.basis = (regValue yReg s.basis / 2 ^ (32 * i0)) % 2 ^ 32 := yLimb_val yReg hy i0 hi0 s.basis
+  have hy1_v : regValue y1 s.basis = (regValue yReg s.basis / 2 ^ (32 * i1)) % 2 ^ 32 := yLimb_val yReg hy i1 hi1 s.basis
+  have hy2_v : regValue y2 s.basis = (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 := yLimb_val yReg hy i2 hi2 s.basis
+  have hy3_v : regValue y3 s.basis = (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32 := yLimb_val yReg hy i3 hi3 s.basis
+  set s01Val : Nat := (regValue yReg s.basis / 2 ^ (32 * i0)) % 2 ^ 32 + (regValue yReg s.basis / 2 ^ (32 * i1)) % 2 ^ 32
+  set s23Val : Nat := (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 + (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32
+  have hs23Val_lt : s23Val < 2 ^ 33 := by
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i2)) (Nat.two_pow_pos 32)
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i3)) (Nat.two_pow_pos 32); omega
+  have hp_sp : pool = s23 ++ work := (List.take_append_drop 33 pool).symm
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hdisj_yv : ∀ u ∈ yReg, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_vp : ∀ u ∈ pool, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hnd4 := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hcnt := List.nodup_iff_count.mp (hp_sp ▸ hnd4)
+  have hnd_a : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_l : (s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnt u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hs23_disj_w : ∀ u ∈ work, u ∉ s23 := fun u hu hm => by
+    have := hcnt u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  set v0 : ECDSAAdd.Fp := ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
+  set d23 : ECDSAAdd.Fp := foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * ptriVal 33 (s23Val : Int)) folds23
+  set d4 : ECDSAAdd.Fp := foldManyDeltaInt (ptriVal 34 ((s01Val + s23Val : Nat) : Int)) folds4
+  rw [show samePair24Prog g i0 i1 i2 i3 yReg view pool folds23 folds4 =
+      addOopPad true y2 y3 s23 ++
+      (leaf2DBody g s23 view work folds23 ++
+       (leafSeq34WithS23 g y0 y1 s23 view work folds4 ++
+        eraseOopPad true y2 y3 s23)) from rfl]
+  refine seq_run (addOopPad true y2 y3 s23) _ s m
+    (P := fun s1 => s1.phase = s.phase ∧ (∀ u, u ∉ s23 → s1.basis u = s.basis u) ∧ regValue s23 s1.basis = s23Val)
+    (fun m1 => by
+      have c := addOopPad32_step y2 y3 s23 hy2 hy3 hs23 hnd_a s m1 (fun u hu => hp0 u (List.mem_of_mem_take hu))
+      exact ⟨c.1, c.2.1, by rw [c.2.2, hy2_v, hy3_v]⟩)
+    (fun s1 _ h1 => ?_)
+  refine seq_run (leaf2DBody g s23 view work folds23) _ s1 _
+    (P := fun s2 => s2.phase = s.phase ∧ (∀ u, u ∉ view ++ s23 → s2.basis u = s.basis u) ∧
+      regValue s23 s2.basis = s23Val ∧ regValue view s2.basis < ECDSAAdd.p ∧
+      ((regValue view s2.basis : Nat) : ECDSAAdd.Fp) = v0 + d23)
+    (fun m2 => by
+      have hs1_v : regValue view s1.basis = regValue view s.basis :=
+        regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => hdisj_vp u (List.mem_of_mem_take hm) hu))
+      have hs1_w : ∀ u ∈ work, s1.basis u = false := fun u hu =>
+        (h1.2.1 u (hs23_disj_w u hu)).trans (hp0 u (List.mem_of_mem_drop hu))
+      have c := leaf2DBody_correct g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23 hnd_l
+        s1 m2 hs1_w (hs1_v ▸ hv_lt) (by rw [h1.2.2, hs1_v]; exact hgood.1)
+      refine ⟨c.1.trans h1.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h1.2.1 u (fun hs' => hu (List.mem_append_right _ hs'))),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (List.mem_of_mem_take hu)))).trans h1.2.2,
+        c.2.2.1, by rw [c.2.2.2, hs1_v, h1.2.2]⟩)
+    (fun s2 _ h2 => ?_)
+  refine seq_run (leafSeq34WithS23 g y0 y1 s23 view work folds4) _ s2 _
+    (P := fun s3 => s3.phase = s.phase ∧ (∀ u, u ∉ view ++ s23 → s3.basis u = s.basis u) ∧
+      regValue s23 s3.basis = s23Val ∧ regValue view s3.basis < ECDSAAdd.p ∧
+      ((regValue view s3.basis : Nat) : ECDSAAdd.Fp) = v0 + d23 + d4)
+    (fun m3 => by
+      have hs2_w : ∀ u ∈ work, s2.basis u = false := fun u hu =>
+        (h2.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_vp u (List.mem_of_mem_drop hu) hv'; exact hs23_disj_w u hu hs')).trans
+        (hp0 u (List.mem_of_mem_drop hu))
+      have hs2_y0 : regValue y0 s2.basis = regValue y0 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by
+          rcases List.mem_append.mp hm with hv' | hs'
+          · exact hdisj_yv u (yLimb_sub_mem yReg i0 u hu) hv'
+          · exact hdisj_yp u (yLimb_sub_mem yReg i0 u hu) (List.mem_of_mem_take hs')))
+      have hs2_y1 : regValue y1 s2.basis = regValue y1 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by
+          rcases List.mem_append.mp hm with hv' | hs'
+          · exact hdisj_yv u (yLimb_sub_mem yReg i1 u hu) hv'
+          · exact hdisj_yp u (yLimb_sub_mem yReg i1 u hu) (List.mem_of_mem_take hs')))
+      have c := leafSeq34WithS23_correct g (by omega) hg26 y0 y1 s23 view work folds4 hy0 hy1 hs23 hv (by simp [work]; omega) hof4 hnd_sq
+        s2 m3 hs2_w h2.2.2.2.1 (by rw [h2.2.2.1]; exact hs23Val_lt)
+        (by rw [hs2_y0, hs2_y1, hy0_v, hy1_v, h2.2.2.1, h2.2.2.2.2]; exact hgood.2)
+      refine ⟨c.1.trans h2.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h2.2.1 u hu),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (List.mem_of_mem_take hu)))).trans h2.2.2.1,
+        c.2.2.1, by rw [c.2.2.2, h2.2.2.2.2, hs2_y0, hs2_y1, hy0_v, hy1_v, h2.2.2.1]⟩)
+    (fun s3 m4 h3 => ?_)
+  have hs3_y2 : regValue y2 s3.basis = regValue y2 s.basis :=
+    regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => by
+      rcases List.mem_append.mp hm with hv' | hs'
+      · exact hdisj_yv u (yLimb_sub_mem yReg i2 u hu) hv'
+      · exact hdisj_yp u (yLimb_sub_mem yReg i2 u hu) (List.mem_of_mem_take hs')))
+  have hs3_y3 : regValue y3 s3.basis = regValue y3 s.basis :=
+    regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => by
+      rcases List.mem_append.mp hm with hv' | hs'
+      · exact hdisj_yv u (yLimb_sub_mem yReg i3 u hu) hv'
+      · exact hdisj_yp u (yLimb_sub_mem yReg i3 u hu) (List.mem_of_mem_take hs')))
+  have er := eraseOopPad_clear_of_val y2 y3 s23 hy2 hy3 hs23 hnd_a s3 m4 (by rw [h3.2.2.1, hs3_y2, hs3_y3, hy2_v, hy3_v])
+  have hs4_v : regValue view (run (eraseOopPad true y2 y3 s23) m4 s3).basis = regValue view s3.basis :=
+    regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hdisj_vp u (List.mem_of_mem_take hm) hu))
+  refine ⟨er.1.trans h3.1, fun u hu => ?_, hs4_v ▸ h3.2.2.2.1, hs4_v ▸ h3.2.2.2.2⟩
+  by_cases hs' : u ∈ s23
+  · exact (er.2.1 u hs').trans (hp0 u (List.mem_of_mem_take hs')).symm
+  · exact (er.2.2 u hs').trans (h3.2.1 u (by simp [hu, hs']))
+
+def ValidSameTriple244 (g i0 i1 i4 i5 i2 i3 : Nat) (folds23 folds4a folds4b : List (Nat × Bool)) : Prop :=
+  ValidSamePair24 g i0 i1 i2 i3 folds23 folds4a ∧
+  ValidSamePair24 g i4 i5 i2 i3 folds23 folds4b
+
+def sameTriple244Prog (g i0 i1 i4 i5 i2 i3 : Nat) (yReg view pool : List Wire)
+    (folds23 folds4a folds4b : List (Nat × Bool)) : Program :=
+  let s23 := pool.take 33
+  let work := pool.drop 33
+  addOopPad true (yLimb yReg i2) (yLimb yReg i3) s23 ++
+  (leaf2DBody g s23 view work folds23 ++
+   (leafSeq34WithS23 g (yLimb yReg i0) (yLimb yReg i1) s23 view work folds4a ++
+    (leafSeq34WithS23 g (yLimb yReg i4) (yLimb yReg i5) s23 view work folds4b ++
+     eraseOopPad true (yLimb yReg i2) (yLimb yReg i3) s23)))
+
+def sameTriple244Fp (Yval i0 i1 i4 i5 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds23 folds4a folds4b : List (Nat × Bool)) : ECDSAAdd.Fp :=
+  let s45Val : Nat := (Yval / 2 ^ (32 * i4)) % 2 ^ 32 + (Yval / 2 ^ (32 * i5)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  samePair24Fp Yval i0 i1 i2 i3 v folds23 folds4a +
+    foldManyDeltaInt (ptriVal 34 ((s45Val + s23Val : Nat) : Int)) folds4b
+
+def GoodSameTriple244 (g Yval i0 i1 i4 i5 i2 i3 : Nat) (v : ECDSAAdd.Fp)
+    (folds23 folds4a folds4b : List (Nat × Bool)) : Prop :=
+  let s45Val : Nat := (Yval / 2 ^ (32 * i4)) % 2 ^ 32 + (Yval / 2 ^ (32 * i5)) % 2 ^ 32
+  let s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  let pa4b := (ptriVal 34 ((s45Val + s23Val : Nat) : Int)).toNat / 2
+  GoodSamePair24 g Yval i0 i1 i2 i3 v folds23 folds4a ∧
+  foldManyGood 66 g pa4b (samePair24Fp Yval i0 i1 i2 i3 v folds23 folds4a) (folds4b.map (fun p => (p.1 + 1, p.2)))
+
+theorem goodSameTriple244_bad_card (g Yval i0 i1 i4 i5 i2 i3 : Nat)
+    (folds23 folds4a folds4b : List (Nat × Bool))
+    (hval : ValidSameTriple244 g i0 i1 i4 i5 i2 i3 folds23 folds4a folds4b) :
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSameTriple244 g Yval i0 i1 i4 i5 i2 i3 v folds23 folds4a folds4b)).card ≤
+      (foldManyBadMult folds23 + foldManyBadMult folds4a + foldManyBadMult folds4b) * 2 ^ (256 - g) +
+      (foldManyB2Units 96 (folds23.map (fun p => (p.1 + 1, p.2))) +
+       foldManyB2Units 66 (folds4a.map (fun p => (p.1 + 1, p.2))) +
+       foldManyB2Units 66 (folds4b.map (fun p => (p.1 + 1, p.2)))) * 2 ^ 221 := by
+  have ha4 := Nat.mod_lt (Yval / 2 ^ (32 * i4)) (Nat.two_pow_pos 32)
+  have ha5 := Nat.mod_lt (Yval / 2 ^ (32 * i5)) (Nat.two_pow_pos 32)
+  have ha2 := Nat.mod_lt (Yval / 2 ^ (32 * i2)) (Nat.two_pow_pos 32)
+  have ha3 := Nat.mod_lt (Yval / 2 ^ (32 * i3)) (Nat.two_pow_pos 32)
+  set s45Val : Nat := (Yval / 2 ^ (32 * i4)) % 2 ^ 32 + (Yval / 2 ^ (32 * i5)) % 2 ^ 32
+  set s23Val : Nat := (Yval / 2 ^ (32 * i2)) % 2 ^ 32 + (Yval / 2 ^ (32 * i3)) % 2 ^ 32
+  have hpb4b := ptri_bounds (m := 34) (by decide) (Int.natCast_nonneg _) (by exact_mod_cast (show s45Val + s23Val < 2 ^ 34 by omega))
+  set pa4b := (ptriVal 34 ((s45Val + s23Val : Nat) : Int)).toNat / 2
+  let B1 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSamePair24 g Yval i0 i1 i2 i3 v folds23 folds4a)
+  let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp =>
+    ¬ foldManyGood 66 g pa4b (samePair24Fp Yval i0 i1 i2 i3 v folds23 folds4a) (folds4b.map (fun p => (p.1 + 1, p.2))))
+  have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSameTriple244 g Yval i0 i1 i4 i5 i2 i3 v folds23 folds4a folds4b) ⊆ B1 ∪ B2 := by
+    intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, GoodSameTriple244] at hv ⊢
+    by_contra hnot; push_neg at hnot; exact hv hnot
+  have h1 := goodSamePair24_bad_card g Yval i0 i1 i2 i3 folds23 folds4a hval.1
+  have hof4b := hval.2.2.2.2.2.2.2.2.2.2.2.2
+  have h2_raw := foldMany_bad_card 66 g pa4b (by omega) (folds4b.map (fun p => (p.1 + 1, p.2)))
+    (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hof4b p hp; omega)
+  rw [foldManyBadMult_map_shift1] at h2_raw
+  have hmaps2 : Set.MapsTo (fun v : ECDSAAdd.Fp => samePair24Fp Yval i0 i1 i2 i3 v folds23 folds4a) (B2 : Set ECDSAAdd.Fp)
+      (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ foldManyGood 66 g pa4b v (folds4b.map (fun p => (p.1 + 1, p.2)))) : Set ECDSAAdd.Fp) :=
+    fun x hx => by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, B2] using hx
+  have h2 := (Finset.card_le_card_of_injOn (fun v => samePair24Fp Yval i0 i1 i2 i3 v folds23 folds4a) hmaps2
+    (fun _ _ _ _ h => by simp only [samePair24Fp] at h; exact add_right_cancel (add_right_cancel h))).trans h2_raw
+  have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le B1 B2).trans (Nat.add_le_add h1 h2))
+  simp only [Nat.add_mul] at hu ⊢; omega
+
+theorem sameTriple244Prog_counts (g i0 i1 i4 i5 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4a folds4b : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hval : ValidSameTriple244 g i0 i1 i4 i5 i2 i3 folds23 folds4a folds4b) :
+    toffoliCount (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) =
+      1777 + folds23.length * (95 + g) + folds4a.length * (65 + g) + folds4b.length * (65 + g) ∧
+    measurementCount (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) =
+      1777 + folds23.length * (95 + g) + folds4a.length * (65 + g) + folds4b.length * (65 + g) := by
+  rcases hval.1 with ⟨hi0, hi1, hi2, hi3, _, _, _, _, _, _, hof23, hof4a⟩
+  rcases hval.2 with ⟨hi4, hi5, _, _, _, _, _, _, _, _, _, hof4b⟩
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 := yLimb_len yReg hy i0 hi0; have hy1 := yLimb_len yReg hy i1 hi1
+  have hy4 := yLimb_len yReg hy i4 hi4; have hy5 := yLimb_len yReg hy i5 hi5
+  have hy3 := yLimb_len yReg hy i3 hi3
+  have ha := addOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by (have := yLimb_len yReg hy i2 hi2); omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have he := eraseOopPad_counts true (yLimb yReg i2) (yLimb yReg i3) s23 (by (have := yLimb_len yReg hy i2 hi2); omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have hl := leaf2DBody_counts g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23
+  have hsq1 := leafSeq34WithS23_counts g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) s23 view work folds4a hy0 hy1 hs23 hv (by simp [work]; omega) hof4a
+  have hsq2 := leafSeq34WithS23_counts g (by omega) hg26 (yLimb yReg i4) (yLimb yReg i5) s23 view work folds4b hy4 hy5 hs23 hv (by simp [work]; omega) hof4b
+  have at1 := ha.1; have am1 := ha.2.1; have et1 := he.1; have em1 := he.2.1
+  simp only [hy3, ↓reduceIte] at at1 am1 et1 em1
+  unfold sameTriple244Prog
+  simp only [s23, work, toffoliCount_append, measurementCount_append, at1, am1, et1, em1, hl.1, hl.2, hsq1.1, hsq1.2, hsq2.1, hsq2.2]
+  exact ⟨by omega, by omega⟩
+
+theorem sameTriple244Prog_props (g i0 i1 i4 i5 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4a folds4b : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidSameTriple244 g i0 i1 i4 i5 i2 i3 folds23 folds4a folds4b) :
+    ECDSAAdd.wires (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) ⊆ (yReg ++ view ++ pool).toFinset ∧
+    GatePhysical (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) ∧
+    gateSlots (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) ≤
+      120000 + folds23.length * (14 * (96 + g)) + folds4a.length * (14 * (66 + g)) + folds4b.length * (14 * (66 + g)) := by
+  rcases hval.1 with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof23, hof4a⟩
+  rcases hval.2 with ⟨hi4, hi5, _, _, h45, h42, h43, h52, h53, _, _, hof4b⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y4 := yLimb yReg i4; set y5 := yLimb yReg i5
+  set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy4 : y4.length = 32 := yLimb_len yReg hy i4 hi4; have hy5 : y5.length = 32 := yLimb_len yReg hy i5 hi5
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hp_sp : pool = s23 ++ work := (List.take_append_drop 33 pool).symm
+  have hnd4a := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hnd4b := nodup_yLimb4_w2 yReg view pool hy hnd i4 i5 i2 i3 hi4 hi5 hi2 hi3 h45 h42 h43 h52 h53 h23
+  have hcnta := List.nodup_iff_count.mp (hp_sp ▸ hnd4a)
+  have hcntb := List.nodup_iff_count.mp (hp_sp ▸ hnd4b)
+  have hnd_a : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have ho_a := oop_conds_of_nodup (by omega) hnd_a
+  have hnd_l : (s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq1 : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq2 : (y4 ++ y5 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcntb u; dsimp only [y4, y5] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have pa := addOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ca := addOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pe := eraseOopPad_props true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl) ho_a.1 ho_a.2.1 ho_a.2.2.1 ho_a.2.2.2
+  have ce := eraseOopPad_counts true y2 y3 s23 (by omega) (by simp [hs23, hy3]) (Or.inr rfl)
+  have pl := leaf2DBody_props g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23 hnd_l
+  have psq1 := leafSeq34WithS23_props g (by omega) hg26 y0 y1 s23 view work folds4a hy0 hy1 hs23 hv (by simp [work]; omega) hof4a hnd_sq1
+  have psq2 := leafSeq34WithS23_props g (by omega) hg26 y4 y5 s23 view work folds4b hy4 hy5 hs23 hv (by simp [work]; omega) hof4b hnd_sq2
+  let sup := (yReg ++ view ++ pool).toFinset
+  have sa : (y2 ++ y3 ++ s23).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i2 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i3 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_take h))
+  have sl : (s23 ++ view ++ work).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (h | h) | h
+    · exact List.mem_append_right _ (List.mem_of_mem_take h)
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_drop h))
+  have ssq1 : (y0 ++ y1 ++ s23 ++ view ++ work).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (((h | h) | h) | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i0 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i1 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_take h)
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_drop h))
+  have ssq2 : (y4 ++ y5 ++ s23 ++ view ++ work).toFinset ⊆ sup := list_sub_toFinset (fun u hu => by
+    simp only [List.mem_append] at hu
+    rcases hu with (((h | h) | h) | h) | h
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i4 u h))
+    · exact List.mem_append_left _ (List.mem_append_left _ (yLimb_sub_mem yReg i5 u h))
+    · exact List.mem_append_right _ (List.mem_of_mem_take h)
+    · exact List.mem_append_left _ (List.mem_append_right _ h)
+    · exact List.mem_append_right _ (List.mem_of_mem_drop h))
+  have qa := ca.2.2; have qe := ce.2.2; simp only [hy3] at qa qe
+  unfold sameTriple244Prog
+  have p45 := seq_props _ _ sup _ _ ⟨psq2.1.trans ssq2, psq2.2.1, psq2.2.2⟩ ⟨pe.1.trans sa, pe.2, qe⟩
+  have p35 := seq_props _ _ sup _ _ ⟨psq1.1.trans ssq1, psq1.2.1, psq1.2.2⟩ p45
+  have p25 := seq_props _ _ sup _ _ ⟨pl.1.trans sl, pl.2.1, pl.2.2⟩ p35
+  have p15 := seq_props _ _ sup _ _ ⟨pa.1.trans sa, pa.2, qa⟩ p25
+  exact ⟨p15.1, p15.2.1, by have := p15.2.2; omega⟩
+
+theorem sameTriple244Prog_correct (g i0 i1 i4 i5 i2 i3 : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+    (yReg view pool : List Wire) (folds23 folds4a folds4b : List (Nat × Bool))
+    (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
+    (hnd : (yReg ++ view ++ pool).Nodup)
+    (hval : ValidSameTriple244 g i0 i1 i4 i5 i2 i3 folds23 folds4a folds4b)
+    (s : State) (m : List Bool)
+    (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
+    (hgood : GoodSameTriple244 g (regValue yReg s.basis) i0 i1 i4 i5 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds23 folds4a folds4b) :
+    let out := run (sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b) m s
+    out.phase = s.phase ∧
+    (∀ u, u ∉ view → out.basis u = s.basis u) ∧
+    regValue view out.basis < ECDSAAdd.p ∧
+    ((regValue view out.basis : Nat) : ECDSAAdd.Fp) =
+      sameTriple244Fp (regValue yReg s.basis) i0 i1 i4 i5 i2 i3 ((regValue view s.basis : Nat) : ECDSAAdd.Fp) folds23 folds4a folds4b := by
+  dsimp only
+  rcases hval.1 with ⟨hi0, hi1, hi2, hi3, h01, h02, h03, h12, h13, h23, hof23, hof4a⟩
+  rcases hval.2 with ⟨hi4, hi5, _, _, h45, h42, h43, h52, h53, _, _, hof4b⟩
+  set y0 := yLimb yReg i0; set y1 := yLimb yReg i1; set y4 := yLimb yReg i4; set y5 := yLimb yReg i5
+  set y2 := yLimb yReg i2; set y3 := yLimb yReg i3
+  set s23 := pool.take 33; set work := pool.drop 33
+  have hs23 : s23.length = 33 := by simp [s23]; omega
+  have hy0 : y0.length = 32 := yLimb_len yReg hy i0 hi0; have hy1 : y1.length = 32 := yLimb_len yReg hy i1 hi1
+  have hy4 : y4.length = 32 := yLimb_len yReg hy i4 hi4; have hy5 : y5.length = 32 := yLimb_len yReg hy i5 hi5
+  have hy2 : y2.length = 32 := yLimb_len yReg hy i2 hi2; have hy3 : y3.length = 32 := yLimb_len yReg hy i3 hi3
+  have hy0_v : regValue y0 s.basis = (regValue yReg s.basis / 2 ^ (32 * i0)) % 2 ^ 32 := yLimb_val yReg hy i0 hi0 s.basis
+  have hy1_v : regValue y1 s.basis = (regValue yReg s.basis / 2 ^ (32 * i1)) % 2 ^ 32 := yLimb_val yReg hy i1 hi1 s.basis
+  have hy4_v : regValue y4 s.basis = (regValue yReg s.basis / 2 ^ (32 * i4)) % 2 ^ 32 := yLimb_val yReg hy i4 hi4 s.basis
+  have hy5_v : regValue y5 s.basis = (regValue yReg s.basis / 2 ^ (32 * i5)) % 2 ^ 32 := yLimb_val yReg hy i5 hi5 s.basis
+  have hy2_v : regValue y2 s.basis = (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 := yLimb_val yReg hy i2 hi2 s.basis
+  have hy3_v : regValue y3 s.basis = (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32 := yLimb_val yReg hy i3 hi3 s.basis
+  set s23Val : Nat := (regValue yReg s.basis / 2 ^ (32 * i2)) % 2 ^ 32 + (regValue yReg s.basis / 2 ^ (32 * i3)) % 2 ^ 32
+  have hs23Val_lt : s23Val < 2 ^ 33 := by
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i2)) (Nat.two_pow_pos 32)
+    have := Nat.mod_lt (regValue yReg s.basis / 2 ^ (32 * i3)) (Nat.two_pow_pos 32); omega
+  have hp_sp : pool = s23 ++ work := (List.take_append_drop 33 pool).symm
+  have hcnt_all := List.nodup_iff_count.mp hnd
+  have hdisj_yv : ∀ u ∈ yReg, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_yp : ∀ u ∈ yReg, u ∉ pool := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hdisj_vp : ∀ u ∈ pool, u ∉ view := fun u hu hm => by
+    have := hcnt_all u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  have hnd4a := nodup_yLimb4_w2 yReg view pool hy hnd i0 i1 i2 i3 hi0 hi1 hi2 hi3 h01 h02 h03 h12 h13 h23
+  have hnd4b := nodup_yLimb4_w2 yReg view pool hy hnd i4 i5 i2 i3 hi4 hi5 hi2 hi3 h45 h42 h43 h52 h53 h23
+  have hcnta := List.nodup_iff_count.mp (hp_sp ▸ hnd4a)
+  have hcntb := List.nodup_iff_count.mp (hp_sp ▸ hnd4b)
+  have hnd_a : (y2 ++ y3 ++ s23).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; dsimp only [y2, y3] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_l : (s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq1 : (y0 ++ y1 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcnta u; dsimp only [y0, y1] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hnd_sq2 : (y4 ++ y5 ++ s23 ++ view ++ work).Nodup := by apply List.nodup_iff_count.mpr; intro u; have := hcntb u; dsimp only [y4, y5] at this ⊢; simp only [List.count_append] at this ⊢; omega
+  have hs23_disj_w : ∀ u ∈ work, u ∉ s23 := fun u hu hm => by
+    have := hcnta u; have p1 := List.count_pos_iff.mpr hu; have p2 := List.count_pos_iff.mpr hm; simp only [List.count_append] at this; omega
+  set v0 : ECDSAAdd.Fp := ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
+  rw [show sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool folds23 folds4a folds4b =
+      addOopPad true y2 y3 s23 ++
+      (leaf2DBody g s23 view work folds23 ++
+       (leafSeq34WithS23 g y0 y1 s23 view work folds4a ++
+        (leafSeq34WithS23 g y4 y5 s23 view work folds4b ++
+         eraseOopPad true y2 y3 s23))) from rfl]
+  refine seq_run (addOopPad true y2 y3 s23) _ s m
+    (P := fun s1 => s1.phase = s.phase ∧ (∀ u, u ∉ s23 → s1.basis u = s.basis u) ∧ regValue s23 s1.basis = s23Val)
+    (fun m1 => by
+      have c := addOopPad32_step y2 y3 s23 hy2 hy3 hs23 hnd_a s m1 (fun u hu => hp0 u (List.mem_of_mem_take hu))
+      exact ⟨c.1, c.2.1, by rw [c.2.2, hy2_v, hy3_v]⟩)
+    (fun s1 _ h1 => ?_)
+  refine seq_run (leaf2DBody g s23 view work folds23) _ s1 _
+    (P := fun s2 => s2.phase = s.phase ∧ (∀ u, u ∉ view ++ s23 → s2.basis u = s.basis u) ∧
+      regValue s23 s2.basis = s23Val ∧ regValue view s2.basis < ECDSAAdd.p ∧
+      ((regValue view s2.basis : Nat) : ECDSAAdd.Fp) =
+        v0 + foldManyDeltaInt (2 * (2 ^ 64 - 1) + (2 ^ 32 - 1) * ptriVal 33 (s23Val : Int)) folds23)
+    (fun m2 => by
+      have hs1_v : regValue view s1.basis = regValue view s.basis :=
+        regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => hdisj_vp u (List.mem_of_mem_take hm) hu))
+      have hs1_w : ∀ u ∈ work, s1.basis u = false := fun u hu =>
+        (h1.2.1 u (hs23_disj_w u hu)).trans (hp0 u (List.mem_of_mem_drop hu))
+      have c := leaf2DBody_correct g (by omega) hg26 s23 view work folds23 hs23 hv (by simp [work]; omega) hof23 hnd_l
+        s1 m2 hs1_w (hs1_v ▸ hv_lt) (by rw [h1.2.2, hs1_v]; exact hgood.1.1)
+      refine ⟨c.1.trans h1.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h1.2.1 u (fun hs' => hu (List.mem_append_right _ hs'))),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (List.mem_of_mem_take hu)))).trans h1.2.2,
+        c.2.2.1, by rw [c.2.2.2, hs1_v, h1.2.2]⟩)
+    (fun s2 _ h2 => ?_)
+  refine seq_run (leafSeq34WithS23 g y0 y1 s23 view work folds4a) _ s2 _
+    (P := fun s3 => s3.phase = s.phase ∧ (∀ u, u ∉ view ++ s23 → s3.basis u = s.basis u) ∧
+      regValue s23 s3.basis = s23Val ∧ regValue view s3.basis < ECDSAAdd.p ∧
+      ((regValue view s3.basis : Nat) : ECDSAAdd.Fp) = samePair24Fp (regValue yReg s.basis) i0 i1 i2 i3 v0 folds23 folds4a)
+    (fun m3 => by
+      have hs2_w : ∀ u ∈ work, s2.basis u = false := fun u hu =>
+        (h2.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_vp u (List.mem_of_mem_drop hu) hv'; exact hs23_disj_w u hu hs')).trans
+        (hp0 u (List.mem_of_mem_drop hu))
+      have hs2_y0 : regValue y0 s2.basis = regValue y0 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i0 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i0 u hu) (List.mem_of_mem_take hs')))
+      have hs2_y1 : regValue y1 s2.basis = regValue y1 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h2.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i1 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i1 u hu) (List.mem_of_mem_take hs')))
+      have c := leafSeq34WithS23_correct g (by omega) hg26 y0 y1 s23 view work folds4a hy0 hy1 hs23 hv (by simp [work]; omega) hof4a hnd_sq1
+        s2 m3 hs2_w h2.2.2.2.1 (by rw [h2.2.2.1]; exact hs23Val_lt)
+        (by rw [hs2_y0, hs2_y1, hy0_v, hy1_v, h2.2.2.1, h2.2.2.2.2]; exact hgood.1.2)
+      refine ⟨c.1.trans h2.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h2.2.1 u hu),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (List.mem_of_mem_take hu)))).trans h2.2.2.1,
+        c.2.2.1, by rw [c.2.2.2, h2.2.2.2.2, hs2_y0, hs2_y1, hy0_v, hy1_v, h2.2.2.1]; rfl⟩)
+    (fun s3 _ h3 => ?_)
+  refine seq_run (leafSeq34WithS23 g y4 y5 s23 view work folds4b) _ s3 _
+    (P := fun s4 => s4.phase = s.phase ∧ (∀ u, u ∉ view ++ s23 → s4.basis u = s.basis u) ∧
+      regValue s23 s4.basis = s23Val ∧ regValue view s4.basis < ECDSAAdd.p ∧
+      ((regValue view s4.basis : Nat) : ECDSAAdd.Fp) = sameTriple244Fp (regValue yReg s.basis) i0 i1 i4 i5 i2 i3 v0 folds23 folds4a folds4b)
+    (fun m4 => by
+      have hs3_w : ∀ u ∈ work, s3.basis u = false := fun u hu =>
+        (h3.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_vp u (List.mem_of_mem_drop hu) hv'; exact hs23_disj_w u hu hs')).trans
+        (hp0 u (List.mem_of_mem_drop hu))
+      have hs3_y4 : regValue y4 s3.basis = regValue y4 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i4 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i4 u hu) (List.mem_of_mem_take hs')))
+      have hs3_y5 : regValue y5 s3.basis = regValue y5 s.basis :=
+        regValue_congr _ _ _ (fun u hu => h3.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i5 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i5 u hu) (List.mem_of_mem_take hs')))
+      have c := leafSeq34WithS23_correct g (by omega) hg26 y4 y5 s23 view work folds4b hy4 hy5 hs23 hv (by simp [work]; omega) hof4b hnd_sq2
+        s3 m4 hs3_w h3.2.2.2.1 (by rw [h3.2.2.1]; exact hs23Val_lt)
+        (by rw [hs3_y4, hs3_y5, hy4_v, hy5_v, h3.2.2.1, h3.2.2.2.2]; exact hgood.2)
+      refine ⟨c.1.trans h3.1,
+        fun u hu => (c.2.1 u (fun hv' => hu (List.mem_append_left _ hv'))).trans (h3.2.1 u hu),
+        (regValue_congr _ _ _ (fun u hu => c.2.1 u (hdisj_vp u (List.mem_of_mem_take hu)))).trans h3.2.2.1,
+        c.2.2.1, by rw [c.2.2.2, h3.2.2.2.2, hs3_y4, hs3_y5, hy4_v, hy5_v, h3.2.2.1]; rfl⟩)
+    (fun s4 m5 h4 => ?_)
+  have hs4_y2 : regValue y2 s4.basis = regValue y2 s.basis :=
+    regValue_congr _ _ _ (fun u hu => h4.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i2 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i2 u hu) (List.mem_of_mem_take hs')))
+  have hs4_y3 : regValue y3 s4.basis = regValue y3 s.basis :=
+    regValue_congr _ _ _ (fun u hu => h4.2.1 u (fun hm => by rcases List.mem_append.mp hm with hv' | hs'; exact hdisj_yv u (yLimb_sub_mem yReg i3 u hu) hv'; exact hdisj_yp u (yLimb_sub_mem yReg i3 u hu) (List.mem_of_mem_take hs')))
+  have er := eraseOopPad_clear_of_val y2 y3 s23 hy2 hy3 hs23 hnd_a s4 m5 (by rw [h4.2.2.1, hs4_y2, hs4_y3, hy2_v, hy3_v])
+  have hs5_v : regValue view (run (eraseOopPad true y2 y3 s23) m5 s4).basis = regValue view s4.basis :=
+    regValue_congr _ _ _ (fun u hu => er.2.2 u (fun hm => hdisj_vp u (List.mem_of_mem_take hm) hu))
+  refine ⟨er.1.trans h4.1, fun u hu => ?_, hs5_v ▸ h4.2.2.2.1, hs5_v ▸ h4.2.2.2.2⟩
+  by_cases hs' : u ∈ s23
+  · exact (er.2.1 u hs').trans (hp0 u (List.mem_of_mem_take hs')).symm
+  · exact (er.2.2 u hs').trans (h4.2.1 u (by simp [hu, hs']))
+
+
 -- SECTION 5: `SqcActionOpt`, `secpSqcScheduleOpt`, AND `sqcStrkCoreSubOpt`
 -- ============================================================================
 
@@ -11093,6 +14368,11 @@ inductive SqcActionOpt where
   | frame0Y0Const (c0 : Nat)
   | frame7YLin1
   | frame7YLin2 (c7 : Nat)
+  | frame1YLin
+  | ySumLoHiCross56
+  | crossPair (i0 i1 i2 i3 : Nat) (folds01 folds23 folds4 : List (Nat × Bool))
+  | samePair24 (i0 i1 i2 i3 : Nat) (folds23 folds4 : List (Nat × Bool))
+  | sameTriple244 (i0 i1 i4 i5 i2 i3 : Nat) (folds23 folds4a folds4b : List (Nat × Bool))
 
 def actionValidOpt (g : Nat) : SqcActionOpt → Prop
   | .base a => actionValid g a
@@ -11110,6 +14390,11 @@ def actionValidOpt (g : Nat) : SqcActionOpt → Prop
   | .frame0Y0Const c0 => c0 + 2 ^ 32 ≤ 2 ^ 224 ∧ (c0 / 2 ^ 32) % 2 = 0
   | .frame7YLin1 => True
   | .frame7YLin2 c7 => c7 < 2 ^ 31
+  | .frame1YLin => True
+  | .ySumLoHiCross56 => True
+  | .crossPair i0 i1 i2 i3 f01 f23 f4 => ValidCrossPair g i0 i1 i2 i3 f01 f23 f4
+  | .samePair24 i0 i1 i2 i3 f23 f4 => ValidSamePair24 g i0 i1 i2 i3 f23 f4
+  | .sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b => ValidSameTriple244 g i0 i1 i4 i5 i2 i3 f23 f4a f4b
 
 def actionProgOpt (g : Nat) (yReg view pool : List Wire) : SqcActionOpt → Program
   | .base a => actionProg g yReg view pool a
@@ -11125,11 +14410,18 @@ def actionProgOpt (g : Nat) (yReg view pool : List Wire) : SqcActionOpt → Prog
   | .frame0Y0Const c0 => frame0Y0ConstProg g c0 (yLimb yReg 0) view pool
   | .frame7YLin1 => frame7YLin1Prog g yReg view pool
   | .frame7YLin2 c7 => frame7YLin2Prog g c7 yReg view pool
+  | .frame1YLin => frame1YLinProg g yReg view pool
+  | .ySumLoHiCross56 => ySumLoHiCross56Prog g yReg view pool
+  | .crossPair i0 i1 i2 i3 f01 f23 f4 => crossPairProg g i0 i1 i2 i3 yReg view pool f01 f23 f4
+  | .samePair24 i0 i1 i2 i3 f23 f4 => samePair24Prog g i0 i1 i2 i3 yReg view pool f23 f4
+  | .sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b => sameTriple244Prog g i0 i1 i4 i5 i2 i3 yReg view pool f23 f4a f4b
 
 def actionVPOpt (vp : List Wire × List Wire) : SqcActionOpt → List Wire × List Wire
   | .base a => actionVP vp a
   | .redcFwdOpt => lifoFwdState vp
   | .redcInvOpt => lifoInvState vp
+  | .ySumLoHiCross56 => lifoFwdState (lifoFwdState vp)
+  | .crossPair _ _ _ _ _ _ _ => lifoFwdState (lifoFwdState vp)
   | _ => vp
 
 def actionFpOpt (Yval : Nat) (v : ECDSAAdd.Fp) : SqcActionOpt → ECDSAAdd.Fp
@@ -11163,6 +14455,17 @@ def actionFpOpt (Yval : Nat) (v : ECDSAAdd.Fp) : SqcActionOpt → ECDSAAdd.Fp
       v - ((frame7YLin1Val Yval : Nat) : ECDSAAdd.Fp)
   | .frame7YLin2 c7 =>
       v - ((frame7YLin2Val c7 Yval : Nat) : ECDSAAdd.Fp)
+  | .frame1YLin =>
+      v - ((frame1YLinVal Yval : Nat) : ECDSAAdd.Fp)
+  | .ySumLoHiCross56 =>
+      let sVal : Nat := Yval % 2 ^ 128 + (Yval / 2 ^ 128) % 2 ^ 128
+      inv2Pow16Fp * (inv2Pow16Fp * (v - (sVal : ECDSAAdd.Fp))) - (sVal : ECDSAAdd.Fp)
+  | .crossPair i0 i1 i2 i3 f01 f23 f4 =>
+      crossPairFp Yval i0 i1 i2 i3 v f01 f23 f4
+  | .samePair24 i0 i1 i2 i3 f23 f4 =>
+      samePair24Fp Yval i0 i1 i2 i3 v f23 f4
+  | .sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+      sameTriple244Fp Yval i0 i1 i4 i5 i2 i3 v f23 f4a f4b
 
 def actionGoodOpt (g Yval : Nat) (v : ECDSAAdd.Fp) : SqcActionOpt → Prop
   | .base a => actionGood g Yval v a
@@ -11194,6 +14497,16 @@ def actionGoodOpt (g Yval : Nat) (v : ECDSAAdd.Fp) : SqcActionOpt → Prop
       GoodFold false 0 226 g (frame7YLin1Val Yval) v.val
   | .frame7YLin2 c7 =>
       GoodFold false 0 161 g (frame7YLin2Val c7 Yval) v.val
+  | .frame1YLin =>
+      GoodFold false 0 225 g (frame1YLinVal Yval) v.val
+  | .ySumLoHiCross56 =>
+      GoodYSumLoHiCross56 g Yval v
+  | .crossPair i0 i1 i2 i3 f01 f23 f4 =>
+      GoodCrossPair g Yval i0 i1 i2 i3 v f01 f23 f4
+  | .samePair24 i0 i1 i2 i3 f23 f4 =>
+      GoodSamePair24 g Yval i0 i1 i2 i3 v f23 f4
+  | .sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+      GoodSameTriple244 g Yval i0 i1 i4 i5 i2 i3 v f23 f4a f4b
 
 def actionTofOpt (g : Nat) : SqcActionOpt → Nat
   | .base a => actionTof g a
@@ -11208,6 +14521,11 @@ def actionTofOpt (g : Nat) : SqcActionOpt → Nat
   | .frame0Y0Const _ => 255 + g
   | .frame7YLin1 => 642 + g
   | .frame7YLin2 _ => 427 + g
+  | .frame1YLin => 480 + g
+  | .ySumLoHiCross56 => 608 + 4 * g
+  | .crossPair _ _ _ _ f01 f23 f4 => 1967 + 2 * g + f01.length * (95 + g) + f4.length * (65 + g) + f23.length * (95 + g)
+  | .samePair24 _ _ _ _ f23 f4 => 1184 + f23.length * (95 + g) + f4.length * (65 + g)
+  | .sameTriple244 _ _ _ _ _ _ f23 f4a f4b => 1777 + f23.length * (95 + g) + f4a.length * (65 + g) + f4b.length * (65 + g)
 
 def actionMeasOpt (g : Nat) : SqcActionOpt → Nat
   | .base a => actionTof g a
@@ -11222,6 +14540,11 @@ def actionMeasOpt (g : Nat) : SqcActionOpt → Nat
   | .frame0Y0Const _ => 255 + g
   | .frame7YLin1 => 642 + g
   | .frame7YLin2 _ => 427 + g
+  | .frame1YLin => 480 + g
+  | .ySumLoHiCross56 => 586 + 4 * g
+  | .crossPair _ _ _ _ f01 f23 f4 => 1945 + 2 * g + f01.length * (95 + g) + f4.length * (65 + g) + f23.length * (95 + g)
+  | .samePair24 _ _ _ _ f23 f4 => 1184 + f23.length * (95 + g) + f4.length * (65 + g)
+  | .sameTriple244 _ _ _ _ _ _ f23 f4a f4b => 1777 + f23.length * (95 + g) + f4a.length * (65 + g) + f4b.length * (65 + g)
 
 def actionSlotsOpt (g : Nat) : SqcActionOpt → Nat
   | .base a => actionSlots g a
@@ -11236,6 +14559,11 @@ def actionSlotsOpt (g : Nat) : SqcActionOpt → Nat
   | .frame0Y0Const _ => 5000 + 14 * g
   | .frame7YLin1 => 10000 + 14 * g
   | .frame7YLin2 _ => 9000 + 14 * g
+  | .frame1YLin => 9500 + 14 * g
+  | .ySumLoHiCross56 => 14800 + 84 * g
+  | .crossPair _ _ _ _ f01 f23 f4 => 124000 + 56 * g + f01.length * (14 * (96 + g)) + f4.length * (14 * (66 + g)) + f23.length * (14 * (96 + g))
+  | .samePair24 _ _ _ _ f23 f4 => 79000 + f23.length * (14 * (96 + g)) + f4.length * (14 * (66 + g))
+  | .sameTriple244 _ _ _ _ _ _ f23 f4a f4b => 120000 + f23.length * (14 * (96 + g)) + f4a.length * (14 * (66 + g)) + f4b.length * (14 * (66 + g))
 
 def actionBadMultOpt : SqcActionOpt → Nat
   | .base a => actionBadMult a
@@ -11250,6 +14578,11 @@ def actionBadMultOpt : SqcActionOpt → Nat
   | .frame0Y0Const _ => 1
   | .frame7YLin1 => 1
   | .frame7YLin2 _ => 1
+  | .frame1YLin => 1
+  | .ySumLoHiCross56 => 4
+  | .crossPair _ _ _ _ f01 f23 f4 => foldManyBadMult f01 + 2 + foldManyBadMult f4 + foldManyBadMult f23
+  | .samePair24 _ _ _ _ f23 f4 => foldManyBadMult f23 + foldManyBadMult f4
+  | .sameTriple244 _ _ _ _ _ _ f23 f4a f4b => foldManyBadMult f23 + foldManyBadMult f4a + foldManyBadMult f4b
 
 def actionB2UnitsOpt : SqcActionOpt → Nat
   | .base a => actionB2Units a
@@ -11265,6 +14598,19 @@ def actionB2UnitsOpt : SqcActionOpt → Nat
   | .frame0Y0Const _ => 8
   | .frame7YLin1 => 0
   | .frame7YLin2 _ => 0
+  | .frame1YLin => 0
+  | .ySumLoHiCross56 => 0
+  | .crossPair _ _ _ _ f01 f23 f4 =>
+      foldManyB2Units 96 (f01.map (fun p => (p.1 + 1, p.2))) +
+      foldManyB2Units 66 (f4.map (fun p => (p.1 + 1, p.2))) +
+      foldManyB2Units 96 (f23.map (fun p => (p.1 + 1, p.2)))
+  | .samePair24 _ _ _ _ f23 f4 =>
+      foldManyB2Units 96 (f23.map (fun p => (p.1 + 1, p.2))) +
+      foldManyB2Units 66 (f4.map (fun p => (p.1 + 1, p.2)))
+  | .sameTriple244 _ _ _ _ _ _ f23 f4a f4b =>
+      foldManyB2Units 96 (f23.map (fun p => (p.1 + 1, p.2))) +
+      foldManyB2Units 66 (f4a.map (fun p => (p.1 + 1, p.2))) +
+      foldManyB2Units 66 (f4b.map (fun p => (p.1 + 1, p.2)))
 
 theorem actionFpOpt_inj (Yval : Nat) (a : SqcActionOpt) : Function.Injective (fun v => actionFpOpt Yval v a) := by
   intro u v heq
@@ -11281,6 +14627,19 @@ theorem actionFpOpt_inj (Yval : Nat) (a : SqcActionOpt) : Function.Injective (fu
   | frame0Y0Const _ => simp only [actionFpOpt] at heq; exact add_right_cancel (add_right_cancel heq)
   | frame7YLin1 => simp only [actionFpOpt] at heq; exact sub_left_injective heq
   | frame7YLin2 _ => simp only [actionFpOpt] at heq; exact sub_left_injective heq
+  | frame1YLin => simp only [actionFpOpt] at heq; exact sub_left_injective heq
+  | ySumLoHiCross56 =>
+      simp only [actionFpOpt] at heq
+      exact sub_left_injective (actionFp_inj 0 .redcFwd (actionFp_inj 0 .redcFwd (sub_left_injective heq)))
+  | crossPair _ _ _ _ _ _ _ =>
+      simp only [actionFpOpt, crossPairFp] at heq
+      exact add_right_cancel (actionFp_inj 0 .redcFwd (actionFp_inj 0 .redcFwd (add_right_cancel (add_right_cancel heq))))
+  | samePair24 _ _ _ _ _ _ =>
+      simp only [actionFpOpt, samePair24Fp] at heq
+      exact add_right_cancel (add_right_cancel heq)
+  | sameTriple244 _ _ _ _ _ _ _ _ _ =>
+      simp only [actionFpOpt, sameTriple244Fp, samePair24Fp] at heq
+      exact add_right_cancel (add_right_cancel (add_right_cancel heq))
 
 theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : SqcActionOpt) (hval : actionValidOpt g a) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ actionGoodOpt g Yval v a)).card ≤
@@ -11383,6 +14742,21 @@ theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : 
     dsimp only [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt]
     simp only [Bool.false_eq_true, ↓reduceIte] at h1
     omega
+  | frame1YLin =>
+    have h1 := goodFold_bad_card false 0 225 g _ (frame1YLinVal_lt Yval) (by omega)
+    dsimp only [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt]
+    simp only [Bool.false_eq_true, ↓reduceIte] at h1
+    omega
+  | ySumLoHiCross56 =>
+    have h1 := goodYSumLoHiCross56_bad_card g Yval hg hg26
+    dsimp only [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt]
+    omega
+  | crossPair i0 i1 i2 i3 f01 f23 f4 =>
+    exact goodCrossPair_bad_card g Yval i0 i1 i2 i3 hg hg26 f01 f23 f4 hval
+  | samePair24 i0 i1 i2 i3 f23 f4 =>
+    exact goodSamePair24_bad_card g Yval i0 i1 i2 i3 f23 f4 hval
+  | sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+    exact goodSameTriple244_bad_card g Yval i0 i1 i4 i5 i2 i3 f23 f4a f4b hval
 
 theorem actionProgOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
@@ -11423,6 +14797,17 @@ theorem actionProgOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   | frame7YLin2 c7 =>
     have h := frame7YLin2Prog_counts g c7 hg hg26 yReg view pool hy hv (by omega)
     exact ⟨h.1, h.2.1⟩
+  | frame1YLin =>
+    have h := frame1YLinProg_counts g hg hg26 yReg view pool hy hv (by omega)
+    exact ⟨h.1, h.2.1⟩
+  | ySumLoHiCross56 =>
+    exact ySumLoHiCross56Prog_counts g hg hg26 yReg view pool hy hv (by omega)
+  | crossPair i0 i1 i2 i3 f01 f23 f4 =>
+    exact crossPairProg_counts g i0 i1 i2 i3 hg hg26 yReg view pool f01 f23 f4 hy hv hp hval
+  | samePair24 i0 i1 i2 i3 f23 f4 =>
+    exact samePair24Prog_counts g i0 i1 i2 i3 hg hg26 yReg view pool f23 f4 hy hv hp hval
+  | sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+    exact sameTriple244Prog_counts g i0 i1 i4 i5 i2 i3 hg hg26 yReg view pool f23 f4a f4b hy hv hp hval
 
 private theorem nodup_yLimb1 (yReg view pool : List Wire) (hnd : (yReg ++ view ++ pool).Nodup) (i0 : Nat) :
     (yLimb yReg i0 ++ view ++ pool).Nodup := by
@@ -11568,6 +14953,16 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     exact frame7YLin1Prog_props g hg hg26 yReg view pool hy hv (by omega) hnd
   | frame7YLin2 c7 =>
     exact frame7YLin2Prog_props g c7 hg hg26 yReg view pool hy hv (by omega) hnd
+  | frame1YLin =>
+    exact frame1YLinProg_props g hg hg26 yReg view pool hy hv (by omega) hnd
+  | ySumLoHiCross56 =>
+    exact ySumLoHiCross56Prog_props g hg hg26 yReg view pool hy hv (by omega) hnd
+  | crossPair i0 i1 i2 i3 f01 f23 f4 =>
+    exact crossPairProg_props g i0 i1 i2 i3 hg hg26 yReg view pool f01 f23 f4 hy hv hp hnd hval
+  | samePair24 i0 i1 i2 i3 f23 f4 =>
+    exact samePair24Prog_props g i0 i1 i2 i3 hg hg26 yReg view pool f23 f4 hy hv hp hnd hval
+  | sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+    exact sameTriple244Prog_props g i0 i1 i4 i5 i2 i3 hg hg26 yReg view pool f23 f4a f4b hy hv hp hnd hval
 
 theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
@@ -11689,6 +15084,23 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
       (by simpa only [actionGoodOpt, ZMod.val_natCast_of_lt hv_lt] using hgood)
     refine ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
       fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
+  | frame1YLin =>
+    have h := frame1YLinProg_correct g hg hg26 yReg view pool hy hv (by omega) hnd s mBits hp0 hv_lt
+      (by simpa only [actionGoodOpt, ZMod.val_natCast_of_lt hv_lt] using hgood)
+    refine ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
+      fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
+  | ySumLoHiCross56 =>
+    exact ySumLoHiCross56Prog_correct g hg hg26 yReg view pool hy hv (by omega) hnd s mBits hp0 hv_lt hgood
+  | crossPair i0 i1 i2 i3 f01 f23 f4 =>
+    exact crossPairProg_correct g i0 i1 i2 i3 hg hg26 yReg view pool f01 f23 f4 hy hv hp hnd hval s mBits hp0 hv_lt hgood
+  | samePair24 i0 i1 i2 i3 f23 f4 =>
+    have h := samePair24Prog_correct g i0 i1 i2 i3 hg hg26 yReg view pool f23 f4 hy hv hp hnd hval s mBits hp0 hv_lt hgood
+    refine ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
+      fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
+  | sameTriple244 i0 i1 i4 i5 i2 i3 f23 f4a f4b =>
+    have h := sameTriple244Prog_correct g i0 i1 i4 i5 i2 i3 hg hg26 yReg view pool f23 f4a f4b hy hv hp hnd hval s mBits hp0 hv_lt hgood
+    refine ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
+      fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
 
 theorem actionVPOpt_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 789 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcActionOpt) :
@@ -11699,6 +15111,14 @@ theorem actionVPOpt_preserves (yReg view pool : List Wire) (hv : view.length = 2
   | base b => exact actionVP_preserves yReg view pool hv (by omega) hnd b
   | redcFwdOpt => exact actionVP_preserves yReg view pool hv (by omega) hnd .redcFwd
   | redcInvOpt => exact actionVP_preserves yReg view pool hv (by omega) hnd .redcInv
+  | ySumLoHiCross56 =>
+    have h1 := actionVP_preserves yReg view pool hv (by omega) hnd .redcFwd
+    have h2 := actionVP_preserves yReg (actionVP (view, pool) .redcFwd).1 (actionVP (view, pool) .redcFwd).2 h1.1 (by rw [h1.2.1]; omega) h1.2.2.1 .redcFwd
+    exact ⟨h2.1, h2.2.1.trans h1.2.1, h2.2.2.1, fun u => (h2.2.2.2 u).trans (h1.2.2.2 u)⟩
+  | crossPair _ _ _ _ _ _ _ =>
+    have h1 := actionVP_preserves yReg view pool hv (by omega) hnd .redcFwd
+    have h2 := actionVP_preserves yReg (actionVP (view, pool) .redcFwd).1 (actionVP (view, pool) .redcFwd).2 h1.1 (by rw [h1.2.1]; omega) h1.2.2.1 .redcFwd
+    exact ⟨h2.1, h2.2.1.trans h1.2.1, h2.2.2.1, fun u => (h2.2.2.2 u).trans (h1.2.2.2 u)⟩
   | _ => exact ⟨hv, rfl, hnd, fun _ => Iff.rfl⟩
 
 def runActionsOptProg (g : Nat) (yReg : List Wire) : List Wire × List Wire → List SqcActionOpt → Program
@@ -12318,21 +15738,252 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
   rw [hY_eq, hD_fp, hextra_fp, hextraL2_fp]
   linear_combination -hkar_fp
 
-/-- Top-level Wave 1 `SQC_STRK` squarer: computes `view ← (view - yReg^2) mod p` using `pool` (`≥ 790` clean wires)
-    in `29,271 + 141 * g` Toffolis (`32,937` at `g = 26`, `-719` Tof/win vs `33,656`) with `badMult = 142 ≤ 158`. -/
+
+-- ============================================================================
+-- WAVE 2 SCHEDULE (`28,925 + 136 * g` = `32,461` Tof/M at `g = 26`, `badMult = 136`)
+-- ============================================================================
+
+def secpSqcScheduleW2 : List SqcActionOpt :=
+  [ .leaf1WrapD 0 true,
+    .frame0Y0Const secpCPtriOptC0,
+    .redcFwdOpt, .redcFwdOpt,
+    .leaf1WrapD 1 false,
+    .leaf2WrapOpt 0 1 false,
+    .frame1YLin,
+    .redcFwdOpt, .redcFwdOpt,
+    .leaf1WrapD 2 false,
+    .crossPair 0 2 1 3 [(0, true), (128, false)] [(0, false), (128, true)] [(0, false), (128, true)],
+    .leaf1WrapD 3 true,
+    .leaf2WrapOpt 2 3 true,
+    .redcFwdOpt, .redcFwdOpt,
+    .leaf1WrapD 4 false,
+    .crossPair 0 4 1 5 [(0, true), (64, false)] [(0, false), (64, true)] [(0, false), (64, true)],
+    .leaf1WrapD 5 true,
+    .leaf2WrapOpt 4 5 true,
+    .ySumLoHiCross56,
+    .leaf1WrapD 6 true,
+    .samePair24 0 4 2 6 [(0, false), (64, true)] [(0, false), (32, true)],
+    .crossPair 4 6 5 7 [(0, false), (128, true)] [(0, true), (128, false)] [(0, true), (128, false)],
+    .leaf1WrapD 7 false,
+    .leaf2WrapOpt 6 7 false,
+    .sameTriple244 2 6 1 5 3 7 [(0, true), (64, false)] [(0, true), (64, false)] [(0, true), (32, false)],
+    .leafSeq35,
+    .frame7YLin1,
+    .frame7YLin2 secpCPtriOptC7,
+    .base (.yWrapSub 6) ] ++ List.replicate 14 .redcInvOpt
+
+private def checkFolds26 (lim : Nat) : List (Nat × Bool) → Bool
+  | [] => true
+  | p :: ps => decide (p.1 + lim + 26 ≤ 256) && checkFolds26 lim ps
+
+private theorem checkFolds26_ok {g lim : Nat} (hg26 : g ≤ 26) :
+    ∀ {fs : List (Nat × Bool)}, checkFolds26 lim fs = true → ∀ p ∈ fs, p.1 + lim + g ≤ 256
+  | [], _, _, hp => nomatch hp
+  | q :: qs, h, p, hp => by
+    simp only [checkFolds26, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases List.mem_cons.mp hp with rfl | hrest
+    · omega
+    · exact checkFolds26_ok hg26 h.2 p hrest
+
+private def checkValidCrossPair26 (i0 i1 i2 i3 : Nat) (f01 f23 f4 : List (Nat × Bool)) : Bool :=
+  decide (i0 < 8 ∧ i1 < 8 ∧ i2 < 8 ∧ i3 < 8 ∧
+    i0 ≠ i1 ∧ i0 ≠ i2 ∧ i0 ≠ i3 ∧ i1 ≠ i2 ∧ i1 ≠ i3 ∧ i2 ≠ i3) &&
+  checkFolds26 97 f01 && checkFolds26 97 f23 && checkFolds26 67 f4
+
+private theorem validCrossPair_of_bool {g i0 i1 i2 i3 : Nat} {f01 f23 f4 : List (Nat × Bool)}
+    (hg26 : g ≤ 26) (hb : checkValidCrossPair26 i0 i1 i2 i3 f01 f23 f4 = true) :
+    ValidCrossPair g i0 i1 i2 i3 f01 f23 f4 := by
+  simp only [checkValidCrossPair26, Bool.and_eq_true, decide_eq_true_eq] at hb
+  rcases hb with ⟨⟨⟨⟨a0, a1, a2, a3, b0, b1, b2, b3, b4, b5⟩, c1⟩, c2⟩, c3⟩
+  exact ⟨a0, a1, a2, a3, b0, b1, b2, b3, b4, b5,
+    checkFolds26_ok hg26 c1, checkFolds26_ok hg26 c2, checkFolds26_ok hg26 c3⟩
+
+private def checkValidSamePair24_26 (i0 i1 i2 i3 : Nat) (f23 f4 : List (Nat × Bool)) : Bool :=
+  decide (i0 < 8 ∧ i1 < 8 ∧ i2 < 8 ∧ i3 < 8 ∧
+    i0 ≠ i1 ∧ i0 ≠ i2 ∧ i0 ≠ i3 ∧ i1 ≠ i2 ∧ i1 ≠ i3 ∧ i2 ≠ i3) &&
+  checkFolds26 97 f23 && checkFolds26 67 f4
+
+private theorem validSamePair24_of_bool {g i0 i1 i2 i3 : Nat} {f23 f4 : List (Nat × Bool)}
+    (hg26 : g ≤ 26) (hb : checkValidSamePair24_26 i0 i1 i2 i3 f23 f4 = true) :
+    ValidSamePair24 g i0 i1 i2 i3 f23 f4 := by
+  simp only [checkValidSamePair24_26, Bool.and_eq_true, decide_eq_true_eq] at hb
+  rcases hb with ⟨⟨⟨a0, a1, a2, a3, b0, b1, b2, b3, b4, b5⟩, c2⟩, c3⟩
+  exact ⟨a0, a1, a2, a3, b0, b1, b2, b3, b4, b5,
+    checkFolds26_ok hg26 c2, checkFolds26_ok hg26 c3⟩
+
+private theorem validSameTriple244_of_bool {g i0 i1 i4 i5 i2 i3 : Nat} {f23 f4a f4b : List (Nat × Bool)}
+    (hg26 : g ≤ 26)
+    (h1 : checkValidSamePair24_26 i0 i1 i2 i3 f23 f4a = true)
+    (h2 : checkValidSamePair24_26 i4 i5 i2 i3 f23 f4b = true) :
+    ValidSameTriple244 g i0 i1 i4 i5 i2 i3 f23 f4a f4b :=
+  ⟨validSamePair24_of_bool hg26 h1, validSamePair24_of_bool hg26 h2⟩
+
+theorem secpSqcScheduleW2_valid (g : Nat) (_hg : 6 ≤ g) (hg26 : g ≤ 26) :
+    ∀ a ∈ secpSqcScheduleW2, actionValidOpt g a := by
+  simp only [secpSqcScheduleW2, List.replicate, List.cons_append, List.nil_append,
+    List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+  dsimp only [actionValidOpt, actionValid]
+  refine ⟨by decide, secpCPtriOptC0_valid, by omega, by omega,
+    by decide, by decide, trivial, by omega, by omega,
+    by decide, validCrossPair_of_bool hg26 (by decide), by decide, by decide,
+    by omega, by omega,
+    by decide, validCrossPair_of_bool hg26 (by decide), by decide, by decide,
+    trivial, by decide, validSamePair24_of_bool hg26 (by decide),
+    validCrossPair_of_bool hg26 (by decide), by decide, by decide,
+    validSameTriple244_of_bool hg26 (by decide) (by decide), trivial, trivial, secpCPtriOptC7_lt,
+    by decide, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+
+theorem secpSqcScheduleW2_tof (g : Nat) (_hg : 6 ≤ g) :
+    listActionTofOpt g secpSqcScheduleW2 = 28925 + 136 * g := by
+  simp only [secpSqcScheduleW2, List.replicate, List.cons_append, List.nil_append,
+    listActionTofOpt, actionTofOpt, actionTof, List.length_cons, List.length_nil]
+  omega
+
+theorem secpSqcScheduleW2_meas (g : Nat) (_hg : 6 ≤ g) :
+    listActionMeasOpt g secpSqcScheduleW2 = 28925 + 136 * g := by
+  simp only [secpSqcScheduleW2, List.replicate, List.cons_append, List.nil_append,
+    listActionMeasOpt, actionMeasOpt, actionTof, List.length_cons, List.length_nil]
+  omega
+
+theorem secpSqcScheduleW2_slots (g : Nat) (hg26 : g ≤ 26) :
+    listActionSlotsOpt g secpSqcScheduleW2 ≤ 2600000 := by
+  simp only [secpSqcScheduleW2, List.replicate, List.cons_append, List.nil_append,
+    listActionSlotsOpt, actionSlotsOpt, actionSlots, List.length_cons, List.length_nil]
+  omega
+
+theorem secpSqcScheduleW2_badMult : listActionBadMultOpt secpSqcScheduleW2 = 136 := by decide
+theorem secpSqcScheduleW2_b2Units : listActionB2UnitsOpt secpSqcScheduleW2 ≤ 512 := by decide
+
+theorem secpSqcScheduleW2_vp (view pool : List Wire) (hv : view.length = 256) (hp : 16 ≤ pool.length) :
+    listActionVPOpt (view, pool) secpSqcScheduleW2 = (view, pool) := by
+  have hstep : ∀ vp : List Wire × List Wire, vp.1.length = 256 → 16 ≤ vp.2.length →
+      lifoInvState (lifoFwdState vp) = vp := fun ⟨v, p⟩ hv' hp' => lifoInv_lifoFwd v p hv' hp'
+  have hflen : ∀ vp : List Wire × List Wire, vp.1.length = 256 → 16 ≤ vp.2.length →
+      (lifoFwdState vp).1.length = 256 ∧ 16 ≤ (lifoFwdState vp).2.length := fun ⟨v, p⟩ hv' hp' => by
+    have h := lifoFwd_lengths v p hv' hp'; exact ⟨h.1, by rw [h.2]; exact hp'⟩
+  have hiter : ∀ k (vp : List Wire × List Wire), vp.1.length = 256 → 16 ≤ vp.2.length →
+      lifoInvState^[k] (lifoFwdState^[k] vp) = vp := by
+    intro k; induction k with
+    | zero => intro vp _ _; rfl
+    | succ k ih =>
+      intro vp hv' hp'
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply]
+      have h1 := hflen vp hv' hp'
+      rw [ih (lifoFwdState vp) h1.1 h1.2, hstep vp hv' hp']
+  have h14 : listActionVPOpt (view, pool) secpSqcScheduleW2 = lifoInvState^[14] (lifoFwdState^[14] (view, pool)) := by
+    simp only [secpSqcScheduleW2, List.replicate, List.cons_append, List.nil_append,
+      listActionVPOpt, actionVPOpt, actionVP, Function.iterate_succ_apply, Function.iterate_zero, id_eq]
+  rw [h14, hiter 14 (view, pool) hv hp]
+
+theorem secpSqcScheduleW2_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.Fp) :
+    listActionFpOpt Yval v0 secpSqcScheduleW2 = v0 - (Yval : ECDSAAdd.Fp) * (Yval : ECDSAAdd.Fp) := by
+  rw [← secpSqcScheduleOpt_fp Yval hY v0]
+  set B : ECDSAAdd.Fp := ((2 ^ 32 : Nat) : ECDSAAdd.Fp)
+  set invB : ECDSAAdd.Fp := inv2Pow16Fp * inv2Pow16Fp
+  have hBinv : invB * B = 1 := by
+    have h32 : B = (2 ^ 16 : ECDSAAdd.Fp) * (2 ^ 16 : ECDSAAdd.Fp) := by
+      have hnat : (2 ^ 32 : Nat) = 2 ^ 16 * 2 ^ 16 := by rw [← pow_add]
+      rw [show B = ((2 ^ 32 : Nat) : ECDSAAdd.Fp) from rfl, hnat, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+    rw [h32]
+    calc invB * ((2 ^ 16 : ECDSAAdd.Fp) * (2 ^ 16 : ECDSAAdd.Fp))
+        = (inv2Pow16Fp * (2 ^ 16 : ECDSAAdd.Fp)) * (inv2Pow16Fp * (2 ^ 16 : ECDSAAdd.Fp)) := by dsimp [invB]; ring
+      _ = 1 := by rw [inv2Pow16Fp_mul, mul_one]
+  have h16_pow : ∀ (e : Nat), ((2 ^ (32 * e) : Nat) : ECDSAAdd.Fp) = B ^ e := fun e => by rw [pow_mul, Nat.cast_pow]
+  have h0_eq : ((2 ^ 0 : Nat) : ECDSAAdd.Fp) = 1 := by simp
+  have h32_eq : ((2 ^ 32 : Nat) : ECDSAAdd.Fp) = B := rfl
+  have h64_eq : ((2 ^ 64 : Nat) : ECDSAAdd.Fp) = B ^ 2 := h16_pow 2
+  have h96_eq : ((2 ^ 96 : Nat) : ECDSAAdd.Fp) = B ^ 3 := h16_pow 3
+  have h128_eq : ((2 ^ 128 : Nat) : ECDSAAdd.Fp) = B ^ 4 := h16_pow 4
+  have h2_16_sq : (2 ^ 16 : ECDSAAdd.Fp) * (2 ^ 16 : ECDSAAdd.Fp) = B := by
+    dsimp only [B]; push_cast; ring
+  have hredc14 : ∀ x : ECDSAAdd.Fp, listActionFpOpt Yval x (List.replicate 14 .redcInvOpt) = B ^ 7 * x := fun x => by
+    simp only [List.replicate, listActionFpOpt, actionFpOpt]; rw [← h2_16_sq]; ring
+  set y : Nat → Nat := fun k => (Yval / 2 ^ (32 * k)) % 2 ^ 32
+  have hyslice2 : ∀ s : Nat, (((Yval / 2 ^ (32 * s)) % 2 ^ 64 : Nat) : ECDSAAdd.Fp) =
+      (y s : ECDSAAdd.Fp) + B * (y (s + 1) : ECDSAAdd.Fp) := fun s => by
+    have hnat : (Yval / 2 ^ (32 * s)) % 2 ^ 64 = y s + 2 ^ 32 * y (s + 1) := by
+      dsimp only [y]
+      have hd1 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 32)
+      have hd2 := Nat.div_add_mod (Yval / 2 ^ (32 * (s + 1))) (2 ^ 32)
+      have hd3 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 64)
+      have hdiv1 : (Yval / 2 ^ (32 * s)) / 2 ^ 32 = Yval / 2 ^ (32 * (s + 1)) := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add, show 32 * s + 32 = 32 * (s + 1) by omega]
+      have hdiv2 : (Yval / 2 ^ (32 * (s + 1))) / 2 ^ 32 = (Yval / 2 ^ (32 * s)) / 2 ^ 64 := by
+        rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← pow_add, ← pow_add, show 32 * (s + 1) + 32 = 32 * s + 64 by omega]
+      rw [hdiv1] at hd1; rw [hdiv2] at hd2; omega
+    rw [hnat, Nat.cast_add, Nat.cast_mul, h32_eq]
+  have hyslice3 : ∀ s : Nat, (((Yval / 2 ^ (32 * s)) % 2 ^ 96 : Nat) : ECDSAAdd.Fp) =
+      (y s : ECDSAAdd.Fp) + B * (y (s + 1) : ECDSAAdd.Fp) + B ^ 2 * (y (s + 2) : ECDSAAdd.Fp) := fun s => by
+    have hnat : (Yval / 2 ^ (32 * s)) % 2 ^ 96 = (Yval / 2 ^ (32 * s)) % 2 ^ 64 + 2 ^ 64 * y (s + 2) := by
+      dsimp only [y]
+      have hd1 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 64)
+      have hd2 := Nat.div_add_mod (Yval / 2 ^ (32 * (s + 2))) (2 ^ 32)
+      have hd3 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 96)
+      have hdiv1 : (Yval / 2 ^ (32 * s)) / 2 ^ 64 = Yval / 2 ^ (32 * (s + 2)) := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add, show 32 * s + 64 = 32 * (s + 2) by omega]
+      have hdiv2 : (Yval / 2 ^ (32 * (s + 2))) / 2 ^ 32 = (Yval / 2 ^ (32 * s)) / 2 ^ 96 := by
+        rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← pow_add, ← pow_add, show 32 * (s + 2) + 32 = 32 * s + 96 by omega]
+      rw [hdiv1] at hd1; rw [hdiv2] at hd2; omega
+    rw [hnat, Nat.cast_add, Nat.cast_mul, hyslice2 s, h64_eq]
+  have hyslice4 : ∀ s : Nat, (((Yval / 2 ^ (32 * s)) % 2 ^ 128 : Nat) : ECDSAAdd.Fp) =
+      (y s : ECDSAAdd.Fp) + B * (y (s + 1) : ECDSAAdd.Fp) + B ^ 2 * (y (s + 2) : ECDSAAdd.Fp) + B ^ 3 * (y (s + 3) : ECDSAAdd.Fp) := fun s => by
+    have hnat : (Yval / 2 ^ (32 * s)) % 2 ^ 128 = (Yval / 2 ^ (32 * s)) % 2 ^ 96 + 2 ^ 96 * y (s + 3) := by
+      dsimp only [y]
+      have hd1 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 96)
+      have hd2 := Nat.div_add_mod (Yval / 2 ^ (32 * (s + 3))) (2 ^ 32)
+      have hd3 := Nat.div_add_mod (Yval / 2 ^ (32 * s)) (2 ^ 128)
+      have hdiv1 : (Yval / 2 ^ (32 * s)) / 2 ^ 96 = Yval / 2 ^ (32 * (s + 3)) := by
+        rw [Nat.div_div_eq_div_mul, ← pow_add, show 32 * s + 96 = 32 * (s + 3) by omega]
+      have hdiv2 : (Yval / 2 ^ (32 * (s + 3))) / 2 ^ 32 = (Yval / 2 ^ (32 * s)) / 2 ^ 128 := by
+        rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← pow_add, ← pow_add, show 32 * (s + 3) + 32 = 32 * s + 128 by omega]
+      rw [hdiv1] at hd1; rw [hdiv2] at hd2; omega
+    rw [hnat, Nat.cast_add, Nat.cast_mul, hyslice3 s, h96_eq]
+  have hf1_val : ((frame1YLinVal Yval : Nat) : ECDSAAdd.Fp) =
+      (y 0 : ECDSAAdd.Fp) + B * (y 0 : ECDSAAdd.Fp) +
+      B ^ 2 * (((y 0 : ECDSAAdd.Fp) + B * ((y 0 : ECDSAAdd.Fp) + B * (y 1 : ECDSAAdd.Fp))) +
+               ((y 1 : ECDSAAdd.Fp) + B * ((y 1 : ECDSAAdd.Fp) + B * (y 2 : ECDSAAdd.Fp))) +
+               ((y 2 : ECDSAAdd.Fp) + B * ((y 3 : ECDSAAdd.Fp) + B * ((y 3 : ECDSAAdd.Fp) + B * ((y 2 : ECDSAAdd.Fp) + B * (y 3 : ECDSAAdd.Fp)))))) := by
+    unfold frame1YLinVal; dsimp only; simp only [Nat.cast_add, Nat.cast_mul, h32_eq, h64_eq, y]
+  have hys01 : ((Yval % 2 ^ 32 : Nat) : ECDSAAdd.Fp) = (y 0 : ECDSAAdd.Fp) := by simp [y]
+  have hys02 : ((Yval % 2 ^ 64 : Nat) : ECDSAAdd.Fp) = (y 0 : ECDSAAdd.Fp) + B * (y 1 : ECDSAAdd.Fp) := by simpa using hyslice2 0
+  have hys22 : (((Yval / 2 ^ 64) % 2 ^ 64 : Nat) : ECDSAAdd.Fp) = (y 2 : ECDSAAdd.Fp) + B * (y 3 : ECDSAAdd.Fp) := by simpa using hyslice2 2
+  have hys03 : ((Yval % 2 ^ 96 : Nat) : ECDSAAdd.Fp) = (y 0 : ECDSAAdd.Fp) + B * (y 1 : ECDSAAdd.Fp) + B ^ 2 * (y 2 : ECDSAAdd.Fp) := by simpa using hyslice3 0
+  have hys04 : ((Yval % 2 ^ 128 : Nat) : ECDSAAdd.Fp) =
+      (y 0 : ECDSAAdd.Fp) + B * (y 1 : ECDSAAdd.Fp) + B ^ 2 * (y 2 : ECDSAAdd.Fp) + B ^ 3 * (y 3 : ECDSAAdd.Fp) := by simpa using hyslice4 0
+  have hstep : ∀ k (x : ECDSAAdd.Fp), B ^ (k + 1) * (invB * x) = B ^ k * x := fun k x => by
+    calc B ^ (k + 1) * (invB * x) = B ^ k * ((invB * B) * x) := by rw [pow_succ]; ring
+      _ = B ^ k * x := by rw [hBinv, one_mul]
+  have hinv_assoc : ∀ x : ECDSAAdd.Fp, inv2Pow16Fp * (inv2Pow16Fp * x) = invB * x := fun x => by dsimp [invB]; ring
+  simp only [secpSqcScheduleW2, secpSqcScheduleOpt, frame0Opt, frame1Opt, frame2Opt, frame3Opt,
+    frame4Opt, frame5Opt, frame6Opt, frame7Opt,
+    List.cons_append, List.nil_append, listActionFpOpt_append, hredc14]
+  simp only [listActionFpOpt, actionFpOpt, crossPairFp, samePair24Fp, sameTriple244Fp, actionFp,
+    Bool.false_eq_true, Bool.not_false, Bool.not_true, ↓reduceIte, Nat.mul_zero, pow_zero, Nat.div_one,
+    hinv_assoc, hf1_val, hys01, hys02, hys22, hys03, hys04, h0_eq, h32_eq, h64_eq, h96_eq, h128_eq]
+  have hy31 : (((Yval / 2 ^ 96) % 2 ^ 32 : Nat) : ECDSAAdd.Fp) = (y 3 : ECDSAAdd.Fp) := rfl
+  have hs56 : (((Yval % 2 ^ 128 + (Yval / 2 ^ 128) % 2 ^ 128 : Nat) : ECDSAAdd.Fp)) =
+      ((Yval % 2 ^ 128 : Nat) : ECDSAAdd.Fp) + (((Yval / 2 ^ 128) % 2 ^ 128 : Nat) : ECDSAAdd.Fp) := by push_cast; ring
+  rw [hy31, hs56]
+  simp only [mul_add, mul_sub, hstep, pow_zero, one_mul]
+  ring
+
+
+/-- Top-level Wave 2 `SQC_STRK` squarer: computes `view ← (view - yReg^2) mod p` using `pool` (`≥ 789` clean wires)
+    in `28,925 + 136 * g` Toffolis (`32,461` at `g = 26`, `-476` Tof/win vs `32,937`) with `badMult = 137`. -/
 def sqcStrkCoreSubOpt (g : Nat) (yReg view pool : List Wire) : Program :=
-  runActionsOptProg g yReg (view, pool) secpSqcScheduleOpt
+  runActionsOptProg g yReg (view, pool) secpSqcScheduleW2
 
 def GoodSqcStrkOpt (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
-  listActionGoodOpt g Yval v secpSqcScheduleOpt
+  listActionGoodOpt g Yval v secpSqcScheduleW2
 
 theorem sqcStrkCoreSubOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
-    toffoliCount (sqcStrkCoreSubOpt g yReg view pool) = 29271 + 141 * g ∧
-    measurementCount (sqcStrkCoreSubOpt g yReg view pool) = 29271 + 141 * g := by
-  have h := runActionsOpt_counts g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26)
-  rw [secpSqcScheduleOpt_tof g hg, secpSqcScheduleOpt_meas g hg] at h; exact h
+    toffoliCount (sqcStrkCoreSubOpt g yReg view pool) = 28925 + 136 * g ∧
+    measurementCount (sqcStrkCoreSubOpt g yReg view pool) = 28925 + 136 * g := by
+  have h := runActionsOpt_counts g hg hg26 yReg hy secpSqcScheduleW2 (view, pool) hv hp hnd (secpSqcScheduleW2_valid g hg hg26)
+  rw [secpSqcScheduleW2_tof g hg, secpSqcScheduleW2_meas g hg] at h; exact h
 
 theorem sqcStrkCoreSubOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
@@ -12340,8 +15991,8 @@ theorem sqcStrkCoreSubOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     ECDSAAdd.wires (sqcStrkCoreSubOpt g yReg view pool) ⊆ (yReg ++ view ++ pool).toFinset ∧
     GatePhysical (sqcStrkCoreSubOpt g yReg view pool) ∧
     gateSlots (sqcStrkCoreSubOpt g yReg view pool) ≤ 2600000 := by
-  have h := runActionsOpt_props g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26)
-  exact ⟨h.1, h.2.1, h.2.2.trans (secpSqcScheduleOpt_slots g hg26)⟩
+  have h := runActionsOpt_props g hg hg26 yReg hy secpSqcScheduleW2 (view, pool) hv hp hnd (secpSqcScheduleW2_valid g hg hg26)
+  exact ⟨h.1, h.2.1, h.2.2.trans (secpSqcScheduleW2_slots g hg26)⟩
 
 theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 789 ≤ pool.length)
@@ -12354,10 +16005,10 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (∀ u, u ∉ view → out.basis u = s.basis u) ∧
     regValue view out.basis =
       (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp) * ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp)).val := by
-  have h := runActionsOpt_correct g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26) s mBits hp0 hv_lt hgood
-  have hvp := secpSqcScheduleOpt_vp view pool hv (by omega)
+  have h := runActionsOpt_correct g hg hg26 yReg hy secpSqcScheduleW2 (view, pool) hv hp hnd (secpSqcScheduleW2_valid g hg hg26) s mBits hp0 hv_lt hgood
+  have hvp := secpSqcScheduleW2_vp view pool hv (by omega)
   rw [hvp] at h
-  have hfp := secpSqcScheduleOpt_fp (regValue yReg s.basis) (hy ▸ regValue_lt yReg s.basis) ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
+  have hfp := secpSqcScheduleW2_fp (regValue yReg s.basis) (hy ▸ regValue_lt yReg s.basis) ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
   refine ⟨h.1, fun u hu => ?_, ?_⟩
   · by_cases hp' : u ∈ pool
     · dsimp only [sqcStrkCoreSubOpt]
@@ -12367,16 +16018,16 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     rwa [ZMod.val_natCast_of_lt h.2.2.2.1] at hval
 
 theorem goodSqcStrkOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
-    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrkOpt g Yval v)).card ≤ 142 * 2 ^ (256 - g) := by
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrkOpt g Yval v)).card ≤ 137 * 2 ^ (256 - g) := by
   unfold GoodSqcStrkOpt
-  have h := runActionsOpt_bad_card g Yval hg hg26 secpSqcScheduleOpt (secpSqcScheduleOpt_valid g hg hg26)
-  have hb := secpSqcScheduleOpt_b2Units
+  have h := runActionsOpt_bad_card g Yval hg hg26 secpSqcScheduleW2 (secpSqcScheduleW2_valid g hg hg26)
+  have hb := secpSqcScheduleW2_b2Units
   have hpow : 512 * 2 ^ 221 ≤ 2 ^ (256 - g) := by
     rw [show (512 : Nat) = 2 ^ 9 by decide, ← pow_add]
     exact Nat.pow_le_pow_right (by decide) (by omega)
-  have hmul : listActionB2UnitsOpt secpSqcScheduleOpt * 2 ^ 221 ≤ 2 ^ (256 - g) :=
+  have hmul : listActionB2UnitsOpt secpSqcScheduleW2 * 2 ^ 221 ≤ 2 ^ (256 - g) :=
     (Nat.mul_le_mul_right _ hb).trans hpow
-  rw [secpSqcScheduleOpt_badMult] at h
+  rw [secpSqcScheduleW2_badMult] at h
   omega
 
 end
