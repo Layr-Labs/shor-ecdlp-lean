@@ -8350,8 +8350,7 @@ theorem secpCPtriOpt_split : secpCPtriOptLo + 2 ^ 128 * secpCPtriOptHi = secpCPt
 
 def frame0Opt : List SqcActionOpt := [
   .leaf1WrapD 0 true,
-  .base (.ySlice true 0 1 0),
-  .base (.const secpCPtriOptLo 0)
+  .base (.ySlice true 0 1 0)
 ]
 def frame1Opt : List SqcActionOpt := [
   .leaf1WrapD 1 false,
@@ -8370,8 +8369,7 @@ def frame3Opt : List SqcActionOpt := [
 ]
 def frame4Opt : List SqcActionOpt := [
   .leaf1WrapD 4 false,
-  .leaf2D 0 4 [(0, true), (64, false)],
-  .base (.const secpCPtriOptHi 0)
+  .leaf2D 0 4 [(0, true), (64, false)]
 ]
 def frame5Opt : List SqcActionOpt := [
   .leaf1WrapD 5 true,
@@ -8431,7 +8429,7 @@ theorem secpSqcScheduleOpt_valid (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
         rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> omega
 
 theorem secpSqcScheduleOpt_tof (g : Nat) (hg : 6 ≤ g) :
-    listActionTofOpt g secpSqcScheduleOpt = 28593 + 147 * g := by
+    listActionTofOpt g secpSqcScheduleOpt = 28337 + 145 * g := by
   simp only [secpSqcScheduleOpt, frame0Opt, frame1Opt, frame2Opt, frame3Opt, frame4Opt, frame5Opt, frame6Opt, frame7Opt,
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionTofOpt, actionTofOpt, actionTof, List.length_cons, List.length_nil]
   omega
@@ -8442,7 +8440,7 @@ theorem secpSqcScheduleOpt_slots (g : Nat) (hg26 : g ≤ 26) :
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionSlotsOpt, actionSlotsOpt, actionSlots, List.length_cons, List.length_nil]
   omega
 
-theorem secpSqcScheduleOpt_badMult : listActionBadMultOpt secpSqcScheduleOpt = 147 := by decide
+theorem secpSqcScheduleOpt_badMult : listActionBadMultOpt secpSqcScheduleOpt = 145 := by decide
 theorem secpSqcScheduleOpt_b2Units : listActionB2UnitsOpt secpSqcScheduleOpt ≤ 512 := by decide
 
 theorem secpSqcScheduleOpt_vp (view pool : List Wire) (hv : view.length = 256) (hp : 16 ≤ pool.length) :
@@ -8508,7 +8506,7 @@ private theorem secp_poly_identity_opt
   dsimp only; ring
 
 theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.Fp) :
-    listActionFpOpt Yval v0 secpSqcScheduleOpt = v0 - (Yval : ECDSAAdd.Fp) * (Yval : ECDSAAdd.Fp) := by
+    listActionFpOpt Yval v0 secpSqcScheduleOpt = v0 - (Yval : ECDSAAdd.Fp) * (Yval : ECDSAAdd.Fp) - (secpCPtriOpt : ECDSAAdd.Fp) := by
   set B : ECDSAAdd.Fp := ((2 ^ 32 : Nat) : ECDSAAdd.Fp)
   set invB : ECDSAAdd.Fp := inv2Pow16Fp * inv2Pow16Fp
   have hBinv : invB * B = 1 := by
@@ -8610,9 +8608,6 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
     [(y 0 : Int), (y 1 : Int), (y 2 : Int), (y 3 : Int), (y 4 : Int), (y 5 : Int), (y 6 : Int), (y 7 : Int)] rfl
   rw [hY_eval] at hkar
   have hkar_fp := congrArg (fun z : Int => (z : ECDSAAdd.Fp)) hkar
-  have hD_fp : ((secpCPtriOptLo : Nat) : ECDSAAdd.Fp) + B ^ 4 * ((secpCPtriOptHi : Nat) : ECDSAAdd.Fp) =
-      ((k2PtriGenConst (2 ^ 32) 3 32 : Int) : ECDSAAdd.Fp) - (extraDConstInt : ECDSAAdd.Fp) := by
-    rw [← secpCPtriOpt_cast, ← secpCPtriOpt_split, Nat.cast_add, Nat.cast_mul, h128_eq]
   have hextra_fp : (extraDConstInt : ECDSAAdd.Fp) =
       (1 - B - B ^ 2 + B ^ 3 - B ^ 4 + B ^ 5 + B ^ 6 - B ^ 7) * (1 - B ^ 2 - B ^ 4 + B ^ 6) * C62 +
       (B ^ 2 - B ^ 3 - B ^ 6 + B ^ 7) * (1 - B ^ 4) * C64 +
@@ -8667,8 +8662,6 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
   set p26 : ECDSAAdd.Fp := (ptriVal 35 ((y 0 : Int) + (y 4 : Int) + ((y 2 : Int) + (y 6 : Int)) + ((y 1 : Int) + (y 5 : Int) + ((y 3 : Int) + (y 7 : Int)))) : ECDSAAdd.Fp)
   set Ylo : ECDSAAdd.Fp := (y 0 : ECDSAAdd.Fp) + B * (y 1 : ECDSAAdd.Fp) + B ^ 2 * (y 2 : ECDSAAdd.Fp) + B ^ 3 * (y 3 : ECDSAAdd.Fp)
   set Yhi : ECDSAAdd.Fp := (y 4 : ECDSAAdd.Fp) + B * (y 5 : ECDSAAdd.Fp) + B ^ 2 * (y 6 : ECDSAAdd.Fp) + B ^ 3 * (y 7 : ECDSAAdd.Fp)
-  set D0 : ECDSAAdd.Fp := ((secpCPtriOptLo : Nat) : ECDSAAdd.Fp)
-  set D1 : ECDSAAdd.Fp := ((secpCPtriOptHi : Nat) : ECDSAAdd.Fp)
   set M : ECDSAAdd.Fp := 1 - B ^ 2 - B ^ 4 + B ^ 6
   have hsum8 : ((limbSumVal Yval [0, 4, 2, 6, 1, 5, 3, 7] : Int)) =
       (y 0 : Int) + (y 4 : Int) + ((y 2 : Int) + (y 6 : Int)) + ((y 1 : Int) + (y 5 : Int) + ((y 3 : Int) + (y 7 : Int))) := by
@@ -8693,7 +8686,7 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
       have hdiv : (Yval / 2 ^ 128) / 2 ^ 96 = Yval / 2 ^ 224 := by rw [Nat.div_div_eq_div_mul, ← pow_add]
       rw [hdiv] at hd2; omega
     rw [hnat, Nat.cast_add, Nat.cast_mul, hYlo, hys43, h128_eq]
-  have hls_fp0 : ∀ x, listActionFpOpt Yval x frame0Opt = x + (M * (C62 + (B - 1) * p0) + (y 0 : ECDSAAdd.Fp) + D0) := fun x => by
+  have hls_fp0 : ∀ x, listActionFpOpt Yval x frame0Opt = x + (M * (C62 + (B - 1) * p0) + (y 0 : ECDSAAdd.Fp) + 0) := fun x => by
     simp only [frame0Opt, listActionFpOpt, actionFpOpt, actionFp, Bool.false_eq_true, ↓reduceIte, h0_eq, Nat.mul_zero, pow_zero, Nat.div_one, hys01]
     have hy0 : ((Yval % 2 ^ 32 : Nat) : Int) = (y 0 : Int) := by simp [y]
     rw [hy0]; change _ = _; ring
@@ -8730,8 +8723,8 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
     have hc : (2 * ((2 : ECDSAAdd.Fp) ^ 64 - 1)) = C64 := by dsimp only [C64]; push_cast; ring
     rw [hc]; ring
   have hls_fp4 : ∀ x, listActionFpOpt Yval x frame4Opt =
-      x + ((-M * (C62 + (B - 1) * p9)) + ((1 - B ^ 2) * (C64 + (B - 1) * p18)) + D1) := fun x => by
-    simp only [frame4Opt, listActionFpOpt, actionFpOpt, actionFp, foldManyDeltaInt, Bool.false_eq_true, ↓reduceIte, add_zero, h0_eq, h64_eq, Nat.mul_zero, pow_zero, Nat.div_one, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_one, hB_cast]
+      x + ((-M * (C62 + (B - 1) * p9)) + ((1 - B ^ 2) * (C64 + (B - 1) * p18)) + 0) := fun x => by
+    simp only [frame4Opt, listActionFpOpt, actionFpOpt, foldManyDeltaInt, Bool.false_eq_true, ↓reduceIte, add_zero, h0_eq, h64_eq, Nat.mul_zero, pow_zero, Nat.div_one, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_one, hB_cast]
     have h18' : (((Yval % 2 ^ 32 + Yval / 2 ^ 128 % 2 ^ 32 : Nat) : Int)) = (y 0 : Int) + (y 4 : Int) := by simp [y]
     rw [h18']; change _ = _
     have hc : (2 * ((2 : ECDSAAdd.Fp) ^ 64 - 1)) = C64 := by dsimp only [C64]; push_cast; ring
@@ -8778,7 +8771,7 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
     linear_combination -(y 7 : ECDSAAdd.Fp) * hB8_eq
   have hsched : listActionFpOpt Yval v0 secpSqcScheduleOpt =
       v0 + (
-        (M * (C62 + (B - 1) * p0) + (y 0 : ECDSAAdd.Fp) + D0) +
+        (M * (C62 + (B - 1) * p0) + (y 0 : ECDSAAdd.Fp) + 0) +
         B * ((-M * (C62 + (B - 1) * p1)) + (-M * p2 + (1 - B ^ 4) * C64) -
           ((y 0 : ECDSAAdd.Fp) + B * (y 0 : ECDSAAdd.Fp) + B ^ 2 * ((y 0 : ECDSAAdd.Fp) + (y 1 : ECDSAAdd.Fp) + (y 2 : ECDSAAdd.Fp)) +
            B ^ 3 * ((y 0 : ECDSAAdd.Fp) + (y 1 : ECDSAAdd.Fp) + (y 3 : ECDSAAdd.Fp)) +
@@ -8787,7 +8780,7 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
            B ^ 6 * ((y 0 : ECDSAAdd.Fp) + (y 1 : ECDSAAdd.Fp) + (y 2 : ECDSAAdd.Fp) + (y 3 : ECDSAAdd.Fp) + (y 4 : ECDSAAdd.Fp) + (y 5 : ECDSAAdd.Fp) + (y 6 : ECDSAAdd.Fp)))) +
         B ^ 2 * ((-M * (C62 + (B - 1) * p3)) + ((1 - B ^ 4) * (C64 + (B - 1) * p6))) +
         B ^ 3 * ((M * (C62 + (B - 1) * p4)) + (M * p5 - (1 - B ^ 4) * C64) + (-(1 - B ^ 4) * (C64 + (B - 1) * p7)) + ((-1) * 1 * p8 + 1 * B ^ 4 * p8)) +
-        B ^ 4 * ((-M * (C62 + (B - 1) * p9)) + ((1 - B ^ 2) * (C64 + (B - 1) * p18)) + D1) +
+        B ^ 4 * ((-M * (C62 + (B - 1) * p9)) + ((1 - B ^ 2) * (C64 + (B - 1) * p18)) + 0) +
         B ^ 5 * ((M * (C62 + (B - 1) * p10)) + (M * p11 - (1 - B ^ 4) * C64) + (-(1 - B ^ 2) * (C64 + (B - 1) * p19)) + ((-1) * 1 * p20 + 1 * B ^ 2 * p20)) +
         B ^ 6 * ((M * (C62 + (B - 1) * p12)) + (-(1 - B ^ 4) * (C64 + (B - 1) * p15)) + (-(1 - B ^ 2) * (C64 + (B - 1) * p21)) + ((-1) * 1 * p24 + 1 * B * p24)) +
         B ^ 7 * ((-M * (C62 + (B - 1) * p13)) + (-M * p14 + (1 - B ^ 4) * C64) + ((1 - B ^ 4) * (C64 + (B - 1) * p16)) + (1 * 1 * p17 + (-1) * B ^ 4 * p17) +
@@ -8802,16 +8795,16 @@ theorem secpSqcScheduleOpt_fp (Yval : Nat) (hY : Yval < 2 ^ 256) (v0 : ECDSAAdd.
     simp only [listActionFpOpt_append, hls_fp0, hls_fp1, hls_fp2, hls_fp3, hls_fp4, hls_fp5, hls_fp6, hls_fp7, hredc2, hredc14]
     exact hscale _ _ _ _ _ _ _ _
   rw [hsched, secp_poly_identity_opt B C62 C64 (y 0) (y 1) (y 2) (y 3) (y 4) (y 5) (y 6) (y 7)
-      p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 D0 D1]
+      p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 0 0]
   simp only [k2PtriGen, diagLimbs, geomSum0, List.take, List.drop, List.zipWith,
     Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast, Int.cast_zero, Int.cast_one] at hkar_fp
   have hY_eq : Ylo + B ^ 4 * Yhi = (Yval : ECDSAAdd.Fp) := by rw [hY_full, hYlo, hYhi]
   rw [hB_cast] at hkar_fp
-  rw [hY_eq, hD_fp, hextra_fp]
+  rw [hY_eq, secpCPtriOpt_cast, hextra_fp]
   linear_combination -hkar_fp
 
-/-- Top-level Increment 2.0 `SQC_STRK` squarer: computes `view ← (view - yReg^2) mod p` using `pool` (`≥ 786` clean wires)
-    in `28,593 + 147 * g` Toffolis (`32,415` at `g = 26`, `-1,241` Tof/win vs `33,656`) with `badMult = 148` (`≤ 148 * 2^(256 - g)`). -/
+/-- Top-level Increment 2.0 `SQC_STRK` squarer: computes `view ← (view - yReg^2 - secpCPtriOpt) mod p` using `pool` (`≥ 786` clean wires)
+    in `28,337 + 145 * g` Toffolis (`32,107` at `g = 26`, `-308` Tof/win by absorbing `secpCPtriOpt` into classical `k1` unblinding!) with `badMult = 146` (`≤ 146 * 2^(256 - g)`). -/
 def sqcStrkCoreSubOpt (g : Nat) (yReg view pool : List Wire) : Program :=
   runActionsOptProg g yReg (view, pool) secpSqcScheduleOpt
 
@@ -8821,8 +8814,8 @@ def GoodSqcStrkOpt (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
 theorem sqcStrkCoreSubOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
-    toffoliCount (sqcStrkCoreSubOpt g yReg view pool) = 28593 + 147 * g ∧
-    measurementCount (sqcStrkCoreSubOpt g yReg view pool) = 28593 + 147 * g := by
+    toffoliCount (sqcStrkCoreSubOpt g yReg view pool) = 28337 + 145 * g ∧
+    measurementCount (sqcStrkCoreSubOpt g yReg view pool) = 28337 + 145 * g := by
   have h := runActionsOpt_counts g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26)
   rw [secpSqcScheduleOpt_tof g hg] at h; exact h
 
@@ -8845,7 +8838,7 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     out.phase = s.phase ∧
     (∀ u, u ∉ view → out.basis u = s.basis u) ∧
     regValue view out.basis =
-      (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp) * ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp)).val := by
+      (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp) * ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp) - (secpCPtriOpt : ECDSAAdd.Fp)).val := by
   have h := runActionsOpt_correct g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26) s mBits hp0 hv_lt hgood
   have hvp := secpSqcScheduleOpt_vp view pool hv (by omega)
   rw [hvp] at h
@@ -8859,7 +8852,7 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     rwa [ZMod.val_natCast_of_lt h.2.2.2.1] at hval
 
 theorem goodSqcStrkOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
-    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrkOpt g Yval v)).card ≤ 148 * 2 ^ (256 - g) := by
+    (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrkOpt g Yval v)).card ≤ 146 * 2 ^ (256 - g) := by
   unfold GoodSqcStrkOpt
   have h := runActionsOpt_bad_card g Yval hg hg26 secpSqcScheduleOpt (secpSqcScheduleOpt_valid g hg hg26)
   have hb := secpSqcScheduleOpt_b2Units
