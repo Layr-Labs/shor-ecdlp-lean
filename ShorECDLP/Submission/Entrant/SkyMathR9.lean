@@ -597,7 +597,7 @@ theorem psiB4625_R9_contract {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   linarith
 
 theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu : 0 < u) (hv : 0 < v) :
-    (2357 / 1000 : ℝ) ≤ phiF375_R8 C D * ((u * v) * psiB4625_R9 u v) ^ (10 / 7 : ℝ) * (C * u + D * v) ^ (15 / 4 : ℝ) := by
+    (1831 / 1000 : ℝ) ≤ phiF375_R8 C D * ((u * v) * psiB4625_R9 u v) ^ (10 / 7 : ℝ) * (C * u + D * v) ^ (15 / 4 : ℝ) := by
   have hf := phiF375_R8_lowerQ hC hD
   have hb0 : ((389 * u ^ 2 + 3000 * u * v + 100 * v ^ 2) / 100) / ((u * v) ^ (7 / 8 : ℝ) * (u + v) ^ (23 / 8 : ℝ)) ≤
       (u * v) * psiB4625_R9 u v := by
@@ -630,11 +630,11 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
   have hx : 0 < x := by positivity
   have hy : 0 < y := by positivity
   have hxy : 0 < x * y := by positivity
-  have hhom : ((2167 * C ^ 2 + 16150 * C * D + 314 * D ^ 2) / 10000) /
+  have hhom : ((1683 * C ^ 2 + 15770 * C * D + 300 * D ^ 2) / 10000) /
       (C ^ 2 * D ^ 2 * Real.sqrt (C * D) * (C + D) ^ (3 / 4 : ℝ)) *
       (((389 * u ^ 2 + 3000 * u * v + 100 * v ^ 2) / 100) / ((u * v) ^ (7 / 8 : ℝ) * (u + v) ^ (23 / 8 : ℝ))) ^ (10 / 7 : ℝ) *
       (C * u + D * v) ^ (15 / 4 : ℝ) =
-      ((2167 * x ^ 2 + 16150 * x + 314) / 10000) * (x * y + 1) ^ (15 / 4 : ℝ) /
+      ((1683 * x ^ 2 + 15770 * x + 300) / 10000) * (x * y + 1) ^ (15 / 4 : ℝ) /
       (x ^ (5 / 2 : ℝ) * (x + 1) ^ (3 / 4 : ℝ) * y ^ (5 / 4 : ℝ) *
         ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ)) := by
     have hCeq : C = x * D := by rw [hxdef]; field_simp
@@ -676,7 +676,7 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
     have he1 : (7 / 8 : ℝ) * (10 / 7 : ℝ) = 5 / 4 := by norm_num
     have he3 : (-(21 / 8 : ℝ)) * (10 / 7 : ℝ) = -(15 / 4 : ℝ) := by norm_num
     rw [he1, he3, hsq, h1, h2]
-    have hpoly : 2167 * (x * D) ^ 2 + 16150 * (x * D) * D + 314 * D ^ 2 = (2167 * x ^ 2 + 16150 * x + 314) * D ^ 2 := by ring
+    have hpoly : 1683 * (x * D) ^ 2 + 15770 * (x * D) * D + 300 * D ^ 2 = (1683 * x ^ 2 + 15770 * x + 300) * D ^ 2 := by ring
     rw [hpoly]
     have hDpow : D ^ 2 * D ^ 2 * D * D ^ (3 / 4 : ℝ) = D ^ (23 / 4 : ℝ) := by
       have : D ^ 2 * D ^ 2 * D = D ^ (5 : ℝ) := by rw [show (5 : ℝ) = ((5 : Nat) : ℝ) by norm_num, Real.rpow_natCast]; ring
@@ -694,10 +694,10 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
     have hneY : y ^ (5 / 4 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hy _).ne'
     have hneY1 : ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ) ≠ 0 :=
       (Real.rpow_pos_of_pos (by positivity) _).ne'
-    calc ((2167 * x ^ 2 + 16150 * x + 314) * D ^ 2 / 10000) / ((x * D) ^ 2 * D ^ 2 * (x ^ (1 / 2 : ℝ) * D) * ((x + 1) ^ (3 / 4 : ℝ) * D ^ (3 / 4 : ℝ))) *
+    calc ((1683 * x ^ 2 + 15770 * x + 300) * D ^ 2 / 10000) / ((x * D) ^ 2 * D ^ 2 * (x ^ (1 / 2 : ℝ) * D) * ((x + 1) ^ (3 / 4 : ℝ) * D ^ (3 / 4 : ℝ))) *
           (1 / (y ^ (5 / 4 : ℝ) * ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ)) * v ^ (-(15 / 4 : ℝ))) *
           ((x * y + 1) ^ (15 / 4 : ℝ) * D ^ (15 / 4 : ℝ) * v ^ (15 / 4 : ℝ))
-        = ((2167 * x ^ 2 + 16150 * x + 314) / 10000) * (x * y + 1) ^ (15 / 4 : ℝ) *
+        = ((1683 * x ^ 2 + 15770 * x + 300) / 10000) * (x * y + 1) ^ (15 / 4 : ℝ) *
           (D ^ (15 / 4 : ℝ) * D ^ 2) * (v ^ (-(15 / 4 : ℝ)) * v ^ (15 / 4 : ℝ)) /
           ((x ^ 2 * x ^ (1 / 2 : ℝ)) * (D ^ 2 * D ^ 2 * D * D ^ (3 / 4 : ℝ)) * (x + 1) ^ (3 / 4 : ℝ) * y ^ (5 / 4 : ℝ) *
             ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ)) := by ring
@@ -779,10 +779,10 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
     have hx_b : x ^ (9 / 4 : ℝ) ≤ x ^ 2 := by
       have := Real.rpow_le_rpow_of_exponent_ge hx hx1 (by norm_num : (2 : ℝ) ≤ 9 / 4)
       simpa [show x ^ (2 : ℝ) = x ^ 2 by rw [show (2 : ℝ) = ((2 : Nat) : ℝ) by norm_num, Real.rpow_natCast]] using this
-    have hpoly : (2357 / 1000 : ℝ) * (x ^ (5 / 4 : ℝ) + (3 / 4 : ℝ) * x ^ (9 / 4 : ℝ)) ≤
-        (1088002 / 100000 : ℝ) * ((2167 * x ^ 2 + 16150 * x + 314) / 10000) := by nlinarith
+    have hpoly : (1831 / 1000 : ℝ) * (x ^ (5 / 4 : ℝ) + (3 / 4 : ℝ) * x ^ (9 / 4 : ℝ)) ≤
+        (1088002 / 100000 : ℝ) * ((1683 * x ^ 2 + 15770 * x + 300) / 10000) := by nlinarith
     have hmul := mul_le_mul hpoly hamA (by positivity) (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 2357 / 1000)]
+    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 1831 / 1000)]
   · have hy1' : 1 ≤ y := le_of_not_ge hy1
     have hden : x ^ (5 / 2 : ℝ) * (x + 1) ^ (3 / 4 : ℝ) * y ^ (5 / 4 : ℝ) *
         ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ) ≤
@@ -794,10 +794,10 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
       calc x ^ (5 / 2 : ℝ) * (1 + 3 / 4 * x) * (y ^ (5 / 4 : ℝ) * (143700 / 1000000 * y ^ (5 / 4 : ℝ)))
           = 143700 / 1000000 * (1 + 3 / 4 * x) * (x ^ (5 / 2 : ℝ) * (y ^ (5 / 4 : ℝ) * y ^ (5 / 4 : ℝ))) := by ring
         _ = _ := by rw [hy25]
-    have hpoly : (2357 / 1000 : ℝ) * ((143700 / 1000000 : ℝ) * (1 + (3 / 4 : ℝ) * x)) ≤
-        (1088002 / 100000 : ℝ) * ((2167 * x ^ 2 + 16150 * x + 314) / 10000) := by nlinarith
+    have hpoly : (1831 / 1000 : ℝ) * ((143700 / 1000000 : ℝ) * (1 + (3 / 4 : ℝ) * x)) ≤
+        (1088002 / 100000 : ℝ) * ((1683 * x ^ 2 + 15770 * x + 300) / 10000) := by nlinarith
     have hmul := mul_le_mul hpoly hamB (by positivity) (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 2357 / 1000)]
+    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 1831 / 1000)]
   · have hx1' : 1 ≤ x := le_of_not_ge hx1
     have hden : x ^ (5 / 2 : ℝ) * (x + 1) ^ (3 / 4 : ℝ) * y ^ (5 / 4 : ℝ) *
         ((y + 1) ^ (23 / 8 : ℝ) / ((389 * y ^ 2 + 3000 * y + 100) / 100)) ^ (10 / 7 : ℝ) ≤
@@ -817,10 +817,10 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
           = ((x ^ 2 * x ^ (5 / 4 : ℝ)) + 3 / 4 * (x * x ^ (5 / 4 : ℝ))) * y ^ (5 / 4 : ℝ) := by ring
         _ = x ^ (5 / 2 : ℝ) * (x ^ (3 / 4 : ℝ) + 3 / 4 * x ^ (-(1 / 4 : ℝ))) * (y ^ (5 / 4 : ℝ) * 1) := by
             rw [hx2, hx1a]; ring
-    have hpoly : (2357 / 1000 : ℝ) * (x ^ 2 + (3 / 4 : ℝ) * x) ≤
-        (1088002 / 100000 : ℝ) * ((2167 * x ^ 2 + 16150 * x + 314) / 10000) := by nlinarith
+    have hpoly : (1831 / 1000 : ℝ) * (x ^ 2 + (3 / 4 : ℝ) * x) ≤
+        (1088002 / 100000 : ℝ) * ((1683 * x ^ 2 + 15770 * x + 300) / 10000) := by nlinarith
     have hmul := mul_le_mul hpoly hamA (by positivity) (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 2357 / 1000)]
+    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 1831 / 1000)]
   · have hx1' : 1 ≤ x := le_of_not_ge hx1
     have hy1' : 1 ≤ y := le_of_not_ge hy1
     have hden : x ^ (5 / 2 : ℝ) * (x + 1) ^ (3 / 4 : ℝ) * y ^ (5 / 4 : ℝ) *
@@ -839,10 +839,10 @@ theorem coupling_lower_375_4625_R9 {C D u v : ℝ} (hC : 0 < C) (hD : 0 < D) (hu
       have := Real.rpow_le_rpow_of_exponent_le hx1' (by norm_num : -(1 / 4 : ℝ) ≤ 0); simpa using this
     have hx_a : x ^ (3 / 4 : ℝ) ≤ x := by
       have := Real.rpow_le_rpow_of_exponent_le hx1' (by norm_num : (3 / 4 : ℝ) ≤ 1); simpa using this
-    have hpoly : (2357 / 1000 : ℝ) * ((143700 / 1000000 : ℝ) * (x ^ (3 / 4 : ℝ) + (3 / 4 : ℝ) * x ^ (-(1 / 4 : ℝ)))) ≤
-        (1088002 / 100000 : ℝ) * ((2167 * x ^ 2 + 16150 * x + 314) / 10000) := by nlinarith
+    have hpoly : (1831 / 1000 : ℝ) * ((143700 / 1000000 : ℝ) * (x ^ (3 / 4 : ℝ) + (3 / 4 : ℝ) * x ^ (-(1 / 4 : ℝ)))) ≤
+        (1088002 / 100000 : ℝ) * ((1683 * x ^ 2 + 15770 * x + 300) / 10000) := by nlinarith
     have hmul := mul_le_mul hpoly hamB (by positivity) (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 2357 / 1000)]
+    nlinarith [mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 1831 / 1000)]
 
 /-- Sharp fiber bound under `2 * p < 3 * C * D` (`θ = 2/3`): the quadratic constraint
 `3*v*D^2 + 2*p*u < 3*p*D` + the exact SOS identity `2028*(N-1)^2 - (1728*N^2 - 2496*N) = 12*(5*N - 13)^2 ≥ 0`
@@ -1439,7 +1439,7 @@ private theorem case3_card_bound_psiB (psiB : ℝ → ℝ → ℝ) (rhoB : ℝ)
 theorem badS_k0_zero_union_S1_R9 (S m : Nat) (s : ℝ) (hS : S ≤ 512) (hm : 1 + m ≤ S) (hs : 0 < s) :
     ((S1_tilde_R10 m).card : ℝ) + ((BadS_k0 S 0 \ S1_tilde_R10 m).card : ℝ) ≤ (2 : ℝ) ^ 256 * (
       (1 / 2 : ℝ) * (2 : ℝ) ^ 192 * phiG4_R9 2 1 * muG4_R9 ^ m +
-      (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 +
+      (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 +
       (13 / 24 : ℝ) * psiB4625_R9 1 1 * rhoB4625_R9 ^ (S - (1 + m)) / (1 - rhoB4625_R9) / s ^ 7) := by
   set T0 : ℝ := s ^ 7
   have hT0 : 0 < T0 := by positivity
@@ -1488,12 +1488,12 @@ theorem badS_k0_zero_union_S1_R9 (S m : Nat) (s : ℝ) (hS : S ≤ 512) (hm : 1 
     have hxodd : x % 2 = 1 := by simpa using hmem.2.2
     have hCD_gt := not_S1_tilde_3CD_gt_2p hx0 hxp hxodd hu_t hxnS1
     exact ⟨hx0, hxp, hu_S, hu_t, htr_t, hCpos, hCeven, hxodd, hCD_gt⟩
-  have hS2 : (S2.card : ℝ) ≤ (2 : ℝ) ^ 256 * ((1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10) := by
+  have hS2 : (S2.card : ℝ) ≤ (2 : ℝ) ^ 256 * ((1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10) := by
     let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m
     have hfib := card_le_list_sum_fiber S2 (pathsOf allKinds m) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
     have hper_γ : ∀ γ ∈ pathsOf allKinds m,
         ((S2.filter (fun x => f1 x = γ)).card : ℝ) ≤
-          (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+          (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
       intro γ _
       set F := S2.filter (fun x => f1 x = γ)
       have hpos := runF_pos γ (by omega : 0 < 2) (by omega : 0 < 1)
@@ -1543,14 +1543,14 @@ theorem badS_k0_zero_union_S1_R9 (S m : Nat) (s : ℝ) (hS : S ≤ 512) (hm : 1 
           dsimp only [T0]
           rw [← Real.rpow_natCast s 7, ← Real.rpow_mul hs.le, ← Real.rpow_natCast s 10]; norm_num
         have hphiF_pos := phiF375_R8_pos hC_R hD_R
-        have h1 : (2357 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960 :=
+        have h1 : (1831 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960 :=
           hcoup.trans (mul_le_mul (mul_le_mul_of_nonneg_left hpsi_pow hphiF_pos.le) hpow960 (by positivity) (by positivity))
         have hcard1 : (F.card : ℝ) ≤ 1 := by exact_mod_cast hcF
-        have h2 : (1 : ℝ) ≤ (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
-          have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 2357)
-          have heq1 : (1000 / 2357 : ℝ) * (2357 / 1000 : ℝ) = 1 := by norm_num
-          have heq2 : (1000 / 2357 : ℝ) * (phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960) =
-              (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+        have h2 : (1 : ℝ) ≤ (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+          have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 1831)
+          have heq1 : (1000 / 1831 : ℝ) * (1831 / 1000 : ℝ) = 1 := by norm_num
+          have heq2 : (1000 / 1831 : ℝ) * (phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960) =
+              (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
             generalize (2 : ℝ) ^ 960 = P960; ring
           rwa [heq1, heq2] at hm'
         exact hcard1.trans h2
@@ -1579,7 +1579,7 @@ theorem badS_k0_zero_union_S1_R9 (S m : Nat) (s : ℝ) (hS : S ≤ 512) (hm : 1 
   generalize (2 : ℝ) ^ 704 = P704 at hS2 ⊢
   linarith
 
-def d_S2fac375_4625_R9 : DyadicHi := DyadicHi.ofRat 1000 2357
+def d_S2fac375_4625_R9 : DyadicHi := DyadicHi.ofRat 1000 1831
 def d_rhoB4625_R9 : DyadicHi := DyadicHi.ofRat 32620 100000
 def d_S3o1Q1_4625_R9 : DyadicHi := DyadicHi.ofRat 14427339563 1617120000
 
@@ -1599,13 +1599,13 @@ theorem evalK0ZeroQ1_440_R9_sound (S m e tNum tDen : Nat)
   have hm_lt : m < 4096 := by omega
   have hmb_lt : S - (1 + m) < 4096 := by omega
   have hf21_1 : phiG4_R9 2 1 ≤ d_phiG4_R9_21.toReal :=
-    phiG4_R9_21_le.trans (DyadicHi.ofRat_sound 705496733 1000000000 (by decide))
+    phiG4_R9_21_le.trans (DyadicHi.ofRat_sound 707065501 1000000000 (by decide))
   have hrF1 : muG4_R9 ≤ d_muG4_R9.toReal :=
-    (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50907 100000 (by decide))
+    (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50917 100000 (by decide))
   have hf21_2 : phiF375_R8 2 1 ≤ d_phiF375_R8_21.toReal :=
-    phiF375_R8_21_le.trans (DyadicHi.ofRat_sound 787319 1000000 (by decide))
+    phiF375_R8_21_le.trans (DyadicHi.ofRat_sound 787322 1000000 (by decide))
   have hrF2 : rhoF375_R8 ≤ d_rhoF375_R8_R8.toReal :=
-    (le_of_eq (by unfold rhoF375_R8; norm_num)).trans (DyadicHi.ofRat_sound 46100 100000 (by decide))
+    (le_of_eq (by unfold rhoF375_R8; norm_num)).trans (DyadicHi.ofRat_sound 46053 100000 (by decide))
   have hrB : rhoB4625_R9 ≤ d_rhoB4625_R9.toReal :=
     (le_of_eq (by unfold rhoB4625_R9; norm_num)).trans (DyadicHi.ofRat_sound 32620 100000 (by decide))
   have h1 : (1 / 2 : ℝ) * (2 : ℝ) ^ 192 * phiG4_R9 2 1 * muG4_R9 ^ m ≤ ((d_phiG4_R9_21.mul (d_muG4_R9.pow m)).shift 191).toReal := by
@@ -1615,7 +1615,7 @@ theorem evalK0ZeroQ1_440_R9_sound (S m e tNum tDen : Nat)
     have h191 : (1 / 2 : ℝ) * (2 : ℝ) ^ 192 = (2 : ℝ) ^ 191 := by norm_num
     rw [h191, mul_assoc, mul_comm ((2 : ℝ) ^ 191)]
     exact (mul_le_mul_of_nonneg_right hmul (by positivity)).trans (by simpa only [zpow_natCast] using DyadicHi.shift_sound _ 191)
-  have hS2_le : (1000 / 2357 : ℝ) ≤ d_S2fac375_4625_R9.toReal := DyadicHi.ofRat_sound 1000 2357 (by decide)
+  have hS2_le : (1000 / 1831 : ℝ) ≤ d_S2fac375_4625_R9.toReal := DyadicHi.ofRat_sound 1000 1831 (by decide)
   have hS3_le : (13 / 24 : ℝ) * psiB4625_R9 1 1 / (1 - rhoB4625_R9) ≤ d_S3o1Q1_4625_R9.toReal := by
     have hp11 : psiB4625_R9 1 1 ≤ 11097953510 / 1000000000 := psiB4625_R9_11_le
     have hrb : rhoB4625_R9 = 32620 / 100000 := rfl
@@ -1626,7 +1626,7 @@ theorem evalK0ZeroQ1_440_R9_sound (S m e tNum tDen : Nat)
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hp11 (by norm_num)) (by norm_num)
         _ = (14427339563 : ℝ) / 1617120000 := by norm_num
     exact hnum.trans (DyadicHi.ofRat_sound 14427339563 1617120000 (by decide))
-  have h2 : (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 ≤
+  have h2 : (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 ≤
       (((d_S2fac375_4625_R9.mul ((DyadicHi.ofRat tNum tDen).pow 10)).mul (d_phiF375_R8_21.mul (d_rhoF375_R8_R8.pow m))).shift (704 - 10 * (e : Int))).toReal := by
     have hr_nn : (0 : ℝ) ≤ rhoF375_R8 := by unfold rhoF375_R8; norm_num
     have hp := (pow_le_pow_left₀ hr_nn hrF2 m).trans (DyadicHi.pow_sound _ m hm_lt)
@@ -1634,8 +1634,8 @@ theorem evalK0ZeroQ1_440_R9_sound (S m e tNum tDen : Nat)
     have ht10 := (pow_le_pow_left₀ (by positivity) (DyadicHi.ofRat_sound tNum tDen htD) 10).trans (DyadicHi.pow_sound _ 10 (by decide))
     have hfac := (mul_le_mul hS2_le ht10 (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
     have h2' := (mul_le_mul hfac h1' (mul_nonneg (phiF375_R8_pos (by norm_num) (by norm_num)).le (pow_nonneg hr_nn m)) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
-    have hrew : (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 =
-        (((1000 / 2357 : ℝ) * ((tNum : ℝ) / (tDen : ℝ)) ^ 10) * (phiF375_R8 2 1 * rhoF375_R8 ^ m)) *
+    have hrew : (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 =
+        (((1000 / 1831 : ℝ) * ((tNum : ℝ) / (tDen : ℝ)) ^ 10) * (phiF375_R8 2 1 * rhoF375_R8 ^ m)) *
           (2 : ℝ) ^ ((704 : Int) - 10 * (e : Int)) := by
       dsimp only [s]
       rw [div_pow, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), show (704 : Int) = ((704 : Nat) : Int) from rfl,
@@ -3447,7 +3447,7 @@ theorem cntMinEg_21_all (X : ℝ) (hX : 2 ≤ X) (g n : Nat) (hg : g ≤ n) :
 
 theorem badDrop_k0_zero_bound_G4_R9 (i d t g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 255) (hg : g + 1 ≤ i) (hd1 : 1 ≤ d) :
     ((BadDrop_k0 i d g 0).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) +
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) +
       (if i + d + t ≤ 255 then 0 else ((cntMinEgNum g : ℝ) / 2000) * (2 : ℝ) ^ t * (2 : ℝ) ^ (2 * d)) := by
   set S0 := BadDrop_k0 i d g 0
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (i - 1)
@@ -3512,7 +3512,7 @@ theorem badDrop_k0_zero_bound_G4_R9 (i d t g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
       exact Nat.mul_le_mul hmin_nat hmax_nat
     exact ⟨hmin, hprod⟩
   have hD1 : (D1.card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) := by
+      (2 : ℝ) ^ 256 * ((1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) := by
     have hfib := card_le_list_sum_fiber D1 (pathsOf allKinds (i - 1)) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
     set fac : ℝ := 1 + 1 / (2 : ℝ) ^ t
     have hfac_pos : 0 < fac := by dsimp [fac]; positivity
@@ -3635,7 +3635,7 @@ theorem badDrop_k0_zero_bound_G4_R9 (i d t g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
 
 theorem badDrop_k0_zero_bound_u_G4_R9 (i d g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 255) (hg : g + 1 ≤ i) (hd1 : 1 ≤ d) :
     ((BadDrop_k0 i d g 0).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * (((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) +
+      (2 : ℝ) ^ 256 * (((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) +
       ((cntMinEgNum g : ℝ) / 2000) * (2 : ℝ) ^ (2 * d) := by
   set S0 := BadDrop_k0 i d g 0
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (i - 1)
@@ -3721,7 +3721,7 @@ theorem badDrop_k0_zero_bound_u_G4_R9 (i d g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
     (by push_cast; exact one_le_pow₀ (by norm_num))
     (by rw [← pow_mul, mul_comm d 2]; push_cast; have := pow_pos (show (0 : ℝ) < 2 by norm_num) (2 * d); nlinarith)
   have ht1 : (2 : ℝ) ^ 256 * ((pathsOf allKinds (i - 1)).map (fun γ => if eSuf g γ then fMinInv ((2 : ℝ) ^ d) (runF (2, 1) γ).1 (runF (2, 1) γ).2 else 0)).sum ≤
-      (2 : ℝ) ^ 256 * (((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) := by
+      (2 : ℝ) ^ 256 * (((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g) := by
     refine (mul_le_mul_of_nonneg_left hbox (by positivity)).trans_eq ?_
     rw [sqrt_two_pow_eq d]; simp only [Nat.cast_ofNat, Nat.cast_one, one_div_pow]; ring
   have ht2 : ((pathsOf allKinds (i - 1)).map (fun γ => if eSuf g γ ∧ min ((runF (2, 1) γ).1 : ℝ) ((runF (2, 1) γ).2 : ℝ) ≤ (2 : ℝ) ^ d then (1 : ℝ) else 0)).sum ≤
@@ -3737,14 +3737,14 @@ theorem badDrop_k0_zero_bound_u_G4_R9 (i d g : Nat) (hi1 : 1 ≤ i) (hd : d ≤ 
 def evalBadDropStepK0ZeroT1_G4_R9 (i d t g : Nat) : DyadicHi :=
   let c : DyadicHi := d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩
   let k := min (i - 1 - g) (2 * d)
-  let d1 := ((c.mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
+  let d1 := ((c.mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
   let d2 := if i + d + t ≤ 255 then DyadicHi.zero else
     (DyadicHi.ofRat (cntMinEgNum g) 2000).shift ((2 * d : Int) - 256 + (t : Int))
   d1.add d2
 
 def evalBadDropStepK0ZeroU1_G4_R9 (i d g : Nat) : DyadicHi :=
   let k := min (i - 1 - g) (2 * d)
-  let d1 := ((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
+  let d1 := ((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))
   let d2 := (DyadicHi.ofRat (cntMinEgNum g) 2000).shift ((2 * d : Int) - 256)
   d1.add d2
 
@@ -3762,25 +3762,25 @@ theorem evalBadDropStepK0ZeroT1_G4_R9_sound (i d t g : Nat) (hi1 : 1 ≤ i) (hi_
     (hg : g + 1 ≤ i) :
     ((BadDrop_k0 i d g 0).card : ℝ) ≤ (evalBadDropStepK0ZeroT1_G4_R9 i d t g).toReal * (2 : ℝ) ^ 256 := by
   have hb := badDrop_k0_zero_bound_G4_R9 i d t g hi1 hd hg hd1
-  have hmu0 : 0 < muG4E_R9 := by unfold muG4E_R9; norm_num
-  have hpsi_le : psiG4 2 1 ≤ d_psiG4_21.toReal := psiG4_21_le.trans (DyadicHi.ofRat_sound 631989 1000000 (by decide))
+  have hmu0 : 0 < muG4_R9 := by unfold muG4_R9; norm_num
+  have hpsi_le : psiG4 2 1 ≤ d_psiG4_21.toReal := psiG4_21_le.trans (DyadicHi.ofRat_sound 689137 1000000 (by decide))
   have hph : Real.sqrt 2 ^ d ≤ (d_powHalfHi d).toReal := (sqrt_two_pow_le_powHalfHi d).trans (d_powHalfHi_sound d)
-  have hmuD : muG4E_R9 ≤ d_muG4E_R9.toReal := (le_of_eq (by unfold muG4E_R9; norm_num)).trans (DyadicHi.ofRat_sound 50928 100000 (by decide))
+  have hmuD : muG4_R9 ≤ d_muG4_R9.toReal := (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50917 100000 (by decide))
   set k := min (i - 1 - g) (2 * d)
-  have hp : muG4E_R9 ^ k ≤ (d_muG4E_R9.pow k).toReal := (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
+  have hp : muG4_R9 ^ k ≤ (d_muG4_R9.pow k).toReal := (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
   have hfac_eq : (1 + 1 / (2 : ℝ) ^ t) = (⟨2 ^ t + 1, -(t : Int)⟩ : DyadicHi).toReal := by
     unfold DyadicHi.toReal; push_cast; rw [zpow_neg, zpow_natCast]; field_simp
   have hc : psiG4 2 1 * (1 + 1 / (2 : ℝ) ^ t) ≤ (d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩).toReal := by
     rw [hfac_eq]; exact (mul_le_mul_of_nonneg_right hpsi_le (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
   have h1 := (mul_le_mul hc hph (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
   have h2 := (mul_le_mul h1 hp (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
-  have hrew : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
-      (psiG4 2 1 * (1 + 1 / (2 : ℝ) ^ t) * Real.sqrt 2 ^ d * muG4E_R9 ^ k) *
+  have hrew : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
+      (psiG4 2 1 * (1 + 1 / (2 : ℝ) ^ t) * Real.sqrt 2 ^ d * muG4_R9 ^ k) *
         (2 : ℝ) ^ ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)) := by
     unfold phM; dsimp only [k]
     rw [zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast, zpow_natCast, one_div_pow]; field_simp
-  have hd1' : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
-      ((((d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift
+  have hd1' : (1 + 1 / (2 : ℝ) ^ t) * ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
+      ((((d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift
         ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))).toReal := by
     rw [hrew]; exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans (DyadicHi.shift_sound _ _)
   have hd2 : (if i + d + t ≤ 255 then (0 : ℝ) else ((cntMinEgNum g : ℝ) / 2000) * (2 : ℝ) ^ t * (2 : ℝ) ^ (2 * d)) ≤
@@ -3796,7 +3796,7 @@ theorem evalBadDropStepK0ZeroT1_G4_R9_sound (i d t g : Nat) (hi1 : 1 ≤ i) (hi_
       exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hn (by positivity)).trans (DyadicHi.shift_sound _ _)) (by positivity)
   have htot := hb.trans (add_le_add (mul_le_mul_of_nonneg_left hd1' (by positivity)) hd2)
   have hsum := DyadicHi.add_sound
-    ((((d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift
+    ((((d_psiG4_21.mul ⟨2 ^ t + 1, -(t : Int)⟩).mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift
       ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)))
     (if i + d + t ≤ 255 then DyadicHi.zero else (DyadicHi.ofRat (cntMinEgNum g) 2000).shift ((2 * d : Int) - 256 + (t : Int)))
   have hmul := mul_le_mul_of_nonneg_right hsum (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
@@ -3806,20 +3806,20 @@ theorem evalBadDropStepK0ZeroU1_G4_R9_sound (i d g : Nat) (hi1 : 1 ≤ i) (hi_lt
     (hg : g + 1 ≤ i) :
     ((BadDrop_k0 i d g 0).card : ℝ) ≤ (evalBadDropStepK0ZeroU1_G4_R9 i d g).toReal * (2 : ℝ) ^ 256 := by
   have hb := badDrop_k0_zero_bound_u_G4_R9 i d g hi1 hd hg hd1
-  have hmu0 : 0 < muG4E_R9 := by unfold muG4E_R9; norm_num
-  have hpsi_le : psiG4 2 1 ≤ d_psiG4_21.toReal := psiG4_21_le.trans (DyadicHi.ofRat_sound 631989 1000000 (by decide))
+  have hmu0 : 0 < muG4_R9 := by unfold muG4_R9; norm_num
+  have hpsi_le : psiG4 2 1 ≤ d_psiG4_21.toReal := psiG4_21_le.trans (DyadicHi.ofRat_sound 689137 1000000 (by decide))
   have hph : Real.sqrt 2 ^ d ≤ (d_powHalfHi d).toReal := (sqrt_two_pow_le_powHalfHi d).trans (d_powHalfHi_sound d)
-  have hmuD : muG4E_R9 ≤ d_muG4E_R9.toReal := (le_of_eq (by unfold muG4E_R9; norm_num)).trans (DyadicHi.ofRat_sound 50928 100000 (by decide))
+  have hmuD : muG4_R9 ≤ d_muG4_R9.toReal := (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50917 100000 (by decide))
   set k := min (i - 1 - g) (2 * d)
-  have hp : muG4E_R9 ^ k ≤ (d_muG4E_R9.pow k).toReal := (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
+  have hp : muG4_R9 ^ k ≤ (d_muG4_R9.pow k).toReal := (pow_le_pow_left₀ hmu0.le hmuD k).trans (DyadicHi.pow_sound _ k (by omega))
   have h1 := (mul_le_mul hpsi_le hph (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
   have h2 := (mul_le_mul h1 hp (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
-  have hrew : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
-      (psiG4 2 1 * Real.sqrt 2 ^ d * muG4E_R9 ^ k) * (2 : ℝ) ^ ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)) := by
+  have hrew : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g =
+      (psiG4 2 1 * Real.sqrt 2 ^ d * muG4_R9 ^ k) * (2 : ℝ) ^ ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)) := by
     unfold phM; dsimp only [k]
     rw [zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast, zpow_natCast, zpow_natCast, one_div_pow]; field_simp
-  have hd1' : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4E_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
-      (((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))).toReal := by
+  have hd1' : ((2 : ℝ) ^ d * Real.sqrt 2 ^ d) * psiG4 2 1 * phM muG4_R9 (2 * d) (i - 1 - g) / (2 : ℝ) ^ g ≤
+      (((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int))).toReal := by
     rw [hrew]; exact (mul_le_mul_of_nonneg_right h2 (by positivity)).trans (DyadicHi.shift_sound _ _)
   have hd2 : ((cntMinEgNum g : ℝ) / 2000) * (2 : ℝ) ^ (2 * d) ≤
       ((DyadicHi.ofRat (cntMinEgNum g) 2000).shift ((2 * d : Int) - 256)).toReal * (2 : ℝ) ^ 256 := by
@@ -3832,7 +3832,7 @@ theorem evalBadDropStepK0ZeroU1_G4_R9_sound (i d g : Nat) (hi1 : 1 ≤ i) (hi_lt
     exact mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hn (by positivity)).trans (DyadicHi.shift_sound _ _)) (by positivity)
   have htot := hb.trans (add_le_add (mul_le_mul_of_nonneg_left hd1' (by positivity)) hd2)
   have hsum := DyadicHi.add_sound
-    (((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4E_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)))
+    (((d_psiG4_21.mul (d_powHalfHi d)).mul (d_muG4_R9.pow k)).shift ((d : Int) - (g : Int) - ((i - 1 - g - k : Nat) : Int)))
     ((DyadicHi.ofRat (cntMinEgNum g) 2000).shift ((2 * d : Int) - 256))
   have hmul := mul_le_mul_of_nonneg_right hsum (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   unfold evalBadDropStepK0ZeroU1_G4_R9; dsimp only [k] at htot hmul ⊢; linarith
@@ -4639,7 +4639,7 @@ private theorem step_from_C2 (z : SkywalkNat.State) (hu : 0 < z.u) (hvodd : z.v 
 
 /-- Iterated `C1` run: if `k` consecutive states `0..k` stay in `C1` (with `u_k > 0`), all `k` steps are `.E`,
     `2^k ∣ u_0`, `u_k = u_0 / 2^k`, and `v_k = v_0`. -/
-theorem iter_C1_allE (z : SkywalkNat.State) (k : Nat) (hv0 : 0 < z.v) (hvodd : z.v % 2 = 1)
+private theorem iter_C1_allE (z : SkywalkNat.State) (k : Nat) (hv0 : 0 < z.v) (hvodd : z.v % 2 = 1)
     (halive : 0 < (SkywalkNat.step^[k] z).u)
     (hc1 : ∀ m ≤ k, inC1 (SkywalkNat.step^[m] z).u (SkywalkNat.step^[m] z).v) :
     traceKinds z k = List.replicate k .E ∧
@@ -4699,7 +4699,7 @@ private theorem iter_C2_halves (z : SkywalkNat.State) (r : Nat) (hv0 : 0 < z.v) 
     · rw [Function.iterate_succ_apply, hv_eq, hv1_eq]
 
 /-- Helper: count of integers `u` in `[a, b]` divisible by `M > 0` is `≤ (b - a) / M + 1`. -/
-theorem card_Icc_dvd_le (a b M : Nat) (hM : 0 < M) :
+private theorem card_Icc_dvd_le (a b M : Nat) (hM : 0 < M) :
     (((Finset.Icc a b).filter (fun u => M ∣ u)).card : ℝ) ≤ ((b - a : Nat) : ℝ) / (M : ℝ) + 1 := by
   set S := (Finset.Icc a b).filter (fun u => M ∣ u)
   by_cases hne : S.Nonempty
@@ -4737,7 +4737,7 @@ theorem card_Icc_dvd_le (a b M : Nat) (hM : 0 < M) :
     positivity
 
 /-- Helper: count of integers `u` in `[a, b]` congruent to `r` mod `M > 0` is `≤ (b - a) / M + 1`. -/
-theorem card_Icc_mod_le (a b M r : Nat) (hM : 0 < M) :
+private theorem card_Icc_mod_le (a b M r : Nat) (hM : 0 < M) :
     (((Finset.Icc a b).filter (fun u => u % M = r)).card : ℝ) ≤ ((b - a : Nat) : ℝ) / (M : ℝ) + 1 := by
   set S := (Finset.Icc a b).filter (fun u => u % M = r)
   by_cases hne : S.Nonempty
@@ -4790,7 +4790,7 @@ private theorem pieceC_nonneg (idx : Fin 8) : 0 ≤ pieceC idx := by
   fin_cases idx <;> (unfold pieceC; norm_num)
 
 /-- Common `x ∉ S1_tilde_R10 m` consequences at tick `t = 1 + m`: `2 * p < 3 * C_t * D_t` and `8 * u_t * v_t ≤ 3 * p`. -/
-theorem not_S1_uv_le_quarter_p {m x : Nat}
+private theorem not_S1_uv_le_quarter_p {m x : Nat}
     (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1)
     (halive : 0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u)
     (hnS1 : x ∉ S1_tilde_R10 m) :
@@ -4844,7 +4844,7 @@ private theorem fiber_three_quarter_le {u v : Nat} (hu : 0 < u) (hv : 0 < v) (h8
       (7 / 8 : ℝ) * (2 : ℝ) ^ 256 / ((u : ℝ) * (v : ℝ)) by ring]
 
 /-- Trace prefix at tick `j ≥ 1` for odd `x ∈ (0, p)` always has `C_j > 0` and `C_j % 2 = 0`. -/
-theorem odd_trace_C_pos_even {x j : Nat} (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1) (hj : 1 ≤ j) :
+private theorem odd_trace_C_pos_even {x j : Nat} (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1) (hj : 1 ≤ j) :
     traceKinds (SkywalkNat.init x ECDSAAdd.p) j =
       .O1 :: traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (j - 1) ∧
     0 < (runF (0, 1) (traceKinds (SkywalkNat.init x ECDSAAdd.p) j)).1 ∧
@@ -5630,7 +5630,7 @@ private theorem sum_set_parity_rpow13_le (S : Finset Nat) (h par : Nat) (hh : 3 
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty]; positivity
 
 /-- Workhorse 4: Global shared `S2` bound (valid for ANY set outside `S1_tilde_R10`). -/
-def S2_global (m : Nat) (s : ℝ) : Finset Nat :=
+private def S2_global (m : Nat) (s : ℝ) : Finset Nat :=
   (((Finset.Ioo 0 ECDSAAdd.p).filter (fun x =>
       x % 2 = 1 ∧ 0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u)) \ S1_tilde_R10 m).filter
     (fun x =>
@@ -5641,14 +5641,14 @@ def S2_global (m : Nat) (s : ℝ) : Finset Nat :=
 
 private theorem S2_global_card_le (m : Nat) (s : ℝ) (hs : 0 < s) :
     ((S2_global m s).card : ℝ) ≤
-      (2 : ℝ) ^ 256 * ((1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10) := by
+      (2 : ℝ) ^ 256 * ((1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10) := by
   set S2 := S2_global m s
   set t : Nat := 1 + m
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) m
   have hfib := card_le_list_sum_fiber S2 (pathsOf allKinds m) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
   have hper_γ : ∀ γ ∈ pathsOf allKinds m,
       ((S2.filter (fun x => f1 x = γ)).card : ℝ) ≤
-        (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+        (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
     intro γ _
     set F := S2.filter (fun x => f1 x = γ)
     have hpos := runF_pos γ (by omega : 0 < 2) (by omega : 0 < 1)
@@ -5700,11 +5700,11 @@ private theorem S2_global_card_le (m : Nat) (s : ℝ) (hs : 0 < s) :
         rw [← Real.rpow_natCast s 7, ← Real.rpow_mul hs.le,
             show (7 : Nat) * (10 / 7 : ℝ) = ((10 : Nat) : ℝ) by norm_num, Real.rpow_natCast]
       have hphiF_pos := phiF375_R8_pos hC_R hD_R
-      have h1 : (2357 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960 :=
+      have h1 : (1831 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s ^ 10 * (2 : ℝ) ^ 960 :=
         hcoup.trans (mul_le_mul (mul_le_mul_of_nonneg_left hpsi_pow hphiF_pos.le) hpow960 (by positivity) (by positivity))
       have hcard1 : (F.card : ℝ) ≤ 1 := by exact_mod_cast hcF
-      have h2 : (1 : ℝ) ≤ (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
-        have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 2357)
+      have h2 : (1 : ℝ) ≤ (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s ^ 10 * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+        have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 1831)
         generalize (2 : ℝ) ^ 960 = P960 at hm' ⊢; linarith
       exact hcard1.trans h2
     · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
@@ -5755,7 +5755,7 @@ private theorem forward_suffix_fiber_card (m j : Nat) (hj1 : 1 ≤ j) (hjt : j �
 
 /-- Elementary lower bounds on `phiF375_R8` and `phiF2125_R9` in terms of `(C + D)^(-qF)` (3 lines each!). -/
 private theorem phiF375_R8_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
-    (13422 / 1000 : ℝ) * (C + D) ^ (-(15 / 4 : ℝ)) ≤ phiF375_R8 C D := by
+    (13096 / 1000 : ℝ) * (C + D) ^ (-(15 / 4 : ℝ)) ≤ phiF375_R8 C D := by
   have hl := phiF375_R8_lowerQ hC hD
   refine le_trans ?_ hl
   set S := C + D
@@ -5765,7 +5765,7 @@ private theorem phiF375_R8_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have ht1 : t ≤ 1 / 4 := by
     rw [div_le_iff₀ (by positivity : 0 < S ^ 2)]
     dsimp only [S]; nlinarith [sq_nonneg (C - D)]
-  have hnum : (314 + 15522 * t) * S ^ 2 ≤ 2167 * C ^ 2 + 16150 * C * D + 314 * D ^ 2 := by
+  have hnum : (300 + 15170 * t) * S ^ 2 ≤ 1683 * C ^ 2 + 15770 * C * D + 300 * D ^ 2 := by
     have htS : t * S ^ 2 = C * D := by dsimp only [t]; field_simp
     have hsq : C ^ 2 + D ^ 2 = S ^ 2 - 2 * C * D := by dsimp only [S]; ring
     nlinarith [sq_nonneg C]
@@ -5781,12 +5781,12 @@ private theorem phiF375_R8_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     have h14 : (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ (2 : Nat) := by norm_num
     rw [h14, ← Real.rpow_natCast (1 / 2 : ℝ) 2, ← Real.rpow_mul (by norm_num),
         show (2 : Nat) * (3 / 2 : ℝ) = ((3 : Nat) : ℝ) by norm_num, Real.rpow_natCast]; norm_num
-  have h300 : (13422 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) ≤ 314 + 15522 * t := by
+  have h300 : (13096 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) ≤ 300 + 15170 * t := by
     have hsplit : t ^ (5 / 2 : ℝ) = t * t ^ (3 / 2 : ℝ) := by
       rw [show (5 / 2 : ℝ) = 1 + 3 / 2 by norm_num, Real.rpow_add ht0, Real.rpow_one]
-    have hA : (134220 : ℝ) * t ^ (5 / 2 : ℝ) = 10048 * t ^ (5 / 2 : ℝ) + 124172 * (t * t ^ (3 / 2 : ℝ)) := by
+    have hA : (130960 : ℝ) * t ^ (5 / 2 : ℝ) = 9600 * t ^ (5 / 2 : ℝ) + 121360 * (t * t ^ (3 / 2 : ℝ)) := by
       rw [← hsplit]; ring
-    rw [show (13422 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) = 134220 * t ^ (5 / 2 : ℝ) by ring, hA]
+    rw [show (13096 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) = 130960 * t ^ (5 / 2 : ℝ) by ring, hA]
     nlinarith [mul_le_mul_of_nonneg_left ht32 ht0.le]
   have hden_eq : C ^ 2 * D ^ 2 * Real.sqrt (C * D) * S ^ (3 / 4 : ℝ) = t ^ (5 / 2 : ℝ) * S ^ (23 / 4 : ℝ) := by
     have hcd : C * D = t * S ^ 2 := by dsimp only [t]; field_simp
@@ -5801,12 +5801,12 @@ private theorem phiF375_R8_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
   have hS_pow : S ^ (-(15 / 4 : ℝ)) * S ^ (23 / 4 : ℝ) = S ^ 2 := by
     rw [← Real.rpow_add hS, show -(15 / 4 : ℝ) + 23 / 4 = ((2 : Nat) : ℝ) by norm_num, Real.rpow_natCast]
   have hmul := mul_le_mul_of_nonneg_right h300 (sq_nonneg S)
-  calc (13422 / 1000 : ℝ) * S ^ (-(15 / 4 : ℝ)) * (t ^ (5 / 2 : ℝ) * S ^ (23 / 4 : ℝ))
-      = ((13422 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) * S ^ 2) / 10000 := by
-          rw [show (13422 / 1000 : ℝ) * S ^ (-(15 / 4 : ℝ)) * (t ^ (5 / 2 : ℝ) * S ^ (23 / 4 : ℝ)) =
-            (13422 / 1000 : ℝ) * t ^ (5 / 2 : ℝ) * (S ^ (-(15 / 4 : ℝ)) * S ^ (23 / 4 : ℝ)) by ring, hS_pow]; ring
-    _ ≤ ((314 + 15522 * t) * S ^ 2) / 10000 := div_le_div_of_nonneg_right hmul (by norm_num)
-    _ ≤ (2167 * C ^ 2 + 16150 * C * D + 314 * D ^ 2) / 10000 := div_le_div_of_nonneg_right hnum (by norm_num)
+  calc (13096 / 1000 : ℝ) * S ^ (-(15 / 4 : ℝ)) * (t ^ (5 / 2 : ℝ) * S ^ (23 / 4 : ℝ))
+      = ((13096 / 1000 : ℝ) * (10000 * t ^ (5 / 2 : ℝ)) * S ^ 2) / 10000 := by
+          rw [show (13096 / 1000 : ℝ) * S ^ (-(15 / 4 : ℝ)) * (t ^ (5 / 2 : ℝ) * S ^ (23 / 4 : ℝ)) =
+            (13096 / 1000 : ℝ) * t ^ (5 / 2 : ℝ) * (S ^ (-(15 / 4 : ℝ)) * S ^ (23 / 4 : ℝ)) by ring, hS_pow]; ring
+    _ ≤ ((300 + 15170 * t) * S ^ 2) / 10000 := div_le_div_of_nonneg_right hmul (by norm_num)
+    _ ≤ (1683 * C ^ 2 + 15770 * C * D + 300 * D ^ 2) / 10000 := div_le_div_of_nonneg_right hnum (by norm_num)
 
 private theorem phiF2125_R9_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     (21584 / 100000 : ℝ) * (C + D) ^ (-(17 / 8 : ℝ)) ≤ phiF2125_R9 C D := by
@@ -5842,7 +5842,7 @@ private theorem phiF2125_R9_lower_sum {C D : ℝ} (hC : 0 < C) (hD : 0 < D) :
     _ ≤ (4190 * C ^ 2 + 5060 * C * D + 168 * D ^ 2) / 100000 := div_le_div_of_nonneg_right hnum (by norm_num)
 
 /-- Workhorse 5: Pure-forward `R2_big` cardinality bounds (`phiF375_R8` and `phiF2125_R9`). -/
-theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
+private theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
     (sufList : List (List StepKind)) (hsuf_len : ∀ suf ∈ sufList, suf.length = 1 + m - j)
     (S_big : ℝ) (hSbig : 0 < S_big) (S : Finset Nat)
     (hS : ∀ x ∈ S,
@@ -5854,7 +5854,7 @@ theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
               ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) ∧
       traceKinds (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)) (1 + m - j) ∈ sufList) :
     (S.card : ℝ) ≤ (2 : ℝ) ^ 256 *
-      ((sufList.length : ℝ) * ((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+      ((sufList.length : ℝ) * ((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
         (2 : ℝ) ^ 704 * rhoF375_R8 ^ (j - 1) * S_big ^ (-(15 / 4 : ℝ))) := by
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (j - 1)
   have hfib := card_le_list_sum_fiber S (pathsOf allKinds (j - 1)) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
@@ -5864,7 +5864,7 @@ theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
           show (15 / 4 : ℝ) * (4 : Nat) = ((15 : Nat) : ℝ) by norm_num, Real.rpow_natCast]; norm_num)
   have hper : ∀ γ ∈ pathsOf allKinds (j - 1),
       ((S.filter (fun x => f1 x = γ)).card : ℝ) ≤
-        ((sufList.length : ℝ) * (61552 / 1000 : ℝ) / (13422 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
+        ((sufList.length : ℝ) * (61552 / 1000 : ℝ) / (13096 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
     intro γ hγ
     set F := S.filter (fun x => f1 x = γ)
@@ -5922,26 +5922,26 @@ theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
             (3 : ℝ) ^ (15 / 4 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ)) := by
           refine h1.trans_eq ?_; rw [Real.rpow_neg hSbig.le, div_eq_mul_inv]
         exact h1'.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h3pow (by positivity)) (by positivity))
-      have h1_le : (1 : ℝ) ≤ ((61552 / 1000 : ℝ) / (13422 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
+      have h1_le : (1 : ℝ) ≤ ((61552 / 1000 : ℝ) / (13096 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
         have hcancel : (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (-(15 / 4 : ℝ)) *
             (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (15 / 4 : ℝ) = 1 := by
           rw [← Real.rpow_add (by positivity), neg_add_cancel, Real.rpow_zero]
         have hm := mul_le_mul hlow hpow_le (by positivity) (phiF375_R8_pos hC_R hD_R).le
-        have hrew : (13422 / 1000 : ℝ) * (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (-(15 / 4 : ℝ)) *
-            (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (15 / 4 : ℝ) = 13422 / 1000 := by
+        have hrew : (13096 / 1000 : ℝ) * (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (-(15 / 4 : ℝ)) *
+            (((runF (2, 1) γ).1 : ℝ) + ((runF (2, 1) γ).2 : ℝ)) ^ (15 / 4 : ℝ) = 13096 / 1000 := by
           rw [mul_assoc, hcancel, mul_one]
         rw [hrew] at hm
-        have hdiv := mul_le_mul_of_nonneg_left hm (by norm_num : (0 : ℝ) ≤ 1000 / 13422)
+        have hdiv := mul_le_mul_of_nonneg_left hm (by norm_num : (0 : ℝ) ≤ 1000 / 13096)
         generalize phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 = P at hdiv ⊢
         generalize (2 : ℝ) ^ 960 = P960 at hdiv ⊢
         generalize S_big ^ (-(15 / 4 : ℝ)) = SB at hdiv ⊢
         linarith
       have hcR : (F.card : ℝ) ≤ (sufList.length : ℝ) := by exact_mod_cast hcF
       have hmul := mul_le_mul_of_nonneg_left h1_le (Nat.cast_nonneg sufList.length)
-      linarith [show (sufList.length : ℝ) * ((61552 / 1000 : ℝ) / (13422 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ)) *
+      linarith [show (sufList.length : ℝ) * ((61552 / 1000 : ℝ) / (13096 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ)) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2) =
-        ((sufList.length : ℝ) * (61552 / 1000 : ℝ) / (13422 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
+        ((sufList.length : ℝ) * (61552 / 1000 : ℝ) / (13096 / 1000 : ℝ) * (2 : ℝ) ^ 960 * S_big ^ (-(15 / 4 : ℝ))) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 by ring]
     · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
       have := phiF375_R8_pos hC_R hD_R; positivity
@@ -5959,7 +5959,7 @@ theorem r2_big_fwd_375_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
 /-! ## Section 5: `phiF2125` Forward, `R2_big` Dual-Tree `+1`, and Summed `S3`/`Harmonic` Bounds -/
 
 /-- Workhorse 5b: Pure-forward `R2_big` cardinality bound using `phiF2125_R9`. -/
-theorem r2_big_fwd_2125_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
+private theorem r2_big_fwd_2125_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1 + m)
     (sufList : List (List StepKind)) (hsuf_len : ∀ suf ∈ sufList, suf.length = 1 + m - j)
     (S_big : ℝ) (hSbig : 0 < S_big) (S : Finset Nat)
     (hS : ∀ x ∈ S,
@@ -6086,12 +6086,12 @@ private theorem r2_big_dt_part1_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1
       psiB4625_R9 ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ)
                   ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) ≤ s_param ^ 7) :
     (S.card : ℝ) ≤ (2 : ℝ) ^ 256 *
-      ((sufList.length : ℝ) * (1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * (2 : ℝ) ^ 704 * rhoF375_R8 ^ (j - 1) * s_param ^ 10) := by
+      ((sufList.length : ℝ) * (1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * (2 : ℝ) ^ 704 * rhoF375_R8 ^ (j - 1) * s_param ^ 10) := by
   let f1 : Nat → List StepKind := fun x => traceKinds (SkywalkNat.step^[1] (SkywalkNat.init x ECDSAAdd.p)) (j - 1)
   have hfib := card_le_list_sum_fiber S (pathsOf allKinds (j - 1)) f1 (fun x _ => mem_pathsOf_all (traceKinds_length _ _))
   have hper : ∀ γ ∈ pathsOf allKinds (j - 1),
       ((S.filter (fun x => f1 x = γ)).card : ℝ) ≤
-        ((sufList.length : ℝ) * (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
+        ((sufList.length : ℝ) * (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
     intro γ _
     set F := S.filter (fun x => f1 x = γ)
@@ -6140,17 +6140,17 @@ private theorem r2_big_dt_part1_bound (m j : Nat) (hj1 : 1 ≤ j) (hjt : j ≤ 1
         refine (Real.rpow_le_rpow (by have := psiB4625_R9_pos hu0_pos hv0_pos; positivity) hf0.2.2.2.2.2 (by norm_num)).trans_eq ?_
         rw [← Real.rpow_natCast s_param 7, ← Real.rpow_mul hs.le,
             show (7 : Nat) * (10 / 7 : ℝ) = ((10 : Nat) : ℝ) by norm_num, Real.rpow_natCast]
-      have h1 : (2357 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s_param ^ 10 * (2 : ℝ) ^ 960 :=
+      have h1 : (1831 / 1000 : ℝ) ≤ phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 * s_param ^ 10 * (2 : ℝ) ^ 960 :=
         hcoup.trans (mul_le_mul (mul_le_mul_of_nonneg_left hpsi_pow (phiF375_R8_pos hC_R hD_R).le) hpow960
           (by positivity) (mul_nonneg (phiF375_R8_pos hC_R hD_R).le (by positivity)))
-      have h1_le : (1 : ℝ) ≤ ((1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
-        have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 2357)
+      have h1_le : (1 : ℝ) ≤ ((1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) * phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 := by
+        have hm' := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 1000 / 1831)
         generalize (2 : ℝ) ^ 960 = P960 at hm' ⊢; linarith
       have hcR : (F.card : ℝ) ≤ (sufList.length : ℝ) := by exact_mod_cast hcF
       have hmul := mul_le_mul_of_nonneg_left h1_le (Nat.cast_nonneg sufList.length)
-      linarith [show (sufList.length : ℝ) * (((1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
+      linarith [show (sufList.length : ℝ) * (((1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2) =
-        ((sufList.length : ℝ) * (1000 / 2357 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
+        ((sufList.length : ℝ) * (1000 / 1831 : ℝ) * (2 : ℝ) ^ 960 * s_param ^ 10) *
           phiF375_R8 (runF (2, 1) γ).1 (runF (2, 1) γ).2 by ring]
     · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
       have := phiF375_R8_pos hC_R hD_R; positivity
@@ -7193,7 +7193,7 @@ private theorem sum_r2_dt_part2_O_le (sb_h M cong : Nat) (hsb : 12 ≤ sb_h) (hc
 /-! ## Section 5d: Multiplicative Caps, Geometric Collapses, `j = 0`, and 3-State Automaton Classification -/
 
 /-- Multiplicative balanced ceiling at tick `j ≥ t = 1 + m` for `x ∉ S1_tilde_R10 m`: `2^(j-t) * 16 * (u_j+v_j)^2 ≤ 27 * p`. -/
-theorem bal_upper_from_t {m j x : Nat} (hj : 1 + m ≤ j)
+private theorem bal_upper_from_t {m j x : Nat} (hj : 1 + m ≤ j)
     (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1)
     (halive : 0 < (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u)
     (hnS1 : x ∉ S1_tilde_R10 m)
@@ -7276,7 +7276,7 @@ private theorem bal_not_empty_of_witness {Lb h bn bd s : Nat}
   omega
 
 /-- Upper octave bound from `2^Lb * 16 * s^2 ≤ 27 * p`: `s < 2 ^ (129 - Lb / 2)`. -/
-theorem bal_lt_hi_oct {Lb s : Nat} (hs : 2 ^ Lb * 16 * s ^ 2 ≤ 27 * ECDSAAdd.p) :
+private theorem bal_lt_hi_oct {Lb s : Nat} (hs : 2 ^ Lb * 16 * s ^ 2 ≤ 27 * ECDSAAdd.p) :
     s < 2 ^ (129 - Lb / 2) := by
   by_contra hge; push_neg at hge
   have hsq : (2 ^ (129 - Lb / 2)) ^ 2 ≤ s ^ 2 := Nat.pow_le_pow_left hge 2
@@ -7299,7 +7299,7 @@ theorem bal_lt_hi_oct {Lb s : Nat} (hs : 2 ^ Lb * 16 * s ^ 2 ≤ 27 * ECDSAAdd.p
     omega
 
 /-- In `R2_big` (`p < 4 * u * v`), `2 ^ 128 ≤ u + v`. -/
-theorem r2_big_sum_ge_128 {u v : Nat} (hbig : ECDSAAdd.p < 4 * (u * v)) :
+private theorem r2_big_sum_ge_128 {u v : Nat} (hbig : ECDSAAdd.p < 4 * (u * v)) :
     2 ^ 128 ≤ u + v := by
   have h4 : 4 * (u * v) ≤ (u + v) ^ 2 := by
     have : 0 ≤ ((u : Int) - (v : Int)) ^ 2 := sq_nonneg _; zify; nlinarith
@@ -7354,7 +7354,7 @@ private theorem bal_upper_any {j x : Nat} (hx0 : 0 < x) (hxp : x < ECDSAAdd.p)
   omega
 
 /-- Tight `.E` `cap_rpre0` bound when `1 ≤ j < t`, `stepKind z_j = .E`, and ticks `j+1 .. t` stay in `C1`. -/
-theorem r2_cap_rpre0_E {m j x hE : Nat} (hj1 : 1 ≤ j) (hjt : j < 1 + m)
+private theorem r2_cap_rpre0_E {m j x hE : Nat} (hj1 : 1 ≤ j) (hjt : j < 1 + m)
     (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1)
     (halive : 0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u)
     (hnS1 : x ∉ S1_tilde_R10 m)
@@ -7894,7 +7894,7 @@ private theorem bal_S3_bound_A (m Lb h bn bd : Nat) (T0 : ℝ) (hT0 : 0 < T0)
       rw [he1, he2]; ring
 
 /-- Unified `S3` balanced bound: Case E (`u_j < v_j`, `2^cong ∣ u_j`, `u_j + v_j` odd). -/
-theorem bal_S3_bound_E (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
+private theorem bal_S3_bound_E (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
     (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
     (hS : ∀ x ∈ S,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
@@ -7980,7 +7980,7 @@ theorem bal_S3_bound_E (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
       rw [he1, he2]; ring
 
 /-- Unified `S3` balanced bound: Case O (`u_j, v_j` odd, `2^cong ∣ (u_j - v_j)`, `cong ≥ 1`). -/
-theorem bal_S3_bound_O (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
+private theorem bal_S3_bound_O (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
     (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
     (hS : ∀ x ∈ S,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
@@ -8075,7 +8075,7 @@ theorem bal_S3_bound_O (m Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
       rw [he1, he2]; ring
 
 /-- Unified harmonic balanced bound: Case E (works for BOTH `ABC` with `Lb = j - t` and `R2_small` with `Lb = 0`!). -/
-theorem bal_harm_bound_E (j Lb h bn bd cong : Nat) (hj : 1 ≤ j) (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
+private theorem bal_harm_bound_E (j Lb h bn bd cong : Nat) (hj : 1 ≤ j) (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
     (hS : ∀ x ∈ S,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧
       0 < (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u ∧
@@ -8148,7 +8148,7 @@ theorem bal_harm_bound_E (j Lb h bn bd cong : Nat) (hj : 1 ≤ j) (hbd : 0 < bd)
       exact hb.trans (mul_le_mul_of_nonneg_left hs (by positivity))
 
 /-- Unified harmonic balanced bound: Case O (`cong ≥ 1`). -/
-theorem bal_harm_bound_O (j Lb h bn bd cong : Nat) (hj : 1 ≤ j) (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
+private theorem bal_harm_bound_O (j Lb h bn bd cong : Nat) (hj : 1 ≤ j) (hbd : 0 < bd) (hbn : bd ≤ bn) (hc : 1 ≤ cong) (S : Finset Nat)
     (hS : ∀ x ∈ S,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧
       0 < (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u ∧
@@ -8262,19 +8262,19 @@ private theorem mem_c2Paths {n : Nat} {γ : List StepKind} (hlen : γ.length = n
       · exact Or.inr ⟨ks, hks, rfl⟩
 
 /-- Explicit `R2_big` suffix list at tick `j < t`: length `(if is_O then 2 else 1) * 2^r_pre`. -/
-def r2SufList (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) : List (List StepKind) :=
+private def r2SufList (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) : List (List StepKind) :=
   let tails :=
     if has_O1 then (c2Paths r_pre).map (fun γ => List.replicate n_E .E ++ [.O1] ++ γ)
     else [List.replicate n_E .E]
   if is_O then tails.map (.O0 :: ·) ++ tails.map (.O1 :: ·)
   else tails.map (.E :: ·)
 
-theorem r2SufList_length (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) :
+private theorem r2SufList_length (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) :
     (r2SufList is_O n_E has_O1 r_pre).length =
       (if is_O then 2 else 1) * (if has_O1 then 2 ^ r_pre else 1) := by
   unfold r2SufList; cases is_O <;> cases has_O1 <;> simp [c2Paths_length]; omega
 
-theorem r2SufList_mem_len (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) :
+private theorem r2SufList_mem_len (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat) :
     ∀ suf ∈ r2SufList is_O n_E has_O1 r_pre,
       suf.length = 1 + n_E + (if has_O1 then 1 + r_pre else 0) := by
   unfold r2SufList; intro suf hsuf
@@ -8287,7 +8287,7 @@ theorem r2SufList_mem_len (is_O : Bool) (n_E : Nat) (has_O1 : Bool) (r_pre : Nat
 /-! ## Section 5f: Global `S1 ∪ S2` Split, Automaton Cover, and Collapsed Range Bounds -/
 
 /-- At any tick `j ≥ 1` from odd `x ∈ (0, p)`, `u_j + v_j < p` (hence `< 2^256`). -/
-theorem iter_sum_lt_p {x j : Nat} (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1) (hj : 1 ≤ j) :
+private theorem iter_sum_lt_p {x j : Nat} (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1) (hj : 1 ≤ j) :
     (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u +
     (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < ECDSAAdd.p := by
   have hle := skywalkNat_iter_sum_le x 1 j hj
@@ -8306,7 +8306,7 @@ private theorem badS_k0_union_S1_S2_global_R10 (S m : Nat) (s : ℝ)
     ((BadS_k0 S 0 \ (S1_tilde_R10 m ∪ S2_global m s)).card : ℝ) ≤
       (2 : ℝ) ^ 256 * (
         (1 / 2 : ℝ) * (2 : ℝ) ^ 192 * phiG4_R9 2 1 * muG4_R9 ^ m +
-        (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 +
+        (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 +
         ((13 / 24 : ℝ) * psiB4625_R9 1 1 / (1 - rhoB4625_R9)) * rhoB4625_R9 ^ (S - (1 + m)) / s ^ 7) := by
   have hS1 := S1_tilde_R10_card m
   have hS2 := S2_global_card_le m s hs
@@ -8369,13 +8369,13 @@ private theorem badS_k0_union_S1_S2_global_R10 (S m : Nat) (s : ℝ)
 
 /-- Boost rational table for Case `B_E` (`k ≥ 1`): `(bn, bd)` with `bd ≤ bn`. -/
 def boostERat (k : Nat) : Nat × Nat :=
-  if k = 0 then (1, 1)
-  else if k = 1 then (6, 5)
-  else if k = 2 then (4, 3)
-  else if k = 3 then (24, 17)
+  if k ≤ 1 then (1, 1)
+  else if k = 2 then (6, 5)
+  else if k = 3 then (4, 3)
+  else if k = 4 then (24, 17)
   else (16, 11)
 
-theorem boostERat_spec (k : Nat) : 0 < (boostERat k).2 ∧ (boostERat k).2 ≤ (boostERat k).1 := by
+private theorem boostERat_spec (k : Nat) : 0 < (boostERat k).2 ∧ (boostERat k).2 ≤ (boostERat k).1 := by
   unfold boostERat; split_ifs <;> decide
 
 /-- Exact boost inequality for Case `B_E`: `inBal u v`, `u = 2^k * u'`, `v = v'`, `1 ≤ k` implies `bn * (u' + v') ≤ bd * (u + v)`. -/
@@ -8397,12 +8397,13 @@ private theorem boostE_of_bal_C1 {u v u' k : Nat} (hbal : inBal u v) (hu : 2 ^ k
     omega
   have hrat : (boostERat k).1 * (2 * 2 ^ k + 1) ≤ (boostERat k).2 * (3 * 2 ^ k) := by
     unfold boostERat
-    split_ifs with h0 h1 h2 h3
-    · omega
-    · subst h1; decide
+    split_ifs with h1 h2 h3 h4
+    · have hk1 : k = 1 := by omega
+      subst hk1; decide
     · subst h2; decide
     · subst h3; decide
-    · have h16 : 16 ≤ 2 ^ k := (show 16 = 2 ^ 4 by decide) ▸ Nat.pow_le_pow_right (by decide) (by omega)
+    · subst h4; decide
+    · have h32 : 32 ≤ 2 ^ k := (show 32 = 2 ^ 5 by decide) ▸ Nat.pow_le_pow_right (by decide) (by omega)
       dsimp only; omega
   have hmul : 3 * 2 ^ k * ((boostERat k).1 * (u' + v)) ≤ 3 * 2 ^ k * ((boostERat k).2 * (u + v)) := by
     calc 3 * 2 ^ k * ((boostERat k).1 * (u' + v))
@@ -8415,14 +8416,14 @@ private theorem boostE_of_bal_C1 {u v u' k : Nat} (hbal : inBal u v) (hu : 2 ^ k
   exact Nat.le_of_mul_le_mul_left hmul (by positivity)
 
 /-- Balanced congruence floor for `.E`: `inBal u v`, `0 < u`, `2^cong ∣ u` implies `3 * 2^cong ≤ 2 * (u + v)`. -/
-theorem bal_E_cong_floor {u v cong : Nat} (hbal : inBal u v) (hu : 0 < u) (hdvd : 2 ^ cong ∣ u) :
+private theorem bal_E_cong_floor {u v cong : Nat} (hbal : inBal u v) (hu : 0 < u) (hdvd : 2 ^ cong ∣ u) :
     3 * 2 ^ cong ≤ 2 * (u + v) := by
   have h1 : 2 ^ cong ≤ u := Nat.le_of_dvd hu hdvd
   have h2 : u ≤ 2 * v := hbal.2
   omega
 
 /-- Balanced congruence floor for `.O`: `inBal u v`, `u ≠ v`, `2^cong ∣ (u - v)` implies `3 * 2^(cong + 1) ≤ 2 * (u + v)`. -/
-theorem bal_O_cong_floor {u v cong : Nat} (hbal : inBal u v) (hne : u ≠ v)
+private theorem bal_O_cong_floor {u v cong : Nat} (hbal : inBal u v) (hne : u ≠ v)
     (hdvd : (2 ^ cong : Int) ∣ ((u : Int) - (v : Int))) :
     3 * 2 ^ (cong + 1) ≤ 2 * (u + v) := by
   have h3diff : 3 * ((u : Int) - (v : Int)).natAbs ≤ u + v := by
@@ -8681,7 +8682,7 @@ private theorem case_C_r_S3_geom_O (m Lb1 h1 bn bd cong : Nat) (T0 : ℝ) (hT0 :
       exact (hsum.trans (mul_le_mul_of_nonneg_left hg (by positivity))).trans_eq (by ring)
 
 /-- Harmonic geometric sum over congruence index `cong = c0 + k` (`c0 = 49`) with `3 ≤ c0`, `Lb ≥ 0`, both E and O. -/
-theorem harm_cong_tail_49_bound (n : Nat) (jOf : Nat → Nat) (S_E S_O : Nat → Finset Nat)
+private theorem harm_cong_tail_49_bound (n : Nat) (jOf : Nat → Nat) (S_E S_O : Nat → Finset Nat)
     (hj : ∀ k < n, 1 ≤ jOf k)
     (hSE : ∀ k < n, ∀ x ∈ S_E k,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧
@@ -8799,7 +8800,7 @@ theorem harm_cong_tail_49_bound (n : Nat) (jOf : Nat → Nat) (S_E S_O : Nat →
   exact hm.trans h4ge3
 
 /-- Unified `R2_small` range bound over `s ∈ [s_lo .. s_hi]` (both E and O, `Lb = 0`, `cong = s + 1`). -/
-theorem r2_small_range_bound (j0 hE s_lo s_hi : Nat) (hlo : s_lo ≤ s_hi) (hj0 : s_hi + 1 ≤ j0)
+private theorem r2_small_range_bound (j0 hE s_lo s_hi : Nat) (hlo : s_lo ≤ s_hi) (hj0 : s_hi + 1 ≤ j0)
     (S_E S_O : Nat → Finset Nat)
     (hSE : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ x ∈ S_E s,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧
@@ -8930,7 +8931,7 @@ theorem r2_small_range_bound (j0 hE s_lo s_hi : Nat) (hlo : s_lo ≤ s_hi) (hj0 
       ((63 / 32 : ℝ) * ((2 * (s_hi - s_lo + 1) : Nat) : ℝ) * (2 : ℝ) ^ ((1 : Int) - (hE : Int)))]
 
 /-- Pure-forward `R2_big` geometric sum over `s ∈ [s_lo .. s_hi]` with fixed `S_big` (`j = j0 - s`, `j_lo = j0 - s_hi`). -/
-theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : Bool)
+private theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : Bool)
     (hlo : s_lo ≤ s_hi) (hj1 : s_hi + 1 ≤ j0) (hjt : j0 - s_lo ≤ 1 + m)
     (sufOf : Nat → List (List StepKind))
     (hsuf_len : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ suf ∈ sufOf s, suf.length = 1 + m - (j0 - s))
@@ -8946,10 +8947,10 @@ theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : 
         ((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) ∧
       traceKinds (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)) (1 + m - (j0 - s)) ∈ sufOf s) :
     ((((Finset.Icc s_lo s_hi).biUnion S_s).card : ℝ)) ≤ (2 : ℝ) ^ 256 *
-      (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+      (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
         rhoF375_R8 ^ (j0 - s_hi - 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8) *
         (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) *
-        (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1) * (100000 / 53900 : ℝ)) := by
+        (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1) * (100000 / 53947 : ℝ)) := by
   set S_big : ℝ := (if use_43 then (4 / 3 : ℝ) else 1) * (2 : ℝ) ^ sb_h
   have hSbig_pos : 0 < S_big := by dsimp only [S_big]; split_ifs <;> positivity
   have hSbig_pow : S_big ^ (-(15 / 4 : ℝ)) = (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8) := by
@@ -8971,7 +8972,7 @@ theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : 
     rwa [show s_hi - (s_hi - s) = s by omega]
   have hcard : ((((Finset.Icc s_lo s_hi).biUnion S_s).card : ℝ)) ≤ ∑ k ∈ Finset.range n, ((S_s (s_hi - k)).card : ℝ) := by
     exact_mod_cast (Finset.card_le_card hcov).trans Finset.card_biUnion_le
-  set base := (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+  set base := (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
       rhoF375_R8 ^ (j0 - s_hi - 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) *
       (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1))
@@ -8988,10 +8989,10 @@ theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : 
     have hlp := hlen_pow _ hmem
     dsimp only [base]
     calc (2 : ℝ) ^ 256 *
-          (((sufOf (s_hi - k)).length : ℝ) * ((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+          (((sufOf (s_hi - k)).length : ℝ) * ((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
             (2 : ℝ) ^ 704 * (rhoF375_R8 ^ (j0 - s_hi - 1) * rhoF375_R8 ^ k) *
             ((if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8)))
-        = (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+        = (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
             rhoF375_R8 ^ (j0 - s_hi - 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8) *
             (((sufOf (s_hi - k)).length : ℝ) * (2 : ℝ) ^ 704) *
             (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1)) * rhoF375_R8 ^ k := by ring
@@ -8999,11 +9000,11 @@ theorem r2_big_fwd_geom_lo_375 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : 
   have hsum := hcard.trans (Finset.sum_le_sum hper)
   rw [← Finset.mul_sum] at hsum
   have hg := geom_sum_le_inv (r := rhoF375_R8) (by unfold rhoF375_R8; norm_num) (by unfold rhoF375_R8; norm_num) n
-  have h1r : (1 : ℝ) / (1 - rhoF375_R8) = 100000 / 53900 := by unfold rhoF375_R8; norm_num
+  have h1r : (1 : ℝ) / (1 - rhoF375_R8) = 100000 / 53947 := by unfold rhoF375_R8; norm_num
   rw [h1r] at hg
   exact (hsum.trans (mul_le_mul_of_nonneg_left hg hbase_nn)).trans_eq (by dsimp only [base]; ring)
 
-theorem r2_big_fwd_geom_lo_2125 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : Bool)
+private theorem r2_big_fwd_geom_lo_2125 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 : Bool)
     (hlo : s_lo ≤ s_hi) (hj1 : s_hi + 1 ≤ j0) (hjt : j0 - s_lo ≤ 1 + m)
     (sufOf : Nat → List (List StepKind))
     (hsuf_len : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ suf ∈ sufOf s, suf.length = 1 + m - (j0 - s))
@@ -9077,7 +9078,7 @@ theorem r2_big_fwd_geom_lo_2125 (m j0 s_lo s_hi r_pre sb_h : Nat) (is_O use_43 :
   exact (hsum.trans (mul_le_mul_of_nonneg_left hg hbase_nn)).trans_eq (by dsimp only [base]; ring)
 
 /-- Pure-forward `R2_big` high-`s` geometric collapse (`S_big = 2^(s+1)`, `j = j0 - s`, ratio `< 1/4`, geom `4/3`). -/
-theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
+private theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
     (hlo : s_lo ≤ s_hi) (hj1 : s_hi + 1 ≤ j0) (hjt : j0 - s_lo ≤ 1 + m)
     (sufOf : Nat → List (List StepKind))
     (hsuf_len : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ suf ∈ sufOf s, suf.length = 1 + m - (j0 - s))
@@ -9093,7 +9094,7 @@ theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
         ((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) ∧
       traceKinds (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)) (1 + m - (j0 - s)) ∈ sufOf s) :
     ((((Finset.Icc s_lo s_hi).biUnion S_s).card : ℝ)) ≤ (2 : ℝ) ^ 256 *
-      (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+      (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
         rhoF375_R8 ^ (j0 - s_lo - 1) * (2 : ℝ) ^ (-((30 * (s_lo + 1) : Nat) : ℝ) / 8) *
         (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) * (4 / 3 : ℝ)) := by
   have hrat : (2 : ℝ) ^ (-(15 / 4 : ℝ)) / rhoF375_R8 ≤ 1 / 4 := by
@@ -9113,7 +9114,7 @@ theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
     rwa [show s_lo + (s - s_lo) = s by omega]
   have hcard : ((((Finset.Icc s_lo s_hi).biUnion S_s).card : ℝ)) ≤ ∑ k ∈ Finset.range n, ((S_s (s_lo + k)).card : ℝ) := by
     exact_mod_cast (Finset.card_le_card hcov).trans Finset.card_biUnion_le
-  set base := (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+  set base := (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
       rhoF375_R8 ^ (j0 - s_lo - 1) * (2 : ℝ) ^ (-((30 * (s_lo + 1) : Nat) : ℝ) / 8) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int))
   have hbase_nn : 0 ≤ base := by dsimp only [base]; unfold rhoF375_R8; positivity
@@ -9138,10 +9139,10 @@ theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
     refine hb.trans ((le_of_eq ?_).trans (mul_le_mul_of_nonneg_left hpow4 hbase_nn))
     dsimp only [base]
     calc (2 : ℝ) ^ 256 *
-          (((sufOf (s_lo + k)).length : ℝ) * ((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+          (((sufOf (s_lo + k)).length : ℝ) * ((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
             (2 : ℝ) ^ 704 * (rhoF375_R8 ^ (j0 - s_lo - 1) / rhoF375_R8 ^ k) *
             ((2 : ℝ) ^ (-((30 * (s_lo + 1) : Nat) : ℝ) / 8) * ((2 : ℝ) ^ (-(15 / 4 : ℝ))) ^ k))
-        = (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+        = (2 : ℝ) ^ 256 * (((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
             rhoF375_R8 ^ (j0 - s_lo - 1) * (2 : ℝ) ^ (-((30 * (s_lo + 1) : Nat) : ℝ) / 8) *
             (((sufOf (s_lo + k)).length : ℝ) * (2 : ℝ) ^ 704)) *
             (((2 : ℝ) ^ (-(15 / 4 : ℝ))) ^ k / rhoF375_R8 ^ k) := by ring
@@ -9153,7 +9154,7 @@ theorem r2_big_fwd_geom_hi_375 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
   rw [h43] at hg
   exact (hsum.trans (mul_le_mul_of_nonneg_left hg hbase_nn)).trans_eq (by dsimp only [base]; ring)
 
-theorem r2_big_fwd_geom_hi_2125 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
+private theorem r2_big_fwd_geom_hi_2125 (m j0 s_lo s_hi r_pre : Nat) (is_O : Bool)
     (hlo : s_lo ≤ s_hi) (hj1 : s_hi + 1 ≤ j0) (hjt : j0 - s_lo ≤ 1 + m)
     (sufOf : Nat → List (List StepKind))
     (hsuf_len : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ suf ∈ sufOf s, suf.length = 1 + m - (j0 - s))
@@ -9255,7 +9256,7 @@ private theorem r2_big_dt_single_bound (is_O : Bool) (m j r_pre sb_h cong : Nat)
          2 ^ cong ∣ (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u))
     (s_param : ℝ) (hs : 0 < s_param) :
     (S.card : ℝ) ≤ (2 : ℝ) ^ 256 *
-      (((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
+      (((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
          (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)) * s_param ^ 10 +
        ((if is_O then
            if cong + 10 ≤ sb_h then (C4625_ALL / 6) * (931 / 1000 : ℝ) + (2 * C4625_MAX * (8 / 13 : ℝ) * (1004 / 1000 : ℝ)) / 1024
@@ -9288,14 +9289,14 @@ private theorem r2_big_dt_single_bound (is_O : Bool) (m j r_pre sb_h cong : Nat)
     have hf := hS x (Finset.mem_filter.mp hx).1
     exact ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, hf.2.2.2.2.2.2.2.1, (Finset.mem_filter.mp hx).2⟩)
   have h1' : (S_le.card : ℝ) ≤ (2 : ℝ) ^ 256 *
-      (((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
+      (((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
         (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)) * s_param ^ 10) := by
     refine h1.trans_eq ?_
     have hlp : (sufList.length : ℝ) * (2 : ℝ) ^ 704 = (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) := by
       rw [hsuf_card, zpow_natCast]
       cases is_O <;> (simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, add_zero, one_mul, pow_add]; ring)
-    calc (2 : ℝ) ^ 256 * ((sufList.length : ℝ) * (1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * (2 : ℝ) ^ 704 * rhoF375_R8 ^ (j - 1) * s_param ^ 10)
-        = (2 : ℝ) ^ 256 * ((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) * ((sufList.length : ℝ) * (2 : ℝ) ^ 704) * s_param ^ 10) := by ring
+    calc (2 : ℝ) ^ 256 * ((sufList.length : ℝ) * (1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * (2 : ℝ) ^ 704 * rhoF375_R8 ^ (j - 1) * s_param ^ 10)
+        = (2 : ℝ) ^ 256 * ((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) * ((sufList.length : ℝ) * (2 : ℝ) ^ 704) * s_param ^ 10) := by ring
       _ = _ := by rw [hlp]
   have h256_pow : (2 : ℝ) ^ 256 * (2 : ℝ) ^ (-(256 : Int) - (cong : Int)) = (2 : ℝ) ^ (-(cong : Int)) := by
     rw [sub_eq_add_neg, zpow_add₀ (by norm_num), show (-(256 : Int)) = -((256 : Nat) : Int) from rfl,
@@ -9380,7 +9381,7 @@ private theorem r2_big_dt_single_bound (is_O : Bool) (m j r_pre sb_h cong : Nat)
       refine (hfib.trans (mul_le_mul_of_nonneg_left hsum (by positivity))).trans_eq ?_
       rw [h5_eq, ← h256_pow]; ring
   linarith [mul_add ((2 : ℝ) ^ 256)
-    (((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
+    (((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)) * s_param ^ 10)
     (((if is_O then
          if cong + 10 ≤ sb_h then (C4625_ALL / 6) * (931 / 1000 : ℝ) + (2 * C4625_MAX * (8 / 13 : ℝ) * (1004 / 1000 : ℝ)) / 1024
@@ -9425,7 +9426,7 @@ private theorem r2_big_dt_tail_bound (is_O use_tight : Bool) (m j0 s_a s_b r_pre
       if use_tight then (C4625_L / 12) * (931 / 1000 : ℝ) + C4625_MAX * (8 / 13 : ℝ) * (1004 / 1000 : ℝ) / 1024
       else (C4625_L / 12) * (931 / 1000 : ℝ) + C4625_MAX * (8 / 13 : ℝ) * (1004 / 1000 : ℝ)
     ((((Finset.Icc s_a s_b).biUnion S_s).card : ℝ)) ≤ (2 : ℝ) ^ 256 *
-      ((12 * ((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
+      ((12 * ((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
          (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int))) * s0 ^ 10 +
        (12 * (cB * (2 : ℝ) ^ (-((5 * sb0 : Nat) : ℝ) / 8) * (2 : ℝ) ^ (-(256 : Int) - ((s_a + 1 : Nat) : Int)))) / s0 ^ 7) := by
   intro sb0 cB
@@ -9436,7 +9437,7 @@ private theorem r2_big_dt_tail_bound (is_O use_tight : Bool) (m j0 s_a s_b r_pre
     rwa [show s_a + (s - s_a) = s by omega]
   have hcard : ((((Finset.Icc s_a s_b).biUnion S_s).card : ℝ)) ≤ ∑ k ∈ Finset.range n, ((S_s (s_a + k)).card : ℝ) := by
     exact_mod_cast (Finset.card_le_card hcov).trans Finset.card_biUnion_le
-  set A0 := (2 : ℝ) ^ 256 * ((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
+  set A0 := (2 : ℝ) ^ 256 * ((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int))
   set B0 := (2 : ℝ) ^ 256 * (cB * (2 : ℝ) ^ (-((5 * sb0 : Nat) : ℝ) / 8) * (2 : ℝ) ^ (-(256 : Int) - ((s_a + 1 : Nat) : Int)))
   have hCA_nn : 0 ≤ C4625_ALL := by unfold C4625_ALL; exact div_nonneg (Finset.sum_nonneg (fun i _ => pieceC_nonneg i)) (by norm_num)
@@ -9482,7 +9483,7 @@ private theorem r2_big_dt_tail_bound (is_O use_tight : Bool) (m j0 s_a s_b r_pre
     rw [hrf_eq, h2cong] at hb
     refine hb.trans ?_
     have hA_eq : (2 : ℝ) ^ 256 *
-        (((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * (rhoF375_R8 ^ (j0 - s_a - 1) * (1 / rhoF375_R8) ^ k) *
+        (((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * (rhoF375_R8 ^ (j0 - s_a - 1) * (1 / rhoF375_R8) ^ k) *
           (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)) * sp ^ 10) =
         A0 * (1 / rhoF375_R8) ^ k * sp ^ 10 := by dsimp only [A0]; ring
     have hB_le : (2 : ℝ) ^ 256 *
@@ -9512,7 +9513,7 @@ private theorem traceKinds_append_r10 (z : SkywalkNat.State) (a b : Nat) :
     rw [Nat.succ_add, traceKinds, traceKinds, List.cons_append, ih (SkywalkNat.step z), Function.iterate_succ_apply]
 
 /-- Master 3-State Automaton Classification for any late drop `x ∈ BadDrop_k0 i d g 0 \ (S1_tilde_R10 m ∪ S2_global m s)`. -/
-theorem classify_late_drop {m i d g x : Nat} {s_g : ℝ}
+private theorem classify_late_drop {m i d g x : Nat} {s_g : ℝ}
     (hm : 1 + m < i) (hd : d ≤ 255)
     (hx : x ∈ BadDrop_k0 i d g 0 \ (S1_tilde_R10 m ∪ S2_global m s_g)) :
     let t := 1 + m
@@ -9692,7 +9693,7 @@ def dyLeFast (x y : DyadicHi) : Bool :=
 
 def dyMinR10 (a b : DyadicHi) : DyadicHi := if dyLeFast a b then a else b
 
-theorem dyMinR10_sound {x : ℝ} {a b : DyadicHi}
+private theorem dyMinR10_sound {x : ℝ} {a b : DyadicHi}
     (ha : x ≤ a.toReal * (2 : ℝ) ^ 256) (hb : x ≤ b.toReal * (2 : ℝ) ^ 256) :
     x ≤ (dyMinR10 a b).toReal * (2 : ℝ) ^ 256 := by
   unfold dyMinR10; split_ifs <;> assumption
@@ -9722,7 +9723,7 @@ private theorem dyMinLeftBC_sound {x : ℝ} {a b : DyadicHi}
 def dyMinPick (pickLeft : Bool) (a b : DyadicHi) : DyadicHi :=
   if pickLeft then a else b
 
-theorem dyMinPick_sound {x : ℝ} {pickLeft : Bool} {a b : DyadicHi}
+private theorem dyMinPick_sound {x : ℝ} {pickLeft : Bool} {a b : DyadicHi}
     (ha : x ≤ a.toReal * (2 : ℝ) ^ 256) (hb : x ≤ b.toReal * (2 : ℝ) ^ 256) :
     x ≤ (dyMinPick pickLeft a b).toReal * (2 : ℝ) ^ 256 := by
   unfold dyMinPick; split_ifs <;> assumption
@@ -9730,7 +9731,7 @@ theorem dyMinPick_sound {x : ℝ} {pickLeft : Bool} {a b : DyadicHi}
 def dyMinIfLeft (tryLeft : Bool) (a b : DyadicHi) : DyadicHi :=
   if !tryLeft || b.m = 0 || dyLeFast b d_EPS_BC then b else dyMinR10 a b
 
-theorem dyMinIfLeft_sound {x : ℝ} {tryLeft : Bool} {a b : DyadicHi}
+private theorem dyMinIfLeft_sound {x : ℝ} {tryLeft : Bool} {a b : DyadicHi}
     (ha : x ≤ a.toReal * (2 : ℝ) ^ 256) (hb : x ≤ b.toReal * (2 : ℝ) ^ 256) :
     x ≤ (dyMinIfLeft tryLeft a b).toReal * (2 : ℝ) ^ 256 := by
   unfold dyMinIfLeft; split_ifs
@@ -9740,7 +9741,7 @@ theorem dyMinIfLeft_sound {x : ℝ} {tryLeft : Bool} {a b : DyadicHi}
 def dyMinFloor (use1 use2 : Bool) (a b : DyadicHi) : DyadicHi :=
   if use1 then a else if use2 then b else dyMinLeftBC a b
 
-theorem dyMinFloor_sound {x : ℝ} {use1 use2 : Bool} {a b : DyadicHi}
+private theorem dyMinFloor_sound {x : ℝ} {use1 use2 : Bool} {a b : DyadicHi}
     (ha : x ≤ a.toReal * (2 : ℝ) ^ 256) (hb : x ≤ b.toReal * (2 : ℝ) ^ 256) :
     x ≤ (dyMinFloor use1 use2 a b).toReal * (2 : ℝ) ^ 256 := by
   unfold dyMinFloor; split_ifs
@@ -9756,7 +9757,7 @@ def dyMulFast (x y : DyadicHi) : DyadicHi :=
   else if 9223372036854775808 ≤ m ∧ m < 18446744073709551616 then ⟨(m + 4294967295) / 4294967296, x.e + y.e + 32⟩
   else DyadicHi.norm m (x.e + y.e)
 
-theorem dyMulFast_sound (x y : DyadicHi) : x.toReal * y.toReal ≤ (dyMulFast x y).toReal := by
+private theorem dyMulFast_sound (x y : DyadicHi) : x.toReal * y.toReal ≤ (dyMulFast x y).toReal := by
   have hprod : x.toReal * y.toReal = ((x.m * y.m : Nat) : ℝ) * (2 : ℝ) ^ (x.e + y.e) := by
     simp only [DyadicHi.toReal, Nat.cast_mul, zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]; ring
   rw [hprod]; unfold dyMulFast; dsimp only
@@ -9888,7 +9889,7 @@ private theorem dyAddFast_ge_aux (x y : DyadicHi) (hge : y.e ≤ x.e) :
         exact hsum.trans (dyNorm33_sound _ _)
       · rw [if_neg hym]; exact DyadicHi.add_sound x y
 
-theorem dyAddFast_sound (x y : DyadicHi) : x.toReal + y.toReal ≤ (dyAddFast x y).toReal := by
+private theorem dyAddFast_sound (x y : DyadicHi) : x.toReal + y.toReal ≤ (dyAddFast x y).toReal := by
   unfold dyAddFast
   by_cases hx0 : x.m = 0
   · rw [if_pos hx0]; simp [DyadicHi.toReal, hx0]
@@ -9917,7 +9918,7 @@ theorem dyAddFast_sound (x y : DyadicHi) : x.toReal + y.toReal ≤ (dyAddFast x 
             · rw [if_pos hxm] at haux ⊢; exact haux
             · rw [if_neg hxm]; rw [add_comm]; exact DyadicHi.add_sound x y
 
-theorem add_dyadic_fast_bound {a b c : ℝ} {x y : DyadicHi}
+private theorem add_dyadic_fast_bound {a b c : ℝ} {x y : DyadicHi}
     (hc : c ≤ a + b) (ha : a ≤ x.toReal * (2 : ℝ) ^ 256) (hb : b ≤ y.toReal * (2 : ℝ) ^ 256) :
     c ≤ (dyAddFast x y).toReal * (2 : ℝ) ^ 256 :=
   hc.trans ((add_le_add ha hb).trans ((le_of_eq (add_mul _ _ _).symm).trans
@@ -9955,7 +9956,7 @@ private theorem d_natLit_sound (n p k : Nat) (hp : p = 2 ^ k) :
   simp only [DyadicHi.toReal, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, zpow_neg, zpow_natCast]
   rw [mul_assoc, mul_inv_cancel₀ (by positivity), mul_one]
 
-theorem d_natR10_sound (n : Nat) : (n : ℝ) ≤ (d_natR10 n).toReal := by
+private theorem d_natR10_sound (n : Nat) : (n : ℝ) ≤ (d_natR10 n).toReal := by
   unfold d_natR10
   split_ifs with h0
   · subst h0; simp [DyadicHi.toReal]
@@ -10005,15 +10006,15 @@ private theorem d_cO2_r10_ge_rat : (145585881181 : ℝ) / (679687500 : ℝ) ≤ 
   rw [← d_cO2_r10_eq]; exact DyadicHi.ofRat_sound 145585881181 679687500 (by decide)
 def d_HARM_E_r10 : DyadicHi := ⟨4281545524, -34⟩
 private theorem d_HARM_E_r10_eq : DyadicHi.ofRat 319 1280 = d_HARM_E_r10 := by decide
-theorem d_HARM_E_r10_ge_rat : (319 : ℝ) / (1280 : ℝ) ≤ d_HARM_E_r10.toReal := by
+private theorem d_HARM_E_r10_ge_rat : (319 : ℝ) / (1280 : ℝ) ≤ d_HARM_E_r10.toReal := by
   rw [← d_HARM_E_r10_eq]; exact DyadicHi.ofRat_sound 319 1280 (by decide)
 def d_HARM_O_r10 : DyadicHi := ⟨4281545524, -33⟩
 private theorem d_HARM_O_r10_eq : DyadicHi.ofRat 319 640 = d_HARM_O_r10 := by decide
-theorem d_HARM_O_r10_ge_rat : (319 : ℝ) / (640 : ℝ) ≤ d_HARM_O_r10.toReal := by
+private theorem d_HARM_O_r10_ge_rat : (319 : ℝ) / (640 : ℝ) ≤ d_HARM_O_r10.toReal := by
   rw [← d_HARM_O_r10_eq]; exact DyadicHi.ofRat_sound 319 640 (by decide)
 def d_HARM_REM_r10 : DyadicHi := ⟨4227858432, -31⟩
 private theorem d_HARM_REM_r10_eq : DyadicHi.ofRat 63 32 = d_HARM_REM_r10 := by decide
-theorem d_HARM_REM_r10_ge_rat : (63 : ℝ) / (32 : ℝ) ≤ d_HARM_REM_r10.toReal := by
+private theorem d_HARM_REM_r10_ge_rat : (63 : ℝ) / (32 : ℝ) ≤ d_HARM_REM_r10.toReal := by
   rw [← d_HARM_REM_r10_eq]; exact DyadicHi.ofRat_sound 63 32 (by decide)
 def d_TT_A_r10 : DyadicHi := ⟨2684137459, -35⟩
 private theorem d_TT_A_r10_eq : DyadicHi.ofRat 1322893 16934400 = d_TT_A_r10 := by decide
@@ -10039,43 +10040,43 @@ def d_P1_O_FULL_r10 : DyadicHi := ⟨4090683827, -23⟩
 private theorem d_P1_O_FULL_r10_eq : DyadicHi.ofRat 1521460239636661 3120000000000 = d_P1_O_FULL_r10 := by decide
 private theorem d_P1_O_FULL_r10_ge_rat : (1521460239636661 : ℝ) / (3120000000000 : ℝ) ≤ d_P1_O_FULL_r10.toReal := by
   rw [← d_P1_O_FULL_r10_eq]; exact DyadicHi.ofRat_sound 1521460239636661 3120000000000 (by decide)
-def d_CFWD375_r10 : DyadicHi := ⟨3876819102, -30⟩
-private theorem d_CFWD375_r10_eq : DyadicHi.ofRat 48461059088 13422000000 = d_CFWD375_r10 := by decide
-private theorem d_CFWD375_r10_ge_rat : (48461059088 : ℝ) / (13422000000 : ℝ) ≤ d_CFWD375_r10.toReal := by
-  rw [← d_CFWD375_r10_eq]; exact DyadicHi.ofRat_sound 48461059088 13422000000 (by decide)
+def d_CFWD375_r10 : DyadicHi := ⟨3973340276, -30⟩
+private theorem d_CFWD375_r10_eq : DyadicHi.ofRat 48461243744 13096000000 = d_CFWD375_r10 := by decide
+private theorem d_CFWD375_r10_ge_rat : (48461243744 : ℝ) / (13096000000 : ℝ) ≤ d_CFWD375_r10.toReal := by
+  rw [← d_CFWD375_r10_eq]; exact DyadicHi.ofRat_sound 48461243744 13096000000 (by decide)
 def d_CFWD2125_r10 : DyadicHi := ⟨2865625506, -25⟩
 private theorem d_CFWD2125_r10_eq : DyadicHi.ofRat 18433231384 215840000 = d_CFWD2125_r10 := by decide
 private theorem d_CFWD2125_r10_ge_rat : (18433231384 : ℝ) / (215840000 : ℝ) ≤ d_CFWD2125_r10.toReal := by
   rw [← d_CFWD2125_r10_eq]; exact DyadicHi.ofRat_sound 18433231384 215840000 (by decide)
-def d_GEOM_F375_r10 : DyadicHi := ⟨3984199718, -31⟩
-private theorem d_GEOM_F375_r10_eq : DyadicHi.ofRat 100000 53900 = d_GEOM_F375_r10 := by decide
-theorem d_GEOM_F375_r10_ge_rat : (100000 : ℝ) / (53900 : ℝ) ≤ d_GEOM_F375_r10.toReal := by
-  rw [← d_GEOM_F375_r10_eq]; exact DyadicHi.ofRat_sound 100000 53900 (by decide)
+def d_GEOM_F375_r10 : DyadicHi := ⟨3980728582, -31⟩
+private theorem d_GEOM_F375_r10_eq : DyadicHi.ofRat 100000 53947 = d_GEOM_F375_r10 := by decide
+private theorem d_GEOM_F375_r10_ge_rat : (100000 : ℝ) / (53947 : ℝ) ≤ d_GEOM_F375_r10.toReal := by
+  rw [← d_GEOM_F375_r10_eq]; exact DyadicHi.ofRat_sound 100000 53947 (by decide)
 def d_GEOM_F2125_r10 : DyadicHi := ⟨2398029802, -27⟩
 private theorem d_GEOM_F2125_r10_eq : DyadicHi.ofRat 100000 5597 = d_GEOM_F2125_r10 := by decide
-theorem d_GEOM_F2125_r10_ge_rat : (100000 : ℝ) / (5597 : ℝ) ≤ d_GEOM_F2125_r10.toReal := by
+private theorem d_GEOM_F2125_r10_ge_rat : (100000 : ℝ) / (5597 : ℝ) ≤ d_GEOM_F2125_r10.toReal := by
   rw [← d_GEOM_F2125_r10_eq]; exact DyadicHi.ofRat_sound 100000 5597 (by decide)
 def d_FOUR_THIRDS_r10 : DyadicHi := ⟨2863311531, -31⟩
 private theorem d_FOUR_THIRDS_r10_eq : DyadicHi.ofRat 4 3 = d_FOUR_THIRDS_r10 := by decide
-theorem d_FOUR_THIRDS_r10_ge_rat : (4 : ℝ) / (3 : ℝ) ≤ d_FOUR_THIRDS_r10.toReal := by
+private theorem d_FOUR_THIRDS_r10_ge_rat : (4 : ℝ) / (3 : ℝ) ≤ d_FOUR_THIRDS_r10.toReal := by
   rw [← d_FOUR_THIRDS_r10_eq]; exact DyadicHi.ofRat_sound 4 3 (by decide)
 def d_rhoB_lit_r10 : DyadicHi := ⟨2802036664, -33⟩
 private theorem d_rhoB_lit_r10_eq : DyadicHi.ofRat 32620 100000 = d_rhoB_lit_r10 := by decide
 private theorem d_rhoB_lit_r10_ge_rat : (32620 : ℝ) / (100000 : ℝ) ≤ d_rhoB_lit_r10.toReal := by
   rw [← d_rhoB_lit_r10_eq]; exact DyadicHi.ofRat_sound 32620 100000 (by decide)
-def d_rhoF375_lit_r10 : DyadicHi := ⟨3959959847, -33⟩
-private theorem d_rhoF375_lit_r10_eq : DyadicHi.ofRat 46100 100000 = d_rhoF375_lit_r10 := by decide
-private theorem d_rhoF375_lit_r10_ge_rat : (46100 : ℝ) / (100000 : ℝ) ≤ d_rhoF375_lit_r10.toReal := by
-  rw [← d_rhoF375_lit_r10_eq]; exact DyadicHi.ofRat_sound 46100 100000 (by decide)
+def d_rhoF375_lit_r10 : DyadicHi := ⟨3955922578, -33⟩
+private theorem d_rhoF375_lit_r10_eq : DyadicHi.ofRat 46053 100000 = d_rhoF375_lit_r10 := by decide
+private theorem d_rhoF375_lit_r10_ge_rat : (46053 : ℝ) / (100000 : ℝ) ≤ d_rhoF375_lit_r10.toReal := by
+  rw [← d_rhoF375_lit_r10_eq]; exact DyadicHi.ofRat_sound 46053 100000 (by decide)
 def d_rhoF2125_lit_r10 : DyadicHi := ⟨4054577977, -32⟩
 private theorem d_rhoF2125_lit_r10_eq : DyadicHi.ofRat 94403 100000 = d_rhoF2125_lit_r10 := by decide
 private theorem d_rhoF2125_lit_r10_ge_rat : (94403 : ℝ) / (100000 : ℝ) ≤ d_rhoF2125_lit_r10.toReal := by
   rw [← d_rhoF2125_lit_r10_eq]; exact DyadicHi.ofRat_sound 94403 100000 (by decide)
-def d_S2_BASE_r10 : DyadicHi := ⟨2869333354, -33⟩
-private theorem d_S2_BASE_r10_eq : (DyadicHi.ofRat 1000 2357).mul (DyadicHi.ofRat 787319 1000000) = d_S2_BASE_r10 := by decide
-private theorem d_S2_BASE_r10_sound : (1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) ≤ d_S2_BASE_r10.toReal := by
+def d_S2_BASE_r10 : DyadicHi := ⟨3693634346, -33⟩
+private theorem d_S2_BASE_r10_eq : (DyadicHi.ofRat 1000 1831).mul (DyadicHi.ofRat 787322 1000000) = d_S2_BASE_r10 := by decide
+private theorem d_S2_BASE_r10_sound : (1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) ≤ d_S2_BASE_r10.toReal := by
   rw [← d_S2_BASE_r10_eq]
-  exact (mul_le_mul (DyadicHi.ofRat_sound 1000 2357 (by decide)) (DyadicHi.ofRat_sound 787319 1000000 (by decide)) (by norm_num) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
+  exact (mul_le_mul (DyadicHi.ofRat_sound 1000 1831 (by decide)) (DyadicHi.ofRat_sound 787322 1000000 (by decide)) (by norm_num) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
 
 def d_pow2NegEighth : Nat → DyadicHi
   | 0 => ⟨2147483648, -31⟩
@@ -10350,51 +10351,51 @@ private theorem d_rhoB_pow_sound (k : Nat) : rhoB4625_R9 ^ k ≤ (d_rhoB_pow k).
 
 def d_rhoF375_lo : Nat → DyadicHi
   | 0 => ⟨1, 0⟩
-  | 1 => ⟨3959959847, -33⟩
-  | 2 => ⟨3651082980, -34⟩
-  | 3 => ⟨3366298508, -35⟩
-  | 4 => ⟨3103727225, -36⟩
-  | 5 => ⟨2861636502, -37⟩
-  | 6 => ⟨2638428856, -38⟩
-  | 7 => ⟨2432631405, -39⟩
-  | 8 => ⟨2242886156, -40⟩
-  | 9 => ⟨4135882072, -42⟩
-  | 10 => ⟨3813283272, -43⟩
-  | 11 => ⟨3515847177, -44⟩
-  | 12 => ⟨3241611098, -45⟩
-  | 13 => ⟨2988765433, -46⟩
-  | 14 => ⟨2755641730, -47⟩
-  | 15 => ⟨2540701675, -48⟩
+  | 1 => ⟨3955922578, -33⟩
+  | 2 => ⟨3643642051, -34⟩
+  | 3 => ⟨3356012948, -35⟩
+  | 4 => ⟨3091089287, -36⟩
+  | 5 => ⟨2847078699, -37⟩
+  | 6 => ⟨2622330308, -38⟩
+  | 7 => ⟨2415323554, -39⟩
+  | 8 => ⟨2224657913, -40⟩
+  | 9 => ⟨4098086836, -42⟩
+  | 10 => ⟨3774583862, -43⟩
+  | 11 => ⟨3476618213, -44⟩
+  | 12 => ⟨3202173972, -45⟩
+  | 13 => ⟨2949394359, -46⟩
+  | 14 => ⟨2716569170, -47⟩
+  | 15 => ⟨2502123200, -48⟩
   | _ => DyadicHi.one
 def d_rhoF375_hi : Nat → DyadicHi
   | 0 => ⟨1, 0⟩
-  | 1 => ⟨2342526945, -49⟩
-  | 2 => ⟨2555284877, -67⟩
-  | 3 => ⟨2787366359, -85⟩
-  | 4 => ⟨3040526437, -103⟩
-  | 5 => ⟨3316679553, -121⟩
-  | 6 => ⟨3617914032, -139⟩
-  | 7 => ⟨3946507864, -157⟩
-  | 8 => ⟨2152472971, -174⟩
-  | 9 => ⟨2347969419, -192⟩
-  | 10 => ⟨2561221659, -210⟩
-  | 11 => ⟨2793842344, -228⟩
-  | 12 => ⟨3047590598, -246⟩
-  | 13 => ⟨3324385310, -264⟩
-  | 14 => ⟨3626319657, -282⟩
-  | 15 => ⟨3955676923, -300⟩
-  | 16 => ⟨2157473886, -317⟩
-  | 17 => ⟨2353424538, -335⟩
-  | 18 => ⟨2567172234, -353⟩
-  | 19 => ⟨2800333375, -371⟩
-  | 20 => ⟨3054671170, -389⟩
-  | 21 => ⟨3332108969, -407⟩
-  | 22 => ⟨3634744811, -425⟩
-  | 23 => ⟨3964867284, -443⟩
-  | 24 => ⟨2162486420, -460⟩
-  | 25 => ⟨2358892331, -478⟩
-  | 26 => ⟨2573136634, -496⟩
-  | 27 => ⟨2806839487, -514⟩
+  | 1 => ⟨2304605595, -49⟩
+  | 2 => ⟨2473223465, -67⟩
+  | 3 => ⟨2654178364, -85⟩
+  | 4 => ⟨2848372939, -103⟩
+  | 5 => ⟨3056775878, -121⟩
+  | 6 => ⟨3280426744, -139⟩
+  | 7 => ⟨3520441162, -157⟩
+  | 8 => ⟨3778016381, -175⟩
+  | 9 => ⟨4054437247, -193⟩
+  | 10 => ⟨2175541307, -210⟩
+  | 11 => ⟨2334716110, -228⟩
+  | 12 => ⟨2505537035, -246⟩
+  | 13 => ⟨2688856177, -264⟩
+  | 14 => ⟨2885587974, -282⟩
+  | 15 => ⟨3096713773, -300⟩
+  | 16 => ⟨3323286720, -318⟩
+  | 17 => ⟨3566437014, -336⟩
+  | 18 => ⟨3827377547, -354⟩
+  | 19 => ⟨4107409953, -372⟩
+  | 20 => ⟨2203965551, -389⟩
+  | 21 => ⟨2365220032, -407⟩
+  | 22 => ⟨2538272794, -425⟩
+  | 23 => ⟨2723987066, -443⟩
+  | 24 => ⟨2923289237, -461⟩
+  | 25 => ⟨3137173472, -479⟩
+  | 26 => ⟨3366706677, -497⟩
+  | 27 => ⟨3613033818, -515⟩
   | _ => DyadicHi.one
 def d_rhoF375_pow (k : Nat) : DyadicHi :=
   if k < 448 then dyMulFast (d_rhoF375_hi (k / 16)) (d_rhoF375_lo (k % 16)) else DyadicHi.one
@@ -10492,7 +10493,7 @@ private theorem d_rhoF2125_pow_sound (k : Nat) : rhoF2125_R8 ^ k ≤ (d_rhoF2125
 
 /-! ### Section 6b: Computable `DyadicHi` Evaluators & Soundness (`evalGlobalR10`) -/
 
-theorem add_dyadic_bound {a b c : ℝ} {x y : DyadicHi}
+private theorem add_dyadic_bound {a b c : ℝ} {x y : DyadicHi}
     (hc : c ≤ a + b) (ha : a ≤ x.toReal * (2 : ℝ) ^ 256) (hb : b ≤ y.toReal * (2 : ℝ) ^ 256) :
     c ≤ (x.add y).toReal * (2 : ℝ) ^ 256 :=
   hc.trans ((add_le_add ha hb).trans ((le_of_eq (add_mul _ _ _).symm).trans
@@ -10520,7 +10521,7 @@ private theorem p1OFull_eq_rat : (C4625_ALL / 6) * (931 / 1000 : ℝ) + 2 * C462
   unfold C4625_ALL C4625_MAX; simp only [Fin.sum_univ_eight]; unfold pieceC; norm_num
 private theorem ttA_eq_rat : (13 * 319 * 319 : ℝ) / (24 * 420 * 840 * 2) = (1322893 : ℝ) / 16934400 := by norm_num
 private theorem ttB_eq_rat : (13 * 319 : ℝ) / (24 * 840) = (4147 : ℝ) / 20160 := by norm_num
-private theorem cfwd375_eq_rat : (61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ) = (48461059088 : ℝ) / 13422000000 := by norm_num
+private theorem cfwd375_eq_rat : (61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ) = (48461243744 : ℝ) / 13096000000 := by norm_num
 private theorem cfwd2125_eq_rat : (10331 / 1000 : ℝ) * (1784264 / 1000000 : ℝ) / (21584 / 100000 : ℝ) = (18433231384 : ℝ) / 215840000 := by norm_num
 
 /-- Computable `S3` balanced evaluator (`kind`: `0 = A`, `1 = E`, `2 = O`). -/
@@ -10585,7 +10586,7 @@ private theorem evalS3BalR10_sound_A (Lb h bn bd : Nat) (T0 : ℝ) (hT0 : 0 < T0
       rw [div_eq_mul_inv, ← one_div]
       exact (mul_le_mul hmul1 hinv (by positivity) (DyadicHi.toReal_nonneg _)).trans (dyMulFast_sound _ _)
 
-theorem evalS3BalR10_sound_E (Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
+private theorem evalS3BalR10_sound_E (Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
     (d_invT0 : DyadicHi) (hinv : 1 / T0 ≤ d_invT0.toReal) (hbd : 0 < bd) (hbn : bd ≤ bn) :
     (if isBalEmpty Lb h bn bd then 0
      else if h < 12 then 1
@@ -10635,7 +10636,7 @@ theorem evalS3BalR10_sound_E (Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
       rw [div_eq_mul_inv, ← one_div]
       exact (mul_le_mul hmul1 hinv (by positivity) (DyadicHi.toReal_nonneg _)).trans (dyMulFast_sound _ _)
 
-theorem evalS3BalR10_sound_O (Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
+private theorem evalS3BalR10_sound_O (Lb h bn bd cong : Nat) (T0 : ℝ) (hT0 : 0 < T0)
     (d_invT0 : DyadicHi) (hinv : 1 / T0 ≤ d_invT0.toReal) (hbd : 0 < bd) (hbn : bd ≤ bn) :
     (if isBalEmpty Lb h bn bd then 0
      else if h < 12 then 1
@@ -10696,7 +10697,7 @@ def evalHarmBalR10 (Lb h bn bd cong : Nat) (is_O : Bool) : DyadicHi :=
       let base := if is_O then d_HARM_O_r10 else d_HARM_E_r10
       dyAddFast ((dyMulFast base (d_natR10 (hi_oct - h))).shift (-(cong : Int))) (d_HARM_REM_r10.shift (1 - (h : Int)))
 
-theorem evalHarmBalR10_sound (Lb h bn bd cong : Nat) (is_O : Bool) :
+private theorem evalHarmBalR10_sound (Lb h bn bd cong : Nat) (is_O : Bool) :
     let hi_oct := 129 - Lb / 2
     (if isBalEmpty Lb h bn bd then 0
      else if h < 3 then 1
@@ -10733,7 +10734,7 @@ def evalTightTickTR10 (s_div hV : Nat) : DyadicHi :=
     let core := (dyAddFast t1 t2).shift (-(s_div : Int))
     if hV = 0 then dyMulFast (d_natR10 3) core else core
 
-theorem evalTightTickTR10_sound (m s_div hV : Nat) (S : Finset Nat)
+private theorem evalTightTickTR10_sound (m s_div hV : Nat) (S : Finset Nat)
     (hS : ∀ x ∈ S,
       x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
       0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u ∧
@@ -11081,7 +11082,7 @@ private theorem evalR2BigDtSingle_sound (is_O : Bool) (m j r_pre sb_h cong : Nat
          2 ^ cong ∣ (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u)) :
     (S.card : ℝ) ≤ (evalR2BigDtSingle j r_pre sb_h cong is_O).toReal * (2 : ℝ) ^ 256 := by
   unfold evalR2BigDtSingle; dsimp only
-  have hA : (1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
+  have hA : (1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j - 1) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) ≤
       ((dyMulFast d_S2_BASE_r10 (d_rhoF375_pow (j - 1))).shift ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)).toReal := by
     have h1 := (mul_le_mul d_S2_BASE_r10_sound (d_rhoF375_pow_sound (j - 1))
@@ -11148,7 +11149,7 @@ private theorem evalR2BigDtTail_sound (is_O use_tight : Bool) (m j0 s_a s_b r_pr
       (evalR2BigDtTail (j0 - s_a) r_pre sb0 s_a is_O use_tight).toReal * (2 : ℝ) ^ 256 := by
   intro sb0; unfold evalR2BigDtTail; dsimp only
   have h12 : (12 : ℝ) ≤ (d_natR10 12).toReal := by simpa only [Nat.cast_ofNat] using d_natR10_sound 12
-  have hA : 12 * ((1000 / 2357 : ℝ) * (787319 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
+  have hA : 12 * ((1000 / 1831 : ℝ) * (787322 / 1000000 : ℝ) * rhoF375_R8 ^ (j0 - s_a - 1) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)) ≤
       ((dyMulFast (dyMulFast d_S2_BASE_r10 (d_rhoF375_pow (j0 - s_a - 1))) (d_natR10 12)).shift ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int)).toReal := by
     have h1 := (mul_le_mul d_S2_BASE_r10_sound (d_rhoF375_pow_sound (j0 - s_a - 1))
@@ -11256,8 +11257,8 @@ private theorem evalR2BigDtRange_sound (is_O : Bool) (m j0 r_pre sb_base s_lo s_
       · simp [DyadicHi.toReal_zero]
     exact add_dyadic_fast_bound hcard (add_dyadic_fast_bound le_rfl hb0 hbA) hbB
 
-theorem evalR2BigV375_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
-    ((61552 / 1000 : ℝ) * (787319 / 1000000 : ℝ) / (13422 / 1000 : ℝ)) *
+private theorem evalR2BigV375_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
+    ((61552 / 1000 : ℝ) * (787322 / 1000000 : ℝ) / (13096 / 1000 : ℝ)) *
       rhoF375_R8 ^ (j - 1) * (2 : ℝ) ^ (-((30 * sb_h : Nat) : ℝ) / 8) *
       (2 : ℝ) ^ ((704 + r_pre + if is_O then 1 else 0 : Nat) : Int) *
       (if use_43 then (3 / 4 : ℝ) ^ (30 / 8 : ℝ) else 1) ≤
@@ -11271,7 +11272,7 @@ theorem evalR2BigV375_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
   · simp only [Bool.false_eq_true, ↓reduceIte, mul_one]; exact h3
   · simp only [↓reduceIte]; exact (mul_le_mul h3 d_B375_43_r10_sound (by positivity) (DyadicHi.toReal_nonneg _)).trans (dyMulFast_sound _ _)
 
-theorem evalR2BigV2125_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
+private theorem evalR2BigV2125_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
     ((10331 / 1000 : ℝ) * (1784264 / 1000000 : ℝ) / (21584 / 100000 : ℝ)) *
       rhoF2125_R8 ^ (j - 1) * (2 : ℝ) ^ (-((17 * sb_h : Nat) : ℝ) / 8) *
       (2 : ℝ) ^ ((288 + r_pre + if is_O then 1 else 0 : Nat) : Int) *
@@ -11286,7 +11287,7 @@ theorem evalR2BigV2125_sound (j r_pre sb_h : Nat) (is_O use_43 : Bool) :
   · simp only [Bool.false_eq_true, ↓reduceIte, mul_one]; exact h3
   · simp only [↓reduceIte]; exact (mul_le_mul h3 d_B2125_43_r10_sound (by positivity) (DyadicHi.toReal_nonneg _)).trans (dyMulFast_sound _ _)
 
-theorem evalR2BigSideO1_sound (m j0 hE r_pre s_lo s_hi : Nat) (is_O use_43 use_cap_rpre0 : Bool)
+private theorem evalR2BigSideO1_sound (m j0 hE r_pre s_lo s_hi : Nat) (is_O use_43 use_cap_rpre0 : Bool)
     (hj1 : s_hi + 1 ≤ j0) (hjt : j0 - s_lo ≤ 1 + m)
     (sufOf : Nat → List (List StepKind))
     (hsuf_len : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ suf ∈ sufOf s, suf.length = 1 + m - (j0 - s))
@@ -11758,7 +11759,7 @@ private theorem step_bal_to_c1_facts {j x : Nat}
       refine ⟨huodd, Or.inr hsk, hne, Or.inr (by omega), by rw [hst']; dsimp only; omega, by rw [hst']; dsimp only; omega⟩
 
 /-- Helper: `traceKinds z_j (t - j) ∈ r2SufList` for `2a` / `2b-I` (staying in `C1` from `j + 1` to `t`). -/
-theorem traceKinds_mem_r2SufList_rpre0 {x j t : Nat} (hjt : j < t)
+private theorem traceKinds_mem_r2SufList_rpre0 {x j t : Nat} (hjt : j < t)
     (halive_t : 0 < (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u)
     (hc1 : ∀ k ≤ t - (j + 1),
       inC1 (SkywalkNat.step^[k] (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p))).u
@@ -11784,7 +11785,7 @@ theorem traceKinds_mem_r2SufList_rpre0 {x j t : Nat} (hjt : j < t)
     rw [his, if_pos rfl]; unfold stepKind; split_ifs <;> simp_all
 
 /-- Helper: `traceKinds z_j (t - j) ∈ r2SufList` for `2b-II` (`j + s + 2 ≤ t ≤ i`, `r_pre = t - (j + s + 2)`). -/
-theorem traceKinds_mem_r2SufList_rpre {x j s r t : Nat} (ht1 : j + s + 2 ≤ t) (ht2 : t ≤ j + s + 2 + r)
+private theorem traceKinds_mem_r2SufList_rpre {x j s r t : Nat} (ht1 : j + s + 2 ≤ t) (ht2 : t ≤ j + s + 2 + r)
     (halive_t : 0 < (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u)
     (hc1 : ∀ k ≤ s,
       inC1 (SkywalkNat.step^[k] (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p))).u
@@ -11831,24 +11832,24 @@ theorem traceKinds_mem_r2SufList_rpre {x j s r t : Nat} (ht1 : j + s + 2 ≤ t) 
 
 /-! #### Modular Late-Drop Soundness Helpers (`evalLateDropR10_sound`) -/
 
-abbrev LateDropS (m i d g : Nat) (s_g : ℝ) : Finset Nat :=
+private abbrev LateDropS (m i d g : Nat) (s_g : ℝ) : Finset Nat :=
   BadDrop_k0 i d g 0 \ (S1_tilde_R10 m ∪ S2_global m s_g)
 
-abbrev LateDrop_P_j0 (i x : Nat) : Prop :=
+private abbrev LateDrop_P_j0 (i x : Nat) : Prop :=
   ∀ j, 1 ≤ j → j ≤ i → ¬ inBal (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
                                 (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v
 
-abbrev LateDrop_P_A (i x : Nat) : Prop :=
+private abbrev LateDrop_P_A (i x : Nat) : Prop :=
   inBal (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).u
         (SkywalkNat.step^[i] (SkywalkNat.init x ECDSAAdd.p)).v
 
-abbrev LateDrop_P_stay (i j x : Nat) : Prop :=
+private abbrev LateDrop_P_stay (i j x : Nat) : Prop :=
   inBal (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
         (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v ∧
   (∀ k ≤ i - 1 - j, inC1 (SkywalkNat.step^[k] (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p))).u
                          (SkywalkNat.step^[k] (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p))).v)
 
-abbrev LateDrop_P_leave (j s r x : Nat) : Prop :=
+private abbrev LateDrop_P_leave (j s r x : Nat) : Prop :=
   inBal (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
         (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v ∧
   (∀ k ≤ s, inC1 (SkywalkNat.step^[k] (SkywalkNat.step^[j + 1] (SkywalkNat.init x ECDSAAdd.p))).u
@@ -11873,7 +11874,7 @@ private abbrev LateDrop_S_2b_r (m i d g : Nat) (s_g : ℝ) (r : Nat) : Finset Na
   (Finset.Icc (if r + 1 ≤ i - (1 + m) then i - (1 + m) - 1 - r else 0) (i - 3 - r)).biUnion
     (fun s => LateDrop_S_C_sr m i d g s_g s r)
 
-theorem tail49_sound :
+private theorem tail49_sound :
     ((319 / 1280 : ℝ) + (319 / 640 : ℝ)) * (80 : ℝ) * (2 : ℝ) ^ (-(48 : Int)) +
       (63 / 32 : ℝ) * (4 : ℝ) * (2 : ℝ) ^ (-(48 : Int)) ≤
       ((((d_HARM_E_r10.add d_HARM_O_r10).mul (d_natR10 80)).shift (-(48 : Int))).add
@@ -11885,7 +11886,7 @@ theorem tail49_sound :
   have h5 := (mul_le_mul_of_nonneg_right h4 (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (-(48 : Int)))).trans (DyadicHi.shift_sound _ _)
   exact (add_le_add h3 h5).trans (DyadicHi.add_sound _ _)
 
-theorem lateDrop_stay_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : d ≤ 255)
+private theorem lateDrop_stay_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : d ≤ 255)
     (j : Nat) (hj1 : 1 ≤ j) (hji : j < i) (x : Nat) (hx : x ∈ LateDropS m i d g s_g) (hp : LateDrop_P_stay i j x) :
     let k := i - j
     let zj := SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)
@@ -11946,7 +11947,7 @@ theorem lateDrop_stay_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : d
       rw [pow_succ', hsum2, ← hv_c1]; have hge_i : 2 ^ h ≤ _ := hf.2.2.2.2.2.1; omega
     exact ⟨huo, hne, hdvd, hsum_h1, bal_O_cong_floor hbal hne hdvd⟩
 
-theorem lateDrop_leave_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : d ≤ 255)
+private theorem lateDrop_leave_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : d ≤ 255)
     (j s r : Nat) (hj1 : 1 ≤ j) (hjeq : j + s + 2 + r = i) (x : Nat) (hx : x ∈ LateDropS m i d g s_g) (hp : LateDrop_P_leave j s r x) :
     let zj := SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)
     4 * 2 ^ ((256 - d) + r) ≤ 3 * (SkywalkNat.step^[j + 1 + s] (SkywalkNat.init x ECDSAAdd.p)).v ∧
@@ -12014,7 +12015,7 @@ theorem lateDrop_leave_facts {m i d g : Nat} {s_g : ℝ} (hm : 1 + m < i) (hd : 
       rw [hv_s] at h3v; rw [pow_succ']; omega
     exact ⟨huo', hne, hdvd, hsum_hr, bal_O_cong_floor hbal hne hdvd⟩
 
-theorem lateDrop_A_sound (m i d g : Nat) (hm : 1 + m < i) (hd : d ≤ 255)
+private theorem lateDrop_A_sound (m i d g : Nat) (hm : 1 + m < i) (hd : d ≤ 255)
     (s_g : ℝ) (hs : 0 < s_g) (d_invT0 : DyadicHi) (hinv : 1 / s_g ^ 7 ≤ d_invT0.toReal) :
     (((LateDropS m i d g s_g).filter (LateDrop_P_A i)).card : ℝ) ≤
       (evalS3BalR10 (i - (1 + m)) (256 - d) 1 1 0 0 d_invT0).toReal * (2 : ℝ) ^ 256 := by
@@ -12884,7 +12885,7 @@ private theorem lateDrop_2b_sound (m i d g : Nat) (hm : 1 + m < i) (hd : d ≤ 2
           exact_mod_cast (Finset.card_le_card hcovR).trans (Finset.card_union_le _ _)
         exact add_dyadic_fast_bound hcu hih hr_term
 
-theorem lateDrop_j0_sound (m i d g : Nat) (hm : 1 + m < i) (hd : d ≤ 255) (s_g : ℝ) :
+private theorem lateDrop_j0_sound (m i d g : Nat) (hm : 1 + m < i) (hd : d ≤ 255) (s_g : ℝ) :
     let h := 256 - d
     let S_j0 := (LateDropS m i d g s_g).filter (LateDrop_P_j0 i)
     (S_j0.card : ℝ) ≤
@@ -13002,7 +13003,7 @@ private theorem evalLateDropR10_sound (m i d g : Nat) (hm : 1 + m < i) (_hi : i 
     hR2J0_le
 
 /-- Global shared-`T0` `evalK0ZeroQ1_440_R9` soundness including `S2_global m s`! -/
-theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
+private theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
     (hS : S ≤ 512) (hm : 1 + m ≤ S) (htN : 0 < tNum) (htD : 0 < tDen) :
     let s : ℝ := ((tNum : ℝ) / (tDen : ℝ)) / (2 : ℝ) ^ e
     ((S1_tilde_R10 m).card : ℝ) + ((S2_global m s).card : ℝ) +
@@ -13014,13 +13015,13 @@ theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
   have hm_lt : m < 4096 := by omega
   have hmb_lt : S - (1 + m) < 4096 := by omega
   have hf21_1 : phiG4_R9 2 1 ≤ d_phiG4_R9_21.toReal :=
-    phiG4_R9_21_le.trans (DyadicHi.ofRat_sound 705496733 1000000000 (by decide))
+    phiG4_R9_21_le.trans (DyadicHi.ofRat_sound 707065501 1000000000 (by decide))
   have hrF1 : muG4_R9 ≤ d_muG4_R9.toReal :=
-    (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50907 100000 (by decide))
+    (le_of_eq (by unfold muG4_R9; norm_num)).trans (DyadicHi.ofRat_sound 50917 100000 (by decide))
   have hf21_2 : phiF375_R8 2 1 ≤ d_phiF375_R8_21.toReal :=
-    phiF375_R8_21_le.trans (DyadicHi.ofRat_sound 787319 1000000 (by decide))
+    phiF375_R8_21_le.trans (DyadicHi.ofRat_sound 787322 1000000 (by decide))
   have hrF2 : rhoF375_R8 ≤ d_rhoF375_R8_R8.toReal :=
-    (le_of_eq (by unfold rhoF375_R8; norm_num)).trans (DyadicHi.ofRat_sound 46100 100000 (by decide))
+    (le_of_eq (by unfold rhoF375_R8; norm_num)).trans (DyadicHi.ofRat_sound 46053 100000 (by decide))
   have hrB : rhoB4625_R9 ≤ d_rhoB4625_R9.toReal :=
     (le_of_eq (by unfold rhoB4625_R9; norm_num)).trans (DyadicHi.ofRat_sound 32620 100000 (by decide))
   have h1 : (1 / 2 : ℝ) * (2 : ℝ) ^ 192 * phiG4_R9 2 1 * muG4_R9 ^ m ≤ ((d_phiG4_R9_21.mul (d_muG4_R9.pow m)).shift 191).toReal := by
@@ -13030,7 +13031,7 @@ theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
     have h191 : (1 / 2 : ℝ) * (2 : ℝ) ^ 192 = (2 : ℝ) ^ 191 := by norm_num
     rw [h191, mul_assoc, mul_comm ((2 : ℝ) ^ 191)]
     exact (mul_le_mul_of_nonneg_right hmul (by positivity)).trans (by simpa only [zpow_natCast] using DyadicHi.shift_sound _ 191)
-  have hS2_le : (1000 / 2357 : ℝ) ≤ d_S2fac375_4625_R9.toReal := DyadicHi.ofRat_sound 1000 2357 (by decide)
+  have hS2_le : (1000 / 1831 : ℝ) ≤ d_S2fac375_4625_R9.toReal := DyadicHi.ofRat_sound 1000 1831 (by decide)
   have hS3_le : (13 / 24 : ℝ) * psiB4625_R9 1 1 / (1 - rhoB4625_R9) ≤ d_S3o1Q1_4625_R9.toReal := by
     have hp11 : psiB4625_R9 1 1 ≤ 11097953510 / 1000000000 := psiB4625_R9_11_le
     have hrb : rhoB4625_R9 = 32620 / 100000 := rfl
@@ -13041,7 +13042,7 @@ theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hp11 (by norm_num)) (by norm_num)
         _ = (14427339563 : ℝ) / 1617120000 := by norm_num
     exact hnum.trans (DyadicHi.ofRat_sound 14427339563 1617120000 (by decide))
-  have h2 : (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 ≤
+  have h2 : (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 ≤
       (((d_S2fac375_4625_R9.mul ((DyadicHi.ofRat tNum tDen).pow 10)).mul (d_phiF375_R8_21.mul (d_rhoF375_R8_R8.pow m))).shift (704 - 10 * (e : Int))).toReal := by
     have hr_nn : (0 : ℝ) ≤ rhoF375_R8 := by unfold rhoF375_R8; norm_num
     have hp := (pow_le_pow_left₀ hr_nn hrF2 m).trans (DyadicHi.pow_sound _ m hm_lt)
@@ -13049,8 +13050,8 @@ theorem evalK0ZeroQ1_440_R9_global_sound (S m e tNum tDen : Nat)
     have ht10 := (pow_le_pow_left₀ (by positivity) (DyadicHi.ofRat_sound tNum tDen htD) 10).trans (DyadicHi.pow_sound _ 10 (by decide))
     have hfac := (mul_le_mul hS2_le ht10 (by positivity) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
     have h2' := (mul_le_mul hfac h1' (mul_nonneg (phiF375_R8_pos (by norm_num) (by norm_num)).le (pow_nonneg hr_nn m)) (DyadicHi.toReal_nonneg _)).trans (DyadicHi.mul_sound _ _)
-    have hrew : (1000 / 2357 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 =
-        (((1000 / 2357 : ℝ) * ((tNum : ℝ) / (tDen : ℝ)) ^ 10) * (phiF375_R8 2 1 * rhoF375_R8 ^ m)) *
+    have hrew : (1000 / 1831 : ℝ) * (2 : ℝ) ^ 704 * phiF375_R8 2 1 * rhoF375_R8 ^ m * s ^ 10 =
+        (((1000 / 1831 : ℝ) * ((tNum : ℝ) / (tDen : ℝ)) ^ 10) * (phiF375_R8 2 1 * rhoF375_R8 ^ m)) *
           (2 : ℝ) ^ ((704 : Int) - 10 * (e : Int)) := by
       dsimp only [s]
       rw [div_pow, zpow_sub₀ (by norm_num : (2 : ℝ) ≠ 0), show (704 : Int) = ((704 : Nat) : Int) from rfl,
@@ -13239,4 +13240,650 @@ theorem card_le_of_evalGlobalSlicesR10 (S m e tNum tDen : Nat) (pw : Nat → Nat
   exact htot.trans (hdy.trans hrat)
 
 end
+end ShorECDLP.Entrant.SkywalkTail485
+
+namespace ShorECDLP.Entrant.SkywalkTail485
+
+/-- Exact balanced-tree post-width schedule matching `Env460Walk.env460PostW` definitionally. -/
+def pw440R10 (i : Nat) : Nat :=
+  if 439 ≤ i then 2 else
+  (if i < 266 then (if i < 125 then (if i < 75 then (if i < 50 then (if i < 38 then (if i < 30 then (if i < 28 then (if i < 1 then 258 else 257) else (if i < 29 then 256 else 255)) else (if i < 34 then (if i < 33 then 254 else 253) else (if i < 35 then 252 else 251))) else (if i < 44 then (if i < 40 then (if i < 39 then 250 else 249) else (if i < 43 then 248 else 247)) else (if i < 47 then (if i < 45 then 246 else 245) else (if i < 49 then 244 else 243)))) else (if i < 63 then (if i < 57 then (if i < 54 then (if i < 52 then 242 else 241) else (if i < 55 then 240 else 239)) else (if i < 60 then (if i < 58 then 238 else 237) else (if i < 61 then 236 else 235))) else (if i < 69 then (if i < 66 then (if i < 64 then 234 else 233) else (if i < 68 then 232 else 231)) else (if i < 72 then (if i < 71 then 230 else 229) else (if i < 74 then 228 else 227))))) else (if i < 100 then (if i < 88 then (if i < 82 then (if i < 78 then (if i < 77 then 226 else 225) else (if i < 80 then 224 else 223)) else (if i < 85 then (if i < 83 then 222 else 221) else (if i < 86 then 220 else 219))) else (if i < 94 then (if i < 91 then (if i < 89 then 218 else 217) else (if i < 92 then 216 else 215)) else (if i < 97 then (if i < 96 then 214 else 213) else (if i < 99 then 212 else 211)))) else (if i < 113 then (if i < 106 then (if i < 103 then (if i < 102 then 210 else 209) else (if i < 105 then 208 else 207)) else (if i < 109 then (if i < 108 then 206 else 205) else (if i < 111 then 204 else 203))) else (if i < 119 then (if i < 116 then (if i < 114 then 202 else 201) else (if i < 117 then 200 else 199)) else (if i < 122 then (if i < 120 then 198 else 197) else (if i < 123 then 196 else 195)))))) else (if i < 174 then (if i < 150 then (if i < 137 then (if i < 131 then (if i < 128 then (if i < 126 then 194 else 193) else (if i < 130 then 192 else 191)) else (if i < 134 then (if i < 133 then 190 else 189) else (if i < 136 then 188 else 187))) else (if i < 143 then (if i < 140 then (if i < 139 then 186 else 185) else (if i < 142 then 184 else 183)) else (if i < 146 then (if i < 145 then 182 else 181) else (if i < 148 then 180 else 179)))) else (if i < 162 then (if i < 156 then (if i < 153 then (if i < 151 then 178 else 177) else (if i < 154 then 176 else 175)) else (if i < 159 then (if i < 157 then 174 else 173) else (if i < 160 then 172 else 171))) else (if i < 168 then (if i < 165 then (if i < 163 then 170 else 169) else (if i < 167 then 168 else 167)) else (if i < 171 then (if i < 170 then 166 else 165) else (if i < 173 then 164 else 163))))) else (if i < 199 then (if i < 187 then (if i < 180 then (if i < 177 then (if i < 176 then 162 else 161) else (if i < 179 then 160 else 159)) else (if i < 183 then (if i < 182 then 158 else 157) else (if i < 185 then 156 else 155))) else (if i < 193 then (if i < 190 then (if i < 188 then 154 else 153) else (if i < 191 then 152 else 151)) else (if i < 196 then (if i < 194 then 150 else 149) else (if i < 197 then 148 else 147)))) else (if i < 258 then (if i < 205 then (if i < 202 then (if i < 200 then 146 else 145) else (if i < 204 then 144 else 143)) else (if i < 207 then (if i < 206 then 142 else 141) else (if i < 257 then 140 else 139))) else (if i < 262 then (if i < 260 then (if i < 259 then 138 else 137) else (if i < 261 then 136 else 135)) else (if i < 264 then (if i < 263 then 134 else 133) else (if i < 265 then 132 else 131))))))) else (if i < 354 then (if i < 302 then (if i < 282 then (if i < 274 then (if i < 270 then (if i < 268 then (if i < 267 then 130 else 129) else (if i < 269 then 128 else 127)) else (if i < 272 then (if i < 271 then 126 else 125) else (if i < 273 then 124 else 123))) else (if i < 278 then (if i < 276 then (if i < 275 then 122 else 121) else (if i < 277 then 120 else 119)) else (if i < 280 then (if i < 279 then 118 else 117) else (if i < 281 then 116 else 115)))) else (if i < 291 then (if i < 286 then (if i < 284 then (if i < 283 then 114 else 113) else (if i < 285 then 112 else 111)) else (if i < 289 then (if i < 287 then 110 else 109) else (if i < 290 then 108 else 107))) else (if i < 296 then (if i < 293 then (if i < 292 then 106 else 105) else (if i < 294 then 104 else 103)) else (if i < 299 then (if i < 297 then 102 else 101) else (if i < 300 then 100 else 99))))) else (if i < 328 then (if i < 315 then (if i < 308 then (if i < 305 then (if i < 303 then 98 else 97) else (if i < 306 then 96 else 95)) else (if i < 311 then (if i < 310 then 94 else 93) else (if i < 313 then 92 else 91))) else (if i < 321 then (if i < 318 then (if i < 316 then 90 else 89) else (if i < 320 then 88 else 87)) else (if i < 324 then (if i < 323 then 86 else 85) else (if i < 326 then 84 else 83)))) else (if i < 341 then (if i < 334 then (if i < 331 then (if i < 329 then 82 else 81) else (if i < 333 then 80 else 79)) else (if i < 338 then (if i < 336 then 78 else 77) else (if i < 339 then 76 else 75))) else (if i < 347 then (if i < 344 then (if i < 343 then 74 else 73) else (if i < 346 then 72 else 71)) else (if i < 351 then (if i < 349 then 70 else 69) else (if i < 352 then 68 else 67)))))) else (if i < 406 then (if i < 380 then (if i < 367 then (if i < 361 then (if i < 357 then (if i < 356 then 66 else 65) else (if i < 359 then 64 else 63)) else (if i < 364 then (if i < 362 then 62 else 61) else (if i < 365 then 60 else 59))) else (if i < 374 then (if i < 370 then (if i < 369 then 58 else 57) else (if i < 372 then 56 else 55)) else (if i < 377 then (if i < 375 then 54 else 53) else (if i < 379 then 52 else 51)))) else (if i < 394 then (if i < 387 then (if i < 383 then (if i < 382 then 50 else 49) else (if i < 385 then 48 else 47)) else (if i < 390 then (if i < 388 then 46 else 45) else (if i < 392 then 44 else 43))) else (if i < 402 then (if i < 397 then (if i < 395 then 42 else 41) else (if i < 401 then 40 else 39)) else (if i < 404 then (if i < 403 then 38 else 37) else (if i < 405 then 36 else 35))))) else (if i < 422 then (if i < 414 then (if i < 410 then (if i < 408 then (if i < 407 then 34 else 33) else (if i < 409 then 32 else 31)) else (if i < 412 then (if i < 411 then 30 else 29) else (if i < 413 then 28 else 27))) else (if i < 418 then (if i < 416 then (if i < 415 then 26 else 25) else (if i < 417 then 24 else 23)) else (if i < 420 then (if i < 419 then 22 else 21) else (if i < 421 then 20 else 19)))) else (if i < 430 then (if i < 426 then (if i < 424 then (if i < 423 then 18 else 17) else (if i < 425 then 16 else 15)) else (if i < 428 then (if i < 427 then 14 else 13) else (if i < 429 then 12 else 11))) else (if i < 434 then (if i < 432 then (if i < 431 then 10 else 9) else (if i < 433 then 8 else 7)) else (if i < 436 then (if i < 435 then 6 else 5) else (if i < 437 then 4 else (if i < 438 then 3 else 2)))))))))
+
+def d_invT0_R10 : DyadicHi := ((DyadicHi.ofRat 1000 1715).pow 7).shift (7 * (49 : Int))
+
+section Cert102R10
+set_option maxRecDepth 20000
+set_option maxHeartbeats 1500000
+
+private theorem sliceR10_0_217 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 0 217 = ⟨3024795257, -51⟩ := by
+  decide +kernel
+
+private theorem sliceR10_217_257 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 217 40 = ⟨0, 0⟩ := by
+  decide +kernel
+
+private theorem sliceR10_257_258 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 257 1 = ⟨2236200023, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_258_259 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 258 1 = ⟨2252499228, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_259_260 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 259 1 = ⟨2260648830, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_260_261 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 260 1 = ⟨2264723632, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_261_262 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 261 1 = ⟨2266761032, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_262_263 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 262 1 = ⟨2267779733, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_263_264 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 263 1 = ⟨2268289083, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_264_265 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 264 1 = ⟨2268543758, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_265_266 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 265 1 = ⟨2268705752, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_266_267 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 266 1 = ⟨2268769421, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_267_268 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 267 1 = ⟨2268801255, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_268_269 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 268 1 = ⟨2268851829, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_269_270 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 269 1 = ⟨2268959646, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_270_271 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 270 1 = ⟨2269062210, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_271_272 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 271 1 = ⟨2269040159, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_272_273 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 272 1 = ⟨2269131954, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_273_274 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 273 1 = ⟨2269138780, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_274_275 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 274 1 = ⟨2269148675, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_275_276 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 275 1 = ⟨2269244780, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_276_277 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 276 1 = ⟨2269392021, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_277_278 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 277 1 = ⟨2269641031, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_278_279 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 278 1 = ⟨2270079424, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_279_280 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 279 1 = ⟨2270725794, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_280_281 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 280 1 = ⟨2271747832, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_281_282 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 281 1 = ⟨2273425336, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_282_283 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 282 1 = ⟨2276247647, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_283_284 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 283 1 = ⟨2280627328, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_284_285 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 284 1 = ⟨2287934987, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_285_286 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 285 1 = ⟨2299122059, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_286_287 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 286 1 = ⟨2318043063, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_287_288 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 287 1 = ⟨2346729029, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_288_290 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 288 2 = ⟨2980091245, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_290_291 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 290 1 = ⟨3053155632, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_291_292 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 291 1 = ⟨3173315537, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_292_293 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 292 1 = ⟨3359039445, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_293_294 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 293 1 = ⟨3660929820, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_294_295 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 294 1 = ⟨4129164601, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_295_297 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 295 2 = ⟨2962851068, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_297_298 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 297 1 = ⟨3559137474, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_298_300 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 298 2 = ⟨2489816091, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_300_301 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 300 1 = ⟨3235547491, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_301_303 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 301 2 = ⟨2392572671, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_303_304 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 303 1 = ⟨3312990044, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_304_306 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 304 2 = ⟨2482319595, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_306_307 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 306 1 = ⟨3620292951, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_307_309 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 307 2 = ⟨2782504713, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_309_311 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 309 2 = ⟨4261082172, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_311_312 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 311 1 = ⟨3236817343, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_312_314 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 312 2 = ⟨2493565161, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_314_316 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 314 2 = ⟨3897108594, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_316_317 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 316 1 = ⟨2986200399, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_317_319 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 317 2 = ⟨2347642364, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_319_321 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 319 2 = ⟨3665864709, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_321_322 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 321 1 = ⟨2826913404, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_322_324 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 322 2 = ⟨2222450853, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_324_325 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 324 1 = ⟨3432787673, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_325_327 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 325 2 = ⟨2704816541, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_327_329 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 327 2 = ⟨4219451829, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_329_330 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 329 1 = ⟨3293837507, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_330_332 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 330 2 = ⟨2590353091, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_332_334 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 332 2 = ⟨4006477906, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_334_335 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 334 1 = ⟨3146166334, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_335_337 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 335 2 = ⟨2446297752, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_337_339 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 337 2 = ⟨3852356634, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_339_340 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 339 1 = ⟨3012063188, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_340_342 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 340 2 = ⟨2325246974, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_342_344 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 342 2 = ⟨3654029634, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_344_345 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 344 1 = ⟨2825865997, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_345_347 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 345 2 = ⟨2225543739, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_347_348 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 347 1 = ⟨3469811871, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_348_350 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 348 2 = ⟨2683368892, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_350_352 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 350 2 = ⟨4225846092, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_352_353 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 352 1 = ⟨3259147989, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_353_355 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 353 2 = ⟨2564291784, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_355_357 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 355 2 = ⟨3999950068, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_357_358 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 357 1 = ⟨3091017285, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_358_360 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 358 2 = ⟨2428416171, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_360_362 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 360 2 = ⟨3748328676, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_362_363 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 362 1 = ⟨2938344947, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_363_365 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 363 2 = ⟨2288498574, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_365_366 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 365 1 = ⟨3539879342, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_366_368 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 366 2 = ⟨2780134221, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_368_370 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 368 2 = ⟨4284779210, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_370_371 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 370 1 = ⟨3356307210, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_371_373 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 371 2 = ⟨2611968246, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_373_375 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 373 2 = ⟨4047183053, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_375_376 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 375 1 = ⟨3170357277, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_376_378 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 376 2 = ⟨2443673738, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_378_380 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 378 2 = ⟨3839220662, -59⟩ := by
+  decide +kernel
+
+private theorem sliceR10_380_381 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 380 1 = ⟨2985935139, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_381_383 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 381 2 = ⟨2317415927, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_383_384 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 383 1 = ⟨3637491924, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_384_386 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 384 2 = ⟨2860617999, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_386_388 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 386 2 = ⟨2307199333, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_388_389 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 388 1 = ⟨3677247951, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_389_391 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 389 2 = ⟨3147584226, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_391_393 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 391 2 = ⟨2859368964, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_393_395 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 393 2 = ⟨2763715805, -58⟩ := by
+  decide +kernel
+
+private theorem sliceR10_395_396 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 395 1 = ⟨2271153464, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_396_398 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 396 2 = ⟨2361927396, -57⟩ := by
+  decide +kernel
+
+private theorem sliceR10_398_439 :
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 398 41 = ⟨0, 0⟩ := by
+  decide +kernel
+
+def slices102R10 : List (Nat × Nat × DyadicHi) := [
+  (0, 217, ⟨3024795257, -51⟩),
+  (217, 257, ⟨0, 0⟩),
+  (257, 258, ⟨2236200023, -57⟩),
+  (258, 259, ⟨2252499228, -57⟩),
+  (259, 260, ⟨2260648830, -57⟩),
+  (260, 261, ⟨2264723632, -57⟩),
+  (261, 262, ⟨2266761032, -57⟩),
+  (262, 263, ⟨2267779733, -57⟩),
+  (263, 264, ⟨2268289083, -57⟩),
+  (264, 265, ⟨2268543758, -57⟩),
+  (265, 266, ⟨2268705752, -57⟩),
+  (266, 267, ⟨2268769421, -57⟩),
+  (267, 268, ⟨2268801255, -57⟩),
+  (268, 269, ⟨2268851829, -57⟩),
+  (269, 270, ⟨2268959646, -57⟩),
+  (270, 271, ⟨2269062210, -57⟩),
+  (271, 272, ⟨2269040159, -57⟩),
+  (272, 273, ⟨2269131954, -57⟩),
+  (273, 274, ⟨2269138780, -57⟩),
+  (274, 275, ⟨2269148675, -57⟩),
+  (275, 276, ⟨2269244780, -57⟩),
+  (276, 277, ⟨2269392021, -57⟩),
+  (277, 278, ⟨2269641031, -57⟩),
+  (278, 279, ⟨2270079424, -57⟩),
+  (279, 280, ⟨2270725794, -57⟩),
+  (280, 281, ⟨2271747832, -57⟩),
+  (281, 282, ⟨2273425336, -57⟩),
+  (282, 283, ⟨2276247647, -57⟩),
+  (283, 284, ⟨2280627328, -57⟩),
+  (284, 285, ⟨2287934987, -57⟩),
+  (285, 286, ⟨2299122059, -57⟩),
+  (286, 287, ⟨2318043063, -57⟩),
+  (287, 288, ⟨2346729029, -57⟩),
+  (288, 290, ⟨2980091245, -58⟩),
+  (290, 291, ⟨3053155632, -58⟩),
+  (291, 292, ⟨3173315537, -58⟩),
+  (292, 293, ⟨3359039445, -58⟩),
+  (293, 294, ⟨3660929820, -58⟩),
+  (294, 295, ⟨4129164601, -58⟩),
+  (295, 297, ⟨2962851068, -58⟩),
+  (297, 298, ⟨3559137474, -58⟩),
+  (298, 300, ⟨2489816091, -58⟩),
+  (300, 301, ⟨3235547491, -58⟩),
+  (301, 303, ⟨2392572671, -58⟩),
+  (303, 304, ⟨3312990044, -58⟩),
+  (304, 306, ⟨2482319595, -58⟩),
+  (306, 307, ⟨3620292951, -58⟩),
+  (307, 309, ⟨2782504713, -58⟩),
+  (309, 311, ⟨4261082172, -59⟩),
+  (311, 312, ⟨3236817343, -58⟩),
+  (312, 314, ⟨2493565161, -58⟩),
+  (314, 316, ⟨3897108594, -59⟩),
+  (316, 317, ⟨2986200399, -58⟩),
+  (317, 319, ⟨2347642364, -58⟩),
+  (319, 321, ⟨3665864709, -59⟩),
+  (321, 322, ⟨2826913404, -58⟩),
+  (322, 324, ⟨2222450853, -58⟩),
+  (324, 325, ⟨3432787673, -58⟩),
+  (325, 327, ⟨2704816541, -58⟩),
+  (327, 329, ⟨4219451829, -59⟩),
+  (329, 330, ⟨3293837507, -58⟩),
+  (330, 332, ⟨2590353091, -58⟩),
+  (332, 334, ⟨4006477906, -59⟩),
+  (334, 335, ⟨3146166334, -58⟩),
+  (335, 337, ⟨2446297752, -58⟩),
+  (337, 339, ⟨3852356634, -59⟩),
+  (339, 340, ⟨3012063188, -58⟩),
+  (340, 342, ⟨2325246974, -58⟩),
+  (342, 344, ⟨3654029634, -59⟩),
+  (344, 345, ⟨2825865997, -58⟩),
+  (345, 347, ⟨2225543739, -58⟩),
+  (347, 348, ⟨3469811871, -58⟩),
+  (348, 350, ⟨2683368892, -58⟩),
+  (350, 352, ⟨4225846092, -59⟩),
+  (352, 353, ⟨3259147989, -58⟩),
+  (353, 355, ⟨2564291784, -58⟩),
+  (355, 357, ⟨3999950068, -59⟩),
+  (357, 358, ⟨3091017285, -58⟩),
+  (358, 360, ⟨2428416171, -58⟩),
+  (360, 362, ⟨3748328676, -59⟩),
+  (362, 363, ⟨2938344947, -58⟩),
+  (363, 365, ⟨2288498574, -58⟩),
+  (365, 366, ⟨3539879342, -58⟩),
+  (366, 368, ⟨2780134221, -58⟩),
+  (368, 370, ⟨4284779210, -59⟩),
+  (370, 371, ⟨3356307210, -58⟩),
+  (371, 373, ⟨2611968246, -58⟩),
+  (373, 375, ⟨4047183053, -59⟩),
+  (375, 376, ⟨3170357277, -58⟩),
+  (376, 378, ⟨2443673738, -58⟩),
+  (378, 380, ⟨3839220662, -59⟩),
+  (380, 381, ⟨2985935139, -58⟩),
+  (381, 383, ⟨2317415927, -58⟩),
+  (383, 384, ⟨3637491924, -58⟩),
+  (384, 386, ⟨2860617999, -58⟩),
+  (386, 388, ⟨2307199333, -58⟩),
+  (388, 389, ⟨3677247951, -58⟩),
+  (389, 391, ⟨3147584226, -58⟩),
+  (391, 393, ⟨2859368964, -58⟩),
+  (393, 395, ⟨2763715805, -58⟩),
+  (395, 396, ⟨2271153464, -57⟩),
+  (396, 398, ⟨2361927396, -57⟩),
+  (398, 439, ⟨0, 0⟩)
+]
+
+private theorem slices_cons {P : Nat × Nat × DyadicHi → Prop}
+    {x : Nat × Nat × DyadicHi} {xs : List (Nat × Nat × DyadicHi)}
+    (hx : P x) (hxs : ∀ s ∈ xs, P s) : ∀ s ∈ x :: xs, P s := by
+  intro s hs; rcases List.mem_cons.mp hs with rfl | h; exact hx; exact hxs s h
+
+theorem slices102R10_all : ∀ s ∈ slices102R10,
+    evalDropSliceR10 439 215 pw440R10 d_invT0_R10 s.1 (s.2.1 - s.1) = s.2.2 :=
+  slices_cons sliceR10_0_217 <|
+  slices_cons sliceR10_217_257 <|
+  slices_cons sliceR10_257_258 <|
+  slices_cons sliceR10_258_259 <|
+  slices_cons sliceR10_259_260 <|
+  slices_cons sliceR10_260_261 <|
+  slices_cons sliceR10_261_262 <|
+  slices_cons sliceR10_262_263 <|
+  slices_cons sliceR10_263_264 <|
+  slices_cons sliceR10_264_265 <|
+  slices_cons sliceR10_265_266 <|
+  slices_cons sliceR10_266_267 <|
+  slices_cons sliceR10_267_268 <|
+  slices_cons sliceR10_268_269 <|
+  slices_cons sliceR10_269_270 <|
+  slices_cons sliceR10_270_271 <|
+  slices_cons sliceR10_271_272 <|
+  slices_cons sliceR10_272_273 <|
+  slices_cons sliceR10_273_274 <|
+  slices_cons sliceR10_274_275 <|
+  slices_cons sliceR10_275_276 <|
+  slices_cons sliceR10_276_277 <|
+  slices_cons sliceR10_277_278 <|
+  slices_cons sliceR10_278_279 <|
+  slices_cons sliceR10_279_280 <|
+  slices_cons sliceR10_280_281 <|
+  slices_cons sliceR10_281_282 <|
+  slices_cons sliceR10_282_283 <|
+  slices_cons sliceR10_283_284 <|
+  slices_cons sliceR10_284_285 <|
+  slices_cons sliceR10_285_286 <|
+  slices_cons sliceR10_286_287 <|
+  slices_cons sliceR10_287_288 <|
+  slices_cons sliceR10_288_290 <|
+  slices_cons sliceR10_290_291 <|
+  slices_cons sliceR10_291_292 <|
+  slices_cons sliceR10_292_293 <|
+  slices_cons sliceR10_293_294 <|
+  slices_cons sliceR10_294_295 <|
+  slices_cons sliceR10_295_297 <|
+  slices_cons sliceR10_297_298 <|
+  slices_cons sliceR10_298_300 <|
+  slices_cons sliceR10_300_301 <|
+  slices_cons sliceR10_301_303 <|
+  slices_cons sliceR10_303_304 <|
+  slices_cons sliceR10_304_306 <|
+  slices_cons sliceR10_306_307 <|
+  slices_cons sliceR10_307_309 <|
+  slices_cons sliceR10_309_311 <|
+  slices_cons sliceR10_311_312 <|
+  slices_cons sliceR10_312_314 <|
+  slices_cons sliceR10_314_316 <|
+  slices_cons sliceR10_316_317 <|
+  slices_cons sliceR10_317_319 <|
+  slices_cons sliceR10_319_321 <|
+  slices_cons sliceR10_321_322 <|
+  slices_cons sliceR10_322_324 <|
+  slices_cons sliceR10_324_325 <|
+  slices_cons sliceR10_325_327 <|
+  slices_cons sliceR10_327_329 <|
+  slices_cons sliceR10_329_330 <|
+  slices_cons sliceR10_330_332 <|
+  slices_cons sliceR10_332_334 <|
+  slices_cons sliceR10_334_335 <|
+  slices_cons sliceR10_335_337 <|
+  slices_cons sliceR10_337_339 <|
+  slices_cons sliceR10_339_340 <|
+  slices_cons sliceR10_340_342 <|
+  slices_cons sliceR10_342_344 <|
+  slices_cons sliceR10_344_345 <|
+  slices_cons sliceR10_345_347 <|
+  slices_cons sliceR10_347_348 <|
+  slices_cons sliceR10_348_350 <|
+  slices_cons sliceR10_350_352 <|
+  slices_cons sliceR10_352_353 <|
+  slices_cons sliceR10_353_355 <|
+  slices_cons sliceR10_355_357 <|
+  slices_cons sliceR10_357_358 <|
+  slices_cons sliceR10_358_360 <|
+  slices_cons sliceR10_360_362 <|
+  slices_cons sliceR10_362_363 <|
+  slices_cons sliceR10_363_365 <|
+  slices_cons sliceR10_365_366 <|
+  slices_cons sliceR10_366_368 <|
+  slices_cons sliceR10_368_370 <|
+  slices_cons sliceR10_370_371 <|
+  slices_cons sliceR10_371_373 <|
+  slices_cons sliceR10_373_375 <|
+  slices_cons sliceR10_375_376 <|
+  slices_cons sliceR10_376_378 <|
+  slices_cons sliceR10_378_380 <|
+  slices_cons sliceR10_380_381 <|
+  slices_cons sliceR10_381_383 <|
+  slices_cons sliceR10_383_384 <|
+  slices_cons sliceR10_384_386 <|
+  slices_cons sliceR10_386_388 <|
+  slices_cons sliceR10_388_389 <|
+  slices_cons sliceR10_389_391 <|
+  slices_cons sliceR10_391_393 <|
+  slices_cons sliceR10_393_395 <|
+  slices_cons sliceR10_395_396 <|
+  slices_cons sliceR10_396_398 <|
+  slices_cons sliceR10_398_439 <|
+  fun _ h => nomatch h
+
+end Cert102R10
 end ShorECDLP.Entrant.SkywalkTail485
