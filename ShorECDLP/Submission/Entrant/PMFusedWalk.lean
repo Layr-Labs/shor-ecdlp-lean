@@ -14217,12 +14217,12 @@ def pmDivTickFK (fk t : Nat) : Nat := if t ≤ 414 then fk else lateDivFK t
 def pmDivTickFW (fw t : Nat) : Nat := if t ≤ 414 then fw else lateDivFW t
 
 /-- Independent per-tick graduated widths for `pmMul` (`pmDoubleAdd`):
-    - `t ≤ 370` (`369` early ticks, exact 5-tick group boundary `g < 74`): `(ck, fk, fw)`,
-    - `371 ≤ t ≤ 414` (`44` ticks): `(ck, fk, fw + 1)`,
+    - `t ≤ 175` (`174` early ticks, exact 5-tick group boundary `g < 35`): `(ck, fk, fw)`,
+    - `176 ≤ t ≤ 414` (`239` ticks): `(ck, fk, fw + 1)`,
     - `t ∈ [415..438]` (`24` late ticks): unconstrained down to `(13, 13, 46)`. -/
 def pmMulTickCK (ck t : Nat) : Nat := if t ≤ 414 then ck else lateMulCK t
 def pmMulTickFK (fk t : Nat) : Nat := if t ≤ 414 then fk else lateMulCK t
-def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 370 then fw else if t ≤ 414 then fw + 1 else lateMulFW t
+def pmMulTickFW (fw t : Nat) : Nat := if t ≤ 175 then fw else if t ≤ 414 then fw + 1 else lateMulFW t
 
 theorem pmDivTick_bounds {ck fk fw : Nat} (hck : ck ≤ 80) (hfk : fk ≤ 79) (hfw_lo : 36 ≤ fw) (hfw_hi : fw ≤ 80) (t : Nat) :
     pmDivTickCK ck t ≤ 80 ∧ pmDivTickFK fk t ≤ 79 ∧ 35 ≤ pmDivTickFW fw t ∧ pmDivTickFW fw t ≤ 81 := by
@@ -14423,19 +14423,19 @@ private theorem sum_range_87 (f : Nat → Nat) (a b c82 c83 c84 c85 c86 : Nat)
   omega
 
 private theorem sum_range_87_split (f : Nat → Nat) (a b1 b2 c82 c83 c84 c85 c86 : Nat)
-    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 74 → f g = b1) (hhi : ∀ g, 74 ≤ g → g < 82 → f g = b2)
+    (h0 : f 0 = a) (hlo : ∀ g, 1 ≤ g → g < 35 → f g = b1) (hhi : ∀ g, 35 ≤ g → g < 82 → f g = b2)
     (h82 : f 82 = c82) (h83 : f 83 = c83) (h84 : f 84 = c84) (h85 : f 85 = c85) (h86 : f 86 = c86) :
-    ((List.range 87).map f).sum = a + 73 * b1 + 8 * b2 + c82 + c83 + c84 + c85 + c86 := by
-  have hsp : List.range 87 = 0 :: (List.range' 1 73 ++ List.range' 74 8 ++ [82, 83, 84, 85, 86]) := by decide
+    ((List.range 87).map f).sum = a + 34 * b1 + 47 * b2 + c82 + c83 + c84 + c85 + c86 := by
+  have hsp : List.range 87 = 0 :: (List.range' 1 34 ++ List.range' 35 47 ++ [82, 83, 84, 85, 86]) := by decide
   rw [hsp, List.map_cons, List.sum_cons, List.map_append, List.sum_append, List.map_append, List.sum_append, h0]
-  have hr1 : (List.range' 1 73).map f = List.replicate 73 b1 := by
+  have hr1 : (List.range' 1 34).map f = List.replicate 34 b1 := by
     apply List.ext_getElem; · simp
     · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
       simpa using hlo (1 + i) (by omega) (by simp at hi; omega)
-  have hr2 : (List.range' 74 8).map f = List.replicate 8 b2 := by
+  have hr2 : (List.range' 35 47).map f = List.replicate 47 b2 := by
     apply List.ext_getElem; · simp
     · intro i hi _; simp only [List.getElem_map, List.getElem_range', List.getElem_replicate]
-      simpa using hhi (74 + i) (by omega) (by simp at hi; omega)
+      simpa using hhi (35 + i) (by omega) (by simp at hi; omega)
   rw [hr1, hr2, List.sum_replicate, List.sum_replicate, smul_eq_mul, smul_eq_mul]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h82, h83, h84, h85, h86]
   omega
@@ -14447,9 +14447,9 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
     ECDSAAdd.measurementCount (pmReplayDiv460 ck fk fw yReg) =
       9641 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmReplayMul460 ck fk fw yReg) =
-      16871 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      17066 + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmReplayMul460 ck fk fw yReg) =
-      9431 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      9626 + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   let cellDT (t : Nat) : Nat := 256 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellDM (t : Nat) : Nat := 253 + 2 * pmDivTickCK ck t + 3 + (pmDivTickFW fw t - 2) + pmDivTickFK fk t
   let cellMT (t : Nat) : Nat := 256 + 2 * pmMulTickCK ck t + 3 + (pmMulTickFW fw t - 2) + pmMulTickFK fk t
@@ -14511,11 +14511,11 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
   have hcellD_lo (t : Nat) (ht : t ≤ 414) : cellDT t + 256 = cT0 ∧ cellDM t = cM0 := by
     simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, ht, ↓reduceIte, cT0, cM0]
     exact ⟨by omega, trivial⟩
-  have hcellM_lo (t : Nat) (ht : t ≤ 370) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
+  have hcellM_lo (t : Nat) (ht : t ≤ 175) : cellMT t + 256 = cT0 ∧ cellMM t = cM0 := by
     have ht14 : t ≤ 414 := by omega
     simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht, ht14, ↓reduceIte, cT0, cM0]
     exact ⟨by omega, trivial⟩
-  have hcellM_hi (t : Nat) (ht1 : ¬ t ≤ 370) (ht2 : t ≤ 414) : cellMT t + 256 = cT1 ∧ cellMM t = cM1 := by
+  have hcellM_hi (t : Nat) (ht1 : ¬ t ≤ 175) (ht2 : t ≤ 414) : cellMT t + 256 = cT1 ∧ cellMM t = cM1 := by
     simp only [cellMT, cellMM, pmMulTickCK, pmMulTickFK, pmMulTickFW, ht1, ht2, ↓reduceIte, cT1, cM1, cT0, cM0]
     exact ⟨by omega, by omega⟩
   have hgrp_d (g : Nat) (hg : g < 87) :
@@ -14564,10 +14564,10 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
         · simp only [cellDT, cellDM, pmDivTickCK, pmDivTickFK, pmDivTickFW, lateDivCK, lateDivFK, lateDivFW]; norm_num
   have hgrp_m (g : Nat) (hg : g < 87) :
       ECDSAAdd.toffoliCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 74 then 20 + 5 * cT0 else if g < 82 then 20 + 5 * cT1
+        (if g = 0 then 20 + 312 + 4 * cT0 else if g < 35 then 20 + 5 * cT0 else if g < 82 then 20 + 5 * cT1
          else if g = 82 then 4 * cT1 + 674 else if g = 83 then 3258 else if g = 84 then 3194 else if g = 85 then 3130 else 3070) ∧
       ECDSAAdd.measurementCount (pmMulGroup ck fk fw yReg g) =
-        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 74 then 6 + 5 * cM0 else if g < 82 then 6 + 5 * cM1
+        (if g = 0 then 6 + 56 + 4 * cM0 else if g < 35 then 6 + 5 * cM0 else if g < 82 then 6 + 5 * cM1
          else if g = 82 then 4 * cM1 + 401 else if g = 83 then 1949 else if g = 84 then 1885 else if g = 85 then 1821 else 1761) := by
     have hc := MeasuredCodec5.countsAt (groupMap g)
     have t0 := htick_m (5 * g + 1) (groupMap g 0) (groupMap g 1) (group_nodup_pair yReg hy_nd hy_disj g hg 0 1 (by decide))
@@ -14583,7 +14583,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
       have h1 := hcellM_lo 2 (by decide); have h2 := hcellM_lo 3 (by decide)
       have h3 := hcellM_lo 4 (by decide); have h4 := hcellM_lo 5 (by decide)
       exact ⟨by omega, by omega⟩
-    · by_cases hglo : g < 74
+    · by_cases hglo : g < 35
       · have hne : 5 * g + 1 ≠ 0 ∧ 5 * g + 1 ≠ 1 ∧ 5 * g + 1 ≠ 438 ∧ 5 * g + 2 ≠ 0 ∧ 5 * g + 2 ≠ 1 ∧ 5 * g + 2 ≠ 438 ∧
             5 * g + 3 ≠ 0 ∧ 5 * g + 3 ≠ 1 ∧ 5 * g + 3 ≠ 438 ∧ 5 * g + 4 ≠ 0 ∧ 5 * g + 4 ≠ 1 ∧ 5 * g + 4 ≠ 438 ∧
             5 * g + 5 ≠ 0 ∧ 5 * g + 5 ≠ 1 ∧ 5 * g + 5 ≠ 438 := by omega
@@ -14608,7 +14608,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
           exact ⟨by omega, by omega⟩
         · have h5 : g = 82 ∨ g = 83 ∨ g = 84 ∨ g = 85 ∨ g = 86 := by omega
           rcases h5 with rfl | rfl | rfl | rfl | rfl
-          · simp only [show ¬(82 = 0) by decide, show ¬(82 < 74) by decide, show ¬(82 < 82) by decide,
+          · simp only [show ¬(82 = 0) by decide, show ¬(82 < 35) by decide, show ¬(82 < 82) by decide,
               Nat.reduceMul, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
             have h0 := hcellM_hi 411 (by decide) (by decide); have h1 := hcellM_hi 412 (by decide) (by decide)
             have h2 := hcellM_hi 413 (by decide) (by decide); have h3 := hcellM_hi 414 (by decide) (by decide)
@@ -14665,7 +14665,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
       (by simpa using (hgrp_d 85 (by decide)).2)
       (by simpa using (hgrp_d 86 (by decide)).2)
   have hm_flatT : ECDSAAdd.toffoliCount ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (20 + 312 + 4 * cT0) + 73 * (20 + 5 * cT0) + 8 * (20 + 5 * cT1) + (4 * cT1 + 674) + 3258 + 3194 + 3130 + 3070 := by
+      (20 + 312 + 4 * cT0) + 34 * (20 + 5 * cT0) + 47 * (20 + 5 * cT1) + (4 * cT1 + 674) + 3258 + 3194 + 3130 + 3070 := by
     rw [toffoliCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_87_split _ _ _ _ _ _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).1)
@@ -14677,7 +14677,7 @@ theorem pmReplay460_counts (ck fk fw : Nat) (hck : ck ≤ 80) (hfk_lo : 1 ≤ fk
       (by simpa using (hgrp_m 85 (by decide)).1)
       (by simpa using (hgrp_m 86 (by decide)).1)
   have hm_flatM : ECDSAAdd.measurementCount ((List.range 87).reverse.flatMap (pmMulGroup ck fk fw yReg)) =
-      (6 + 56 + 4 * cM0) + 73 * (6 + 5 * cM0) + 8 * (6 + 5 * cM1) + (4 * cM1 + 401) + 1949 + 1885 + 1821 + 1761 := by
+      (6 + 56 + 4 * cM0) + 34 * (6 + 5 * cM0) + 47 * (6 + 5 * cM1) + (4 * cM1 + 401) + 1949 + 1885 + 1821 + 1761 := by
     rw [measurementCount_flatMap, List.map_reverse, List.sum_reverse]
     exact sum_range_87_split _ _ _ _ _ _ _ _ _
       (by simpa using (hgrp_m 0 (by decide)).2)
@@ -15050,8 +15050,8 @@ def pmDivWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
 /-- Input-dependent zero-terminal-error `pmMul` walk failure bound for odd `0 < x < p`. -/
 def pmMulWalkBadBound (ck fk fw : Nat) (x : Nat) : Nat :=
   3 * cNat * 2 ^ 196 +
-  369 * pmMulTickBadBound ck fk fw +
-  44 * pmMulTickBadBound ck fk (fw + 1) +
+  174 * pmMulTickBadBound ck fk fw +
+  239 * pmMulTickBadBound ck fk (fw + 1) +
   pmMulWalkLateBound x
 
 private theorem goodPMAddHalveTerm_mono {ck fk : Nat} (hck : 23 ≤ ck) (hfk : 23 ≤ fk)
@@ -15214,8 +15214,8 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
     let β1 : ECDSAAdd.Fp := if z.u % 2 ≠ 0 ∧ z.u ≤ z.v then (z.v : ECDSAAdd.Fp) else (z1.v : ECDSAAdd.Fp)
     z.u ≠ 0 ∧
     ¬ GoodPMDoubleAdd (pmMulTickCK ck t) (pmMulTickFK fk t) (pmMulTickFW fw t) (decide (z.u % 2 = 0)) (α1 * κ).val (β1 * κ).val)
-  let B_lo := (Finset.Ico 2 371).biUnion St
-  let B_hi := (Finset.Ico 371 415).biUnion St
+  let B_lo := (Finset.Ico 2 176).biUnion St
+  let B_hi := (Finset.Ico 176 415).biUnion St
   let B_late := (Finset.Ico 415 439).biUnion (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init x ECDSAAdd.p)).u = 0 then ∅ else St t)
   have hsub : Finset.univ.filter (fun κ : ECDSAAdd.Fp => ¬ GoodPMMulWalk ck fk fw x κ) ⊆
@@ -15225,7 +15225,7 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
     by_cases h0 : GoodStep1 ((x : ECDSAAdd.Fp) * κ).val
     · obtain ⟨t, ht1, ht2, hzu, hng⟩ := hκ h0
       have hmem : κ ∈ St t := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzu, hng⟩
-      by_cases hlt1 : t < 371
+      by_cases hlt1 : t < 176
       · exact Finset.mem_union_left _ (Finset.mem_union_left _
           (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t, Finset.mem_Ico.mpr ⟨ht1, hlt1⟩, hmem⟩)))
       · by_cases hlt2 : t < 415
@@ -15251,14 +15251,14 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
       hrg.2.1 hrg.2.2.2.1 hrg.2.2.2.2.1 hrg.2.2.2.2.2
       _ _ _ hnd.2.2.1 hnd.2.2.2
     exact (Finset.card_le_card hsub_t).trans hcard
-  have hB_lo : B_lo.card ≤ 369 * pmMulTickBadBound ck fk fw :=
+  have hB_lo : B_lo.card ≤ 174 * pmMulTickBadBound ck fk fw :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t h1.1
       have heq : pmMulTickCK ck t = ck ∧ pmMulTickFK fk t = fk ∧ pmMulTickFW fw t = fw := by
         unfold pmMulTickCK pmMulTickFK pmMulTickFW; exact ⟨if_pos (by omega), if_pos (by omega), if_pos (by omega)⟩
       rw [heq.1, heq.2.1, heq.2.2] at hle; exact hle)).trans (by simp))
-  have hB_hi : B_hi.card ≤ 44 * pmMulTickBadBound ck fk (fw + 1) :=
+  have hB_hi : B_hi.card ≤ 239 * pmMulTickBadBound ck fk (fw + 1) :=
     (Finset.card_biUnion_le).trans ((Finset.sum_le_card_nsmul _ _ _ (fun t ht => by
       have h1 := Finset.mem_Ico.mp ht
       have hle := hSt t (by omega)
@@ -15282,7 +15282,7 @@ theorem goodPMMulWalk_bad_card {ck fk fw : Nat} (hck_lo : 1 ≤ ck) (hck : ck �
             pmMulTickFW fw t = pmMulTickFW 60 t := by
           unfold pmMulTickCK pmMulTickFK pmMulTickFW
           have hnt1 : ¬ t ≤ 414 := by omega
-          have hnt2 : ¬ t ≤ 370 := by omega
+          have hnt2 : ¬ t ≤ 175 := by omega
           simp only [hnt1, hnt2, ↓reduceIte, and_self]
         rwa [heq.1, heq.2.1, heq.2.2] at hle
     exact hsum_le.trans (le_of_eq (sum_ico_415_439 _))
@@ -16831,9 +16831,9 @@ theorem pmDivMul460_counts (ck fk fw negFW : Nat) (hck : ck ≤ 80) (hfk_lo : 1 
     ECDSAAdd.measurementCount (pmDiv460 ck fk fw negFW yReg isEven) =
       134828 + 3 * (negFW - 5) + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.toffoliCount (pmMul460 ck fk fw negFW yReg isEven) =
-      265318 + 3 * (negFW - 5) + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
+      265513 + 3 * (negFW - 5) + 413 * (512 + 2 * ck + 3 + (fw - 2) + fk) ∧
     ECDSAAdd.measurementCount (pmMul460 ck fk fw negFW yReg isEven) =
-      134618 + 3 * (negFW - 5) + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
+      134813 + 3 * (negFW - 5) + 413 * (253 + 2 * ck + 3 + (fw - 2) + fk) := by
   have hol := pmOddLift_counts negFW hneg_lo hneg_hi pmXReg yReg pmCarry255 isEven pmCin pmXReg_len hy pmCarry255_len
   have hfr := pmForwardReverse460_counts
   have hrp := pmReplay460_counts ck fk fw hck hfk_lo hfk hfw_lo hfw_hi yReg hy hy_nd hy_disj

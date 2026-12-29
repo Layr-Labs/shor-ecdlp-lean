@@ -8,7 +8,7 @@ noncomputable section
 set_option maxHeartbeats 2400000
 set_option maxRecDepth 20000
 
-/-! ## Round-2 Concrete `S = 439, m = 216, tNum = 1950` Global V2 Certificate -/
+/-! ## Round-2 Concrete `S = 439, m = 216, tNum = 1915` Global V2 Certificate -/
 
 def pw440R10 (i : Nat) : Nat :=
   if 439 ≤ i then 2 else
@@ -21,13 +21,13 @@ def kBoundV2 (k : Nat) : Nat :=
 theorem kBoundV2_ok : checkSufBound 439 pw440R10 kBoundV2 = true := by
   decide +kernel
 
-def d_invT0_V2 : DyadicHi := ⟨2563879190, 305⟩
+def d_invT0_V2 : DyadicHi := ⟨2910438241, 305⟩
 
-theorem d_invT0_V2_eq : ((DyadicHi.ofRat 1000 1950).pow 7).shift (7 * (49 : Int)) = d_invT0_V2 := by
+theorem d_invT0_V2_eq : ((DyadicHi.ofRat 1000 1915).pow 7).shift (7 * (49 : Int)) = d_invT0_V2 := by
   decide +kernel
 
 def slicesAJ0_V2 : List (Nat × Nat × DyadicHi) := [
-  (0, 30, ⟨2605498476, -54⟩),
+  (0, 30, ⟨2456473542, -56⟩),
   (30, 60, ⟨3735972149, -54⟩),
   (60, 90, ⟨3704849577, -55⟩),
   (90, 120, ⟨3773249153, -55⟩),
@@ -40,49 +40,49 @@ def slicesAJ0_V2 : List (Nat × Nat × DyadicHi) := [
   (300, 330, ⟨2873622545, -170⟩),
   (330, 360, ⟨3938975763, -182⟩),
   (360, 390, ⟨3938451474, -194⟩),
-  (390, 420, ⟨2318011253, -78⟩),
+  (390, 420, ⟨3800819219, -79⟩),
   (420, 439, ⟨0, 0⟩)
 ]
 
 def slicesBC_V2 : List (Nat × Nat × DyadicHi) := [
   (218, 255, ⟨0, 0⟩),
-  (255, 259, ⟨2945951807, -65⟩),
-  (259, 263, ⟨3436075808, -61⟩),
-  (263, 267, ⟨4004652909, -58⟩),
-  (267, 271, ⟨2891473842, -58⟩),
-  (271, 275, ⟨3781789882, -58⟩),
-  (275, 279, ⟨2955099513, -58⟩),
-  (279, 283, ⟨3791590638, -58⟩),
-  (283, 287, ⟨3714734987, -58⟩),
-  (287, 291, ⟨3471579573, -58⟩),
-  (291, 295, ⟨3345097428, -58⟩),
-  (295, 299, ⟨4080271896, -58⟩),
-  (299, 303, ⟨3892365932, -58⟩),
-  (303, 307, ⟨3524038331, -58⟩),
-  (307, 311, ⟨3796427824, -58⟩),
-  (311, 315, ⟨3580459425, -58⟩),
-  (315, 319, ⟨2161441138, -57⟩),
-  (319, 323, ⟨4062909118, -58⟩),
-  (323, 327, ⟨3693741848, -58⟩),
-  (327, 331, ⟨3459994578, -58⟩),
-  (331, 335, ⟨4160248975, -58⟩),
-  (335, 339, ⟨3894599389, -58⟩),
-  (339, 343, ⟨3490057449, -58⟩),
-  (343, 347, ⟨3723159300, -58⟩),
-  (347, 351, ⟨3469002755, -58⟩),
-  (351, 355, ⟨4165699151, -58⟩),
-  (355, 359, ⟨3878450818, -58⟩),
-  (359, 363, ⟨3509793361, -58⟩),
-  (363, 367, ⟨2165843371, -57⟩),
-  (367, 371, ⟨3910632772, -58⟩),
-  (371, 375, ⟨3658770243, -58⟩),
-  (375, 379, ⟨3271986515, -58⟩),
-  (379, 383, ⟨4062498300, -58⟩),
-  (383, 387, ⟨3649898612, -58⟩),
-  (387, 391, ⟨2270658818, -57⟩),
-  (391, 395, ⟨3044394823, -58⟩),
-  (395, 399, ⟨3717568765, -58⟩),
-  (399, 402, ⟨2262015134, -57⟩),
+  (255, 259, ⟨3436943774, -65⟩),
+  (259, 263, ⟨4008755111, -61⟩),
+  (263, 267, ⟨4110715853, -58⟩),
+  (267, 271, ⟨2897961481, -58⟩),
+  (271, 275, ⟨3682581815, -58⟩),
+  (275, 279, ⟨2862631700, -58⟩),
+  (279, 283, ⟨3642181946, -58⟩),
+  (283, 287, ⟨3551451273, -58⟩),
+  (287, 291, ⟨3312866113, -58⟩),
+  (291, 295, ⟨3171161549, -58⟩),
+  (295, 299, ⟨3877189468, -58⟩),
+  (299, 303, ⟨3683296747, -58⟩),
+  (303, 307, ⟨3338883719, -58⟩),
+  (307, 311, ⟨3591134636, -58⟩),
+  (311, 315, ⟨3371422136, -58⟩),
+  (315, 319, ⟨4084460786, -58⟩),
+  (319, 323, ⟨3823673716, -58⟩),
+  (323, 327, ⟨3485072229, -58⟩),
+  (327, 331, ⟨3264141341, -58⟩),
+  (331, 335, ⟨3926959951, -58⟩),
+  (335, 339, ⟨3673800795, -58⟩),
+  (339, 343, ⟨3295640603, -58⟩),
+  (343, 347, ⟨3507556850, -58⟩),
+  (347, 351, ⟨3279253289, -58⟩),
+  (351, 355, ⟨3924755162, -58⟩),
+  (355, 359, ⟨3665227765, -58⟩),
+  (359, 363, ⟨3311555964, -58⟩),
+  (363, 367, ⟨4089971360, -58⟩),
+  (367, 371, ⟨3690154229, -58⟩),
+  (371, 375, ⟨3440290596, -58⟩),
+  (375, 379, ⟨3072918194, -58⟩),
+  (379, 383, ⟨3827168339, -58⟩),
+  (383, 387, ⟨3421972808, -58⟩),
+  (387, 391, ⟨4285392120, -58⟩),
+  (391, 395, ⟨2894263208, -58⟩),
+  (395, 399, ⟨3598214866, -58⟩),
+  (399, 402, ⟨2255933588, -57⟩),
   (402, 439, ⟨0, 0⟩)
 ]
 
@@ -109,28 +109,28 @@ def slicesR2_V2 : List (Nat × Nat × DyadicHi) := [
   (243, 244, ⟨3559099700, -58⟩),
   (244, 245, ⟨3971356167, -58⟩),
   (245, 246, ⟨4266182138, -58⟩),
-  (246, 247, ⟨2249899754, -57⟩),
-  (247, 248, ⟨4143652651, -58⟩),
-  (248, 249, ⟨3450197439, -58⟩),
-  (249, 250, ⟨2730967232, -58⟩),
-  (250, 251, ⟨3996482814, -59⟩),
-  (251, 252, ⟨3053409267, -59⟩),
-  (252, 253, ⟨2303126958, -59⟩),
-  (253, 254, ⟨3732680452, -60⟩),
-  (254, 255, ⟨2677582900, -60⟩),
-  (255, 256, ⟨3296652480, -61⟩),
-  (256, 257, ⟨3823107161, -62⟩),
-  (257, 258, ⟨3823107161, -63⟩),
-  (258, 259, ⟨3823107161, -64⟩),
-  (259, 260, ⟨3823107161, -65⟩),
-  (260, 261, ⟨3823107161, -66⟩),
-  (261, 262, ⟨3823107161, -67⟩),
-  (262, 310, ⟨3812409756, -67⟩),
-  (310, 370, ⟨2394498659, -115⟩),
-  (370, 438, ⟨2222887675, -176⟩)
+  (246, 247, ⟨2291624870, -57⟩),
+  (247, 248, ⟨2394384940, -57⟩),
+  (248, 249, ⟨4283242363, -58⟩),
+  (249, 250, ⟨3519493664, -58⟩),
+  (250, 251, ⟨2580606766, -58⟩),
+  (251, 252, ⟨3818569641, -59⟩),
+  (252, 253, ⟨2778121547, -59⟩),
+  (253, 254, ⟨2158198708, -59⟩),
+  (254, 255, ⟨2821628674, -60⟩),
+  (255, 256, ⟨2821628674, -61⟩),
+  (256, 257, ⟨2821628674, -62⟩),
+  (257, 258, ⟨2821628674, -63⟩),
+  (258, 259, ⟨2821628674, -64⟩),
+  (259, 260, ⟨2821628674, -65⟩),
+  (260, 261, ⟨2821628674, -66⟩),
+  (261, 262, ⟨2821628674, -67⟩),
+  (262, 310, ⟨2813817643, -67⟩),
+  (310, 370, ⟨3554619793, -116⟩),
+  (370, 438, ⟨3341968397, -177⟩)
 ]
 
-private theorem sl_aj0_0 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 0 30 = ⟨2605498476, -54⟩ := by decide +kernel
+private theorem sl_aj0_0 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 0 30 = ⟨2456473542, -56⟩ := by decide +kernel
 private theorem sl_aj0_1 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 30 30 = ⟨3735972149, -54⟩ := by decide +kernel
 private theorem sl_aj0_2 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 60 30 = ⟨3704849577, -55⟩ := by decide +kernel
 private theorem sl_aj0_3 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 90 30 = ⟨3773249153, -55⟩ := by decide +kernel
@@ -143,47 +143,47 @@ private theorem sl_aj0_9 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 270 30
 private theorem sl_aj0_10 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 300 30 = ⟨2873622545, -170⟩ := by decide +kernel
 private theorem sl_aj0_11 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 330 30 = ⟨3938975763, -182⟩ := by decide +kernel
 private theorem sl_aj0_12 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 360 30 = ⟨3938451474, -194⟩ := by decide +kernel
-private theorem sl_aj0_13 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 390 30 = ⟨2318011253, -78⟩ := by decide +kernel
+private theorem sl_aj0_13 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 390 30 = ⟨3800819219, -79⟩ := by decide +kernel
 private theorem sl_aj0_14 : evalDropAJ0SliceV2 439 216 pw440R10 d_invT0_V2 420 19 = ⟨0, 0⟩ := by decide +kernel
 
 private theorem sl_bc_0 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 218 37 = ⟨0, 0⟩ := by decide +kernel
-private theorem sl_bc_1 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 255 4 = ⟨2945951807, -65⟩ := by decide +kernel
-private theorem sl_bc_2 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 259 4 = ⟨3436075808, -61⟩ := by decide +kernel
-private theorem sl_bc_3 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 263 4 = ⟨4004652909, -58⟩ := by decide +kernel
-private theorem sl_bc_4 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 267 4 = ⟨2891473842, -58⟩ := by decide +kernel
-private theorem sl_bc_5 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 271 4 = ⟨3781789882, -58⟩ := by decide +kernel
-private theorem sl_bc_6 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 275 4 = ⟨2955099513, -58⟩ := by decide +kernel
-private theorem sl_bc_7 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 279 4 = ⟨3791590638, -58⟩ := by decide +kernel
-private theorem sl_bc_8 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 283 4 = ⟨3714734987, -58⟩ := by decide +kernel
-private theorem sl_bc_9 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 287 4 = ⟨3471579573, -58⟩ := by decide +kernel
-private theorem sl_bc_10 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 291 4 = ⟨3345097428, -58⟩ := by decide +kernel
-private theorem sl_bc_11 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 295 4 = ⟨4080271896, -58⟩ := by decide +kernel
-private theorem sl_bc_12 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 299 4 = ⟨3892365932, -58⟩ := by decide +kernel
-private theorem sl_bc_13 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 303 4 = ⟨3524038331, -58⟩ := by decide +kernel
-private theorem sl_bc_14 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 307 4 = ⟨3796427824, -58⟩ := by decide +kernel
-private theorem sl_bc_15 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 311 4 = ⟨3580459425, -58⟩ := by decide +kernel
-private theorem sl_bc_16 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 315 4 = ⟨2161441138, -57⟩ := by decide +kernel
-private theorem sl_bc_17 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 319 4 = ⟨4062909118, -58⟩ := by decide +kernel
-private theorem sl_bc_18 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 323 4 = ⟨3693741848, -58⟩ := by decide +kernel
-private theorem sl_bc_19 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 327 4 = ⟨3459994578, -58⟩ := by decide +kernel
-private theorem sl_bc_20 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 331 4 = ⟨4160248975, -58⟩ := by decide +kernel
-private theorem sl_bc_21 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 335 4 = ⟨3894599389, -58⟩ := by decide +kernel
-private theorem sl_bc_22 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 339 4 = ⟨3490057449, -58⟩ := by decide +kernel
-private theorem sl_bc_23 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 343 4 = ⟨3723159300, -58⟩ := by decide +kernel
-private theorem sl_bc_24 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 347 4 = ⟨3469002755, -58⟩ := by decide +kernel
-private theorem sl_bc_25 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 351 4 = ⟨4165699151, -58⟩ := by decide +kernel
-private theorem sl_bc_26 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 355 4 = ⟨3878450818, -58⟩ := by decide +kernel
-private theorem sl_bc_27 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 359 4 = ⟨3509793361, -58⟩ := by decide +kernel
-private theorem sl_bc_28 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 363 4 = ⟨2165843371, -57⟩ := by decide +kernel
-private theorem sl_bc_29 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 367 4 = ⟨3910632772, -58⟩ := by decide +kernel
-private theorem sl_bc_30 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 371 4 = ⟨3658770243, -58⟩ := by decide +kernel
-private theorem sl_bc_31 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 375 4 = ⟨3271986515, -58⟩ := by decide +kernel
-private theorem sl_bc_32 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 379 4 = ⟨4062498300, -58⟩ := by decide +kernel
-private theorem sl_bc_33 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 383 4 = ⟨3649898612, -58⟩ := by decide +kernel
-private theorem sl_bc_34 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 387 4 = ⟨2270658818, -57⟩ := by decide +kernel
-private theorem sl_bc_35 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 391 4 = ⟨3044394823, -58⟩ := by decide +kernel
-private theorem sl_bc_36 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 395 4 = ⟨3717568765, -58⟩ := by decide +kernel
-private theorem sl_bc_37 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 399 3 = ⟨2262015134, -57⟩ := by decide +kernel
+private theorem sl_bc_1 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 255 4 = ⟨3436943774, -65⟩ := by decide +kernel
+private theorem sl_bc_2 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 259 4 = ⟨4008755111, -61⟩ := by decide +kernel
+private theorem sl_bc_3 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 263 4 = ⟨4110715853, -58⟩ := by decide +kernel
+private theorem sl_bc_4 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 267 4 = ⟨2897961481, -58⟩ := by decide +kernel
+private theorem sl_bc_5 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 271 4 = ⟨3682581815, -58⟩ := by decide +kernel
+private theorem sl_bc_6 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 275 4 = ⟨2862631700, -58⟩ := by decide +kernel
+private theorem sl_bc_7 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 279 4 = ⟨3642181946, -58⟩ := by decide +kernel
+private theorem sl_bc_8 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 283 4 = ⟨3551451273, -58⟩ := by decide +kernel
+private theorem sl_bc_9 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 287 4 = ⟨3312866113, -58⟩ := by decide +kernel
+private theorem sl_bc_10 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 291 4 = ⟨3171161549, -58⟩ := by decide +kernel
+private theorem sl_bc_11 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 295 4 = ⟨3877189468, -58⟩ := by decide +kernel
+private theorem sl_bc_12 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 299 4 = ⟨3683296747, -58⟩ := by decide +kernel
+private theorem sl_bc_13 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 303 4 = ⟨3338883719, -58⟩ := by decide +kernel
+private theorem sl_bc_14 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 307 4 = ⟨3591134636, -58⟩ := by decide +kernel
+private theorem sl_bc_15 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 311 4 = ⟨3371422136, -58⟩ := by decide +kernel
+private theorem sl_bc_16 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 315 4 = ⟨4084460786, -58⟩ := by decide +kernel
+private theorem sl_bc_17 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 319 4 = ⟨3823673716, -58⟩ := by decide +kernel
+private theorem sl_bc_18 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 323 4 = ⟨3485072229, -58⟩ := by decide +kernel
+private theorem sl_bc_19 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 327 4 = ⟨3264141341, -58⟩ := by decide +kernel
+private theorem sl_bc_20 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 331 4 = ⟨3926959951, -58⟩ := by decide +kernel
+private theorem sl_bc_21 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 335 4 = ⟨3673800795, -58⟩ := by decide +kernel
+private theorem sl_bc_22 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 339 4 = ⟨3295640603, -58⟩ := by decide +kernel
+private theorem sl_bc_23 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 343 4 = ⟨3507556850, -58⟩ := by decide +kernel
+private theorem sl_bc_24 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 347 4 = ⟨3279253289, -58⟩ := by decide +kernel
+private theorem sl_bc_25 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 351 4 = ⟨3924755162, -58⟩ := by decide +kernel
+private theorem sl_bc_26 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 355 4 = ⟨3665227765, -58⟩ := by decide +kernel
+private theorem sl_bc_27 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 359 4 = ⟨3311555964, -58⟩ := by decide +kernel
+private theorem sl_bc_28 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 363 4 = ⟨4089971360, -58⟩ := by decide +kernel
+private theorem sl_bc_29 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 367 4 = ⟨3690154229, -58⟩ := by decide +kernel
+private theorem sl_bc_30 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 371 4 = ⟨3440290596, -58⟩ := by decide +kernel
+private theorem sl_bc_31 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 375 4 = ⟨3072918194, -58⟩ := by decide +kernel
+private theorem sl_bc_32 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 379 4 = ⟨3827168339, -58⟩ := by decide +kernel
+private theorem sl_bc_33 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 383 4 = ⟨3421972808, -58⟩ := by decide +kernel
+private theorem sl_bc_34 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 387 4 = ⟨4285392120, -58⟩ := by decide +kernel
+private theorem sl_bc_35 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 391 4 = ⟨2894263208, -58⟩ := by decide +kernel
+private theorem sl_bc_36 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 395 4 = ⟨3598214866, -58⟩ := by decide +kernel
+private theorem sl_bc_37 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 399 3 = ⟨2255933588, -57⟩ := by decide +kernel
 private theorem sl_bc_38 : evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 d_invT0_V2 402 37 = ⟨0, 0⟩ := by decide +kernel
 
 private theorem sl_r2_0 : evalGlobalR2SliceV2 216 kBoundV2 1 99 = ⟨0, 0⟩ := by decide +kernel
@@ -208,36 +208,36 @@ private theorem sl_r2_18 : evalGlobalR2SliceV2 216 kBoundV2 242 1 = ⟨315999900
 private theorem sl_r2_19 : evalGlobalR2SliceV2 216 kBoundV2 243 1 = ⟨3559099700, -58⟩ := by decide +kernel
 private theorem sl_r2_20 : evalGlobalR2SliceV2 216 kBoundV2 244 1 = ⟨3971356167, -58⟩ := by decide +kernel
 private theorem sl_r2_21 : evalGlobalR2SliceV2 216 kBoundV2 245 1 = ⟨4266182138, -58⟩ := by decide +kernel
-private theorem sl_r2_22 : evalGlobalR2SliceV2 216 kBoundV2 246 1 = ⟨2249899754, -57⟩ := by decide +kernel
-private theorem sl_r2_23 : evalGlobalR2SliceV2 216 kBoundV2 247 1 = ⟨4143652651, -58⟩ := by decide +kernel
-private theorem sl_r2_24 : evalGlobalR2SliceV2 216 kBoundV2 248 1 = ⟨3450197439, -58⟩ := by decide +kernel
-private theorem sl_r2_25 : evalGlobalR2SliceV2 216 kBoundV2 249 1 = ⟨2730967232, -58⟩ := by decide +kernel
-private theorem sl_r2_26 : evalGlobalR2SliceV2 216 kBoundV2 250 1 = ⟨3996482814, -59⟩ := by decide +kernel
-private theorem sl_r2_27 : evalGlobalR2SliceV2 216 kBoundV2 251 1 = ⟨3053409267, -59⟩ := by decide +kernel
-private theorem sl_r2_28 : evalGlobalR2SliceV2 216 kBoundV2 252 1 = ⟨2303126958, -59⟩ := by decide +kernel
-private theorem sl_r2_29 : evalGlobalR2SliceV2 216 kBoundV2 253 1 = ⟨3732680452, -60⟩ := by decide +kernel
-private theorem sl_r2_30 : evalGlobalR2SliceV2 216 kBoundV2 254 1 = ⟨2677582900, -60⟩ := by decide +kernel
-private theorem sl_r2_31 : evalGlobalR2SliceV2 216 kBoundV2 255 1 = ⟨3296652480, -61⟩ := by decide +kernel
-private theorem sl_r2_32 : evalGlobalR2SliceV2 216 kBoundV2 256 1 = ⟨3823107161, -62⟩ := by decide +kernel
-private theorem sl_r2_33 : evalGlobalR2SliceV2 216 kBoundV2 257 1 = ⟨3823107161, -63⟩ := by decide +kernel
-private theorem sl_r2_34 : evalGlobalR2SliceV2 216 kBoundV2 258 1 = ⟨3823107161, -64⟩ := by decide +kernel
-private theorem sl_r2_35 : evalGlobalR2SliceV2 216 kBoundV2 259 1 = ⟨3823107161, -65⟩ := by decide +kernel
-private theorem sl_r2_36 : evalGlobalR2SliceV2 216 kBoundV2 260 1 = ⟨3823107161, -66⟩ := by decide +kernel
-private theorem sl_r2_37 : evalGlobalR2SliceV2 216 kBoundV2 261 1 = ⟨3823107161, -67⟩ := by decide +kernel
-private theorem sl_r2_38 : evalGlobalR2SliceV2 216 kBoundV2 262 48 = ⟨3812409756, -67⟩ := by decide +kernel
-private theorem sl_r2_39 : evalGlobalR2SliceV2 216 kBoundV2 310 60 = ⟨2394498659, -115⟩ := by decide +kernel
-private theorem sl_r2_40 : evalGlobalR2SliceV2 216 kBoundV2 370 68 = ⟨2222887675, -176⟩ := by decide +kernel
+private theorem sl_r2_22 : evalGlobalR2SliceV2 216 kBoundV2 246 1 = ⟨2291624870, -57⟩ := by decide +kernel
+private theorem sl_r2_23 : evalGlobalR2SliceV2 216 kBoundV2 247 1 = ⟨2394384940, -57⟩ := by decide +kernel
+private theorem sl_r2_24 : evalGlobalR2SliceV2 216 kBoundV2 248 1 = ⟨4283242363, -58⟩ := by decide +kernel
+private theorem sl_r2_25 : evalGlobalR2SliceV2 216 kBoundV2 249 1 = ⟨3519493664, -58⟩ := by decide +kernel
+private theorem sl_r2_26 : evalGlobalR2SliceV2 216 kBoundV2 250 1 = ⟨2580606766, -58⟩ := by decide +kernel
+private theorem sl_r2_27 : evalGlobalR2SliceV2 216 kBoundV2 251 1 = ⟨3818569641, -59⟩ := by decide +kernel
+private theorem sl_r2_28 : evalGlobalR2SliceV2 216 kBoundV2 252 1 = ⟨2778121547, -59⟩ := by decide +kernel
+private theorem sl_r2_29 : evalGlobalR2SliceV2 216 kBoundV2 253 1 = ⟨2158198708, -59⟩ := by decide +kernel
+private theorem sl_r2_30 : evalGlobalR2SliceV2 216 kBoundV2 254 1 = ⟨2821628674, -60⟩ := by decide +kernel
+private theorem sl_r2_31 : evalGlobalR2SliceV2 216 kBoundV2 255 1 = ⟨2821628674, -61⟩ := by decide +kernel
+private theorem sl_r2_32 : evalGlobalR2SliceV2 216 kBoundV2 256 1 = ⟨2821628674, -62⟩ := by decide +kernel
+private theorem sl_r2_33 : evalGlobalR2SliceV2 216 kBoundV2 257 1 = ⟨2821628674, -63⟩ := by decide +kernel
+private theorem sl_r2_34 : evalGlobalR2SliceV2 216 kBoundV2 258 1 = ⟨2821628674, -64⟩ := by decide +kernel
+private theorem sl_r2_35 : evalGlobalR2SliceV2 216 kBoundV2 259 1 = ⟨2821628674, -65⟩ := by decide +kernel
+private theorem sl_r2_36 : evalGlobalR2SliceV2 216 kBoundV2 260 1 = ⟨2821628674, -66⟩ := by decide +kernel
+private theorem sl_r2_37 : evalGlobalR2SliceV2 216 kBoundV2 261 1 = ⟨2821628674, -67⟩ := by decide +kernel
+private theorem sl_r2_38 : evalGlobalR2SliceV2 216 kBoundV2 262 48 = ⟨2813817643, -67⟩ := by decide +kernel
+private theorem sl_r2_39 : evalGlobalR2SliceV2 216 kBoundV2 310 60 = ⟨3554619793, -116⟩ := by decide +kernel
+private theorem sl_r2_40 : evalGlobalR2SliceV2 216 kBoundV2 370 68 = ⟨3341968397, -177⟩ := by decide +kernel
 
 theorem slicesAJ0_V2_cover : slicesCoverR10 0 439 slicesAJ0_V2 = true := by decide +kernel
 theorem slicesBC_V2_cover : slicesCoverR10 218 439 slicesBC_V2 = true := by decide +kernel
 theorem slicesR2_V2_cover : slicesCoverR10 1 438 slicesR2_V2 = true := by decide +kernel
 
 theorem slicesAJ0_V2_all : ∀ sl ∈ slicesAJ0_V2,
-    evalDropAJ0SliceV2 439 216 pw440R10 (((DyadicHi.ofRat 1000 1950).pow 7).shift (7 * (49 : Int))) sl.1 (sl.2.1 - sl.1) = sl.2.2 := by
+    evalDropAJ0SliceV2 439 216 pw440R10 (((DyadicHi.ofRat 1000 1915).pow 7).shift (7 * (49 : Int))) sl.1 (sl.2.1 - sl.1) = sl.2.2 := by
   rw [d_invT0_V2_eq]; exact slices_all_cons sl_aj0_0 (slices_all_cons sl_aj0_1 (slices_all_cons sl_aj0_2 (slices_all_cons sl_aj0_3 (slices_all_cons sl_aj0_4 (slices_all_cons sl_aj0_5 (slices_all_cons sl_aj0_6 (slices_all_cons sl_aj0_7 (slices_all_cons sl_aj0_8 (slices_all_cons sl_aj0_9 (slices_all_cons sl_aj0_10 (slices_all_cons sl_aj0_11 (slices_all_cons sl_aj0_12 (slices_all_cons sl_aj0_13 (slices_all_cons sl_aj0_14 (slices_all_nil)))))))))))))))
 
 theorem slicesBC_V2_all : ∀ sl ∈ slicesBC_V2,
-    evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 (((DyadicHi.ofRat 1000 1950).pow 7).shift (7 * (49 : Int))) sl.1 (sl.2.1 - sl.1) = sl.2.2 := by
+    evalGlobalBCSliceV2 439 216 pw440R10 kBoundV2 (((DyadicHi.ofRat 1000 1915).pow 7).shift (7 * (49 : Int))) sl.1 (sl.2.1 - sl.1) = sl.2.2 := by
   rw [d_invT0_V2_eq]; exact slices_all_cons sl_bc_0 (slices_all_cons sl_bc_1 (slices_all_cons sl_bc_2 (slices_all_cons sl_bc_3 (slices_all_cons sl_bc_4 (slices_all_cons sl_bc_5 (slices_all_cons sl_bc_6 (slices_all_cons sl_bc_7 (slices_all_cons sl_bc_8 (slices_all_cons sl_bc_9 (slices_all_cons sl_bc_10 (slices_all_cons sl_bc_11 (slices_all_cons sl_bc_12 (slices_all_cons sl_bc_13 (slices_all_cons sl_bc_14 (slices_all_cons sl_bc_15 (slices_all_cons sl_bc_16 (slices_all_cons sl_bc_17 (slices_all_cons sl_bc_18 (slices_all_cons sl_bc_19 (slices_all_cons sl_bc_20 (slices_all_cons sl_bc_21 (slices_all_cons sl_bc_22 (slices_all_cons sl_bc_23 (slices_all_cons sl_bc_24 (slices_all_cons sl_bc_25 (slices_all_cons sl_bc_26 (slices_all_cons sl_bc_27 (slices_all_cons sl_bc_28 (slices_all_cons sl_bc_29 (slices_all_cons sl_bc_30 (slices_all_cons sl_bc_31 (slices_all_cons sl_bc_32 (slices_all_cons sl_bc_33 (slices_all_cons sl_bc_34 (slices_all_cons sl_bc_35 (slices_all_cons sl_bc_36 (slices_all_cons sl_bc_37 (slices_all_cons sl_bc_38 (slices_all_nil)))))))))))))))))))))))))))))))))))))))
 
 theorem slicesR2_V2_all : ∀ sl ∈ slicesR2_V2,
@@ -245,8 +245,8 @@ theorem slicesR2_V2_all : ∀ sl ∈ slicesR2_V2,
   slices_all_cons sl_r2_0 (slices_all_cons sl_r2_1 (slices_all_cons sl_r2_2 (slices_all_cons sl_r2_3 (slices_all_cons sl_r2_4 (slices_all_cons sl_r2_5 (slices_all_cons sl_r2_6 (slices_all_cons sl_r2_7 (slices_all_cons sl_r2_8 (slices_all_cons sl_r2_9 (slices_all_cons sl_r2_10 (slices_all_cons sl_r2_11 (slices_all_cons sl_r2_12 (slices_all_cons sl_r2_13 (slices_all_cons sl_r2_14 (slices_all_cons sl_r2_15 (slices_all_cons sl_r2_16 (slices_all_cons sl_r2_17 (slices_all_cons sl_r2_18 (slices_all_cons sl_r2_19 (slices_all_cons sl_r2_20 (slices_all_cons sl_r2_21 (slices_all_cons sl_r2_22 (slices_all_cons sl_r2_23 (slices_all_cons sl_r2_24 (slices_all_cons sl_r2_25 (slices_all_cons sl_r2_26 (slices_all_cons sl_r2_27 (slices_all_cons sl_r2_28 (slices_all_cons sl_r2_29 (slices_all_cons sl_r2_30 (slices_all_cons sl_r2_31 (slices_all_cons sl_r2_32 (slices_all_cons sl_r2_33 (slices_all_cons sl_r2_34 (slices_all_cons sl_r2_35 (slices_all_cons sl_r2_36 (slices_all_cons sl_r2_37 (slices_all_cons sl_r2_38 (slices_all_cons sl_r2_39 (slices_all_cons sl_r2_40 (slices_all_nil)))))))))))))))))))))))))))))))))))))))))
 
 theorem certV2_leRat :
-    ((((evalK0ZeroQ1_440_R9 439 216 49 1950 1000).add (slicesSumR10 slicesAJ0_V2)).add
-      (slicesSumR10 slicesBC_V2)).add (slicesSumR10 slicesR2_V2)).leRat 7347349179 (10 ^ 15) = true := by
+    ((((evalK0ZeroQ1_440_R9 439 216 49 1915 1000).add (slicesSumR10 slicesAJ0_V2)).add
+      (slicesSumR10 slicesBC_V2)).add (slicesSumR10 slicesR2_V2)).leRat 5575209928 (10 ^ 15) = true := by
   decide +kernel
 
 end

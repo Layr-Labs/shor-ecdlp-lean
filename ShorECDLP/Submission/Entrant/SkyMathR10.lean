@@ -345,11 +345,11 @@ private theorem r2_big_tri_lo_bound (is_O : Bool) (j mc cong : Nat)
         _ = (2 : ℝ) ^ 256 * ((1 / 6 : ℝ) * (2 : ℝ) ^ ((2 * mc : Int) - 256 - (cong : Int)) + (2 : ℝ) ^ ((mc : Int) - 256)) := by
             rw [mul_add, ← mul_assoc, mul_comm ((2 : ℝ) ^ 256) (1 / 6 : ℝ), mul_assoc, hpow256_2mc, hpow256_mc]
 
-/-- Hyperbolic ODD `r_pre = 0` product bound: `|u_j - v_j| * min(u_j, v_j) < 2^(254 + t - j)`. -/
+/-- Hyperbolic ODD `r_pre = 0` product bound: `|u_j - v_j| * min(u_j, v_j) < 2^(255 + t - j)`. -/
 private theorem r2_hyper_rpre0_O {m j x : Nat} (hj1 : 1 ≤ j) (hjt : j < 1 + m)
     (hx0 : 0 < x) (hxp : x < ECDSAAdd.p) (hxodd : x % 2 = 1)
     (halive : 0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u)
-    (hnS1 : x ∉ S1_k0_zero m)
+    (hnS1 : x ∉ S1_tilde_R10 m)
     (huodd : (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u % 2 = 1)
     (hne : (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u ≠
            (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v)
@@ -359,7 +359,7 @@ private theorem r2_hyper_rpre0_O {m j x : Nat} (hj1 : 1 ≤ j) (hjt : j < 1 + m)
     Int.natAbs (((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u : Int) -
                 ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v : Int)) *
     min (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
-        (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (254 + (1 + m) - j) := by
+        (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (255 + (1 + m) - j) := by
   set t := 1 + m
   have hval := SkywalkNat.iter_valid (j + 1) (SkywalkNat.init x ECDSAAdd.p) p_pos p_odd
   have hval_j := SkywalkNat.iter_valid j (SkywalkNat.init x ECDSAAdd.p) p_pos p_odd
@@ -391,18 +391,21 @@ private theorem r2_hyper_rpre0_O {m j x : Nat} (hj1 : 1 ≤ j) (hjt : j < 1 + m)
         = (2 * 2 ^ (t - (j + 1))) * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
            (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) := by ring
       _ = _ := by rw [h2p]
-  have h4lt : 4 * (Int.natAbs ((zj.u : Int) - (zj.v : Int)) * min zj.u zj.v) < 4 * 2 ^ (254 + t - j) := by
+  have h8lt : 8 * (Int.natAbs ((zj.u : Int) - (zj.v : Int)) * min zj.u zj.v) < 8 * 2 ^ (255 + t - j) := by
     rw [hprod]
-    have hlt256 : 4 * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
-                       (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) < 2 ^ 256 := lt_of_le_of_lt h4t p_lt_256
-    have hpow : 2 ^ (t - j) * 2 ^ 256 = 4 * 2 ^ (254 + t - j) := by
-      rw [show (4 : Nat) = 2 ^ 2 from rfl, ← pow_add, ← pow_add]; congr 1; omega
-    calc 4 * (2 ^ (t - j) * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+    have hlt258 : 8 * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+                       (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v) < 4 * 2 ^ 256 := by
+      have hp3 : 3 * ECDSAAdd.p < 4 * 2 ^ 256 := by have := p_lt_256; omega
+      exact lt_of_le_of_lt h4t hp3
+    have hpow : 2 ^ (t - j) * (4 * 2 ^ 256) = 8 * 2 ^ (255 + t - j) := by
+      rw [show (4 : Nat) = 2 ^ 2 from rfl, show (8 : Nat) = 2 ^ 3 from rfl, ← pow_add, ← pow_add, ← pow_add]
+      congr 1; omega
+    calc 8 * (2 ^ (t - j) * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
             (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v))
-        = 2 ^ (t - j) * (4 * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
+        = 2 ^ (t - j) * (8 * ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u *
             (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v)) := by ring
-      _ < 2 ^ (t - j) * 2 ^ 256 := Nat.mul_lt_mul_of_pos_left hlt256 (Nat.two_pow_pos _)
-      _ = 4 * 2 ^ (254 + t - j) := hpow
+      _ < 2 ^ (t - j) * (4 * 2 ^ 256) := Nat.mul_lt_mul_of_pos_left hlt258 (Nat.two_pow_pos _)
+      _ = 8 * 2 ^ (255 + t - j) := hpow
   omega
 
 private theorem card_Ico_odd_pow_le (k : Nat) (hk : 1 ≤ k) :
@@ -439,14 +442,14 @@ private theorem r2_big_hyper_O_lo_bound (m j sb_h dm cong : Nat)
       Int.natAbs (((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u : Int) -
                   ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v : Int)) *
       min (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
-          (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (254 + (1 + m) - j)) :
-    (S.card : ℝ) ≤ ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((1 + m : Nat) : Int) - (j : Int) - (cong : Int) - 1) * (2 : ℝ) ^ 256 := by
+          (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (255 + (1 + m) - j)) :
+    (S.card : ℝ) ≤ ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((1 + m : Nat) : Int) - (j : Int) - (cong : Int)) * (2 : ℝ) ^ 256 := by
   set t := 1 + m
   let U_oct : Nat → Finset (Nat × Nat) := fun k =>
-    if 254 + t - j ≤ cong + k then ∅
+    if 255 + t - j ≤ cong + k then ∅
     else
       ((Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1)).biUnion (fun v =>
-        (Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+        (Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
           {(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)}))
   let U : Finset (Nat × Nat) := (Finset.Ico (sb_h - 2) (sb_h + dm - 1)).biUnion U_oct
   have hfib := r2_big_fiber_card_le_two j hj1 U S (fun x hx => by
@@ -486,24 +489,24 @@ private theorem r2_big_hyper_O_lo_bound (m j sb_h dm cong : Nat)
     obtain ⟨q, hq⟩ := hd_dvd
     have hq_pos : 1 ≤ q := Nat.pos_of_ne_zero (fun h0 => by rw [h0, mul_zero] at hq; omega)
     have hprod_lt := hf.2.2.2.2.2.2.2.2.2.2
-    have hck_lt : cong + k < 254 + t - j := by
+    have hck_lt : cong + k < 255 + t - j := by
       have hle1 : 2 ^ (cong + k) ≤ d * vm := by
         rw [pow_add, hq]
         calc 2 ^ cong * 2 ^ k ≤ (2 ^ cong * q) * 2 ^ k := Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by omega))
           _ ≤ (2 ^ cong * q) * vm := Nat.mul_le_mul_left _ h2k_le
-      have hltp : 2 ^ (cong + k) < 2 ^ (254 + t - j) := lt_of_le_of_lt hle1 hprod_lt
+      have hltp : 2 ^ (cong + k) < 2 ^ (255 + t - j) := lt_of_le_of_lt hle1 hprod_lt
       by_contra hge; push_neg at hge
       have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hge; omega
-    have hq_lt : q < 2 ^ (254 + t - j - cong - k) := by
-      have hmul : 2 ^ (cong + k) * q < 2 ^ (cong + k) * 2 ^ (254 + t - j - cong - k) := by
-        rw [← pow_add, show cong + k + (254 + t - j - cong - k) = 254 + t - j by omega]
+    have hq_lt : q < 2 ^ (255 + t - j - cong - k) := by
+      have hmul : 2 ^ (cong + k) * q < 2 ^ (cong + k) * 2 ^ (255 + t - j - cong - k) := by
+        rw [← pow_add, show cong + k + (255 + t - j - cong - k) = 255 + t - j by omega]
         calc 2 ^ (cong + k) * q = (2 ^ cong * q) * 2 ^ k := by rw [pow_add]; ring
           _ ≤ (2 ^ cong * q) * vm := Nat.mul_le_mul_left _ h2k_le
           _ = d * vm := by rw [hq]
-          _ < 2 ^ (254 + t - j) := hprod_lt
+          _ < 2 ^ (255 + t - j) := hprod_lt
       exact Nat.lt_of_mul_lt_mul_left hmul
     refine ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, Finset.mem_biUnion.mpr ⟨k, Finset.mem_Ico.mpr ⟨hk_lo, hk_hi⟩, ?_⟩⟩
-    dsimp only [U_oct]; rw [if_neg (by omega : ¬ 254 + t - j ≤ cong + k)]
+    dsimp only [U_oct]; rw [if_neg (by omega : ¬ 255 + t - j ≤ cong + k)]
     refine Finset.mem_biUnion.mpr ⟨vm, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨h2k_le, hvm_lt⟩, hvm_odd⟩,
       Finset.mem_biUnion.mpr ⟨q, Finset.mem_Ico.mpr ⟨hq_pos, hq_lt⟩, ?_⟩⟩
     rcases le_total v u with hvu | huv
@@ -513,11 +516,11 @@ private theorem r2_big_hyper_O_lo_bound (m j sb_h dm cong : Nat)
     · have hvm_eq : vm = u := min_eq_left huv
       have hv_eq : v = vm + 2 ^ cong * q := by rw [← hq, hvm_eq]; dsimp only [d]; omega
       simp [hv_eq, hvm_eq])
-  have hU_le : (U.card : ℝ) ≤ ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2)) * (2 : ℝ) ^ 256 := by
+  have hU_le : (U.card : ℝ) ≤ ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) * (2 : ℝ) ^ 256 := by
     have h1 : (U.card : ℝ) ≤ ∑ k ∈ Finset.Ico (sb_h - 2) (sb_h + dm - 1), ((U_oct k).card : ℝ) := by
       exact_mod_cast Finset.card_biUnion_le
     have hper : ∀ k ∈ Finset.Ico (sb_h - 2) (sb_h + dm - 1),
-        ((U_oct k).card : ℝ) ≤ (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2)) * (2 : ℝ) ^ 256 := by
+        ((U_oct k).card : ℝ) ≤ (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) * (2 : ℝ) ^ 256 := by
       intro k hk
       have hk1 : 1 ≤ k := by have := (Finset.mem_Ico.mp hk).1; omega
       dsimp only [U_oct]
@@ -525,19 +528,19 @@ private theorem r2_big_hyper_O_lo_bound (m j sb_h dm cong : Nat)
       · rw [Finset.card_empty, Nat.cast_zero]; positivity
       · have hc1 : (U_oct k).card ≤
             ∑ v ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1),
-              ((Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+              ((Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
                 ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat)))).card := by
           dsimp only [U_oct]; rw [if_neg hle]; exact Finset.card_biUnion_le
         have hinner : ∀ v ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1),
-            ((Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+            ((Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
               ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat)))).card ≤
-              2 * 2 ^ (254 + t - j - cong - k) := by
+              2 * 2 ^ (255 + t - j - cong - k) := by
           intro v _
-          have ha := Finset.card_biUnion_le (s := Finset.Ico 1 (2 ^ (254 + t - j - cong - k)))
+          have ha := Finset.card_biUnion_le (s := Finset.Ico 1 (2 ^ (255 + t - j - cong - k)))
             (t := fun q => ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat)))
-          have hb : ∑ q ∈ Finset.Ico 1 (2 ^ (254 + t - j - cong - k)),
+          have hb : ∑ q ∈ Finset.Ico 1 (2 ^ (255 + t - j - cong - k)),
               ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat)).card ≤
-              ∑ _q ∈ Finset.Ico 1 (2 ^ (254 + t - j - cong - k)), 2 :=
+              ∑ _q ∈ Finset.Ico 1 (2 ^ (255 + t - j - cong - k)), 2 :=
             Finset.sum_le_sum (fun q _ => by
               exact (Finset.card_insert_le _ _).trans (by simp))
           have hc := ha.trans hb
@@ -547,38 +550,38 @@ private theorem r2_big_hyper_O_lo_bound (m j sb_h dm cong : Nat)
         rw [Finset.sum_const, smul_eq_mul] at hc2
         have hv_card := card_Ico_odd_pow_le k hk1
         have hc3 : (((Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1)).biUnion (fun v =>
-            (Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+            (Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
               ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat))))).card ≤
-            2 ^ (254 + t - j - cong) := by
+            2 ^ (255 + t - j - cong) := by
           have hc2' : (((Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1)).biUnion (fun v =>
-              (Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+              (Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
                 ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat))))).card ≤
-              2 ^ (k - 1) * (2 * 2 ^ (254 + t - j - cong - k)) := by
+              2 ^ (k - 1) * (2 * 2 ^ (255 + t - j - cong - k)) := by
             have := hc2; dsimp only [U_oct] at this; rw [if_neg hle] at this
             exact this.trans (Nat.mul_le_mul_right _ hv_card)
           refine hc2'.trans_eq ?_
-          rw [show 2 ^ (k - 1) * (2 * 2 ^ (254 + t - j - cong - k)) = (2 * 2 ^ (k - 1)) * 2 ^ (254 + t - j - cong - k) by ring,
+          rw [show 2 ^ (k - 1) * (2 * 2 ^ (255 + t - j - cong - k)) = (2 * 2 ^ (k - 1)) * 2 ^ (255 + t - j - cong - k) by ring,
               show 2 * 2 ^ (k - 1) = 2 ^ k by rw [← pow_succ']; congr 1; omega,
               ← pow_add]; congr 1; omega
         have hc3R : ((((Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter (fun v => v % 2 = 1)).biUnion (fun v =>
-            (Finset.Ico 1 (2 ^ (254 + t - j - cong - k))).biUnion (fun q =>
+            (Finset.Ico 1 (2 ^ (255 + t - j - cong - k))).biUnion (fun q =>
               ({(v + 2 ^ cong * q, v), (v, v + 2 ^ cong * q)} : Finset (Nat × Nat))))).card : ℝ) ≤
-            (2 : ℝ) ^ (254 + t - j - cong) := by exact_mod_cast hc3
+            (2 : ℝ) ^ (255 + t - j - cong) := by exact_mod_cast hc3
         refine hc3R.trans_eq ?_
-        have hexp : ((254 + t - j - cong : Nat) : Int) = ((t : Int) - (j : Int) - (cong : Int) - 2) + (256 : Int) := by omega
+        have hexp : ((255 + t - j - cong : Nat) : Int) = ((t : Int) - (j : Int) - (cong : Int) - 1) + (256 : Int) := by omega
         rw [← zpow_natCast (2 : ℝ), hexp, zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_ofNat]
     have h2 := h1.trans (Finset.sum_le_sum hper)
     rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, show (sb_h + dm - 1) - (sb_h - 2) = dm + 1 by omega] at h2
     refine h2.trans_eq ?_; ring
   calc (S.card : ℝ) ≤ 2 * (U.card : ℝ) := hfib
-    _ ≤ 2 * (((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2)) * (2 : ℝ) ^ 256) := by linarith
-    _ = ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) * (2 : ℝ) ^ 256 := by
-        have h2p : (2 : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2)) =
-            (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) := by
+    _ ≤ 2 * (((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) * (2 : ℝ) ^ 256) := by linarith
+    _ = ((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int))) * (2 : ℝ) ^ 256 := by
+        have h2p : (2 : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) =
+            (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int))) := by
           rw [← zpow_one_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
           congr 1; omega
-        calc 2 * (((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2)) * (2 : ℝ) ^ 256)
-            = ((dm + 1 : Nat) : ℝ) * (2 * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 2))) * (2 : ℝ) ^ 256 := by ring
+        calc 2 * (((dm + 1 : Nat) : ℝ) * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1)) * (2 : ℝ) ^ 256)
+            = ((dm + 1 : Nat) : ℝ) * (2 * (2 : ℝ) ^ (((t : Int) - (j : Int) - (cong : Int) - 1))) * (2 : ℝ) ^ 256 := by ring
           _ = _ := by rw [h2p]
 
 /-- Computable single-`s` `R2_big` V2 evaluator (PureFwd + Triangle M-Split + Hyperbolic ODD `r_pre = 0`). -/
@@ -590,7 +593,7 @@ def evalR2BigTriCand (j r_pre mc cong : Nat) (is_O : Bool) : DyadicHi :=
 
 def evalR2BigHyperCand (t j sb_h dm cong : Nat) : DyadicHi :=
   let v_hi := evalR2BigV375 j 0 (sb_h + dm) true false
-  let v_lo := (d_natR10 (dm + 1)).shift ((t : Int) - (j : Int) - (cong : Int) - 1)
+  let v_lo := (d_natR10 (dm + 1)).shift ((t : Int) - (j : Int) - (cong : Int))
   dyAddFast v_hi v_lo
 
 def d_EPS_R2 : DyadicHi := ⟨1, -44⟩
@@ -652,7 +655,7 @@ private theorem evalR2BigSingleV2_sound (m j r_pre sb_h cong : Nat) (is_O use_43
     (hsuf_card : sufList.length = (if is_O then 2 else 1) * 2 ^ r_pre)
     (S : Finset Nat)
     (hS : ∀ x ∈ S,
-      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
       0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u ∧
       inBal (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
             (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v ∧
@@ -677,7 +680,7 @@ private theorem evalR2BigSingleV2_sound (m j r_pre sb_h cong : Nat) (is_O use_43
         Int.natAbs (((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u : Int) -
                     ((SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v : Int)) *
         min (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).u
-            (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (254 + (1 + m) - j))) :
+            (SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (255 + (1 + m) - j))) :
     (S.card : ℝ) ≤ (evalR2BigSingleV2 (1 + m) j r_pre sb_h cong is_O use_43 use_hyper).toReal * (2 : ℝ) ^ 256 := by
   have hS_fwd375 : ∀ (mc : Nat) (u43 : Bool) (T : Finset Nat),
       (∀ x ∈ T, x ∈ S ∧ (if u43 then (4 / 3 : ℝ) else 1) * (2 : ℝ) ^ mc ≤
@@ -854,8 +857,8 @@ private theorem evalR2BigSingleV2_sound (m j r_pre sb_h cong : Nat) (is_O use_43
           simp only [↓reduceIte] at hpar
           exact ⟨hf.1, hf.2.1, halive_j, hf.2.2.2.2.2.1, hf.2.2.2.2.1, hpar.1, hpar.2.1, hpar.2.2,
                  hge_sb, (Finset.mem_filter.mp hx).2, (hf.2.2.2.2.2.2.2.2.2 hhy rfl hjl).2⟩)
-        have hlo_d : (Slo.card : ℝ) ≤ ((d_natR10 (dm + 1)).shift (((1 + m : Nat) : Int) - (j : Int) - (cong : Int) - 1)).toReal * (2 : ℝ) ^ 256 := by
-          have h1 := (mul_le_mul_of_nonneg_right (d_natR10_sound (dm + 1)) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (((1 + m : Nat) : Int) - (j : Int) - (cong : Int) - 1))).trans (DyadicHi.shift_sound _ _)
+        have hlo_d : (Slo.card : ℝ) ≤ ((d_natR10 (dm + 1)).shift (((1 + m : Nat) : Int) - (j : Int) - (cong : Int))).toReal * (2 : ℝ) ^ 256 := by
+          have h1 := (mul_le_mul_of_nonneg_right (d_natR10_sound (dm + 1)) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (((1 + m : Nat) : Int) - (j : Int) - (cong : Int)))).trans (DyadicHi.shift_sound _ _)
           exact hlo_raw.trans (mul_le_mul_of_nonneg_right h1 (by positivity))
         unfold evalR2BigHyperCand; dsimp only
         exact add_dyadic_fast_bound hcu hhi hlo_d
@@ -950,7 +953,7 @@ private theorem evalR2BigSideV2_sound (m j0 hE r_pre s_lo s_hi : Nat) (is_O use_
     (hsuf_card : ∀ s ∈ Finset.Icc s_lo s_hi, (sufOf s).length = (if is_O then 2 else 1) * 2 ^ r_pre)
     (S_s : Nat → Finset Nat)
     (hSs : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ x ∈ S_s s,
-      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
       0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u ∧
       inBal (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u
             (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v ∧
@@ -978,7 +981,7 @@ private theorem evalR2BigSideV2_sound (m j0 hE r_pre s_lo s_hi : Nat) (is_O use_
         Int.natAbs (((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u : Int) -
                     ((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v : Int)) *
         min (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u
-            (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (254 + (1 + m) - (j0 - s)))) :
+            (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (255 + (1 + m) - (j0 - s)))) :
     ((((Finset.Icc s_lo s_hi).biUnion S_s).card : ℝ)) ≤
       (evalR2BigSideV2 (1 + m) j0 hE r_pre s_lo s_hi is_O use_43 use_cap_rpre0).toReal * (2 : ℝ) ^ 256 := by
   unfold evalR2BigSideV2; dsimp only
@@ -1221,7 +1224,7 @@ private theorem evalR2FixedRV2_sound (m j0 hE r_pre s_lo s_hi : Nat) (use_cap_rp
     (hsufO_card : ∀ s ∈ Finset.Icc s_lo s_hi, (sufO s).length = 2 * 2 ^ r_pre)
     (S_E S_O : Nat → Finset Nat)
     (hSE : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ x ∈ S_E s,
-      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
       0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u ∧
       inBal (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u
             (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v ∧
@@ -1233,7 +1236,7 @@ private theorem evalR2FixedRV2_sound (m j0 hE r_pre s_lo s_hi : Nat) (use_cap_rp
       traceKinds (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)) (1 + m - (j0 - s)) ∈ sufE s ∧
       (use_cap_rpre0 = true → 258 ≤ 2 * hE → j0 - s ≤ 1 + m + 256 - 2 * hE))
     (hSO : ∀ s ∈ Finset.Icc s_lo s_hi, ∀ x ∈ S_O s,
-      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+      x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
       0 < (SkywalkNat.step^[1 + m] (SkywalkNat.init x ECDSAAdd.p)).u ∧
       inBal (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u
             (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v ∧
@@ -1250,7 +1253,7 @@ private theorem evalR2FixedRV2_sound (m j0 hE r_pre s_lo s_hi : Nat) (use_cap_rp
         Int.natAbs (((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u : Int) -
                     ((SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v : Int)) *
         min (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).u
-            (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (254 + (1 + m) - (j0 - s)))) :
+            (SkywalkNat.step^[j0 - s] (SkywalkNat.init x ECDSAAdd.p)).v < 2 ^ (255 + (1 + m) - (j0 - s)))) :
     ((((Finset.Icc s_lo s_hi).biUnion S_E ∪ (Finset.Icc s_lo s_hi).biUnion S_O).card : ℝ)) ≤
       (evalR2FixedRV2 (1 + m) j0 hE r_pre s_lo s_hi use_cap_rpre0).toReal * (2 : ℝ) ^ 256 := by
   unfold evalR2FixedRV2
@@ -1563,11 +1566,11 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
   let GR2_j0 : Nat → Finset Nat := fun j0 => (Finset.Icc (j0 + 1 - t) (j0 - 1)).biUnion (GR2_j0s j0)
   -- Step 1: Global set covering!
   have hcov_all : badSet ⊆
-      ((S1_k0_zero m ∪ S2_global m s) ∪ (BadS_k0 S 0 \ (S1_k0_zero m ∪ S2_global m s))) ∪
+      ((S1_tilde_R10 m ∪ S2_global m s) ∪ (BadS_k0 S 0 \ (S1_tilde_R10 m ∪ S2_global m s))) ∪
       (dropIdx.biUnion AJ0_set ∪ ((Finset.Ico (t + 1) S).biUnion GBC_q ∪ (Finset.Ico 1 (S - 1)).biUnion GR2_j0)) := by
     intro x hx
     rcases Finset.mem_union.mp (hcov hx) with hB | hE
-    · by_cases h12 : x ∈ S1_k0_zero m ∪ S2_global m s
+    · by_cases h12 : x ∈ S1_tilde_R10 m ∪ S2_global m s
       · exact Finset.mem_union_left _ (Finset.mem_union_left _ h12)
       · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hB, h12⟩))
     · obtain ⟨i, hi, hxi⟩ := Finset.mem_biUnion.mp hE
@@ -1576,7 +1579,7 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
       have hact_i : isActiveDropV2 S pw i = true := (hisAct i hiR).mpr hip
       have hok_i := hdrops_ok i hip.1 hiR hip.2.1 hip.2.2
       by_cases hgt : t < i
-      · by_cases h12 : x ∈ S1_k0_zero m ∪ S2_global m s
+      · by_cases h12 : x ∈ S1_tilde_R10 m ∪ S2_global m s
         · exact Finset.mem_union_left _ (Finset.mem_union_left _ h12)
         · have hxLD : x ∈ LD i := Finset.mem_sdiff.mpr ⟨hxi, h12⟩
           have hiLate : i ∈ dropIdxLate := Finset.mem_filter.mpr ⟨hi, hgt⟩
@@ -1616,20 +1619,20 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
       · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨i, hi, by dsimp only [AJ0_set]; rw [if_neg hgt]; exact hxi⟩))
   -- Step 2: Cardinality split
   have hcard_all : (badSet.card : ℝ) ≤
-      (((S1_k0_zero m).card : ℝ) + ((S2_global m s).card : ℝ) + ((BadS_k0 S 0 \ (S1_k0_zero m ∪ S2_global m s)).card : ℝ)) +
+      (((S1_tilde_R10 m).card : ℝ) + ((S2_global m s).card : ℝ) + ((BadS_k0 S 0 \ (S1_tilde_R10 m ∪ S2_global m s)).card : ℝ)) +
       (∑ i ∈ dropIdx, ((AJ0_set i).card : ℝ)) +
       (∑ q ∈ Finset.Ico (t + 1) S, ((GBC_q q).card : ℝ)) +
       (∑ j0 ∈ Finset.Ico 1 (S - 1), ((GR2_j0 j0).card : ℝ)) := by
     have h1 := (Finset.card_le_card hcov_all).trans (Finset.card_union_le _ _)
-    have h2 := Finset.card_union_le (S1_k0_zero m ∪ S2_global m s) (BadS_k0 S 0 \ (S1_k0_zero m ∪ S2_global m s))
-    have h3 := Finset.card_union_le (S1_k0_zero m) (S2_global m s)
+    have h2 := Finset.card_union_le (S1_tilde_R10 m ∪ S2_global m s) (BadS_k0 S 0 \ (S1_tilde_R10 m ∪ S2_global m s))
+    have h3 := Finset.card_union_le (S1_tilde_R10 m) (S2_global m s)
     have h4 := Finset.card_union_le (dropIdx.biUnion AJ0_set) ((Finset.Ico (t + 1) S).biUnion GBC_q ∪ (Finset.Ico 1 (S - 1)).biUnion GR2_j0)
     have h5 := Finset.card_union_le ((Finset.Ico (t + 1) S).biUnion GBC_q) ((Finset.Ico 1 (S - 1)).biUnion GR2_j0)
     have h6 := Finset.card_biUnion_le (s := dropIdx) (t := AJ0_set)
     have h7 := Finset.card_biUnion_le (s := Finset.Ico (t + 1) S) (t := GBC_q)
     have h8 := Finset.card_biUnion_le (s := Finset.Ico 1 (S - 1)) (t := GR2_j0)
     have hnat : badSet.card ≤
-        (((S1_k0_zero m).card + (S2_global m s).card) + (BadS_k0 S 0 \ (S1_k0_zero m ∪ S2_global m s)).card) +
+        (((S1_tilde_R10 m).card + (S2_global m s).card) + (BadS_k0 S 0 \ (S1_tilde_R10 m ∪ S2_global m s)).card) +
         (∑ i ∈ dropIdx, (AJ0_set i).card) + (∑ q ∈ Finset.Ico (t + 1) S, (GBC_q q).card) + (∑ j0 ∈ Finset.Ico 1 (S - 1), (GR2_j0 j0).card) := by omega
     exact_mod_cast hnat
   -- Step 3: Generic slice-list accumulator helper!
@@ -1690,7 +1693,7 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
                 (((LD n).filter (LateDrop_P_A n)).card : ℝ) + (((LD n).filter (LateDrop_P_j0 n)).card : ℝ) := by
               exact_mod_cast Finset.card_union_le _ _
             unfold evalLateAJ0V2; dsimp only; exact add_dyadic_bound hcu hA hJ
-          · exact evalBadDropStepK0ZeroG4_R9_sound S pw n (257 - pw n) hok.1 (by omega) (by omega)
+          · exact evalBadDropStepK0ZeroG4_R9_sound S pw n (257 - pw n) hp.1 (by omega) (by omega)
         exact add_dyadic_fast_bound (le_of_eq (add_comm _ _)) hih hstep
       · rw [if_neg hact, if_neg hact, zero_add]; exact hih
   -- Step 5: Bound Smart Global B+C slices!
@@ -1705,7 +1708,7 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
         let j := q - cong
         let zj := SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)
         (isD = true ∨ hasC = true) ∧
-        x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+        x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
         0 < zj.u ∧ inBal zj.u zj.v ∧
         (T0 < ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u : ℝ) *
               ((SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).v : ℝ) *
@@ -2038,7 +2041,7 @@ theorem card_le_of_evalGlobalV2SlicesR10 (S m e tNum tDen : Nat) (pw kBound : Na
         (let hE := kR - 2 - j0
          let j := j0 - s_idx
          let zj := SkywalkNat.step^[j] (SkywalkNat.init x ECDSAAdd.p)
-         x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_k0_zero m ∧
+         x ∈ Finset.Ioo 0 ECDSAAdd.p ∧ x % 2 = 1 ∧ x ∉ S1_tilde_R10 m ∧
          0 < (SkywalkNat.step^[t] (SkywalkNat.init x ECDSAAdd.p)).u ∧
          inBal zj.u zj.v ∧
          (t ≤ j0 + 1 →
