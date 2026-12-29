@@ -2,6 +2,7 @@ import ShorECDLP.Submission.Entrant.MainBase
 import ShorECDLP.Submission.Entrant.SkyMath
 import ShorECDLP.Submission.Entrant.SkyMathR8
 import ShorECDLP.Submission.Entrant.SkyMathR9
+import ShorECDLP.Submission.Entrant.SkyCertV2
 import ShorECDLP.Submission.Entrant.YBlinding
 import ShorECDLP.Submission.Entrant.PMFusedWalk
 import ShorECDLP.Submission.Entrant.SQCSTRKOpt
@@ -256,7 +257,7 @@ def xRSubLayout : MeasuredCanonicalModLayout where
   flag := cleanData793[514]'(by rw [cleanData793_len]; decide)
 
 /-- Tuned windowed reverse-subtraction parameters (`fk = 31, fw = 61` -> `347` Tof/call vs `766` exact!). -/
-def rsubFK : Nat := 28
+def rsubFK : Nat := 29
 def rsubFW : Nat := 60
 def negFW : Nat := 60
 
@@ -340,7 +341,7 @@ private theorem xRSubLayout_win_nodup :
   apply List.nodup_iff_count.mpr; intro w; have := hcnt w
   simp only [MeasuredCanonicalModLayout.wires, List.count_cons, List.count_append, List.count_nil] at this ⊢; omega
 
-theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 343 ∧ ECDSAAdd.measurementCount lowQXRSub = 343 := by
+theorem lowQXRSub_counts : ECDSAAdd.toffoliCount lowQXRSub = 344 ∧ ECDSAAdd.measurementCount lowQXRSub = 344 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     xRSubLayout.src xRSubLayout.out xRSubLayout.carry xRSubLayout.high xRSubLayout.cin xRSubLayout.flag
     (by decide) (by decide) (by decide) xRSubLayout_widths.src xRSubLayout_widths.out xRSubLayout_widths.carry
@@ -506,7 +507,7 @@ theorem yRSubLayout_win_nodup :
   · have hzy : pointY.count w = 0 := List.count_eq_zero.mpr hwy
     simp only [yRSubLayout, List.count_cons, List.count_append, List.count_nil, hzy] at hc1 ⊢; omega
 
-theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 343 ∧ ECDSAAdd.measurementCount lowQYRSub = 343 := by
+theorem lowQYRSub_counts : ECDSAAdd.toffoliCount lowQYRSub = 344 ∧ ECDSAAdd.measurementCount lowQYRSub = 344 := by
   have h := windowedModRSub_counts (fk := rsubFK) (fw := rsubFW)
     yRSubLayout.src yRSubLayout.out yRSubLayout.carry yRSubLayout.high yRSubLayout.cin yRSubLayout.flag
     (by decide) (by decide) (by decide) yRSubLayout_widths.src yRSubLayout_widths.out yRSubLayout_widths.carry
@@ -1535,13 +1536,13 @@ def pmMulPhys : ECDSAAdd.Program :=
   ECDSAAdd.renameProgram pmToPhys (pmMul460 pmCK pmMulFK pmFW LowQPeripherals.negFW pmYReg pmIsEven)
 
 theorem pmDivMulPhys_counts :
-    ECDSAAdd.toffoliCount pmDivPhys = 536773 ∧
-    ECDSAAdd.measurementCount pmDivPhys = 298352 ∧
-    ECDSAAdd.toffoliCount pmMulPhys = 536917 ∧
-    ECDSAAdd.measurementCount pmMulPhys = 298496 := by
-  have hD := pmDivMul460_counts pmCK pmDivFK pmFW LowQPeripherals.negFW (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    ECDSAAdd.toffoliCount pmDivPhys = 535795 ∧
+    ECDSAAdd.measurementCount pmDivPhys = 298128 ∧
+    ECDSAAdd.toffoliCount pmMulPhys = 535585 ∧
+    ECDSAAdd.measurementCount pmMulPhys = 297918 := by
+  have hD := pmDivMul460_counts pmCK pmDivFK pmFW LowQPeripherals.negFW (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
-  have hM := pmDivMul460_counts pmCK pmMulFK pmFW LowQPeripherals.negFW (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hM := pmDivMul460_counts pmCK pmMulFK pmFW LowQPeripherals.negFW (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     pmYReg pmIsEven pmYReg_len pmYReg_nodup pmYReg_disj_pool1065
   have hd := ECDSAAdd.renameProgram_counts pmToPhys (pmDiv460 pmCK pmDivFK pmFW LowQPeripherals.negFW pmYReg pmIsEven)
   have hm := ECDSAAdd.renameProgram_counts pmToPhys (pmMul460 pmCK pmMulFK pmFW LowQPeripherals.negFW pmYReg pmIsEven)
@@ -3719,7 +3720,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadTripleXOpt256 hk s).WellFormed ∧
     removed 21 (loadTripleXOpt256 hk s) = 0 ∧
     (∀ read h, ((loadTripleXOpt256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 343)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 2 * (k - 1) + 344)) ∧
     (loadTripleXOpt256 hk s).gateSlots ≤ 200000000 ∧
     ChallengeMigration.straightWires (loadTripleXOpt256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3792,7 +3793,7 @@ theorem loadTripleXOpt256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstep.2.2.1 read h')
     have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t1
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 343) t2
+    have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t2
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t4 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t3
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3880,7 +3881,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     (loadPairXYClear256 hk s).WellFormed ∧
     removed 21 (loadPairXYClear256 hk s) = 0 ∧
     (∀ read h, ((loadPairXYClear256 hk s).instantiate read h).tCount ≤
-      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 343 + (ss3Nodes k + 512) + 2 * (k - 1) + 343)) ∧
+      4 * (2 * (k - 1) + (ss3Nodes k + 512) + 344 + (ss3Nodes k + 512) + 2 * (k - 1) + 344)) ∧
     (loadPairXYClear256 hk s).gateSlots ≤ 400000000 ∧
     ChallengeMigration.straightWires (loadPairXYClear256 hk s) ⊆ support1342k k := by
   have hk1 : 1 ≤ k := by rcases hk with rfl | rfl <;> omega
@@ -3973,7 +3974,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
     have t1 := YBlindingQrom.straight_append_tCount_le _ _ read h (4 * (2 * (k - 1))) (4 * (ss3Nodes k + 512))
       ((compileProgFixed_tCount _ s read h).trans (le_of_eq (by rw [hcnt_f.1])))
       (fun h' => hstepX.2.2.1 read h')
-    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 343) t1
+    have t2 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t1
       (fun h' => (compileProgFixed_tCount lowQXRSub _ read h').trans (le_of_eq (by rw [lowQXRSub_counts.1])))
     have t3 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t2
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -3982,7 +3983,7 @@ theorem loadPairXYClear256_props {k : Nat} (hk : k = 16 ∨ k = 17) (s : Nat) :
       (fun h' => hstepY.2.2.1 read h')
     have t5 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * (2 * (k - 1))) t4
       (fun h' => (compileProgFixed_tCount _ _ read h').trans (le_of_eq (by rw [hcnt_i.1])))
-    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 343) t5
+    have t6 := YBlindingQrom.straight_append_tCount_le _ _ read h _ (4 * 344) t5
       (fun h' => (compileProgFixed_tCount lowQYRSub _ read h').trans (le_of_eq (by rw [lowQYRSub_counts.1])))
     have t7 := YBlindingQrom.straight_append_tCount_le _ _ read h _ 0 t6
       (fun h' => hcast_t_le (show _ + cWord.length = _ + 256 by rw [cWord_len]) _ h' 0
@@ -5135,8 +5136,8 @@ theorem yb_nodup :
 
 /-- Tuned Y-blinding parameters `(fky = 27, fwy = 59)` and `SQCSTRK` guard `g = 27`. -/
 def ybFK : Nat := 27
-def ybFW : Nat := 59
-def sqcG : Nat := 26
+def ybFW : Nat := 60
+def sqcG : Nat := 27
 
 theorem yxPool_nodup : (pointY ++ pointX ++ cleanPool810).Nodup := by
   have hcnt := List.nodup_iff_count.mp xyPool_nodup
@@ -5148,7 +5149,7 @@ def sqcStrkPhys : ECDSAAdd.Program :=
   sqcStrkCoreSubOpt sqcG pointY pointX cleanPool810
 
 theorem sqcStrkPhys_counts :
-    ECDSAAdd.toffoliCount sqcStrkPhys = 32415 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 32415 := by
+    ECDSAAdd.toffoliCount sqcStrkPhys = 32562 ∧ ECDSAAdd.measurementCount sqcStrkPhys = 32562 := by
   have h := sqcStrkCoreSubOpt_counts sqcG (by decide) (by decide) pointY pointX cleanPool810
     pointY_len pointX_len (by rw [cleanPool810_len]; decide) yxPool_nodup
   simpa [sqcStrkPhys, sqcG] using h
@@ -5269,7 +5270,7 @@ def bodyCore1355 (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
 theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (k1 k2 : ClVec 256 s0) (read : ConstantBit (2 ^ k) → Bool) (h : Fin s0 → Bool) :
     ((bodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5008376 else 5446344 := by
+      if k = 16 then 5000076 else 5438044 := by
   have hcast : ∀ {e1 e2} (heq : e1 = e2) (p : Straight (2 ^ k) s0 e1),
       ((castStraight heq p).instantiate read h).tCount = (p.instantiate read h).tCount := by
     rintro _ _ rfl _; rfl
@@ -5313,7 +5314,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (yBlindDivPreV4_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) pointX_len ybTmp_len pointY_len ybCarry_len yb_nodup
       hqS hyS hcl0S hcl1S pointX_sub_1342 hyb_sub (castVec (by omega) k1)).2.2.1 read h')
-  have h4 := straight_append_tCount_le _ _ read h _ (4 * 536773) h3 (fun h' =>
+  have h4 := straight_append_tCount_le _ _ read h _ (4 * 535795) h3 (fun h' =>
     (compileProgFixed_tCount pmDivPhys s3 read h').trans (by rw [pmDivMulPhys_counts.1]))
   have h5 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h4 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
@@ -5321,7 +5322,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h6 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h5 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointX_len ybCarry_len (castVec (by omega) k1) read h')
-  have h7 := straight_append_tCount_le _ _ read h _ (4 * 32415) h6 (fun h' =>
+  have h7 := straight_append_tCount_le _ _ read h _ (4 * 32562) h6 (fun h' =>
     (compileProgFixed_tCount sqcStrkPhys s6 read h').trans (by rw [sqcStrkPhys_counts.1]))
   have h8 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h7 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointX ybCarry ybCout ybCin ybZpad
@@ -5330,7 +5331,7 @@ theorem bodyDet1355_tCount_bound (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
   have h10 := straight_append_tCount_le _ _ read h _ (4 * (256 + (rsubFW - 1) + rsubFK)) h9 (fun h' =>
     yBlindWinRSub_tCount (n := 2 ^ k) qWire yWire rsubFK rsubFW ybTmp pointY ybCarry ybCout ybCin ybZpad
       (by decide) (by decide) (by decide) ybTmp_len pointY_len ybCarry_len (castVec (by omega) k2) read h')
-  have h11 := straight_append_tCount_le _ _ read h _ (4 * 536917) h10 (fun h' =>
+  have h11 := straight_append_tCount_le _ _ read h _ (4 * 535585) h10 (fun h' =>
     (compileProgFixed_tCount pmMulPhys s10 read h').trans (by rw [pmDivMulPhys_counts.2.2.1]))
   have h12 := straight_append_tCount_le _ _ read h _ _ h11 (fun h' =>
     (yBlindMulPostV3_props (n := 2 ^ k) qWire yWire ybCl0 ybCl1 ybCl0_ne_ybCl1 ybFK ybFW pointX ybTmp pointY ybCarry support1342 ybCout ybCin ybZpad
@@ -5569,7 +5570,7 @@ attribute [local irreducible] bodyDet1355 bodyDetLen sampleUniformBits
 theorem bodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Nat) :
     (bodyCore1355 k hk start).WellFormed ∧
     removed 21 (bodyCore1355 k hk start) = 0 ∧
-    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5008376 else 5446344) ∧
+    (∀ read h, ((bodyCore1355 k hk start).instantiate read h).tCount ≤ if k = 16 then 5000076 else 5438044) ∧
     (bodyCore1355 k hk start).gateSlots ≤ 30000010000 ∧
     ChallengeMigration.straightWires (bodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk (start + 513)
@@ -7148,89 +7149,87 @@ theorem bodyDet1355_catCoherent (k : Nat) (hk : k = 16 ∨ k = 17)
     exact absurd ⟨hco.1, hco.2.1⟩ hcoins_lt
 
 /-- Per-window base coin failure fraction (`A1_base + A2_base`, independent of denominator late-tick tail). -/
-noncomputable def coinBaseFrac : ℝ := 29783698 / 1000000000000
+noncomputable def coinBaseFrac : ℝ := 25818126 / 1000000000000
 
-/-- Per-tick late `pmDiv` failure weight (in ppb = `10^-9`) for `t ∈ [414..438]`. -/
+/-- Per-tick late `pmDiv` failure weight (in ppb = `10^-9`) for `t ∈ [415..438]`. -/
 def lateDivWeightPPB (t : Nat) : Nat :=
   match t with
-  | 414 => 34
-  | 415 => 56
-  | 416 => 112
-  | 417 => 135
-  | 418 => 224
-  | 419 => 328
-  | 420 => 537
-  | 421 => 895
-  | 422 => 1073
-  | 423 => 1073
-  | 424 => 1431
-  | 425 => 2146
-  | 426 => 2146
-  | 427 => 3577
-  | 428 => 6438
-  | 429 => 6438
-  | 430 => 12160
-  | 431 => 12160
-  | 432 => 23604
-  | 433 => 46492
-  | 434 => 46492
-  | 435 => 92269
-  | 436 => 183821
-  | 437 => 183821
-  | 438 => 366927
+  | 415 => 28
+  | 416 => 34
+  | 417 => 56
+  | 418 => 112
+  | 419 => 135
+  | 420 => 224
+  | 421 => 448
+  | 422 => 537
+  | 423 => 537
+  | 424 => 716
+  | 425 => 716
+  | 426 => 1073
+  | 427 => 1789
+  | 428 => 1789
+  | 429 => 3219
+  | 430 => 6080
+  | 431 => 6080
+  | 432 => 11802
+  | 433 => 23246
+  | 434 => 23246
+  | 435 => 46135
+  | 436 => 46135
+  | 437 => 91911
+  | 438 => 183464
   | _ => 0
 
-/-- Per-tick late `pmMul` failure weight (in ppb = `10^-9`) for `t ∈ [414..438]`. -/
+/-- Per-tick late `pmMul` failure weight (in ppb = `10^-9`) for `t ∈ [415..438]`. -/
 def lateMulWeightPPB (t : Nat) : Nat :=
   match t with
-  | 414 => 30
-  | 415 => 60
-  | 416 => 120
-  | 417 => 120
-  | 418 => 239
-  | 419 => 239
-  | 420 => 477
-  | 421 => 954
-  | 422 => 954
-  | 423 => 1908
-  | 424 => 3815
-  | 425 => 3815
-  | 426 => 7630
-  | 427 => 15259
-  | 428 => 15259
-  | 429 => 30518
-  | 430 => 30518
-  | 431 => 61036
-  | 432 => 122071
-  | 433 => 122071
-  | 434 => 244141
-  | 435 => 488282
-  | 436 => 488282
-  | 437 => 976563
-  | 438 => 1953126
+  | 415 => 30
+  | 416 => 30
+  | 417 => 60
+  | 418 => 120
+  | 419 => 120
+  | 420 => 239
+  | 421 => 477
+  | 422 => 477
+  | 423 => 954
+  | 424 => 954
+  | 425 => 1908
+  | 426 => 3815
+  | 427 => 3815
+  | 428 => 7630
+  | 429 => 15259
+  | 430 => 15259
+  | 431 => 30518
+  | 432 => 30518
+  | 433 => 61036
+  | 434 => 122071
+  | 435 => 122071
+  | 436 => 244141
+  | 437 => 488282
+  | 438 => 488282
   | _ => 0
 
 private theorem lateDivWeightPPB_sound :
-    ∀ t ∈ List.range' 414 25,
+    ∀ t ∈ List.range' 415 24,
       pmDivTickBadBound (pmDivTickCK pmCK t) (pmDivTickFK pmDivFK t) (pmDivTickFW pmFW t) * 1000000000 ≤
         2 ^ 256 * lateDivWeightPPB t := by
   decide +kernel
 
 private theorem lateMulWeightPPB_sound :
-    ∀ t ∈ List.range' 414 25,
+    ∀ t ∈ List.range' 415 24,
       pmMulTickBadBound (pmMulTickCK pmCK t) (pmMulTickFK pmMulFK t) (pmMulTickFW pmFW t) * 1000000000 ≤
         2 ^ 256 * lateMulWeightPPB t := by
   decide +kernel
 
-/-- Late-tick (`t ∈ [414..438]`) graduated `pmDiv` failure weight for denominator `x`. -/
+/-- Late-tick (`t ∈ [415..438]`) graduated `pmDiv` failure weight for denominator `x`. -/
 noncomputable def lateDenomWeightDiv (x : Nat) : ℝ :=
-  ((List.range' 414 25).map (fun t =>
+  ((List.range' 415 24).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init (oddLiftNat x) ECDSAAdd.p)).u = 0 then (0 : ℝ)
     else (lateDivWeightPPB t : ℝ) / 1000000000)).sum
 
-/-- Late-tick (`t ∈ [414..438]`) graduated `pmMul` failure weight for denominator `x`. -/
+/-- Late-tick (`t ∈ [415..438]`) graduated `pmMul` failure weight for denominator `x`. -/
 noncomputable def lateDenomWeightMul (x : Nat) : ℝ :=
-  ((List.range' 414 25).map (fun t =>
+  ((List.range' 415 24).map (fun t =>
     if (ECDSAAdd.SkywalkNat.step^[t] (ECDSAAdd.SkywalkNat.init (oddLiftNat x) ECDSAAdd.p)).u = 0 then (0 : ℝ)
     else (lateMulWeightPPB t : ℝ) / 1000000000)).sum
 
@@ -7550,12 +7549,12 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
         exact hle
       let A1_base : Nat := (cNat + cNat * 2 ^ (256 - ybFW) + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 196 + pmTermBadBoundDiv + 412 * pmDivTickBadBound pmCK pmDivFK (pmFW - 1)) +
+          (3 * cNat * 2 ^ 196 + pmTermBadBoundDiv + 413 * pmDivTickBadBound pmCK pmDivFK pmFW) +
           148 * 2 ^ (256 - sqcG) +
           (2 ^ (256 - rsubFK) + cNat * 2 ^ (256 - rsubFW) + 2 ^ (256 - rsubFK) + cNat * 2 ^ (256 - rsubFW))
       let A2_base : Nat := (cNat + 2 ^ (256 - ybFK) + 36 * (2 * cNat + cNat * 2 ^ (256 - ybFW) + 2 ^ (256 - ybFK))) +
           1 +
-          (3 * cNat * 2 ^ 196 + 412 * pmMulTickBadBound pmCK pmMulFK pmFW) +
+          (3 * cNat * 2 ^ 196 + 369 * pmMulTickBadBound pmCK pmMulFK pmFW + 44 * pmMulTickBadBound pmCK pmMulFK (pmFW + 1)) +
           cNat * 2 ^ (256 - rsubFW)
       let A1 : Nat := A1_base + pmDivWalkLateBound (oddLiftNat X1.val)
       let A2 : Nat := A2_base + pmMulWalkLateBound (oddLiftNat X2.val)
@@ -7598,7 +7597,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h2 := mul_right_cancel₀ hX1_nz h1
           have hv := congrArg ZMod.val h2
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ (3 * cNat * 2 ^ 196 + pmTermBadBoundDiv + 412 * pmDivTickBadBound pmCK pmDivFK (pmFW - 1)) + pmDivWalkLateBound (oddLiftNat X1.val) := by
+        have hC : S_pm.card ≤ (3 * cNat * 2 ^ 196 + pmTermBadBoundDiv + 413 * pmDivTickBadBound pmCK pmDivFK pmFW) + pmDivWalkLateBound (oddLiftNat X1.val) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k1 => (k1.val : ECDSAAdd.Fp) - lam
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
             simp only [Finset.mem_coe, S_pm, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
@@ -7700,7 +7699,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           have h1 := (sub_eq_zero.mp ha.2).trans (sub_eq_zero.mp hb.2).symm
           have hv := congrArg ZMod.val h1
           rw [ZMod.val_natCast_of_lt ha.1, ZMod.val_natCast_of_lt hb.1] at hv; exact Fin.ext hv
-        have hC : S_pm.card ≤ (3 * cNat * 2 ^ 196 + 412 * pmMulTickBadBound pmCK pmMulFK pmFW) + pmMulWalkLateBound (oddLiftNat X2.val) := by
+        have hC : S_pm.card ≤ (3 * cNat * 2 ^ 196 + 369 * pmMulTickBadBound pmCK pmMulFK pmFW + 44 * pmMulTickBadBound pmCK pmMulFK (pmFW + 1)) + pmMulWalkLateBound (oddLiftNat X2.val) := by
           let f : Fin (2 ^ 256) → ECDSAAdd.Fp := fun k2 =>
             if X2.val % 2 = 0 then -((k2.val : ECDSAAdd.Fp) - lam) else ((k2.val : ECDSAAdd.Fp) - lam)
           have hinj : Set.InjOn f (S_pm : Set (Fin (2 ^ 256))) := fun a ha b hb heq => by
@@ -7806,7 +7805,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           exact hp
         exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by
           simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]; exact le_rfl))
-      have hNum : (A1_base + A2_base) * 1000000000000 ≤ 29783698 * 2 ^ 256 := by
+      have hNum : (A1_base + A2_base) * 1000000000000 ≤ 25818126 * 2 ^ 256 := by
         dsimp only [A1_base, A2_base]; norm_num [cNat, ybFK, ybFW, pmCK, pmDivFK, pmMulFK, pmFW, pmTermBadBoundDiv, pmDivTickBadBound, pmMulTickBadBound, sqcG, rsubFK, rsubFW]
       have hcoord_s : pointStateCoordinates s = (false, xP, yP) := by
         have hbd : ∀ w ∈ bankW k, w ∉ pointLogicalWires := fun w hw hm => by
@@ -7838,7 +7837,7 @@ theorem goodCoins1355_avg_le (k : Nat) (coeffs : Fin (2 ^ k) → PointCoeff) (Q 
           _ ≤ A1 * 2 ^ 256 + 2 ^ 256 * A2 := Nat.add_le_add hmul1 hmul2
           _ = (A1 + A2) * 2 ^ 256 := by ring
       have hbase_real : ((A1_base + A2_base : Nat) : ℝ) ≤ (2 : ℝ) ^ 256 * coinBaseFrac := by
-        have hr : ((A1_base + A2_base : Nat) : ℝ) * 1000000000000 ≤ 29783698 * (2 : ℝ) ^ 256 := by
+        have hr : ((A1_base + A2_base : Nat) : ℝ) * 1000000000000 ≤ 25818126 * (2 : ℝ) ^ 256 := by
           simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using (Nat.cast_le (α := ℝ)).mpr hNum
         unfold coinBaseFrac; rw [mul_div_assoc', le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000000)]
         linarith
@@ -10312,7 +10311,7 @@ def BadDenom460 : Finset Nat :=
 private theorem badStackOdd_hcov (S : Nat) (pw : Nat → Nat)
     (hS_eq : Env460Walk.env460.S = S) (hpw_eq : Env460Walk.env460.postW = pw)
     (hdrops_ok : ∀ i, 1 ≤ i → i < S → pw i < (if i = 0 then 258 else pw (i - 1)) → pw i < S - i + 1 →
-      1 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257) :
+      2 ≤ i ∧ 2 ≤ pw i ∧ pw i ≤ 257) :
     badStackOdd460 ⊆ BadS_k0 S 0 ∪
       ((Finset.range S).filter (fun i =>
         1 ≤ i ∧ pw i < (if i = 0 then 258 else pw (i - 1)) ∧ pw i < S - i + 1)).biUnion
@@ -10365,20 +10364,22 @@ private theorem badStackOdd_hcov (S : Nat) (pw : Nat → Nat)
     exact Finset.mem_filter.mpr ⟨hbad, by simp, by rwa [pow_zero, Nat.div_one]⟩
 
 theorem badStackOdd460_card :
-    ((badStackOdd460).card : ℝ) ≤ (6771636143 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
+    ((badStackOdd460).card : ℝ) ≤ (7347349179 : ℝ) / 10 ^ 15 * (2 : ℝ) ^ 256 := by
   have hdrops_ok : ∀ i, 1 ≤ i → i < 439 →
       pw440R10 i < (if i = 0 then 258 else pw440R10 (i - 1)) →
       pw440R10 i < 439 - i + 1 →
-      1 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257 := fun i hi1 hi2 hdrop hramp =>
+      2 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257 := fun i hi1 hi2 hdrop hramp =>
     (by decide +kernel : ∀ i < 439, 1 ≤ i →
       pw440R10 i < (if i = 0 then 258 else pw440R10 (i - 1)) →
       pw440R10 i < 439 - i + 1 →
-      1 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257) i hi2 hi1 hdrop hramp
-  have h := card_le_of_evalGlobalSlicesR10 439 215 49 1715 1000 pw440R10 badStackOdd460
+      2 ≤ i ∧ 2 ≤ pw440R10 i ∧ pw440R10 i ≤ 257) i hi2 hi1 hdrop hramp
+  have h := card_le_of_evalGlobalV2SlicesR10 439 216 49 1950 1000 pw440R10 kBoundV2 badStackOdd460
     (by decide) (by decide) (by decide) (by decide)
-    hdrops_ok (badStackOdd_hcov 439 pw440R10 rfl rfl hdrops_ok)
-    slices102R10 (by decide +kernel) slices102R10_all
-    6771636143 (10 ^ 15) (by decide) (by decide +kernel)
+    hdrops_ok kBoundV2_ok (badStackOdd_hcov 439 pw440R10 rfl rfl hdrops_ok)
+    slicesAJ0_V2 slicesBC_V2 slicesR2_V2
+    slicesAJ0_V2_cover slicesBC_V2_cover slicesR2_V2_cover
+    slicesAJ0_V2_all slicesBC_V2_all slicesR2_V2_all
+    7347349179 (10 ^ 15) (by decide) certV2_leRat
   simpa only [Nat.cast_ofNat, Nat.cast_pow] using h
 
 /-- Odd inputs in `(0, p)` whose Skywalk has not terminated by tick `T`. -/
@@ -10413,59 +10414,58 @@ private theorem badStackOddT_of_dyadic (T m e tNum tDen num den : Nat)
     (hT : T ≤ 512) (hm : 1 + m ≤ T) (htN : 0 < tNum) (htD : 0 < tDen) (hden : 0 < den)
     (hle : (evalK0ZeroQ1_440_R9 T m e tNum tDen).leRat num den = true) :
     ((badStackOddT T).card : ℝ) ≤ (num : ℝ) / (den : ℝ) * (2 : ℝ) ^ 256 := by
-  have hsub : badStackOddT T ⊆ S1_tilde_R10 m ∪ (BadS_k0 T 0 \ S1_tilde_R10 m) := by
+  have hsub : badStackOddT T ⊆ S1_k0_zero m ∪ (BadS_k0 T 0 \ S1_k0_zero m) := by
     intro x hx
     obtain ⟨hxI, hxOdd, hne⟩ := Finset.mem_filter.mp hx
     have hB : x ∈ BadS_k0 T 0 := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hxI, hne⟩, by simp, by rwa [pow_zero, Nat.div_one]⟩
-    by_cases h1 : x ∈ S1_tilde_R10 m
+    by_cases h1 : x ∈ S1_k0_zero m
     · exact Finset.mem_union_left _ h1
     · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hB, h1⟩)
-  have hcard : ((badStackOddT T).card : ℝ) ≤ ((S1_tilde_R10 m).card : ℝ) + ((BadS_k0 T 0 \ S1_tilde_R10 m).card : ℝ) := by
+  have hcard : ((badStackOddT T).card : ℝ) ≤ ((S1_k0_zero m).card : ℝ) + ((BadS_k0 T 0 \ S1_k0_zero m).card : ℝ) := by
     exact_mod_cast (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   have hk0 := evalK0ZeroQ1_440_R9_sound T m e tNum tDen hT hm htN htD
   have hrat := mul_le_mul_of_nonneg_right (DyadicHi.leRat_sound _ num den hden hle) (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 256)
   exact hcard.trans (hk0.trans hrat)
 
-/-- Per-tick `SkyMathR9` tail parameters `(m, e, tNum, num12)` for `t ∈ [414..438]`. -/
+/-- Per-tick `SkyMathR9` tail parameters `(m, e, tNum, num12)` for `t ∈ [415..439]`. -/
 def lateSkyParams (t : Nat) : Nat × Nat × Nat × Nat :=
   match t with
-  | 414 => (199, 49, 1480, 237314316154)
-  | 415 => (200, 49, 1549, 150096505357)
-  | 416 => (201, 49, 1621, 97689406685)
-  | 417 => (201, 49, 1517, 63402382716)
-  | 418 => (202, 49, 1588, 40277555367)
-  | 419 => (203, 49, 1662, 26317932462)
-  | 420 => (203, 49, 1556, 16950311103)
-  | 421 => (204, 49, 1629, 10814893366)
-  | 422 => (205, 49, 1705, 7093911864)
-  | 423 => (205, 49, 1596, 4534590597)
-  | 424 => (206, 49, 1671, 2905653765)
-  | 425 => (207, 49, 1749, 1913136680)
-  | 426 => (207, 49, 1637, 1213902718)
-  | 427 => (208, 49, 1714, 781128947)
-  | 428 => (209, 49, 1794, 516209269)
-  | 429 => (209, 49, 1679, 325170977)
-  | 430 => (210, 49, 1758, 210113241)
-  | 431 => (210, 49, 1646, 138288286)
-  | 432 => (211, 49, 1722, 87160189)
-  | 433 => (212, 49, 1803, 56549724)
-  | 434 => (212, 49, 1688, 36926391)
-  | 435 => (213, 49, 1767, 23377563)
-  | 436 => (214, 49, 1849, 15228204)
-  | 437 => (214, 49, 1731, 9866913)
-  | 438 => (215, 49, 1812, 6274071)
+  | 415 => (201, 49, 1760, 214346869675)
+  | 416 => (201, 49, 1660, 135490747111)
+  | 417 => (202, 49, 1740, 87378750672)
+  | 418 => (202, 49, 1620, 57757982737)
+  | 419 => (203, 49, 1700, 36315523758)
+  | 420 => (204, 49, 1780, 23514642715)
+  | 421 => (204, 49, 1660, 15422813624)
+  | 422 => (205, 49, 1740, 9741238363)
+  | 423 => (206, 49, 1820, 6333998538)
+  | 424 => (206, 49, 1700, 4121704257)
+  | 425 => (207, 49, 1780, 2615387597)
+  | 426 => (208, 49, 1880, 1708022652)
+  | 427 => (208, 49, 1760, 1102253806)
+  | 428 => (209, 49, 1840, 702464533)
+  | 429 => (210, 49, 1920, 460256497)
+  | 430 => (210, 49, 1800, 294800420)
+  | 431 => (211, 49, 1880, 188713937)
+  | 432 => (212, 49, 1960, 124212449)
+  | 433 => (212, 49, 1840, 78924462)
+  | 434 => (213, 49, 1920, 50765827)
+  | 435 => (214, 49, 2020, 33520843)
+  | 436 => (214, 49, 1880, 21155603)
+  | 437 => (215, 49, 1980, 13656412)
+  | 438 => (215, 49, 1860, 9006238)
   | _ => (0, 0, 0, 0)
 
 def lateSkyNum12 (t : Nat) : Nat := (lateSkyParams t).2.2.2
 
 private theorem lateSkyParams_valid :
-    ∀ t ∈ List.range' 414 25,
+    ∀ t ∈ List.range' 415 24,
       let p := lateSkyParams t
       t ≤ 512 ∧ 1 + p.1 ≤ t ∧ 0 < p.2.2.1 ∧
       (evalK0ZeroQ1_440_R9 t p.1 p.2.1 p.2.2.1 1000).leRat p.2.2.2 (10 ^ 12) = true := by
   decide +kernel
 
-theorem badStackOddT_late_card (t : Nat) (ht : t ∈ List.range' 414 25) :
+theorem badStackOddT_late_card (t : Nat) (ht : t ∈ List.range' 415 24) :
     ((badStackOddT t).card : ℝ) ≤ (lateSkyNum12 t : ℝ) / 10 ^ 12 * (2 : ℝ) ^ 256 := by
   have hv := lateSkyParams_valid t ht
   have h := badStackOddT_of_dyadic t (lateSkyParams t).1 (lateSkyParams t).2.1 (lateSkyParams t).2.2.1
@@ -14674,7 +14674,7 @@ theorem signedBodyDet1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (s0 : Nat)
     (signedBodyDet1355 k hk s0 k1 k2).WellFormed ∧
     removed 21 (signedBodyDet1355 k hk s0 k1 k2) = 0 ∧
     (∀ read h, ((signedBodyDet1355 k hk s0 k1 k2).instantiate read h).tCount ≤
-      if k = 16 then 5008376 else 5446344) ∧
+      if k = 16 then 5000076 else 5438044) ∧
     (signedBodyDet1355 k hk s0 k1 k2).gateSlots ≤ 30000010100 ∧
     ChallengeMigration.straightWires (signedBodyDet1355 k hk s0 k1 k2) ⊆ support1342k k := by
   have hd := bodyDet1355_static k hk s0 k1 k2
@@ -14711,7 +14711,7 @@ theorem signedBodyCore1355_static (k : Nat) (hk : k = 16 ∨ k = 17) (start : Na
     (signedBodyCore1355 k hk start).WellFormed ∧
     removed 21 (signedBodyCore1355 k hk start) = 0 ∧
     (∀ read h, ((signedBodyCore1355 k hk start).instantiate read h).tCount ≤
-      if k = 16 then 5008376 else 5446344) ∧
+      if k = 16 then 5000076 else 5438044) ∧
     (signedBodyCore1355 k hk start).gateSlots ≤ 30000020000 ∧
     ChallengeMigration.straightWires (signedBodyCore1355 k hk start) ⊆ support1342k k := by
   have hd := signedBodyDet1355_static k hk (start + 513)

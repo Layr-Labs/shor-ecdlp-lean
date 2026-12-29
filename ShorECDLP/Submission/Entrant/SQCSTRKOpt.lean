@@ -3032,7 +3032,7 @@ def GoodLeaf1ExtraD (wrapPos : Bool) (g dVal : Nat) (v : ECDSAAdd.Fp) : Prop :=
   GoodFold wrapPos 32 31 g hi v2.val ∧
   GoodFold wrapPos 0 41 g (977 * hi) v3.val
 
-theorem goodLeaf1ExtraD_bad_card (wrapPos : Bool) (g dVal : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (hd : dVal < 2 ^ 94) :
+theorem goodLeaf1ExtraD_bad_card (wrapPos : Bool) (g dVal : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (hd : dVal < 2 ^ 94) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf1ExtraD wrapPos g dVal v)).card ≤
       4 * 2 ^ (256 - g) + (if wrapPos then 10 else 0) * 2 ^ 221 := by
   set lo := dVal % 2 ^ 31
@@ -3077,7 +3077,7 @@ theorem goodLeaf1ExtraD_bad_card (wrapPos : Bool) (g dVal : Nat) (hg : 6 ≤ g) 
   have hp41 : 2 ^ (0 + 41) ≤ 2 ^ 221 := Nat.pow_le_pow_right (by decide) (by decide)
   cases wrapPos <;> simp only [Bool.false_eq_true, ↓reduceIte] at h1 h3 h4 ⊢ <;> omega
 
-theorem leaf1ExtraWrapD_counts (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1ExtraWrapD_counts (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (dReg view scratch : List Wire) (hd : dReg.length = 94) (hv : view.length = 256)
     (hsc : 139 + g ≤ scratch.length) :
     toffoliCount (leaf1ExtraWrapD wrapPos g dReg view scratch) = 291 + 4 * g ∧
@@ -3094,7 +3094,7 @@ theorem leaf1ExtraWrapD_counts (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg26 :
     hm1.1, hm1.2.1, hm2.1, hm2.2.1, hf3.1, hf3.2.1, WrapExtra.andTof, WrapExtra.wc]
   exact ⟨by omega, by omega⟩
 
-theorem leaf1ExtraWrapD_props (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1ExtraWrapD_props (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (dReg view scratch : List Wire) (hd : dReg.length = 94) (hv : view.length = 256)
     (hsc : 139 + g ≤ scratch.length) (hnd : (dReg ++ view ++ scratch).Nodup) :
     ECDSAAdd.wires (leaf1ExtraWrapD wrapPos g dReg view scratch) ⊆ (dReg ++ view ++ scratch).toFinset ∧
@@ -3208,7 +3208,7 @@ theorem leaf1ExtraWrapD_props (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg26 : 
   · have h2s := hp2.2.2
     omega
 
-theorem leaf1ExtraWrapD_correct (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1ExtraWrapD_correct (wrapPos : Bool) (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (dReg view scratch : List Wire) (hd : dReg.length = 94) (hv : view.length = 256)
     (hsc : 139 + g ≤ scratch.length) (hnd : (dReg ++ view ++ scratch).Nodup)
     (s : State) (mBits : List Bool) (hs0 : ∀ u ∈ scratch, s.basis u = false)
@@ -3475,9 +3475,9 @@ private theorem yLimb_disj (yReg : List Wire) (hy : yReg.length = 256) (hnd : yR
 private theorem yLimb_sub_mem (yReg : List Wire) (k : Nat) (u : Wire) (hu : u ∈ yLimb yReg k) : u ∈ yReg :=
   List.mem_of_mem_drop (List.mem_of_mem_take hu)
 
-theorem leaf1WrapDProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1WrapDProg_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (x view work : List Wire) (wrapPos : Bool)
-    (hx : x.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length) :
+    (hx : x.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length) :
     toffoliCount (leaf1WrapDProg g x view work wrapPos) = 1096 + 7 * g ∧
     measurementCount (leaf1WrapDProg g x view work wrapPos) = 1096 + 7 * g := by
   set prodAct := work.take 62
@@ -3499,7 +3499,7 @@ theorem leaf1WrapDProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   have hn := notRegister_counts lo32
   have hfm := foldManyPad_counts 94 g dReg view (scratch.take (93 + g)) (scratch.getD (93 + g) 0) hd (by omega) hv (by simp; omega)
     [(1, wrapPos), (65, !wrapPos), (129, !wrapPos)] (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp; rcases hp with rfl | rfl | rfl <;> omega)
-  have hex := leaf1ExtraWrapD_counts wrapPos g hg hg26 dReg view scratch hd hv (by omega)
+  have hex := leaf1ExtraWrapD_counts wrapPos g hg hg27 dReg view scratch hd hv (by omega)
   have hdef : leaf1WrapDProg g x view work wrapPos =
       ptriLeafFwd z0 x prodAct leafHold ++ dHiFwd prodAct dHi ++ notRegister lo32 ++
       foldManyPad 94 g dReg view (scratch.take (93 + g)) (scratch.getD (93 + g) 0) [(1, wrapPos), (65, !wrapPos), (129, !wrapPos)] ++
@@ -3509,9 +3509,9 @@ theorem leaf1WrapDProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     hdh1.1, hdh1.2.1, hdh2.1, hdh2.2.1, hn.1, hn.2, hfm.1, hfm.2.1, hex.1, hex.2, hx, List.length_cons, List.length_nil]
   exact ⟨by omega, by omega⟩
 
-theorem leaf1WrapDProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1WrapDProg_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (x view work : List Wire) (wrapPos : Bool)
-    (hx : x.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (hx : x.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (x ++ view ++ work).Nodup) :
     ECDSAAdd.wires (leaf1WrapDProg g x view work wrapPos) ⊆ (x ++ view ++ work).toFinset ∧
     GatePhysical (leaf1WrapDProg g x view work wrapPos) ∧
@@ -3579,7 +3579,7 @@ theorem leaf1WrapDProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     [(1, wrapPos), (65, !wrapPos), (129, !wrapPos)] (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp; rcases hp with rfl | rfl | rfl <;> omega)
   have hfmc := foldManyPad_counts 94 g dReg view car94 cin94 hd (by omega) hv (by simp [car94]; omega)
     [(1, wrapPos), (65, !wrapPos), (129, !wrapPos)] (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp; rcases hp with rfl | rfl | rfl <;> omega)
-  have hex := leaf1ExtraWrapD_props wrapPos g hg hg26 dReg view scratch hd hv (by omega) hnd_ex
+  have hex := leaf1ExtraWrapD_props wrapPos g hg hg27 dReg view scratch hd hv (by omega) hnd_ex
   have hpa_m : ∀ u ∈ prodAct, u ∈ work := fun u hu => List.mem_of_mem_take hu
   have hho_m : ∀ u ∈ leafHold, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
   have hdhi_m : ∀ u ∈ dHi, u ∈ work := fun u hu => List.mem_of_mem_drop (List.mem_of_mem_take hu)
@@ -3633,9 +3633,9 @@ theorem leaf1WrapDProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     simp only [hx, List.length_cons, List.length_nil] at h1s h2s h5s
     omega
 
-theorem leaf1WrapDProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf1WrapDProg_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (x view work : List Wire) (wrapPos : Bool)
-    (hx : x.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (hx : x.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (x ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
     (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -3782,7 +3782,7 @@ theorem leaf1WrapDProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · exact hdisj_vw u hm (hpa_m u (List.mem_of_mem_take h'))
     · exact hdisj_vw u hm (hdhi_m u h')))
   set s5 := run (leaf1ExtraWrapD wrapPos g dReg view scratch) m5 s4
-  have h5 := leaf1ExtraWrapD_correct wrapPos g hg hg26 dReg view scratch hd hv (by omega) hnd_ex s4 m5 hs4_sc h4.2.2.1
+  have h5 := leaf1ExtraWrapD_correct wrapPos g hg hg27 dReg view scratch hd hv (by omega) hnd_ex s4 m5 hs4_sc h4.2.2.1
     (by rw [hs4_d, hd_val, h4.2.2.2, hd_val, hs3_v]; exact hgood.2)
   set s6 := run (notRegister lo32) m6 s5
   have h6 := notRegister_val lo32 hnd_lo s5 m6
@@ -3862,9 +3862,9 @@ theorem leaf1WrapDProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · linear_combination (1 - B ^ 2 - B ^ 4 + B ^ 6) * h2d_cast + (1 - B ^ 2 - B ^ 4) * h2d_fp
 
 
-theorem leaf2DProg_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2DProg_counts (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (folds : List (Nat × Bool))
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256) :
     toffoliCount (leaf2DProg g ya yb view work folds) = 591 + folds.length * (95 + g) ∧
     measurementCount (leaf2DProg g ya yb view work folds) = 591 + folds.length * (95 + g) := by
@@ -3901,9 +3901,9 @@ theorem leaf2DProg_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
   have hsub : 96 + g - 1 = 95 + g := by omega
   rw [hsub]; constructor <;> (norm_num; try ring)
 
-theorem leaf2DProg_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2DProg_props (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (folds : List (Nat × Bool))
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256)
     (hnd : (ya ++ yb ++ view ++ work).Nodup) :
     ECDSAAdd.wires (leaf2DProg g ya yb view work folds) ⊆ (ya ++ yb ++ view ++ work).toFinset ∧
@@ -4038,9 +4038,9 @@ theorem leaf2DProg_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
     simp only [hb, hx, List.length_map] at h1s h2s h3s h4s h7s
     omega
 
-theorem leaf2DProg_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2DProg_correct (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (folds : List (Nat × Bool))
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 97 + g ≤ 256)
     (hnd : (ya ++ yb ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
@@ -4286,10 +4286,10 @@ theorem leaf2DProg_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
       push_cast at h2e ⊢; linear_combination 4294967295 * h2e
     rw [foldManyDelta_shift1 _ _ h2d_int]
 
-theorem leafSeq34TreeProg_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leafSeq34TreeProg_counts (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (y0 y1 y2 y3 view work : List Wire) (folds : List (Nat × Bool))
     (h0 : y0.length = 32) (h1 : y1.length = 32) (h2 : y2.length = 32) (h3 : y3.length = 32)
-    (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256) :
     toffoliCount (leafSeq34TreeProg g y0 y1 y2 y3 view work folds) = 625 + folds.length * (65 + g) ∧
     measurementCount (leafSeq34TreeProg g y0 y1 y2 y3 view work folds) = 625 + folds.length * (65 + g) := by
@@ -4327,10 +4327,10 @@ theorem leafSeq34TreeProg_counts (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
   have hsub : 66 + g - 1 = 65 + g := by omega
   rw [hsub]; constructor <;> (norm_num; try ring)
 
-theorem leafSeq34TreeProg_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leafSeq34TreeProg_props (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (y0 y1 y2 y3 view work : List Wire) (folds : List (Nat × Bool))
     (h0 : y0.length = 32) (h1 : y1.length = 32) (h2 : y2.length = 32) (h3 : y3.length = 32)
-    (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
     (hnd : (y0 ++ y1 ++ y2 ++ y3 ++ view ++ work).Nodup) :
     ECDSAAdd.wires (leafSeq34TreeProg g y0 y1 y2 y3 view work folds) ⊆ (y0 ++ y1 ++ y2 ++ y3 ++ view ++ work).toFinset ∧
@@ -4350,7 +4350,7 @@ theorem leafSeq34TreeProg_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
   have hx : xBuf.length = 34 := by simp [xBuf]; omega
   have hpa : prodAct.length = 66 := by simp [prodAct]; omega
   have hho : leafHold.length = 528 := by simp [leafHold]; omega
-  have hsc : 92 ≤ scratch.length := by simp [scratch]; omega
+  have hsc : 93 ≤ scratch.length := by simp [scratch]; omega
   have hw_sp : work = s01 ++ s23 ++ xBuf ++ prodAct ++ leafHold ++ scratch := by
     have a1 := (List.take_append_drop 33 work).symm
     have a2 : work.drop 33 = s23 ++ work.drop 66 := by simpa [s23, List.drop_drop] using (List.take_append_drop 33 (work.drop 33)).symm
@@ -4469,10 +4469,10 @@ theorem leafSeq34TreeProg_props (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
     simp only [h1, h3, hs23, hx, List.length_map] at q1 q2 q3 q4 q5 q6 q7 q8 q9
     omega
 
-theorem leafSeq34TreeProg_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
+theorem leafSeq34TreeProg_correct (g : Nat) (hg : 1 ≤ g) (hg27 : g ≤ 27)
     (y0 y1 y2 y3 view work : List Wire) (folds : List (Nat × Bool))
     (h0 : y0.length = 32) (h1 : y1.length = 32) (h2 : y2.length = 32) (h3 : y3.length = 32)
-    (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hof : ∀ p ∈ folds, p.1 + 67 + g ≤ 256)
     (hnd : (y0 ++ y1 ++ y2 ++ y3 ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
@@ -4501,7 +4501,7 @@ theorem leafSeq34TreeProg_correct (g : Nat) (hg : 1 ≤ g) (hg26 : g ≤ 26)
   have hx : xBuf.length = 34 := by simp [xBuf]; omega
   have hpa : prodAct.length = 66 := by simp [prodAct]; omega
   have hho : leafHold.length = 528 := by simp [leafHold]; omega
-  have hsc : 92 ≤ scratch.length := by simp [scratch]; omega
+  have hsc : 93 ≤ scratch.length := by simp [scratch]; omega
   have hw_sp : work = s01 ++ s23 ++ xBuf ++ prodAct ++ leafHold ++ scratch := by
     have a1 := (List.take_append_drop 33 work).symm
     have a2 : work.drop 33 = s23 ++ work.drop 66 := by simpa [s23, List.drop_drop] using (List.take_append_drop 33 (work.drop 33)).symm
@@ -4775,7 +4775,7 @@ def GoodLeaf2WrapE (wrapPos : Bool) (g eVal : Nat) (v : ECDSAAdd.Fp) : Prop :=
   GoodFold (!wrapPos) 96 33 g hi33 v2.val ∧
   GoodFoldWrapped32 wrapPos 34 g mid32 (top1 : Int) v3.val
 
-theorem goodLeaf2WrapE_bad_card (wrapPos : Bool) (g eVal : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (he : eVal < 2 ^ 128) :
+theorem goodLeaf2WrapE_bad_card (wrapPos : Bool) (g eVal : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (he : eVal < 2 ^ 128) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodLeaf2WrapE wrapPos g eVal v)).card ≤
       4 * 2 ^ (256 - g) + (if wrapPos then 8 else 2) * 2 ^ 221 := by
   set lo95 := eVal % 2 ^ 95
@@ -4824,9 +4824,9 @@ theorem goodLeaf2WrapE_bad_card (wrapPos : Bool) (g eVal : Nat) (hg : 6 ≤ g) (
   have hp224 : 2 ^ (129 + 95) = 8 * 2 ^ 221 := by rw [show 129 + 95 = 3 + 221 by decide, pow_add]; norm_num
   cases wrapPos <;> simp only [Bool.false_eq_true, Bool.not_false, Bool.not_true, ↓reduceIte] at h1 h2 h3 ⊢ <;> omega
 
-theorem leaf2WrapEProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2WrapEProg_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (wrapPos : Bool)
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length) :
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length) :
     toffoliCount (leaf2WrapEProg g ya yb view work wrapPos) = 846 + 4 * g ∧
     measurementCount (leaf2WrapEProg g ya yb view work wrapPos) = 846 + 4 * g := by
   set xBuf := work.take 33
@@ -4867,9 +4867,9 @@ theorem leaf2WrapEProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     hx, hb, hlo, hhi, hmid, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, WrapExtra.andTof, WrapExtra.wc]
   exact ⟨by omega, by omega⟩
 
-theorem leaf2WrapEProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2WrapEProg_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (wrapPos : Bool)
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (ya ++ yb ++ view ++ work).Nodup) :
     ECDSAAdd.wires (leaf2WrapEProg g ya yb view work wrapPos) ⊆ (ya ++ yb ++ view ++ work).toFinset ∧
     GatePhysical (leaf2WrapEProg g ya yb view work wrapPos) ∧
@@ -5014,9 +5014,9 @@ theorem leaf2WrapEProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     dsimp only [xBuf, prodAct, leafHold, paCopy31, scratch, z0, lo95, hi33, mid32, topW, car95, car33] at h1s h2s hp1s hp2s hf1s hf2s hf3s hf4s hcp_s hns1 hns2 hns3
     omega
 
-theorem leaf2WrapEProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
+theorem leaf2WrapEProg_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
     (ya yb view work : List Wire) (wrapPos : Bool)
-    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 786 ≤ work.length)
+    (ha : ya.length = 32) (hb : yb.length = 32) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (ya ++ yb ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
     (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -5659,7 +5659,7 @@ def yHalf1SpecItems (Yval : Nat) : List (Nat × Nat × Nat) :=
 def GoodYHalf1Opt (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
   foldSubListGood g v (yHalf1SpecItems Yval)
 
-theorem goodYHalf1Opt_bad_card (g Yval : Nat) (hg26 : g ≤ 26) :
+theorem goodYHalf1Opt_bad_card (g Yval : Nat) (hg27 : g ≤ 27) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodYHalf1Opt g Yval v)).card ≤ 6 * 2 ^ (256 - g) := by
   have hlt : ∀ k, (Yval / 2 ^ (32 * k)) % 2 ^ 32 < 2 ^ 32 := fun k => Nat.mod_lt _ (Nat.two_pow_pos 32)
   have hy0 := hlt 0; have hy1 := hlt 1; have hy2 := hlt 2; have hy3 := hlt 3; have hy4 := hlt 4; have hy5 := hlt 5; have hy6 := hlt 6
@@ -5727,8 +5727,8 @@ def yHalf1OptProg (g : Nat) (yReg view work : List Wire) : Program :=
   foldSubListPad0 g view ((work.drop 307).take (223 + g)) (yHalf1Items (yLimb yReg 0) work) ++
   yHalf1Erase yReg work
 
-theorem yHalf1OptProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length) :
+theorem yHalf1OptProg_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length) :
     toffoliCount (yHalf1OptProg g yReg view work) = 498 + 6 * g ∧
     measurementCount (yHalf1OptProg g yReg view work) = 498 + 6 * g := by
   have hyl : ∀ k < 8, (yLimb yReg k).length = 32 := fun k hk => yLimb_len yReg hy k hk
@@ -5780,8 +5780,8 @@ private theorem nodup_y_y_w {yReg work : List Wire} (hy : yReg.length = 256) (hy
     (fun u hu hm => hdisj u (yLimb_sub_mem yReg k1 u hu) (slice_sub a n u hm))
     (fun u hu hm => hdisj u (yLimb_sub_mem yReg k2 u hu) (slice_sub a n u hm))
 
-private theorem yHalf1_items_nodup (g : Nat) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hw : 786 ≤ work.length)
+private theorem yHalf1_items_nodup (g : Nat) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hw : 787 ≤ work.length)
     (hnd : (yReg ++ view ++ work).Nodup) :
     ∀ p ∈ yHalf1Items (yLimb yReg 0) work,
       1 ≤ p.2.length ∧ p.1 + p.2.length + g ≤ 256 ∧ p.2.length + g - 1 ≤ ((work.drop 307).take (223 + g)).length ∧
@@ -5868,8 +5868,8 @@ private theorem yHalf1_items_nodup (g : Nat) (hg26 : g ≤ 26)
   · exact ⟨by simp; omega, by simp; omega, by simp; omega, hdrop_nd 272 35 (by decide)⟩
   · exact ⟨by simp; omega, by simp; omega, by simp; omega, hdrop_nd 203 35 (by decide)⟩
 
-theorem yHalf1OptProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length)
+theorem yHalf1OptProg_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (yReg ++ view ++ work).Nodup) :
     ECDSAAdd.wires (yHalf1OptProg g yReg view work) ⊆ (yReg ++ view ++ work).toFinset ∧
     GatePhysical (yHalf1OptProg g yReg view work) ∧
@@ -5913,7 +5913,7 @@ theorem yHalf1OptProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   have he8 := addNotOopRev_props false y3 P5 c6_sh (by simp [y3, P5, hyl 3 (by decide)]; omega) (by simp [P5, c6_sh]; omega) (Or.inl (by simp [P5]; omega)) hnd8
   have hU : ∀ (r : List Wire), (∀ u ∈ r, u ∈ yReg ∨ u ∈ work) → r.toFinset ⊆ (yReg ++ view ++ work).toFinset := fun r hr u hu => by
     have hm := hr u (List.mem_toFinset.mp hu); simp only [List.mem_toFinset, List.mem_append]; tauto
-  have hit := yHalf1_items_nodup g hg26 yReg view work hy hw hnd
+  have hit := yHalf1_items_nodup g hg27 yReg view work hy hw hnd
   have hfl := foldSubListPad0_props g (by omega) view car hv (yReg ++ view ++ work).toFinset
     (fun u hu => by simp only [List.mem_toFinset, List.mem_append] at hu ⊢; exact Or.inl (Or.inr hu))
     (fun u hu => by simp only [List.mem_toFinset, List.mem_append] at hu ⊢; exact Or.inr (slice_sub 307 (223 + g) u hu))
@@ -6296,8 +6296,8 @@ private theorem yHalf1Erase_correct (yReg work : List Wire) (hy : yReg.length = 
                 · rw [h2.2.2 _ (hnmem_sl 203 35 (Or.inr (by omega)))]
                   exact h1.2.1 _ (hmem_sl 272 35 (by omega) (by omega))
 
-theorem yHalf1OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length)
+theorem yHalf1OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (yReg ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
     (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -6366,7 +6366,7 @@ theorem yHalf1OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     dsimp only [vy] at hbase_v hd_P2 hd_c4 hd_P4 hd_c6 hd_P6
     rw [hl_base, hbase_v, hP2d, hd_P2, hc4d, hd_c4, hP4d, hd_P4, hc6d, hd_c6, hP6d, hd_P6]
   set sF := run (foldSubListPad0 g view car (yHalf1Items (yLimb yReg 0) work)) mF sC
-  have hF := foldSubListPad0_correct g (by omega) view car hv (yHalf1Items (yLimb yReg 0) work) (yHalf1_items_nodup g hg26 yReg view work hy hw hnd)
+  have hF := foldSubListPad0_correct g (by omega) view car hv (yHalf1Items (yLimb yReg 0) work) (yHalf1_items_nodup g hg27 yReg view work hy hw hnd)
     sC mF hsC_car (by rw [hsC_v]; exact hv_lt) (by rw [hitems_eq, hsC_v]; exact hgood)
   have hsf_y : regValue yReg sF.basis = regValue yReg s.basis :=
     regValue_congr _ _ _ (fun u hu => (hF.2.1 u (disj_of_append hyv_nd u hu)).trans (hC.2.1 u (fun hm => hdisj_yw u hu (List.mem_of_mem_take hm))))
@@ -6450,7 +6450,7 @@ def GoodYHalf2LeafSeq35Opt (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
   foldSubListGood g v (yHalf2SpecItems Yval) ∧
   GoodFold false 1 68 g pa35 v1.val
 
-theorem goodYHalf2LeafSeq35Opt_bad_card (g Yval : Nat) (hg26 : g ≤ 26) :
+theorem goodYHalf2LeafSeq35Opt_bad_card (g Yval : Nat) (hg27 : g ≤ 27) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodYHalf2LeafSeq35Opt g Yval v)).card ≤ 8 * 2 ^ (256 - g) := by
   set y : Nat → Nat := fun k => (Yval / 2 ^ (32 * k)) % 2 ^ 32
   have hlt : ∀ k, y k < 2 ^ 32 := fun k => Nat.mod_lt _ (Nat.two_pow_pos 32)
@@ -6598,8 +6598,8 @@ def yHalf2LeafSeq35OptProg (g : Nat) (yReg view work : List Wire) : Program :=
   yHalf2Phase2Prog g view work ++
   yHalf2Phase3Prog yReg work
 
-theorem yHalf2LeafSeq35OptProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length) :
+theorem yHalf2LeafSeq35OptProg_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length) :
     toffoliCount (yHalf2LeafSeq35OptProg g yReg view work) = 1394 + 8 * g ∧
     measurementCount (yHalf2LeafSeq35OptProg g yReg view work) = 1394 + 8 * g := by
   have hyl : ∀ k < 8, (yLimb yReg k).length = 32 := fun k hk => yLimb_len yReg hy k hk
@@ -6675,8 +6675,8 @@ theorem yHalf2LeafSeq35OptProg_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     hE1c.1, hE1c.2, hP2c.1, hP2c.2, hP3c.1, hP3c.2]
   exact ⟨by omega, by omega⟩
 
-private theorem yHalf2_items_nodup (g : Nat) (hg26 : g ≤ 26)
-    (view work : List Wire) (hw : 786 ≤ work.length) (hnd : (view ++ work).Nodup) :
+private theorem yHalf2_items_nodup (g : Nat) (hg27 : g ≤ 27)
+    (view work : List Wire) (hw : 787 ≤ work.length) (hnd : (view ++ work).Nodup) :
     ∀ p ∈ yHalf2Items work,
       1 ≤ p.2.length ∧ p.1 + p.2.length + g ≤ 256 ∧ p.2.length + g - 1 ≤ ((work.drop 381).take (191 + g)).length ∧
       (p.2 ++ view ++ (work.drop 381).take (191 + g)).Nodup := by
@@ -6742,8 +6742,8 @@ private theorem yHalf2_items_nodup (g : Nat) (hg26 : g ≤ 26)
   · exact ⟨by simp; omega, by simp; omega, by simp; omega, hdrop_nd 103 34 (by decide)⟩
   · exact ⟨by simp; omega, by simp; omega, by simp; omega, hdrop_nd 137 34 (by decide)⟩
 
-theorem yHalf2LeafSeq35OptProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length)
+theorem yHalf2LeafSeq35OptProg_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (yReg ++ view ++ work).Nodup) :
     ECDSAAdd.wires (yHalf2LeafSeq35OptProg g yReg view work) ⊆ (yReg ++ view ++ work).toFinset ∧
     GatePhysical (yHalf2LeafSeq35OptProg g yReg view work) ∧
@@ -6835,7 +6835,7 @@ theorem yHalf2LeafSeq35OptProg_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   have hB5 := hA true t01 t23 t03 (by simp [t01, t23]; omega) (by simp [t23, t03]; omega) (Or.inr rfl) (hnd_www 35 33 68 33 167 34 (Or.inl (by decide)) (Or.inl (by decide)) (Or.inl (by decide))) (hmS 35 33) (hmS 68 33) (hmS 167 34)
   have hB6 := hA true t45 t67 t47 (by simp [t45, t67]; omega) (by simp [t67, t47]; omega) (Or.inr rfl) (hnd_www 101 33 134 33 201 34 (Or.inl (by decide)) (Or.inl (by decide)) (Or.inl (by decide))) (hmS 101 33) (hmS 134 33) (hmS 201 34)
   have hB7 := hA true t03 t47 xBuf (by simp [t03, t47]; omega) (by simp [t47, xBuf]; omega) (Or.inr rfl) (by simpa [xBuf] using hnd_www 167 34 201 34 0 35 (Or.inl (by decide)) (Or.inr (by decide)) (Or.inr (by decide))) (hmS 167 34) (hmS 201 34) (hmT 35)
-  have hit := yHalf2_items_nodup g hg26 view work hw hvw_nd
+  have hit := yHalf2_items_nodup g hg27 view work hw hvw_nd
   have hfl := foldSubListPad0_props g (by omega) view car hv (yReg ++ view ++ work).toFinset
     (fun u hu => by simp only [List.mem_toFinset, List.mem_append] at hu ⊢; exact Or.inl (Or.inr hu))
     (fun u hu => by simp only [List.mem_toFinset, List.mem_append] at hu ⊢; exact Or.inr (slice_sub 381 (191 + g) u hu))
@@ -7273,8 +7273,8 @@ private theorem yHalf2P1EraseAll_correct (yReg work : List Wire) (hy : yReg.leng
                   · rw [h2.2.2 _ (hnmem_sl 310 35 (by omega))]
                     exact h1.2.1 _ (hmem_sl 345 36 (by omega) (by omega))
 
-private theorem yHalf2Phase2Prog_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (view work : List Wire) (hv : view.length = 256) (hw : 786 ≤ work.length)
+private theorem yHalf2Phase2Prog_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (view work : List Wire) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (view ++ work).Nodup) (s : State) (m4 : List Bool)
     (hd35 : ∀ u ∈ work.drop 35, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
     (hgood : GoodFold false 1 68 g ((ptriVal 35 (regValue (work.take 35) s.basis : Int)).toNat / 2) (regValue view s.basis)) :
@@ -7559,8 +7559,8 @@ private theorem yHalf2Phase3Prog_correct (yReg work : List Wire) (hy : yReg.leng
             · rw [hv3'.2.2 _ (hnmem_sl 167 34 (by omega))]
               exact hv2'.2.1 _ (hmem_sl 201 34 (by omega) (by omega))
 
-theorem yHalf2LeafSeq35OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 786 ≤ work.length)
+theorem yHalf2LeafSeq35OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view work : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hw : 787 ≤ work.length)
     (hnd : (yReg ++ view ++ work).Nodup)
     (s : State) (mBits : List Bool)
     (hw0 : ∀ u ∈ work, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -7641,7 +7641,7 @@ theorem yHalf2LeafSeq35OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26
     dsimp only [vy] at hbase_v hd1 hd2 hd3 hd4 hd5 hd6
     rw [hlb, hbase_v, hl_d1, hd1, hl_d2, hd2, hl_d3, hd3, hl_d4, hd4, hl_d5, hd5, hl_d6, hd6]
   set s2 := run (foldSubListPad0 g view car (yHalf2Items work)) m2 s1
-  have h2 := foldSubListPad0_correct g (by omega) view car hv (yHalf2Items work) (yHalf2_items_nodup g hg26 view work hw hnd_vw)
+  have h2 := foldSubListPad0_correct g (by omega) view car hv (yHalf2Items work) (yHalf2_items_nodup g hg27 view work hw hnd_vw)
     s1 m2 hs1_car (by rw [hs1_v]; exact hv_lt) (by rw [hitems_eq, hs1_v]; exact hgood.1)
   have hs2_y : regValue yReg s2.basis = regValue yReg s.basis :=
     regValue_congr _ _ _ (fun u hu => (h2.2.1 u (disj_of_append hyv_nd u hu)).trans (hs1.2.1 u (fun hm => hdisj_yw u hu (List.mem_of_mem_take hm))))
@@ -7676,7 +7676,7 @@ theorem yHalf2LeafSeq35OptProg_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26
       have hmw : work[35 + j]'(by omega) ∈ work := List.getElem_mem _
       rw [hs3.2.2 _ hnm346, h2.2.1 _ (fun hm => hdisj_vw _ hm hmw), hs1.2.1 _ hnm381, hw0 _ hmw]
   set s4 := run (yHalf2Phase2Prog g view work) m4 s3
-  have hs4 := yHalf2Phase2Prog_correct g hg hg26 view work hv hw hnd_vw s3 m4 hs3_d35 (by rw [hs3_v]; exact h2.2.2.1)
+  have hs4 := yHalf2Phase2Prog_correct g hg hg27 view work hv hw hnd_vw s3 m4 hs3_d35 (by rw [hs3_v]; exact h2.2.2.1)
     (by rw [hs3_x, hs3_v]; have := hgood.2; rw [← hitems_eq, ← hs1_v, ← h2.2.2.2, ZMod.val_natCast_of_lt h2.2.2.1] at this; exact this)
   have hs4_y : regValue yReg s4.basis = regValue yReg s.basis :=
     (regValue_congr _ _ _ (fun u hu => (hs4.2.1 u (disj_of_append hyv_nd u hu)).trans (hs3.2.2 u (fun hm => hdisj_yw u hu (slice_sub 35 346 u hm))))).trans hs2_y
@@ -7885,7 +7885,7 @@ theorem actionFpOpt_inj (Yval : Nat) (a : SqcActionOpt) : Function.Injective (fu
   | yHalf1Opt => simp only [actionFpOpt] at heq; exact sub_left_inj.mp heq
   | yHalf2LeafSeq35Opt => simp only [actionFpOpt] at heq; exact sub_left_inj.mp (sub_left_inj.mp heq)
 
-theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : SqcActionOpt) (hval : actionValidOpt g a) :
+theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (a : SqcActionOpt) (hval : actionValidOpt g a) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ actionGoodOpt g Yval v a)).card ≤
       actionBadMultOpt a * 2 ^ (256 - g) + actionB2UnitsOpt a * 2 ^ 221 := by
   cases a with
@@ -7908,7 +7908,7 @@ theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : 
           (Finset.univ.filter (fun z : ECDSAAdd.Fp => ¬ GoodLeaf1ExtraD wrapPos g dVal z) : Set ECDSAAdd.Fp) := fun x hx => by
         simp only [B2, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
         exact hx
-      exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodLeaf1ExtraD_bad_card wrapPos g dVal hg hg26 hd_lt)
+      exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (goodLeaf1ExtraD_bad_card wrapPos g dVal hg hg27 hd_lt)
     have hu := (Finset.card_le_card hsub).trans ((Finset.card_union_le B1 B2).trans (Nat.add_le_add h1 h2))
     have hbm : foldManyBadMult folds = 3 := by rfl
     rw [hbm] at hu
@@ -7935,7 +7935,7 @@ theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : 
     set pv := ptriVal 33 (((Yval / 2 ^ (32 * i0)) % 2 ^ 32 + (Yval / 2 ^ (32 * i1)) % 2 ^ 32 : Nat) : Int)
     set eVal := (2 ^ 64 - 1) + (2 ^ 64 - 1) * (pv.toNat / 2)
     have he_lt : eVal < 2 ^ 128 := by omega
-    exact goodLeaf2WrapE_bad_card wrapPos g eVal hg hg26 he_lt
+    exact goodLeaf2WrapE_bad_card wrapPos g eVal hg hg27 he_lt
   | leafSeq34 i0 i1 i2 i3 folds =>
     have ha0 : (Yval / 2 ^ (32 * i0)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
     have ha1 : (Yval / 2 ^ (32 * i1)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (Nat.two_pow_pos 32)
@@ -7950,30 +7950,30 @@ theorem actionOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (a : 
       (fun q hq => by rcases List.mem_map.mp hq with ⟨p, hp, rfl⟩; have := hval.2.2.2.2.2.2.2.2.2.2 p hp; omega)
     rw [foldManyBadMult_map_shift1] at h1
     exact h1
-  | yHalf1Opt => simpa [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt] using goodYHalf1Opt_bad_card g Yval hg26
-  | yHalf2LeafSeq35Opt => simpa [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt] using goodYHalf2LeafSeq35Opt_bad_card g Yval hg26
+  | yHalf1Opt => simpa [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt] using goodYHalf1Opt_bad_card g Yval hg27
+  | yHalf2LeafSeq35Opt => simpa [actionGoodOpt, actionBadMultOpt, actionB2UnitsOpt] using goodYHalf2LeafSeq35Opt_bad_card g Yval hg27
 
-theorem actionProgOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem actionProgOpt_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (a : SqcActionOpt) (hval : actionValidOpt g a) :
     toffoliCount (actionProgOpt g yReg view pool a) = actionTofOpt g a ∧
     measurementCount (actionProgOpt g yReg view pool a) = actionTofOpt g a := by
   cases a with
   | base b => exact actionProg_counts g hg (by omega) yReg view pool hy hv (by omega) b hval
   | leaf1WrapD i0 wrapPos =>
-    exact leaf1WrapDProg_counts g hg hg26 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp
+    exact leaf1WrapDProg_counts g hg hg27 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp
   | leaf2D i0 i1 folds =>
-    exact leaf2DProg_counts g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) view pool folds
+    exact leaf2DProg_counts g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) view pool folds
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv (by omega) hval.2.2.2
   | leaf2WrapE i0 i1 wrapPos =>
-    exact leaf2WrapEProg_counts g hg hg26 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
+    exact leaf2WrapEProg_counts g hg hg27 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv hp
   | leafSeq34 i0 i1 i2 i3 folds =>
-    exact leafSeq34TreeProg_counts g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
+    exact leafSeq34TreeProg_counts g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) (yLimb_len yReg hy i2 hval.2.2.1) (yLimb_len yReg hy i3 hval.2.2.2.1)
       hv (by omega) hval.2.2.2.2.2.2.2.2.2.2
-  | yHalf1Opt => exact yHalf1OptProg_counts g hg hg26 yReg view pool hy hv hp
-  | yHalf2LeafSeq35Opt => exact yHalf2LeafSeq35OptProg_counts g hg hg26 yReg view pool hy hv hp
+  | yHalf1Opt => exact yHalf1OptProg_counts g hg hg27 yReg view pool hy hv hp
+  | yHalf2LeafSeq35Opt => exact yHalf2LeafSeq35OptProg_counts g hg hg27 yReg view pool hy hv hp
 
 private theorem nodup_yLimb1 (yReg view pool : List Wire) (hnd : (yReg ++ view ++ pool).Nodup) (i0 : Nat) :
     (yLimb yReg i0 ++ view ++ pool).Nodup := by
@@ -8034,8 +8034,8 @@ private theorem nodup_yLimb4 (yReg view pool : List Wire) (hy : yReg.length = 25
         · rw [List.count_eq_zero.mpr m2]; have := hle i3 u; omega
   simp only [List.count_append] at hu ⊢; omega
 
-theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcActionOpt) (hval : actionValidOpt g a) :
     ECDSAAdd.wires (actionProgOpt g yReg view pool a) ⊆ (yReg ++ view ++ pool).toFinset ∧
     GatePhysical (actionProgOpt g yReg view pool a) ∧
@@ -8043,7 +8043,7 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   cases a with
   | base b => exact actionProg_props g hg (by omega) yReg view pool hy hv (by omega) hnd b hval
   | leaf1WrapD i0 wrapPos =>
-    have h := leaf1WrapDProg_props g hg hg26 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp (nodup_yLimb1 yReg view pool hnd i0)
+    have h := leaf1WrapDProg_props g hg hg27 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp (nodup_yLimb1 yReg view pool hnd i0)
     refine ⟨fun u hu => ?_, h.2.1, h.2.2⟩
     have hm := List.mem_toFinset.mp (h.1 hu); simp only [List.mem_toFinset, List.mem_append] at hm ⊢
     rcases hm with (h' | h') | h'
@@ -8051,7 +8051,7 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · exact Or.inl (Or.inr h')
     · exact Or.inr h'
   | leaf2D i0 i1 folds =>
-    have h := leaf2DProg_props g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) view pool folds
+    have h := leaf2DProg_props g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) view pool folds
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv (by omega) hval.2.2.2
       (nodup_yLimb2 yReg view pool hy hnd i0 i1 hval.1 hval.2.1 hval.2.2.1)
     refine ⟨fun u hu => ?_, h.2.1, h.2.2⟩
@@ -8062,7 +8062,7 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · exact Or.inl (Or.inr h')
     · exact Or.inr h'
   | leaf2WrapE i0 i1 wrapPos =>
-    have h := leaf2WrapEProg_props g hg hg26 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
+    have h := leaf2WrapEProg_props g hg hg27 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv hp
       (nodup_yLimb2 yReg view pool hy hnd i0 i1 hval.1 hval.2.1 hval.2.2)
     refine ⟨fun u hu => ?_, h.2.1, h.2.2⟩
@@ -8074,7 +8074,7 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · exact Or.inr h'
   | leafSeq34 i0 i1 i2 i3 folds =>
     rcases hval with ⟨h0, h1, h2, h3, h01, h02, h03, h12, h13, h23, hof⟩
-    have h := leafSeq34TreeProg_props g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
+    have h := leafSeq34TreeProg_props g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
       (yLimb_len yReg hy i0 h0) (yLimb_len yReg hy i1 h1) (yLimb_len yReg hy i2 h2) (yLimb_len yReg hy i3 h3)
       hv (by omega) hof (nodup_yLimb4 yReg view pool hy hnd i0 i1 i2 i3 h0 h1 h2 h3 h01 h02 h03 h12 h13 h23)
     refine ⟨fun u hu => ?_, h.2.1, h.2.2⟩
@@ -8086,11 +8086,11 @@ theorem actionProgOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     · exact Or.inl (Or.inl (yLimb_sub_mem yReg i3 u h'))
     · exact Or.inl (Or.inr h')
     · exact Or.inr h'
-  | yHalf1Opt => exact yHalf1OptProg_props g hg hg26 yReg view pool hy hv hp hnd
-  | yHalf2LeafSeq35Opt => exact yHalf2LeafSeq35OptProg_props g hg hg26 yReg view pool hy hv hp hnd
+  | yHalf1Opt => exact yHalf1OptProg_props g hg hg27 yReg view pool hy hv hp hnd
+  | yHalf2LeafSeq35Opt => exact yHalf2LeafSeq35OptProg_props g hg hg27 yReg view pool hy hv hp hnd
 
-theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcActionOpt) (hval : actionValidOpt g a)
     (s : State) (mBits : List Bool)
     (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -8110,7 +8110,7 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   | base b => exact actionProg_correct g hg (by omega) yReg view pool hy hv (by omega) hnd b hval s mBits hp0 hv_lt hgood
   | leaf1WrapD i0 wrapPos =>
     have hyl := yLimb_val yReg hy i0 hval s.basis
-    have h := leaf1WrapDProg_correct g hg hg26 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp
+    have h := leaf1WrapDProg_correct g hg hg27 (yLimb yReg i0) view pool wrapPos (yLimb_len yReg hy i0 hval) hv hp
       (nodup_yLimb1 yReg view pool hnd i0) s mBits hp0 hv_lt (by simpa [actionGoodOpt, hyl] using hgood)
     refine ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
       fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, ?_⟩
@@ -8118,7 +8118,7 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   | leaf2D i0 i1 folds =>
     have hy0 := yLimb_val yReg hy i0 hval.1 s.basis
     have hy1 := yLimb_val yReg hy i1 hval.2.1 s.basis
-    have h := leaf2DProg_correct g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) view pool folds
+    have h := leaf2DProg_correct g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) view pool folds
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv (by omega) hval.2.2.2
       (nodup_yLimb2 yReg view pool hy hnd i0 i1 hval.1 hval.2.1 hval.2.2.1) s mBits hp0 hv_lt
       (by simpa [actionGoodOpt, hy0, hy1] using hgood)
@@ -8128,7 +8128,7 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   | leaf2WrapE i0 i1 wrapPos =>
     have hy0 := yLimb_val yReg hy i0 hval.1 s.basis
     have hy1 := yLimb_val yReg hy i1 hval.2.1 s.basis
-    have h := leaf2WrapEProg_correct g hg hg26 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
+    have h := leaf2WrapEProg_correct g hg hg27 (yLimb yReg i0) (yLimb yReg i1) view pool wrapPos
       (yLimb_len yReg hy i0 hval.1) (yLimb_len yReg hy i1 hval.2.1) hv hp
       (nodup_yLimb2 yReg view pool hy hnd i0 i1 hval.1 hval.2.1 hval.2.2) s mBits hp0 hv_lt
       (by simpa [actionGoodOpt, hy0, hy1] using hgood)
@@ -8141,7 +8141,7 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     have hy1 := yLimb_val yReg hy i1 h1 s.basis
     have hy2 := yLimb_val yReg hy i2 h2 s.basis
     have hy3 := yLimb_val yReg hy i3 h3 s.basis
-    have h := leafSeq34TreeProg_correct g (by omega) hg26 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
+    have h := leafSeq34TreeProg_correct g (by omega) hg27 (yLimb yReg i0) (yLimb yReg i1) (yLimb yReg i2) (yLimb yReg i3) view pool folds
       (yLimb_len yReg hy i0 h0) (yLimb_len yReg hy i1 h1) (yLimb_len yReg hy i2 h2) (yLimb_len yReg hy i3 h3)
       hv (by omega) hof (nodup_yLimb4 yReg view pool hy hnd i0 i1 i2 i3 h0 h1 h2 h3 h01 h02 h03 h12 h13 h23) s mBits hp0 hv_lt
       (by simpa [actionGoodOpt, hy0, hy1, hy2, hy3] using hgood)
@@ -8149,15 +8149,15 @@ theorem actionProgOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
       fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, ?_⟩
     simpa [actionFpOpt, hy0, hy1, hy2, hy3] using h.2.2.2
   | yHalf1Opt =>
-    have h := yHalf1OptProg_correct g hg hg26 yReg view pool hy hv hp hnd s mBits hp0 hv_lt hgood
+    have h := yHalf1OptProg_correct g hg hg27 yReg view pool hy hv hp hnd s mBits hp0 hv_lt hgood
     exact ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
       fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
   | yHalf2LeafSeq35Opt =>
-    have h := yHalf2LeafSeq35OptProg_correct g hg hg26 yReg view pool hy hv hp hnd s mBits hp0 hv_lt hgood
+    have h := yHalf2LeafSeq35OptProg_correct g hg hg27 yReg view pool hy hv hp hnd s mBits hp0 hv_lt hgood
     exact ⟨h.1, fun u hu => h.2.1 u (fun hm => hu (List.mem_append_left _ hm)),
       fun u hu => (h.2.1 u (hdisj_vp u hu)).trans (hp0 u hu), h.2.2.1, h.2.2.2⟩
 
-theorem actionVPOpt_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem actionVPOpt_preserves (yReg view pool : List Wire) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) (a : SqcActionOpt) :
     let vp1 := actionVPOpt (view, pool) a
     vp1.1.length = 256 ∧ vp1.2.length = pool.length ∧ (yReg ++ vp1.1 ++ vp1.2).Nodup ∧
@@ -8198,9 +8198,9 @@ def listActionB2UnitsOpt : List SqcActionOpt → Nat
   | [] => 0
   | a :: rest => actionB2UnitsOpt a + listActionB2UnitsOpt rest
 
-theorem runActionsOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActionsOpt_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcActionOpt) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 786 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 787 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValidOpt g a) →
       toffoliCount (runActionsOptProg g yReg vp acts) = listActionTofOpt g acts ∧
       measurementCount (runActionsOptProg g yReg vp acts) = listActionTofOpt g acts := by
@@ -8208,15 +8208,15 @@ theorem runActionsOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : 
   | nil => intro _ _ _ _ _; simp [runActionsOptProg, listActionTofOpt, toffoliCount, measurementCount]
   | cons a rest ih =>
     intro ⟨view, pool⟩ hv hp hnd hval
-    have h1 := actionProgOpt_counts g hg hg26 yReg view pool hy hv hp a (hval a List.mem_cons_self)
+    have h1 := actionProgOpt_counts g hg hg27 yReg view pool hy hv hp a (hval a List.mem_cons_self)
     have hpr := actionVPOpt_preserves yReg view pool hv hp hnd a
     have h2 := ih (actionVPOpt (view, pool) a) hpr.1 (by rw [hpr.2.1]; exact hp) hpr.2.2.1 (fun b hb => hval b (List.mem_cons_of_mem _ hb))
     simp only [runActionsOptProg, listActionTofOpt, toffoliCount_append, measurementCount_append, h1.1, h1.2, h2.1, h2.2]
     exact ⟨trivial, trivial⟩
 
-theorem runActionsOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActionsOpt_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcActionOpt) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 786 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 787 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValidOpt g a) →
       ECDSAAdd.wires (runActionsOptProg g yReg vp acts) ⊆ (yReg ++ vp.1 ++ vp.2).toFinset ∧
       GatePhysical (runActionsOptProg g yReg vp acts) ∧
@@ -8228,7 +8228,7 @@ theorem runActionsOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : L
       by simp [runActionsOptProg, GatePhysical], by simp [runActionsOptProg, listActionSlotsOpt, gateSlots]⟩
   | cons a rest ih =>
     intro ⟨view, pool⟩ hv hp hnd hval
-    have h1 := actionProgOpt_props g hg hg26 yReg view pool hy hv hp hnd a (hval a List.mem_cons_self)
+    have h1 := actionProgOpt_props g hg hg27 yReg view pool hy hv hp hnd a (hval a List.mem_cons_self)
     have hpr := actionVPOpt_preserves yReg view pool hv hp hnd a
     have h2 := ih (actionVPOpt (view, pool) a) hpr.1 (by rw [hpr.2.1]; exact hp) hpr.2.2.1 (fun b hb => hval b (List.mem_cons_of_mem _ hb))
     simp only [runActionsOptProg, listActionSlotsOpt, wires_append, gatePhysical_append, gateSlots_append]
@@ -8239,9 +8239,9 @@ theorem runActionsOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : L
     · have := (hpr.2.2.2 u).mp (List.mem_append_left _ hv'); rcases List.mem_append.mp this with h' | h' <;> tauto
     · have := (hpr.2.2.2 u).mp (List.mem_append_right _ hp'); rcases List.mem_append.mp this with h' | h' <;> tauto
 
-theorem runActionsOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg : List Wire) (hy : yReg.length = 256) :
+theorem runActionsOpt_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) (yReg : List Wire) (hy : yReg.length = 256) :
     ∀ (acts : List SqcActionOpt) (vp : List Wire × List Wire),
-      vp.1.length = 256 → 786 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
+      vp.1.length = 256 → 787 ≤ vp.2.length → (yReg ++ vp.1 ++ vp.2).Nodup →
       (∀ a ∈ acts, actionValidOpt g a) →
       ∀ (s : State) (mBits : List Bool),
         (∀ u ∈ vp.2, s.basis u = false) →
@@ -8262,7 +8262,7 @@ theorem runActionsOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg :
     simp only [runActionsOptProg, listActionVPOpt, listActionFpOpt, run_append]
     generalize mBits.take _ = m1; generalize mBits.drop _ = m2
     set s1 := run (actionProgOpt g yReg view pool a) m1 s
-    have h1 := actionProgOpt_correct g hg hg26 yReg view pool hy hv hp hnd a (hval a List.mem_cons_self) s m1 hp0 hlt hgood.1
+    have h1 := actionProgOpt_correct g hg hg27 yReg view pool hy hv hp hnd a (hval a List.mem_cons_self) s m1 hp0 hlt hgood.1
     have hpr := actionVPOpt_preserves yReg view pool hv hp hnd a
     have hcnt := List.nodup_iff_count.mp hnd
     have hs1_y : regValue yReg s1.basis = regValue yReg s.basis := regValue_congr _ _ _ (fun u hu => h1.2.1 u (fun hm => by
@@ -8274,7 +8274,7 @@ theorem runActionsOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) (yReg :
       exact (h2.2.1 u hu1).trans (h1.2.1 u hu)
     · rw [h2.2.2.2.2, hs1_y, h1.2.2.2.2]
 
-theorem runActionsOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
+theorem runActionsOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
     ∀ acts : List SqcActionOpt, (∀ a ∈ acts, actionValidOpt g a) →
       (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ listActionGoodOpt g Yval v acts)).card ≤
         listActionBadMultOpt acts * 2 ^ (256 - g) + listActionB2UnitsOpt acts * 2 ^ 221 := by
@@ -8286,7 +8286,7 @@ theorem runActionsOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
     let B2 := Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ listActionGoodOpt g Yval (actionFpOpt Yval v a) rest)
     have hsub : Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ listActionGoodOpt g Yval v (a :: rest)) ⊆ B1 ∪ B2 := by
       intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, B1, B2, listActionGoodOpt, not_and_or] at hv ⊢; exact hv
-    have hB1 := actionOpt_bad_card g Yval hg hg26 a (hval a List.mem_cons_self)
+    have hB1 := actionOpt_bad_card g Yval hg hg27 a (hval a List.mem_cons_self)
     have hB2 : B2.card ≤ listActionBadMultOpt rest * 2 ^ (256 - g) + listActionB2UnitsOpt rest * 2 ^ 221 := by
       let f : ECDSAAdd.Fp → ECDSAAdd.Fp := fun v => actionFpOpt Yval v a
       have hinj : Set.InjOn f (B2 : Set ECDSAAdd.Fp) := fun u _ v _ heq => actionFpOpt_inj Yval a heq
@@ -8408,7 +8408,7 @@ def secpSqcScheduleOpt : List SqcActionOpt :=
   frame6Opt ++ [.base .redcFwd, .base .redcFwd] ++
   frame7Opt ++ List.replicate 14 (.base .redcInv)
 
-theorem secpSqcScheduleOpt_valid (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
+theorem secpSqcScheduleOpt_valid (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
     ∀ a ∈ secpSqcScheduleOpt, actionValidOpt g a := by
   have h128 : 0 + 128 + g ≤ 256 := by omega
   intro a ha
@@ -8436,14 +8436,14 @@ theorem secpSqcScheduleOpt_tof (g : Nat) (hg : 6 ≤ g) :
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionTofOpt, actionTofOpt, actionTof, List.length_cons, List.length_nil]
   omega
 
-theorem secpSqcScheduleOpt_slots (g : Nat) (hg26 : g ≤ 26) :
+theorem secpSqcScheduleOpt_slots (g : Nat) (hg27 : g ≤ 27) :
     listActionSlotsOpt g secpSqcScheduleOpt ≤ 2600000 := by
   simp only [secpSqcScheduleOpt, frame0Opt, frame1Opt, frame2Opt, frame3Opt, frame4Opt, frame5Opt, frame6Opt, frame7Opt,
     List.replicate, List.append_assoc, List.cons_append, List.nil_append, listActionSlotsOpt, actionSlotsOpt, actionSlots, List.length_cons, List.length_nil]
   omega
 
 theorem secpSqcScheduleOpt_badMult : listActionBadMultOpt secpSqcScheduleOpt = 147 := by decide
-theorem secpSqcScheduleOpt_b2Units : listActionB2UnitsOpt secpSqcScheduleOpt ≤ 512 := by decide
+theorem secpSqcScheduleOpt_b2Units : listActionB2UnitsOpt secpSqcScheduleOpt ≤ 256 := by decide
 
 theorem secpSqcScheduleOpt_vp (view pool : List Wire) (hv : view.length = 256) (hp : 16 ≤ pool.length) :
     listActionVPOpt (view, pool) secpSqcScheduleOpt = (view, pool) := by
@@ -8818,25 +8818,25 @@ def sqcStrkCoreSubOpt (g : Nat) (yReg view pool : List Wire) : Program :=
 def GoodSqcStrkOpt (g Yval : Nat) (v : ECDSAAdd.Fp) : Prop :=
   listActionGoodOpt g Yval v secpSqcScheduleOpt
 
-theorem sqcStrkCoreSubOpt_counts (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem sqcStrkCoreSubOpt_counts (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
     toffoliCount (sqcStrkCoreSubOpt g yReg view pool) = 28593 + 147 * g ∧
     measurementCount (sqcStrkCoreSubOpt g yReg view pool) = 28593 + 147 * g := by
-  have h := runActionsOpt_counts g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26)
+  have h := runActionsOpt_counts g hg hg27 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg27)
   rw [secpSqcScheduleOpt_tof g hg] at h; exact h
 
-theorem sqcStrkCoreSubOpt_props (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem sqcStrkCoreSubOpt_props (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup) :
     ECDSAAdd.wires (sqcStrkCoreSubOpt g yReg view pool) ⊆ (yReg ++ view ++ pool).toFinset ∧
     GatePhysical (sqcStrkCoreSubOpt g yReg view pool) ∧
     gateSlots (sqcStrkCoreSubOpt g yReg view pool) ≤ 2600000 := by
-  have h := runActionsOpt_props g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26)
-  exact ⟨h.1, h.2.1, h.2.2.trans (secpSqcScheduleOpt_slots g hg26)⟩
+  have h := runActionsOpt_props g hg hg27 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg27)
+  exact ⟨h.1, h.2.1, h.2.2.trans (secpSqcScheduleOpt_slots g hg27)⟩
 
-theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
-    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 786 ≤ pool.length)
+theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27)
+    (yReg view pool : List Wire) (hy : yReg.length = 256) (hv : view.length = 256) (hp : 787 ≤ pool.length)
     (hnd : (yReg ++ view ++ pool).Nodup)
     (s : State) (mBits : List Bool)
     (hp0 : ∀ u ∈ pool, s.basis u = false) (hv_lt : regValue view s.basis < ECDSAAdd.p)
@@ -8846,7 +8846,7 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
     (∀ u, u ∉ view → out.basis u = s.basis u) ∧
     regValue view out.basis =
       (((regValue view s.basis : Nat) : ECDSAAdd.Fp) - ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp) * ((regValue yReg s.basis : Nat) : ECDSAAdd.Fp)).val := by
-  have h := runActionsOpt_correct g hg hg26 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg26) s mBits hp0 hv_lt hgood
+  have h := runActionsOpt_correct g hg hg27 yReg hy secpSqcScheduleOpt (view, pool) hv hp hnd (secpSqcScheduleOpt_valid g hg hg27) s mBits hp0 hv_lt hgood
   have hvp := secpSqcScheduleOpt_vp view pool hv (by omega)
   rw [hvp] at h
   have hfp := secpSqcScheduleOpt_fp (regValue yReg s.basis) (hy ▸ regValue_lt yReg s.basis) ((regValue view s.basis : Nat) : ECDSAAdd.Fp)
@@ -8858,13 +8858,13 @@ theorem sqcStrkCoreSubOpt_correct (g : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26)
   · have hval := congrArg ZMod.val (h.2.2.2.2.trans hfp)
     rwa [ZMod.val_natCast_of_lt h.2.2.2.1] at hval
 
-theorem goodSqcStrkOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg26 : g ≤ 26) :
+theorem goodSqcStrkOpt_bad_card (g Yval : Nat) (hg : 6 ≤ g) (hg27 : g ≤ 27) :
     (Finset.univ.filter (fun v : ECDSAAdd.Fp => ¬ GoodSqcStrkOpt g Yval v)).card ≤ 148 * 2 ^ (256 - g) := by
   unfold GoodSqcStrkOpt
-  have h := runActionsOpt_bad_card g Yval hg hg26 secpSqcScheduleOpt (secpSqcScheduleOpt_valid g hg hg26)
+  have h := runActionsOpt_bad_card g Yval hg hg27 secpSqcScheduleOpt (secpSqcScheduleOpt_valid g hg hg27)
   have hb := secpSqcScheduleOpt_b2Units
-  have hpow : 512 * 2 ^ 221 ≤ 2 ^ (256 - g) := by
-    rw [show (512 : Nat) = 2 ^ 9 by decide, ← pow_add]
+  have hpow : 256 * 2 ^ 221 ≤ 2 ^ (256 - g) := by
+    rw [show (256 : Nat) = 2 ^ 8 by decide, ← pow_add]
     exact Nat.pow_le_pow_right (by decide) (by omega)
   have hmul : listActionB2UnitsOpt secpSqcScheduleOpt * 2 ^ 221 ≤ 2 ^ (256 - g) :=
     (Nat.mul_le_mul_right _ hb).trans hpow
