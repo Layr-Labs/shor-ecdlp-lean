@@ -1843,7 +1843,7 @@ private theorem badMass_perWindow_le :
         (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum) * ((1 : ℝ) / (2 : ℝ) ^ 256) +
       (1 + ((((List.range' 414 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
       coinBaseFrac ≤
-      85534 / 1000000000 := by
+      85525440 / 1000000000000 := by
   have hcard := badStackOdd460_card
   have hppb_sum : ((List.range' 414 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum = 5561876 := by decide
   have hprod_sum : ((List.range' 414 25).map (fun t => (lateDivWeightPPB t + lateMulWeightPPB t) * 4 * lateSkyNum12 t)).sum = 1393563665318252 := by decide
@@ -1903,7 +1903,7 @@ private theorem badMass_perWindow_le :
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
       (1393563665318252 : ℝ) / 10 ^ 21 +
       (1 + ((5561876 : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
-      coinBaseFrac ≤ 85534 / 1000000000 := by
+      coinBaseFrac ≤ 85525440 / 1000000000000 := by
     norm_num [LowQPeripherals.rsubFK, BodyWindow.ybFK, LowQPeripherals.rsubFW, BodyWindow.ybFW, YBlinding.cNat, coinBaseFrac]
   linarith
 
@@ -2142,7 +2142,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
       L1Bound ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) D₂ →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D₁ P + D₂ P) →
       (S.map (fun x => normSq x.2)).sum ≤ 1 →
-      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (85534 / 1000000000 : ℝ) := by
+      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (85525440 / 1000000000000 : ℝ) := by
   induction ws with
   | nil =>
     intro S _ _ _ _ _ _ _
@@ -2158,7 +2158,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
     have hbad_sum : (S.map (fun x =>
         let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
         normSq (restrictState (fun s => ¬ w.goodDet s) χ) + weightedMass w.coinBadFrac χ)).sum ≤
-        85534 / 1000000000 := by
+        85525440 / 1000000000000 := by
       have h1 := list_sum_map_le S _ _ (fun x hx => hgw.bad_le x.2 (hS x hx))
       let Cfn : Nat → Point := fun v => constantPoint Q (wideCoeffs27 hgw.d (rows1355 hgw.d.k (if v < 2 ^ hgw.d.k then 2 ^ hgw.d.k - 1 - v else v - 2 ^ hgw.d.k)))
       let negFn : Nat → Bool := fun v => decide (v < 2 ^ hgw.d.k)
@@ -2381,7 +2381,7 @@ theorem S0_r0_pointMass_le (P : Point) :
 
 theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     2 * Real.sqrt ((S0_r0.map (fun x => trajBadSum (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn) x.2)).sum) ≤
-      96113024 / 1000000000 := by
+      96108000 / 1000000000 := by
   have hgoodL : ∀ w ∈ leftApprox27 Q hQ hn, GoodWin27 Q w := by
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
@@ -2433,7 +2433,7 @@ theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0
   have hlenAll : (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn).length = 27 := by
     simp [leftApprox27, rightApprox27, leftTailDigits27, rightTailDigits27]
   rw [hlenAll] at hlin
-  have hnum : (27 : ℝ) * (85534 / 1000000000 : ℝ) ≤ (48056512 / 1000000000 : ℝ) ^ 2 := by norm_num
+  have hnum : (27 : ℝ) * (85525440 / 1000000000000 : ℝ) ≤ (48054000 / 1000000000 : ℝ) ^ 2 := by norm_num
   have hrt := (Real.sqrt_le_sqrt (hlin.trans hnum)).trans_eq (Real.sqrt_sq (by norm_num))
   linarith
 
@@ -2646,7 +2646,7 @@ private theorem list_sqrt_sum_sq_add_27 {α : Type} (xs : List α) (f g : α →
 theorem program27Cat_event_sqrt_upper (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (accept : Nat → Nat → Bool) :
     Real.sqrt (Instrument.bornMass ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
       (fun b => fineEvent27Cat accept b.history)) (ket zeroBasisState)) ≤
-      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 96113024 / 1000000000 := by
+      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 96108000 / 1000000000 := by
   set read := readConstant coefficientAt27 Q
   let term27 (lhs rhs : List Bool) : Instrument :=
     if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then resetTerminal27 else List.nil
@@ -3308,12 +3308,12 @@ theorem full27Cat_wellFormed : fullProgram27Cat.WellFormed :=
   straight_append_wellFormed _ _ program27Cat_wellFormed readout27Cat_wellFormed
 
 theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d • G) :
-    1 - (99980841 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((rawEntry27Cat.instantiate Q).run.filter (fun b => (verifiedCandidate rawLayout27Cat Q b.history).isSome))
       (ket zeroBasisState) := by
   have hQ : order • Q = 0 := by rw [hd, smul_comm order d, generator_nsmul_eq_zero, nsmul_zero]
   rw [rawEntry27Cat, Single.fixedEntry_instantiate]
-  have hneighbor : 1 - (99980841 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+  have hneighbor : 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
         (fun b => fineEvent27Cat (pairRecovered28 d) b.history)) (ket zeroBasisState) := by
     have hideal_succ : (99998504 / 100000000 : ℝ) ≤ windowedEventMass3 Q zeroBasisState 256 207 (pairRecovered28 d) := by
@@ -3400,9 +3400,9 @@ theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
       have hsq : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ (3867816 / 1000000000 : ℝ) ^ 2 :=
         hideal_fail.trans (by norm_num)
       exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by norm_num))
-    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState)) ≤ 99980841 / 1000000000 := by
+    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState)) ≤ 99975816 / 1000000000 := by
       linarith
-    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState) ≤ (99980841 / 1000000000 : ℝ) ^ 2 := by
+    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState) ≤ (99975816 / 1000000000 : ℝ) ^ 2 := by
       have h := pow_le_pow_left₀ (Real.sqrt_nonneg _) hphys_sqrt 2
       rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at h
     linarith
@@ -3806,7 +3806,7 @@ theorem raw_certificate27Cat : Certificate rawLimits27 rawLayout27Cat rawEntry27
       rw [Straight.measurementCount]; omega
   success := by
     intro Q d hn hd
-    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99980841 / 1000000000 : ℝ) ^ 2).trans (strong_success27Cat Q d hn hd)
+    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99975816 / 1000000000 : ℝ) ^ 2).trans (strong_success27Cat Q d hn hd)
 
 def entryTrim18 (e : StraightEntry) : StraightEntry where
   coefficients := e.coefficients
@@ -3817,7 +3817,7 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
     (hs : Within ws entry.program) (hcost : cost26 entry.program ≤ 19159 / 1000000000)
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99980841 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
     Certificate limits layout (entryTrim18 entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
   gateBudget := (trim26_slots entry.program).trans cert.gateBudget
@@ -3849,15 +3849,15 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     rw [expectation_verified, normSq_ket] at hA hB
     rw [normSq_ket, Real.sqrt_one, mul_one] at h
     have hS := hstrong Q d hn hd
-    change 1 - (99980841 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    change 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
     have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
-        (99980841 / 1000000000 : ℝ) ^ 2 := by linarith
+        (99975816 / 1000000000 : ℝ) ^ 2 := by linarith
     have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
-        99980841 / 1000000000 :=
+        99975816 / 1000000000 :=
       (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
     have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) (trim 26 entry.program) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
@@ -3923,6 +3923,1251 @@ end Cert27
 end
 end ShorECDLP.Entrant.Schedule27
 
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 30000
+namespace ShorECDLP.Entrant.Opt
+
+open Classical Quantum Challenge Secp256k1 AndGadget WEXCredit ConditionalCatalyst ApproximatePhase34 WeightedPhase28 ComplementLoss
+open Paper2607_13816 Paper2607_13816.ChallengeMigration
+open Single Single.Distribution Width16Schedule Width16Schedule.Specialization Width16Actual RoundedReadout
+open SineCircuit SineBounds Readout7 Window3Pi32 Window3Pi32Bridge Trim18 Schedule26Bridge CatAxis ApproxCat LocalFour
+open ShorECDLP.Entrant.YBlinding ShorECDLP.Entrant.YBlindingQrom
+open ShorECDLP.Entrant.LowQPeripherals ShorECDLP.Entrant.BodyWindow
+open ShorECDLP.Entrant.R0Blinding
+open ShorECDLP.Entrant.BadStackOdd460 ShorECDLP.Entrant.CoinApproxCat ShorECDLP.Entrant.SignWrappedBody
+open scoped Classical
+noncomputable section
+
+def selWire (w : Wire) : Bool :=
+  decide (w = 855 ∨ w = 856 ∨ w = 857 ∨ w = 858 ∨ w = 872)
+
+def selGate : Gate → Bool
+  | .P _ k w => decide (k = 26) && selWire w
+  | _ => false
+
+def optDrop (g : Gate) : Bool := ApproximatePhase34.largePhase 26 g || selGate g
+
+def trimOpt {n s e : Nat} : Straight n s e → Straight n s e
+  | .done => .done
+  | .gate (.literal g) p => if optDrop g then trimOpt p else .gate (.literal g) (trimOpt p)
+  | .gate (.whenBit r v g) p => if optDrop g then trimOpt p else .gate (.whenBit r v g) (trimOpt p)
+  | .recordGate i v g p => if optDrop g then trimOpt p else .recordGate i v g (trimOpt p)
+  | .measure w p => .measure w (trimOpt p)
+
+def chargeOpt : Gate → ℝ
+  | .P _ k w => if optDrop (.P .forward k w) then
+       (6283186 / 1000000 : ℝ) / 2 ^ (k + 1) else 0
+  | _ => 0
+
+def costOpt {n s e : Nat} : Straight n s e → ℝ
+  | .done => 0
+  | .gate (.literal g) p => chargeOpt g + costOpt p
+  | .gate (.whenBit _ _ g) p => chargeOpt g + costOpt p
+  | .recordGate _ _ g p => chargeOpt g + costOpt p
+  | .measure _ p => costOpt p
+
+theorem chargeOpt_nonneg (g : Gate) : 0 ≤ chargeOpt g := by
+  cases g with
+  | P dir k w => simp only [chargeOpt]; split_ifs <;> positivity
+  | _ => simp [chargeOpt]
+
+theorem optDrop_forward_of {dir : PhaseDir} {k : Nat} {w : Wire}
+    (h : optDrop (.P dir k w) = true) : optDrop (.P .forward k w) = true := by
+  cases dir <;> simpa [optDrop] using h
+
+theorem optDrop_forward_false {dir : PhaseDir} {k : Nat} {w : Wire}
+    (h : optDrop (.P dir k w) = false) : optDrop (.P .forward k w) = false := by
+  cases dir <;> simpa [optDrop] using h
+
+theorem chargeOpt_false (g : Gate) (h : optDrop g = false) : chargeOpt g = 0 := by
+  cases g with
+  | P dir k w => simp [chargeOpt, optDrop_forward_false h]
+  | _ => simp [chargeOpt]
+
+theorem chargeOpt_phase {dir : PhaseDir} {k : Nat} {w : Wire}
+    (h : optDrop (.P dir k w) = true) :
+    (phaseAngle dir k / 2) ^ 2 ≤ (chargeOpt (.P dir k w)) ^ 2 := by
+  have hc : chargeOpt (.P dir k w) = (6283186 / 1000000 : ℝ) / 2 ^ (k + 1) := by
+    simp [chargeOpt, optDrop_forward_of h]
+  rw [hc]
+  have hk : 26 ≤ k := by
+    simp only [optDrop, largePhase, Bool.or_eq_true, decide_eq_true_eq, selGate,
+      Bool.and_eq_true] at h
+    rcases h with hk | ⟨hk, _⟩ <;> omega
+  have hpi := Real.pi_lt_d6
+  have hb : 2 * Real.pi / (2 : ℝ) ^ k / 2 ≤ (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ (k + 1) := by
+    rw [pow_succ, div_div]
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    linarith
+  have hz : 0 ≤ 2 * Real.pi / (2 : ℝ) ^ k / 2 := by positivity
+  cases dir <;> simp only [phaseAngle, neg_div, neg_sq] <;> nlinarith
+
+theorem costOpt_nonneg {n s e} (p : Straight n s e) : 0 ≤ costOpt p := by
+  induction p with
+  | done => rfl
+  | gate g p ih => cases g <;> exact add_nonneg (chargeOpt_nonneg _) ih
+  | recordGate i v g p ih => exact add_nonneg (chargeOpt_nonneg _) ih
+  | measure w p ih => exact ih
+
+theorem costOpt_append {n s m e} (p : Straight n s m) (q : Straight n m e) :
+    costOpt (p.append q) = costOpt p + costOpt q := by
+  induction p with
+  | done => simp [Straight.append, costOpt]
+  | gate g p ih => cases g <;> simp [Straight.append, costOpt, ih, add_assoc]
+  | recordGate => simp_all [Straight.append, costOpt, add_assoc]
+  | measure => simp_all [Straight.append, costOpt]
+
+theorem costOpt_cast {n s e f} (p : Straight n s e) (h : e = f) : costOpt (castFinish h p) = costOpt p := by
+  subst f; rfl
+
+theorem costOpt_prepare {n s e} (ws : List Wire) (p : Straight n s e) :
+    costOpt (prepareOuterBank ws p) = costOpt p := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    change chargeOpt (.H w) + costOpt (prepareOuterBank ws p) = costOpt p
+    simp only [chargeOpt_false (.H w) rfl, zero_add]
+    exact ih
+
+theorem costOpt_reindex {n m s e} (f : Fin n → Fin m) (p : Straight n s e) :
+    costOpt (reindexStraight f p) = costOpt p := by
+  induction p with
+  | done => rfl
+  | gate g p ih => cases g <;> simp_all [reindexStraight, reindexGate, costOpt]
+  | recordGate => simp_all [reindexStraight, costOpt]
+  | measure => simp_all [reindexStraight, costOpt]
+
+theorem chargedOpt_sqrt {n s e} (read : ConstantBit n → Bool)
+    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
+    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed)
+    (g : Gate) (hg : optDrop g = true) :
+    Real.sqrt (expectation read p history psi accept) ≤
+      Real.sqrt (expectation read p history (applyGate g psi) accept) +
+        chargeOpt g * Real.sqrt (normSq psi) := by
+  cases g with
+  | X _ => simp [optDrop, largePhase, selGate] at hg
+  | H _ => simp [optDrop, largePhase, selGate] at hg
+  | CX _ _ => simp [optDrop, largePhase, selGate] at hg
+  | CCX _ _ _ => simp [optDrop, largePhase, selGate] at hg
+  | P dir k t =>
+    simp only [optDrop, largePhase, Bool.or_eq_true, decide_eq_true_eq, selGate,
+      Bool.and_eq_true, decide_eq_true_eq] at hg
+    have ha := chargeOpt_phase (dir := dir) (k := k) (w := t) (by
+      simp only [optDrop, largePhase, selGate, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true]
+      rcases hg with hk | ⟨hk, hw⟩
+      · exact Or.inl (by simp [show 26 < k by omega])
+      · exact Or.inr ⟨by simp [hk], hw⟩)
+    have hw : Complex.normSq (Complex.exp (Complex.I * ((-(phaseAngle dir k / 2) : ℝ) : ℂ))) = 1 := by
+      rw [Complex.normSq_eq_norm_sq, Complex.norm_exp]; simp
+    let phi := Complex.exp (Complex.I * ((-(phaseAngle dir k / 2) : ℝ) : ℂ)) • applyGate (.P dir k t) psi
+    have hphi : expectation read p history phi accept =
+        expectation read p history (applyGate (.P dir k t) psi) accept := by
+      simp only [phi, AndGadget.expectation_smul, hw, one_mul]
+    have hdiff : normSq (psi - phi) ≤ (chargeOpt (.P dir k t)) ^ 2 * normSq psi := by
+      have hneg : psi - phi = -(phi - psi) := by abel
+      rw [hneg, normSq_neg]
+      exact (phase_centered_mass dir k t psi).trans (mul_le_mul_of_nonneg_right ha (mass_nonneg psi))
+    have hsplit : psi = phi + (psi - phi) := by abel
+    have hadd := expectation_sqrt_add read p history phi (psi - phi) accept
+    rw [← hsplit, hphi] at hadd
+    have hrem : Real.sqrt (expectation read p history (psi - phi) accept) ≤
+        chargeOpt (.P dir k t) * Real.sqrt (normSq psi) := by
+      have hle := (expectation_le_mass read p history (psi - phi) accept hp).trans hdiff
+      have hs := Real.sqrt_le_sqrt hle
+      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (chargeOpt_nonneg _)] at hs
+      exact hs
+    linarith
+
+theorem trimOpt_expectation_sqrt {n s e} (read : ConstantBit n → Bool)
+    (p : Straight n s e) (history : Fin s → Bool) (psi : State)
+    (accept : (Fin e → Bool) → Bool) (hp : p.WellFormed) :
+    Real.sqrt (expectation read (trimOpt p) history psi accept) ≤
+      Real.sqrt (expectation read p history psi accept) + costOpt p * Real.sqrt (normSq psi) := by
+  induction p generalizing psi with
+  | done => simp [trimOpt, costOpt, expectation]
+  | measure w p ih =>
+    have h0 := ih (Fin.lastCases false history) (xResetKraus w false psi) accept hp
+    have h1 := ih (Fin.lastCases true history) (xResetKraus w true psi) accept hp
+    have hm := normSq_xResetKraus_false_add_true w psi
+    have hc := costOpt_nonneg p
+    set E0' := expectation read (trimOpt p) (Fin.lastCases false history) (xResetKraus w false psi) accept
+    set E1' := expectation read (trimOpt p) (Fin.lastCases true history) (xResetKraus w true psi) accept
+    set E0 := expectation read p (Fin.lastCases false history) (xResetKraus w false psi) accept
+    set E1 := expectation read p (Fin.lastCases true history) (xResetKraus w true psi) accept
+    set M0 := normSq (xResetKraus w false psi)
+    set M1 := normSq (xResetKraus w true psi)
+    have hE0' : 0 ≤ E0' := expectation_nonneg _ _ _ _ _
+    have hE1' : 0 ≤ E1' := expectation_nonneg _ _ _ _ _
+    have hE0 : 0 ≤ E0 := expectation_nonneg _ _ _ _ _
+    have hE1 : 0 ≤ E1 := expectation_nonneg _ _ _ _ _
+    have hM0 : 0 ≤ M0 := mass_nonneg _
+    have hM1 : 0 ≤ M1 := mass_nonneg _
+    have hsq0 : E0' ≤ (Real.sqrt E0 + costOpt p * Real.sqrt M0) ^ 2 := by
+      have := pow_le_pow_left₀ (Real.sqrt_nonneg _) h0 2
+      rwa [Real.sq_sqrt hE0'] at this
+    have hsq1 : E1' ≤ (Real.sqrt E1 + costOpt p * Real.sqrt M1) ^ 2 := by
+      have := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+      rwa [Real.sq_sqrt hE1'] at this
+    simp only [trimOpt, costOpt, expectation]
+    have hsum : Real.sqrt (E0' + E1') ≤
+        Real.sqrt ((Real.sqrt E0 + costOpt p * Real.sqrt M0) ^ 2 + (Real.sqrt E1 + costOpt p * Real.sqrt M1) ^ 2) :=
+      Real.sqrt_le_sqrt (add_le_add hsq0 hsq1)
+    have hmink := sqrt_sum_sq_add_two (Real.sqrt E0) (Real.sqrt E1)
+      (costOpt p * Real.sqrt M0) (costOpt p * Real.sqrt M1)
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (by positivity) (by positivity)
+    have heq1 : Real.sqrt E0 ^ 2 + Real.sqrt E1 ^ 2 = E0 + E1 := by
+      rw [Real.sq_sqrt hE0, Real.sq_sqrt hE1]
+    have heq2 : Real.sqrt ((costOpt p * Real.sqrt M0) ^ 2 + (costOpt p * Real.sqrt M1) ^ 2) =
+        costOpt p * Real.sqrt (normSq psi) := by
+      rw [mul_pow, mul_pow, Real.sq_sqrt hM0, Real.sq_sqrt hM1, ← mul_add, hm,
+        Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hc]
+    rw [heq1, heq2] at hmink
+    exact hsum.trans hmink
+  | recordGate i v g p ih =>
+    by_cases hg : optDrop g = true
+    · have hi := ih history psi accept hp.2
+      have hs := chargedOpt_sqrt read p history psi accept hp.2 g hg
+      have hc := chargeOpt_nonneg g
+      simp only [trimOpt, hg, if_true, costOpt, expectation]
+      by_cases hr : history i = v
+      · simp only [hr, if_true, run_singleton]; linarith
+      · simp only [hr, if_false, Quantum.run_nil]
+        have : 0 ≤ chargeOpt g * Real.sqrt (normSq psi) := mul_nonneg hc (Real.sqrt_nonneg _)
+        linarith
+    · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+      have hz := chargeOpt_false g hgf
+      have hi := ih history (Quantum.run (if history i = v then [g] else []) psi) accept hp.2
+      have hn : normSq (Quantum.run (if history i = v then [g] else []) psi) = normSq psi := by
+        apply normSq_run
+        split_ifs
+        · simpa [CircuitWellFormed] using hp.1
+        · simp [CircuitWellFormed]
+      rw [hn] at hi
+      simpa only [trimOpt, hgf, Bool.false_eq_true, if_false, costOpt, hz, zero_add, expectation] using hi
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : optDrop g = true
+      · have hi := ih history psi accept hp.2
+        have hs := chargedOpt_sqrt read p history psi accept hp.2 g hg
+        simp only [trimOpt, hg, if_true, costOpt, expectation, TemplateGate.instantiate, run_singleton]
+        linarith
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        have hz := chargeOpt_false g hgf
+        have hi := ih history (Quantum.run [g] psi) accept hp.2
+        have hn : normSq (Quantum.run [g] psi) = normSq psi := by
+          apply normSq_run; simpa [CircuitWellFormed] using hp.1
+        rw [hn] at hi
+        simpa only [trimOpt, hgf, Bool.false_eq_true, if_false, costOpt, hz, zero_add, expectation,
+          TemplateGate.instantiate] using hi
+    | whenBit r v g =>
+      by_cases hg : optDrop g = true
+      · have hi := ih history psi accept hp.2
+        have hs := chargedOpt_sqrt read p history psi accept hp.2 g hg
+        have hc := chargeOpt_nonneg g
+        simp only [trimOpt, hg, if_true, costOpt, expectation, TemplateGate.instantiate]
+        by_cases hr : read r = v
+        · simp only [hr, if_true, run_singleton]; linarith
+        · simp only [hr, if_false, Quantum.run_nil]
+          have : 0 ≤ chargeOpt g * Real.sqrt (normSq psi) := mul_nonneg hc (Real.sqrt_nonneg _)
+          linarith
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        have hz := chargeOpt_false g hgf
+        have hi := ih history (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) accept hp.2
+        have hn : normSq (Quantum.run ((TemplateGate.whenBit r v g).instantiate read) psi) = normSq psi :=
+          normSq_template read (.whenBit r v g) hp.1 psi
+        rw [hn] at hi
+        simpa only [trimOpt, hgf, Bool.false_eq_true, if_false, costOpt, hz, zero_add, expectation,
+          TemplateGate.instantiate] using hi
+
+theorem trimOpt_t {n s e} (p : Straight n s e) (read : ConstantBit n → Bool) (history : Fin s → Bool) :
+    ((trimOpt p).instantiate read history).tCount ≤ (p.instantiate read history).tCount := by
+  induction p with
+  | done => rfl
+  | gate g p ih =>
+    cases g <;> simp only [trimOpt] <;> split_ifs <;>
+      simp only [Straight.instantiate, AdaptiveCircuit.tCount] <;> (have h := ih history; omega)
+  | recordGate i v g p ih =>
+    simp only [trimOpt]; split_ifs <;>
+      simp only [Straight.instantiate, AdaptiveCircuit.tCount] <;> (have h := ih history; omega)
+  | measure w p ih =>
+    simp only [trimOpt, Straight.instantiate, AdaptiveCircuit.tCount]
+    exact max_le_max (ih _) (ih _)
+
+theorem trimOpt_slots {n s e} (p : Straight n s e) : (trimOpt p).gateSlots ≤ p.gateSlots := by
+  induction p with
+  | done => exact le_rfl
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trimOpt]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+    | whenBit r v g => simp only [trimOpt]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+  | recordGate i v g p ih => simp only [trimOpt]; split_ifs <;> simp only [Straight.gateSlots] <;> omega
+  | measure w p ih => exact ih
+
+theorem trimOpt_wellFormed {n s e} (p : Straight n s e) (hp : p.WellFormed) :
+    (trimOpt p).WellFormed := by
+  induction p with
+  | done => trivial
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+    | whenBit r v g => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | recordGate i v g p ih => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | measure w p ih => exact ih hp
+
+theorem trimOpt_within {n s e} (p : Straight n s e) (ws : List Wire) (hp : Within ws p) :
+    Within ws (trimOpt p) := by
+  induction p with
+  | done => trivial
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+    | whenBit r v g => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | recordGate i v g p ih => simp only [trimOpt]; split_ifs; exact ih hp.2; exact ⟨hp.1, ih hp.2⟩
+  | measure w p ih => exact ⟨hp.1, ih hp.2⟩
+
+theorem optDrop_replacement_true (y : Wire) (g : Gate) (hg : optDrop g = true) :
+    ConditionalCatalyst.replacement y g = [g] := by
+  cases g with
+  | P d k t =>
+    simp only [optDrop, largePhase, Bool.or_eq_true, decide_eq_true_eq, selGate,
+      Bool.and_eq_true] at hg
+    have hk : k ≠ 2 := by
+      rcases hg with hk | ⟨hk, _⟩ <;> omega
+    unfold ConditionalCatalyst.replacement
+    split <;> simp_all
+  | _ => simp [optDrop, largePhase, selGate] at hg
+
+theorem optDrop_replacement_false (y : Wire) (g : Gate) (hg : optDrop g = false) :
+    ∀ x ∈ ConditionalCatalyst.replacement y g, optDrop x = false := by
+  intro x hx
+  unfold ConditionalCatalyst.replacement at hx
+  split at hx
+  · simp [Catalyst.kick, controlledZ] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  · simp [ConditionalCatalyst.inverseKick, Catalyst.kick, controlledZ, Circuit.adjoint, Gate.adjoint] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  · simp only [List.mem_singleton] at hx; subst hx; exact hg
+
+theorem trimOpt_append {n s m e : Nat} (p : Straight n s m) (q : Straight n m e) :
+    trimOpt (p.append q) = (trimOpt p).append (trimOpt q) := by
+  induction p with
+  | done => rfl
+  | gate g p ih =>
+    cases g with
+    | literal g => simp only [Straight.append, trimOpt]; split_ifs <;> simp [Straight.append, ih]
+    | whenBit r v g => simp only [Straight.append, trimOpt]; split_ifs <;> simp [Straight.append, ih]
+  | recordGate i v g p ih => simp only [Straight.append, trimOpt]; split_ifs <;> simp [Straight.append, ih]
+  | measure w p ih => simp only [Straight.append, trimOpt, ih]
+
+theorem trimOpt_castFinish {n s e f : Nat} (h : e = f) (p : Straight n s e) :
+    trimOpt (castFinish h p) = castFinish h (trimOpt p) := by
+  subst f; rfl
+
+theorem trimOpt_prepareOuterBank {n s e : Nat} (ws : List Wire) (p : Straight n s e) :
+    trimOpt (prepareOuterBank ws p) = prepareOuterBank ws (trimOpt p) := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    change trimOpt (.gate (.literal (.H w)) (prepareOuterBank ws p)) =
+      .gate (.literal (.H w)) (prepareOuterBank ws (trimOpt p))
+    simp [trimOpt, optDrop, largePhase, selGate, ih]
+
+theorem trimOpt_literals_false {n s e : Nat} (gs : Circuit) (p : Straight n s e)
+    (h : ∀ g ∈ gs, optDrop g = false) :
+    trimOpt (AndGadget.literals gs p) = AndGadget.literals gs (trimOpt p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change trimOpt (.gate (.literal g) (AndGadget.literals gs p)) =
+      .gate (.literal g) (AndGadget.literals gs (trimOpt p))
+    simp only [trimOpt, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trimOpt_whenLiterals_false {n s e : Nat} (r : ConstantBit n) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, optDrop g = false) :
+    trimOpt (ConditionalCatalyst.whenLiterals r v gs p) =
+      ConditionalCatalyst.whenLiterals r v gs (trimOpt p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    simp only [ConditionalCatalyst.whenLiterals, trimOpt, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trimOpt_recordLiterals_false {n s e : Nat} (i : Fin s) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, optDrop g = false) :
+    trimOpt (ConditionalCatalyst.recordLiterals i v gs p) =
+      ConditionalCatalyst.recordLiterals i v gs (trimOpt p) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    simp only [ConditionalCatalyst.recordLiterals, trimOpt, h g List.mem_cons_self, Bool.false_eq_true, ↓reduceIte,
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem trimOpt_compile {n s e : Nat} (y : Wire) (p : Straight n s e) :
+    trimOpt (ConditionalCatalyst.compile y p) = ConditionalCatalyst.compile y (trimOpt p) := by
+  induction p with
+  | done => rfl
+  | measure w p ih => simp only [ConditionalCatalyst.compile, trimOpt, ih]
+  | recordGate i v g p ih =>
+    by_cases hg : optDrop g = true
+    · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+        ConditionalCatalyst.recordLiterals, trimOpt, hg, ↓reduceIte, ih]
+    · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+      simp only [ConditionalCatalyst.compile, trimOpt, hgf, Bool.false_eq_true, ↓reduceIte]
+      rw [trimOpt_recordLiterals_false i v _ _ (optDrop_replacement_false y g hgf), ih]
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : optDrop g = true
+      · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+          AndGadget.literals, List.foldr_cons, List.foldr_nil, trimOpt, hg, ↓reduceIte, ih]
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, trimOpt, hgf, Bool.false_eq_true, ↓reduceIte]
+        rw [trimOpt_literals_false _ _ (optDrop_replacement_false y g hgf), ih]
+    | whenBit r v g =>
+      by_cases hg : optDrop g = true
+      · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+          ConditionalCatalyst.whenLiterals, trimOpt, hg, ↓reduceIte, ih]
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, trimOpt, hgf, Bool.false_eq_true, ↓reduceIte]
+        rw [trimOpt_whenLiterals_false r v _ _ (optDrop_replacement_false y g hgf), ih]
+
+theorem costOpt_literals_false {n s e : Nat} (gs : Circuit) (p : Straight n s e)
+    (h : ∀ g ∈ gs, optDrop g = false) :
+    costOpt (AndGadget.literals gs p) = costOpt p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change chargeOpt g + costOpt (AndGadget.literals gs p) = costOpt p
+    rw [chargeOpt_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+theorem costOpt_whenLiterals_false {n s e : Nat} (r : ConstantBit n) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, optDrop g = false) :
+    costOpt (ConditionalCatalyst.whenLiterals r v gs p) = costOpt p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change chargeOpt g + costOpt (ConditionalCatalyst.whenLiterals r v gs p) = costOpt p
+    rw [chargeOpt_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+theorem costOpt_recordLiterals_false {n s e : Nat} (i : Fin s) (v : Bool) (gs : Circuit)
+    (p : Straight n s e) (h : ∀ g ∈ gs, optDrop g = false) :
+    costOpt (ConditionalCatalyst.recordLiterals i v gs p) = costOpt p := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    change chargeOpt g + costOpt (ConditionalCatalyst.recordLiterals i v gs p) = costOpt p
+    rw [chargeOpt_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx)), zero_add]
+
+theorem costOpt_compile {n s e : Nat} (y : Wire) (p : Straight n s e) :
+    costOpt (ConditionalCatalyst.compile y p) = costOpt p := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih
+  | recordGate i v g p ih =>
+    by_cases hg : optDrop g = true
+    · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+        ConditionalCatalyst.recordLiterals, costOpt, ih]
+    · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+      simp only [ConditionalCatalyst.compile, costOpt, chargeOpt_false g hgf, zero_add]
+      rw [costOpt_recordLiterals_false i v _ _ (optDrop_replacement_false y g hgf), ih]
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : optDrop g = true
+      · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+          AndGadget.literals, List.foldr_cons, List.foldr_nil, costOpt, ih]
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, costOpt, chargeOpt_false g hgf, zero_add]
+        rw [costOpt_literals_false _ _ (optDrop_replacement_false y g hgf), ih]
+    | whenBit r v g =>
+      by_cases hg : optDrop g = true
+      · simp only [ConditionalCatalyst.compile, optDrop_replacement_true y g hg,
+          ConditionalCatalyst.whenLiterals, costOpt, ih]
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [ConditionalCatalyst.compile, costOpt, chargeOpt_false g hgf, zero_add]
+        rw [costOpt_whenLiterals_false r v _ _ (optDrop_replacement_false y g hgf), ih]
+
+
+theorem weightedGate_optDrop (g : Gate) (hg : optDrop g = true) :
+    ConditionalCatalyst.weightedGate g = 1 := by
+  cases g with
+  | P d k t =>
+    simp only [optDrop, largePhase, Bool.or_eq_true, decide_eq_true_eq, selGate,
+      Bool.and_eq_true] at hg
+    have hk : k ≠ 2 := by rcases hg with hk | ⟨hk, _⟩ <;> omega
+    simp [ConditionalCatalyst.weightedGate, ConditionalCatalyst.phaseTwoGate_P, hk, ShorECDLP.tCost]
+  | _ => simp [optDrop, largePhase, selGate] at hg
+
+def dropCount {n s e : Nat} : Straight n s e → Nat
+  | .done => 0
+  | .gate (.literal g) p => (if optDrop g then 1 else 0) + dropCount p
+  | .gate (.whenBit _ _ g) p => (if optDrop g then 1 else 0) + dropCount p
+  | .recordGate _ _ g p => (if optDrop g then 1 else 0) + dropCount p
+  | .measure _ p => dropCount p
+
+def selCountS {n s e : Nat} : Straight n s e → Nat
+  | .done => 0
+  | .gate (.literal g) p => (if selGate g then 1 else 0) + selCountS p
+  | .gate (.whenBit _ _ g) p => (if selGate g then 1 else 0) + selCountS p
+  | .recordGate _ _ g p => (if selGate g then 1 else 0) + selCountS p
+  | .measure _ p => selCountS p
+
+theorem weight7_trimOpt_eq {n s e : Nat} (p : Straight n s e) :
+    ConditionalCatalyst.weight7 (trimOpt p) + dropCount p = ConditionalCatalyst.weight7 p := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih
+  | recordGate i v g p ih =>
+    by_cases hg : optDrop g = true
+    · have hw := weightedGate_optDrop g hg
+      simp only [trimOpt, hg, if_true, dropCount, ConditionalCatalyst.weight7, hw]
+      omega
+    · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+      simp only [trimOpt, hgf, Bool.false_eq_true, if_false, dropCount, ConditionalCatalyst.weight7]
+      omega
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      by_cases hg : optDrop g = true
+      · have hw := weightedGate_optDrop g hg
+        simp only [trimOpt, hg, if_true, dropCount, ConditionalCatalyst.weight7, hw]
+        omega
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [trimOpt, hgf, Bool.false_eq_true, if_false, dropCount, ConditionalCatalyst.weight7]
+        omega
+    | whenBit r v g =>
+      by_cases hg : optDrop g = true
+      · have hw := weightedGate_optDrop g hg
+        simp only [trimOpt, hg, if_true, dropCount, ConditionalCatalyst.weight7, hw]
+        omega
+      · have hgf : optDrop g = false := Bool.eq_false_iff.mpr hg
+        simp only [trimOpt, hgf, Bool.false_eq_true, if_false, dropCount, ConditionalCatalyst.weight7]
+        omega
+
+theorem optDrop_iff_nat (g : Gate) :
+    (if optDrop g then (1 : Nat) else 0) =
+      (ApproximatePhase34.largePhase 26 g).toNat + (if selGate g then 1 else 0) := by
+  cases g with
+  | P d k w =>
+    by_cases hk : 26 < k
+    · have hl : ApproximatePhase34.largePhase 26 (.P d k w) = true := by simp [ApproximatePhase34.largePhase, hk]
+      have ho : optDrop (.P d k w) = true := by simp [optDrop, hl]
+      have hs : selGate (.P d k w) = false := by simp [selGate, show k ≠ 26 by omega]
+      simp [ho, hl, hs]
+    · have hl : ApproximatePhase34.largePhase 26 (.P d k w) = false := by simp [ApproximatePhase34.largePhase, hk]
+      by_cases hk26 : k = 26
+      · subst hk26
+        by_cases hw : selWire w = true
+        · have ho : optDrop (.P d 26 w) = true := by simp [optDrop, ApproximatePhase34.largePhase, selGate, hw]
+          have hs : selGate (.P d 26 w) = true := by simp [selGate, hw]
+          simp [ho, hl, hs]
+        · have hw' : selWire w = false := Bool.eq_false_iff.mpr (by simpa using hw)
+          have ho : optDrop (.P d 26 w) = false := by simp [optDrop, ApproximatePhase34.largePhase, selGate, hw']
+          have hs : selGate (.P d 26 w) = false := by simp [selGate, hw']
+          simp [ho, hl, hs]
+      · have ho : optDrop (.P d k w) = false := by simp [optDrop, ApproximatePhase34.largePhase, hk, selGate, hk26]
+        have hs : selGate (.P d k w) = false := by simp [selGate, hk26]
+        simp [ho, hl, hs]
+  | _ => simp [optDrop, ApproximatePhase34.largePhase, selGate]
+
+theorem dropCount_eq_removed_sel {n s e : Nat} (p : Straight n s e) :
+    dropCount p = removed 26 p + selCountS p := by
+  induction p with
+  | done => rfl
+  | measure w p ih => simp [dropCount, removed, selCountS, ih]
+  | recordGate i v g p ih =>
+    simp only [dropCount, removed, selCountS, ih]
+    have hg := optDrop_iff_nat g
+    omega
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      simp only [dropCount, removed, selCountS, ih]
+      have hg := optDrop_iff_nat g
+      omega
+    | whenBit r v g =>
+      simp only [dropCount, removed, selCountS, ih]
+      have hg := optDrop_iff_nat g
+      omega
+
+theorem chargeOpt_eq_charge26_sel (g : Gate) :
+    chargeOpt g = Trim18.charge26 g + if selGate g then (6283186 / 1000000 : ℝ) / 2 ^ 27 else 0 := by
+  cases g with
+  | P d k w =>
+    by_cases hk26 : k = 26
+    · subst hk26
+      by_cases hs : selWire w = true
+      · have ho : optDrop (.P d 26 w) = true := by simp [optDrop, ApproximatePhase34.largePhase, selGate, hs]
+        have hof : optDrop (.P .forward 26 w) = true := optDrop_forward_of ho
+        have hsel : selGate (.P d 26 w) = true := by simp [selGate, hs]
+        simp [chargeOpt, optDrop_forward_of ho, Trim18.charge26, hsel]
+      · have hs' : selWire w = false := Bool.eq_false_iff.mpr (by simpa using hs)
+        have ho : optDrop (.P .forward 26 w) = false := by simp [optDrop, ApproximatePhase34.largePhase, selGate, hs']
+        have hsel : selGate (.P d 26 w) = false := by simp [selGate, hs']
+        simp [chargeOpt, ho, Trim18.charge26, hsel]
+    · by_cases hk : 26 < k
+      · have ho : optDrop (.P d k w) = true := by simp [optDrop, ApproximatePhase34.largePhase, hk]
+        have hof : optDrop (.P .forward k w) = true := optDrop_forward_of ho
+        have hs : selGate (.P d k w) = false := by simp [selGate, hk26]
+        simp [chargeOpt, hof, Trim18.charge26, hk, hs]
+      · have ho : optDrop (.P .forward k w) = false := by
+          simp [optDrop, ApproximatePhase34.largePhase, hk, selGate, hk26]
+        have hs : selGate (.P d k w) = false := by simp [selGate, hk26]
+        simp [chargeOpt, ho, Trim18.charge26, hk, hs]
+  | _ => simp [chargeOpt, Trim18.charge26, selGate]
+
+theorem costOpt_eq_cost26_sel {n s e : Nat} (p : Straight n s e) :
+    costOpt p = Trim18.cost26 p + ((selCountS p : Nat) : ℝ) * ((6283186 / 1000000 : ℝ) / 2 ^ 27) := by
+  induction p with
+  | done => simp [costOpt, Trim18.cost26, selCountS]
+  | measure w p ih => simpa [costOpt, Trim18.cost26, selCountS] using ih
+  | recordGate i v g p ih =>
+    simp only [costOpt, Trim18.cost26, selCountS, ih, chargeOpt_eq_charge26_sel]
+    push_cast
+    split_ifs <;> ring
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      simp only [costOpt, Trim18.cost26, selCountS, ih, chargeOpt_eq_charge26_sel]
+      push_cast
+      split_ifs <;> ring
+    | whenBit r v g =>
+      simp only [costOpt, Trim18.cost26, selCountS, ih, chargeOpt_eq_charge26_sel]
+      push_cast
+      split_ifs <;> ring
+
+def selCountFourier : List Wire → Nat → Nat
+  | [], _ => 0
+  | w :: ws, p => (if (selWire w && decide (25 ≤ p)) then 1 else 0) + selCountFourier ws (p + 1)
+
+theorem selCountS_castFinish {n s e f} (h : e = f) (p : Straight n s e) :
+    selCountS (castFinish h p) = selCountS p := by subst f; rfl
+
+theorem sel_step_arith (k len : Nat) :
+    (if k = 26 then (1 : Nat) else 0) +
+      (if k + 1 ≤ 26 ∧ 26 < k + 1 + len then 1 else 0) =
+    (if k ≤ 26 ∧ 26 < k + (len + 1) then 1 else 0) := by
+  split_ifs <;> omega
+
+theorem selCountS_feedback (dir : PhaseDir) (w : Wire) (indices : List (Fin s))
+    (k : Nat) (next : Straight n s e) :
+    selCountS (feedbackProgram dir w indices k next) =
+      selCountS next + (if (selWire w && decide (k ≤ 26 ∧ 26 < k + indices.length)) then 1 else 0) := by
+  induction indices generalizing k with
+  | nil =>
+    simp only [feedbackProgram, List.length_nil, add_zero]
+    have hzero : (selWire w && decide (k ≤ 26 ∧ 26 < k + 0)) = false := by
+      by_cases hs : selWire w = true
+      · have hc : decide (k ≤ 26 ∧ 26 < k + 0) = false := by
+          have : ¬ (k ≤ 26 ∧ 26 < k + 0) := by omega
+          simp
+        simp [hs]
+      · have hs' : selWire w = false := Bool.eq_false_iff.mpr (by simpa using hs)
+        simp [hs']
+    simp
+  | cons i is ih =>
+    simp only [feedbackProgram, selCountS, List.length_cons]
+    rw [ih (k + 1)]
+    by_cases hs : selWire w = true
+    · simp only [selGate, hs, Bool.and_true, Bool.true_and, decide_eq_true_eq]
+      rw [← add_assoc, add_comm (if k = 26 then (1 : Nat) else 0) (selCountS next), add_assoc]
+      exact congrArg (selCountS next + ·) (sel_step_arith k is.length)
+    · have hs' : selWire w = false := Bool.eq_false_iff.mpr (by simpa using hs)
+      simp [selGate, hs']
+
+theorem selCountS_fourier (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) :
+    selCountS (fourierProgram n dir ws start prior) = selCountFourier ws prior.length := by
+  induction ws generalizing start prior with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [fourierProgram, selCountS_castFinish, selCountS_feedback, selCountS]
+    have hlen : (Fin.last start :: prior.map Fin.castSucc).length = prior.length + 1 := by
+      simp
+    rw [ih (start + 1) (Fin.last start :: prior.map Fin.castSucc), hlen]
+    simp only [selCountFourier]
+    have hcond : decide (2 ≤ 26 ∧ 26 < 2 + prior.length) = decide (25 ≤ prior.length) := by
+      by_cases h : 25 ≤ prior.length
+      · rw [decide_eq_true_iff.mpr (by omega), decide_eq_true_iff.mpr h]
+      · rw [decide_eq_false_iff_not.mpr (by omega), decide_eq_false_iff_not.mpr h]
+    rw [hcond]
+    simp [add_comm]
+
+
+theorem weight7_trimOpt_fourier (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) :
+    ConditionalCatalyst.weight7 (trimOpt (fourierProgram n dir ws start prior)) =
+      fourierWeight ws.length prior.length - droppedSlots26 ws.length prior.length -
+        selCountFourier ws prior.length := by
+  have h1 := weight7_trimOpt_eq (fourierProgram n dir ws start prior)
+  have h2 := dropCount_eq_removed_sel (fourierProgram n dir ws start prior)
+  have h3 := removed_fourier26 n dir ws start prior
+  have h4 := selCountS_fourier n dir ws start prior
+  have h5 := weight7_fourierProgram n dir ws start prior
+  rw [h2, h3, h4, h5] at h1
+  omega
+
+theorem tCount_trimOpt_compile_fourier (y : Wire) (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
+    ((trimOpt (ConditionalCatalyst.compile y (fourierProgram n dir ws start prior))).instantiate read h).tCount ≤
+      fourierWeight ws.length prior.length - droppedSlots26 ws.length prior.length -
+        selCountFourier ws prior.length := by
+  rw [trimOpt_compile]
+  have ht := ConditionalCatalyst.compile_t y (trimOpt (fourierProgram n dir ws start prior)) read h
+  exact ht.trans (le_of_eq (weight7_trimOpt_fourier n dir ws start prior))
+
+theorem costOpt_fourier_exact (n : Nat) (dir : PhaseDir) (ws : List Wire)
+    (start : Nat) (prior : List (Fin start)) :
+    costOpt (fourierProgram n dir ws start prior) =
+      Trim18.account26 ws.length prior.length +
+        ((selCountFourier ws prior.length : Nat) : ℝ) * Trim18.unit26 := by
+  rw [costOpt_eq_cost26_sel]
+  rw [Trim18.cost26_fourier_exact]
+  rw [selCountS_fourier]
+  rfl
+
+def selCountAxis : List (Single.Window n) → Nat → Nat
+  | [], _ => 0
+  | w :: ws, p => selCountFourier w.wires p + selCountAxis ws (p + w.wires.length)
+
+def metadataOptWeight {n : Nat} : List (Single.Window n) → List (Nat × Nat) → Nat → Nat
+  | [], _, _ => 0
+  | _ :: _, [], _ => 0
+  | w :: ws, (cost, width) :: spec, prior =>
+      cost + (fourierWeight width prior - droppedSlots26 width prior -
+          selCountFourier w.wires prior) + metadataOptWeight ws spec (prior + width)
+
+theorem axisCat_costOpt_exact {n : Nat} (y : Wire) (ws : List (Single.Window n))
+    (hz : ∀ w ∈ ws, ∀ start, costOpt (w.program start) = 0)
+    (start : Nat) (prior : List (Fin start)) :
+    costOpt (axisCat y ws start prior) =
+      Trim18.account26 ((ws.map (fun w => w.wires.length)).sum) prior.length +
+        ((selCountAxis ws prior.length : Nat) : ℝ) * Trim18.unit26 := by
+  induction ws generalizing start prior with
+  | nil => simp [axisCat, costOpt, Trim18.account26, selCountAxis]
+  | cons w ws ih =>
+    simp only [axisCat, costOpt_cast, costOpt_append, costOpt_prepare, costOpt_compile]
+    rw [hz w List.mem_cons_self start, zero_add]
+    have hf := costOpt_fourier_exact n .inverse w.wires (start + w.count) (bankPrior w.count prior)
+    have hi := ih (fun v hv s => hz v (List.mem_cons_of_mem w hv) s)
+      (start + w.count + w.wires.length) (nextPrior w.count w.wires.length prior)
+    rw [hf, hi]
+    simp only [bankPrior, nextPrior, List.length_append, List.length_reverse, List.length_ofFn,
+      List.length_map, List.map_cons, List.sum_cons, Trim18.account26_append, selCountAxis]
+    rw [Nat.add_comm w.wires.length prior.length]
+    push_cast
+    ring
+
+theorem axisCat_tCount_trimOpt {n : Nat} (y : Wire) (ws : List (Single.Window n))
+    (spec : List (Nat × Nat))
+    (hrel : List.Forall₂ (fun w k => w.wires.length = k.2 ∧
+        ∀ start read h, ((w.program start).instantiate read h).tCount ≤ k.1) ws spec)
+    (start : Nat) (prior : List (Fin start)) (read : ConstantBit n → Bool) (h : Fin start → Bool) :
+    ((trimOpt (axisCat y ws start prior)).instantiate read h).tCount ≤
+      metadataOptWeight ws spec prior.length := by
+  induction ws generalizing spec start with
+  | nil =>
+    cases hrel
+    simp [axisCat, trimOpt, Straight.instantiate, AdaptiveCircuit.tCount, metadataOptWeight]
+  | cons w ws ih =>
+    cases hrel with
+    | cons hhd htl =>
+      rename_i k rest
+      simp only [axisCat, trimOpt_castFinish, castFinish_instantiate, trimOpt_append,
+        trimOpt_prepareOuterBank, metadataOptWeight]
+      have htail : ∀ h' : Fin (start + w.count + w.wires.length) → Bool,
+          ((trimOpt (axisCat y ws (start + w.count + w.wires.length)
+              (nextPrior w.count w.wires.length prior))).instantiate read h').tCount ≤
+            metadataOptWeight ws rest (prior.length + k.2) := by
+        intro h'
+        have hh := ih rest htl (start + w.count + w.wires.length) (nextPrior w.count w.wires.length prior) h'
+        rw [nextPrior_length] at hh
+        exact hh.trans (le_of_eq (congrArg (fun m => metadataOptWeight ws rest (prior.length + m)) hhd.1))
+      have hmid : ∀ h' : Fin (start + w.count) → Bool,
+          (((castFinish (by simp) (trimOpt (ConditionalCatalyst.compile y
+              (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior))))).append
+            (trimOpt (axisCat y ws (start + w.count + w.wires.length)
+              (nextPrior w.count w.wires.length prior)))).instantiate read h').tCount ≤
+            (fourierWeight k.2 prior.length - droppedSlots26 k.2 prior.length -
+                selCountFourier w.wires prior.length) +
+              metadataOptWeight ws rest (prior.length + k.2) := by
+        intro h'
+        have h1 := append_tCount_le
+          (castFinish (by simp) (trimOpt (ConditionalCatalyst.compile y
+            (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior)))))
+          _ read h' _ htail
+        rw [castFinish_instantiate] at h1
+        have hf := tCount_trimOpt_compile_fourier y n .inverse w.wires (start + w.count) (bankPrior w.count prior) read h'
+        rw [bankPrior_length] at hf
+        have hf' : ((trimOpt (ConditionalCatalyst.compile y
+            (fourierProgram n .inverse w.wires (start + w.count) (bankPrior w.count prior)))).instantiate read h').tCount ≤
+            fourierWeight k.2 prior.length - droppedSlots26 k.2 prior.length -
+              selCountFourier w.wires prior.length :=
+          hf.trans (le_of_eq (by rw [hhd.1]))
+        omega
+      have h1 := append_tCount_le (prepareOuterBank w.wires.reverse (trimOpt (w.program start))) _ read h _ hmid
+      rw [prepareOuterBank_tCount] at h1
+      have hw := (trimOpt_t (w.program start) read h).trans (hhd.2 start read h)
+      omega
+
+
+theorem exact_trimmed_tCount27CatOpt :
+    metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
+        ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 +
+      metadataOptWeight ShorECDLP.Entrant.Schedule27.rightWins27Cat
+        ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat 0 = 135643300 := by decide
+
+theorem trimOpt_reindex {n m s e : Nat} (f : Fin n → Fin m) (p : Straight n s e) :
+    trimOpt (reindexStraight f p) = reindexStraight f (trimOpt p) := by
+  induction p with
+  | done => rfl
+  | measure w p ih => simp only [reindexStraight, trimOpt, ih]
+  | recordGate i v g p ih => simp only [reindexStraight, trimOpt]; split_ifs <;> simp [reindexStraight, ih]
+  | gate g p ih =>
+    cases g with
+    | literal g => cases h : optDrop g <;> simp [reindexStraight, reindexGate, trimOpt, h, ih]
+    | whenBit r v g => cases h : optDrop g <;> simp [reindexStraight, reindexGate, trimOpt, h, ih]
+
+theorem full27Cat_trimOpt_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 → Bool) :
+    ((trimOpt ShorECDLP.Entrant.Schedule27.fullProgram27Cat).instantiate read h).tCount ≤ 135643301 := by
+  unfold ShorECDLP.Entrant.Schedule27.fullProgram27Cat ShorECDLP.Entrant.Schedule27.program27Cat
+  have hprep_nf : ∀ g ∈ Catalyst.prepare 1, optDrop g = false := by decide
+  rw [trimOpt_append, trimOpt_literals_false _ _ hprep_nf]
+  have hro_t : ∀ h' : Fin ShorECDLP.Entrant.Schedule27.cursor27Cat → Bool,
+      ((trimOpt ShorECDLP.Entrant.Schedule27.readout27Cat).instantiate read h').tCount ≤ 0 := by
+    intro h'
+    have h1 := trimOpt_t ShorECDLP.Entrant.Schedule27.readout27Cat read h'
+    have h2 : (ShorECDLP.Entrant.Schedule27.readout27Cat.instantiate read h').tCount = 0 := by
+      unfold ShorECDLP.Entrant.Schedule27.readout27Cat
+        ShorECDLP.Entrant.Schedule27.readoutL27 ShorECDLP.Entrant.Schedule27.readoutR27
+      rw [castFinish_instantiate]
+      apply Readout56.append_t_zero _ _ read
+      · intro h0; rw [castFinish_instantiate]; exact Readout7.suffix7_t _ _ _ _ read h0
+      · intro h1; rw [castFinish_instantiate]; exact Readout7.suffix7_t _ _ _ _ read h1
+    omega
+  have hce : 0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+      axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat +
+      ShorECDLP.Entrant.Schedule27.resetWires1355.length =
+      ShorECDLP.Entrant.Schedule27.cursor27Cat := by
+    unfold ShorECDLP.Entrant.Schedule27.cursor27Cat; omega
+  have h1 := CatAxis.append_tCount_le
+    (AndGadget.literals (Catalyst.prepare 1)
+      (trimOpt (castFinish hce
+        ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
+            (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)).append
+            (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+              (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil)).append
+            (resetProgram 2031616
+              (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+                axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat) ShorECDLP.Entrant.Schedule27.resetWires1355)))))
+    (trimOpt ShorECDLP.Entrant.Schedule27.readout27Cat) read h 0 hro_t
+  rw [Catalyst.literals_t] at h1
+  have hprep_t : ShorECDLP.tCount (Catalyst.prepare 1) = 1 := by decide
+  rw [hprep_t] at h1
+  have hbody_t : ((trimOpt (castFinish hce
+      ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
+          (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)).append
+          (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+            (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil)).append
+          (resetProgram 2031616
+            (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+              axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
+            ShorECDLP.Entrant.Schedule27.resetWires1355)))).instantiate read h).tCount ≤ 135643300 := by
+    rw [trimOpt_castFinish, castFinish_instantiate, trimOpt_append, trimOpt_append, trimOpt_append]
+    have hres_t : ∀ h' : Fin (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+        axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat) → Bool,
+        ((trimOpt (resetProgram 2031616 _ ShorECDLP.Entrant.Schedule27.resetWires1355)).instantiate read h').tCount ≤ 0 := by
+      intro h'
+      have hrt : ∀ (n start : Nat) (ws : List Wire) (r : ConstantBit n → Bool) (hist : Fin start → Bool),
+          ((resetProgram n start ws).instantiate r hist).tCount = 0 := by
+        intro n start ws r; induction ws generalizing start with
+        | nil => intro hist; simp [resetProgram, Straight.instantiate, AdaptiveCircuit.tCount]
+        | cons w ws ih =>
+          intro hist
+          simp only [resetProgram, castFinish_instantiate, Straight.instantiate, AdaptiveCircuit.tCount,
+            ih, max_self]
+      have hle := trimOpt_t (resetProgram 2031616 _ ShorECDLP.Entrant.Schedule27.resetWires1355) read h'
+      rwa [hrt] at hle
+    have hR_t : ∀ h' : Fin (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) → Bool,
+        ((trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+          (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil)).instantiate read h').tCount ≤
+          metadataOptWeight ShorECDLP.Entrant.Schedule27.rightWins27Cat
+            ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat 0 := fun h' => by
+      have hax := axisCat_tCount_trimOpt 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+        ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat
+        (ShorECDLP.Entrant.Schedule27.right27Cat_tCount_relation)
+        (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil read h'
+      rwa [List.length_nil] at hax
+    have hL_t : ∀ h' : Fin (0 + r0TotalLen) → Bool,
+        ((trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
+          (0 + r0TotalLen) List.nil)).instantiate read h').tCount ≤
+          metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
+            ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 := fun h' => by
+      have hax := axisCat_tCount_trimOpt 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
+        ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat
+        (ShorECDLP.Entrant.Schedule27.left27Cat_tCount_relation)
+        (0 + r0TotalLen) List.nil read h'
+      rwa [List.length_nil] at hax
+    have hr0_t : ((trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0)).instantiate read h).tCount ≤ 0 := by
+      have hle := trimOpt_t (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0) read h
+      rwa [r0Prepare_tCount 2 3 (by decide) pointX pointY pointX_len pointY_len 0 read h] at hle
+    let pR0 := trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0)
+    let pL := trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)
+    let pR := trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+      (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil)
+    let pRes := trimOpt (resetProgram 2031616
+      (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+        axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
+      ShorECDLP.Entrant.Schedule27.resetWires1355)
+    have hr0_t' : (pR0.instantiate read h).tCount ≤ 0 := hr0_t
+    have h1 := CatAxis.append_tCount_le ((pR0.append pL).append pR) pRes read h 0 hres_t
+    have h2 := CatAxis.append_tCount_le (pR0.append pL) pR read h _ hR_t
+    have h3 := CatAxis.append_tCount_le pR0 pL read h _ hL_t
+    have hex := exact_trimmed_tCount27CatOpt
+    change (((pR0.append pL).append pR).append pRes |>.instantiate read h).tCount ≤ 135643300
+    omega
+  omega
+
+
+theorem optDrop_false_of_largePhase21_false (g : Gate)
+    (h : ApproximatePhase34.largePhase 21 g = false) : optDrop g = false := by
+  cases g with
+  | P d k w =>
+    have hk : ¬ 21 < k := by
+      by_contra hc; simp [ApproximatePhase34.largePhase, hc] at h
+    have h1 : ¬ 26 < k := by omega
+    have h2 : k ≠ 26 := by omega
+    simp [optDrop, ApproximatePhase34.largePhase, selGate, h1, h2]
+  | _ => simp [optDrop, ApproximatePhase34.largePhase, selGate] at h ⊢
+
+theorem chargeOpt_zero_of_largePhase21_false (g : Gate)
+    (h : ApproximatePhase34.largePhase 21 g = false) : chargeOpt g = 0 := by
+  cases g with
+  | P d k w =>
+    have hk : ¬ 21 < k := by
+      by_contra hc; simp [ApproximatePhase34.largePhase, hc] at h
+    have h1 : ¬ 26 < k := by omega
+    have h2 : k ≠ 26 := by omega
+    have hof : optDrop (.P .forward k w) = false := by
+      simp [optDrop, ApproximatePhase34.largePhase, selGate, h1, h2]
+    simp [chargeOpt, hof]
+  | _ => simp [chargeOpt]
+
+theorem costOpt_zero_of_removed21 {n s e : Nat} (p : Straight n s e) (h : removed 21 p = 0) :
+    costOpt p = 0 := by
+  induction p with
+  | done => rfl
+  | measure _ p ih => exact ih h
+  | recordGate i v g p ih =>
+    simp only [removed] at h
+    have hg : ApproximatePhase34.largePhase 21 g = false := by
+      cases h1 : ApproximatePhase34.largePhase 21 g <;> simp_all
+    simp only [costOpt, chargeOpt_zero_of_largePhase21_false g hg, zero_add]
+    exact ih (by omega)
+  | gate g p ih =>
+    cases g with
+    | literal g =>
+      simp only [removed] at h
+      have hg : ApproximatePhase34.largePhase 21 g = false := by
+        cases h1 : ApproximatePhase34.largePhase 21 g <;> simp_all
+      simp only [costOpt, chargeOpt_zero_of_largePhase21_false g hg, zero_add]
+      exact ih (by omega)
+    | whenBit r v g =>
+      simp only [removed] at h
+      have hg : ApproximatePhase34.largePhase 21 g = false := by
+        cases h1 : ApproximatePhase34.largePhase 21 g <;> simp_all
+      simp only [costOpt, chargeOpt_zero_of_largePhase21_false g hg, zero_add]
+      exact ih (by omega)
+
+theorem costOpt_zero_of_residue {n s e} (p : Straight n s e) (h : residue p = 0) :
+    costOpt p = 0 := by
+  induction p with
+  | done => rfl
+  | measure w p ih => exact ih h
+  | recordGate i v g p ih =>
+    have ht : residue p = 0 := by simp only [residue] at h; omega
+    have hg : chargeOpt g = 0 := by cases g <;> simp_all [residue, tCost, chargeOpt]
+    simp [costOpt, hg, ih ht]
+  | gate g p ih =>
+    have ht : residue p = 0 := by cases g <;> simp only [residue] at h <;> omega
+    cases g with
+    | literal g =>
+      have hg : chargeOpt g = 0 := by cases g <;> simp_all [residue, primitivePhaseCost, chargeOpt]
+      simp [costOpt, hg, ih ht]
+    | whenBit r v g =>
+      have hg : chargeOpt g = 0 := by cases g <;> simp_all [residue, tCost, chargeOpt]
+      simp [costOpt, hg, ih ht]
+
+theorem costOpt_literalProgram_false {n s : Nat} (c : Circuit)
+    (h : ∀ g ∈ c, optDrop g = false) :
+    costOpt (literalProgram (n := n) (s := s) c) = 0 := by
+  induction c with
+  | nil => rfl
+  | cons g gs ih =>
+    change costOpt (.gate (.literal g) (literalProgram (n := n) (s := s) gs)) = 0
+    simp [costOpt, chargeOpt_false g (h g List.mem_cons_self),
+      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+
+theorem win27Cat_costOpt (w : Window 2031616) (hw : ShorECDLP.Entrant.Schedule27.IsWin27Cat w) (start : Nat) :
+    costOpt (w.program start) = 0 := by
+  rcases hw with rfl | rfl | ⟨d, rfl⟩
+  · dsimp only [ShorECDLP.Entrant.Schedule27.leftHeadCatWin27]
+    rw [costOpt_append, costOpt_compile (n := 2031616)]
+    have hs : costOpt (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 ShorECDLP.Entrant.Schedule27.top14Bank)) = 0 := by
+      apply costOpt_literalProgram_false
+      intro g hg
+      exact optDrop_false_of_largePhase21_false g
+        (sineFromPlus3Pi32H_largePhase_false 14 (by decide) ShorECDLP.Entrant.Schedule27.top14Bank 21 (by decide) g hg)
+    have hb : costOpt ((ShorECDLP.Entrant.Schedule27.bodyCatWin27 ShorECDLP.Entrant.Schedule27.leftHeadDigit27).program start) = 0 := by
+      apply costOpt_zero_of_removed21
+      dsimp only [ShorECDLP.Entrant.Schedule27.bodyCatWin27]
+      have hcf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight 2031616 start e1),
+          removed 21 (castFinish heq p) = removed 21 p := by intro _ _ heq _; subst heq; rfl
+      rw [hcf, removed18_reindex]
+      exact (signedBodyCore1355_static 16 (.inl rfl) start).2.1
+    rw [hs, hb, add_zero]
+  · dsimp only [ShorECDLP.Entrant.Schedule27.rightHeadCatWin27]
+    rw [costOpt_append, costOpt_compile (n := 2031616)]
+    have hs : costOpt (literalProgram (n := 2031616) (s := start) (sineFromPlus3Pi32 ShorECDLP.Entrant.Schedule27.top14Bank)) = 0 := by
+      apply costOpt_literalProgram_false
+      intro g hg
+      exact optDrop_false_of_largePhase21_false g
+        (sineFromPlus3Pi32H_largePhase_false 14 (by decide) ShorECDLP.Entrant.Schedule27.top14Bank 21 (by decide) g hg)
+    have hb : costOpt ((ShorECDLP.Entrant.Schedule27.bodyCatWin27 ShorECDLP.Entrant.Schedule27.rightHeadDigit27).program start) = 0 := by
+      apply costOpt_zero_of_removed21
+      dsimp only [ShorECDLP.Entrant.Schedule27.bodyCatWin27]
+      have hcf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight 2031616 start e1),
+          removed 21 (castFinish heq p) = removed 21 p := by intro _ _ heq _; subst heq; rfl
+      rw [hcf, removed18_reindex]
+      exact (signedBodyCore1355_static 16 (.inl rfl) start).2.1
+    rw [hs, hb, add_zero]
+  · dsimp only [ShorECDLP.Entrant.Schedule27.bodyCatWin27]
+    apply costOpt_zero_of_removed21
+    have hcf : ∀ {e1 e2} (heq : e1 = e2) (p : Straight 2031616 start e1),
+        removed 21 (castFinish heq p) = removed 21 p := by intro _ _ heq _; subst heq; rfl
+    rw [hcf, removed18_reindex]
+    exact (signedBodyCore1355_static d.k d.hk start).2.1
+
+private theorem joint_error18_256_207_tight_opt : Trim18.account26 256 0 + Trim18.account26 207 0 ≤ 19159 / 1000000000 := by
+  have hz : Trim18.account26 25 0 = 0 := by norm_num [Trim18.account26, Trim18.potential26, Trim18.unit26]
+  rw [show 256 = 25 + 231 from rfl, show 207 = 25 + 182 from rfl,
+    Trim18.account26_append, Trim18.account26_append, hz]
+  norm_num only [zero_add]
+  have h1 := Trim18.account26_geometric 231 25 (by decide)
+  have h2 := Trim18.account26_geometric 182 25 (by decide)
+  have hp1 : Trim18.potential26 (25 + 231 + 2) ≤ Trim18.unit26 / 16 := by
+    unfold Trim18.potential26 Trim18.unit26
+    rw [show max 27 (25 + 231 + 2) = 258 by decide]
+    have h31 : (2 : ℝ) ^ 31 ≤ (2 : ℝ) ^ 258 := pow_le_pow_right₀ (by norm_num) (by decide)
+    rw [show (6283186 / 1000000 : ℝ) / 2 ^ 27 / 16 = (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ 31 by norm_num]
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) h31
+  have hp2 : Trim18.potential26 (25 + 182 + 2) ≤ Trim18.unit26 / 16 := by
+    unfold Trim18.potential26 Trim18.unit26
+    rw [show max 27 (25 + 182 + 2) = 209 by decide]
+    have h31 : (2 : ℝ) ^ 31 ≤ (2 : ℝ) ^ 209 := pow_le_pow_right₀ (by norm_num) (by decide)
+    rw [show (6283186 / 1000000 : ℝ) / 2 ^ 27 / 16 = (6283186 / 1000000 : ℝ) / (2 : ℝ) ^ 31 by norm_num]
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) h31
+  have hp27 : Trim18.potential26 (25 + 2) = Trim18.unit26 := by norm_num [Trim18.potential26, Trim18.unit26]
+  rw [hp27] at h1 h2
+  norm_num only [Nat.cast_ofNat] at h1 h2
+  have hu : (409 + 1 / 4 : ℝ) * Trim18.unit26 ≤ 19159 / 1000000000 := by norm_num [Trim18.unit26]
+  linarith
+
+theorem source27Cat_costOpt_opt : costOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat.program ≤ 24028 / 1000000000 := by
+  have hL := axisCat_costOpt_exact 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
+    (fun w hw start => win27Cat_costOpt w (by
+      rcases List.mem_cons.mp hw with rfl | hw
+      · exact Or.inl rfl
+      · obtain ⟨d, _, rfl⟩ := List.mem_map.mp hw
+        exact Or.inr (Or.inr ⟨d, rfl⟩)) start)
+    (0 + r0TotalLen) List.nil
+  have hR := axisCat_costOpt_exact 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
+    (fun w hw start => win27Cat_costOpt w (by
+      rcases List.mem_cons.mp hw with rfl | hw
+      · exact Or.inr (Or.inl rfl)
+      · obtain ⟨d, _, rfl⟩ := List.mem_map.mp hw
+        exact Or.inr (Or.inr ⟨d, rfl⟩)) start)
+    (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil
+  have hlw : (ShorECDLP.Entrant.Schedule27.leftWins27Cat.map (fun w => w.wires.length)).sum = 256 := by
+    have h := congrArg (fun l => (l.map Prod.snd).sum) ShorECDLP.Entrant.Schedule27.leftWins27Cat_meta
+    simp only [List.map_map, Function.comp_def] at h
+    rw [h, ShorECDLP.Entrant.Schedule27.leftMeta27Cat]
+    simp only [List.map_append, List.map_replicate, List.map_cons, List.map_nil, List.sum_append,
+      List.sum_replicate, smul_eq_mul, List.sum_cons, List.sum_nil]
+    omega
+  have hrw : (ShorECDLP.Entrant.Schedule27.rightWins27Cat.map (fun w => w.wires.length)).sum = 207 := by
+    have h := congrArg (fun l => (l.map Prod.snd).sum) ShorECDLP.Entrant.Schedule27.rightWins27Cat_meta
+    simp only [List.map_map, Function.comp_def] at h
+    rw [h, ShorECDLP.Entrant.Schedule27.rightMeta27Cat]
+    simp only [List.map_append, List.map_replicate, List.sum_append, List.sum_replicate, smul_eq_mul]
+  have hcL : selCountAxis ShorECDLP.Entrant.Schedule27.leftWins27Cat 0 = 57 := by decide
+  have hcR : selCountAxis ShorECDLP.Entrant.Schedule27.rightWins27Cat 0 = 47 := by decide
+  rw [hlw, List.length_nil] at hL; rw [hrw, List.length_nil] at hR
+  rw [hcL] at hL; rw [hcR] at hR
+  have hr0 : costOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0) = 0 :=
+    costOpt_zero_of_removed21 _ (r0Prepare_removed 2 3 (by decide) pointX pointY pointX_len pointY_len 0)
+  have hreset : costOpt (resetProgram 2031616
+      (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
+        axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
+      ShorECDLP.Entrant.Schedule27.resetWires1355) = 0 := by
+    apply costOpt_zero_of_residue
+    have hz : ∀ (n start : Nat) (ws : List Wire), residue (resetProgram n start ws) = 0 := by
+      intro n start ws; induction ws generalizing start with
+      | nil => simp [resetProgram, residue]
+      | cons w ws ih => simpa [resetProgram, residue_cast, residue] using ih (start + 1)
+    exact hz _ _ _
+  have hro : costOpt ShorECDLP.Entrant.Schedule27.readout27Cat = 0 := by
+    apply costOpt_zero_of_residue
+    simp only [ShorECDLP.Entrant.Schedule27.readout27Cat,
+      ShorECDLP.Entrant.Schedule27.readoutL27,
+      ShorECDLP.Entrant.Schedule27.readoutR27, residue_cast, residue_append, Readout7.residue_suffix7]
+  unfold ShorECDLP.Entrant.Schedule27.rawEntry27Cat Single.fixedEntry; dsimp only
+  rw [costOpt_reindex]
+  simp only [ShorECDLP.Entrant.Schedule27.fullProgram27Cat, costOpt_append,
+    ShorECDLP.Entrant.Schedule27.program27Cat]
+  rw [costOpt_literals_false _ _ (by decide : ∀ g ∈ Catalyst.prepare 1, optDrop g = false)]
+  simp only [costOpt_cast, costOpt_append, zero_add, add_zero, hr0, hreset, hro, hL, hR]
+  have hj := joint_error18_256_207_tight_opt
+  have hunit : ((57 : Nat) : ℝ) * Trim18.unit26 + ((47 : Nat) : ℝ) * Trim18.unit26 =
+      (104 : ℝ) * ((6283186 / 1000000 : ℝ) / 2 ^ 27) := by norm_num [Trim18.unit26]
+  have h104 : (104 : ℝ) * ((6283186 / 1000000 : ℝ) / 2 ^ 27) ≤ 4869 / 1000000000 := by
+    norm_num
+  linarith
+
+
+def entryTrimOpt (e : StraightEntry) : StraightEntry where
+  coefficients := e.coefficients
+  finalCursor := e.finalCursor
+  program := trimOpt e.program
+
+private theorem entryTrimOpt_fixedEntry_coefficients {n e : Nat} (f : Fin n → PointCoeff) (p : Straight n 0 e) :
+    (entryTrimOpt (Single.fixedEntry f p)).coefficients = List.ofFn f := rfl
+
+theorem trimmed27Cat_coefficients_opt :
+    (entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).coefficients =
+      List.ofFn ShorECDLP.Entrant.Schedule27.coefficientAt27 := by
+  rw [ShorECDLP.Entrant.Schedule27.rawEntry27Cat]
+  exact entryTrimOpt_fixedEntry_coefficients ShorECDLP.Entrant.Schedule27.coefficientAt27
+    ShorECDLP.Entrant.Schedule27.fullProgram27Cat
+
+theorem trimOpt_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCoeff)
+    (p : Straight n 0 e) (Q : Point) (B : Nat)
+    (hp : ∀ read, ((trimOpt p).instantiate read Fin.elim0).tCount ≤ B) :
+    ((entryTrimOpt (Single.fixedEntry coeffs p)).instantiate Q).tCount ≤ B := by
+  change ((trimOpt (Single.fixedEntry coeffs p).program).instantiate _ Fin.elim0).tCount ≤ B
+  unfold Single.fixedEntry; dsimp only
+  rw [trimOpt_reindex, reindexStraight_instantiate]
+  exact hp _
+
+theorem trimmed27Cat_tCount_opt (Q : Point) :
+    ((entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).instantiate Q).tCount ≤ 135643301 := by
+  rw [ShorECDLP.Entrant.Schedule27.rawEntry27Cat]
+  exact trimOpt_fixedEntry_tCount ShorECDLP.Entrant.Schedule27.coefficientAt27
+    ShorECDLP.Entrant.Schedule27.fullProgram27Cat Q 135643301
+    (fun r => full27Cat_trimOpt_tCount r Fin.elim0)
+
+theorem trimOpt_certificate_generic (limits : Limits) (layout : DecodeLayout) (entry : StraightEntry)
+    (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
+    (hs : Within ws entry.program) (hcost : costOpt entry.program ≤ 24028 / 1000000000)
+    (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
+      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+        (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
+    Certificate limits layout (entryTrimOpt entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
+  gateBudget := (trimOpt_slots entry.program).trans cert.gateBudget
+  recordBudget := cert.recordBudget
+  tableBudget := cert.tableBudget
+  candidateBudget := cert.candidateBudget
+  wellFormed := trimOpt_wellFormed entry.program cert.wellFormed
+  resources := by
+    intro Q
+    have hsup := (trimOpt_within entry.program ws hs).instantiate (readConstant entry.coefficients.get Q) Fin.elim0
+    have hc : (((entryTrimOpt entry).instantiate Q).wires.dedup.toFinset).card ≤ ws.length := by
+      apply (Finset.card_le_card ?_).trans (List.toFinset_card_le ws)
+      intro w hw; exact List.mem_toFinset.mpr (hsup (by simpa only [List.mem_toFinset, List.mem_dedup] using hw))
+    have hqc : ((entryTrimOpt entry).instantiate Q).qubitCount ≤ ws.length := by
+      rw [List.toFinset_card_of_nodup (List.nodup_dedup _)] at hc; exact hc
+    refine ⟨hqc, (trimOpt_t entry.program _ _).trans (cert.resources Q).2.1, ?_⟩
+    have he := (entryTrimOpt entry).program.measurementCount (readConstant entry.coefficients.get Q) Fin.elim0
+    simpa only [Nat.add_zero] using he.le
+  success := by
+    intro Q d hn hd
+    let acc : (Fin entry.finalCursor → Bool) → Bool := fun h => (verifiedCandidate layout Q (List.ofFn h)).isSome
+    have h := trimOpt_expectation_sqrt (readConstant entry.coefficients.get Q) entry.program
+      Fin.elim0 (ket zeroBasisState) (fun h => !acc h) cert.wellFormed
+    have hA := ComplementLoss.expectation_compl (readConstant entry.coefficients.get Q)
+      entry.program Fin.elim0 (ket zeroBasisState) acc cert.wellFormed
+    have hB := ComplementLoss.expectation_compl (readConstant entry.coefficients.get Q)
+      (trimOpt entry.program) Fin.elim0 (ket zeroBasisState) acc (trimOpt_wellFormed entry.program cert.wellFormed)
+    dsimp only [acc] at hA hB h
+    rw [expectation_verified, normSq_ket] at hA hB
+    rw [normSq_ket, Real.sqrt_one, mul_one] at h
+    have hS := hstrong Q d hn hd
+    change 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+      ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
+        (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
+    have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
+        (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
+        (99975816 / 1000000000 : ℝ) ^ 2 := by linarith
+    have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
+        (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
+        99975816 / 1000000000 :=
+      (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
+    have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) (trimOpt entry.program) Fin.elim0
+        (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
+      have hsum : (99975816 / 1000000000 : ℝ) + 24028 / 1000000000 ≤ 1 / 10 := by norm_num
+      linarith
+    have ht_fail : expectation (readConstant entry.coefficients.get Q) (trimOpt entry.program) Fin.elim0
+        (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤ 1 / 100 := by
+      have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) ht_sqrt 2
+      rw [Real.sq_sqrt (ComplementLoss.expectation_nonneg _ _ _ _ _)] at hsq
+      linarith [show ((1 / 10 : ℝ) ^ 2) = 1 / 100 by norm_num]
+    change 99 / 100 ≤ Instrument.bornMass
+      (((trimOpt entry.program).instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
+        (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)
+    linarith
+
+
+attribute [local irreducible] ShorECDLP.Entrant.Schedule27.rawEntry27Cat
+  ShorECDLP.Entrant.Schedule27.fullProgram27Cat ShorECDLP.Entrant.Schedule27.program27Cat
+  ShorECDLP.Entrant.Schedule27.readout27Cat ShorECDLP.Entrant.Schedule27.rawLayout27Cat
+  ShorECDLP.Entrant.Schedule27.rawBounds27Cat
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 4000000 in
+theorem trimOpt_certificate27Cat
+    (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
+      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+        ((ShorECDLP.Entrant.Schedule27.rawEntry27Cat.instantiate Q).run.filter
+          (fun b => (verifiedCandidate ShorECDLP.Entrant.Schedule27.rawLayout27Cat Q b.history).isSome))
+        (ket zeroBasisState)) :
+    Certificate ShorECDLP.Entrant.Schedule27.rawLimits27
+      ShorECDLP.Entrant.Schedule27.rawLayout27Cat
+      (entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat)
+      ⟨1322, 135643301, 7900000000⟩ := by
+  have hbase := trimOpt_certificate_generic ShorECDLP.Entrant.Schedule27.rawLimits27
+    ShorECDLP.Entrant.Schedule27.rawLayout27Cat
+    ShorECDLP.Entrant.Schedule27.rawEntry27Cat
+    ShorECDLP.Entrant.Schedule27.rawBounds27Cat (List.range 1322)
+    ShorECDLP.Entrant.Schedule27.raw_certificate27Cat
+    ShorECDLP.Entrant.Schedule27.source27Cat_within
+    source27Cat_costOpt_opt hstrong
+  refine ⟨hbase.gateBudget, hbase.recordBudget, hbase.tableBudget, hbase.candidateBudget,
+    hbase.wellFormed, ?_, hbase.success⟩
+  intro Q
+  have hq : ((entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).instantiate Q).qubitCount ≤ 1322 := by
+    simpa only [List.length_range] using (hbase.resources Q).1
+  have hm : ((entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).instantiate Q).measurementCount ≤ 7900000000 :=
+    (hbase.resources Q).2.2.trans ShorECDLP.Entrant.Schedule27.source27Cat_cursor_le
+  exact ⟨hq, trimmed27Cat_tCount_opt Q, hm⟩
+
+end
+end ShorECDLP.Entrant.Opt
+
 namespace ShorECDLP.Entrant.Schedule27Actual
 open Quantum Challenge Secp256k1 AndGadget WEXCredit ConditionalCatalyst ApproximatePhase34
 open Paper2607_13816 Paper2607_13816.ChallengeMigration
@@ -3934,18 +5179,18 @@ set_option linter.unusedSimpArgs false
 attribute [local irreducible] List.ofFn Single.fixedEntry
   Readout7.suffix7 CatAxis.axisCat ConditionalCatalyst.compile
   Schedule27.rawEntry27Cat Schedule27.fullProgram27Cat Schedule27.program27Cat Schedule27.readout27Cat
-  Schedule27.entryTrim18 Schedule27.rawLayout27Cat Schedule27.specializeEntry27
+  Schedule27.entryTrim18 Schedule27.rawLayout27Cat Schedule27.rawBounds27Cat Schedule27.specializeEntry27
 
 def entry : StraightEntry :=
-  specializeEntry27 (entryTrim18 rawEntry27Cat) trimmed27Cat_coefficients
+  specializeEntry27 (Opt.entryTrimOpt rawEntry27Cat) Opt.trimmed27Cat_coefficients_opt
 
 def layout : DecodeLayout := rawLayout27Cat
 
-def bounds : Bounds := ⟨1322, 135643405, 7900000000⟩
+def bounds : Bounds := ⟨1322, 135643301, 7900000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
-  specializeEntry27_certificate (entryTrim18 rawEntry27Cat) trimmed27Cat_coefficients
-    rawLayout27Cat bounds trim18_certificate27Cat
+  specializeEntry27_certificate (Opt.entryTrimOpt rawEntry27Cat) Opt.trimmed27Cat_coefficients_opt
+    rawLayout27Cat bounds (Opt.trimOpt_certificate27Cat strong_success27Cat)
 
 end
 end ShorECDLP.Entrant.Schedule27Actual
@@ -3953,7 +5198,7 @@ end ShorECDLP.Entrant.Schedule27Actual
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1322, 135643405, 7900000000⟩
+def bounds : Bounds := ⟨1322, 135643301, 7900000000⟩
 def entry : StraightEntry := Schedule27Actual.entry
 def layout : DecodeLayout := Schedule27Actual.layout
 set_option maxRecDepth 30000 in
