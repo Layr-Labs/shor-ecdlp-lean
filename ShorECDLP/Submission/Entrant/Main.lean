@@ -1843,7 +1843,7 @@ private theorem badMass_perWindow_le :
         (((lateDivWeightPPB t + lateMulWeightPPB t : Nat) : ℝ) / 1000000000) * (4 * ((badStackOddT t).card : ℝ)))).sum) * ((1 : ℝ) / (2 : ℝ) ^ 256) +
       (1 + ((((List.range' 414 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
       coinBaseFrac ≤
-      85525440 / 1000000000000 := by
+      85503089 / 1000000000000 := by
   have hcard := badStackOdd460_card
   have hppb_sum : ((List.range' 414 25).map (fun t => lateDivWeightPPB t + lateMulWeightPPB t)).sum = 5561876 := by decide
   have hprod_sum : ((List.range' 414 25).map (fun t => (lateDivWeightPPB t + lateMulWeightPPB t) * 4 * lateSkyNum12 t)).sum = 1393563665318252 := by decide
@@ -1903,7 +1903,7 @@ private theorem badMass_perWindow_le :
       3 * (YBlinding.cNat : ℝ) * (2 : ℝ) ^ (256 - BodyWindow.ybFW) / (2 : ℝ) ^ 256 +
       (1393563665318252 : ℝ) / 10 ^ 21 +
       (1 + ((5561876 : Nat) : ℝ) / 1000000000) * ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) +
-      coinBaseFrac ≤ 85525440 / 1000000000000 := by
+      coinBaseFrac ≤ 85503089 / 1000000000000 := by
     norm_num [LowQPeripherals.rsubFK, BodyWindow.ybFK, LowQPeripherals.rsubFW, BodyWindow.ybFW, YBlinding.cNat, coinBaseFrac]
   linarith
 
@@ -2142,7 +2142,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
       L1Bound ((2 : ℝ) ^ 129 / (2 : ℝ) ^ 256) D₂ →
       (∀ P, (S.map (fun x => pointMass x.2 P)).sum ≤ D₁ P + D₂ P) →
       (S.map (fun x => normSq x.2)).sum ≤ 1 →
-      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (85525440 / 1000000000000 : ℝ) := by
+      (S.map (fun x => trajBadSum ws x.2)).sum ≤ (ws.length : ℝ) * (85503089 / 1000000000000 : ℝ) := by
   induction ws with
   | nil =>
     intro S _ _ _ _ _ _ _
@@ -2158,7 +2158,7 @@ theorem trajBadSum_goodWins_bound (Q : Point)
     have hbad_sum : (S.map (fun x =>
         let χ := Quantum.run w.pre (Quantum.run (w.model.physical.wires.reverse.map Gate.H) x.2)
         normSq (restrictState (fun s => ¬ w.goodDet s) χ) + weightedMass w.coinBadFrac χ)).sum ≤
-        85525440 / 1000000000000 := by
+        85503089 / 1000000000000 := by
       have h1 := list_sum_map_le S _ _ (fun x hx => hgw.bad_le x.2 (hS x hx))
       let Cfn : Nat → Point := fun v => constantPoint Q (wideCoeffs27 hgw.d (rows1355 hgw.d.k (if v < 2 ^ hgw.d.k then 2 ^ hgw.d.k - 1 - v else v - 2 ^ hgw.d.k)))
       let negFn : Nat → Bool := fun v => decide (v < 2 ^ hgw.d.k)
@@ -2381,7 +2381,7 @@ theorem S0_r0_pointMass_le (P : Point) :
 
 theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) :
     2 * Real.sqrt ((S0_r0.map (fun x => trajBadSum (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn) x.2)).sum) ≤
-      96108000 / 1000000000 := by
+      96095442 / 1000000000 := by
   have hgoodL : ∀ w ∈ leftApprox27 Q hQ hn, GoodWin27 Q w := by
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
@@ -2433,7 +2433,7 @@ theorem totalTrajBadSum27_bound (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0
   have hlenAll : (leftApprox27 Q hQ hn ++ rightApprox27 Q hQ hn).length = 27 := by
     simp [leftApprox27, rightApprox27, leftTailDigits27, rightTailDigits27]
   rw [hlenAll] at hlin
-  have hnum : (27 : ℝ) * (85525440 / 1000000000000 : ℝ) ≤ (48054000 / 1000000000 : ℝ) ^ 2 := by norm_num
+  have hnum : (27 : ℝ) * (85503089 / 1000000000000 : ℝ) ≤ (48047721 / 1000000000 : ℝ) ^ 2 := by norm_num
   have hrt := (Real.sqrt_le_sqrt (hlin.trans hnum)).trans_eq (Real.sqrt_sq (by norm_num))
   linarith
 
@@ -2646,7 +2646,7 @@ private theorem list_sqrt_sum_sq_add_27 {α : Type} (xs : List α) (f g : α →
 theorem program27Cat_event_sqrt_upper (Q : Point) (hQ : order • Q = 0) (hn : Q ≠ 0) (accept : Nat → Nat → Bool) :
     Real.sqrt (Instrument.bornMass ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
       (fun b => fineEvent27Cat accept b.history)) (ket zeroBasisState)) ≤
-      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 96108000 / 1000000000 := by
+      Real.sqrt (windowedEventMass3 Q zeroBasisState 256 207 accept) + 96095442 / 1000000000 := by
   set read := readConstant coefficientAt27 Q
   let term27 (lhs rhs : List Bool) : Instrument :=
     if accept (fourierWordLSB lhs.reverse) (fourierWordLSB rhs.reverse) then resetTerminal27 else List.nil
@@ -3308,12 +3308,12 @@ theorem full27Cat_wellFormed : fullProgram27Cat.WellFormed :=
   straight_append_wellFormed _ _ program27Cat_wellFormed readout27Cat_wellFormed
 
 theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d • G) :
-    1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((rawEntry27Cat.instantiate Q).run.filter (fun b => (verifiedCandidate rawLayout27Cat Q b.history).isSome))
       (ket zeroBasisState) := by
   have hQ : order • Q = 0 := by rw [hd, smul_comm order d, generator_nsmul_eq_zero, nsmul_zero]
   rw [rawEntry27Cat, Single.fixedEntry_instantiate]
-  have hneighbor : 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+  have hneighbor : 1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((program27Cat.instantiate (readConstant coefficientAt27 Q) Fin.elim0).run.filter
         (fun b => fineEvent27Cat (pairRecovered28 d) b.history)) (ket zeroBasisState) := by
     have hideal_succ : (99998504 / 100000000 : ℝ) ≤ windowedEventMass3 Q zeroBasisState 256 207 (pairRecovered28 d) := by
@@ -3400,9 +3400,9 @@ theorem strong_success27Cat (Q : Point) (d : Nat) (hn : Q ≠ 0) (hd : Q = d •
       have hsq : windowedEventMass3 Q zeroBasisState 256 207 (fun a b => !pairRecovered28 d a b) ≤ (3867816 / 1000000000 : ℝ) ^ 2 :=
         hideal_fail.trans (by norm_num)
       exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by norm_num))
-    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState)) ≤ 99975816 / 1000000000 := by
+    have hphys_sqrt : Real.sqrt (Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState)) ≤ 99963258 / 1000000000 := by
       linarith
-    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState) ≤ (99975816 / 1000000000 : ℝ) ^ 2 := by
+    have hphys_fail : Instrument.bornMass (runL.filter (fun b => fineEvent27Cat (fun a c => !pairRecovered28 d a c) b.history)) (ket zeroBasisState) ≤ (99963258 / 1000000000 : ℝ) ^ 2 := by
       have h := pow_le_pow_left₀ (Real.sqrt_nonneg _) hphys_sqrt 2
       rwa [Real.sq_sqrt (instrument_bornMass_nonneg _ _)] at h
     linarith
@@ -3806,7 +3806,7 @@ theorem raw_certificate27Cat : Certificate rawLimits27 rawLayout27Cat rawEntry27
       rw [Straight.measurementCount]; omega
   success := by
     intro Q d hn hd
-    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99975816 / 1000000000 : ℝ) ^ 2).trans (strong_success27Cat Q d hn hd)
+    exact (by norm_num : (99 / 100 : ℝ) ≤ 1 - (99963258 / 1000000000 : ℝ) ^ 2).trans (strong_success27Cat Q d hn hd)
 
 def entryTrim18 (e : StraightEntry) : StraightEntry where
   coefficients := e.coefficients
@@ -3817,7 +3817,7 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
     (hs : Within ws entry.program) (hcost : cost26 entry.program ≤ 19159 / 1000000000)
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+      1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
     Certificate limits layout (entryTrim18 entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
   gateBudget := (trim26_slots entry.program).trans cert.gateBudget
@@ -3849,15 +3849,15 @@ theorem trim18_certificate_generic (limits : Limits) (layout : DecodeLayout) (en
     rw [expectation_verified, normSq_ket] at hA hB
     rw [normSq_ket, Real.sqrt_one, mul_one] at h
     have hS := hstrong Q d hn hd
-    change 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    change 1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
     have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
-        (99975816 / 1000000000 : ℝ) ^ 2 := by linarith
+        (99963258 / 1000000000 : ℝ) ^ 2 := by linarith
     have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
-        99975816 / 1000000000 :=
+        99963258 / 1000000000 :=
       (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
     have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) (trim 26 entry.program) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
@@ -5044,7 +5044,7 @@ theorem source27Cat_costOpt_opt : costOpt ShorECDLP.Entrant.Schedule27.rawEntry2
 
 
 
-/-! ## Moat cut: drop the first three remaining unselected `k = 26` gates. -/
+/-! ## Moat cut: drop the first 174 remaining unselected `k = 26` gates. -/
 
 def extraGate : Gate → Bool
   | .P _ k w => decide (k = 26) && !selWire w
@@ -6333,8 +6333,8 @@ theorem winExtra_right :
     exact Or.inr (Or.inr ⟨d, rfl⟩)
 
 theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 → Bool) :
-    ((dropN 3 (trimOpt ShorECDLP.Entrant.Schedule27.fullProgram27Cat)).instantiate read h).tCount ≤
-      135643298 := by
+    ((dropN 174 (trimOpt ShorECDLP.Entrant.Schedule27.fullProgram27Cat)).instantiate read h).tCount ≤
+      135643127 := by
   unfold ShorECDLP.Entrant.Schedule27.fullProgram27Cat ShorECDLP.Entrant.Schedule27.program27Cat
   have hprep_nf : ∀ g ∈ Catalyst.prepare 1, optDrop g = false := by decide
   have hprep_ex : ∀ g ∈ Catalyst.prepare 1, extraGate g = false := by decide
@@ -6402,9 +6402,9 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
                   axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
                 ShorECDLP.Entrant.Schedule27.resetWires1355))))) = 309 := by
     rw [extraCount_literals_false _ _ hprep_ex, hbodyCount]
-  rw [dropN_append, dropN_literals_false 3 _ _ hprep_ex, hprefCount]
-  -- 3 - 309 = 0, so the readout is unchanged and the three drops stay in the body.
-  have hsub : 3 - 309 = 0 := by decide
+  rw [dropN_append, dropN_literals_false 174 _ _ hprep_ex, hprefCount]
+  -- 174 - 309 = 0, so the readout is unchanged and the 174 drops stay in the body.
+  have hsub : 174 - 309 = 0 := by decide
   rw [hsub, dropN_zero]
   have hro_t : ∀ h' : Fin ShorECDLP.Entrant.Schedule27.cursor27Cat → Bool,
       ((trimOpt ShorECDLP.Entrant.Schedule27.readout27Cat).instantiate read h').tCount ≤ 0 := by
@@ -6420,7 +6420,7 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
     omega
   have h1 := CatAxis.append_tCount_le
     (AndGadget.literals (Catalyst.prepare 1)
-      (dropN 3 (trimOpt (castFinish hce
+      (dropN 174 (trimOpt (castFinish hce
         ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
@@ -6434,7 +6434,7 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
   have hprep_t : ShorECDLP.tCount (Catalyst.prepare 1) = 1 := by decide
   rw [hprep_t] at h1
   have hbody_t :
-      ((dropN 3 (trimOpt (castFinish hce
+      ((dropN 174 (trimOpt (castFinish hce
         ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
@@ -6443,8 +6443,8 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
               (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
                 axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
               ShorECDLP.Entrant.Schedule27.resetWires1355))))).instantiate read h).tCount ≤
-        135643297 :=
-    show ((dropN 3 (trimOpt (castFinish hce
+        135643126 :=
+    show ((dropN 174 (trimOpt (castFinish hce
         ((((r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat (0 + r0TotalLen) List.nil)).append
             (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
@@ -6453,7 +6453,7 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
               (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat +
                 axisCount ShorECDLP.Entrant.Schedule27.rightWins27Cat)
               ShorECDLP.Entrant.Schedule27.resetWires1355))))).instantiate read h).tCount ≤
-        135643297 from by
+        135643126 from by
           rw [trimOpt_castFinish, dropN_cast, castFinish_instantiate]
           rw [trimOpt_append, trimOpt_append, trimOpt_append]
           rw [dropN_append, dropN_append, dropN_append]
@@ -6500,26 +6500,26 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
               (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil read h'
             rwa [List.length_nil] at hax
           have hL_t : ∀ h' : Fin (0 + r0TotalLen) → Bool,
-              ((dropN 3 (trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
-                (0 + r0TotalLen) List.nil))).instantiate read h').tCount + 3 ≤
+              ((dropN 174 (trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
+                (0 + r0TotalLen) List.nil))).instantiate read h').tCount + 174 ≤
                 metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
                   ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 := fun h' => by
             have hax := axisCat_tCount_dropN 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
               ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat
               (ShorECDLP.Entrant.Schedule27.left27Cat_tCount_relation)
-              winExtra_left 3 (0 + r0TotalLen) List.nil read h'
+              winExtra_left 174 (0 + r0TotalLen) List.nil read h'
             rw [List.length_nil, extraCountAxis_left] at hax
             simpa using hax
           have hr0_t :
-              ((dropN 3 (trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0))).instantiate
+              ((dropN 174 (trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0))).instantiate
                 read h).tCount ≤ 0 := by
-            have hle := dropN_t 3
+            have hle := dropN_t 174
               (trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0)) read h
             have hle2 := trimOpt_t (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0) read h
             have hz := r0Prepare_tCount 2 3 (by decide) pointX pointY pointX_len pointY_len 0 read h
             omega
-          let pR0 := dropN 3 (trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0))
-          let pL := dropN 3 (trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
+          let pR0 := dropN 174 (trimOpt (r0Prepare (n := 2031616) 2 3 pointX pointY pointX_len pointY_len 0))
+          let pL := dropN 174 (trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.leftWins27Cat
             (0 + r0TotalLen) List.nil))
           let pR := trimOpt (CatAxis.axisCat 1 ShorECDLP.Entrant.Schedule27.rightWins27Cat
             (0 + r0TotalLen + axisCount ShorECDLP.Entrant.Schedule27.leftWins27Cat) List.nil)
@@ -6532,16 +6532,16 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
             (metadataOptWeight ShorECDLP.Entrant.Schedule27.rightWins27Cat
               ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat 0) hR_t
           have hleft_ge :
-              3 ≤ metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
+              174 ≤ metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
                 ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 := by
             have := hL_t (fun _ => false)
             omega
           have hC := CatAxis.append_tCount_le pR0 pL read h
             (metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
-              ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 - 3)
+              ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 - 174)
             (fun h' => by
               have ht := hL_t h'
-              have hp : (pL.instantiate read h').tCount + 3 ≤
+              have hp : (pL.instantiate read h').tCount + 174 ≤
                   metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
                     ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 := by
                 simpa [pL] using ht
@@ -6550,12 +6550,12 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
           have hr0_t' : (pR0.instantiate read h).tCount ≤ 0 := hr0_t
           have hmeta :
               (metadataOptWeight ShorECDLP.Entrant.Schedule27.leftWins27Cat
-                  ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 - 3) +
+                  ShorECDLP.Entrant.Schedule27.leftTCountMeta27Cat 0 - 174) +
                 metadataOptWeight ShorECDLP.Entrant.Schedule27.rightWins27Cat
-                  ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat 0 = 135643297 := by
+                  ShorECDLP.Entrant.Schedule27.rightTCountMeta27Cat 0 = 135643126 := by
             have := hex
             omega
-          change ((((pR0.append pL).append pR).append pRes).instantiate read h).tCount ≤ 135643297
+          change ((((pR0.append pL).append pR).append pRes).instantiate read h).tCount ≤ 135643126
           omega
   omega
 
@@ -6563,7 +6563,7 @@ theorem full27Cat_dropN_tCount (read : ConstantBit 2031616 → Bool) (h : Fin 0 
 def entryTrimOpt (e : StraightEntry) : StraightEntry where
   coefficients := e.coefficients
   finalCursor := e.finalCursor
-  program := dropN 3 (trimOpt e.program)
+  program := dropN 174 (trimOpt e.program)
 
 private theorem entryTrimOpt_fixedEntry_coefficients {n e : Nat} (f : Fin n → PointCoeff) (p : Straight n 0 e) :
     (entryTrimOpt (Single.fixedEntry f p)).coefficients = List.ofFn f := rfl
@@ -6577,42 +6577,42 @@ theorem trimmed27Cat_coefficients_opt :
 
 theorem trimOpt_fixedEntry_tCount {n e : Nat} (coeffs : Fin n → PointCoeff)
     (p : Straight n 0 e) (Q : Point) (B : Nat)
-    (hp : ∀ read, ((dropN 3 (trimOpt p)).instantiate read Fin.elim0).tCount ≤ B) :
+    (hp : ∀ read, ((dropN 174 (trimOpt p)).instantiate read Fin.elim0).tCount ≤ B) :
     ((entryTrimOpt (Single.fixedEntry coeffs p)).instantiate Q).tCount ≤ B := by
-  change ((dropN 3 (trimOpt (Single.fixedEntry coeffs p).program)).instantiate _ Fin.elim0).tCount ≤ B
+  change ((dropN 174 (trimOpt (Single.fixedEntry coeffs p).program)).instantiate _ Fin.elim0).tCount ≤ B
   unfold Single.fixedEntry; dsimp only
   rw [trimOpt_reindex, dropN_reindex, reindexStraight_instantiate]
   exact hp _
 
 theorem trimmed27Cat_tCount_opt (Q : Point) :
-    ((entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).instantiate Q).tCount ≤ 135643298 := by
+    ((entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat).instantiate Q).tCount ≤ 135643127 := by
   rw [ShorECDLP.Entrant.Schedule27.rawEntry27Cat]
   exact trimOpt_fixedEntry_tCount ShorECDLP.Entrant.Schedule27.coefficientAt27
-    ShorECDLP.Entrant.Schedule27.fullProgram27Cat Q 135643298
+    ShorECDLP.Entrant.Schedule27.fullProgram27Cat Q 135643127
     (fun r => full27Cat_dropN_tCount r Fin.elim0)
 
 theorem trimOpt_certificate_generic (limits : Limits) (layout : DecodeLayout) (entry : StraightEntry)
     (bounds : Bounds) (ws : List Wire) (cert : Certificate limits layout entry bounds)
     (hs : Within ws entry.program) (hcost : costOpt entry.program ≤ 24028 / 1000000000)
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
+      1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass ((entry.instantiate Q).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)) :
     Certificate limits layout (entryTrimOpt entry) ⟨ws.length, bounds.tModel, entry.finalCursor⟩ where
-  gateBudget := (dropN_slots 3 (trimOpt entry.program)).trans ((trimOpt_slots entry.program).trans cert.gateBudget)
+  gateBudget := (dropN_slots 174 (trimOpt entry.program)).trans ((trimOpt_slots entry.program).trans cert.gateBudget)
   recordBudget := cert.recordBudget
   tableBudget := cert.tableBudget
   candidateBudget := cert.candidateBudget
-  wellFormed := dropN_wellFormed 3 (trimOpt entry.program) (trimOpt_wellFormed entry.program cert.wellFormed)
+  wellFormed := dropN_wellFormed 174 (trimOpt entry.program) (trimOpt_wellFormed entry.program cert.wellFormed)
   resources := by
     intro Q
-    have hsup := (dropN_within 3 (trimOpt entry.program) ws (trimOpt_within entry.program ws hs)).instantiate
+    have hsup := (dropN_within 174 (trimOpt entry.program) ws (trimOpt_within entry.program ws hs)).instantiate
       (readConstant entry.coefficients.get Q) Fin.elim0
     have hc : (((entryTrimOpt entry).instantiate Q).wires.dedup.toFinset).card ≤ ws.length := by
       apply (Finset.card_le_card ?_).trans (List.toFinset_card_le ws)
       intro w hw; exact List.mem_toFinset.mpr (hsup (by simpa only [List.mem_toFinset, List.mem_dedup] using hw))
     have hqc : ((entryTrimOpt entry).instantiate Q).qubitCount ≤ ws.length := by
       rw [List.toFinset_card_of_nodup (List.nodup_dedup _)] at hc; exact hc
-    refine ⟨hqc, (dropN_t 3 (trimOpt entry.program) _ _).trans
+    refine ⟨hqc, (dropN_t 174 (trimOpt entry.program) _ _).trans
       ((trimOpt_t entry.program _ _).trans (cert.resources Q).2.1), ?_⟩
     have he := (entryTrimOpt entry).program.measurementCount (readConstant entry.coefficients.get Q) Fin.elim0
     simpa only [Nat.add_zero] using he.le
@@ -6621,59 +6621,59 @@ theorem trimOpt_certificate_generic (limits : Limits) (layout : DecodeLayout) (e
     let acc : (Fin entry.finalCursor → Bool) → Bool := fun h => (verifiedCandidate layout Q (List.ofFn h)).isSome
     have htrim := trimOpt_expectation_sqrt (readConstant entry.coefficients.get Q) entry.program
       Fin.elim0 (ket zeroBasisState) (fun h => !acc h) cert.wellFormed
-    have hdrop := dropN_expectation_sqrt 3 (readConstant entry.coefficients.get Q) (trimOpt entry.program)
+    have hdrop := dropN_expectation_sqrt 174 (readConstant entry.coefficients.get Q) (trimOpt entry.program)
       Fin.elim0 (ket zeroBasisState) (fun h => !acc h) (trimOpt_wellFormed entry.program cert.wellFormed)
     have hA := ComplementLoss.expectation_compl (readConstant entry.coefficients.get Q)
       entry.program Fin.elim0 (ket zeroBasisState) acc cert.wellFormed
     have hB := ComplementLoss.expectation_compl (readConstant entry.coefficients.get Q)
-      (dropN 3 (trimOpt entry.program)) Fin.elim0 (ket zeroBasisState) acc
-      (dropN_wellFormed 3 (trimOpt entry.program) (trimOpt_wellFormed entry.program cert.wellFormed))
+      (dropN 174 (trimOpt entry.program)) Fin.elim0 (ket zeroBasisState) acc
+      (dropN_wellFormed 174 (trimOpt entry.program) (trimOpt_wellFormed entry.program cert.wellFormed))
     dsimp only [acc] at hA hB htrim hdrop
     rw [expectation_verified, normSq_ket] at hA hB
     rw [normSq_ket, Real.sqrt_one, mul_one] at htrim hdrop
     have hS := hstrong Q d hn hd
-    change 1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+    change 1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
       ((entry.program.instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState) at hS
     have hf : expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤
-        (99975816 / 1000000000 : ℝ) ^ 2 := by linarith
+        (99963258 / 1000000000 : ℝ) ^ 2 := by linarith
     have hf_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
-        99975816 / 1000000000 :=
+        99963258 / 1000000000 :=
       (Real.sqrt_le_sqrt hf).trans_eq (Real.sqrt_sq (by norm_num))
-    have hthree : (3 : ℝ) * Trim18.unit26 ≤ 141 / 1000000000 := by
+    have hthree : (174 : ℝ) * Trim18.unit26 ≤ 8146 / 1000000000 := by
       norm_num [Trim18.unit26]
     have ht_sqrt : Real.sqrt (expectation (readConstant entry.coefficients.get Q)
-        (dropN 3 (trimOpt entry.program)) Fin.elim0
+        (dropN 174 (trimOpt entry.program)) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤ 1 / 10 := by
-      have hsum : (99975816 / 1000000000 : ℝ) + 24028 / 1000000000 + 141 / 1000000000 ≤ 1 / 10 := by
+      have hsum : (99963258 / 1000000000 : ℝ) + 24028 / 1000000000 + 8146 / 1000000000 ≤ 1 / 10 := by
         norm_num
       have hchain :
           Real.sqrt (expectation (readConstant entry.coefficients.get Q)
-            (dropN 3 (trimOpt entry.program)) Fin.elim0
+            (dropN 174 (trimOpt entry.program)) Fin.elim0
             (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) ≤
             Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
               (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) +
-              costOpt entry.program + ((3 : Nat) : ℝ) * Trim18.unit26 := by
+              costOpt entry.program + ((174 : Nat) : ℝ) * Trim18.unit26 := by
         linarith [hdrop, htrim]
       have hbound :
           Real.sqrt (expectation (readConstant entry.coefficients.get Q) entry.program Fin.elim0
               (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome)) +
-              costOpt entry.program + ((3 : Nat) : ℝ) * Trim18.unit26 ≤
-            99975816 / 1000000000 + 24028 / 1000000000 + 141 / 1000000000 := by
-        have hthree' : ((3 : Nat) : ℝ) * Trim18.unit26 ≤ 141 / 1000000000 := by
+              costOpt entry.program + ((174 : Nat) : ℝ) * Trim18.unit26 ≤
+            99963258 / 1000000000 + 24028 / 1000000000 + 8146 / 1000000000 := by
+        have hthree' : ((174 : Nat) : ℝ) * Trim18.unit26 ≤ 8146 / 1000000000 := by
           simpa using hthree
         linarith [hf_sqrt, hcost, hthree']
       exact hchain.trans (hbound.trans hsum)
     have ht_fail : expectation (readConstant entry.coefficients.get Q)
-        (dropN 3 (trimOpt entry.program)) Fin.elim0
+        (dropN 174 (trimOpt entry.program)) Fin.elim0
         (ket zeroBasisState) (fun h => !(verifiedCandidate layout Q (List.ofFn h)).isSome) ≤ 1 / 100 := by
       have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) ht_sqrt 2
       rw [Real.sq_sqrt (ComplementLoss.expectation_nonneg _ _ _ _ _)] at hsq
       linarith [show ((1 / 10 : ℝ) ^ 2) = 1 / 100 by norm_num]
     change 99 / 100 ≤ Instrument.bornMass
-      (((dropN 3 (trimOpt entry.program)).instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
+      (((dropN 174 (trimOpt entry.program)).instantiate (readConstant entry.coefficients.get Q) Fin.elim0).run.filter
         (fun b => (verifiedCandidate layout Q b.history).isSome)) (ket zeroBasisState)
     linarith
 
@@ -6687,14 +6687,14 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
 theorem trimOpt_certificate27Cat
     (hstrong : ∀ (Q : Point) (d : Nat), Q ≠ 0 → Q = d • G →
-      1 - (99975816 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
+      1 - (99963258 / 1000000000 : ℝ) ^ 2 ≤ Instrument.bornMass
         ((ShorECDLP.Entrant.Schedule27.rawEntry27Cat.instantiate Q).run.filter
           (fun b => (verifiedCandidate ShorECDLP.Entrant.Schedule27.rawLayout27Cat Q b.history).isSome))
         (ket zeroBasisState)) :
     Certificate ShorECDLP.Entrant.Schedule27.rawLimits27
       ShorECDLP.Entrant.Schedule27.rawLayout27Cat
       (entryTrimOpt ShorECDLP.Entrant.Schedule27.rawEntry27Cat)
-      ⟨1322, 135643298, 7900000000⟩ := by
+      ⟨1322, 135643127, 7900000000⟩ := by
   have hbase := trimOpt_certificate_generic ShorECDLP.Entrant.Schedule27.rawLimits27
     ShorECDLP.Entrant.Schedule27.rawLayout27Cat
     ShorECDLP.Entrant.Schedule27.rawEntry27Cat
@@ -6732,7 +6732,7 @@ def entry : StraightEntry :=
 
 def layout : DecodeLayout := rawLayout27Cat
 
-def bounds : Bounds := ⟨1322, 135643298, 7900000000⟩
+def bounds : Bounds := ⟨1322, 135643127, 7900000000⟩
 
 theorem certificate : Certificate officialLimits layout entry bounds :=
   specializeEntry27_certificate (Opt.entryTrimOpt rawEntry27Cat) Opt.trimmed27Cat_coefficients_opt
@@ -6744,7 +6744,7 @@ end ShorECDLP.Entrant.Schedule27Actual
 namespace ShorECDLP.Entrant
 open Challenge
 noncomputable section
-def bounds : Bounds := ⟨1322, 135643298, 7900000000⟩
+def bounds : Bounds := ⟨1322, 135643127, 7900000000⟩
 def entry : StraightEntry := Schedule27Actual.entry
 def layout : DecodeLayout := Schedule27Actual.layout
 set_option maxRecDepth 30000 in
