@@ -5432,10 +5432,10 @@ private theorem sine3_peak_mass_h14_lb (m r : ℕ) (hm : 204 ≤ m) (hr : 0 < r)
   linarith
 
 private def cellErrRaw256_h14 (m1 m2 K1 K2 j : ℕ) : ℕ :=
-  let ch : ℕ := cosHiN 512 j
+  let ch : ℕ := cosHiN 1024 j
   let ch2 : ℕ := ceilDivN (ch * ch) 1000000000
-  let sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 512 K1 (m1 * 512 - (j + 1)) (m1 * 512 - j) +
-                g3SumN 963775 963791 800137 800151 1000000 512 K2 (m2 * 512 + j) (m2 * 512 + j + 1)
+  let sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 1024 K1 (m1 * 1024 - (j + 1)) (m1 * 1024 - j) +
+                g3SumN 963775 963791 800137 800151 1000000 1024 K2 (m2 * 1024 + j) (m2 * 1024 + j + 1)
   ch2 * (50662 * sN + 60000000000000000) + 10000000000000000000000000
 
 private def sumCellRaw256 (m1 m2 K1 K2 : ℕ) : ℕ → ℕ
@@ -5448,11 +5448,90 @@ private theorem sumCellRaw256_eq_finset (m1 m2 K1 K2 n : ℕ) :
   | zero => simp [sumCellRaw256]
   | succ n ih => rw [Finset.sum_range_succ, ih, sumCellRaw256]
 
+private def sumCellRawFrom (m1 m2 K1 K2 s : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => sumCellRawFrom m1 m2 K1 K2 s n + cellErrRaw256_h14 m1 m2 K1 K2 (s + n)
+
+/-- Chunked evaluation: `sumCellRaw256 .. (a + b)` splits as the first `a` cells plus the next `b`.
+    This lets the `512`-cell totals below be certified by eight independent `decide +kernel`
+    evaluations of `64` cells each, so the kernel never holds more than a `64`-cell term
+    (a quarter of the `256`-cell term this file used before). -/
+private theorem sumCellRaw256_split (m1 m2 K1 K2 a b : ℕ) :
+    sumCellRaw256 m1 m2 K1 K2 (a + b) =
+      sumCellRaw256 m1 m2 K1 K2 a + sumCellRawFrom m1 m2 K1 K2 a b := by
+  induction b with
+  | zero => simp [sumCellRawFrom]
+  | succ n ih =>
+      show sumCellRaw256 m1 m2 K1 K2 (a + n) + cellErrRaw256_h14 m1 m2 K1 K2 (a + n) =
+        sumCellRaw256 m1 m2 K1 K2 a + sumCellRawFrom m1 m2 K1 K2 a (n + 1)
+      rw [ih, sumCellRawFrom]
+      omega
+
 private theorem sumCellRaw256_r2_le :
-    sumCellRaw256 3 3 28 28 256 ≤ 2529000000000000000000000000000 := by decide +kernel
+    sumCellRaw256 3 3 28 28 512 ≤ 4978000000000000000000000000000 := by
+  have e7 : sumCellRaw256 3 3 28 28 512 =
+      sumCellRaw256 3 3 28 28 448 + sumCellRawFrom 3 3 28 28 448 64 :=
+    sumCellRaw256_split 3 3 28 28 448 64
+  have e6 : sumCellRaw256 3 3 28 28 448 =
+      sumCellRaw256 3 3 28 28 384 + sumCellRawFrom 3 3 28 28 384 64 :=
+    sumCellRaw256_split 3 3 28 28 384 64
+  have e5 : sumCellRaw256 3 3 28 28 384 =
+      sumCellRaw256 3 3 28 28 320 + sumCellRawFrom 3 3 28 28 320 64 :=
+    sumCellRaw256_split 3 3 28 28 320 64
+  have e4 : sumCellRaw256 3 3 28 28 320 =
+      sumCellRaw256 3 3 28 28 256 + sumCellRawFrom 3 3 28 28 256 64 :=
+    sumCellRaw256_split 3 3 28 28 256 64
+  have e3 : sumCellRaw256 3 3 28 28 256 =
+      sumCellRaw256 3 3 28 28 192 + sumCellRawFrom 3 3 28 28 192 64 :=
+    sumCellRaw256_split 3 3 28 28 192 64
+  have e2 : sumCellRaw256 3 3 28 28 192 =
+      sumCellRaw256 3 3 28 28 128 + sumCellRawFrom 3 3 28 28 128 64 :=
+    sumCellRaw256_split 3 3 28 28 128 64
+  have e1 : sumCellRaw256 3 3 28 28 128 =
+      sumCellRaw256 3 3 28 28 64 + sumCellRawFrom 3 3 28 28 64 64 :=
+    sumCellRaw256_split 3 3 28 28 64 64
+  have h0 : sumCellRaw256 3 3 28 28 64 ≤ 848385000000000000000000000000 := by decide +kernel
+  have h1 : sumCellRawFrom 3 3 28 28 64 64 ≤ 856242000000000000000000000000 := by decide +kernel
+  have h2 : sumCellRawFrom 3 3 28 28 128 64 ≤ 856365000000000000000000000000 := by decide +kernel
+  have h3 : sumCellRawFrom 3 3 28 28 192 64 ≤ 821974000000000000000000000000 := by decide +kernel
+  have h4 : sumCellRawFrom 3 3 28 28 256 64 ≤ 721318000000000000000000000000 := by decide +kernel
+  have h5 : sumCellRawFrom 3 3 28 28 320 64 ≤ 535594000000000000000000000000 := by decide +kernel
+  have h6 : sumCellRawFrom 3 3 28 28 384 64 ≤ 282102000000000000000000000000 := by decide +kernel
+  have h7 : sumCellRawFrom 3 3 28 28 448 64 ≤ 55959000000000000000000000000 := by decide +kernel
+  omega
 
 private theorem sumCellRaw256_r3_le :
-    sumCellRaw256 4 4 27 27 256 ≤ 764000000000000000000000000000 := by decide +kernel
+    sumCellRaw256 4 4 27 27 512 ≤ 1513000000000000000000000000000 := by
+  have e7 : sumCellRaw256 4 4 27 27 512 =
+      sumCellRaw256 4 4 27 27 448 + sumCellRawFrom 4 4 27 27 448 64 :=
+    sumCellRaw256_split 4 4 27 27 448 64
+  have e6 : sumCellRaw256 4 4 27 27 448 =
+      sumCellRaw256 4 4 27 27 384 + sumCellRawFrom 4 4 27 27 384 64 :=
+    sumCellRaw256_split 4 4 27 27 384 64
+  have e5 : sumCellRaw256 4 4 27 27 384 =
+      sumCellRaw256 4 4 27 27 320 + sumCellRawFrom 4 4 27 27 320 64 :=
+    sumCellRaw256_split 4 4 27 27 320 64
+  have e4 : sumCellRaw256 4 4 27 27 320 =
+      sumCellRaw256 4 4 27 27 256 + sumCellRawFrom 4 4 27 27 256 64 :=
+    sumCellRaw256_split 4 4 27 27 256 64
+  have e3 : sumCellRaw256 4 4 27 27 256 =
+      sumCellRaw256 4 4 27 27 192 + sumCellRawFrom 4 4 27 27 192 64 :=
+    sumCellRaw256_split 4 4 27 27 192 64
+  have e2 : sumCellRaw256 4 4 27 27 192 =
+      sumCellRaw256 4 4 27 27 128 + sumCellRawFrom 4 4 27 27 128 64 :=
+    sumCellRaw256_split 4 4 27 27 128 64
+  have e1 : sumCellRaw256 4 4 27 27 128 =
+      sumCellRaw256 4 4 27 27 64 + sumCellRawFrom 4 4 27 27 64 64 :=
+    sumCellRaw256_split 4 4 27 27 64 64
+  have h0 : sumCellRaw256 4 4 27 27 64 ≤ 374831000000000000000000000000 := by decide +kernel
+  have h1 : sumCellRawFrom 4 4 27 27 64 64 ≤ 346244000000000000000000000000 := by decide +kernel
+  have h2 : sumCellRawFrom 4 4 27 27 128 64 ≤ 293446000000000000000000000000 := by decide +kernel
+  have h3 : sumCellRawFrom 4 4 27 27 192 64 ≤ 224895000000000000000000000000 := by decide +kernel
+  have h4 : sumCellRawFrom 4 4 27 27 256 64 ≤ 151165000000000000000000000000 := by decide +kernel
+  have h5 : sumCellRawFrom 4 4 27 27 320 64 ≤ 83809000000000000000000000000 := by decide +kernel
+  have h6 : sumCellRawFrom 4 4 27 27 384 64 ≤ 32807000000000000000000000000 := by decide +kernel
+  have h7 : sumCellRawFrom 4 4 27 27 448 64 ≤ 5395000000000000000000000000 := by decide +kernel
+  omega
 
 private theorem cellErrRaw256_asym_pair (j : ℕ) :
     cellErrRaw256_h14 3 4 28 27 j + cellErrRaw256_h14 4 3 27 28 j =
@@ -5461,9 +5540,9 @@ private theorem cellErrRaw256_asym_pair (j : ℕ) :
 
 private theorem sine3_asym_mass_cell256 (m r lo hi K1 K2 : ℕ) (hm : 204 ≤ m) (hr : 0 < r)
     (hlo : 2 ≤ lo) (hhi : 2 ≤ hi) (hK1 : lo + 1 + K1 = 31) (hK2 : hi + 1 + K2 = 31)
-    (k : Fin r) (j : Fin 256)
-    (hσ_lo : (j.val : ℝ) / 512 ≤ |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))|)
-    (hσ_hi : |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))| ≤ ((j.val + 1 : ℕ) : ℝ) / 512) :
+    (k : Fin r) (j : Fin 512)
+    (hσ_lo : (j.val : ℝ) / 1024 ≤ |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))|)
+    (hσ_hi : |((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))| ≤ ((j.val + 1 : ℕ) : ℝ) / 1024) :
     1 - sineNeighborMass3Asym 14 m r lo hi k ≤
       ((if 0 ≤ ((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k.val : ℝ) / r))
         then cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val
@@ -5477,9 +5556,9 @@ private theorem sine3_asym_mass_cell256 (m r lo hi K1 K2 : ℕ) (hm : 204 ≤ m)
   have ht1 : t ≤ 1 / 2 := abs_le.mpr hσ
   have hcos_eq : Real.cos (Real.pi * ((2 ^ m : ℕ) : ℝ) * β) ^ 2 = Real.cos (Real.pi * t) ^ 2 := by
     rw [mul_assoc]; exact cos_sq_eq_abs_round x
-  set ch2 : ℕ := ceilDivN (cosHiN 512 j.val * cosHiN 512 j.val) 1000000000
+  set ch2 : ℕ := ceilDivN (cosHiN 1024 j.val * cosHiN 1024 j.val) 1000000000
   have hcs_le : Real.cos (Real.pi * t) ^ 2 ≤ (ch2 : ℝ) / 1000000000 :=
-    cos_sq_le_cellHiN 512 j.val (by decide) (by omega) hσ_lo ht1
+    cos_sq_le_cellHiN 1024 j.val (by decide) (by omega) hσ_lo ht1
   have hlo_R : (2 : ℝ) ≤ (lo : ℝ) := by exact_mod_cast hlo
   have hhi_R : (2 : ℝ) ≤ (hi : ℝ) := by exact_mod_cast hhi
   have hK1_R : (lo : ℝ) + 1 + (K1 : ℝ) = 31 := by exact_mod_cast hK1
@@ -5524,24 +5603,24 @@ private theorem sine3_asym_mass_cell256 (m r lo hi K1 K2 : ℕ) (hm : 204 ≤ m)
   by_cases hσ0 : 0 ≤ σ
   · rw [if_pos hσ0]
     have ht_eq : t = σ := abs_of_nonneg hσ0
-    set sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val) +
-                  g3SumN 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1)
+    set sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 - (j.val + 1)) ((lo + 1) * 1024 - j.val) +
+                  g3SumN 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 + j.val) ((hi + 1) * 1024 + j.val + 1)
     have hsum_le :
         (∑ k0 ∈ range K1, g3AbsHi (k1Lo14Q : ℝ) (k1Hi14Q : ℝ) (k3Lo14Q : ℝ) (k3Hi14Q : ℝ) (((lo + 1 : ℕ) : ℝ) - σ + k0) ^ 2) +
         (∑ k0 ∈ range K2, g3AbsHi (k1Lo14Q : ℝ) (k1Hi14Q : ℝ) (k3Lo14Q : ℝ) (k3Hi14Q : ℝ) (((hi + 1 : ℕ) : ℝ) + σ + k0) ^ 2) ≤
         (sN : ℝ) / 1000000000000000000 := by
       rw [hk14.1, hk14.2.1, hk14.2.2.1, hk14.2.2.2]
-      have hM := g3Sum_le_nat 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val)
+      have hM := g3Sum_le_nat 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 - (j.val + 1)) ((lo + 1) * 1024 - j.val)
         (((lo + 1 : ℕ) : ℝ) - σ) (by decide) (by decide) (by decide) (by decide) (by omega)
         (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_hi ⊢; rw [← ht_eq]; linarith)
         (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_lo ⊢; rw [← ht_eq]; linarith)
-      have hP := g3Sum_le_nat 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1)
+      have hP := g3Sum_le_nat 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 + j.val) ((hi + 1) * 1024 + j.val + 1)
         (((hi + 1 : ℕ) : ℝ) + σ) (by decide) (by decide) (by decide) (by decide) (by omega)
         (by push_cast at hσ_lo ⊢; rw [← ht_eq]; linarith)
         (by push_cast at hσ_hi ⊢; rw [← ht_eq]; linarith)
       have hsN : (sN : ℝ) / 1000000000000000000 =
-          ((g3SumN 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 - (j.val + 1)) ((lo + 1) * 512 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
-          ((g3SumN 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 + j.val) ((hi + 1) * 512 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
+          ((g3SumN 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 - (j.val + 1)) ((lo + 1) * 1024 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
+          ((g3SumN 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 + j.val) ((hi + 1) * 1024 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
         dsimp only [sN]; rw [Nat.cast_add, add_div]
       simp only [Nat.cast_ofNat] at hM hP; rw [hsN]; linarith
     have hprod := mul_le_mul hcs_le (show (50662 / 1000000 : ℝ) * _ + 6 / 100000000 ≤
@@ -5554,24 +5633,24 @@ private theorem sine3_asym_mass_cell256 (m r lo hi K1 K2 : ℕ) (hm : 204 ≤ m)
     linarith
   · rw [if_neg hσ0]
     have ht_eq : t = -σ := abs_of_neg (lt_of_not_ge hσ0)
-    set sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val) +
-                  g3SumN 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1)
+    set sN : ℕ := g3SumN 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 - (j.val + 1)) ((hi + 1) * 1024 - j.val) +
+                  g3SumN 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 + j.val) ((lo + 1) * 1024 + j.val + 1)
     have hsum_le :
         (∑ k0 ∈ range K1, g3AbsHi (k1Lo14Q : ℝ) (k1Hi14Q : ℝ) (k3Lo14Q : ℝ) (k3Hi14Q : ℝ) (((lo + 1 : ℕ) : ℝ) - σ + k0) ^ 2) +
         (∑ k0 ∈ range K2, g3AbsHi (k1Lo14Q : ℝ) (k1Hi14Q : ℝ) (k3Lo14Q : ℝ) (k3Hi14Q : ℝ) (((hi + 1 : ℕ) : ℝ) + σ + k0) ^ 2) ≤
         (sN : ℝ) / 1000000000000000000 := by
       rw [hk14.1, hk14.2.1, hk14.2.2.1, hk14.2.2.2]
-      have hM := g3Sum_le_nat 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val)
+      have hM := g3Sum_le_nat 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 - (j.val + 1)) ((hi + 1) * 1024 - j.val)
         (((hi + 1 : ℕ) : ℝ) + σ) (by decide) (by decide) (by decide) (by decide) (by omega)
         (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_hi ⊢; linarith)
         (by rw [Nat.cast_sub (by omega)]; push_cast at hσ_lo ⊢; linarith)
-      have hP := g3Sum_le_nat 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1)
+      have hP := g3Sum_le_nat 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 + j.val) ((lo + 1) * 1024 + j.val + 1)
         (((lo + 1 : ℕ) : ℝ) - σ) (by decide) (by decide) (by decide) (by decide) (by omega)
         (by push_cast at hσ_lo ⊢; linarith)
         (by push_cast at hσ_hi ⊢; linarith)
       have hsN : (sN : ℝ) / 1000000000000000000 =
-          ((g3SumN 963775 963791 800137 800151 1000000 512 K2 ((hi + 1) * 512 - (j.val + 1)) ((hi + 1) * 512 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
-          ((g3SumN 963775 963791 800137 800151 1000000 512 K1 ((lo + 1) * 512 + j.val) ((lo + 1) * 512 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
+          ((g3SumN 963775 963791 800137 800151 1000000 1024 K2 ((hi + 1) * 1024 - (j.val + 1)) ((hi + 1) * 1024 - j.val) : ℕ) : ℝ) / 1000000000000000000 +
+          ((g3SumN 963775 963791 800137 800151 1000000 1024 K1 ((lo + 1) * 1024 + j.val) ((lo + 1) * 1024 + j.val + 1) : ℕ) : ℝ) / 1000000000000000000 := by
         dsimp only [sN]; rw [Nat.cast_add, add_div]
       simp only [Nat.cast_ofNat] at hM hP; rw [hsN]; linarith
     have hprod := mul_le_mul hcs_le (show (50662 / 1000000 : ℝ) * _ + 6 / 100000000 ≤
@@ -5601,8 +5680,8 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
     (hodd : r % 2 = 1) (hndvd : ¬ r ∣ cMul)
     (hlo : 2 ≤ lo) (hhi : 2 ≤ hi) (hK1 : lo + 1 + K1 = 31) (hK2 : hi + 1 + K2 = 31) :
     ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 m r lo hi ⟨cMul * k.val % r, Nat.mod_lt _ hr.pos⟩) ≤
-      (((r / 512 + 1 : ℕ) : ℝ) *
-        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+      (((r / 1024 + 1 : ℕ) : ℝ) *
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 512 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 512 : ℕ) : ℝ) /
           1000000000000000000000000000000000)) := by
   have h2m_ndvd : ¬ r ∣ 2 ^ m := fun h => by
     have h2 : r ∣ 2 := hr.dvd_of_dvd_pow h
@@ -5614,9 +5693,9 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
   have hbij := fin_mul_mod_bij r (2 ^ m * cMul) hr ha_ndvd
   -- Map k ↦ u = (2^m * cMul * k) % r; split into pos (2*u < r) and neg (r < 2*u)
   let phi : Fin r → Fin r := fun k => ⟨(2 ^ m * cMul) * k.val % r, Nat.mod_lt _ hr.pos⟩
-  let cellOf (u : Fin r) : Fin 256 :=
-    if h2 : 2 * u.val < r then ⟨512 * u.val / r, Nat.div_lt_of_lt_mul (by omega)⟩
-    else ⟨512 * (r - u.val) / r, Nat.div_lt_of_lt_mul (by have := u.isLt; omega)⟩
+  let cellOf (u : Fin r) : Fin 512 :=
+    if h2 : 2 * u.val < r then ⟨1024 * u.val / r, Nat.div_lt_of_lt_mul (by omega)⟩
+    else ⟨1024 * (r - u.val) / r, Nat.div_lt_of_lt_mul (by have := u.isLt; omega)⟩
   have hpt : ∀ k : Fin r,
       1 - sineNeighborMass3Asym 14 m r lo hi ⟨cMul * k.val % r, Nat.mod_lt _ hr.pos⟩ ≤
       ((if 2 * (phi k).val < r
@@ -5648,17 +5727,17 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
         rw [hround, hx_eq]; push_cast; ring
       have hσ0 : 0 ≤ ((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r)) := by
         rw [hσ_eq]; positivity
-      have hcell : (cellOf u).val = 512 * u.val / r := by simp [cellOf, h2]
-      have hlo_c : ((cellOf u).val : ℝ) / 512 ≤ (u.val : ℝ) / r := by
+      have hcell : (cellOf u).val = 1024 * u.val / r := by simp [cellOf, h2]
+      have hlo_c : ((cellOf u).val : ℝ) / 1024 ≤ (u.val : ℝ) / r := by
         rw [hcell, div_le_div_iff₀ (by norm_num) hrR]
-        have : (512 * u.val / r) * r ≤ 512 * u.val := Nat.div_mul_le_self _ _
-        have hR : ((512 * u.val / r : ℕ) : ℝ) * (r : ℝ) ≤ 512 * (u.val : ℝ) := by exact_mod_cast this
+        have : (1024 * u.val / r) * r ≤ 1024 * u.val := Nat.div_mul_le_self _ _
+        have hR : ((1024 * u.val / r : ℕ) : ℝ) * (r : ℝ) ≤ 1024 * (u.val : ℝ) := by exact_mod_cast this
         linarith
-      have hhi_c : (u.val : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 512 := by
+      have hhi_c : (u.val : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 1024 := by
         rw [hcell, div_le_div_iff₀ hrR (by norm_num)]
-        have : 512 * u.val < (512 * u.val / r + 1) * r := by
-          have := Nat.div_add_mod (512 * u.val) r; have := Nat.mod_lt (512 * u.val) hr.pos; nlinarith
-        have hR : 512 * (u.val : ℝ) ≤ ((512 * u.val / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
+        have : 1024 * u.val < (1024 * u.val / r + 1) * r := by
+          have := Nat.div_add_mod (1024 * u.val) r; have := Nat.mod_lt (1024 * u.val) hr.pos; nlinarith
+        have hR : 1024 * (u.val : ℝ) ≤ ((1024 * u.val / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
         linarith
       have hres := sine3_asym_mass_cell256 m r lo hi K1 K2 hm hr.pos hlo hhi hK1 hK2 k' (cellOf u)
         (by rw [hσ_eq, abs_of_nonneg (by positivity)]; exact hlo_c)
@@ -5681,17 +5760,17 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
         have : (0 : ℝ) < ((r - u.val : ℕ) : ℝ) := by exact_mod_cast (show 0 < r - u.val by omega)
         have : (0 : ℝ) < ((r - u.val : ℕ) : ℝ) / r := div_pos this hrR
         linarith
-      have hcell : (cellOf u).val = 512 * (r - u.val) / r := by simp [cellOf, h2]
-      have hlo_c : ((cellOf u).val : ℝ) / 512 ≤ ((r - u.val : ℕ) : ℝ) / r := by
+      have hcell : (cellOf u).val = 1024 * (r - u.val) / r := by simp [cellOf, h2]
+      have hlo_c : ((cellOf u).val : ℝ) / 1024 ≤ ((r - u.val : ℕ) : ℝ) / r := by
         rw [hcell, div_le_div_iff₀ (by norm_num) hrR]
-        have : (512 * (r - u.val) / r) * r ≤ 512 * (r - u.val) := Nat.div_mul_le_self _ _
-        have hR : ((512 * (r - u.val) / r : ℕ) : ℝ) * (r : ℝ) ≤ 512 * ((r - u.val : ℕ) : ℝ) := by exact_mod_cast this
+        have : (1024 * (r - u.val) / r) * r ≤ 1024 * (r - u.val) := Nat.div_mul_le_self _ _
+        have hR : ((1024 * (r - u.val) / r : ℕ) : ℝ) * (r : ℝ) ≤ 1024 * ((r - u.val : ℕ) : ℝ) := by exact_mod_cast this
         linarith
-      have hhi_c : ((r - u.val : ℕ) : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 512 := by
+      have hhi_c : ((r - u.val : ℕ) : ℝ) / r ≤ (((cellOf u).val + 1 : ℕ) : ℝ) / 1024 := by
         rw [hcell, div_le_div_iff₀ hrR (by norm_num)]
-        have : 512 * (r - u.val) < (512 * (r - u.val) / r + 1) * r := by
-          have := Nat.div_add_mod (512 * (r - u.val)) r; have := Nat.mod_lt (512 * (r - u.val)) hr.pos; nlinarith
-        have hR : 512 * ((r - u.val : ℕ) : ℝ) ≤ ((512 * (r - u.val) / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
+        have : 1024 * (r - u.val) < (1024 * (r - u.val) / r + 1) * r := by
+          have := Nat.div_add_mod (1024 * (r - u.val)) r; have := Nat.mod_lt (1024 * (r - u.val)) hr.pos; nlinarith
+        have hR : 1024 * ((r - u.val : ℕ) : ℝ) ≤ ((1024 * (r - u.val) / r + 1 : ℕ) : ℝ) * (r : ℝ) := by exact_mod_cast this.le
         linarith
       have habs_eq : |((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r) - round (((2 ^ m : ℕ) : ℝ) * ((k'.val : ℝ) / r))| =
           ((r - u.val : ℕ) : ℝ) / r := by
@@ -5708,54 +5787,54 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
       1000000000000000000000000000000000
   have hbij_sum : ∑ k : Fin r, gU (phi k) = ∑ u : Fin r, gU u :=
     Fintype.sum_bijective phi hbij (fun k => gU (phi k)) gU (fun _ => rfl)
-  -- Split Fin r into pos (2*u < r) and neg (¬ 2*u < r) and group each by cellOf u ∈ Fin 256
-  have hcard_pos (j : Fin 256) :
-      (Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 512 + 1 := by
+  -- Split Fin r into pos (2*u < r) and neg (¬ 2*u < r) and group each by cellOf u ∈ Fin 512
+  have hcard_pos (j : Fin 512) :
+      (Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 1024 + 1 := by
     let S := Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j)
-    let loB := (j.val * r + 511) / 512
+    let loB := (j.val * r + 1023) / 1024
     have hmaps : Set.MapsTo (fun u : Fin r => u.val) (S : Set (Fin r))
-        (Finset.Ico loB (loB + (r / 512 + 1)) : Set ℕ) := by
+        (Finset.Ico loB (loB + (r / 1024 + 1)) : Set ℕ) := by
       intro u hu
       simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ico] at hu ⊢
-      have hcj : 512 * u.val / r = j.val := by
+      have hcj : 1024 * u.val / r = j.val := by
         have := congrArg Fin.val hu.2; simpa [cellOf, hu.1] using this
-      have h1 : j.val * r ≤ 512 * u.val := by
-        have := Nat.div_mul_le_self (512 * u.val) r; rw [hcj] at this; exact this
-      have h2 : 512 * u.val < j.val * r + r := by
-        have := Nat.div_add_mod (512 * u.val) r; have := Nat.mod_lt (512 * u.val) hr.pos; rw [hcj] at *; nlinarith
+      have h1 : j.val * r ≤ 1024 * u.val := by
+        have := Nat.div_mul_le_self (1024 * u.val) r; rw [hcj] at this; exact this
+      have h2 : 1024 * u.val < j.val * r + r := by
+        have := Nat.div_add_mod (1024 * u.val) r; have := Nat.mod_lt (1024 * u.val) hr.pos; rw [hcj] at *; nlinarith
       dsimp only [loB]; omega
     exact (Finset.card_le_card_of_injOn _ hmaps (fun _ _ _ _ h => Fin.ext h)).trans (by rw [Nat.card_Ico]; omega)
-  have hcard_neg (j : Fin 256) :
-      (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 512 + 1 := by
+  have hcard_neg (j : Fin 512) :
+      (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j)).card ≤ r / 1024 + 1 := by
     let S := Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j)
-    let loB := (j.val * r + 511) / 512
+    let loB := (j.val * r + 1023) / 1024
     have hmaps : Set.MapsTo (fun u : Fin r => r - u.val) (S : Set (Fin r))
-        (Finset.Ico loB (loB + (r / 512 + 1)) : Set ℕ) := by
+        (Finset.Ico loB (loB + (r / 1024 + 1)) : Set ℕ) := by
       intro u hu
       simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ico] at hu ⊢
-      have hcj : 512 * (r - u.val) / r = j.val := by
+      have hcj : 1024 * (r - u.val) / r = j.val := by
         have := congrArg Fin.val hu.2; simpa [cellOf, hu.1] using this
-      have h1 : j.val * r ≤ 512 * (r - u.val) := by
-        have := Nat.div_mul_le_self (512 * (r - u.val)) r; rw [hcj] at this; exact this
-      have h2 : 512 * (r - u.val) < j.val * r + r := by
-        have := Nat.div_add_mod (512 * (r - u.val)) r; have := Nat.mod_lt (512 * (r - u.val)) hr.pos; rw [hcj] at *; nlinarith
+      have h1 : j.val * r ≤ 1024 * (r - u.val) := by
+        have := Nat.div_mul_le_self (1024 * (r - u.val)) r; rw [hcj] at this; exact this
+      have h2 : 1024 * (r - u.val) < j.val * r + r := by
+        have := Nat.div_add_mod (1024 * (r - u.val)) r; have := Nat.mod_lt (1024 * (r - u.val)) hr.pos; rw [hcj] at *; nlinarith
       dsimp only [loB]; omega
     have hinj : Set.InjOn (fun u : Fin r => r - u.val) (S : Set (Fin r)) := fun a _ b _ h => by
       dsimp only at h; exact Fin.ext (by have := a.isLt; have := b.isLt; omega)
     exact (Finset.card_le_card_of_injOn _ hmaps hinj).trans (by rw [Nat.card_Ico]; omega)
   have hgroup : ∑ u : Fin r, gU u ≤
-      ((r / 512 + 1 : ℕ) : ℝ) *
-        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+      ((r / 1024 + 1 : ℕ) : ℝ) *
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 512 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 512 : ℕ) : ℝ) /
           1000000000000000000000000000000000) := by
     rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun u : Fin r => 2 * u.val < r) gU]
     have hP : ∑ u ∈ Finset.univ.filter (fun u : Fin r => 2 * u.val < r), gU u ≤
-        ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+        ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
       have hfib := Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun u : Fin r => 2 * u.val < r))
-        (t := (Finset.univ : Finset (Fin 256))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
+        (t := (Finset.univ : Finset (Fin 512))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
       rw [← hfib]
-      have hper_j : ∀ j : Fin 256,
+      have hper_j : ∀ j : Fin 512,
           ∑ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j), gU u ≤
-          ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) := by
+          ((r / 1024 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) := by
         intro j
         have hcongr : ∀ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j),
             gU u = (cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000 := by
@@ -5769,20 +5848,20 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
             Finset.univ.filter (fun u : Fin r => 2 * u.val < r ∧ cellOf u = j) := by
           ext u; simp
         rw [hfeq]; exact_mod_cast hcard_pos j
-      calc ∑ j : Fin 256, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
-          ≤ ∑ j : Fin 256, ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) :=
+      calc ∑ j : Fin 512, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
+          ≤ ∑ j : Fin 512, ((r / 1024 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j.val : ℝ) / 1000000000000000000000000000000000) :=
             Finset.sum_le_sum (fun j _ => hper_j j)
-        _ = ((r / 512 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 256, cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+        _ = ((r / 1024 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 512, cellErrRaw256_h14 (lo + 1) (hi + 1) K1 K2 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
             rw [← Finset.mul_sum, ← Finset.sum_div, ← Fin.sum_univ_eq_sum_range, Nat.cast_sum]
         _ = _ := by rw [sumCellRaw256_eq_finset]
     have hN : ∑ u ∈ Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r), gU u ≤
-        ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+        ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
       have hfib := Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r))
-        (t := (Finset.univ : Finset (Fin 256))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
+        (t := (Finset.univ : Finset (Fin 512))) (g := cellOf) (f := gU) (fun _ _ => Finset.mem_univ _)
       rw [← hfib]
-      have hper_j : ∀ j : Fin 256,
+      have hper_j : ∀ j : Fin 512,
           ∑ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j), gU u ≤
-          ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) := by
+          ((r / 1024 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) := by
         intro j
         have hcongr : ∀ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j),
             gU u = (cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000 := by
@@ -5796,17 +5875,17 @@ private theorem riemann_sum_asym_h14 (m r cMul lo hi K1 K2 : ℕ) (hm : 204 ≤ 
             Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r ∧ cellOf u = j) := by
           ext u; simp
         rw [hfeq]; exact_mod_cast hcard_neg j
-      calc ∑ j : Fin 256, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
-          ≤ ∑ j : Fin 256, ((r / 512 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) :=
+      calc ∑ j : Fin 512, ∑ u ∈ (Finset.univ.filter (fun u : Fin r => ¬ 2 * u.val < r)).filter (fun u => cellOf u = j), gU u
+          ≤ ∑ j : Fin 512, ((r / 1024 + 1 : ℕ) : ℝ) * ((cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j.val : ℝ) / 1000000000000000000000000000000000) :=
             Finset.sum_le_sum (fun j _ => hper_j j)
-        _ = ((r / 512 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 256, cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+        _ = ((r / 1024 + 1 : ℕ) : ℝ) * (((∑ j ∈ range 512, cellErrRaw256_h14 (hi + 1) (lo + 1) K2 K1 j : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
             rw [← Finset.mul_sum, ← Finset.sum_div, ← Fin.sum_univ_eq_sum_range, Nat.cast_sum]
         _ = _ := by rw [sumCellRaw256_eq_finset]
     have hsum_eq :
-        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) /
+        (((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 512 + sumCellRaw256 (hi + 1) (lo + 1) K2 K1 512 : ℕ) : ℝ) /
           1000000000000000000000000000000000) =
-        ((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 256 : ℕ) : ℝ) / 1000000000000000000000000000000000 +
-        ((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 256 : ℕ) : ℝ) / 1000000000000000000000000000000000 := by
+        ((sumCellRaw256 (lo + 1) (hi + 1) K1 K2 512 : ℕ) : ℝ) / 1000000000000000000000000000000000 +
+        ((sumCellRaw256 (hi + 1) (lo + 1) K2 K1 512 : ℕ) : ℝ) / 1000000000000000000000000000000000 := by
       rw [Nat.cast_add, add_div]
     rw [hsum_eq, mul_add]; linarith
   exact hsum1.trans (hbij_sum.le.trans hgroup)
@@ -5823,7 +5902,7 @@ private theorem sineNeighborMass3Asym_le_one (m r lo hi : ℕ) (hm : 14 ≤ m) (
         rw [Fin.sum_univ_eq_sum_range (fun a => Complex.normSq (sinePhaseAmplitude3 14 m ((k.val : ℝ) / r) a))]
         exact sinePhaseAmplitude3_parseval 14 m (by decide) hm _
 
-/-- Round 9 tight ideal recovery (`rb = 207`, `K = 28`, `h = 14`, `N = 256` Riemann average + 3-axial credit):
+/-- Round 9 tight ideal recovery (`rb = 207`, `K = 28`, `h = 14`, `N = 512` Riemann average + 3-axial credit):
     generic odd prime `r ≥ 10^12`, `¬ r ∣ d`. -/
 theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : r % 2 = 1)
     (hrbig : 1000000000000 ≤ r) (hd_ndvd : ¬ r ∣ d)
@@ -5832,7 +5911,7 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
       neighborWord 256 a.val i = (reducedPeak r 256 k).val →
       neighborWord 207 b.val j = (reducedPeak r 207 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩).val →
       pairRecovered28 d a.val b.val = true) :
-    (99998504 / 100000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+    (99998526492 / 100000000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
       if pairRecovered28 d a.val b.val then sinePairMass3 14 r 256 207 d (a, b) else 0 := by
   classical
   have h1_ndvd : ¬ r ∣ 1 := fun h => by have := Nat.le_of_dvd (by decide) h; omega
@@ -5994,67 +6073,67 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
     linarith
   -- Apply Riemann sum bounds to each of the 4 sums!
   have hS_A2 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 2 2 k) ≤
-      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 256 + sumCellRaw256 3 3 28 28 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+      ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 512 + sumCellRaw256 3 3 28 28 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
     have heq : (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 2 2 k)) =
         ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 2 2 ⟨1 * k.val % r, Nat.mod_lt _ hr.pos⟩) :=
       Finset.sum_congr rfl (fun k _ => by congr 2; exact Fin.ext (by simp [Nat.mod_eq_of_lt k.isLt]))
     rw [heq]
     exact riemann_sum_asym_h14 256 r 1 2 2 28 28 (by decide) hr hodd h1_ndvd (by decide) (by decide) rfl rfl
   have hS_A3 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 3 3 k) ≤
-      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 4 4 27 27 256 + sumCellRaw256 4 4 27 27 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+      ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 4 4 27 27 512 + sumCellRaw256 4 4 27 27 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
     have heq : (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 3 3 k)) =
         ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 3 3 ⟨1 * k.val % r, Nat.mod_lt _ hr.pos⟩) :=
       Finset.sum_congr rfl (fun k _ => by congr 2; exact Fin.ext (by simp [Nat.mod_eq_of_lt k.isLt]))
     rw [heq]
     exact riemann_sum_asym_h14 256 r 1 3 3 27 27 (by decide) hr hodd h1_ndvd (by decide) (by decide) rfl rfl
   have hS_B2 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 2 (kR k)) ≤
-      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 256 + sumCellRaw256 3 3 28 28 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) :=
+      ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 512 + sumCellRaw256 3 3 28 28 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) :=
     riemann_sum_asym_h14 207 r d 2 2 28 28 (by decide) hr hodd hd_ndvd (by decide) (by decide) rfl rfl
   have hS_B23 : ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 3 (kR k)) ≤
-      ((r / 512 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 256 + sumCellRaw256 4 4 27 27 256 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
+      ((r / 1024 + 1 : ℕ) : ℝ) * (((sumCellRaw256 3 3 28 28 512 + sumCellRaw256 4 4 27 27 512 : ℕ) : ℝ) / 1000000000000000000000000000000000) := by
     have h := riemann_sum_asym_h14 207 r d 2 3 28 27 (by decide) hr hodd hd_ndvd (by decide) (by decide) rfl rfl
-    have heq : sumCellRaw256 3 4 28 27 256 + sumCellRaw256 4 3 27 28 256 =
-        sumCellRaw256 3 3 28 28 256 + sumCellRaw256 4 4 27 27 256 := by
+    have heq : sumCellRaw256 3 4 28 27 512 + sumCellRaw256 4 3 27 28 512 =
+        sumCellRaw256 3 3 28 28 512 + sumCellRaw256 4 4 27 27 512 := by
       rw [← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset, ← sumCellRaw256_eq_finset,
         ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl (fun j _ => cellErrRaw256_asym_pair j)
     rwa [heq] at h
-  have hC2 : (sumCellRaw256 3 3 28 28 256 : ℝ) ≤ 2529000000000000000000000000000 := by
+  have hC2 : (sumCellRaw256 3 3 28 28 512 : ℝ) ≤ 4978000000000000000000000000000 := by
     exact_mod_cast sumCellRaw256_r2_le
-  have hC3 : (sumCellRaw256 4 4 27 27 256 : ℝ) ≤ 764000000000000000000000000000 := by
+  have hC3 : (sumCellRaw256 4 4 27 27 512 : ℝ) ≤ 1513000000000000000000000000000 := by
     exact_mod_cast sumCellRaw256_r3_le
   have hrbigR : (1000000000000 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hrbig
   have hinv : (r : ℝ)⁻¹ ≤ (1 : ℝ) / 1000000000000 := by rw [one_div]; exact inv_anti₀ (by norm_num) hrbigR
-  have hdiv512 : ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ 1 / 512 + 1 / 1000000000000 := by
-    have h1 : ((r / 512 : ℕ) : ℝ) * 512 ≤ (r : ℝ) := by exact_mod_cast Nat.div_mul_le_self r 512
-    have h2 : ((r / 512 + 1 : ℕ) : ℝ) ≤ (r : ℝ) / 512 + 1 := by push_cast; linarith
-    calc ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ ((r : ℝ) / 512 + 1) / (r : ℝ) := div_le_div_of_nonneg_right h2 hrR.le
-      _ = 1 / 512 + (r : ℝ)⁻¹ := by field_simp [hrR.ne']
-      _ ≤ 1 / 512 + 1 / 1000000000000 := by linarith
-  have hnum : (99998504 / 100000000 : ℝ) ≤ (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+  have hdiv512 : ((r / 1024 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ 1 / 1024 + 1 / 1000000000000 := by
+    have h1 : ((r / 1024 : ℕ) : ℝ) * 1024 ≤ (r : ℝ) := by exact_mod_cast Nat.div_mul_le_self r 1024
+    have h2 : ((r / 1024 + 1 : ℕ) : ℝ) ≤ (r : ℝ) / 1024 + 1 := by push_cast; linarith
+    calc ((r / 1024 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ ((r : ℝ) / 1024 + 1) / (r : ℝ) := div_le_div_of_nonneg_right h2 hrR.le
+      _ = 1 / 1024 + (r : ℝ)⁻¹ := by field_simp [hrR.ne']
+      _ ≤ 1 / 1024 + 1 / 1000000000000 := by linarith
+  have hnum : (99998526492 / 100000000000 : ℝ) ≤ (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
     have hmul := mul_le_mul_of_nonneg_left hsum_k hrinv
     have hr1 : (r : ℝ)⁻¹ * ((r : ℝ) - 1) = 1 - (r : ℝ)⁻¹ := by field_simp [hrR.ne']
-    have hcoeff : (r : ℝ)⁻¹ * ((r / 512 + 1 : ℕ) : ℝ) = ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) := by ring
+    have hcoeff : (r : ℝ)⁻¹ * ((r / 1024 + 1 : ℕ) : ℝ) = ((r / 1024 + 1 : ℕ) : ℝ) / (r : ℝ) := by ring
     have hSA2' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 2 2 k)) ≤
-        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 2529000000000000000000000000000 / 1000000000000000000000000000000000) := by
+        (1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 4978000000000000000000000000000 / 1000000000000000000000000000000000) := by
       have h1 := mul_le_mul_of_nonneg_left hS_A2 hrinv
       rw [← mul_assoc, hcoeff] at h1
       refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
       rw [Nat.cast_add]; linarith
     have hSA3' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 256 r 3 3 k)) ≤
-        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 764000000000000000000000000000 / 1000000000000000000000000000000000) := by
+        (1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 1513000000000000000000000000000 / 1000000000000000000000000000000000) := by
       have h1 := mul_le_mul_of_nonneg_left hS_A3 hrinv
       rw [← mul_assoc, hcoeff] at h1
       refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
       rw [Nat.cast_add]; linarith
     have hSB2' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 2 (kR k))) ≤
-        (1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 2529000000000000000000000000000 / 1000000000000000000000000000000000) := by
+        (1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 4978000000000000000000000000000 / 1000000000000000000000000000000000) := by
       have h1 := mul_le_mul_of_nonneg_left hS_B2 hrinv
       rw [← mul_assoc, hcoeff] at h1
       refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
       rw [Nat.cast_add]; linarith
     have hSB23' : (r : ℝ)⁻¹ * (∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 3 (kR k))) ≤
-        (1 / 512 + 1 / 1000000000000 : ℝ) * ((2529000000000000000000000000000 + 764000000000000000000000000000) / 1000000000000000000000000000000000) := by
+        (1 / 1024 + 1 / 1000000000000 : ℝ) * ((4978000000000000000000000000000 + 1513000000000000000000000000000) / 1000000000000000000000000000000000) := by
       have h1 := mul_le_mul_of_nonneg_left hS_B23 hrinv
       rw [← mul_assoc, hcoeff] at h1
       refine h1.trans (mul_le_mul hdiv512 ?_ (div_nonneg (Nat.cast_nonneg _) (by norm_num)) (by norm_num))
@@ -6071,19 +6150,19 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
         (464 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 3 (kR k))) := by
       rw [← hr1]; ring
     rw [hexp] at hmul
-    have harith : (99998504 / 100000000 : ℝ) ≤
+    have harith : (99998526492 / 100000000000 : ℝ) ≤
         (1 - (1 : ℝ) / 1000000000000) -
-        (536 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 2529000000000000000000000000000 / 1000000000000000000000000000000000)) -
-        (464 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 764000000000000000000000000000 / 1000000000000000000000000000000000)) -
-        (536 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 2529000000000000000000000000000 / 1000000000000000000000000000000000)) -
-        (464 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * ((2529000000000000000000000000000 + 764000000000000000000000000000) / 1000000000000000000000000000000000)) := by
+        (536 / 1000 : ℝ) * ((1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 4978000000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (464 / 1000 : ℝ) * ((1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 1513000000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (536 / 1000 : ℝ) * ((1 / 1024 + 1 / 1000000000000 : ℝ) * (2 * 4978000000000000000000000000000 / 1000000000000000000000000000000000)) -
+        (464 / 1000 : ℝ) * ((1 / 1024 + 1 / 1000000000000 : ℝ) * ((4978000000000000000000000000000 + 1513000000000000000000000000000) / 1000000000000000000000000000000000)) := by
       norm_num
     linarith
   exact hnum.trans (by rw [step2]; exact step1)
 
-/-- Round 9 secp256k1 theorem (`α = 11π/128`, `rb = 207`, `K = 28`, `h = 14`, `ideal_fail ≤ 1496 / 10^8 = 14.96e-6`). -/
+/-- Round 9 secp256k1 theorem (`α = 11π/128`, `rb = 207`, `K = 28`, `h = 14`, `ideal_fail ≤ 1473508 / 10^11 = 14.73508e-6`). -/
 theorem sine3Pi32_pair_success_256_207_tight28 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
-    (99998504 / 100000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+    (99998526492 / 100000000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
       if pairRecovered28 d a.val b.val then sinePairMass3 14 order 256 207 d (a, b) else 0 :=
   sine3Pi32_pair_success_256_207_avg28 order d order_prime (by norm_num [order]) (by norm_num [order])
     (fun ⟨q, hq⟩ => hn (by rw [hd, hq, mul_comm, mul_smul, generator_nsmul_eq_zero, nsmul_zero]))
