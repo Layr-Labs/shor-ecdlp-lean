@@ -5832,7 +5832,7 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
       neighborWord 256 a.val i = (reducedPeak r 256 k).val →
       neighborWord 207 b.val j = (reducedPeak r 207 ⟨d * k.val % r, Nat.mod_lt _ hr.pos⟩).val →
       pairRecovered28 d a.val b.val = true) :
-    (99998504 / 100000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+    (99998504078 / 100000000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
       if pairRecovered28 d a.val b.val then sinePairMass3 14 r 256 207 d (a, b) else 0 := by
   classical
   have h1_ndvd : ¬ r ∣ 1 := fun h => by have := Nat.le_of_dvd (by decide) h; omega
@@ -6031,7 +6031,7 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
     calc ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) ≤ ((r : ℝ) / 512 + 1) / (r : ℝ) := div_le_div_of_nonneg_right h2 hrR.le
       _ = 1 / 512 + (r : ℝ)⁻¹ := by field_simp [hrR.ne']
       _ ≤ 1 / 512 + 1 / 1000000000000 := by linarith
-  have hnum : (99998504 / 100000000 : ℝ) ≤ (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
+  have hnum : (99998504078 / 100000000000 : ℝ) ≤ (r : ℝ)⁻¹ * ∑ k : Fin r, ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207), F k a b := by
     have hmul := mul_le_mul_of_nonneg_left hsum_k hrinv
     have hr1 : (r : ℝ)⁻¹ * ((r : ℝ) - 1) = 1 - (r : ℝ)⁻¹ := by field_simp [hrR.ne']
     have hcoeff : (r : ℝ)⁻¹ * ((r / 512 + 1 : ℕ) : ℝ) = ((r / 512 + 1 : ℕ) : ℝ) / (r : ℝ) := by ring
@@ -6071,7 +6071,7 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
         (464 / 1000 : ℝ) * ((r : ℝ)⁻¹ * ∑ k : Fin r, (1 - sineNeighborMass3Asym 14 207 r 2 3 (kR k))) := by
       rw [← hr1]; ring
     rw [hexp] at hmul
-    have harith : (99998504 / 100000000 : ℝ) ≤
+    have harith : (99998504078 / 100000000000 : ℝ) ≤
         (1 - (1 : ℝ) / 1000000000000) -
         (536 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 2529000000000000000000000000000 / 1000000000000000000000000000000000)) -
         (464 / 1000 : ℝ) * ((1 / 512 + 1 / 1000000000000 : ℝ) * (2 * 764000000000000000000000000000 / 1000000000000000000000000000000000)) -
@@ -6081,9 +6081,9 @@ theorem sine3Pi32_pair_success_256_207_avg28 (r d : ℕ) (hr : r.Prime) (hodd : 
     linarith
   exact hnum.trans (by rw [step2]; exact step1)
 
-/-- Round 9 secp256k1 theorem (`α = 11π/128`, `rb = 207`, `K = 28`, `h = 14`, `ideal_fail ≤ 1496 / 10^8 = 14.96e-6`). -/
+/-- Round 9 secp256k1 theorem (`α = 11π/128`, `rb = 207`, `K = 28`, `h = 14`, `ideal_fail ≤ 1495922 / 10^11 = 14.95922e-6`). -/
 theorem sine3Pi32_pair_success_256_207_tight28 (Q : Point) (d : ℕ) (hn : Q ≠ 0) (hd : Q = d • G) :
-    (99998504 / 100000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
+    (99998504078 / 100000000000 : ℝ) ≤ ∑ a : Fin (2 ^ 256), ∑ b : Fin (2 ^ 207),
       if pairRecovered28 d a.val b.val then sinePairMass3 14 order 256 207 d (a, b) else 0 :=
   sine3Pi32_pair_success_256_207_avg28 order d order_prime (by norm_num [order]) (by norm_num [order])
     (fun ⟨q, hq⟩ => hn (by rw [hd, hq, mul_comm, mul_smul, generator_nsmul_eq_zero, nsmul_zero]))
