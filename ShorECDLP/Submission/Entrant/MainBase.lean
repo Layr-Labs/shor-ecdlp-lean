@@ -5467,6 +5467,15 @@ private theorem sumCellRaw256_split (m1 m2 K1 K2 a b : ℕ) :
       rw [ih, sumCellRawFrom]
       omega
 
+private theorem sumCellRaw256_r2_c0 : sumCellRaw256 3 3 28 28 64 ≤ 848385000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c1 : sumCellRawFrom 3 3 28 28 64 64 ≤ 856242000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c2 : sumCellRawFrom 3 3 28 28 128 64 ≤ 856365000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c3 : sumCellRawFrom 3 3 28 28 192 64 ≤ 821974000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c4 : sumCellRawFrom 3 3 28 28 256 64 ≤ 721318000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c5 : sumCellRawFrom 3 3 28 28 320 64 ≤ 535594000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c6 : sumCellRawFrom 3 3 28 28 384 64 ≤ 282102000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r2_c7 : sumCellRawFrom 3 3 28 28 448 64 ≤ 55959000000000000000000000000 := by decide +kernel
+
 private theorem sumCellRaw256_r2_le :
     sumCellRaw256 3 3 28 28 512 ≤ 4978000000000000000000000000000 := by
   have e7 : sumCellRaw256 3 3 28 28 512 =
@@ -5490,15 +5499,24 @@ private theorem sumCellRaw256_r2_le :
   have e1 : sumCellRaw256 3 3 28 28 128 =
       sumCellRaw256 3 3 28 28 64 + sumCellRawFrom 3 3 28 28 64 64 :=
     sumCellRaw256_split 3 3 28 28 64 64
-  have h0 : sumCellRaw256 3 3 28 28 64 ≤ 848385000000000000000000000000 := by decide +kernel
-  have h1 : sumCellRawFrom 3 3 28 28 64 64 ≤ 856242000000000000000000000000 := by decide +kernel
-  have h2 : sumCellRawFrom 3 3 28 28 128 64 ≤ 856365000000000000000000000000 := by decide +kernel
-  have h3 : sumCellRawFrom 3 3 28 28 192 64 ≤ 821974000000000000000000000000 := by decide +kernel
-  have h4 : sumCellRawFrom 3 3 28 28 256 64 ≤ 721318000000000000000000000000 := by decide +kernel
-  have h5 : sumCellRawFrom 3 3 28 28 320 64 ≤ 535594000000000000000000000000 := by decide +kernel
-  have h6 : sumCellRawFrom 3 3 28 28 384 64 ≤ 282102000000000000000000000000 := by decide +kernel
-  have h7 : sumCellRawFrom 3 3 28 28 448 64 ≤ 55959000000000000000000000000 := by decide +kernel
+  have h0 := sumCellRaw256_r2_c0
+  have h1 := sumCellRaw256_r2_c1
+  have h2 := sumCellRaw256_r2_c2
+  have h3 := sumCellRaw256_r2_c3
+  have h4 := sumCellRaw256_r2_c4
+  have h5 := sumCellRaw256_r2_c5
+  have h6 := sumCellRaw256_r2_c6
+  have h7 := sumCellRaw256_r2_c7
   omega
+
+private theorem sumCellRaw256_r3_c0 : sumCellRaw256 4 4 27 27 64 ≤ 374831000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c1 : sumCellRawFrom 4 4 27 27 64 64 ≤ 346244000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c2 : sumCellRawFrom 4 4 27 27 128 64 ≤ 293446000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c3 : sumCellRawFrom 4 4 27 27 192 64 ≤ 224895000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c4 : sumCellRawFrom 4 4 27 27 256 64 ≤ 151165000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c5 : sumCellRawFrom 4 4 27 27 320 64 ≤ 83809000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c6 : sumCellRawFrom 4 4 27 27 384 64 ≤ 32807000000000000000000000000 := by decide +kernel
+private theorem sumCellRaw256_r3_c7 : sumCellRawFrom 4 4 27 27 448 64 ≤ 5395000000000000000000000000 := by decide +kernel
 
 private theorem sumCellRaw256_r3_le :
     sumCellRaw256 4 4 27 27 512 ≤ 1513000000000000000000000000000 := by
@@ -5523,14 +5541,14 @@ private theorem sumCellRaw256_r3_le :
   have e1 : sumCellRaw256 4 4 27 27 128 =
       sumCellRaw256 4 4 27 27 64 + sumCellRawFrom 4 4 27 27 64 64 :=
     sumCellRaw256_split 4 4 27 27 64 64
-  have h0 : sumCellRaw256 4 4 27 27 64 ≤ 374831000000000000000000000000 := by decide +kernel
-  have h1 : sumCellRawFrom 4 4 27 27 64 64 ≤ 346244000000000000000000000000 := by decide +kernel
-  have h2 : sumCellRawFrom 4 4 27 27 128 64 ≤ 293446000000000000000000000000 := by decide +kernel
-  have h3 : sumCellRawFrom 4 4 27 27 192 64 ≤ 224895000000000000000000000000 := by decide +kernel
-  have h4 : sumCellRawFrom 4 4 27 27 256 64 ≤ 151165000000000000000000000000 := by decide +kernel
-  have h5 : sumCellRawFrom 4 4 27 27 320 64 ≤ 83809000000000000000000000000 := by decide +kernel
-  have h6 : sumCellRawFrom 4 4 27 27 384 64 ≤ 32807000000000000000000000000 := by decide +kernel
-  have h7 : sumCellRawFrom 4 4 27 27 448 64 ≤ 5395000000000000000000000000 := by decide +kernel
+  have h0 := sumCellRaw256_r3_c0
+  have h1 := sumCellRaw256_r3_c1
+  have h2 := sumCellRaw256_r3_c2
+  have h3 := sumCellRaw256_r3_c3
+  have h4 := sumCellRaw256_r3_c4
+  have h5 := sumCellRaw256_r3_c5
+  have h6 := sumCellRaw256_r3_c6
+  have h7 := sumCellRaw256_r3_c7
   omega
 
 private theorem cellErrRaw256_asym_pair (j : ℕ) :
